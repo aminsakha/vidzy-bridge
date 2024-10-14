@@ -33,7 +33,7 @@
     <dimen name="margin_padding_xHuge">140dp</dimen>
     <dimen name="margin_padding_xxHuge">150dp</dimen>
     <dimen name="margin_padding_xxxHuge">160dp</dimen>
-    <dimen name="margin_padding_xLarge_app_intro">44dp</dimen>
+    <dimen name="margin_padding_xLarge_app_intro">30dp</dimen>
 
     <!--Icon Size-->
     <dimen name="iconSize_tiny">14dp</dimen>
@@ -51,6 +51,8 @@
     <dimen name="corner_radius_tiny">3dp</dimen>
     <dimen name="corner_radius_normal">7dp</dimen>
     <dimen name="corner_radius_xNormal">10dp</dimen>
+    <dimen name="corner_radius_cat">12dp</dimen>
+    <dimen name="corner_radius_cat_new">15dp</dimen>
     <dimen name="corner_radius_xxNormal">16dp</dimen>
     <dimen name="corner_radius_large">25dp</dimen>
     <dimen name="corner_radius_xLarge">35dp</dimen>
@@ -74,6 +76,8 @@
     <dimen name="primary_btn_height">50dp</dimen>
     <dimen name="primary_btn_minWidth">160dp</dimen>
     <dimen name="primary_btn_corner_radius">30dp</dimen>
+    <dimen name="night_mode_btn_size">110dp</dimen>
+
 
     <!--dialog-->
     <dimen name="dialog_corner_radius">20dp</dimen>
@@ -83,8 +87,13 @@
     <dimen name="dialog_update_list_bottom_height">24dp</dimen>
     <dimen name="another_user_profile_accept_reject_width">200dp</dimen>
 
+    <!--Image button padding-->
+    <dimen name="image_button_padding_tiny">7dp</dimen>
+    <dimen name="image_button_padding_normal">12dp</dimen>
+
     <!--Image button-->
     <dimen name="image_button_toolbar_size">45dp</dimen>
+    <dimen name="image_button_toolbar_tiny">50dp</dimen>
     <dimen name="image_button_small_size">60dp</dimen>
     <dimen name="image_button_size">75dp</dimen>
     <dimen name="image_button_big_size">80dp</dimen>
@@ -210,7 +219,7 @@
 
     <!-- Search-->
     <dimen name="search_box_height">40dp</dimen>
-    <dimen name="row_search_story_bottom_height">20dp</dimen>
+    <dimen name="row_search_story_bottom_height">12dp</dimen>
     <dimen name="search_item_height">250dp</dimen>
     <dimen name="search_item_width">185dp</dimen>
     <dimen name="search_button_width">100dp</dimen>

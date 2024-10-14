@@ -7,12 +7,13 @@
     tools:context=".view.activity.ProfileActivity">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_profile"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_profile"
-        tools:layout_editor_absoluteX="-16dp"
+        app:srcCompat="@drawable/bg_profile_day"
+        tools:layout_editor_absoluteX="47dp"
         tools:layout_editor_absoluteY="0dp" />
 
     <com.gigamole.library.ShadowLayout
@@ -45,7 +46,7 @@
         android:layout_marginTop="@dimen/margin_padding_tiny"
         android:autofillHints=""
         android:background="@drawable/bg_box_round"
-        android:drawableLeft="@drawable/pen"
+        android:drawableLeft="@drawable/ic_pen"
         android:hint="@string/login_enter_name_hint"
         android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
         android:maxLength="@integer/username_limit"
@@ -53,32 +54,37 @@
         android:paddingRight="25dp"
         android:singleLine="true"
         android:textColor="@color/profile_name_color"
-        android:textColorHint="@color/blue_300"
+        android:textColorHint="@color/primary_color_300"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
 
 
-    <!--age title-->
-    <TextView
-        android:id="@+id/ageTitle"
-        style="@style/Text.White.xNormal"
+    <LinearLayout
+        android:id="@+id/ageParent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/iconSize_small"
-        android:text="@string/profile_kid_age_title"
+        android:gravity="center"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.52"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/edtUsername" />
+        app:layout_constraintTop_toBottomOf="@+id/edtUsername">
 
-    <!--age title-->
-    <TextView
-        android:id="@+id/age"
-        style="@style/LoginTitle"
-        tools:text="25"
-        android:layout_marginEnd="@dimen/text_size_xxTiny"
-        app:layout_constraintBottom_toBottomOf="@id/ageTitle"
-        app:layout_constraintEnd_toStartOf="@+id/ageTitle"
-        app:layout_constraintTop_toTopOf="@id/ageTitle" />
+        <TextView
+            android:id="@+id/age"
+            style="@style/LoginTitle"
+            android:layout_marginEnd="@dimen/text_size_xxTiny"
+            android:textColor="@color/primary_color_700"
+            tools:text="25" />
+
+        <TextView
+            android:id="@+id/ageTitle"
+            style="@style/Text.Bold.White.xNormal"
+            android:text="@string/profile_kid_age_title"
+            android:textColor="@color/primary_color" />
+
+    </LinearLayout>
+
 
     <!--Age-->
     <androidx.recyclerview.widget.RecyclerView
@@ -93,7 +99,7 @@
         android:requiresFadingEdge="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ageTitle" />
+        app:layout_constraintTop_toBottomOf="@+id/ageParent" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/rightArrow"
@@ -136,7 +142,7 @@
         android:layout_height="@dimen/image_button_big_size"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintDimensionRatio="w,150:50"
+        app:layout_constraintDimensionRatio="w,204:53"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
@@ -156,10 +162,10 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/btnText"
-                style="@style/Text.White.Bold"
+                style="@style/Text.Medium.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/margin_padding_xTiny"
+                android:layout_marginBottom="@dimen/margin_padding_tiny"
                 android:paddingHorizontal="16dp"
                 android:text="@string/profile_page_save"
                 android:textSize="@dimen/text_size_header" />
@@ -177,6 +183,16 @@
         app:ib_icon="@drawable/ic_logout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnSetting"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_setting"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnLogout" />
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/childProfileNoData"

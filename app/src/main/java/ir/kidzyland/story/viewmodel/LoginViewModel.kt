@@ -17,10 +17,15 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.containForbiddenNames
+import ir.kidzyland.story.view.utils.extension.containPhoneNumber
+import ir.kidzyland.story.view.utils.extension.onlyContainNumber
+import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,7 +35,7 @@ class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     companion object {
@@ -52,6 +57,7 @@ class LoginViewModel @Inject constructor(
 
     var storyModel: StoryModel? = null
     var storyId: Long? = null
+    var guestPlayRemainCount: Int = 0
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastStates: MutableList<LoginState> = mutableListOf()
@@ -69,6 +75,8 @@ class LoginViewModel @Inject constructor(
         private set
     var mobileNumber = ""
     var nickname: MutableLiveData<String> = MutableLiveData("")
+    var freePlayRemainingCount: MutableLiveData<Int> = MutableLiveData(0)
+    var canPlay = false
     var userAge = 0
     var userAvatar = ""
     var otpCode = ""
@@ -101,7 +109,10 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
+    var advertingId : String? = null
+
     init {
+        advertingId = profileRepositoryUseCase.getAdvertisingId()
         childLoginProcess = false
         getFirebaseToken()
         showLoginInfo()
@@ -114,6 +125,10 @@ class LoginViewModel @Inject constructor(
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
+    }
+
+    fun isNightMode(): Boolean {
+        return profileRepositoryUseCase.getNightMode() == NightMode.NIGHT.name
     }
 
     /**
@@ -364,6 +379,47 @@ class LoginViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun askForGuestCredit(androidId: String) {
+
+        startLoading()
+        viewModelScope.launch {
+
+            when (val result = profileRepositoryUseCase.askForGuestCredit(
+                androidId
+            )) {
+                is Result.Success -> {
+                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount) > 0)
+                        freePlayRemainingCount.value =
+                            profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount
+                    else
+                        freePlayRemainingCount.value = 0
+
+                    canPlay = result.data.canPlay
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        else -> {
+                            freePlayRemainingCount.value = 0
+                            canPlay = false
+                        }
+                    }
+                }
+
+                else -> {
+                    freePlayRemainingCount.value = 0
+                    canPlay = false
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    fun setAdvertisingId(advertingId: String?) {
+        profileRepositoryUseCase.setAdvertisingId(advertingId)
+        this.advertingId = advertingId
     }
 
     fun getDependentUsers() {
@@ -781,13 +837,13 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun getGuestPlayRemainCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayRemainCount()
-    }
-
-    fun isGuestAllowedToPlayStory(): Boolean {
-        return getGuestPlayRemainCount() > 0
-    }
+//    fun getGuestPlayRemainCount(): Int {
+//        return profileRepositoryUseCase.getGuestPlayRemainCount()
+//    }
+//
+//    fun isGuestAllowedToPlayStory(): Boolean {
+//        return getGuestPlayRemainCount() > 0
+//    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
@@ -826,7 +882,7 @@ class LoginViewModel @Inject constructor(
     fun sendLoginReasonDismissedEvent(
         remainingFreeStory: Int,
         entityId: Long = 0,
-        title: String = ""
+        title: String = "",
     ) {
         eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
     }
@@ -842,7 +898,7 @@ class LoginViewModel @Inject constructor(
     fun sendLoginReasonRegisterClickedEvent(
         remainingFreeStory: Int,
         entityId: Long = 0,
-        title: String = ""
+        title: String = "",
     ) {
         eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
     }

@@ -26,12 +26,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-        private val storyRepositoryUseCase: StoryRepositoryUseCase,
-        private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-        private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-        private val eventManager: EventManager
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val eventManager: EventManager
 ) :
-        BaseViewModel() {
+    BaseViewModel() {
 
     companion object {
         const val NEW_TAG = "New"
@@ -46,6 +46,7 @@ class HomeViewModel @Inject constructor(
 
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
+
 //    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
 //    var selectedStory: StoryModel? = null
 
@@ -104,6 +105,9 @@ class HomeViewModel @Inject constructor(
             }
         }.launchIn(viewModelScope)
     }
+
+    fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
+    fun setEndDay(timeString: String) = profileRepositoryUseCase.setEndDay(timeString)
 
 
     /**
@@ -221,9 +225,11 @@ class HomeViewModel @Inject constructor(
     }
 
     fun isMusicMute(): Boolean =
-            profileRepositoryUseCase.isMusicMute()
+        profileRepositoryUseCase.isMusicMute()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
     }
+
+
 }

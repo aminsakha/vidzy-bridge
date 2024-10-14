@@ -10,10 +10,12 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
@@ -78,6 +80,7 @@ class SingleStoryViewModel @Inject constructor(
 
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
+    var dialogRatingShowed = false
 
     fun showSuggested() {
         showSuggestedView.value = true
@@ -100,8 +103,10 @@ class SingleStoryViewModel @Inject constructor(
     fun isDownloadReady(): Boolean = showDownloadIcon.value == true
 
     private fun isStoryDownloaded() {
-        viewModelScope.launch(Dispatchers.IO) {
-            showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+        if (profileRepositoryUseCase.isLoggedIn()) {
+            viewModelScope.launch(Dispatchers.IO) {
+                showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+            }
         }
     }
 
@@ -376,10 +381,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun canPlayStory(): Boolean {
-        return profileRepositoryUseCase.isLoggedIn() || isGuestAllowedToPlayStory()
-    }
-
     fun downloadStory(isServiceRunning: Boolean) {
         loading.value = true
 
@@ -416,14 +417,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    private fun getGuestPlayRemainCount(): Int {
-        return profileRepositoryUseCase.getGuestPlayRemainCount()
-    }
-
-    private fun isGuestAllowedToPlayStory(): Boolean {
-        return getGuestPlayRemainCount() > 0
-    }
-
     fun calculateNextSlideTime(playerCurrentTime: Int) {
 
         sliderItemsStartTimes?.let {
@@ -458,6 +451,18 @@ class SingleStoryViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+     fun rateStory(id: Int, rate: Int) {
+        viewModelScope.launch {
+            storyRepositoryUseCase.rateStory(
+                RateStory(id, rate)
+            )
+        }
+    }
+
+    fun isNightMode(): Boolean {
+        return profileRepositoryUseCase.getNightMode() == NightMode.NIGHT.name
     }
 
     private fun sendStoryRegisterDurationEvent() {

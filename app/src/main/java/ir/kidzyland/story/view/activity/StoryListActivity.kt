@@ -248,6 +248,14 @@ class StoryListActivity : BaseActivity() {
                 hideLoading()
         }
 
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
+            } else {
+                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)
+            }
+        }
+
         viewModel.storiesUpdated.observe(this) { stories ->
             if (viewModel.isFirstPage()) {
                 binding.storyList.show()
@@ -377,7 +385,7 @@ class StoryListActivity : BaseActivity() {
     private fun showInternetError() {
 
         binding.storyListNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
             R.string.retry
@@ -391,7 +399,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

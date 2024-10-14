@@ -10,8 +10,10 @@ import ir.kidzyland.data.models.response.CollectionItem
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
 import ir.kidzyland.data.models.response.CreateChildResponse
 import ir.kidzyland.data.models.response.DependentUserItem
+import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.ProfileResponse
+import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.TagTreeItem
@@ -24,9 +26,11 @@ import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryInfo
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.Tag
 import ir.kidzyland.domain.models.TagTree
@@ -125,6 +129,17 @@ internal fun ProfileResponse.toDomain(accessToken: String): User {
     )
 }
 
+/**
+ * Guest can play
+ */
+
+internal fun GuestCreditResponse.toDomain(): GuestCredit {
+    return GuestCredit(
+        canPlay = canPlay,
+        listenedCount = listenCount
+    )
+}
+
 
 /**
  * Avatar
@@ -171,6 +186,8 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
         link.value,
         newFeature.toMutableList(),
         podBoxLink = podBoxLink?.value.toString(),
+        startDay = startDay?.value.toString(),
+        endDay = endDay?.value.toString(),
         adminMobileNumber = adminMobileNumber?.value,
         freeDownloadLimitCount = try {
             freeDownloadLimitCount.value.toInt()
@@ -221,7 +238,8 @@ internal fun StoryItem.toDomain(): SingleStory {
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         durationTime = fields.durationTime?.value,
         episode = fields.episode?.value,
-        downloadState = null
+        downloadState = null,
+        isRated = isRated
     )
 }
 
@@ -296,5 +314,16 @@ internal fun BannerItem.toDomain(): Banner {
         title = fields?.title?.value,
         productIds = productIds,
         timelineId = timelineId
+    )
+}
+
+/*
+RateStory
+ */
+internal fun RateReportResponse.toDomain() : StoryRateReport {
+    return StoryRateReport(
+        storyId = entity.storyId,
+        averageRating = entity.averageRating,
+        totalRatings = entity.totalRatings
     )
 }

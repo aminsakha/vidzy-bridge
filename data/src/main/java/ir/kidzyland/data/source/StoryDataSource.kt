@@ -2,6 +2,7 @@ package ir.kidzyland.data.source
 
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.mappers.toBody
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
@@ -13,7 +14,9 @@ import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.models.toInt
@@ -489,5 +492,13 @@ class StoryDataSource @Inject constructor(
             }
 
         }
+    }
+
+    suspend fun rateStory(storyBody: RateStory) : Result<Boolean> {
+       return remoteStoryDataSource.rateStory(storyBody.toBody())
+    }
+
+    suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
+        return remoteStoryDataSource.getRatingReportByStoryId(storyId)
     }
 }

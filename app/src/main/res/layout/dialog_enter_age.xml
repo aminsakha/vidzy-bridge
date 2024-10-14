@@ -24,7 +24,7 @@
     <View
         android:layout_width="0dp"
         android:layout_height="24dp"
-        android:layout_marginHorizontal="3dp"
+        android:layout_marginHorizontal="6dp"
         android:layout_marginBottom="3dp"
         android:background="@drawable/shadow_bottom_round"
         app:layout_constraintBottom_toBottomOf="@+id/bgDialogUpdate"
@@ -42,7 +42,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
-        app:srcCompat="@drawable/bg_dialog_update" />
+        app:srcCompat="@drawable/bg_dialog_day" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/fieldsParent"
@@ -58,15 +58,15 @@
         app:layout_constraintTop_toTopOf="@+id/bgDialogUpdate">
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/updateDescription"
-            style="@style/Text.White.Bold"
+            android:id="@+id/description"
+            style="@style/Text.Bold"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
             android:gravity="center"
             android:paddingTop="@dimen/margin_padding_tiny"
-            android:text="@string/login_enter_age_hint"
+            android:text="@string/login_write_your_age"
             android:textSize="@dimen/text_size_header"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -93,7 +93,7 @@
             app:layout_constraintDimensionRatio="H,355:74"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/updateDescription"
+            app:layout_constraintTop_toBottomOf="@+id/description"
             app:layout_constraintVertical_bias="0.0"
             app:layout_constraintWidth_percent="0.75" />
 
@@ -116,19 +116,19 @@
         android:layout_width="wrap_content"
         android:layout_height="0dp"
         android:layout_marginBottom="16dp"
-        android:background="@drawable/bg_accept_update"
+        android:background="@drawable/bg_accept_confirm_dialog"
         android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintBottom_toBottomOf="@id/bgDialogUpdate"
-        app:layout_constraintDimensionRatio="H,188:50"
+        app:layout_constraintDimensionRatio="H,250:53"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/fieldsParent">
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/acceptTitle"
-            style="@style/Text.White.Bold"
-            android:layout_marginBottom="8dp"
+            style="@style/Text.Medium.White"
+            android:layout_marginBottom="4dp"
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp"
             android:text="ادامه"

@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.text.SpannableString
 import android.text.TextUtils
-import android.text.style.UnderlineSpan
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -18,6 +20,7 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
+import ir.kidzyland.story.databinding.ActivityLoginReasonBinding
 import ir.kidzyland.story.helper.AppSignatureHashHelper
 import ir.kidzyland.story.helper.SMSReceiver
 import ir.kidzyland.story.model.StoryModel
@@ -39,7 +42,9 @@ import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
@@ -49,6 +54,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
+    private lateinit var loginReasonBinding: ActivityLoginReasonBinding
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
@@ -74,25 +80,59 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
+        loginReasonBinding = binding.loginReason
 
         setContentView(binding.root)
-        //viewModel.sendOpenAppLoginModeEvent()
+        // viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
         handleIntentData()
+        saveAdvertisingId()
 
         // just need to be called once!
         val appSign = AppSignatureHashHelper(this)
         Logger.e("App hash is : ${appSign.appSignatures[0]}")
 
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                handleBackPressed()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPressed()
+                }
             }
-        })
+        )
     }
 
+//    private fun getAndroidId() =
+//        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+
+
+    private fun saveAdvertisingId() {
+//        if (viewModel.advertingId.isNullOrEmpty()) {
+            Logger.d("ADVERTISING", viewModel.advertingId.toString())
+
+            lifecycleScope.launch(Dispatchers.Main) {
+                val advertisingId = getAdvertisingId()
+                advertisingId?.let {
+                    viewModel.setAdvertisingId(advertisingId)
+                    viewModel.askForGuestCredit(viewModel.advertingId!!)
+                } ?: run {
+                    println("Failed to retrieve Advertising ID")
+                }
+            }
+//        }
+    }
+
+
+    private suspend fun getAdvertisingId(): String? = withContext(Dispatchers.IO) {
+        try {
+            val adInfo = AdvertisingIdClient.getAdvertisingIdInfo(applicationContext)
+            adInfo.id
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
 
     private fun initView() {
         binding.apply {
@@ -110,8 +150,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         if (viewModel.canCreateNewUser()) {
                             viewModel.isNewUser = true
                             viewModel.showEnterUserData()
-                        } else
+                        } else {
                             this@LoginActivity.message(message = R.string.max_dependent_user_count)
+                        }
                     }
 
                     else -> {
@@ -134,7 +175,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
             binding.loginReason.btnLoginReason.setStoryClickListener {
                 viewModel.sendLoginReasonRegisterClickedEvent(
-                    viewModel.getGuestPlayRemainCount(),
+                    viewModel.guestPlayRemainCount,
                     getGustStoryId(),
                     getGustStoryTitle()
                 )
@@ -143,19 +184,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-
-            val text = getString(
-                R.string.login_guest_play_remain_count,
-                viewModel.getGuestPlayRemainCount().toString()
-            )
-            val content = SpannableString(text)
-            content.setSpan(UnderlineSpan(), 0, content.length, 0)
-            binding.loginReason.gustPlayStoryRemainCount.text = content
-
-            binding.loginReason.gustPlayStoryRemainCount.setStoryClickListener {
-
-                if (viewModel.isGuestAllowedToPlayStory()) {
-
+            binding.loginReason.btnGustPlayParent.setStoryClickListener {
+                if (viewModel.canPlay) {
                     if (viewModel.storyModel != null) {
                         SingleStoryActivity.playStory(
                             this@LoginActivity,
@@ -163,7 +193,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                             true
                         )
                         sendPlayEvent()
-
                     } else if (viewModel.storyId != null) {
                         SingleStoryActivity.playStory(
                             this@LoginActivity,
@@ -200,18 +229,30 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initObserver() {
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgLogin.setImageResource(R.drawable.bg_login_night)
+                loginReasonBinding.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
+            } else {
+                binding.bgLogin.setImageResource(R.drawable.bg_login_day)
+                loginReasonBinding.bgLoginReason.setImageResource(R.drawable.bg_login_reason_day)
+            }
+        }
+
         viewModel.currentState.observe(this) { loginState ->
-            when (loginState) {
-                LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
-                LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
-                LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
-                LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
-                LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
-                LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
-                LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
-                LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-                    Toaster.message(this, R.string.login_successful_page_description)
-                    showMainActivity()
+            loginState?.let {
+                when (loginState) {
+                    LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
+                    LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                    LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
+                    LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
+                    LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                    LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
+                    LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
+                    LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
+                        Toaster.message(this, R.string.login_successful_page_description)
+                        showMainActivity()
+                    }
                 }
             }
 
@@ -223,6 +264,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.btnPrivacy.hide()
             }
 
+            if (viewModel.isEnterUserDataState()) {
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
+            } else {
+                changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
+            }
+
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 binding.btnLoginActionParent.hide()
             } else {
@@ -230,12 +277,15 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
-        /*        viewModel.backPressedDisabled.observe(this) { disabled ->
-                    if (disabled)
-                        binding.btnLoginClose.hide()
-                    else
-                        binding.btnLoginClose.show()
-                }*/
+        viewModel.freePlayRemainingCount.observe(this) { freePlayRemainingCount ->
+            val text = getString(
+                R.string.login_guest_play_remain_count,
+                freePlayRemainingCount.toString()
+            )
+            binding.loginReason.gustPlayStoryRemainCount.text = text
+
+            viewModel.guestPlayRemainCount = freePlayRemainingCount
+        }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
@@ -250,8 +300,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         }
 
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
-            if (startListeneing)
+            if (startListeneing) {
                 listenForOtpCode()
+            }
         }
 
         viewModel.reasonText.observe(this) { loginReasonText ->
@@ -261,6 +312,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.loginReason.reasonText.text = getString(R.string.login_reason_text)
             }
         }
+    }
+
+    private fun changeBottomConstraint(view: View, targetViewId: Int) {
+        val layoutParams = view.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.bottomToBottom = targetViewId
+        view.layoutParams = layoutParams
     }
 
     /**
@@ -276,17 +333,20 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             this.registerReceiver(smsReceiver, intentFilter)
             val client = SmsRetriever.getClient(this)
             val task: Task<Void> = client.startSmsRetriever()
-            task.addOnSuccessListener(OnSuccessListener<Void?> {
-                Logger.d("SmsRetriever start successfully")
-            })
-            task.addOnFailureListener(OnFailureListener {
-                Logger.d("SmsRetriever start has error, ${it.stackTrace}")
-            })
+            task.addOnSuccessListener(
+                OnSuccessListener<Void?> {
+                    Logger.d("SmsRetriever start successfully")
+                }
+            )
+            task.addOnFailureListener(
+                OnFailureListener {
+                    Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+                }
+            )
         } catch (e: java.lang.Exception) {
             e.printStackTrace()
         }
     }
-
 
     override fun onResume() {
         super.onResume()
@@ -322,15 +382,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         return matchResult?.value
     }
 
-
     /**
      * Fragments
      */
 
     private fun showLoginInfo() {
         binding.apply {
-            binding.loginReason.loginInfoParent.show()
+            loginReason.loginInfoParent.show()
             viewModel.sendLoginReasonOpenEvent()
+        }
+
+        if (viewModel.advertingId.isNullOrEmpty()) {
+            saveAdvertisingId()
+
+        } else {
+            Logger.d("ADVERTISING", viewModel.advertingId!!)
+            viewModel.askForGuestCredit(viewModel.advertingId!!)
         }
     }
 
@@ -388,7 +455,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     // one of these events will be sent
 
                     viewModel.sendLoginReasonDismissedEvent(
-                        viewModel.getGuestPlayRemainCount(),
+                        viewModel.guestPlayRemainCount,
                         getGustStoryId(),
                         getGustStoryTitle()
                     )
@@ -403,14 +470,20 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun getGustStoryId(): Long {
-        return if (viewModel.storyId != null) viewModel.storyId!!
-        else if (viewModel.storyModel != null) viewModel.storyModel!!.entityId
-        else 0
+        return if (viewModel.storyId != null) {
+            viewModel.storyId!!
+        } else if (viewModel.storyModel != null) {
+            viewModel.storyModel!!.entityId
+        } else {
+            0
+        }
     }
 
     private fun getGustStoryTitle(): String {
-        return if (viewModel.storyModel != null) viewModel.storyModel!!.persianName ?: ""
-        else ""
+        return if (viewModel.storyModel != null) {
+            viewModel.storyModel!!.persianName ?: ""
+        } else {
+            ""
+        }
     }
-
 }

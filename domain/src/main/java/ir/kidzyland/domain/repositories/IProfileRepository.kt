@@ -3,6 +3,7 @@ package ir.kidzyland.domain.repositories
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.flow.Flow
 
@@ -43,6 +44,24 @@ interface IProfileRepository {
 
     fun setGuestPlayLimitCount(limitCount: Int)
 
-    fun getGuestPlayRemainCount(): Int
+    fun getAdvertisingId(): String?
+
+    fun setAdvertisingId(advertingId: String?)
+
+    suspend fun addGuestPlayedStory(deviceId: String): Result<Boolean>
+
+    suspend fun askForGuestCredit(deviceId: String): Result<GuestCredit>
+
+    fun setNightMode(mode: String)
+
+    fun getNightMode(): String
+
+    fun setStartDay(timeString: String)
+
+    fun getStartDay(): String
+
+    fun setEndDay(timeString: String)
+
+    fun getEndDay(): String
 
 }

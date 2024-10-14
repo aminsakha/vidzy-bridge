@@ -24,6 +24,7 @@ data class SingleStory(
     override val text: String?,
     override val type: ProductType = ProductType.SingleStory,
     val isFaved: Boolean,
+    val isRated: Boolean,
     val durationTime: String?,
     val size: Long? = 0,
     var downloadLink: String? = null,

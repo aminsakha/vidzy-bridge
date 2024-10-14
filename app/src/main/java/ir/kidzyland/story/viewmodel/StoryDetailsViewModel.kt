@@ -24,12 +24,14 @@ class StoryDetailsViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 
 ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     val story: MutableLiveData<StoryModel> = MutableLiveData()
+    val storyRate: MutableLiveData<Float> = MutableLiveData()
+    val totalStoryRate: MutableLiveData<Int> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
@@ -44,8 +46,9 @@ class StoryDetailsViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
+                    if (result.error is Error.NotLoggedIn) {
                         notLoggedIn.value = true
+                    }
                 }
             }
         }.launchIn(viewModelScope)
@@ -54,8 +57,10 @@ class StoryDetailsViewModel @Inject constructor(
     fun getOneStory(entityId: Long) {
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                storyRepositoryUseCase.getSingleStory(entityId).also { stopLoading() }) {
+            when (
+                val result =
+                    storyRepositoryUseCase.getSingleStory(entityId).also { stopLoading() }
+            ) {
                 is Result.Success -> {
                     story.value = result.data.toPresentation()
                 }
@@ -75,8 +80,10 @@ class StoryDetailsViewModel @Inject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }) {
+            when (
+                val result =
+                    favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }
+            ) {
                 is Result.Success -> {
                     if (result.data.favorite) {
                         isFav.value = true
@@ -129,6 +136,34 @@ class StoryDetailsViewModel @Inject constructor(
 
                 false -> {
                     isDownloaded.postValue(false)
+                }
+            }
+        }
+    }
+
+    /*
+    Rate report
+     */
+    private var canOneMoreTryForGetRating = true
+    fun getStoryRateById(id: Long) {
+        viewModelScope.launch {
+            when (
+                val result =
+                    storyRepositoryUseCase.getRateStoryReport(id)
+            ) {
+                is Result.Success -> {
+                    storyRate.value = result.data.averageRating
+                    totalStoryRate.value = result.data.totalRatings
+                    canOneMoreTryForGetRating = true
+                }
+
+                is Result.Error -> {
+                    if (canOneMoreTryForGetRating) {
+                        story.value?.entityId.let {
+                            getStoryRateById(story.value!!.entityId)
+                        }
+                        canOneMoreTryForGetRating = false
+                    }
                 }
             }
         }

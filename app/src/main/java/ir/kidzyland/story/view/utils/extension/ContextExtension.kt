@@ -8,14 +8,16 @@ import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
 import ir.kidzy.logger.Logger
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.CalendarTool
 import ir.kidzyland.story.view.widget.Toaster
-import ir.kidzyland.story.BuildConfig
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 fun Context.message(@StringRes message: Int, duration: Int = Toast.LENGTH_SHORT) {
     Toaster.message(this, message, duration)
@@ -109,6 +111,11 @@ fun Context.getDeviceRamSize(): Long {
     return (memInfo.totalMem / (1024 * 1024))
 }
 
+
+fun Context.dpToPx(dp: Int): Int {
+    val density = this.resources.displayMetrics.density
+    return (dp * density).toInt()
+}
 
 /**
  * Files Utils

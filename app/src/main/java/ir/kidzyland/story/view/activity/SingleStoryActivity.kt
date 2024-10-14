@@ -23,7 +23,6 @@ import android.view.Window
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -157,7 +156,6 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        canPlayStory()
         binding = ActivitySingleStoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -210,11 +208,11 @@ class SingleStoryActivity : BaseActivity() {
             }
     }
 
-    private fun canPlayStory() {
-        if (!viewModel.canPlayStory()) {
-            showLoginActivity(true, finish = true)
-        }
-    }
+//    private fun canPlayStory() {
+//        if (!viewModel.canPlayStory()) {
+//            showLoginActivity(true, finish = true)
+//        }
+//    }
 
     private fun handleIntentData() {
         // get story data from intent
@@ -266,8 +264,6 @@ class SingleStoryActivity : BaseActivity() {
         super.onNewIntent(intent)
     }
 
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     private fun initViews() {
 
         binding.apply {
@@ -339,7 +335,14 @@ class SingleStoryActivity : BaseActivity() {
 
             btnDownload.setStoryClickListener {
                 if (!viewModel.isLoading()) {
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        val isServiceRunning = applicationContext.isMyServiceRunning(
+                            DownloadForegroundService::class.java
+                        )
+                        viewModel.downloadStory(isServiceRunning)
+                    }
                 }
             }
 
@@ -513,7 +516,7 @@ class SingleStoryActivity : BaseActivity() {
         )
 
         // Specify the service type for android 14
-        downloadIntent.putExtra("service_type", "generic");
+        downloadIntent.putExtra("service_type", "generic")
 
         ContextCompat.startForegroundService(
             this@SingleStoryActivity,
@@ -524,7 +527,7 @@ class SingleStoryActivity : BaseActivity() {
     private fun playStoryInBackground(
         storyType: String,
         entityId: Long,
-        hash: String? = null
+        hash: String? = null,
     ) {
         MainViewModel.playingStoryType = storyType
         resetPlayer(false)
@@ -731,14 +734,13 @@ class SingleStoryActivity : BaseActivity() {
 
                                     override fun onDownloadFailed(errorMessage: String?) {
                                         Log.d("DOWNLOAD", "File download failed")
-
                                     }
                                 })
                         }
-
                     },
                     onNegative = {},
-                    true
+                    true,
+                    nightMode = isNightMode()
                 )
             }
         }
@@ -1006,6 +1008,21 @@ class SingleStoryActivity : BaseActivity() {
         )
     }
 
+    private fun showRatingDialog() {
+        DialogManager.showRateStoryDialog(
+            this@SingleStoryActivity,
+            getString(R.string.rating_dialog_text),
+            onPositive = { rate ->
+                viewModel.rateStory(viewModel.story.value!!.entityId.toInt(), rate)
+            },
+            onDismiss = {
+
+            },
+            true,
+            viewModel.isNightMode()
+        )
+    }
+
     private fun initializeSliderItemsStartTimes(duration: Long) {
         if (duration > 0 && binding.storiesSlider.slideCount > 1 && viewModel.sliderItemsStartTimes == null) {
             viewModel.sliderItemsStartTimes =
@@ -1039,28 +1056,32 @@ class SingleStoryActivity : BaseActivity() {
                         "mediaController.playbackState: ${mediaController.playbackState} "
                     )
 
-                    if (!durationIsSet) {
-                        Log.d("PLAYS_TATE", "duration: $durationIsSet ")
-
-                        mediaController.metadata?.let {
-                            it.getLong(
-                                MediaMetadataCompat.METADATA_KEY_DURATION
-                            ).let { duration ->
-                                Log.d("PLAYS_TATE", "duration: $duration ")
-
-                                if (duration > 0) {
-                                    binding.exoDuration.text = duration.millisToTimeString()
-                                    binding.exoProgress.setDuration(duration)
-                                    viewModel.storyDuration.value = duration
-                                    durationIsSet = true
-                                    if (viewModel.slideIsLoading.value != true)
-                                        viewModel.storyIsLoading.value = false
-                                    initializeSliderItemsStartTimes(duration)
-                                }
+                    mediaController.metadata?.let {
+                        it.getLong(
+                            MediaMetadataCompat.METADATA_KEY_DURATION
+                        ).let { duration ->
+                            if (duration > 0 && duration != viewModel.storyDuration.value) {
+                                binding.exoDuration.text = duration.millisToTimeString()
+                                binding.exoProgress.setDuration(duration)
+                                viewModel.storyDuration.value = duration
+                                durationIsSet = true
+                                if (viewModel.slideIsLoading.value != true)
+                                    viewModel.storyIsLoading.value = false
+                                initializeSliderItemsStartTimes(duration)
                             }
                         }
+                    }
 
-                    } else {
+                    if (durationIsSet) {
+                        // calculate rating dialog show time
+                        if (viewModel.isLoggedIn() && viewModel.story.value?.isRated == false)
+                            viewModel.storyDuration.value?.let {
+                                if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)) && !viewModel.dialogRatingShowed) {
+                                    showRatingDialog()
+                                    viewModel.dialogRatingShowed = true
+                                }
+                            }
+
                         binding.exoPosition.text =
                             mediaController.playbackState.position.millisToTimeString()
                         binding.exoProgress.setBufferedPosition(mediaController.playbackState.bufferedPosition)
@@ -1211,13 +1232,13 @@ class SingleStoryActivity : BaseActivity() {
 
             if (mediaController.playbackState.state == PlaybackStateCompat.STATE_PLAYING) {
                 // Update your UI to reflect the new state
-                binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                binding.exoPlay.setImageResource(R.drawable.ic_pause)
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.pause()
                 }
 
             } else {
-                binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                binding.exoPlay.setImageResource(R.drawable.ic_play)
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.play()
                 }
@@ -1262,24 +1283,24 @@ class SingleStoryActivity : BaseActivity() {
             when (state?.state) {
                 PlaybackStateCompat.STATE_PLAYING -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause)
                     viewModel.storyIsLoading.value = false
                     Log.d("LOADING", "Story is Loading false STATE_PLAYING")
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                    binding.exoPlay.setImageResource(R.drawable.ic_play)
 
                 }
 
                 PlaybackStateCompat.STATE_STOPPED -> {
                     // Update your UI to reflect the new state
-                    binding.exoPlay.setImageResource(R.drawable.ic_play_button)
+                    binding.exoPlay.setImageResource(R.drawable.ic_play)
                 }
 
                 PlaybackStateCompat.STATE_BUFFERING -> {
-                    binding.exoPlay.setImageResource(R.drawable.ic_pause_story)
+                    binding.exoPlay.setImageResource(R.drawable.ic_pause)
                 }
             }
         }
@@ -1304,9 +1325,14 @@ class SingleStoryActivity : BaseActivity() {
 //                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
+                    reset()
                     MainViewModel.nextStoryModel?.let {
                         viewModel.story.value = MainViewModel.nextStoryModel
+                        viewModel.dialogRatingShowed = false
                     }
+
+                    DialogManager.cancelRatingDialog(this@SingleStoryActivity)
+
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {
                     viewModel.storyIsLoading.value = true

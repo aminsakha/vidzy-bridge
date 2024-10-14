@@ -219,6 +219,19 @@ class SearchActivity : BaseActivity() {
                 binding.loading.stop()
         }
 
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgSearch.setImageResource(R.drawable.bg_search_night)
+                binding.storyNotFound.setTextColor(resources.getColor(R.color.white))
+                binding.suggestedStoriesTitle.setTextColor(resources.getColor(R.color.primary_color_200))
+
+            } else {
+                binding.bgSearch.setImageResource(R.drawable.bg_search_day)
+                binding.edtSearchFor.setTextColor(resources.getColor(R.color.tertiaryText))
+                binding.suggestedStoriesTitle.setTextColor(resources.getColor(R.color.primary_color_800))
+            }
+        }
+
         viewModel.storyNotFound.observe(this) { storyNotFound ->
             if (storyNotFound)
                 showNoDataView()
@@ -286,10 +299,10 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun showSuggestedView() {
-        binding.suggestedStoriesTitle.show()
+        binding.suggestedStoriesTitleParent.show()
     }
 
     private fun hideSuggestedView() {
-        binding.suggestedStoriesTitle.gone()
+        binding.suggestedStoriesTitleParent.gone()
     }
 }

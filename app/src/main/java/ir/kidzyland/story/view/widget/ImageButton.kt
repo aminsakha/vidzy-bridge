@@ -15,7 +15,7 @@ class ImageButton : FrameLayout {
     private var buttonSize = ButtonSize.NORMAL
     private var icon = 0
     private var sizeSet = false
-    private var binding : WidgetImageButtonBinding =
+    private var binding: WidgetImageButtonBinding =
         WidgetImageButtonBinding.inflate(LayoutInflater.from(context), this, true)
 
     constructor(context: Context) : super(context) {
@@ -46,7 +46,7 @@ class ImageButton : FrameLayout {
         //icon
         icon = typedArray.getResourceId(R.styleable.ImageButton_ib_icon, 0)
         buttonSize =
-            ButtonSize.entries.toTypedArray()[typedArray.getInt(R.styleable.ImageButton_ib_size, 1)]
+            ButtonSize.entries.toTypedArray()[typedArray.getInt(R.styleable.ImageButton_ib_size, 2)]
         typedArray.recycle()
     }
 
@@ -62,22 +62,27 @@ class ImageButton : FrameLayout {
      * @return instance of ImageButton
      */
     private fun setButtonSize(size: ButtonSize): ImageButton {
-        val tempSize = when (size) {
+        val tempSize: Int
+        when (size) {
             ButtonSize.BIG -> {
-                resources.getDimensionPixelSize(R.dimen.image_button_big_size)
+                tempSize = resources.getDimensionPixelSize(R.dimen.image_button_big_size)
             }
 
             ButtonSize.SMALL -> {
-                resources.getDimensionPixelSize(R.dimen.image_button_small_size)
+                tempSize = resources.getDimensionPixelSize(R.dimen.image_button_small_size)
+            }
+
+            ButtonSize.TINY -> {
+                tempSize = resources.getDimensionPixelSize(R.dimen.image_button_toolbar_tiny)
+                setButtonImagePadding(resources.getDimensionPixelSize(R.dimen.image_button_padding_tiny))
             }
 
             else -> {
-                resources.getDimensionPixelSize(R.dimen.image_button_size)
+                tempSize = resources.getDimensionPixelSize(R.dimen.image_button_size)
             }
         }
         binding.iconParent.layoutParams.height = tempSize
         binding.iconParent.layoutParams.width = tempSize
-
 
         sizeSet = true // Flag indicating that size has been set
         requestLayout()
@@ -103,17 +108,23 @@ class ImageButton : FrameLayout {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (!sizeSet && binding.iconParent.layoutParams != null) {
-            val size = when (buttonSize) {
+            val size: Int
+            when (buttonSize) {
                 ButtonSize.BIG -> {
-                    resources.getDimensionPixelSize(R.dimen.image_button_big_size)
+                    size = resources.getDimensionPixelSize(R.dimen.image_button_big_size)
                 }
 
                 ButtonSize.SMALL -> {
-                    resources.getDimensionPixelSize(R.dimen.image_button_small_size)
+                    size = resources.getDimensionPixelSize(R.dimen.image_button_small_size)
+                }
+
+                ButtonSize.TINY -> {
+                    size = resources.getDimensionPixelSize(R.dimen.image_button_toolbar_tiny)
+                    setButtonImagePadding(resources.getDimensionPixelSize(R.dimen.image_button_padding_tiny))
                 }
 
                 else -> {
-                    resources.getDimensionPixelSize(R.dimen.image_button_size)
+                    size = resources.getDimensionPixelSize(R.dimen.image_button_size)
                 }
             }
             binding.iconParent.layoutParams.height = size
@@ -121,9 +132,18 @@ class ImageButton : FrameLayout {
         }
     }
 
+    private fun setButtonImagePadding(paddingPX: Int) {
+        binding.buttonImage.setPadding(
+            paddingPX,
+            paddingPX,
+            paddingPX,
+            paddingPX
+        )
+    }
 }
 
 enum class ButtonSize {
+    TINY,
     SMALL,
     NORMAL,
     BIG
