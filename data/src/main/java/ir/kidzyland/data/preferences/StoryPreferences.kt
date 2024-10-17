@@ -184,7 +184,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
      */
 
     var nightMode: String?
-        get() = sharedPreferences.getString(PREF_NIGHT_MODE, "auto")
+        get() = sharedPreferences.getString(PREF_NIGHT_MODE, "AUTO")
         set(value) = sharedPreferences.edit {
             it.putString(PREF_NIGHT_MODE, value)
         }
