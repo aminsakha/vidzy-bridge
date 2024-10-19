@@ -69,7 +69,7 @@
     <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
     <string name="login_enter_name_hint">اسمت چیه</string>
-    <string name="login_mobile_number_hint">۰۹.........</string>
+    <string name="login_mobile_number_hint">۰۹................</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">برو بریم</string>
     <string name="login_validate_code_description">لطفا کد پیامک شده رو وارد کن</string>
@@ -107,6 +107,7 @@
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
 
     <!--Home-->
+    <string name="home_page_edit_text_hint">نام کارتون</string>
 
     <!--edit profile-->
     <string name="dialog_update_buy_subscription">خرید اشتراک</string>
@@ -174,7 +175,7 @@
     <string name="single_download_is_started">دانلود شروع شد.</string>
     <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="single_ads_text">بعد از تبلیغ</string>
-    <string name="single_play_trailer">پخش پیش نمایش</string>
+    <string name="single_play_trailer">پیش نمایش</string>
     <string name="single_share_video">اشتراک گذاری</string>
     <string name="single_download_video">دانلود</string>
     <string name="single_is_download_video">دانلود شده</string>
@@ -226,6 +227,7 @@
     <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
     <string name="subscription_activity_toman">"  تومان "</string>
+    <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
 
 
     <!--grid video list activity -->
@@ -260,9 +262,12 @@
 
     <!--film videos-->
     <string name="film_page_title"> سینمایی ها</string>
+    <string name="film_page_edit_text_hint">نام فیلم سینمایی</string>
+
 
     <!--collection videos-->
     <string name="collection_page_title">سریال ها</string>
+    <string name="collection_page_edit_text_hint">نام سریال</string>
 
     <!-- reservation dialog -->
     <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>

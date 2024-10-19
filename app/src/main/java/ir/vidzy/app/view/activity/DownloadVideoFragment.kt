@@ -285,13 +285,11 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
                 binding.downloadsList.adapter?.let {
                     binding.noVideoImageView.gone()
                     binding.noVideosTextView.gone()
-                    binding.noVideosHolder.gone()
                     (it as DownloadVideoAdapter).updateDownloadListItems(videos)
                 }
             } else {
                 binding.noVideoImageView.show()
                 binding.noVideosTextView.show()
-                binding.noVideosHolder.show()
                 binding.downloadsList.gone()
             }
         }

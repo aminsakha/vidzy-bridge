@@ -3,13 +3,15 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     init {
@@ -26,6 +28,14 @@ class SplashViewModel @Inject constructor(
         viewModelScope.launch {
             updateRepositoryUseCases.resetCheckUpdateFlag()
         }
+    }
+
+    /**
+     * evens
+     */
+
+    fun sendScreenViewEvent(screenName: String?) {
+        eventManager.sendScreenViewEvent(screenName)
     }
 
 }

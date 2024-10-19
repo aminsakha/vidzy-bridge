@@ -282,12 +282,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     },
                     onCloseClicked = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             }
@@ -300,12 +302,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     },
                     onCloseClicked = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             }
@@ -487,7 +491,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         intent?.extras?.apply {
 
             if (containsKey(EXTRA_VIDEO)) {
-                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(EXTRA_IS_OFFLINE_PLAYER_TYPE))
+                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(
+                        EXTRA_IS_OFFLINE_PLAYER_TYPE
+                    )
+                )
                     viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
                 else
                     viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)

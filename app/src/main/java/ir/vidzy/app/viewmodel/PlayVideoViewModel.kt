@@ -484,26 +484,12 @@ class PlayVideoViewModel @Inject constructor(
      * send events
      */
 
-    fun sendStartDownloadVideo() {
-        if (::videoModel.isInitialized) {
-            eventManager.sendDownloadStart(videoModel.title)
-        }
-    }
 
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
         viewModelScope.launch {
             videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
         }
-    }
-
-    fun sendOpenSubscriptionFromSinglePage() {
-        eventManager.openSubscriptionFromSinglePage()
-
-    }
-
-    private fun sendClickOnFave(title: String) {
-        eventManager.clickOnFave(title)
     }
 
     fun sendEndVideoEvent() {
@@ -514,28 +500,12 @@ class PlayVideoViewModel @Inject constructor(
         eventManager.endAdsSinglePage(videoHash)
     }
 
-    fun sendClickOnShare() {
-        eventManager.clickOnShare(getVideoTitle())
-    }
-
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
     private fun sendIsBoughtSubscription() {
         eventManager.sendIsBoughtSubscription()
     }
 
     private fun sendPaymentIsNotSuccessful() {
         eventManager.paymentIsNotSuccessful()
-    }
-
-    fun sendClickOnDownloadIcon(name: String) {
-        eventManager.clickOnDownloadIconSinglePage(name)
-    }
-
-    fun sendClickOnInternalDownloadIcon(name: String) {
-        eventManager.clickOnInternalDownloadIconSinglePage(name)
     }
 
     fun sendClickOnSkippIcon(videoHash: String) {
@@ -552,22 +522,6 @@ class PlayVideoViewModel @Inject constructor(
 
     fun sendClickOnNoPremiumTimeDialog() {
         eventManager.clickOnNoPremiumTimeDialog()
-    }
-
-    fun sendClickOnYesPremiumDownloadDialog() {
-        eventManager.clickOnYesPremiumDownloadDialog()
-    }
-
-    fun sendClickOnNoPremiumDownloadDialog() {
-        eventManager.clickOnNoPremiumDownloadDialog()
-    }
-
-    fun sendClickOnRelatedVideo() {
-        eventManager.clickOnRelatedVideo()
-    }
-
-    fun sendClickOnPlayButtonEvent() {
-        eventManager.clickOnPlayButtonEvent(videoModel.title)
     }
 
     fun send25PercentIsWatched(title: String) {

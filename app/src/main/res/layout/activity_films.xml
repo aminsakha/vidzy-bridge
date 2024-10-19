@@ -7,11 +7,14 @@
     tools:context=".view.activity.FilmsActivity">
 
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/primary_color_purple_500"
-        android:scaleType="centerCrop" />
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
@@ -34,7 +37,7 @@
 
                     <ir.vidzy.app.view.widget.ImageButton
                         android:id="@+id/btnBack"
-                        style="@style/ImageButton"
+                        style="@style/ImageButton.Small"
                         android:layout_marginLeft="@dimen/margin_padding_small"
                         android:layout_marginTop="@dimen/margin_padding_small"
                         android:elevation="2dp"
@@ -44,24 +47,27 @@
 
 
                     <TextView
-                        style="@style/Text.White.Bold"
+                        style="@style/Text.Purple.Bold"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:elevation="1dp"
                         android:text="@string/film_page_title"
-                        android:textSize="@dimen/text_size_xNormal"
+                        android:textSize="@dimen/text_size_normal"
                         android:padding="@dimen/margin_padding_small"
-                        android:layout_marginRight="@dimen/margin_padding_normal"
+                        android:layout_marginRight="@dimen/margin_padding_small"
                         android:background="@drawable/bg_page_title"
-                        app:layout_constraintBottom_toBottomOf="@id/bannersList"
+                        app:layout_constraintBottom_toBottomOf="@id/btnBack"
+                        app:layout_constraintTop_toTopOf="@id/btnBack"
                         app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toBottomOf="@id/bannersList" />
+                         />
 
                     <org.imaginativeworld.whynotimagecarousel.ImageCarousel
                         android:id="@+id/bannersList"
                         android:layout_width="wrap_content"
-                        android:layout_height="200dp"
+                        android:layout_height="0dp"
+                        app:layout_constraintDimensionRatio="2.18:1"
                         android:visibility="visible"
+                        app:showTopShadow="false"
                         app:infiniteCarousel="true"
                         app:autoPlay="true"
                         app:touchToPause="true"
@@ -109,7 +115,7 @@
                     layout="@layout/search_video_layout"
                     android:layout_marginLeft="@dimen/margin_padding_normal"
                     android:layout_marginRight="@dimen/margin_padding_normal"
-                    android:layout_marginTop="@dimen/margin_padding_xxNormal"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintRight_toRightOf="parent" />

@@ -53,14 +53,14 @@ open class BaseDialog : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-/*        mBlurEngine = BlurDialogEngine(activity)
+        mBlurEngine = BlurDialogEngine(activity)
         mBlurEngine?.apply {
             setBlurRadius(3)
             setDownScaleFactor(3f)
             debug(false)
             setBlurActionBar(true)
             setUseRenderScript(true)
-        }*/
+        }
     }
 
     override fun onAttach(context: Context) {

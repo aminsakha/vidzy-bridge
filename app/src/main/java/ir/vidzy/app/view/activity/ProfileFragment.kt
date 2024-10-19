@@ -91,12 +91,6 @@ class ProfileFragment : BaseFragment() {
                 })
         binding.favouritesRecyclerView.adapter = adapter
 
-        //setting icon badge
-        if (viewModel.settingIconIsClicked())
-            binding.settingIconBadge.gone()
-        else
-            binding.settingIconBadge.show()
-
 
         binding.editAvatar.setTvFocusableChange()
         binding.editAvatar.setVidzyClickListener {
@@ -163,7 +157,6 @@ class ProfileFragment : BaseFragment() {
 
         binding.btnSetting.setTvFocusableChange()
         binding.btnSetting.setVidzyClickListener {
-            viewModel.setSettingIconIsClicked()
             viewModel.sendClickOnSetting()
             SettingActivity.showSettingActivity(
                 requireActivity(),

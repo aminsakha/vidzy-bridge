@@ -106,12 +106,10 @@ class MainActivity : BaseActivity() {
 
     private fun initView() {
 
-        homeIconViewList.add(0, binding.btnShowProfile)
-        homeIconBackgroundViewList.add(0, binding.profileSelectedBackground)
-        homeIconViewList.add(1, binding.btnShowHome)
-        homeIconBackgroundViewList.add(1, binding.homeSelectedBackground)
-        homeIconViewList.add(2, binding.btnShowDownloads)
-        homeIconBackgroundViewList.add(2, binding.downloadsSelectedBackground)
+        homeIconViewList.add(0, binding.btnShowHome)
+        homeIconBackgroundViewList.add(0, binding.homeSelectedBackground)
+        homeIconViewList.add(1, binding.btnShowDownloads)
+        homeIconBackgroundViewList.add(1, binding.downloadsSelectedBackground)
 
         initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
@@ -240,7 +238,6 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
                     animateSelectedNavIcon(binding.btnShowDownloads)
-                    viewModel.clickOnPremiumIconHomePage()
                     showFragment(DownloadVideoFragment())
                 }
             }
@@ -422,7 +419,7 @@ class MainActivity : BaseActivity() {
 
     private fun animateSelectedNavIcon(selectedView: View) {
 
-        var selectedViewPosition = 0
+        var selectedViewPosition: Int? = null
 
         homeIconViewList.forEachIndexed { index, view ->
             if (view.id != selectedView.id) {
@@ -437,10 +434,12 @@ class MainActivity : BaseActivity() {
         }
 
         try {
-            YoYo.with(Techniques.ZoomIn).duration(400).playOn(selectedView)
-            homeIconBackgroundViewList[selectedViewPosition].show()
-            YoYo.with(Techniques.ZoomIn).duration(400)
-                .playOn(homeIconBackgroundViewList[selectedViewPosition])
+            selectedViewPosition?.let {
+                YoYo.with(Techniques.ZoomIn).duration(400).playOn(selectedView)
+                homeIconBackgroundViewList[it].show()
+                YoYo.with(Techniques.ZoomIn).duration(400)
+                    .playOn(homeIconBackgroundViewList[it])
+            }
             //todo , yoyo for background
         } catch (e: Exception) {
             Logger.d("${e.message}")
@@ -475,8 +474,8 @@ class MainActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         viewModel.stopMainInto()
+        super.onDestroy()
     }
 
     override fun onBackPressed() {

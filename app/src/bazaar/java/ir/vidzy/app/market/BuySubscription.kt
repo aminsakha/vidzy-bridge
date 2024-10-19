@@ -203,5 +203,7 @@ class BuySubscription @Inject constructor(
         return errorMassage
     }
 
+    override fun dispose() {}
+
 
 }

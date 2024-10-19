@@ -281,7 +281,7 @@ class HomeFragment : BaseFragment() {
         }
 
         binding.searchBox.clearTextIcon.setVidzyClickListener {
-            binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+            binding.searchBox?.searchVideoEditText?.hint = getString(R.string.home_page_edit_text_hint)
             binding.searchBox?.searchVideoEditText?.text?.clear()
             binding.searchNotFoundLayout?.root?.gone()
             binding.homeLists.adapter = homeAdapter
@@ -434,7 +434,7 @@ class HomeFragment : BaseFragment() {
                     }
 
                     HomeViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+                        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.home_page_edit_text_hint)
                         binding.searchBox?.searchVideoEditText?.text?.clear()
                         binding.homeLists.adapter = homeAdapter
                         binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
@@ -450,12 +450,12 @@ class HomeFragment : BaseFragment() {
     private fun handleBannerAction(bannerLink: String) {
         if (!bannerLink.isNullOrEmpty()) {
             if (bannerLink.contains(DEEPLINK_DOMAIN)) {
-                requireActivity().handleDeepLink(
+                activity?.handleDeepLink(
                     bannerLink,
                     Uri.parse(bannerLink),
                     onBuyingSubscription = {})
             } else {
-                requireActivity().openUrlInBrowser(bannerLink)
+                activity?.openUrlInBrowser(bannerLink)
             }
         }
     }
