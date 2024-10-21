@@ -200,6 +200,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG = "click_on_renewal_timer_dialog"
         private const val FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD =
             "click_on_forget_password_setting_page"
+        private const val FIREBASE_CLICK_ON_EPISODE =
+            "click_on_episode"
+        private const val FIREBASE_CLICK_ON_MOVIE_MOVIES_PAGE =
+            "click_on_movie_movies_page"
 
         // play video
         private const val FIREBASE_WATCHED_25_PERCENT = "watched_25_percent"
@@ -266,6 +270,24 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun clickOnForgetPassword() {
         ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_forget_password_setting_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD)
+
+    }
+
+    fun clickOnEpisode(name: String) {
+        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_episode")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_EPISODE, bundle)
+
+    }
+
+    fun clickOnMovieMoviesPage(name: String) {
+        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_movie_movies_page")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, name)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_MOVIE_MOVIES_PAGE, bundle)
 
     }
 
@@ -643,8 +665,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_AUTO_PLAY_TEASER, bundle)
     }
 
-    fun enterSinglePage() {
-        sendFirebaseEvent(FIREBASE_ENTER_SINGLE_PAGE)
+    fun enterSinglePage(name: String?) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
+        sendFirebaseEvent(FIREBASE_ENTER_SINGLE_PAGE, bundle)
     }
 
     fun clickOnInternalDownloadIconSinglePage(name: String) {
