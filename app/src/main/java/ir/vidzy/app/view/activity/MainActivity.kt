@@ -120,7 +120,6 @@ class MainActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        viewModel.checkProgressiveDownloaderFiles(this)
 
         binding.btnShowProfile.setTvFocusableChange()
 

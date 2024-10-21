@@ -33,17 +33,16 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
     private val preferences: VidzyPreferences,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val settingRepositoryUseCase: SettingRepositoryUseCase
 ) : BaseViewModel() {
 
@@ -107,7 +106,7 @@ class MainViewModel @Inject constructor(
 
 
     fun checkProgressiveDownloaderFiles(context: Context) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             if (!updateRepositoryUseCases.isDeletedProgressiveDownloaderFiles()) {
                 //todo find and delete files
                 context.filesDir.listFiles()?.let { files ->
@@ -326,7 +325,7 @@ class MainViewModel @Inject constructor(
         eventManager.showPromotionBannerEvent()
     }
 
-    fun endPromotionVideoBannerEvent(){
+    fun endPromotionVideoBannerEvent() {
         eventManager.endPromotionVideoBannerEvent()
     }
 
@@ -373,7 +372,7 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnDownloadIconHomePage()
     }
 
-    fun clickOnHomeIconNavigation(){
+    fun clickOnHomeIconNavigation() {
         eventManager.clickOnHomeIconNavigation()
     }
 
