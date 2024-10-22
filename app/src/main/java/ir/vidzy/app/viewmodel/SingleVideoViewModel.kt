@@ -89,7 +89,6 @@ class SingleVideoViewModel @Inject constructor(
     init {
         videoIsDownloading.value = false
         isNotCompletedVideo.value = false
-        enterSinglePage(videoModel.title)
     }
 
 
@@ -124,7 +123,7 @@ class SingleVideoViewModel @Inject constructor(
 
 
         checkWatchingAndGetRelativeVideos()
-
+        enterSinglePage(videoModel.title)
     }
 
     fun getVideoData(videoId: Long) {
