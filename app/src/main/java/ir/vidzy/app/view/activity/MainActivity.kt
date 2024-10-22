@@ -455,7 +455,6 @@ class MainActivity : BaseActivity() {
 
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.loadHomeData()
         viewModel.checkForUpdate(this)
         viewModel.checkFirstTimeGettingPatentSetting()
     }
