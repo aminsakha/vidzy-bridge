@@ -63,7 +63,7 @@ class StoryListActivity : BaseActivity() {
             context: Context,
             tagTreeCode: String,
             tagModelName: String?,
-            collectionId: String?
+            collectionId: String?,
         ) {
             context.let {
                 val intent = Intent(context, StoryListActivity::class.java)
@@ -149,9 +149,8 @@ class StoryListActivity : BaseActivity() {
                 subTagsList.adapter?.let {
                     (it as SubCategoryAdapter).selectSubTag(0)
                     category.children[0].name?.let { childName ->
-                        viewModel.getStories(
-                            childName
-                        )
+                        viewModel.getStories(childName)
+                        viewModel.sendSelectSubCategoryEvent(childName)
                     }
                 }
             } else {
@@ -168,8 +167,10 @@ class StoryListActivity : BaseActivity() {
             subTagsList.itemAnimator = DefaultItemAnimator()
             subTagsList.setHasFixedSize(true)
             subTagsList.adapter =
-                SubCategoryAdapter(subTags.toMutableList(), onClick = { category ->
-                    category.name?.let { viewModel.getStories(it) }
+                SubCategoryAdapter(subTags.toMutableList(), onClick = { subCategory ->
+                    subCategory.name?.let { viewModel.getStories(it)
+                        viewModel.sendSelectSubCategoryEvent(it)
+                    }
                 })
             subTagsList.show()
             YoYo.with(Techniques.FadeIn).duration(300).playOn(subTagsList)
