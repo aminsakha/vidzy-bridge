@@ -2,6 +2,7 @@ package ir.kidzyland.story.viewmodel
 
 import android.os.Handler
 import android.text.TextUtils
+import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -109,7 +110,7 @@ class LoginViewModel @Inject constructor(
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
-    var advertingId : String? = null
+    var advertingId: String? = null
 
     init {
         advertingId = profileRepositoryUseCase.getAdvertisingId()
@@ -472,6 +473,9 @@ class LoginViewModel @Inject constructor(
     }
 
     fun requestForOtpForParent() {
+
+        Log.d("MOBILE_NUMBER", "requestForOtpForParent = $mobileNumber")
+
         if (!canSendCodeAgain())
             return
         startLoading()
@@ -533,12 +537,14 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun verifyOtpForParent() {
-        if (!isOTPCodeValid())
+    private fun verifyOtpForParent() {
+        if (!isOTPCodeValid()) {
             return
+        }
 
-        if (isLoading())
+        if (isLoading()) {
             return
+        }
 
         startLoading()
         viewModelScope.launch {
