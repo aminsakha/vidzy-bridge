@@ -131,11 +131,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             btnLoginAction.setStoryClickListener {
                 when {
                     viewModel.isEnterPhoneNumState() -> {
-                        viewModel.getDependentUsers()
+                        viewModel.requestOtpForParent()
                     }
 
                     viewModel.isEnterUserDataState() -> {
-                        viewModel.sendOtpOrCreateChild()
+                        viewModel.createNewChild()
                     }
 
                     viewModel.isDependentUsersState() -> {
@@ -148,7 +148,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     }
 
                     else -> {
-                        viewModel.confirmOtpOrVerifyParent()
+                        viewModel.verifyOtpForParent()
                     }
                 }
             }
@@ -351,7 +351,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         otp?.let {
             val otpCodeString = extractSixDigitNumber(it)
             val otpCode = otpCodeString?.toIntOrNull()
-            otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+            otpCode?.let { code -> viewModel.setRetrievedOtpCode(code.toString()) }
         }
 
         smsReceiver?.let {
