@@ -113,6 +113,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_DOWNLOAD_STORY_DURATION = "download_story_duration"
         private const val FIREBASE_SHOW_STORY_TEXT = "show_story_text"
         private const val FIREBASE_SHOW_STORY_INFO = "show_story_info"
+        private const val FIREBASE_CHANGE_NIGHT_MODE = "change_night_mode"
 
 
 
@@ -204,6 +205,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_DOWNLOAD_STORY_DURATION = "9gfcpe"
         private const val AD_TRACE_SHOW_STORY_TEXT = "wf1682"
         private const val AD_TRACE_SHOW_STORY_INFO = "292b7x"
+        private const val AD_TRACE_CHANGE_NIGHT_MODE = "krfcr3"
+
     }
 
     fun loginReasonOpen() {
@@ -472,6 +475,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_SCREEN_TIME, hashMap)
+    }
+
+    fun userChangedNightMode(mode: String) {
+        Logger.d(ANALYTICS_EVENTS, " :userChangedNightMode(), title :$mode")
+
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, mode)
+        sendFirebaseEvent(FIREBASE_CHANGE_NIGHT_MODE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = mode
+        sendAdTraceEvent(AD_TRACE_CHANGE_NIGHT_MODE, hashMap)
     }
 
     fun openListPageEvent() {

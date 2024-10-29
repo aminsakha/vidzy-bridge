@@ -10,22 +10,27 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
 
     var nightModeSwitch: MutableLiveData<String> = MutableLiveData()
 
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
-    }
-
     fun setNighMode(nightMode: NightMode) {
         profileRepositoryUseCase.setNightMode(nightMode.name)
         nightModeSwitch.value = nightMode.name
+        sendUserChangedNightModeEvent(nightMode.name)
     }
 
     fun checkNightModeForSwitch() {
         nightModeSwitch.value = profileRepositoryUseCase.getNightMode()
+    }
+
+    private fun sendUserChangedNightModeEvent(mode: String) {
+        eventManager.userChangedNightMode(mode)
+    }
+
+    fun sendScreenViewEvent(activityName: String) {
+        eventManager.sendScreenViewEvent(activityName)
     }
 }
