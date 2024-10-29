@@ -199,7 +199,7 @@ class NewsActivity : BaseActivity() {
                         StoryDetailsActivity.showStory(
                             this,
                             it.toLong(),
-                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                            storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
                         )
                     } catch (e: NumberFormatException) {
                         finish()
@@ -272,7 +272,7 @@ class NewsActivity : BaseActivity() {
                 StoryDetailsActivity.showStory(
                     this,
                     it,
-                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                    storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
                 )
             }.also {
                 hideLoading()
