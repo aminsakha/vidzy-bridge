@@ -218,7 +218,8 @@ class StoryListActivity : BaseActivity() {
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
                         story.entityId,
-                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+                        story.submitted
                     )
                 })
 
