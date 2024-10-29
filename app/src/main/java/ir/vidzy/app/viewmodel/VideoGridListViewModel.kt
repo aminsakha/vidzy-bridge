@@ -134,16 +134,16 @@ class VideoGridListViewModel @Inject constructor(
      * Firebase Events
      */
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
     private fun sendOpenSeasonEpisodesEvent(title: String) {
         eventManager.openSeasonEvent(title)
     }
 
     fun enterCharacterDataActivity(characterName: String) {
         eventManager.enterCharacterDataActivity(characterName)
+    }
+
+    fun clickOnEpisode(name: String) {
+        eventManager.clickOnEpisode(name)
     }
 
     fun sendEventToFirebase() {

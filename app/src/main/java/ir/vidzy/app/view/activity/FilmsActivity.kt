@@ -141,6 +141,7 @@ class FilmsActivity : BaseActivity() {
 
 
         filmsAdapter = FilmsAdapter(itemWidth, mutableListOf(), onClick = { film ->
+            viewModel.clickOnMovieMoviesPage(film.title)
             SingleVideoActivity.showVideo(this@FilmsActivity, film)
         }, this@FilmsActivity)
         binding.filmsList.apply {
@@ -168,7 +169,8 @@ class FilmsActivity : BaseActivity() {
         }
 
         binding.searchBox?.clearTextIcon?.setVidzyClickListener {
-            binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
+            binding.searchBox?.searchVideoEditText?.hint =
+                getString(R.string.film_page_edit_text_hint)
             binding.searchBox?.searchVideoEditText?.text?.clear()
             binding.searchNotFoundLayout.root.gone()
             binding.filmsList.adapter = filmsAdapter
@@ -206,7 +208,8 @@ class FilmsActivity : BaseActivity() {
                     }
 
                     FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
+                        binding.searchBox?.searchVideoEditText?.hint =
+                            getString(R.string.film_page_edit_text_hint)
                         binding.searchBox?.searchVideoEditText?.text?.clear()
                         binding.filmsList.adapter = filmsAdapter
                         binding.filmsList.show()

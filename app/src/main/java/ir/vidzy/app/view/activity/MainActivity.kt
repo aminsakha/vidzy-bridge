@@ -120,7 +120,6 @@ class MainActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        viewModel.checkProgressiveDownloaderFiles(this)
 
         binding.btnShowProfile.setTvFocusableChange()
 
@@ -456,7 +455,6 @@ class MainActivity : BaseActivity() {
 
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.loadHomeData()
         viewModel.checkForUpdate(this)
         viewModel.checkFirstTimeGettingPatentSetting()
     }
