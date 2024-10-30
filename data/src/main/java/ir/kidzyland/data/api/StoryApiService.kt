@@ -139,6 +139,19 @@ interface StoryApiService {
         @Query("collectionId") collectionId: Long? = null
     ): GenericResponse<StoryListResponse>
 
+    @NeedAuthentication
+    @GET("/api/Story/GetAllSubmittedAudioStories")
+    suspend fun GetAllSubmittedAudioStories(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20
+    ): GenericResponse<StoryListResponse>
+
+    @GET("/api/Story/GetAllSubmittedAudioStoriesForGuest")
+    suspend fun GetAllSubmittedAudioStoriesForGuest(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20
+    ): GenericResponse<StoryListResponse>
+
     @GET("/api/Story/GetAllCollectionAudioStoriesForGuest")
     suspend fun getAllCollectionAudioStoriesForGuest(
         @Query("page") page: Int = 1,

@@ -438,8 +438,8 @@ class RemoteStoryDataSource @Inject constructor(
             storyApiService.getSingleStoryForGuest(entityId)
     }
 
-    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
-        return when (val response = tagTreeApiService.getAllStoryDynamicTagTree()) {
+    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> {
+        return when (val response = tagTreeApiService.getAllStoryDynamicTagTree(limitedCategories)) {
             is NetworkResponse.Success -> {
                 val tagTrees = response.body.entities
                 tagTrees?.let { items ->

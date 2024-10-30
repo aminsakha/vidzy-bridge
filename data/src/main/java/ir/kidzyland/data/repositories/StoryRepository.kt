@@ -83,8 +83,8 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getSuggestedStoriesForSearch(code)
     }
 
-    override suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
-        return storyDataSource.getAllStoryDynamicTagTree()
+    override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> {
+        return storyDataSource.getAllStoryDynamicTagTree(limitedCategories)
     }
 
     override fun getAllProducts(

@@ -164,8 +164,8 @@ class StoryDataSource @Inject constructor(
             storyDurationTime
         )
 
-    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> =
-        remoteStoryDataSource.getAllStoryDynamicTagTree()
+    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> =
+        remoteStoryDataSource.getAllStoryDynamicTagTree(limitedCategories)
 
     fun getAllProducts(
         name: String?,

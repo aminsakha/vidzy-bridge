@@ -57,7 +57,9 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSuggestedStoriesForSearch(code: String?) = iStoryRepository.getSuggestedStoriesForSearch(code)
 
-    suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
+    suspend fun getAllStoryDynamicTagTree(
+        limitedCategories: List<String>? = null
+    ) = iStoryRepository.getAllStoryDynamicTagTree(limitedCategories)
 
     fun getAllProducts(
         name: String?,
