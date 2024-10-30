@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -29,7 +28,6 @@ import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
@@ -44,16 +42,21 @@ class LoginViewModel @Inject constructor(
         private const val MAX_DEPENDENT_USERS_COUNT = 2
         private const val OTP_CODE_LENGTH = 6
 
-        private const val SEND_OTP_CODE_LIMIT = 120 //2 minutes
+        private const val SEND_OTP_CODE_LIMIT = 120 // 2 minutes
 
         var userRegisterStartTime: Long = 0
     }
 
-
-    enum class LoginState { SHOW_LOGIN_INFO, ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
-
-
-    private var childLoginProcess: Boolean = false
+    enum class LoginState {
+        SHOW_LOGIN_INFO,
+        ENTER_PHONE_NUM,
+        DEPENDENT_USERS_LOGIN,
+        ENTER_USER_DATA,
+        VALIDATE_OTP_CODE,
+        SUCCESSFUL_LOGIN,
+        ABOUT_US,
+        PRIVACY_POLICY
+    }
 
     var storyModel: StoryModel? = null
     var storyId: Long? = null
@@ -89,7 +92,7 @@ class LoginViewModel @Inject constructor(
         this.username = username
     }
 
-    //timer
+    // timer
     var secondsToSendCodeAgain = 0
     val timerUpdated: MutableLiveData<Int> = MutableLiveData()
     val clearOtpView: MutableLiveData<Boolean> = MutableLiveData()
@@ -100,20 +103,19 @@ class LoginViewModel @Inject constructor(
 
     val avatars: MutableLiveData<MutableList<String>> = MutableLiveData()
 
-    var backPressedDisabled = MutableLiveData<Boolean>()
+    private var backPressedDisabled = MutableLiveData<Boolean>()
 
     val startListeningForOtp: MutableLiveData<Boolean> = MutableLiveData()
-    val retrivedOtpCode: MutableLiveData<String> = MutableLiveData()
+    val retrievedOtpCode: MutableLiveData<String> = MutableLiveData()
 
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
     val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
-    var advertingId : String? = null
+    var advertingId: String? = null
 
     init {
         advertingId = profileRepositoryUseCase.getAdvertisingId()
-        childLoginProcess = false
         getFirebaseToken()
         showLoginInfo()
         dependentUsers.value = arrayListOf()
@@ -131,37 +133,6 @@ class LoginViewModel @Inject constructor(
         return profileRepositoryUseCase.getNightMode() == NightMode.NIGHT.name
     }
 
-    /**
-     * Handle flow of login
-     */
-    fun requestOtpOrLoginChild() {
-        if (childLoginProcess)
-            childLogin()
-        else
-            requestForOtp()
-    }
-
-    fun sendOtpOrCreateChild() {
-        if (childLoginProcess)
-            createNewChild()
-        else
-            sendOtpCode()
-    }
-
-    fun confirmOtpOrVerifyParent() {
-        if (childLoginProcess)
-            verifyOtpForParent()
-        else
-            confirmOtpCode()
-    }
-
-    fun requestOtpForChildOrParent() {
-        if (childLoginProcess)
-            requestForOtpForParent()
-        else
-            requestForOtp()
-    }
-
     fun canCreateNewUser() = dependentUsers.value?.size!! < MAX_DEPENDENT_USERS_COUNT
 
     private fun getSavedLoggedInData() {
@@ -172,10 +143,10 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-
     fun resetLoginProcess() {
-        if (currentState.value == LoginState.SUCCESSFUL_LOGIN)
+        if (currentState.value == LoginState.SUCCESSFUL_LOGIN) {
             return
+        }
 
         mobileNumber = ""
         username = ""
@@ -184,7 +155,6 @@ class LoginViewModel @Inject constructor(
         lastStates = mutableListOf()
         currentState.value = LoginState.ENTER_PHONE_NUM
     }
-
 
     // navigation through fragments
     private fun showDependentUsersLogin() {
@@ -249,8 +219,9 @@ class LoginViewModel @Inject constructor(
     }
 
     fun backToTheLastState() {
-        if (currentState.value == LoginState.ENTER_PHONE_NUM)
+        if (currentState.value == LoginState.ENTER_PHONE_NUM) {
             sendBackPressedOnMobileEntryPageEvent()
+        }
         isUserExists = false
         secondsToSendCodeAgain = 0
         currentState.value = lastStates.last()
@@ -333,32 +304,31 @@ class LoginViewModel @Inject constructor(
         return true
     }
 
-
     fun clearFields() {
         // because it called each time view created
         errorEvent.value = ErrorEvent(text = "")
     }
 
-
-    fun setRetivedOtpCode(code: String) {
-        retrivedOtpCode.value = code
+    fun setRetrievedOtpCode(code: String) {
+        retrievedOtpCode.value = code
     }
 
     /**
      * Login api
      */
-    fun getMyChildren() {
+    private fun getMyChildren() {
         viewModelScope.launch {
-            when (val result = mobileNumber.let {
-                authRepositoryUseCase.getMyChildren(
-                    parentToken,
-                    mobileNumber = it
-                )
-            }.also { stopLoading() }) {
+            when (
+                val result = mobileNumber.let {
+                    authRepositoryUseCase.getMyChildren(
+                        parentToken,
+                        mobileNumber = it
+                    )
+                }.also { stopLoading() }
+            ) {
                 is Result.Success -> {
                     resetAndStartTimer()
-                    sendMobileNumberEvent()
-                    if (result.data.isNullOrEmpty()) {
+                    if (result.data.isEmpty()) {
                         showEnterUserData()
                     } else {
                         dependentUsers.value = result.data.map { dependentUser ->
@@ -382,19 +352,20 @@ class LoginViewModel @Inject constructor(
     }
 
     fun askForGuestCredit(androidId: String) {
-
         startLoading()
         viewModelScope.launch {
-
-            when (val result = profileRepositoryUseCase.askForGuestCredit(
-                androidId
-            )) {
+            when (
+                val result = profileRepositoryUseCase.askForGuestCredit(
+                    androidId
+                )
+            ) {
                 is Result.Success -> {
-                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount) > 0)
+                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount) > 0) {
                         freePlayRemainingCount.value =
                             profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount
-                    else
+                    } else {
                         freePlayRemainingCount.value = 0
+                    }
 
                     canPlay = result.data.canPlay
                 }
@@ -422,104 +393,26 @@ class LoginViewModel @Inject constructor(
         this.advertingId = advertingId
     }
 
-    fun getDependentUsers() {
-        if (!isMobileNumberValid())
+    fun requestOtpForParent() {
+        if (!isMobileNumberValid() || !canSendCodeAgain()) {
             return
-
-        if (isLoading())
+        }
+        if (isLoading()) {
             return
-
+        }
         startLoading()
         viewModelScope.launch {
-            when (val result = mobileNumber.let {
-                authRepositoryUseCase.getDependentUsers(
-                    mobileNumber = it
-                )
-            }) {
+            startListeningForOtp.value = true
+            when (
+                val result =
+                    authRepositoryUseCase.requestOTPForParent(
+                        mobileNumber = mobileNumber
+                    ).also {
+                        stopLoading()
+                    }
+            ) {
                 is Result.Success -> {
                     sendMobileNumberEvent()
-                    if (result.data.isNullOrEmpty()) {
-                        showEnterUserData()
-                    } else {
-                        dependentUsers.value = result.data.map { dependentUser ->
-                            dependentUser.toPresentation()
-                        }.toMutableList()
-                        showDependentUsersLogin()
-                    }
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.TestUser -> {
-                            // show successful login
-                            stopLoading()
-                            showSuccessLogin()
-                        }
-
-                        is Error.UpgradeRequiredClient -> {
-                            childLoginProcess = true
-                            requestForOtpForParent()
-                        }
-
-                        else -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
-                    }
-                }
-            }
-            stopLoading()
-        }
-    }
-
-    fun requestForOtpForParent() {
-        if (!canSendCodeAgain())
-            return
-        startLoading()
-        viewModelScope.launch {
-            startListeningForOtp.value = true
-            when (val result =
-                authRepositoryUseCase.requestOTPForParent(
-                    mobileNumber = mobileNumber
-                )
-                    .also { stopLoading() }) {
-                is Result.Success -> {
-                    sendOtpCodeEvent()
-                    if (!isValidateOtpState()) {
-                        showValidateOtp()
-                    }
-                    resetAndStartTimer()
-                }
-
-                is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
-                }
-            }
-        }
-    }
-
-    fun requestForOtp() {
-        if (!canSendCodeAgain())
-            return
-        viewModelScope.launch {
-            val childUserName = when (isNewUser) {
-                true -> {
-                    ""
-                }
-
-                else -> {
-                    username
-                }
-            }
-            Logger.d("requestForOtp : childUserName $childUserName")
-            startListeningForOtp.value = true
-            when (val result =
-                authRepositoryUseCase.requestOTP(
-                    childName = childUserName,
-                    mobileNumber = mobileNumber
-                )
-                    .also { stopLoading() }) {
-                is Result.Success -> {
-                    sendOtpCodeEvent()
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
@@ -534,19 +427,23 @@ class LoginViewModel @Inject constructor(
     }
 
     fun verifyOtpForParent() {
-        if (!isOTPCodeValid())
+        if (!isOTPCodeValid()) {
             return
+        }
 
-        if (isLoading())
+        if (isLoading()) {
             return
-
+        }
+        sendOtpCodeEvent()
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.verifyOtpForParent(
-                    mobileNumber = mobileNumber,
-                    code = otpCode
-                )) {
+            when (
+                val result =
+                    authRepositoryUseCase.verifyOtpForParent(
+                        mobileNumber = mobileNumber,
+                        code = otpCode
+                    )
+            ) {
                 is Result.Success -> {
                     parentToken = result.data.parentToken
                     idToken = result.data.idToken
@@ -561,40 +458,6 @@ class LoginViewModel @Inject constructor(
             }
         }
     }
-
-    fun confirmOtpCode() {
-        if (!isOTPCodeValid())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.confirmOTP(
-                    code = otpCode,
-                    mobileNumber = mobileNumber,
-                    name = nickname.value.toString(),
-                    age = userAge,
-                    avatar = userAvatar,
-                    deviceId = deviceId,
-                    isNewUser = isNewUser
-                )) {
-                is Result.Success -> {
-                    getTokenEvent()
-                    showSuccessLogin()
-                }
-
-                is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
-                    sendWrongOrExpiredOTPCodeErrorEvent()
-                }
-            }
-            stopLoading()
-        }
-    }
-
 
     fun createNewChild() {
         val newName = nickname.value.toString()
@@ -614,57 +477,32 @@ class LoginViewModel @Inject constructor(
             return
         }
 
-        if (!isUserAgeValid() || !isMobileNumberValid() || !isNicknameValid() || !isUserAvatarValid())
+        if (!isUserAgeValid() || !isMobileNumberValid() || !isNicknameValid() || !isUserAvatarValid()) {
             return
+        }
 
         sendUserInfoEvent()
         createChild()
     }
 
-    fun sendOtpCode() {
-        val newName = nickname.value.toString()
-        if (!isNameOk(newName)) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_no_name)
-            sendEmptyNameErrorEvent()
-            return
-        } else if (newName.onlyContainNumber()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-            return
-        } else if (newName.containPhoneNumber()) {
-            errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-            return
-        } else if (newName.containForbiddenNames()) {
-            errorEvent.value = ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
+    private fun createChild() {
+        if (isLoading()) {
             return
         }
-
-        if (!isUserAgeValid() || !isMobileNumberValid() || !isNicknameValid() || !isUserAvatarValid())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
-        sendUserInfoEvent()
-        requestForOtp()
-    }
-
-    fun createChild() {
-        if (isLoading())
-            return
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.createChild(
-                    parentToken = parentToken,
-                    mobileNumber = mobileNumber,
-                    nickname = nickname.value.toString(),
-                    idToken = idToken,
-                    deviceId = deviceId,
-                    avatar = userAvatar,
-                    age = userAge
-                )) {
+            when (
+                val result =
+                    authRepositoryUseCase.createChild(
+                        parentToken = parentToken,
+                        mobileNumber = mobileNumber,
+                        nickname = nickname.value.toString(),
+                        idToken = idToken,
+                        deviceId = deviceId,
+                        avatar = userAvatar,
+                        age = userAge
+                    )
+            ) {
                 is Result.Success -> {
                     showSuccessLogin()
                     sendRegisteredChildAgeEvent(userAge.toString())
@@ -685,14 +523,16 @@ class LoginViewModel @Inject constructor(
     fun childLogin() {
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.childLogin(
-                    parentToken = parentToken,
-                    mobileNumber = mobileNumber,
-                    tokenId = idToken,
-                    ssoId = ssoId,
-                    deviceId = deviceId
-                )) {
+            when (
+                val result =
+                    authRepositoryUseCase.childLogin(
+                        parentToken = parentToken,
+                        mobileNumber = mobileNumber,
+                        tokenId = idToken,
+                        ssoId = ssoId,
+                        deviceId = deviceId
+                    )
+            ) {
                 is Result.Success -> {
                     getTokenEvent()
                     showSuccessLogin()
@@ -705,7 +545,6 @@ class LoginViewModel @Inject constructor(
             stopLoading()
         }
     }
-
 
     private fun canSendCodeAgain(): Boolean {
         return if (secondsToSendCodeAgain <= 0) {
@@ -731,8 +570,9 @@ class LoginViewModel @Inject constructor(
     private val updateSendAgainTimer = Runnable {
         secondsToSendCodeAgain -= 1
         timerUpdated.value = secondsToSendCodeAgain
-        if (secondsToSendCodeAgain > 0)
+        if (secondsToSendCodeAgain > 0) {
             startSendAgainTimer()
+        }
     }
 
     @VisibleForTesting
@@ -808,7 +648,6 @@ class LoginViewModel @Inject constructor(
 
     private var isAvatarsLoading: Boolean = false
 
-
     fun getAvatars(): MutableList<String> {
         return if (avatars.value.isNullOrEmpty()) {
             getAvatarsFromServer()
@@ -819,12 +658,15 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun getAvatarsFromServer() {
-        if (isAvatarsLoading)
+        if (isAvatarsLoading) {
             return
+        }
         viewModelScope.launch {
             isAvatarsLoading = true
-            when (val result =
-                profileRepositoryUseCase.getAvatarsForLogin().also { isAvatarsLoading = false }) {
+            when (
+                val result =
+                    profileRepositoryUseCase.getAvatarsForLogin().also { isAvatarsLoading = false }
+            ) {
                 is Result.Success -> {
                     val avatarList = result.data.map { it.toPresentation() }.toMutableList()
                     avatars.value = avatarList
@@ -836,14 +678,6 @@ class LoginViewModel @Inject constructor(
             }
         }
     }
-
-//    fun getGuestPlayRemainCount(): Int {
-//        return profileRepositoryUseCase.getGuestPlayRemainCount()
-//    }
-//
-//    fun isGuestAllowedToPlayStory(): Boolean {
-//        return getGuestPlayRemainCount() > 0
-//    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->

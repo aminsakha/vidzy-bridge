@@ -61,19 +61,18 @@ class StoryListViewModel @Inject constructor(
 
     init {
         isMute.value = MusicManager.getInstance().isMute
-        sendOpenListPageEvent() //todo
+        sendOpenListPageEvent()
     }
 
     fun getStories(
         categoryName: String,
         categoryModel: TagTreeModel? = null,
-        collectionId: Long? = null
+        collectionId: Long? = null,
     ) {
         selectedCollectionId = collectionId
-        if (categoryName == selectedCategory && noDataIsNotVisible)
+        if (categoryName == selectedCategory && noDataIsNotVisible) {
             return
-        sendSelectCategoryEvent(categoryName) //ToDo
-
+        }
 
         hasMoreStories = true
         pageNum = 1
@@ -95,11 +94,13 @@ class StoryListViewModel @Inject constructor(
             BuildConfig.LIST_TAG_ALL_CAT_ID -> getAllAudioStories()
 
             BuildConfig.LIST_TAG_NEW_CAT_ID,
-            BuildConfig.LIST_TAG_FAV_CAT_ID -> getStoriesByQuery(categoryCode, selectedCategory)
+            BuildConfig.LIST_TAG_FAV_CAT_ID,
+            -> getStoriesByQuery(categoryCode, selectedCategory)
 
             BuildConfig.LIST_SERIES_CAT_ID -> selectedCollectionId?.let {
                 getAllCollectionAudioStories(selectedCollectionId!!)
             }
+
             else -> getStoriesByCategory()
         }
     }
@@ -264,7 +265,7 @@ class StoryListViewModel @Inject constructor(
         getStoriesJob = storyRepositoryUseCase.getAllAudioStories(
 
             page = pageNum,
-            pageSize = 9,
+            pageSize = 15,
             null,
             null
         ).onEach { result ->
@@ -326,7 +327,7 @@ class StoryListViewModel @Inject constructor(
         getStoriesJob = storyRepositoryUseCase.getAllProducts(
             name = null,
             page = pageNum,
-            pageSize = 9,
+            pageSize = 15,
             tags = null,
             tagTrees = listOf(selectedCategory)
         ).onEach { result ->
@@ -416,19 +417,6 @@ class StoryListViewModel @Inject constructor(
     }
 
     /**
-     * toggle music mute-unMute
-     */
-    fun toggleMainIntro() {
-        if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
-            isMute.value = true
-        } else {
-            MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
-        }
-    }
-
-    /**
      * send firebase events
      */
 
@@ -440,8 +428,8 @@ class StoryListViewModel @Inject constructor(
         eventManager.openListPageErrorEvent()
     }
 
-    private fun sendSelectCategoryEvent(category: String) {
-        eventManager.selectCategoryEvent(category)
+    fun sendSelectSubCategoryEvent(subCategory: String) {
+        eventManager.selectSubCategoryEvent(subCategory)
     }
 
     fun sendSearchFromCategoryEvent() {

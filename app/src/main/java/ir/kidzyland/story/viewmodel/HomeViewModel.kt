@@ -81,9 +81,19 @@ class HomeViewModel @Inject constructor(
 
                 is Result.Error -> {
                     when (result.error) {
-                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                        is Error.NotFound -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                            sendOpenHomePageErrorEvent()
+                        }
+
+                        is Error.Internet -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        }
+
+                        else -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                            sendOpenHomePageErrorEvent()
+                        }
                     }
                 }
             }
@@ -206,11 +216,6 @@ class HomeViewModel @Inject constructor(
         profileRepositoryUseCase.setGuestPlayLimitCount(playLimitCount)
     }
 
-    fun sendOpenStoryAsGuestEvent(entityId: Long, title: String) {
-        eventManager.openStoryAsGuestEvent(entityId, title)
-    }
-
-
     fun sendSearchFromHomePageEvent() {
         eventManager.searchFromHomePage()
     }
@@ -231,5 +236,7 @@ class HomeViewModel @Inject constructor(
         eventManager.sendScreenViewEvent(activityName)
     }
 
-
+    fun sendSelectCategoryEvent(category: String) {
+        eventManager.selectCategoryEvent(category)
+    }
 }

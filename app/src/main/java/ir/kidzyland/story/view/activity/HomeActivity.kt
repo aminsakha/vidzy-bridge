@@ -246,6 +246,9 @@ class HomeActivity : BaseActivity() {
             categoryList.adapter =
                 GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
                     StoryListActivity.showList(this@HomeActivity, category)
+                    category.name?.let {
+                        viewModel.sendSelectCategoryEvent(category.name)
+                    }
                 })
         }
     }

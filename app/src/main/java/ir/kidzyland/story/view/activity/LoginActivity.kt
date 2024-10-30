@@ -103,24 +103,16 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         )
     }
 
-//    private fun getAndroidId() =
-//        Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
-
-
     private fun saveAdvertisingId() {
-//        if (viewModel.advertingId.isNullOrEmpty()) {
-            Logger.d("ADVERTISING", viewModel.advertingId.toString())
-
-            lifecycleScope.launch(Dispatchers.Main) {
-                val advertisingId = getAdvertisingId()
-                advertisingId?.let {
-                    viewModel.setAdvertisingId(advertisingId)
-                    viewModel.askForGuestCredit(viewModel.advertingId!!)
-                } ?: run {
-                    println("Failed to retrieve Advertising ID")
-                }
+        lifecycleScope.launch(Dispatchers.Main) {
+            val advertisingId = getAdvertisingId()
+            advertisingId?.let {
+                viewModel.setAdvertisingId(advertisingId)
+                viewModel.askForGuestCredit(viewModel.advertingId!!)
+            } ?: run {
+                println("Failed to retrieve Advertising ID")
             }
-//        }
+        }
     }
 
 
@@ -128,7 +120,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         try {
             val adInfo = AdvertisingIdClient.getAdvertisingIdInfo(applicationContext)
             adInfo.id
-        } catch (e: Exception) {
+        } catch (e: kotlin.Exception) {
             e.printStackTrace()
             null
         }
@@ -139,11 +131,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             btnLoginAction.setStoryClickListener {
                 when {
                     viewModel.isEnterPhoneNumState() -> {
-                        viewModel.getDependentUsers()
+                        viewModel.requestOtpForParent()
                     }
 
                     viewModel.isEnterUserDataState() -> {
-                        viewModel.sendOtpOrCreateChild()
+                        viewModel.createNewChild()
                     }
 
                     viewModel.isDependentUsersState() -> {
@@ -156,7 +148,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     }
 
                     else -> {
-                        viewModel.confirmOtpOrVerifyParent()
+                        viewModel.verifyOtpForParent()
                     }
                 }
             }
@@ -344,7 +336,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 }
             )
         } catch (e: java.lang.Exception) {
-            e.printStackTrace()
+            Logger.d("SmsRetriever start has error, ${e.stackTrace}")
         }
     }
 
@@ -359,7 +351,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         otp?.let {
             val otpCodeString = extractSixDigitNumber(it)
             val otpCode = otpCodeString?.toIntOrNull()
-            otpCode?.let { code -> viewModel.setRetivedOtpCode(code.toString()) }
+            otpCode?.let { code -> viewModel.setRetrievedOtpCode(code.toString()) }
         }
 
         smsReceiver?.let {

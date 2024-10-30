@@ -92,7 +92,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "guest_open_login_page_from_story"
         private const val FIREBASE_OPEN_STORY_AS_GUEST = "open_story_as_guest"
         private const val FIREBASE_GUEST_WANT_MORE_FREE_STORY = "guest_want_more_free_story"
-        private const val FIREBASE_SELECT_CATEGORY = "click_category"
+        private const val FIREBASE_SELECT_CATEGORY = "select_category"
+        private const val FIREBASE_SELECT_SUB_CATEGORY = "select_sub_category"
         private const val FIREBASE_ARRIVE_END_OF_STORIES_LIST = "arrive_end_of_stories_list"
         private const val FIREBASE_OPEN_DOWNLOAD_PAGE = "open_download_page"
         private const val FIREBASE_START_DOWNLOAD = "start_download"
@@ -112,6 +113,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_DOWNLOAD_STORY_DURATION = "download_story_duration"
         private const val FIREBASE_SHOW_STORY_TEXT = "show_story_text"
         private const val FIREBASE_SHOW_STORY_INFO = "show_story_info"
+        private const val FIREBASE_CHANGE_NIGHT_MODE = "change_night_mode"
 
 
 
@@ -128,7 +130,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
         private const val AD_TRACE_REGISTER_STORY_ERROR = "y2qxfi"
         private const val AD_TRACE_OPEN_LIST_PAGE = "66qjgg"
-        private const val AD_TRACE_OPEN_NEWS_PAGE = ""
+        private const val AD_TRACE_OPEN_NEWS_PAGE = "cq25cr"
         private const val AD_TRACE_OPEN_LIST_PAGE_ERROR = "p1dovd"
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
@@ -169,8 +171,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEARCH_STORY_RESULT = "s4dbsp"
         private const val AD_TRACE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "dg7rxj"
         private const val AD_TRACE_SEARCH_FROM_CATEGORY = "q6exj4"
-        private const val AD_TRACE_SEARCH_FROM_HOME_PAGE = ""
-        private const val AD_TRACE_SEARCH_FROM_NEWS_PAGE = ""
+        private const val AD_TRACE_SEARCH_FROM_HOME_PAGE = "99y85b"
+        private const val AD_TRACE_SEARCH_FROM_NEWS_PAGE = "258owi"
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"
         private const val AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON = "sizoc3"
@@ -182,13 +184,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_STORY_AS_GUEST = "lt3rll"
         private const val AD_TRACE_GUEST_WANT_MORE_FREE_STORY = "jmq1u3"
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
+        private const val AD_TRACE_SELECT_SUB_CATEGORY = "x3m46s"
         private const val AD_TRACE_ARRIVE_END_OF_STORIES_LIST = "k7upm1"
 
         private const val AD_TRACE_OPEN_DOWNLOAD_PAGE = "6ctqqf"
         private const val AD_TRACE_START_DOWNLOAD = "suhr99"
         private const val AD_TRACE_DELETE_DOWNLOADED_STORY = "0for0g"
-        private const val AD_TRACE_PAUSE_DOWNLOADED_STORY = ""
-        private const val AD_TRACE_RESUME_DOWNLOADED_STORY = ""
+        private const val AD_TRACE_PAUSE_DOWNLOADED_STORY = "iem85g"
+        private const val AD_TRACE_RESUME_DOWNLOADED_STORY = "95m0bz"
         private const val AD_TRACE_DOWNLOAD_DONE = "6tl0j2"
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
         private const val AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED = "bkjw0u"
@@ -202,6 +205,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_DOWNLOAD_STORY_DURATION = "9gfcpe"
         private const val AD_TRACE_SHOW_STORY_TEXT = "wf1682"
         private const val AD_TRACE_SHOW_STORY_INFO = "292b7x"
+        private const val AD_TRACE_CHANGE_NIGHT_MODE = "krfcr3"
+
     }
 
     fun loginReasonOpen() {
@@ -470,6 +475,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_PLAY_STORY_SCREEN_TIME, hashMap)
+    }
+
+    fun userChangedNightMode(mode: String) {
+        Logger.d(ANALYTICS_EVENTS, " :userChangedNightMode(), title :$mode")
+
+        val bundle = Bundle()
+        bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, mode)
+        sendFirebaseEvent(FIREBASE_CHANGE_NIGHT_MODE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = mode
+        sendAdTraceEvent(AD_TRACE_CHANGE_NIGHT_MODE, hashMap)
     }
 
     fun openListPageEvent() {
@@ -837,6 +854,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_SELECT_CATEGORY, hashMap)
     }
 
+    fun selectSubCategoryEvent(subCategory: String) {
+        Logger.d(ANALYTICS_EVENTS, " :selectSubCategoryEvent(), subCategory :$subCategory")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, subCategory)
+        }
+        sendFirebaseEvent(FIREBASE_SELECT_SUB_CATEGORY, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = subCategory
+        sendAdTraceEvent(AD_TRACE_SELECT_SUB_CATEGORY, hashMap)
+    }
+
     fun openDownloadPageEvent() {
         Logger.d(ANALYTICS_EVENTS, " :openDownloadPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_DOWNLOAD_PAGE)
@@ -1048,6 +1077,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         FROM_FAV_ACTIVITY("from favorite activity"),
         FROM_DOWNLOAD_ACTIVITY("from download activity"),
         FROM_LIST_ACTIVITY("from list activity"),
+        FROM_NEWS_ACTIVITY("from news activity"),
         FROM_SEARCH_ACTIVITY("from search activity"),
         FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),
         FROM_PLAYER_ACTIVITY_SUGGESTED_LIST("from player activity suggested list"),

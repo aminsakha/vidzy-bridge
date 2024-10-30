@@ -1,5 +1,6 @@
 package ir.kidzyland.story.util.services
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.PendingIntent
@@ -150,12 +151,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         // Initialize your ExoPlayer and other components here
         initialPlayer(applicationContext)
 
-        // Create a placeholder notification
-        val placeholderNotification = createPlaceholderNotification()
-
         // Start the service in the foreground with the placeholder notification
-        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, placeholderNotification)
-
+        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, createPlaceholderNotification())
 
         // Build a PendingIntent that can be used to launch the UI.
         //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
@@ -249,7 +246,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             )
 
                             duration = storyPlayer.duration
-                            Log.d("DURATION_S", "DURATION is set  onPrepareFromMediaId  ${storyPlayer.duration.millisToTimeString()}")
+                            Log.d(
+                                "DURATION_S",
+                                "DURATION is set  onPrepareFromMediaId  ${storyPlayer.duration.millisToTimeString()}"
+                            )
                             mediaSession.setMetadata(metadataBuilder.build())
                         }
                     }
@@ -386,7 +386,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                                 )
 
                                 mediaSession.setMetadata(metadataBuilder.build())
-                                Log.d("DURATION_S", "DURATION is set  onPlayerStateChanged  ${storyPlayer.duration.millisToTimeString()}")
+                                Log.d(
+                                    "DURATION_S",
+                                    "DURATION is set  onPlayerStateChanged  ${storyPlayer.duration.millisToTimeString()}"
+                                )
 
                                 sendStoryPreparationDurationEvent()
                             }
@@ -513,7 +516,25 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
     }
 
+    private fun isServiceRunning(): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        for (service in manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (MediaPlaybackService::class.java.name.equals(service.service.className)) {
+                return true
+            }
+        }
+        return false
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+
+        // Start the service in the foreground with the placeholder notification
+        if (!isServiceRunning()) {
+            startForeground(
+                NotificationManager.DAILY_NOTIFICATION_ID,
+                createPlaceholderNotification()
+            )
+        }
 
         intent?.let {
             if (it.getBooleanExtra(PLAYER_WENT_BACKGROUND, false)) {
@@ -544,7 +565,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
         }
 
-        return START_NOT_STICKY
+        return START_STICKY
     }
 
 
@@ -728,7 +749,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         MainViewModel.nextStoryModel = result.data.first().toPresentation()
-                        Log.d("NEXTSTORY", " set Next Story === ${MainViewModel.nextStoryModel!!.persianName}")
+                        Log.d(
+                            "NEXTSTORY",
+                            " set Next Story === ${MainViewModel.nextStoryModel!!.persianName}"
+                        )
                         getNextStoryCounter = 3
                     }
                 }
@@ -772,7 +796,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         storyPlayer?.stop(true)
         storyPlayer?.release()
         countDownTimer?.cancel()
-
+        stopForeground(true)
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
             stopSelf()
