@@ -16,26 +16,29 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.BottomVertical" />
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".65" />
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/itemHolder"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:srcCompat="@drawable/bg_subscription_white"
         android:scaleType="fitXY"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintLeft_toLeftOf="@+id/leftGuideline"
         app:layout_constraintRight_toRightOf="@+id/rightGuideline"
-        app:layout_constraintTop_toTopOf="@id/btnClose" />
+        app:layout_constraintTop_toTopOf="@id/btnClose"
+        app:srcCompat="@drawable/bg_subscription_white" />
 
 
     <FrameLayout
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:paddingRight="@dimen/margin_padding_small"
         android:paddingLeft="@dimen/margin_padding_small"
+        android:paddingRight="@dimen/margin_padding_small"
         android:paddingBottom="@dimen/margin_padding_xSmall"
         app:layout_constraintBottom_toBottomOf="@id/itemHolder"
         app:layout_constraintDimensionRatio="2:1"
@@ -52,22 +55,22 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/promotionTitle"
+        style="@style/Text.Purple"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        style="@style/Text.Purple"
         android:layout_marginRight="@dimen/margin_padding_small"
-        tools:text="عنوان تیزر"
         android:gravity="right"
+        app:layout_constraintBottom_toBottomOf="@id/btnClose"
+        app:layout_constraintLeft_toRightOf="@id/btnClose"
         app:layout_constraintRight_toRightOf="@id/itemHolder"
         app:layout_constraintTop_toTopOf="@id/btnClose"
-        app:layout_constraintLeft_toRightOf="@id/btnClose"
-        app:layout_constraintBottom_toBottomOf="@id/btnClose"/>
+        tools:text="عنوان تیزر" />
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnClose"
         style="@style/ImageButton.Small"
-        android:paddingTop="@dimen/margin_padding_tiny"
         android:layout_marginLeft="@dimen/margin_padding_small"
+        android:paddingTop="@dimen/margin_padding_tiny"
         app:ib_icon="@drawable/ic_close_purple"
         app:layout_constraintBottom_toTopOf="@id/promotionContent"
         app:layout_constraintLeft_toLeftOf="@id/promotionContent" />
