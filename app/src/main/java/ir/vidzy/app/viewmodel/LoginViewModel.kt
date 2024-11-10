@@ -509,6 +509,12 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun confirmParentOtpCode() {
+
+        if (otpCode.isNullOrEmpty()){
+            errorEvent.postValue(ErrorEvent("وارد کردن کد پیامک شده اجاری است! "))
+            return
+        }
+
         startLoading()
         viewModelScope.launch {
             when (val response =
