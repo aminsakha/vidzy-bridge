@@ -117,6 +117,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
+        usageTimerViewModel.checkAppUsageTimer()
     }
 
     override fun onPause() {
@@ -197,7 +198,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         { isFinished ->
             if (isFinished) {
                 videoPlayer?.pause()
+                binding.usageTimerLockView.root.show()
+            } else {
+                binding.usageTimerLockView.root.gone()
             }
+
         }
 
         viewModel.dpadIsSelected.observe(this)
