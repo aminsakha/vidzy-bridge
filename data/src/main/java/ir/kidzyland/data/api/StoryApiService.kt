@@ -140,14 +140,14 @@ interface StoryApiService {
     ): GenericResponse<StoryListResponse>
 
     @NeedAuthentication
-    @GET("/api/Story/GetAllSubmittedAudioStories")
-    suspend fun GetAllSubmittedAudioStories(
+    @GET("/api/Story/GetAllSubmittedStories")
+    suspend fun getAllSubmittedStories(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 20
     ): GenericResponse<StoryListResponse>
 
-    @GET("/api/Story/GetAllSubmittedAudioStoriesForGuest")
-    suspend fun GetAllSubmittedAudioStoriesForGuest(
+    @GET("/api/Story/GetAllSubmittedStoriesForGuest")
+    suspend fun getAllSubmittedStoriesForGuest(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 20
     ): GenericResponse<StoryListResponse>

@@ -28,15 +28,16 @@ import javax.inject.Inject
 class StoryDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
     private val remoteStoryDataSource: RemoteStoryDataSource,
-    private val cachedStoryDataSource: CachedStoryDataSource
+    private val cachedStoryDataSource: CachedStoryDataSource,
 ) {
     private val allDownloadedIds = arrayListOf<Long>()
 
     fun getToken(): String? {
-        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore" || getGuestPlayRemainCount() > 0)
+        return if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore" || getGuestPlayRemainCount() > 0) {
             BuildConfig.GUEST_TOKEN
-        else
+        } else {
             storyPreferences.userToken
+        }
     }
 
     suspend fun refreshToken(): Result<String> =
@@ -54,18 +55,19 @@ class StoryDataSource @Inject constructor(
         page: Int,
         pageSize: Int,
         query: String?,
-        tags: List<String>?
+        tags: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
-
         return flow {
             emit(
-                when (val result = remoteStoryDataSource.getAllStories(
-                    storyPreferences.isUserLoggedIn(),
-                    page = page,
-                    pageSize = pageSize,
-                    query = query,
-                    tags = tags
-                )) {
+                when (
+                    val result = remoteStoryDataSource.getAllStories(
+                        storyPreferences.isUserLoggedIn(),
+                        page = page,
+                        pageSize = pageSize,
+                        query = query,
+                        tags = tags
+                    )
+                ) {
                     is Result.Success -> {
                         updateItemsDownloadState(result.data)
                         result
@@ -73,7 +75,6 @@ class StoryDataSource @Inject constructor(
 
                     else ->
                         result
-
                 }
             )
         }
@@ -96,13 +97,13 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-
     /**
      * Get searched stories
      * @param page page number
      */
     suspend fun searchForStory(
-        page: Int, name: String
+        page: Int,
+        name: String,
     ): Result<List<SingleStory>> {
         return when (val result = remoteStoryDataSource.searchForStory(page, name)) {
             is Result.Success -> {
@@ -120,9 +121,12 @@ class StoryDataSource @Inject constructor(
 
     suspend fun getStory(entityId: Long): Result<SingleStory> {
         updateAllDownloadedIds()
-        return when (val result = remoteStoryDataSource.getStory(
-            storyPreferences.isUserLoggedIn(), entityId
-        )) {
+        return when (
+            val result = remoteStoryDataSource.getStory(
+                storyPreferences.isUserLoggedIn(),
+                entityId
+            )
+        ) {
             is Result.Success -> {
                 if (allDownloadedIds.contains(result.data.entityId)) {
                     result.data.downloadState = DownloadState.DOWNLOAD_COMPLETED
@@ -142,7 +146,7 @@ class StoryDataSource @Inject constructor(
 
     suspend fun getSuggestedStories(
         storyId: Int,
-        isLoggedIn: Boolean
+        isLoggedIn: Boolean,
     ): Result<List<SingleStory>> =
         remoteStoryDataSource.getSuggestedStories(storyId, isLoggedIn)
 
@@ -154,7 +158,7 @@ class StoryDataSource @Inject constructor(
         storyName: String,
         startTimeSeconds: Long,
         endTimeSeconds: Long,
-        storyDurationTime: Long
+        storyDurationTime: Long,
     ): Result<Unit> =
         remoteStoryDataSource.createUserGameInfo(
             entityId,
@@ -167,12 +171,36 @@ class StoryDataSource @Inject constructor(
     suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> =
         remoteStoryDataSource.getAllStoryDynamicTagTree(limitedCategories)
 
+    fun getAllSubmittedStories(
+        page: Int,
+        pageSize: Int,
+    ): Flow<Result<List<SingleStory>>> {
+        return flow {
+            when (
+                val result = remoteStoryDataSource.getAllSubmittedStories(
+                    isLoggedIn = storyPreferences.isUserLoggedIn(),
+                    page,
+                    pageSize
+                )
+            ) {
+                is Result.Success -> {
+                    updateItemsDownloadState(result.data)
+                    emit(result)
+                }
+
+                is Result.Error -> {
+                    emit(result)
+                }
+            }
+        }
+    }
+
     fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
         tags: List<String>?,
-        tagTrees: List<String>?
+        tagTrees: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
         return flow {
             if (page == 1) {
@@ -184,15 +212,16 @@ class StoryDataSource @Inject constructor(
                     }
 
                     is Result.Error -> {
-
                         emit(
-                            when (val result = remoteStoryDataSource.getAllProducts(
-                                name,
-                                page,
-                                pageSize,
-                                tags,
-                                tagTrees
-                            )) {
+                            when (
+                                val result = remoteStoryDataSource.getAllProducts(
+                                    name,
+                                    page,
+                                    pageSize,
+                                    tags,
+                                    tagTrees
+                                )
+                            ) {
                                 is Result.Success -> {
                                     updateItemsDownloadState(result.data)
                                     result
@@ -200,20 +229,21 @@ class StoryDataSource @Inject constructor(
 
                                 else ->
                                     result
-
                             }
                         )
                     }
                 }
-            } else
+            } else {
                 emit(
-                    when (val result = remoteStoryDataSource.getAllProducts(
-                        name,
-                        page,
-                        pageSize,
-                        tags,
-                        tagTrees
-                    )) {
+                    when (
+                        val result = remoteStoryDataSource.getAllProducts(
+                            name,
+                            page,
+                            pageSize,
+                            tags,
+                            tagTrees
+                        )
+                    ) {
                         is Result.Success -> {
                             updateItemsDownloadState(result.data)
                             result
@@ -221,9 +251,9 @@ class StoryDataSource @Inject constructor(
 
                         else ->
                             result
-
                     }
                 )
+            }
         }
     }
 
@@ -233,7 +263,6 @@ class StoryDataSource @Inject constructor(
 
     fun getQueryStories(code: String, category: String): Flow<Result<List<SingleStory>>> {
         return flow {
-
             when (val cachedData = cachedStoryDataSource.getAllProducts(category)) {
                 is Result.Success -> {
                     updateItemsDownloadState(cachedData.data)
@@ -265,10 +294,12 @@ class StoryDataSource @Inject constructor(
 
     fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
         return flow {
-            when (val result = remoteStoryDataSource.getAllCollectionAudioStories(
-                collectionId,
-                isLoggedIn = storyPreferences.isUserLoggedIn()
-            )) {
+            when (
+                val result = remoteStoryDataSource.getAllCollectionAudioStories(
+                    collectionId,
+                    isLoggedIn = storyPreferences.isUserLoggedIn()
+                )
+            ) {
                 is Result.Success -> {
                     updateItemsDownloadState(result.data)
                     emit(result)
@@ -362,7 +393,6 @@ class StoryDataSource @Inject constructor(
         return storyPreferences.freeDownloadLimitCount
     }
 
-
     fun updateUserChangedSliderTimerCount(timerCount: Int?) {
         if (timerCount != null) {
             storyPreferences.userChangedSliderWaitingTimerCount = timerCount
@@ -376,7 +406,7 @@ class StoryDataSource @Inject constructor(
     suspend fun downloadStoryFile(
         story: SingleStory,
         downloadRange: Int,
-        tryAgainCountLimit: Int
+        tryAgainCountLimit: Int,
     ): Flow<Result<DownloadResponse>> {
         Logger.d("DOWNLOAD", "Before flow Start")
 
@@ -394,16 +424,18 @@ class StoryDataSource @Inject constructor(
             Logger.d("DOWNLOAD", "flow Start")
 
             while (offset < storySize) {
-                when (val result = remoteStoryDataSource.getNewChunk(
-                    story.downloadLink!!,
-                    "$offset-$range"
-                )) {
+                when (
+                    val result = remoteStoryDataSource.getNewChunk(
+                        story.downloadLink!!,
+                        "$offset-$range"
+                    )
+                ) {
                     is Result.Success -> {
                         downloadRetryCounter = 0
                         allSize += result.data.size
                         Logger.d(
                             "DOWNLOAD",
-                            "All Byte Arrays size  is : ${allSize}"
+                            "All Byte Arrays size  is : $allSize"
                         )
                         story.downloadedBytes = allSize.toLong()
 
@@ -466,12 +498,11 @@ class StoryDataSource @Inject constructor(
                             }
 
                             Error.NotFound,
-                            Error.Unknown -> {
-
+                            Error.Unknown,
+                            -> {
                             }
 
                             else -> {
-
                             }
                         }
 
@@ -479,23 +510,21 @@ class StoryDataSource @Inject constructor(
                         downloadRetryCounter += 1
                         Logger.d("DOWNLOAD", "DownLOAD Counter = $downloadRetryCounter ")
 
-                        if (downloadRetryCounter <= tryAgainCountLimit)
+                        if (downloadRetryCounter <= tryAgainCountLimit) {
                             continue
-                        else {
+                        } else {
                             updateAsPausedStory(story)
                             emit(Result.Error(result.error))
                             break
                         }
                     }
                 }
-
             }
-
         }
     }
 
-    suspend fun rateStory(storyBody: RateStory) : Result<Boolean> {
-       return remoteStoryDataSource.rateStory(storyBody.toBody())
+    suspend fun rateStory(storyBody: RateStory): Result<Boolean> {
+        return remoteStoryDataSource.rateStory(storyBody.toBody())
     }
 
     suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {

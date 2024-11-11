@@ -113,4 +113,6 @@ interface IStoryRepository {
         singleStory: SingleStory, downloadRange: Int,
         tryAgainCount: Int,
     ): Flow<Result<DownloadResponse>>
+
+    fun getAllSubmittedStories(page: Int, pageSize: Int): Flow<Result<List<SingleStory>>>
 }
