@@ -115,6 +115,7 @@ class SerialActivity : BaseActivity() {
 
         binding.moreCommentsTextView.setVidzyClickListener {
             viewModel.getSerialId()?.let {
+                commentViewmodel.clickOnShowMoreComments()
                 commentViewmodel.getAllComments(it)
             }
         }
@@ -123,6 +124,7 @@ class SerialActivity : BaseActivity() {
             override fun onFocusChange(p0: View?, hasFocus: Boolean) {
                 if (hasFocus) {
                     if (!viewModel.isLoggedIn()) {
+                        commentViewmodel.clickOnCommentNotLogin()
                         binding.writeCommentEditText.clearFocus()
                         DialogManager.showMustLoginDialog(
                             this@SerialActivity,
@@ -179,9 +181,10 @@ class SerialActivity : BaseActivity() {
         binding.commentsList.itemAnimator = DefaultItemAnimator()
         binding.commentsList.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
         }, onDisLikeClicked = { comment ->
-            if (viewModel.isLoggedIn())
+            if (viewModel.isLoggedIn()) {
                 commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
-            else {
+            } else {
+                commentViewmodel.commentActionNotLogin()
                 DialogManager.showMustLoginDialog(
                     this@SerialActivity,
                     onLoginAction = {
@@ -192,9 +195,10 @@ class SerialActivity : BaseActivity() {
                 )
             }
         }, onLikeClicked = { comment ->
-            if (viewModel.isLoggedIn())
+            if (viewModel.isLoggedIn()) {
                 commentViewmodel.likeOrRemoveLikeComment(comment.copy())
-            else {
+            } else {
+                commentViewmodel.commentActionNotLogin()
                 DialogManager.showMustLoginDialog(
                     this@SerialActivity,
                     onLoginAction = {

@@ -9,12 +9,10 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.CommentModel
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.view.activity.SerialActivity.Companion.SHOW_COMMENTS_ITEM_COUNTS
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.CommentRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -79,6 +77,7 @@ class CommentViewModel @Inject constructor(
 
     fun comment(entityId: Long, postId: Long, description: String) {
         startLoading()
+        sendComment()
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = commentRepositoryUseCase.comment(entityId, postId, description)
                 .also {
@@ -112,9 +111,15 @@ class CommentViewModel @Inject constructor(
 
             startLoading()
             when (val result =
-                if (comment.liked) commentRepositoryUseCase.removeDisLikeComment(commentId = comment.id) else commentRepositoryUseCase.disLikeComment(
-                    commentId = comment.id
-                )) {
+                if (comment.disliked) {
+                    removeDislikeComment()
+                    commentRepositoryUseCase.removeDisLikeComment(commentId = comment.id)
+                } else {
+                    dislikeComment()
+                    commentRepositoryUseCase.disLikeComment(
+                        commentId = comment.id
+                    )
+                }) {
 
                 is Result.Success -> {
                     messageEvent.value = MessageEvent(text = result.data)
@@ -153,9 +158,15 @@ class CommentViewModel @Inject constructor(
 
             startLoading()
             when (val result =
-                if (comment.liked) commentRepositoryUseCase.removeLikeComment(commentId = comment.id) else commentRepositoryUseCase.likeComment(
-                    commentId = comment.id
-                )) {
+                if (comment.liked) {
+                    removeLikeComment()
+                    commentRepositoryUseCase.removeLikeComment(commentId = comment.id)
+                } else {
+                    likeComment()
+                    commentRepositoryUseCase.likeComment(
+                        commentId = comment.id
+                    )
+                }) {
 
                 is Result.Success -> {
                     messageEvent.value = MessageEvent(text = result.data)
@@ -186,6 +197,38 @@ class CommentViewModel @Inject constructor(
     /**
      * send firebase events
      */
+
+    fun sendComment() {
+        eventManager.sendComment()
+    }
+
+    fun clickOnCommentNotLogin() {
+        eventManager.clickOnCommentNotLogin()
+    }
+
+    fun likeComment() {
+        eventManager.likeComment()
+    }
+
+    fun removeLikeComment() {
+        eventManager.removeLikeComment()
+    }
+
+    fun dislikeComment() {
+        eventManager.dislikeComment()
+    }
+
+    fun removeDislikeComment() {
+        eventManager.removeDislikeComment()
+    }
+
+    fun commentActionNotLogin() {
+        eventManager.commentActionNotLogin()
+    }
+
+    fun clickOnShowMoreComments() {
+        eventManager.clickOnShowMoreComments()
+    }
 
 
 }

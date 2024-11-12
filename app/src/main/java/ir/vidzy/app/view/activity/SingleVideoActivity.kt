@@ -194,6 +194,7 @@ class SingleVideoActivity : BaseActivity() {
 
         binding.moreCommentsTextView.setVidzyClickListener {
             viewModel.getVideoEntityId().let {
+                commentViewmodel.clickOnShowMoreComments()
                 commentViewmodel.getAllComments(it)
             }
         }
@@ -202,6 +203,7 @@ class SingleVideoActivity : BaseActivity() {
             override fun onFocusChange(p0: View?, hasFocus: Boolean) {
                 if (hasFocus) {
                     if (!viewModel.isLoggedIn()) {
+                        commentViewmodel.clickOnCommentNotLogin()
                         binding.writeCommentEditText.clearFocus()
                         DialogManager.showMustLoginDialog(
                             this@SingleVideoActivity,
@@ -438,6 +440,7 @@ class SingleVideoActivity : BaseActivity() {
                 if (viewModel.isLoggedIn())
                     commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
                 else {
+                    commentViewmodel.commentActionNotLogin()
                     DialogManager.showMustLoginDialog(
                         this@SingleVideoActivity,
                         onLoginAction = {
@@ -451,6 +454,7 @@ class SingleVideoActivity : BaseActivity() {
                 if (viewModel.isLoggedIn())
                     commentViewmodel.likeOrRemoveLikeComment(comment.copy())
                 else {
+                    commentViewmodel.commentActionNotLogin()
                     DialogManager.showMustLoginDialog(
                         this@SingleVideoActivity,
                         onLoginAction = {
