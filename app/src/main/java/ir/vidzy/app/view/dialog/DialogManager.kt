@@ -83,7 +83,12 @@ object DialogManager {
         context?.let {
             showDialogFragment(
                 context,
-                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss,onEndPromotionBanner),
+                PromotionDialog().setValues(
+                    promotionModel,
+                    onOpenLink,
+                    onDismiss,
+                    onEndPromotionBanner
+                ),
                 "PromotionDialogFragment"
             )
         }
@@ -237,6 +242,17 @@ object DialogManager {
             context,
             LogOutDialog().setValues(onActionClick, onRemoveClick),
             "showLogOutDialog"
+        )
+    }
+
+    fun showHasSubDialog(
+        context: Context,
+        onDismissClicked: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            HasSubscriptionDialog().setValues(onDismissClicked),
+            "HasSubscriptionDialog"
         )
     }
 

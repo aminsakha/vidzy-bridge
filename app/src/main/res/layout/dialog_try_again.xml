@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    android:padding="@dimen/dialog_try_again_padding"
     tools:alpha="1">
 
     <androidx.constraintlayout.widget.Guideline

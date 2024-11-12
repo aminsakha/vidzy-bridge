@@ -117,6 +117,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
+        usageTimerViewModel.checkAppUsageTimer()
     }
 
     override fun onPause() {
@@ -197,7 +198,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         { isFinished ->
             if (isFinished) {
                 videoPlayer?.pause()
+                binding.usageTimerLockView.root.show()
+            } else {
+                binding.usageTimerLockView.root.gone()
             }
+
         }
 
         viewModel.dpadIsSelected.observe(this)
@@ -282,12 +287,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     },
                     onCloseClicked = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             }
@@ -300,12 +307,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     },
                     onCloseClicked = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             }
@@ -487,7 +496,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         intent?.extras?.apply {
 
             if (containsKey(EXTRA_VIDEO)) {
-                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(EXTRA_IS_OFFLINE_PLAYER_TYPE))
+                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(
+                        EXTRA_IS_OFFLINE_PLAYER_TYPE
+                    )
+                )
                     viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
                 else
                     viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)

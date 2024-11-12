@@ -247,6 +247,10 @@ class FilmsViewModel @Inject constructor(
         eventManager.voiceSearchMoviesPage(name)
     }
 
+    fun clickOnMovieMoviesPage(name: String) {
+        eventManager.clickOnMovieMoviesPage(name)
+    }
+
     /**
      * Rate
      */

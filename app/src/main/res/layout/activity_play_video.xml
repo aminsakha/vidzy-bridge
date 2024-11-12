@@ -214,5 +214,15 @@
         app:layout_constraintTop_toTopOf="parent"
         app:lottie_rawRes="@raw/loading_white" />
 
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="visible" />
+
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

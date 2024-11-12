@@ -87,7 +87,7 @@
             style="@style/Button.Primary"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/margin_padding_tiny"
-            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_normal"
             android:text="@string/dialog_update_buy_subscription"
             android:textSize="@dimen/text_size_dialog_txt"
             android:elevation="5dp"

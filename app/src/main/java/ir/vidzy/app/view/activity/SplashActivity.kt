@@ -30,12 +30,25 @@ class SplashActivity : BaseActivity() {
         setContentView(binding.root)
 
         initViews()
+        initObservers()
+    }
+
+    private fun initObservers() {
+        viewModel.finishActivity.observe(this) { finish ->
+            if (finish)
+                startMainActivity()
+        }
     }
 
     override fun onStart() {
         super.onStart()
 
         viewModel.resetUpdateCheckFlag()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(this::class.simpleName)
     }
 
     override fun onStop() {
@@ -51,6 +64,7 @@ class SplashActivity : BaseActivity() {
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.txtVersions)
 
+            viewModel.startFinishTimer()
             delay(6000)
             MusicManager.getInstance().stopSplashSound()
             startMainActivity()
@@ -60,6 +74,11 @@ class SplashActivity : BaseActivity() {
     private fun startMainActivity() {
         startActivity(Intent(this@SplashActivity, MainActivity::class.java))
         finish()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        viewModel.finishTimerJob?.cancel()
     }
 
 }

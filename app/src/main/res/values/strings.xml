@@ -227,6 +227,7 @@
     <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
     <string name="subscription_activity_toman">"  تومان "</string>
+    <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
 
 
     <!--grid video list activity -->

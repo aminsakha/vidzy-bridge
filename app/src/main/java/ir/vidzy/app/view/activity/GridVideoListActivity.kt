@@ -108,10 +108,10 @@ class GridVideoListActivity : BaseActivity() {
                 arrayListOf(),
                 isSeasonAdapter = viewModel.isSeasonDataType(),
                 onClick = { video ->
-                    viewModel.sendClickOnVideo(video.title, video.type)
-
                     when {
                         video.isVideo() -> {
+                            if (viewModel.isSeasonDataType())
+                                viewModel.clickOnEpisode(video.title)
                             SingleVideoActivity.showVideo(this, video)
                         }
 

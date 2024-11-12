@@ -99,6 +99,7 @@ class ProfileFragment : BaseFragment() {
         }
 
         binding.moreOptionButton.setVidzyClickListener {
+            viewModel.clickOnMenuProfileEvent()
             DialogManager.showProfileMoreOptions(
                 requireActivity(),
                 onSettingClick = {

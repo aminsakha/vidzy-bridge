@@ -31,6 +31,7 @@ import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
@@ -180,6 +181,9 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.show()
                     binding.searchNotFoundLayout?.root?.gone()
                     binding.bannersList.gone()
+                    binding.searchBox.root.setMargins(
+                        topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
+                    )
                 }
 
                 else -> {}
@@ -199,14 +203,17 @@ class HomeFragment : BaseFragment() {
                         )
                     )
 
-            binding.bannersList.show()
             binding.searchNotFoundLayout?.root?.gone()
             binding.bannersList.setData(bannerList)
+            binding.bannersList.show()
 
             if (videoGroups.size > 0)
                 binding.homeLists.adapter?.let {
                     binding.homeLists.show()
                     binding.serverErrorLayout?.root?.gone()
+                    binding.searchBox.root.setMargins(
+                        topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny).toInt()
+                    )
                     (it as HomeVideosAdapter).addAllToPosition(
                         0,
                         videoGroups.subList(1, videoGroups.size - 1)
@@ -281,7 +288,8 @@ class HomeFragment : BaseFragment() {
         }
 
         binding.searchBox.clearTextIcon.setVidzyClickListener {
-            binding.searchBox?.searchVideoEditText?.hint = getString(R.string.home_page_edit_text_hint)
+            binding.searchBox?.searchVideoEditText?.hint =
+                getString(R.string.home_page_edit_text_hint)
             binding.searchBox?.searchVideoEditText?.text?.clear()
             binding.searchNotFoundLayout?.root?.gone()
             binding.homeLists.adapter = homeAdapter
@@ -434,7 +442,8 @@ class HomeFragment : BaseFragment() {
                     }
 
                     HomeViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.home_page_edit_text_hint)
+                        binding.searchBox?.searchVideoEditText?.hint =
+                            getString(R.string.home_page_edit_text_hint)
                         binding.searchBox?.searchVideoEditText?.text?.clear()
                         binding.homeLists.adapter = homeAdapter
                         binding.homeLists.layoutManager = LinearLayoutManager(requireContext())
@@ -459,7 +468,6 @@ class HomeFragment : BaseFragment() {
             }
         }
     }
-
 
     private fun showNoInternetEmptyState() {
         binding.homeNoData.setData(

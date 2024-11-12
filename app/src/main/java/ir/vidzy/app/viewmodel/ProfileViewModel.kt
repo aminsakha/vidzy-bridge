@@ -299,6 +299,10 @@ class ProfileViewModel @Inject constructor(
         eventManager.clickOnEditProfile()
     }
 
+    fun clickOnMenuProfileEvent() {
+        eventManager.clickOnMenuProfileEvent()
+    }
+
 
     /**
      * setting

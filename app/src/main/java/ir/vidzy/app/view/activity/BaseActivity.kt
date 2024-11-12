@@ -118,7 +118,8 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
     override fun onPause() {
         super.onPause()
         MusicManager.getInstance().pauseMusic()
-        usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime)
+        if (usageTimerViewModel.usageTimerIsFinished.value == false)
+            usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime)
         Logger.d("tst", "onPause base")
 
     }

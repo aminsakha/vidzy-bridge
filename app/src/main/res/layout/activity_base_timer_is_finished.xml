@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clickable="true"
+    android:elevation="20dp"
     android:background="@color/black_transparent_80">
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -42,6 +43,8 @@
     <TextView
         android:id="@+id/renewalButton"
         style="@style/Button.Primary.NoData"
+        android:layout_width="0dp"
+        android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:fontFamily="@font/pelak_bold"
@@ -49,12 +52,15 @@
         android:textSize="@dimen/text_size_dialog"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toLeftOf="@+id/verticalGuideline"
         app:layout_constraintTop_toBottomOf="@id/guideline"/>
 
     <TextView
         android:id="@+id/exitButton"
         style="@style/Button.Primary.NoData"
+        android:layout_width="0dp"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:fontFamily="@font/pelak_bold"
@@ -62,6 +68,7 @@
         android:textSize="@dimen/text_size_dialog"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintLeft_toRightOf="@+id/verticalGuideline"
         app:layout_constraintTop_toBottomOf="@id/guideline"/>
 
