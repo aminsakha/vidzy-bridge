@@ -2,16 +2,19 @@ package ir.vidzy.data.source.remote
 
 import com.google.android.gms.common.api.Api
 import ir.vidzy.data.api.CommentApiService
+import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.CommentBody
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Comment
+import ir.vidzy.domain.model.UserComment
 import javax.inject.Inject
 
 class CommentDataSource @Inject constructor(
-    private val commentApiService: CommentApiService
+    private val commentApiService: CommentApiService,
+    private val userDAO: UserDAO
 ) {
 
 
@@ -31,7 +34,7 @@ class CommentDataSource @Inject constructor(
         return when (val response =
             commentApiService.getAllComments(
                 entityId,
-                calculateOffsetFromPageNum(page,pageSize),
+                calculateOffsetFromPageNum(page, pageSize),
                 pageSize
             )) {
             is NetworkResponse.Success -> {
@@ -57,12 +60,32 @@ class CommentDataSource @Inject constructor(
     }
 
 
-    suspend fun comment(entityId: Long, postId: Long, description: String): Result<String> {
+    suspend fun comment(entityId: Long, postId: Long, description: String): Result<Comment> {
         return when (val response =
             commentApiService.comment(CommentBody(description, entityId, postId))) {
             is NetworkResponse.Success -> {
                 if (!response.body.message.isNullOrEmpty()) {
-                    Result.Success(response.body.message.toString())
+                    val user = userDAO.getUser()
+                    val name = user?.nickName ?: user?.firstName + user?.lastName
+                    Result.Success(
+                        Comment(
+                            0,
+                            text = description,
+                            timestamp = System.currentTimeMillis(),
+                            confirmed = false,
+                            numOfComments = 0,
+                            numOfLikes = 0,
+                            numOfDislikes = 0, liked = false,
+                            disliked = false,
+                            user = UserComment(
+                                0,
+                                ssoId = 0,
+                                name = name,
+                                profileImage = user?.avatar
+                            )
+
+                        )
+                    )
                 } else {
                     Result.Error(Error.NotFound)
                 }

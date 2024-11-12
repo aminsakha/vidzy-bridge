@@ -13,7 +13,7 @@ interface ICommentRepository {
         pageSize: Int = 50
     ): Result<List<Comment>>
 
-    suspend fun comment(entityId: Long, postId: Long, description: String): Result<String>
+    suspend fun comment(entityId: Long, postId: Long, description: String): Result<Comment>
 
     suspend fun deleteComment(commentId: Long): Result<String>
 

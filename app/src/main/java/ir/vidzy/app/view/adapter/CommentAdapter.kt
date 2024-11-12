@@ -72,8 +72,15 @@ class CommentAdapter(
             binding.likeCommentTextView.text = comment.numOfLikes.toString()
             binding.disLikeCommentTextView.text = comment.numOfDislikes.toString()
 
-            binding.nameTextView.text = comment.user.name
-            binding.userAvatar.loadAvatar(comment.user.profileImage)
+            comment.user.name?.let {
+                if (it.isNotEmpty())
+                    binding.nameTextView.text = comment.user.name
+                else
+                    binding.nameTextView.text = "کاربر جدید"
+            } ?: kotlin.run {
+                binding.nameTextView.text = "کاربر جدید"
+            }
+//            binding.userAvatar.loadAvatar(comment.user.profileImage)
 
             if (comment.liked) binding.likeIcon.setImageResource(R.drawable.ic_like_selected) else binding.likeIcon.setImageResource(
                 R.drawable.ic_like_unselected

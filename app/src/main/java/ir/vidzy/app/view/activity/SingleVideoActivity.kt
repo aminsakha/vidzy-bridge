@@ -19,6 +19,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -59,6 +60,8 @@ import ir.vidzy.app.viewmodel.CommentViewModel
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -432,9 +435,31 @@ class SingleVideoActivity : BaseActivity() {
             binding.commentsList.itemAnimator = DefaultItemAnimator()
             binding.commentsList.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
             }, onDisLikeClicked = { comment ->
-                commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
+                if (viewModel.isLoggedIn())
+                    commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
+                else {
+                    DialogManager.showMustLoginDialog(
+                        this@SingleVideoActivity,
+                        onLoginAction = {
+                            showLoginActivity(false)
+                        },
+                        onCloseAction = {},
+                        description = resources.getString(R.string.layout_must_login_comment_action)
+                    )
+                }
             }, onLikeClicked = { comment ->
-                commentViewmodel.likeOrRemoveLikeComment(comment.copy())
+                if (viewModel.isLoggedIn())
+                    commentViewmodel.likeOrRemoveLikeComment(comment.copy())
+                else {
+                    DialogManager.showMustLoginDialog(
+                        this@SingleVideoActivity,
+                        onLoginAction = {
+                            showLoginActivity(false)
+                        },
+                        onCloseAction = {},
+                        description = resources.getString(R.string.layout_must_login_comment_action)
+                    )
+                }
             })
         } else
             binding.commentHolder.gone()
@@ -576,6 +601,10 @@ class SingleVideoActivity : BaseActivity() {
 
         commentViewmodel.updatedCommentModel.observe(this) {
             updateComment(it)
+        }
+
+        commentViewmodel.newCommentModel.observe(this) {
+            addNewComment(it)
         }
 
         commentViewmodel.loading.observe(this) { isLoading ->
@@ -763,6 +792,20 @@ class SingleVideoActivity : BaseActivity() {
             }
         }.toList()
         (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+    }
+
+    private fun addNewComment(commentModel: CommentModel) {
+        val currentList =
+            (binding.commentsList.adapter as CommentAdapter).differ.currentList
+        val copyList = ArrayList(currentList.map { it.copy() })
+
+        val newList = arrayListOf(commentModel) + copyList
+        (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+
+        lifecycleScope.launch {
+            delay(400)
+            binding.commentsList.smoothScrollToPosition(0)
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

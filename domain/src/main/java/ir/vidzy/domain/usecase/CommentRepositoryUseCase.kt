@@ -13,7 +13,7 @@ class CommentRepositoryUseCase @Inject constructor(private val iCommentRepositor
         pageSize: Int = 50
     ): Result<List<Comment>> = iCommentRepository.getAllComments(entityId, page, pageSize)
 
-    suspend fun comment(entityId: Long, postId: Long, description: String): Result<String> =
+    suspend fun comment(entityId: Long, postId: Long, description: String): Result<Comment> =
         iCommentRepository.comment(entityId, postId, description)
 
     suspend fun deleteComment(commentId: Long): Result<String> =

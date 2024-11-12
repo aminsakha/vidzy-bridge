@@ -13,8 +13,10 @@ import ir.vidzy.app.view.activity.SerialActivity.Companion.SHOW_COMMENTS_ITEM_CO
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.CommentRepositoryUseCase
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,6 +34,7 @@ class CommentViewModel @Inject constructor(
     var pageSize = 10
 
     val updatedCommentModel: MutableLiveData<CommentModel> = MutableLiveData()
+    val newCommentModel: MutableLiveData<CommentModel> = MutableLiveData()
 
     init {
         hasMoreComments = true
@@ -76,15 +79,24 @@ class CommentViewModel @Inject constructor(
 
     fun comment(entityId: Long, postId: Long, description: String) {
         startLoading()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             when (val result = commentRepositoryUseCase.comment(entityId, postId, description)
-                .also { stopLoading() }) {
+                .also {
+                    withContext(Dispatchers.Main) {
+                        stopLoading()
+                    }
+                }) {
                 is Result.Success -> {
-                    messageEvent.value = MessageEvent(text = result.data)
+                    withContext(Dispatchers.Main) {
+                        newCommentModel.value = result.data.toPresentation()
+                        messageEvent.value = MessageEvent(text = "نظرت با موفقیت ثبت شد. ")
+                    }
                 }
 
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    withContext(Dispatchers.Main) {
+                        errorEvent.value = result.error.toEvent()
+                    }
                 }
             }
         }
@@ -92,6 +104,12 @@ class CommentViewModel @Inject constructor(
 
     fun disLikeOrRemoveDisLikeComment(comment: CommentModel) {
         viewModelScope.launch {
+
+            if (!comment.isConfirm()) {
+                messageEvent.value = MessageEvent("این نظر هنوز منتشر نشده !")
+                return@launch
+            }
+
             startLoading()
             when (val result =
                 if (comment.liked) commentRepositoryUseCase.removeDisLikeComment(commentId = comment.id) else commentRepositoryUseCase.disLikeComment(
@@ -100,10 +118,17 @@ class CommentViewModel @Inject constructor(
 
                 is Result.Success -> {
                     messageEvent.value = MessageEvent(text = result.data)
+
                     val disliked = !comment.disliked
                     comment.numOfDislikes =
                         if (disliked) comment.numOfDislikes + 1 else comment.numOfDislikes - 1
                     comment.disliked = disliked
+                    if (disliked) {
+                        if (comment.liked)
+                            comment.numOfLikes = comment.numOfLikes - 1
+                        comment.liked = false
+                    }
+
                     updatedCommentModel.value = comment
                     stopLoading()
                 }
@@ -118,9 +143,14 @@ class CommentViewModel @Inject constructor(
         }
     }
 
-
     fun likeOrRemoveLikeComment(comment: CommentModel) {
         viewModelScope.launch {
+
+            if (!comment.isConfirm()) {
+                messageEvent.value = MessageEvent("این نظر هنوز منتشر نشده !")
+                return@launch
+            }
+
             startLoading()
             when (val result =
                 if (comment.liked) commentRepositoryUseCase.removeLikeComment(commentId = comment.id) else commentRepositoryUseCase.likeComment(
@@ -129,10 +159,17 @@ class CommentViewModel @Inject constructor(
 
                 is Result.Success -> {
                     messageEvent.value = MessageEvent(text = result.data)
+
                     val liked = !comment.liked
                     comment.numOfLikes =
                         if (liked) comment.numOfLikes + 1 else comment.numOfLikes - 1
                     comment.liked = liked
+                    if (liked) {
+                        if (comment.disliked)
+                            comment.numOfDislikes = comment.numOfDislikes - 1
+                        comment.disliked = false
+                    }
+
                     updatedCommentModel.value = comment
                     stopLoading()
                 }

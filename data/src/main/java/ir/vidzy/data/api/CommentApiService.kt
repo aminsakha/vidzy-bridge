@@ -34,7 +34,7 @@ interface CommentApiService {
     suspend fun deleteComment(@Path("commentId")commentId: Long): GenericResponse<String>
 
     @NeedAuthentication
-    @GET("api/product/user/comment/dislike/{commentId}")
+    @DELETE("api/product/user/comment/dislike/{commentId}")
     suspend fun removeDisLikeComment(@Path("commentId")commentId: Long): GenericResponse<String>
 
     @NeedAuthentication

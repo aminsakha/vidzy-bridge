@@ -20,7 +20,7 @@ class CommentRepository @Inject constructor(private val commentDataSource: Comme
         entityId: Long,
         postId: Long,
         description: String
-    ): Result<String> {
+    ): Result<Comment> {
         return commentDataSource.comment(entityId, postId, description)
     }
 
