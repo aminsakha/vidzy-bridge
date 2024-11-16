@@ -39,7 +39,7 @@ class SplashViewModel @Inject constructor(
 
     fun startFinishTimer() {
         finishTimerJob = viewModelScope.launch {
-            delay(9000)
+            delay(15000)
             finishActivity.value = true
         }
     }

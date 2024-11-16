@@ -220,7 +220,7 @@
         layout="@layout/activity_base_timer_is_finished"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:elevation="@dimen/margin_padding_tiny"
+        android:elevation="@dimen/margin_padding_xxxNormal"
         android:visibility="visible" />
 
 

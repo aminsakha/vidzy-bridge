@@ -36,6 +36,7 @@ import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
@@ -222,7 +223,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         { remainedSkippTime ->
             Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
             if (remainedSkippTime < 1) {
-                // todo active skippable icon and change its text
                 binding.apply {
                     changeAdsClickableState(true)
                     skipTextView.text = "رد کردن تبلیغ"
@@ -409,6 +409,15 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         initializeControllerViewsForTv()
 
+
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
 
         binding.exoPlayerView.controllerAutoShow = false
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
