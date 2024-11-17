@@ -36,7 +36,7 @@ import javax.inject.Inject
 class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     lateinit var storyModel: StoryModel
@@ -60,6 +60,7 @@ class SingleStoryViewModel @Inject constructor(
 
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val registerError: MutableLiveData<Boolean> = MutableLiveData()
+    val emptyHLSLinkError: MutableLiveData<Boolean> = MutableLiveData()
     val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
@@ -453,7 +454,7 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-     fun rateStory(id: Int, rate: Int) {
+    fun rateStory(id: Int, rate: Int) {
         viewModelScope.launch {
             storyRepositoryUseCase.rateStory(
                 RateStory(id, rate)

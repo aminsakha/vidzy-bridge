@@ -56,6 +56,8 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY_ONLINE_STORY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_TRUE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
@@ -97,7 +99,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.io.File
 
-
 @AndroidEntryPoint
 class SingleStoryActivity : BaseActivity() {
     override fun activityName(): String = "SingleStoryActivity"
@@ -130,7 +131,6 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
     }
-
 
     private val viewModel: SingleStoryViewModel by viewModels()
     private var backedOnce = false
@@ -170,11 +170,14 @@ class SingleStoryActivity : BaseActivity() {
         handleIntentData()
         initObservers()
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                handleBackPressed()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPressed()
+                }
             }
-        })
+        )
     }
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -196,16 +199,15 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun handleBackPressed() {
-        if (binding.storyTextParent.isVisible())
+        if (binding.storyTextParent.isVisible()) {
             animateStoryTextParent()
-        else
-            if (!backedOnce && viewModel.isSuggestedStoriesLoaded()) {
-                viewModel.showSuggested()
-                Toaster.message(this, getString(R.string.play_story_exit_description))
-                backedOnce = true
-            } else {
-                showMainActivity()
-            }
+        } else if (!backedOnce && viewModel.isSuggestedStoriesLoaded()) {
+            viewModel.showSuggested()
+            Toaster.message(this, getString(R.string.play_story_exit_description))
+            backedOnce = true
+        } else {
+            showMainActivity()
+        }
     }
 
 //    private fun canPlayStory() {
@@ -217,8 +219,9 @@ class SingleStoryActivity : BaseActivity() {
     private fun handleIntentData() {
         // get story data from intent
         intent?.extras?.apply {
-            if (containsKey(EXTRA_GUEST_MODE))
+            if (containsKey(EXTRA_GUEST_MODE)) {
                 guestMode = getBoolean(EXTRA_GUEST_MODE)
+            }
 
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
@@ -229,9 +232,7 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun resetPlayer(isSuggestedStory: Boolean) {
-
         if (mediaBrowser.isConnected) {
-
             if (isSuggestedStory) {
                 reset()
             } else {
@@ -254,10 +255,12 @@ class SingleStoryActivity : BaseActivity() {
     private fun reset() {
         mediaController.transportControls.seekTo(0)
         mediaController.transportControls.stop()
+        binding.exoProgress.setPosition(0)
         binding.exoDuration.text = "00:00"
         binding.exoPosition.text = "00:00"
         durationIsSet = false
         viewModel.storyDuration.value = 0
+        binding.exoPlay.setImageResource(R.drawable.ic_play)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -265,7 +268,6 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun initViews() {
-
         binding.apply {
             blurView.outlineProvider = ViewOutlineProvider.BACKGROUND
             blurView.clipToOutline = true
@@ -281,22 +283,21 @@ class SingleStoryActivity : BaseActivity() {
                 .setBlurRadius(20f)
                 .setBlurAutoUpdate(true)
 
-            blurView.setOnClickListener() {
+            blurView.setOnClickListener {
                 toggleShowingPlayMode(!isShowingState)
                 if (isShowingState) {
                     createDelayForHidingSlider()
                 }
             }
 
-            storyTextParent.setOnClickListener() {
+            storyTextParent.setOnClickListener {
                 toggleShowingPlayMode(true)
                 createDelayForHidingSlider()
             }
-            storyText.setOnClickListener() {
+            storyText.setOnClickListener {
                 toggleShowingPlayMode(true)
                 createDelayForHidingSlider()
             }
-
 
             // set image to background
             val picture = viewModel.storyModel.previewImage
@@ -347,11 +348,11 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             storiesSlider.setOnPageChanged {
-
-                if (viewModel.isUserSlides)
+                if (viewModel.isUserSlides) {
                     viewModel.updateUserSliderTimerWaitingCount()
-                else
+                } else {
                     viewModel.isUserSlides = true
+                }
 
                 viewModel.calculateNextSlideTime(currentPlayerPosition)
             }
@@ -363,13 +364,15 @@ class SingleStoryActivity : BaseActivity() {
                 suggestedStoriesList.itemAnimator = DefaultItemAnimator()
                 suggestedStoriesList.setHasFixedSize(true)
                 val itemWidth =
-                    (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                        R.dimen.margin_padding_small
-                    ) - resources.getDimensionPixelOffset(
-                        R.dimen.margin_padding_xxxLarge
-                    ) - resources.getDimensionPixelOffset(
-                        R.dimen.margin_padding_xxLarge
-                    )) / rowCount
+                    (
+                            windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                                R.dimen.margin_padding_small
+                            ) - resources.getDimensionPixelOffset(
+                                R.dimen.margin_padding_xxxLarge
+                            ) - resources.getDimensionPixelOffset(
+                                R.dimen.margin_padding_xxLarge
+                            )
+                            ) / rowCount
                 suggestedStoriesList.adapter =
                     SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
                         playSuggestedStory(story)
@@ -423,7 +426,6 @@ class SingleStoryActivity : BaseActivity() {
 
     private var selectedType: TextType? = null
     private fun showTextLayer(textType: TextType) {
-
         checkAlignment(textType)
 
         if (binding.storyTextParent.isVisible() && selectedType == textType) {
@@ -432,12 +434,10 @@ class SingleStoryActivity : BaseActivity() {
             createDelayForHidingSlider()
 
             selectedType = null
-
         } else if (binding.storyTextParent.isVisible()) {
             when (textType) {
                 STORY_INFO -> {
                     if (!TextUtils.isEmpty(viewModel.getStoryInfo())) {
-
                         Log.d("INFO_TEXT", viewModel.getStoryInfo())
 
                         viewModel.getStoryInfo().let { info ->
@@ -456,7 +456,6 @@ class SingleStoryActivity : BaseActivity() {
             }
 
             selectedType = textType
-
         } else {
             animateStoryTextParent()
             toggleShowingPlayMode(true)
@@ -484,7 +483,6 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun downloadAndSaveStory() {
-
         viewModel.saveStoryModel()
 
         val downloadIntent =
@@ -593,10 +591,11 @@ class SingleStoryActivity : BaseActivity() {
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
             binding.storyTextParent.gone()
-            if (!viewModel.suggestedIsShow)
+            if (!viewModel.suggestedIsShow) {
                 binding.storiesSlider.unFade()
-            else
+            } else {
                 binding.suggestedStoriesList.show()
+            }
         }
     }
 
@@ -625,9 +624,11 @@ class SingleStoryActivity : BaseActivity() {
 
                 viewModel.getStorySlides()?.let { slides ->
                     binding.storiesSlider.removeAllViews()
-                    binding.storiesSlider.addSlides(slides.map { imageHash ->
-                        Slide(createImageUrlFromHash(imageHash))
-                    })
+                    binding.storiesSlider.addSlides(
+                        slides.map { imageHash ->
+                            Slide(createImageUrlFromHash(imageHash))
+                        }
+                    )
 
                     YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                         .playOn(binding.storiesSlider)
@@ -637,13 +638,12 @@ class SingleStoryActivity : BaseActivity() {
 
                 if (binding.storiesSlider.slideCount > 1) {
                     viewModel.hasSliderMoreThanOneSlide = true
-
                 } else {
                     viewModel.hasSliderMoreThanOneSlide = false
                     return@let
                 }
 
-                if (viewModel.getStorySlidersTime() != null && !viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) {                 // check slider Images have time
+                if (viewModel.getStorySlidersTime() != null && !viewModel.getStorySlidersTime()!![0].isNullOrEmpty()) { // check slider Images have time
 
                     viewModel.getStorySlidersTime()?.let { times ->
 
@@ -659,19 +659,21 @@ class SingleStoryActivity : BaseActivity() {
                     }
                     return@let
                 }
-
-            } else
-            // slider has no slide and use cover image
+            } else {
+                // slider has no slide and use cover image
                 viewModel.getStoryImage()?.let { image ->
                     val imageList = listOf(image)
                     binding.storiesSlider.removeAllViews()
-                    binding.storiesSlider.addSlides(imageList.map {
-                        Slide(createImageUrlFromHash(image))
-                    })
+                    binding.storiesSlider.addSlides(
+                        imageList.map {
+                            Slide(createImageUrlFromHash(image))
+                        }
+                    )
                     YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
                         .playOn(binding.storiesSlider)
                     binding.storiesSlider.unFade()
                 }
+            }
         }
         removeSystemUi(window)
     }
@@ -690,41 +692,41 @@ class SingleStoryActivity : BaseActivity() {
      * will check title first char
      */
     private fun checkAlignment(textType: TextType) {
-
-        if (viewModel.getStoryTitle().isNotEmpty()
-            && ((viewModel.getStoryTitle()[0].toInt() in 65..90)
-                    || (viewModel.getStoryTitle()[0].toInt() in 97..122))
-            && textType == STORY_TEXT
-        )
+        if (viewModel.getStoryTitle().isNotEmpty() &&
+            (
+                    (viewModel.getStoryTitle()[0].toInt() in 65..90) ||
+                            (viewModel.getStoryTitle()[0].toInt() in 97..122)
+                    ) &&
+            textType == STORY_TEXT
+        ) {
             binding.storyText.gravity = Gravity.LEFT
-        else
+        } else {
             binding.storyText.gravity = Gravity.RIGHT
+        }
     }
 
     /**
      * Observers
      */
     private fun initObservers() {
-
         viewModel.showDownloadDialog.observe(this) { show ->
             if (show) {
                 DialogManager.showConfirmationDialogNewDesign(
                     this@SingleStoryActivity,
                     resources.getString(R.string.want_to_download_story),
                     onPositive = {
-
                         viewModel.startDownloadEvent()
                         downloadStartTime = System.currentTimeMillis()
 
                         if (viewModel.getStoryAudioTitle().isEmpty()) {
                             downloadAndSaveStory()
-
                         } else {
                             val titleDownloadManager =
                                 TitleDownloadManager(this@SingleStoryActivity)
                             val audioUrl: String =
                                 BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
-                            titleDownloadManager.downloadTitle(audioUrl,
+                            titleDownloadManager.downloadTitle(
+                                audioUrl,
                                 viewModel.getStoryAudioTitle(),
                                 object : TitleDownloadManager.DownloadListener {
                                     override fun onDownloadComplete(file: File) {
@@ -735,7 +737,8 @@ class SingleStoryActivity : BaseActivity() {
                                     override fun onDownloadFailed(errorMessage: String?) {
                                         Log.d("DOWNLOAD", "File download failed")
                                     }
-                                })
+                                }
+                            )
                         }
                     },
                     onNegative = {},
@@ -789,30 +792,56 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.registerError.observe(this) { registerError ->
-            if (registerError) {
+//            if (registerError) {
+//                binding.retryBlurView.setOnClickListener {
+//                    viewModel.registerStory(
+//                        entityId = viewModel.storyModel.entityId
+//                    )
+//                }
+//                binding.retryBlurView.show()
+//            } else {
+//                binding.retryBlurView.gone()
+//            }
+        }
+
+        viewModel.emptyHLSLinkError.observe(this) { emptyHLSLinkError ->
+            Log.d("NEW_TEST", "emptyHLSLinkError.observe -> $emptyHLSLinkError")
+
+            if (emptyHLSLinkError) {
                 binding.retryBlurView.setOnClickListener {
-                    viewModel.registerStory(
-                        entityId = viewModel.storyModel.entityId
-
-                        //TODO
-
-
-                    )
+                    retryPlaying()
                 }
+                binding.exoPlay.setOnClickListener {
+                    retryPlaying()
+                }
+                viewModel.loading.value = false
                 binding.retryBlurView.show()
+                MainViewModel.selectedStoryModel = null
+                Log.d("NEW_TEST", "emptyHLSLinkError.observe -> retryBlurView.show")
             } else {
                 binding.retryBlurView.gone()
+                Log.d("NEW_TEST", "emptyHLSLinkError.observe -> retryBlurView.gone")
             }
         }
 
-        viewModel.getStoryError.observe(this) { registerError ->
-            if (registerError) {
+        viewModel.getStoryError.observe(this) { getStoryError ->
+            Log.d("NEW_TEST", "getStoryError.observe -> $getStoryError")
+
+            if (getStoryError) {
                 binding.retryBlurView.setOnClickListener {
                     viewModel.getStory()
+                    Log.d("NEW_TEST", "getStoryError.observe -> get story call")
                 }
                 binding.retryBlurView.show()
-            } else {
+                Log.d("NEW_TEST", "getStoryError.observe -> retryBlurView.show")
+            } else if (viewModel.emptyHLSLinkError.value != true) {
                 binding.retryBlurView.gone()
+
+                Log.d(
+                    "NEW_TEST",
+                    "getStoryError.observe -> emptyHLSLinkError === ${viewModel.emptyHLSLinkError.value}"
+                )
+                Log.d("NEW_TEST", "getStoryError.observe -> retryBlurView.gone")
             }
         }
 
@@ -823,9 +852,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyIsLoading.observe(this) { isLoading ->
             Log.d("LOADINGGGG", "storyIsLoading $isLoading")
 
-            if (isLoading)
+            if (isLoading) {
                 binding.loading.start()
-            else {
+            } else {
                 binding.loading.stop()
                 removeSystemUi(window)
             }
@@ -834,9 +863,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.slideIsLoading.observe(this) { isLoading ->
             Log.d("LOADINGGGG", "slideIsLoading $isLoading")
 
-            if (isLoading == true)
+            if (isLoading == true) {
                 binding.loading.start()
-            else if (isLoading == false) {
+            } else if (isLoading == false) {
                 binding.loading.stop()
                 removeSystemUi(window)
             }
@@ -845,9 +874,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.loading.observe(this) { isLoading ->
             Log.d("LOADINGGGG", "loading $isLoading")
 
-            if (isLoading)
+            if (isLoading) {
                 binding.loading.start()
-            else {
+            } else {
                 binding.loading.stop()
                 removeSystemUi(window)
             }
@@ -869,8 +898,9 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
-                if (!guestMode)
+                if (!guestMode) {
                     hideSuggestedStories()
+                }
                 keepScreenOn()
                 createDelayForHidingSlider()
             } else {
@@ -919,10 +949,26 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
+    private fun retryPlaying() {
+        viewModel.onlineStoryModel.value?.let {
+            it.audioFile?.let { audioFile ->
+                MainViewModel.selectedStoryModel = it
+                Log.d("NEW_TEST", "emptyHLSLinkError.observe -> playStoryInBackground")
+                playStoryInBackground(
+                    PLAYBACK_COMMAND_KEY_ONLINE_STORY,
+                    it.entityId,
+                    audioFile
+                )
+            }
+        }
+    }
+
     private fun isTheSameMusicIsPlaying(story: StoryModel): Boolean {
-        return (mediaBrowser.isConnected &&
-                MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
-                story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0))
+        return (
+                mediaBrowser.isConnected &&
+                        MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
+                        story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0)
+                )
     }
 
     private fun showSuggestedStories() {
@@ -972,8 +1018,9 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
-        if (mediaBrowser.isConnected)
+        if (mediaBrowser.isConnected) {
             startTimer()
+        }
 
         viewModel.sendScreenViewEvent(activityName())
     }
@@ -990,7 +1037,6 @@ class SingleStoryActivity : BaseActivity() {
     }
 
     private fun playerWentBackground() {
-
         val playerWentBackgroundIntent =
             Intent(
                 this@SingleStoryActivity,
@@ -1016,7 +1062,6 @@ class SingleStoryActivity : BaseActivity() {
                 viewModel.rateStory(viewModel.story.value!!.entityId.toInt(), rate)
             },
             onDismiss = {
-
             },
             true,
             viewModel.isNightMode()
@@ -1032,10 +1077,8 @@ class SingleStoryActivity : BaseActivity() {
                 )
             viewModel.calculateNextSlideTime(0)
             Log.d("SLIDERR", "initializeSliderItemsStartTimes ------>duration: $duration ")
-
         }
     }
-
 
     private var lastPlayerPosition = 0
     private var currentPlayerPosition = 0
@@ -1045,9 +1088,7 @@ class SingleStoryActivity : BaseActivity() {
         timerJob?.cancel()
         timerJob = CoroutineScope(Dispatchers.Main).launch {
             timer.collect {
-
                 if (mediaBrowser.isConnected) {
-
                     currentPlayerPosition =
                         (mediaController.playbackState.position / 1000).toInt()
                     Log.d("PLAYS_TATE", "currentPlayerPosition: $currentPlayerPosition ")
@@ -1065,8 +1106,9 @@ class SingleStoryActivity : BaseActivity() {
                                 binding.exoProgress.setDuration(duration)
                                 viewModel.storyDuration.value = duration
                                 durationIsSet = true
-                                if (viewModel.slideIsLoading.value != true)
+                                if (viewModel.slideIsLoading.value != true) {
                                     viewModel.storyIsLoading.value = false
+                                }
                                 initializeSliderItemsStartTimes(duration)
                             }
                         }
@@ -1074,13 +1116,21 @@ class SingleStoryActivity : BaseActivity() {
 
                     if (durationIsSet) {
                         // calculate rating dialog show time
-                        if (viewModel.isLoggedIn() && viewModel.story.value?.isRated == false)
+                        if (
+                            viewModel.isLoggedIn() &&
+                            viewModel.story.value?.isStoryDownloaded() != true &&
+                            viewModel.story.value?.isRated == false
+                        ) {
                             viewModel.storyDuration.value?.let {
-                                if ((mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)) && !viewModel.dialogRatingShowed) {
+                                if (
+                                    (mediaController.playbackState.position > (viewModel.storyDuration.value!! - 15000)
+                                            ) && !viewModel.dialogRatingShowed
+                                ) {
                                     showRatingDialog()
                                     viewModel.dialogRatingShowed = true
                                 }
                             }
+                        }
 
                         binding.exoPosition.text =
                             mediaController.playbackState.position.millisToTimeString()
@@ -1108,7 +1158,6 @@ class SingleStoryActivity : BaseActivity() {
                             }
 
                             if (binding.storiesSlider.getCurrentPosition() != viewModel.currentCalculatedPageNumber) {
-
                                 viewModel.isUserSlides = false
                                 binding.storiesSlider.slide(viewModel.currentCalculatedPageNumber)
                                 return@collect
@@ -1122,7 +1171,6 @@ class SingleStoryActivity : BaseActivity() {
                             }
                         }
                     }
-
                 } else {
                     lastPlayerPosition = 0
                     currentPlayerPosition = 0
@@ -1236,7 +1284,6 @@ class SingleStoryActivity : BaseActivity() {
                 binding.exoPlay.setOnClickListener {
                     mediaController.transportControls.pause()
                 }
-
             } else {
                 binding.exoPlay.setImageResource(R.drawable.ic_play)
                 binding.exoPlay.setOnClickListener {
@@ -1291,7 +1338,6 @@ class SingleStoryActivity : BaseActivity() {
                 PlaybackStateCompat.STATE_PAUSED -> {
                     // Update your UI to reflect the new state
                     binding.exoPlay.setImageResource(R.drawable.ic_play)
-
                 }
 
                 PlaybackStateCompat.STATE_STOPPED -> {
@@ -1311,19 +1357,16 @@ class SingleStoryActivity : BaseActivity() {
             // for media ID is null so we assume that if this value is null we are not playing
             // anything.
 
-            //we use METADATA_KEY_YEAR for mediaSource error
+            // we use METADATA_KEY_YEAR for mediaSource error
             metadata?.bundle?.let {
                 if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == 0) {
                     // nothing to do
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_TIMEOUT) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0)
                         .toInt() == ERROR_CODE_NOTING_FETCH
                 ) {
 //                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
                     reset()
                     MainViewModel.nextStoryModel?.let {
@@ -1332,36 +1375,34 @@ class SingleStoryActivity : BaseActivity() {
                     }
 
                     DialogManager.cancelRatingDialog(this@SingleStoryActivity)
-
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {
                     viewModel.storyIsLoading.value = true
                     Logger.d("LOADING", "Story is Loading true METADATA_KEY_YEAR")
-
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_FALSE) {
                     viewModel.storyIsLoading.value = false
                     Log.d("LOADING", "Story is Loading false METADATA_KEY_YEAR")
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_TRUE) {
                     viewModel.registerError.value = true
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_ERROR_FALSE) {
                     viewModel.registerError.value = false
-
                 } else if (it.getLong(
                         METADATA_KEY_YEAR,
                         0
                     ) == STORY_PLAY_SOURCE_ERROR_NOT_FOUND
                 ) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_NO_LINK_TRUE) {
+                    Log.d("NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)")
 
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                    viewModel.emptyHLSLinkError.value = true
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_NO_LINK_FALSE) {
+                    Log.d("NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_FALSE)")
+                    viewModel.emptyHLSLinkError.value = false
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_UNKNOWN_ERROR) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-
                 } else {
                 }
             }

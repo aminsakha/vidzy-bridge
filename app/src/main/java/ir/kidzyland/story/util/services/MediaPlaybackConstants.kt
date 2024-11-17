@@ -34,6 +34,8 @@ object MediaPlaybackConstants {
 
     const val REGISTER_ERROR_TRUE = 777771L
     const val REGISTER_ERROR_FALSE = 777772L
+    const val REGISTER_NO_LINK_TRUE = 777773L
+    const val REGISTER_NO_LINK_FALSE = 777774L
 
     const val STORY_PLAY_SOURCE_ERROR_NOT_FOUND = 666661L
     const val STORY_PLAY_SOURCE_ERROR = 666662L

@@ -57,6 +57,8 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NA
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_TRUE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
@@ -104,6 +106,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
     private var countDownTimer: CountDownTimer? = null
 
+    private var storyTypeTemp = ""
     private var storyName = ""
     private var entityId = 0L
     private var duration = 0L
@@ -406,24 +409,31 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                         createUserStoryInfo()
                         Logger.d(TAG, "playbackState:  Player.STATE_ENDED ")
 
-                        MainViewModel.nextStoryModel?.let {
-                            registerStoryHLS(MainViewModel.nextStoryModel!!.entityId)
-                        }
-
                         eventManager.storyEndedEvent(entityId, storyName)
 
-                        buildCustomMetadata(STORY_ENDED)
+                        if (storyTypeTemp == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
+                            buildCustomMetadata(STORY_ENDED)
+
+                            MainViewModel.nextStoryModel?.let {
+                                registerStoryHLS(MainViewModel.nextStoryModel!!.entityId)
+                            }
+                            isForegroundService = false
+                            notificationManager.hideNotification()
+
+                        } else {
+                            MainViewModel.nextStoryModel = null
+                            storyPlayer?.pause()
+                            storyPlayer?.seekTo(0)
+                        }
                     }
 
-                    isForegroundService = false
-                    notificationManager.hideNotification()
                 }
             }
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
 
-            //we check this to recognize Player.STATE_ENDED
+            // we check this to recognize Player.STATE_ENDED
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
                 && events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
                 && !events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
@@ -553,7 +563,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         intent?.let {
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val audioFile = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
-
+            storyType?.let {
+                storyTypeTemp = storyType
+            }
             if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY)
                 registerStoryHLS(entityId)
             else
@@ -680,9 +692,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     }
 
     fun registerStoryHLS(entityId: Long) {
+        Log.d("NEW_TEST", "registerStoryHLS -> $entityId")
+
         serviceScope.launch {
             buildCustomMetadata(IS_LOADING_TRUE)
             buildCustomMetadata(REGISTER_ERROR_FALSE)
+            buildCustomMetadata(REGISTER_NO_LINK_FALSE)
 
             storyRegisterStartTime = System.currentTimeMillis()
 
@@ -696,8 +711,15 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                     Log.d("HLS", result.data.toString())
 
                     result.data.let { hlsItem ->
+                        Log.d("NEW_TEST", "registerStoryHLS -> $hlsItem")
+
                         if (TextUtils.isEmpty(hlsItem.m3U8Link)) {
-                            buildCustomMetadata(STORY_PLAY_UNKNOWN_ERROR)
+                            buildCustomMetadata(REGISTER_NO_LINK_TRUE)
+                            buildCustomMetadata(REGISTER_NO_LINK_TRUE)
+                            Log.d(
+                                "NEW_TEST",
+                                "registerStoryHLS -> buildCustomMetadata(REGISTER_NO_LINK_TRUE)"
+                            )
                             return@launch
                         }
 
