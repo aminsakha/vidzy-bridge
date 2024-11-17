@@ -44,14 +44,12 @@ class HomeViewModel @Inject constructor(
     val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
     private val _categories: MutableList<TagTreeModel> = mutableListOf()
 
-
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
 //    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
 //    var selectedStory: StoryModel? = null
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-
 
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
@@ -68,9 +66,13 @@ class HomeViewModel @Inject constructor(
     fun getCategories() {
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getAllStoryDynamicTagTree().also {
-                stopLoading()
-            }) {
+            when (
+                val result = storyRepositoryUseCase.getAllStoryDynamicTagTree(
+                    listOf(BuildConfig.LIST_TAG_SUBMISSION_CAT_ID)
+                ).also {
+                    stopLoading()
+                }
+            ) {
                 is Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         val items = result.data.map { it.toPresentation() }
@@ -109,8 +111,9 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
+                    if (result.error is Error.NotLoggedIn) {
                         notLoggedIn.value = true
+                    }
                 }
             }
         }.launchIn(viewModelScope)
@@ -118,7 +121,6 @@ class HomeViewModel @Inject constructor(
 
     fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
     fun setEndDay(timeString: String) = profileRepositoryUseCase.setEndDay(timeString)
-
 
     /**
      * start playing song
@@ -197,8 +199,9 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.CheckedOnce)
+                    if (result.error is Error.CheckedOnce) {
                         return@launch
+                    }
                 }
             }
         }

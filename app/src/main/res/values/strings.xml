@@ -186,6 +186,9 @@
     <string name="voice_search_hint">اسم قصه رو بگو</string>
     <string name="search_text_hint">اسم قصه رو بگو: ----------------------------------------------------</string>
 
+    <!-- Details-->
+    <string name="details_narrator">گوینده: </string>
+
     <!-- rating-->
     <string name="rating_dialog_text">این داستان رو چقدر دوست داشتی؟</string>
     <string name="rating_button_text">ثبت کردن امتیاز</string>

@@ -95,11 +95,14 @@ class StoryListActivity : BaseActivity() {
         initObservers()
 
         handleIntentData()
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                showMainActivity()
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    showMainActivity()
+                }
             }
-        })
+        )
     }
 
     override fun onResume() {
@@ -118,10 +121,11 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        if (!viewModel.isStoriesLoaded())
+        if (!viewModel.isStoriesLoaded()) {
             viewModel.category.value?.code?.let {
                 viewModel.loadStories(viewModel.category.value!!.code)
             }
+        }
     }
 
     private fun initViews() {
@@ -143,7 +147,6 @@ class StoryListActivity : BaseActivity() {
             viewModel.loading.value = true
             if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
                 viewModel.getAllCollections()
-
             } else if (!category.children.isNullOrEmpty()) {
                 initSubCategoryList(category.children)
                 subTagsList.adapter?.let {
@@ -168,7 +171,8 @@ class StoryListActivity : BaseActivity() {
             subTagsList.setHasFixedSize(true)
             subTagsList.adapter =
                 SubCategoryAdapter(subTags.toMutableList(), onClick = { subCategory ->
-                    subCategory.name?.let { viewModel.getStories(it)
+                    subCategory.name?.let {
+                        viewModel.getStories(it)
                         viewModel.sendSelectSubCategoryEvent(it)
                     }
                 })
@@ -199,7 +203,6 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun initStoryList() {
-
         binding.apply {
             val rowCount = getListsGridSize()
             val layoutManager = RtlGridLayoutManager(this@StoryListActivity, rowCount)
@@ -207,18 +210,21 @@ class StoryListActivity : BaseActivity() {
             storyList.itemAnimator = DefaultItemAnimator()
             storyList.setHasFixedSize(true)
             val itemWidth =
-                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_small
-                ) - 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxxLarge
-                )) / rowCount
+                (
+                    windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                        R.dimen.margin_padding_small
+                    ) - 2 * resources.getDimensionPixelOffset(
+                        R.dimen.margin_padding_xxxLarge
+                    )
+                    ) / rowCount
 
             storyList.adapter =
                 GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
                     StoryDetailsActivity.showStory(
                         this@StoryListActivity,
                         story.entityId,
-                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+                        viewModel.category.value?.code == BuildConfig.LIST_TAG_SUBMISSION_CAT_ID
                     )
                 })
 
@@ -243,10 +249,11 @@ class StoryListActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
             hideNoData()
-            if (isLoading && viewModel.showLoading)
+            if (isLoading && viewModel.showLoading) {
                 showLoading()
-            else
+            } else {
                 hideLoading()
+            }
         }
 
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
@@ -276,10 +283,11 @@ class StoryListActivity : BaseActivity() {
         }
 
         viewModel.clearAdapter.observe(this) {
-            if (it)
+            if (it) {
                 binding.storyList.adapter?.let {
                     (it as GridStoryListAdapter).clear()
                 }
+            }
         }
 
         viewModel.category.observe(this) { category ->
@@ -308,7 +316,7 @@ class StoryListActivity : BaseActivity() {
         }
 
         viewModel.storyListEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isStoriesLoaded())
+            if (!viewModel.isStoriesLoaded()) {
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> Toaster.error(
@@ -319,17 +327,16 @@ class StoryListActivity : BaseActivity() {
                     EmptyStateCause.None -> hideNoData()
                     else -> showServerError()
                 }
-            else
+            } else {
                 hideNoData()
+            }
         }
 
-        viewModel.errorEvent.observe(this)
-        { errorEvent ->
+        viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }
 
-        viewModel.messageEvent.observe(this)
-        { messageEvent ->
+        viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
         }
     }
@@ -339,9 +346,7 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun selectCollection(categoryName: String, collectionId: String? = "") {
-
         if (collections.isNotEmpty()) {
-
             try {
                 collectionId?.toInt().let {
                     for (collection in collections) {
@@ -368,7 +373,6 @@ class StoryListActivity : BaseActivity() {
                 }
                 binding.subTagsList.scrollToPosition(selectedCollectionPosition)
             }
-
         } else {
             Toaster.error(
                 context = applicationContext,
@@ -384,7 +388,6 @@ class StoryListActivity : BaseActivity() {
     }
 
     private fun showInternetError() {
-
         binding.storyListNoData.setData(
             if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
@@ -419,17 +422,14 @@ class StoryListActivity : BaseActivity() {
 
     private fun handleIntentData() {
         intent?.extras?.apply {
-
             if (containsKey(EXTRA_CATEGORY)) {
                 viewModel.category.value = getParcelable(EXTRA_CATEGORY)!!
                 viewModel.category.value?.let {
                     viewModel.selectedCategory = it.name.toString()
                 }
-
             } else if (containsKey(EXTRA_COLLECTION_ID)) {
                 viewModel.categoryCode = BuildConfig.LIST_SERIES_CAT_ID
                 viewModel.getCategories()
-
             } else if (containsKey(EXTRA_TAG_TREE_CODE)) {
                 viewModel.categoryCode = get(EXTRA_TAG_TREE_CODE)!!.toString()
                 viewModel.getCategories()
