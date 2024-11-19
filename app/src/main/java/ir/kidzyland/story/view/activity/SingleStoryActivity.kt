@@ -557,6 +557,13 @@ class SingleStoryActivity : BaseActivity() {
             )
         }
 
+        viewModel.story.value?.submitted?.let {
+            playStoryInBackgroundIntent.putExtra(
+                MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SUBMITTED,
+                viewModel.story.value!!.submitted
+            )
+        }
+
         playStoryInBackgroundIntent.putExtra(
             MediaPlaybackConstants.PLAYBACK_STORY_REGISTER_START_TIME,
             storyRegisterStartTime

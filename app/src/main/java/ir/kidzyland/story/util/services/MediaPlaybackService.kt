@@ -52,6 +52,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SUBMITTED
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
@@ -106,6 +107,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
     private var countDownTimer: CountDownTimer? = null
 
+    private var submitted = false
     private var storyTypeTemp = ""
     private var storyName = ""
     private var entityId = 0L
@@ -412,13 +414,17 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                         eventManager.storyEndedEvent(entityId, storyName)
 
                         if (storyTypeTemp == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
-                            buildCustomMetadata(STORY_ENDED)
 
                             MainViewModel.nextStoryModel?.let {
+                                buildCustomMetadata(STORY_ENDED)
                                 registerStoryHLS(MainViewModel.nextStoryModel!!.entityId)
+                                isForegroundService = false
+                                notificationManager.hideNotification()
+                            } ?: run {
+                                MainViewModel.nextStoryModel = null
+                                storyPlayer?.pause()
+                                storyPlayer?.seekTo(0)
                             }
-                            isForegroundService = false
-                            notificationManager.hideNotification()
 
                         } else {
                             MainViewModel.nextStoryModel = null
@@ -561,6 +567,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
 
         intent?.let {
+            submitted = it.getBooleanExtra(PLAYBACK_STORY_MODEL_SUBMITTED, false)
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val audioFile = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
             storyType?.let {
@@ -704,9 +711,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
             when (val result = storyRepositoryUseCase.registerStoryHLS(entityId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
-                    if (profileRepositoryUseCase.isLoggedIn()) {
+                    if (profileRepositoryUseCase.isLoggedIn() && !submitted) {
                         getSuggestedStories(entityId.toInt())
+                    } else {
+                        MainViewModel.nextStoryModel = null
                     }
+
                     sendStoryRegisterDurationEvent()
                     Log.d("HLS", result.data.toString())
 
