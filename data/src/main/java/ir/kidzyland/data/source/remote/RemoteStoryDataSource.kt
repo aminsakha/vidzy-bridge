@@ -373,8 +373,8 @@ class RemoteStoryDataSource @Inject constructor(
                     AddPlayingTimeBody(
                         entityId,
                         storyName,
-                        Timestamp(startTimeSeconds),
-                        Timestamp(endTimeSeconds),
+                        Timestamp(startTimeSeconds, 0),
+                        Timestamp(endTimeSeconds, 0),
                         storyDurationTime
                     )
                 )
