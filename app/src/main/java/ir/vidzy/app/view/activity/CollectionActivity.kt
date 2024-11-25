@@ -138,7 +138,7 @@ class CollectionActivity : BaseActivity() {
             })
 
         viewModel.enterCollectionActivity()
-        val rowCount = if (isTablet(this)) 4 else 2
+        val rowCount = if (isTablet()) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.collectionList.layoutManager = layoutManager
         binding.collectionList.itemAnimator = DefaultItemAnimator()

@@ -127,7 +127,7 @@ class FilmsActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        val rowCount = if (isTablet(this)) 4 else 2
+        val rowCount = if (isTablet()) 4 else 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
         val itemWidth =
             (windowManager.defaultDisplay.width - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(

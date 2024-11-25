@@ -13,6 +13,7 @@ import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
+import com.google.android.gms.common.util.DeviceProperties.isTablet
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.model.ReviewErrorCode
@@ -53,11 +54,11 @@ fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
  * Screen Orientation
  */
 
-fun Context.isTablet(context: Context): Boolean {
+/*fun Context.isTablet(context: Context): Boolean {
     return ((context.resources.configuration.screenLayout
             and Configuration.SCREENLAYOUT_SIZE_MASK)
             >= Configuration.SCREENLAYOUT_SIZE_LARGE)
-}
+}*/
 
 fun Context.orientationInitialization(): Int {
     return if (isTablet(this)) {

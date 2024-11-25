@@ -97,8 +97,10 @@ class DownloadVideoAdapter(
             val downloaded = video.downloadedBytes!! / (1024 * 1024)
             val total = video.size!! / (1024 * 1024)
 
-            binding.percentTextView.text =
-                "${(percent * 100).roundToInt()} %  "
+            if (percent in 0.0..1.0) {
+                binding.percentTextView.text =
+                    "${(percent * 100).roundToInt()} %  "
+            }
 
             if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
                 binding.sizeTextView.text = "(${downloaded}/${total}) MB"
