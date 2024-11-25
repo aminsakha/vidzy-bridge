@@ -21,6 +21,8 @@ import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_NEWS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
@@ -130,11 +132,32 @@ class HomeActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
-//                StoryListActivity.showList(this)
+                //Do nothing
+            }
+
+            link.contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
+
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryListActivity.showList(
+                            this@HomeActivity,
+                            it,
+                            null,
+                            null
+                        )
+
+                    } catch (e: NumberFormatException) {
+//                        finish()
+                    }
+                }
             }
 
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
+            }
+
+            link.contains(ACTION_OPEN_NEWS, ignoreCase = true) -> {
+                NewsActivity.showNews(this)
             }
         }
     }
@@ -373,7 +396,7 @@ class HomeActivity : BaseActivity() {
 
     private fun updateListNightMode() {
         // apply nightMode on every categories to change title color
-        if (filteredCategories.isNotEmpty()){
+        if (filteredCategories.isNotEmpty()) {
             filteredCategories.forEach { it.nightMode = isNightMode() }
             binding.categoryList.adapter?.notifyDataSetChanged()
         }
