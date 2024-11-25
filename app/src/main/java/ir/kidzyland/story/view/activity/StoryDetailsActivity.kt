@@ -59,7 +59,7 @@ class StoryDetailsActivity : BaseActivity() {
             context: Context,
             entityId: Long,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
-            submitted: Boolean? = false
+            submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
@@ -201,7 +201,8 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
         viewModel.storyRate.observe(this) { rate ->
-            binding.ratingbar.rating = rate
+            val roundRate = Math.round(rate * 10) / 10f
+            binding.ratingbar.rating = roundRate
             val title =
                 if (rate == 0f) {
                     getString(
@@ -210,7 +211,7 @@ class StoryDetailsActivity : BaseActivity() {
                 } else {
                     getString(
                         rating_title
-                    ) + "  $rate"
+                    ) + "  $roundRate"
                 }
             binding.rateTitle.text = title
         }
@@ -313,8 +314,8 @@ class StoryDetailsActivity : BaseActivity() {
                         R.string.story_share_description,
                         viewModel.story.value?.persianName
                     ) +
-                        "\r\n" +
-                        shareUrl()
+                            "\r\n" +
+                            shareUrl()
                 )
             }
         }
