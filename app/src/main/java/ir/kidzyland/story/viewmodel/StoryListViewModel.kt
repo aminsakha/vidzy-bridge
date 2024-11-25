@@ -50,7 +50,7 @@ class StoryListViewModel @Inject constructor(
     private var getStoriesJob: Job? = null
     private var getCollectionJob: Job? = null
     private var getAllCollectionCounter = 0
-    private var selectedCollectionId: Long? = null
+    var selectedCollectionId: Long? = null
 
     fun isStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
 
@@ -63,7 +63,6 @@ class StoryListViewModel @Inject constructor(
 
     fun getStories(
         categoryName: String,
-        categoryModel: TagTreeModel? = null,
         collectionId: Long? = null,
     ) {
         selectedCollectionId = collectionId

@@ -44,8 +44,6 @@ class StoryListActivity : BaseActivity() {
     override fun activityName(): String = "StoryListActivity"
 
     companion object {
-
-        private const val DEEPLINK_DOMAIN = "kidzy.land"
         private const val EXTRA_CATEGORY = "extra_category"
         private const val EXTRA_TAG_TREE_CODE = "extra_tag_tree_code"
         private const val EXTRA_TAG_TREE_NAME = "extra_tag_tree_name"
@@ -74,8 +72,13 @@ class StoryListActivity : BaseActivity() {
                 }
 
                 collectionId?.let {
-                    intent.putExtra(EXTRA_COLLECTION_ID, collectionId)
+                    try {
+                        intent.putExtra(EXTRA_COLLECTION_ID, collectionId.toLong())
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
+
                 it.startActivity(intent)
             }
         }
@@ -109,7 +112,6 @@ class StoryListActivity : BaseActivity() {
         super.onResume()
 
         viewModel.isMute.value = MusicManager.getInstance().isMute
-//        viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
                 MediaPlaybackService::class.java
@@ -158,7 +160,7 @@ class StoryListActivity : BaseActivity() {
                 }
             } else {
                 subTagsList.gone()
-                category.name?.let { viewModel.getStories(it, category) }
+                category.name?.let { viewModel.getStories(it) }
             }
         }
     }
@@ -192,7 +194,6 @@ class StoryListActivity : BaseActivity() {
                     collection.let {
                         viewModel.getStories(
                             it.persianName ?: "",
-                            null,
                             collectionId = it.entityId
                         )
                     }
@@ -211,12 +212,12 @@ class StoryListActivity : BaseActivity() {
             storyList.setHasFixedSize(true)
             val itemWidth =
                 (
-                    windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                        R.dimen.margin_padding_small
-                    ) - 2 * resources.getDimensionPixelOffset(
-                        R.dimen.margin_padding_xxxLarge
-                    )
-                    ) / rowCount
+                        windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                            R.dimen.margin_padding_small
+                        ) - 2 * resources.getDimensionPixelOffset(
+                            R.dimen.margin_padding_xxxLarge
+                        )
+                        ) / rowCount
 
             storyList.adapter =
                 GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
@@ -345,12 +346,12 @@ class StoryListActivity : BaseActivity() {
         binding.loading.stop()
     }
 
-    private fun selectCollection(categoryName: String, collectionId: String? = "") {
+    private fun selectCollection(categoryName: String) {
         if (collections.isNotEmpty()) {
             try {
-                collectionId?.toInt().let {
+                viewModel.selectedCollectionId?.let { collectionId ->
                     for (collection in collections) {
-                        if (collectionId?.toInt() == collection.entityId.toInt()) {
+                        if (collectionId == collection.entityId) {
                             try {
                                 selectedCollectionPosition = collections.indexOf(collection)
                                 collection.selected = true
@@ -361,6 +362,7 @@ class StoryListActivity : BaseActivity() {
                     }
                 }
             } catch (_: java.lang.Exception) {
+                selectedCollectionPosition
             }
 
             binding.subTagsList.adapter.let {
@@ -427,11 +429,15 @@ class StoryListActivity : BaseActivity() {
                 viewModel.category.value?.let {
                     viewModel.selectedCategory = it.name.toString()
                 }
-            } else if (containsKey(EXTRA_COLLECTION_ID)) {
-                viewModel.categoryCode = BuildConfig.LIST_SERIES_CAT_ID
-                viewModel.getCategories()
             } else if (containsKey(EXTRA_TAG_TREE_CODE)) {
                 viewModel.categoryCode = get(EXTRA_TAG_TREE_CODE)!!.toString()
+
+                if (containsKey(EXTRA_COLLECTION_ID) &&
+                    getLong(EXTRA_COLLECTION_ID) > 0
+                ) {
+                    viewModel.selectedCollectionId = getLong(EXTRA_COLLECTION_ID)
+                }
+
                 viewModel.getCategories()
             }
         }

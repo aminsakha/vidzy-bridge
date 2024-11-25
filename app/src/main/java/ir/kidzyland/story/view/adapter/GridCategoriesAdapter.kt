@@ -16,7 +16,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 class GridCategoriesAdapter(
     val itemWidth: Int,
     objects: MutableList<TagTreeModel>,
-    val onClick: (TagTreeModel) -> Unit
+    val onClick: (TagTreeModel) -> Unit,
 ) :
     BaseRecyclerAdapter<TagTreeModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
 
@@ -59,13 +59,14 @@ class GridCategoriesAdapter(
 
                         var padding = 10
                         binding.root.context?.let {
-                          padding =  binding.root.context.dpToPx(4)
+                            padding = binding.root.context.dpToPx(4)
                         }
                         layoutParams.setMargins(
-                         padding,
-                         padding,
-                         padding,
-                         padding)
+                            padding,
+                            padding,
+                            padding,
+                            padding
+                        )
 
                     } else {
                         newBadge.visibility = View.INVISIBLE

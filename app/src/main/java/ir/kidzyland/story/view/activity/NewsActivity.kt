@@ -20,6 +20,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
@@ -69,7 +70,6 @@ class NewsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
-        // viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
                 MediaPlaybackService::class.java
@@ -194,15 +194,17 @@ class NewsActivity : BaseActivity() {
             }
 
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
-                dataUri?.lastPathSegment?.let {
-                    try {
-                        StoryDetailsActivity.showStory(
-                            this,
-                            it.toLong(),
-                            storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
-                        )
-                    } catch (e: NumberFormatException) {
-                        finish()
+                dataUri?.let {
+                    dataUri.getQueryParameter("productId")?.let { productId ->
+                        try {
+                            StoryDetailsActivity.showStory(
+                                this,
+                                productId.toLong(),
+                                storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
+                            )
+                        } catch (e: NumberFormatException) {
+                            finish()
+                        }
                     }
                 }
             }
@@ -222,14 +224,17 @@ class NewsActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+                finish()
+            }
 
+            link.contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
                 dataUri?.let {
                     dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
                         StoryListActivity.showList(
                             this@NewsActivity,
                             tagTreeCode,
                             dataUri.getQueryParameter("tagModelName"),
-                            dataUri.getQueryParameter("collectionId")
+                            dataUri.getQueryParameter("selectedCollectionId")
                         )
                     }
                 }
@@ -238,27 +243,12 @@ class NewsActivity : BaseActivity() {
     }
 
     private fun handleSliderAction(index: Int) {
-        var banner = viewModel.getSelectedSlider(binding.slider.getCurrentPosition())
+        val banner = viewModel.getSelectedSlider(index)
 
-//        banner?.link =
-
-//            دنباله دار ها با کالکشن آیدی
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
-
-//           دنباله دار ها بدون کالکشن آیدی
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId="
-
-
-        //قصه گو ها با اسم قصه گو
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
-
-        //قصه گو ها بدون اسم قصه گو
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
-
-
-        // بدون سابتگ
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7aa45030f&tagModelName=&collectionId="
-
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
 
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
