@@ -61,7 +61,6 @@
                 android:gravity="center"
                 android:marqueeRepeatLimit="marquee_forever"
                 android:singleLine="true"
-                android:text="@{story.persianName}"
                 android:textSize="@dimen/text_size_xNormal"
                 app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
                 app:layout_constraintRight_toLeftOf="@+id/categoryImage"
