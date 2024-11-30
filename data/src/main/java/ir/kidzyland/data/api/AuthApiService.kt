@@ -1,6 +1,5 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.body.*
 import ir.kidzyland.data.models.response.*
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -52,14 +51,6 @@ interface AuthApiService {
         @Header("Authorization") parentToken: String,
         @Body childLoginBody: ChildLoginBody,
     ): GenericResponse<ChildLoginResponse>
-
-    /**
-     * Revoke user refresh token, AKA logout
-     * @param revokeTokenBody must contain refresh token
-     */
-    @NeedAuthentication
-    @POST("/api/Account/RevokeToken")
-    suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
 
     /**
      * Update token for single story page

@@ -191,6 +191,9 @@ class AuthDataSource @Inject constructor(
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.ServerError("کد وارد شده اشتباه است یا منقضی شده است"))
+            }
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -341,7 +344,7 @@ class AuthDataSource @Inject constructor(
         }
 
         return when (val response =
-            authApiService.revokeToken(RevokeTokenBody(refreshToken))) {
+            profileApiService.revokeToken(RevokeTokenBody(refreshToken))) {
             is NetworkResponse.Success -> {
                 afterLogOutWorks()
                 return Result.Success(Unit)

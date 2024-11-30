@@ -2,6 +2,7 @@ package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.body.GuestPlayBody
+import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.response.AnotherUserMetadata
 import ir.kidzyland.data.models.response.AvatarResponse
@@ -81,4 +82,12 @@ interface ProfileApiService {
     suspend fun askForGuestCredit(
         @Query("deviceId") deviceId: String
     ): GenericResponse<GuestCreditResponse>
+
+    /**
+     * Revoke user refresh token, AKA logout
+     * @param revokeTokenBody must contain refresh token
+     */
+    @NeedAuthentication
+    @POST("/api/Account/RevokeToken")
+    suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
 }
