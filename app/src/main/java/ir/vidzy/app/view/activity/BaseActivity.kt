@@ -24,8 +24,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
+abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
+//    abstract fun initializeUsageTimerLocker(): Unit
 
     // Deep Link Actions
     companion object {
