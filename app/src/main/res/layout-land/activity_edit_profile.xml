@@ -186,7 +186,6 @@
                 android:paddingLeft="@dimen/margin_padding_tiny"
                 android:paddingRight="@dimen/margin_padding_tiny"
                 android:layout_marginBottom="@dimen/margin_padding_normal"
-                android:background="@color/red_500"
                 android:requiresFadingEdge="horizontal"
                 app:layout_constraintEnd_toStartOf="@id/rightArrow"
                 app:layout_constraintStart_toEndOf="@+id/leftArrow"
