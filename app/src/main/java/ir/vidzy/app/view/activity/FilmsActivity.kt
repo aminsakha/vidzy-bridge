@@ -36,6 +36,7 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
@@ -111,13 +112,6 @@ class FilmsActivity : BaseActivity() {
         binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
 
 
-        //calculate movie banner height
-        val bannerWidth =
-            windowManager.defaultDisplay.width
-        val bannerHeight = bannerWidth / 2.2
-
-        binding.bannersList.layoutParams.height = bannerHeight.toInt()
-
         initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
             onRenewalClick = {
@@ -129,8 +123,9 @@ class FilmsActivity : BaseActivity() {
 
         val rowCount = if (isTablet()) 4 else 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
+        val screenWith = windowManager.defaultDisplay.width
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
+            (screenWith - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
                 R.dimen.margin_padding_xxNormal
             )) / rowCount
 
@@ -272,6 +267,7 @@ class FilmsActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -376,11 +372,9 @@ class FilmsActivity : BaseActivity() {
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                binding.filmsNoData.unFade()
                 binding.bannersList.unFade()
 
             } else {
-                binding.filmsNoData.fade()
                 binding.bannersList.fade()
             }
         }
@@ -490,35 +484,14 @@ class FilmsActivity : BaseActivity() {
 
 
     private fun showNoInternetEmptyState() {
-        binding.filmsNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllFilms("")
-            }
-        )
-        binding.filmsNoData.show()
+
     }
 
     private fun hideEmptyState() {
-        binding.filmsNoData.hide()
     }
 
     private fun showServerEmptyState() {
-        binding.filmsNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllFilms("")
-            })
 
-        binding.filmsNoData.show()
     }
 
 

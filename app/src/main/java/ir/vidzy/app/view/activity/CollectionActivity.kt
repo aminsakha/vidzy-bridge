@@ -378,6 +378,7 @@ class CollectionActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -391,13 +392,13 @@ class CollectionActivity : BaseActivity() {
             if (serials.isNotEmpty()) {
                 binding.collectionList.adapter = searchedAdapter
                 binding.collectionLoading.show()
-                binding.searchNotFoundLayout?.root?.gone()
+                binding.searchNotFoundLayout.root.gone()
                 binding.collectionList.adapter.let {
                     (it as CollectionListAdapter).addAll(serials)
                 }
             } else {
                 binding.collectionList.gone()
-                binding.searchNotFoundLayout?.root?.show()
+                binding.searchNotFoundLayout.root.show()
                 Toaster.error(this, "نتیجه ای یافت نشد. ")
             }
         }
@@ -475,11 +476,11 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.noVideosFound.observe(this) {
-            if (it) {
+/*            if (it) {
                 binding.collectionNoData?.unFade()
             } else {
                 binding.collectionNoData?.fade()
-            }
+            }*/
         }
     }
 
@@ -492,26 +493,14 @@ class CollectionActivity : BaseActivity() {
         }
     }
 
-    private fun showNoInternetEmptyState() {
-        binding.collectionNoData?.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllSerials()
-            }
-        )
-        binding.collectionNoData?.show()
-    }
+
 
     private fun hideEmptyState() {
-        binding.collectionNoData?.hide()
+//        binding.collectionNoData?.hide()
     }
 
     private fun showServerEmptyState() {
-        binding.collectionNoData?.setData(
+/*        binding.collectionNoData?.setData(
             R.drawable.bg_server_error_fullscreen,
             R.string.error_server_timeout,
             R.string.retry, backClickListener = {
@@ -521,7 +510,7 @@ class CollectionActivity : BaseActivity() {
                 viewModel.getAllSerials()
             })
 
-        binding.collectionNoData?.show()
+        binding.collectionNoData?.show()*/
     }
 
     private fun initializeBannerUi() {
@@ -529,9 +518,9 @@ class CollectionActivity : BaseActivity() {
         lifecycleScope.launch(Dispatchers.Main) {
             try {
                 delay(300)
-                binding.appBarLayout.setExpanded(false)
+                binding.appBarLayout?.setExpanded(false)
                 delay(700)
-                binding.appBarLayout.setExpanded(true)
+                binding.appBarLayout?.setExpanded(true)
 
             } catch (e: Exception) {
                 e.message?.let {

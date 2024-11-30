@@ -139,7 +139,6 @@
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@drawable/bg_dialogs_purple"
         android:clickable="true"
         android:focusable="true"
         android:padding="@dimen/dialog_stroke_width"

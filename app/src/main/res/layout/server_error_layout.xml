@@ -31,6 +31,7 @@
         style="@style/Button.PrimaryLight"
         android:layout_width="0dp"
         android:layout_marginLeft="@dimen/margin_padding_xSmall"
+        android:focusable="true"
         app:layout_constraintWidth_percent=".5"
         android:layout_marginTop="@dimen/margin_padding_large"
         android:layout_marginRight="@dimen/margin_padding_small"

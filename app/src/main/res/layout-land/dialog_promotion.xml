@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine.LeftVertical" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine.RightVertical" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/bottomGuideline"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".85" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/itemHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitXY"
+        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintLeft_toLeftOf="@+id/leftGuideline"
+        app:layout_constraintRight_toRightOf="@+id/rightGuideline"
+        app:layout_constraintTop_toTopOf="@id/btnClose"
+        app:srcCompat="@drawable/bg_subscription_white" />
+
+
+    <FrameLayout
+        android:id="@+id/promotionContent"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:paddingLeft="@dimen/margin_padding_small"
+        android:paddingRight="@dimen/margin_padding_small"
+        android:paddingBottom="@dimen/margin_padding_xSmall"
+        app:layout_constraintBottom_toBottomOf="@id/itemHolder"
+        app:layout_constraintDimensionRatio="4:1"
+        app:layout_constraintLeft_toLeftOf="@id/itemHolder"
+        app:layout_constraintRight_toRightOf="@id/itemHolder">
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/dataLoading"
+            style="@style/LottieLoadingView"
+            android:layout_gravity="center"
+            android:elevation="2dp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/promotionTitle"
+        style="@style/Text.Purple"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:gravity="right"
+        app:layout_constraintBottom_toBottomOf="@id/btnClose"
+        app:layout_constraintLeft_toRightOf="@id/btnClose"
+        app:layout_constraintRight_toRightOf="@id/itemHolder"
+        app:layout_constraintTop_toTopOf="@id/btnClose"
+        tools:text="عنوان تیزر" />
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnClose"
+        style="@style/ImageButton.Small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:paddingTop="@dimen/margin_padding_tiny"
+        app:ib_icon="@drawable/ic_close_purple"
+        app:layout_constraintBottom_toTopOf="@id/promotionContent"
+        app:layout_constraintLeft_toLeftOf="@id/promotionContent" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
