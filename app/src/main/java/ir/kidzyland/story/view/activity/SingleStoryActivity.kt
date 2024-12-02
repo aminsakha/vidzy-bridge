@@ -210,12 +210,6 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-//    private fun canPlayStory() {
-//        if (!viewModel.canPlayStory()) {
-//            showLoginActivity(true, finish = true)
-//        }
-//    }
-
     private fun handleIntentData() {
         // get story data from intent
         intent?.extras?.apply {
