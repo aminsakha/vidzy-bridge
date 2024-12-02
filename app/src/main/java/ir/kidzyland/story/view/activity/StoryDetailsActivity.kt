@@ -48,10 +48,14 @@ class StoryDetailsActivity : BaseActivity() {
             context: Context,
             story: StoryModel,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+            submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
+            submitted?.let {
+                intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
+            }
             context.startActivity(intent)
         }
 
@@ -273,7 +277,7 @@ class StoryDetailsActivity : BaseActivity() {
 
                     if (viewModel.isUserLoggedIn()) {
                         viewModel.story.value?.let { story ->
-
+                            story.submitted = viewModel.submitted
                             viewModel.sendPlayStoryByStationEvent(
                                 story.persianName.toString(),
                                 viewModel.storyStation
