@@ -82,6 +82,7 @@ class SingleStoryViewModel @Inject constructor(
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
     var dialogRatingShowed = false
+    private var submitted = false
 
     fun showSuggested() {
         showSuggestedView.value = true
@@ -134,6 +135,7 @@ class SingleStoryViewModel @Inject constructor(
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
         this.storyModel = storyModel
+        submitted = storyModel.submitted ?: false
         isStoryDownloaded()
         if (storyModel.imagesGallery?.size!! > 1) {
             slideIsLoading.value = true
@@ -256,9 +258,7 @@ class SingleStoryViewModel @Inject constructor(
         } else {
             viewModelScope.launch {
 
-                when (val result =
-                    storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
-                    }) {
+                when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId)) {
                     is Result.Success -> {
                         getStoryError.value = false
 
@@ -414,6 +414,7 @@ class SingleStoryViewModel @Inject constructor(
         Logger.d("DOWNLOAD", "saving...............................................")
         viewModelScope.launch {
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
+            storyModel.submitted = submitted
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
     }

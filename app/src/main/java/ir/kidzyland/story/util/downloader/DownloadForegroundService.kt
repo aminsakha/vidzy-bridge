@@ -130,7 +130,8 @@ class DownloadForegroundService : Service(),
                     editor,
                     translator,
                     illustrator,
-                    soundDesigner
+                    soundDesigner,
+                    submitted
                 )
             }
 
