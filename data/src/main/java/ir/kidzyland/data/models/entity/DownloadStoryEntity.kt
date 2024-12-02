@@ -68,5 +68,7 @@ class DownloadStoryEntity(
     @ColumnInfo(name = "downloadedBytes")
     val downloadedBytes: Long,
     @ColumnInfo(name = "size")
-    val size: Long?
+    val size: Long?,
+    @ColumnInfo(name = "submitted")
+    var submitted: Boolean?,
 )

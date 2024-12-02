@@ -79,6 +79,7 @@ internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
         size = size,
         downloadLink = downloadLink,
         downloadedBytes = downloadedBytes,
-        downloadState = downloadState!!.toInt()
+        downloadState = downloadState!!.toInt(),
+        submitted = submitted
     )
 }

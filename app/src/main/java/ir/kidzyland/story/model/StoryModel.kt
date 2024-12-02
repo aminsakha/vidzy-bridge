@@ -46,7 +46,7 @@ data class StoryModel(
     var downloadState: DownloadState?,
     var nightMode: Boolean = false,
     var isRated: Boolean = false,
-    var submitted: Boolean? = true
+    var submitted: Boolean? = false
 ) : Parcelable {
     fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED
 }

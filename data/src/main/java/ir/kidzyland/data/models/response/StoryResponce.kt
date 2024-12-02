@@ -16,6 +16,7 @@ data class StoryItem(
     val userPostInfo: UserPostInfoItem?,
     val isFaved: Boolean,
     val isRated: Boolean,
+    val submitted: Boolean?,
 )
 
 data class Fields(
