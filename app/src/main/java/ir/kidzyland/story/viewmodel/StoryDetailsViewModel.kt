@@ -211,6 +211,14 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.openStoryByStationEvent(title, stationType)
     }
 
+    fun sendPlaySubmittedStoryEvent(title: String) {
+        eventManager.playSubmittedStoryEvent(title)
+    }
+
+    fun sendOpenSubmittedStoryEvent(title: String) {
+        eventManager.openSubmittedStoryEvent(title)
+    }
+
     fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
         eventManager.playStoryByStationEvent(title, stationType)
     }

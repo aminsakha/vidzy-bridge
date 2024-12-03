@@ -1061,6 +1061,7 @@ class SingleStoryActivity : BaseActivity() {
             getString(R.string.rating_dialog_text),
             onPositive = { rate ->
                 viewModel.rateStory(viewModel.story.value!!.entityId.toInt(), rate)
+                viewModel.sendRateStoryEvent(viewModel.story.value?.persianName ?: "")
             },
             onDismiss = {
             },

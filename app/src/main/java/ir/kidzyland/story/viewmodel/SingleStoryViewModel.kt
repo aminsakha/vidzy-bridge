@@ -483,6 +483,10 @@ class SingleStoryViewModel @Inject constructor(
         eventManager.showStoryText()
     }
 
+    fun sendRateStoryEvent(title: String) {
+        eventManager.rateStoryEvent(title)
+    }
+
     fun sendShowStoryInfoEvent() {
         eventManager.showStoryInfo()
     }

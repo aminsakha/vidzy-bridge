@@ -173,6 +173,10 @@ class StoryDetailsActivity : BaseActivity() {
                 if (viewModel.isGuestClicked) {
                     viewModel.sendOpenStoryAsGuestEvent()
                 }
+
+                if (viewModel.submitted) {
+                    viewModel.sendOpenSubmittedStoryEvent(story.persianName ?: "")
+                }
             }
         }
 
@@ -304,6 +308,11 @@ class StoryDetailsActivity : BaseActivity() {
 
                     MusicManager.getInstance().stopStoryTitleSound(false)
 
+
+                    if (viewModel.submitted) {
+                        viewModel.sendOpenSubmittedStoryEvent(viewModel.story.value?.persianName ?: "")
+                    }
+
                     lifecycleScope.launch {
                         delay(TIME_CLICK_DELAY)
                         btnPlayStoryClicked = false
@@ -352,9 +361,6 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-//        binding.btnPlayStory.setImageResource(R.drawable.bg_accept_confirm_dialog)
-//        binding.buttonImage.setImageResource(R.drawable.ic_play_story)
-
         if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()
         }
