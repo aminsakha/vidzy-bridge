@@ -44,10 +44,8 @@ class GridCategoriesAdapter(
                 )
                 storyCategoryName.text = tagTreeModel.name
                 storyCategoryName.isSelected = true
-                root.setOnClickListener {
-                    binding.root.setStoryClickListener {
-                        onClick(tagTreeModel)
-                    }
+                root.setStoryClickListener {
+                    onClick(tagTreeModel)
                 }
 
                 tagTreeModel.code?.let { code ->
