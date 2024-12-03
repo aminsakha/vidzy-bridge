@@ -3,6 +3,7 @@ package ir.vidzy.data.api
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
+import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.Voucher
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -69,5 +70,10 @@ interface SubscriptionApiService {
     @NeedAuthentication
     @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
     suspend fun checkUserUsageSubscriptionStatus(): GenericResponse<UsageSubscriptionStatusItem>
+
+
+    @NeedAuthentication
+    @GET("api/usersubscription/subscription-history")
+    suspend fun getUserSubscriptionHistory(): GenericResponse<SubscriptionHistoryResponse>
 
 }

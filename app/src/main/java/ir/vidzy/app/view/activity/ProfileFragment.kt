@@ -92,6 +92,11 @@ class ProfileFragment : BaseFragment() {
         binding.favouritesRecyclerView.adapter = adapter
 
 
+        binding.morePurchaseTextView.setVidzyClickListener {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
+        }
+
+
         binding.editAvatar.setTvFocusableChange()
         binding.editAvatar.setVidzyClickListener {
             viewModel.sendClickOnEditProfile()

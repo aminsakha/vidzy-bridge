@@ -10,6 +10,7 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
@@ -24,10 +25,14 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response =
             subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
             is NetworkResponse.Success -> {
+                Logger.d(
+                    "getUserSubscriptionHistory",
+                    " getUserSubscriptionHistory is :${response.body.result?.size}"
+                )
                 response.body.result?.let {
                     return Result.Success(it.map { item -> item.toDomain() })
-                }
-                Result.Error(Error.Unknown)
+                } ?: run { Result.Error(Error.EmptyResult) }
+
             }
 
             is NetworkResponse.ApiError -> {
@@ -411,6 +416,50 @@ class SubscriptionDataSource @Inject constructor(
 
     fun isUserLogIn(): Boolean {
         return vidzyPreferences.isUserLoggedIn()
+    }
+
+    /**
+     * History
+     */
+
+    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> {
+        return when (val response = subscriptionApiService.getUserSubscriptionHistory()) {
+            is NetworkResponse.Success -> {
+                Logger.d(
+                    "getUserSubscriptionHistory",
+                    " getUserSubscriptionHistory is : ${response.body.result}"
+                )
+                response.body.result?.let { histories ->
+                    if (histories.size > 0) {
+                        Logger.d(
+                            "getUserSubscriptionHistory",
+                            " histories is : ${histories.map { item -> item.toDomain() }.size}"
+                        )
+                        Result.Success(histories.map { item -> item.toDomain() })
+                    } else {
+                        Logger.d(
+                            "getUserSubscriptionHistory",
+                            " EmptyResult is :"
+                        )
+                        Result.Error(Error.EmptyResult)
+                    }
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
     }
 
 }

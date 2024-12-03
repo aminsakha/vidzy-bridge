@@ -4,6 +4,7 @@ import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
@@ -19,7 +20,8 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override fun getSubscriptionTimeEnds(): Long = subscriptionDataSource.getSubscriptionTimeLeft()
 
-    override fun getSubscriptionPlanPercentage(): Int = subscriptionDataSource.getSubscriptionPlanPercentage()
+    override fun getSubscriptionPlanPercentage(): Int =
+        subscriptionDataSource.getSubscriptionPlanPercentage()
 
     override fun hasSubscription(): Boolean = subscriptionDataSource.hasSubscription()
 
@@ -34,8 +36,8 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getAllPlans(page, pageSize)
     }
 
-    override suspend fun checkVoucher(voucherHash: String ): Result<Voucher> =
-        subscriptionDataSource.checkVoucher(voucherHash )
+    override suspend fun checkVoucher(voucherHash: String): Result<Voucher> =
+        subscriptionDataSource.checkVoucher(voucherHash)
 
     override suspend fun activeFreeSubscriptionPlan(): Result<Boolean> =
         subscriptionDataSource.activeFreeSubscriptionPlan()
@@ -59,7 +61,7 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         id: Long,
         cafeBazarProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long
     ): Result<Boolean> {
         return subscriptionDataSource.validateBazarPaymentAndActivatePodSubscription(
             id,
@@ -73,7 +75,7 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         id: Long,
         myketProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long
     ): Result<Boolean> {
         return subscriptionDataSource.validateMyketPaymentAndActivatePodSubscription(
             id,
@@ -113,6 +115,10 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> {
         return subscriptionDataSource.getActiveSubscriptionOfUserInfo()
+    }
+
+    override suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> {
+        return subscriptionDataSource.getUserSubscriptionHistory()
     }
 
 

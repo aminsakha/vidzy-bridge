@@ -9,8 +9,8 @@ data class Subscription(
     val price: Int,
     val taxRate: Float,
     val seconds: Long,
-    val cafeBazarProductId: String = "",
-    val myketProductId: String = "",
+    val cafeBazarProductId: String? = "",
+    val myketProductId: String? = "",
     val imageHash: String?,
     val beforeDiscountPrice: Int
 )
@@ -49,4 +49,29 @@ data class PurchasedSubscription(
     val status: String,
     val remained: Long,
     val name: String
+)
+
+
+data class PurchaseHistory(
+    val id: Long,
+/*
+    val plan: Subscription?,
+*/
+    val status: String,
+    val fromDate: Long,
+    val toDate: Long,
+/*
+    val invoiceInfo: InvoiceInfo
+*/
+)
+
+data class InvoiceInfo(
+    val invoiceId: Long,
+    val paymentBillNumber: String,
+    val paymentDate: Long,
+    val totalAmount: Long,
+    val payableAmount: Long,
+    val payed: Boolean,
+    val canceled: Boolean,
+    val voucherHash: String
 )

@@ -322,6 +322,29 @@ internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boole
     )
 }
 
+internal fun SubscriptionHistoryResponse.toDomain(): PurchaseHistory {
+    return PurchaseHistory(
+        id = id,
+        status = status,
+        fromDate = fromDate,
+        toDate = toDate,
+//        invoiceInfo = invoiceInfo.toDomain()
+    )
+}
+
+internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
+    return InvoiceInfo(
+        invoiceId,
+        paymentBillNumber,
+        paymentDate,
+        totalAmount,
+        payableAmount,
+        payed,
+        canceled,
+        voucherHash
+    )
+}
+
 internal fun ActiveSubscriptionItem.toDomain(): PurchasedSubscription {
     return PurchasedSubscription(
         status = status,

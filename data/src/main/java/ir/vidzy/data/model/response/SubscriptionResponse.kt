@@ -1,5 +1,6 @@
 package ir.vidzy.data.model.response
 
+import android.text.BoringLayout
 import com.google.gson.annotations.SerializedName
 
 data class SubscriptionItem(
@@ -10,20 +11,22 @@ data class SubscriptionItem(
     val name: String,
     val price: Int,
     val taxRate: Float,
-    val cafeBazarProductId: String,
-    val myketProductId: String,
+    val cafeBazarProductId: String?,
+    val myketProductId: String?,
     val imageHash: String?,
-    val description: String
+    val description: String?
 ) {
     fun getPriceInToman(): Int = price / 10
 
     fun getBeforeDiscountPrice(priceInToman: Int): Int {
-        return try {
-            if (description.toInt() / 10 < priceInToman) priceInToman
-            else description.toInt() / 10
-        } catch (e: Exception) {
-            priceInToman
-        }
+        description?.let {
+            return try {
+                if (description.toInt() / 10 < priceInToman) priceInToman
+                else description.toInt() / 10
+            } catch (e: Exception) {
+                priceInToman
+            }
+        } ?: run { return priceInToman }
     }
 }
 
@@ -67,4 +70,28 @@ data class VoucherUsageItem(
     val voucherHash: String,
     val voucherName: String,
     val voucherDiscountPercentage: Int
+)
+
+data class SubscriptionHistoryResponse(
+    val id: Long,
+/*
+    val plan: SubscriptionItem?,
+*/
+    val status: String,
+    val fromDate: Long,
+    val toDate: Long,
+/*
+    val invoiceInfo: InvoiceInfoResponse
+*/
+)
+
+data class InvoiceInfoResponse(
+    val invoiceId: Long,
+    val paymentBillNumber: String,
+    val paymentDate: Long,
+    val totalAmount: Long,
+    val payableAmount: Long,
+    val payed: Boolean,
+    val canceled: Boolean,
+    val voucherHash: String
 )

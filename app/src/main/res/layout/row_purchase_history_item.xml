@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="history"
+            type="ir.vidzy.domain.model.PurchaseHistory" />
+
+    </data>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/itemHolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:layout_marginRight="@dimen/margin_padding_xTiny">
+
+        <include
+            layout="@layout/bg_dialog_layout"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/purchaseTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Purple"
+            android:elevation="2dp"
+            android:text="@string/activity_favourites_title"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <TextView
+            android:id="@+id/purchaseState"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Purple"
+            android:elevation="2dp"
+            android:text="وضعیت"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintRight_toLeftOf="@id/purchaseTitle"
+            app:layout_constraintTop_toTopOf="@id/purchaseTitle"
+            app:layout_constraintBottom_toBottomOf="@id/purchaseTitle"/>
+
+        <TextView
+            android:id="@+id/fromDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Purple"
+            android:text="@string/activity_favourites_title"
+            android:textSize="@dimen/text_size_xxTiny"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toRightOf="@id/toDate"
+            app:layout_constraintTop_toBottomOf="@id/purchaseTitle"/>
+        <TextView
+            android:id="@+id/toDate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Purple"
+            android:textSize="@dimen/text_size_xxTiny"
+            android:text="@string/activity_favourites_title"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/fromDate"
+            app:layout_constraintLeft_toRightOf="@id/priceTextView"
+            app:layout_constraintRight_toLeftOf="@id/fromDate"/>
+
+        <TextView
+            android:id="@+id/priceTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Purple"
+            android:textSize="@dimen/text_size_xxTiny"
+            android:text="25 هزار تومان"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/fromDate"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/toDate"/>
+
+
+        <View
+            android:id="@+id/viewSeparator"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/margin_padding_large"
+            app:layout_constraintTop_toBottomOf="@id/fromDate"/>
+
+
+
+
+
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

@@ -59,4 +59,6 @@ interface ISubscriptionRepository {
 
     suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
 
+    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>>
+
 }
