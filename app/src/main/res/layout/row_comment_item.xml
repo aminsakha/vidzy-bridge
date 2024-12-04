@@ -59,7 +59,6 @@
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_small"
             android:layout_marginLeft="@dimen/margin_padding_small"
-            android:text="@{comment.text}"
             android:textSize="@dimen/text_size_small"
             android:gravity="right"
             app:layout_constraintLeft_toRightOf="@id/likeHolder"
