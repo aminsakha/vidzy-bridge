@@ -21,6 +21,7 @@ import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.isFade
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -28,6 +29,7 @@ import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.CommentAdapter
 import ir.vidzy.app.view.adapter.SerialAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.CommentViewModel
 import ir.vidzy.app.viewmodel.SerialViewModel
 import kotlinx.coroutines.delay

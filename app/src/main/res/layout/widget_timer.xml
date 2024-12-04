@@ -9,7 +9,7 @@
 
     <com.asp.fliptimerviewlibrary.CountDownClock
         android:id="@+id/timerProgramCountdown"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:clipChildren="false"
@@ -17,20 +17,19 @@
         app:almostFinishedCallbackTimeInSeconds="5"
         app:animationDuration="850"
         app:countdownTickInterval="1000"
+        app:digitBottomDrawable="@drawable/bg_timer_count_down_bottom"
         app:digitDividerColor="@color/transparent"
-        app:digitPadding="2dp"
-        app:digitTextColor="@color/black"
+        app:digitPadding="0dp"
+        app:digitTextColor="@color/white"
         app:digitTextSize="24sp"
-        app:digitWidth="28dp"
-        app:halfDigitHeight="22dp"
+        app:digitTopDrawable="@drawable/bg_timer_count_down_top"
+        app:digitWidth="@dimen/layout_count_down_timer_width"
+        app:halfDigitHeight="@dimen/layout_count_down_timer_height_half"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:resetSymbol="8"
+        app:resetSymbol="0"
         app:splitterPadding="0dp" />
-
-    <!--    app:digitTopDrawable="@drawable/background_top"
-        app:digitBottomDrawable="@drawable/background_bottom"-->
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

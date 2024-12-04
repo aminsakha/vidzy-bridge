@@ -368,4 +368,12 @@
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
 
 
+    <!--count down timer -->
+    <string name="layout_count_down_timer_day">روز</string>
+    <string name="layout_count_down_timer_hour">ساعت</string>
+    <string name="layout_count_down_timer_minute">دقیقه</string>
+    <string name="layout_count_down_timer_second">ثانیه</string>
+    <string name="layout_count_down_timer_preview">-</string>
+
+
 </resources>

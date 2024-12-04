@@ -25,6 +25,7 @@ import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -92,7 +93,6 @@ class ProfileFragment : BaseFragment() {
         binding.favouritesRecyclerView.adapter = adapter
 
 
-        binding.editAvatar.setTvFocusableChange()
         binding.editAvatar.setVidzyClickListener {
             viewModel.sendClickOnEditProfile()
             EditProfileActivity.showEditProfileActivity(requireActivity())
@@ -129,7 +129,6 @@ class ProfileFragment : BaseFragment() {
                 })
         }
 
-        binding.withoutSubscriptionLayout.btnBuySubscription.setTvFocusableChange()
         binding.withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
             viewModel.sendOpenSubscriptionFromProfilePage()
             SubscriptionActivity.showSubscription(
@@ -138,16 +137,13 @@ class ProfileFragment : BaseFragment() {
             )
         }
 
-        binding.btnLogout.setTvFocusableChange()
         binding.btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
         // toggle bg song
-        binding.playMuteMusic.setTvFocusableChange()
         binding.playMuteMusic.setVidzyClickListener {
             viewModel.toggleMainIntro()
         }
 
-        binding.supportBtn.setTvFocusableChange()
         binding.supportBtn.gone()
         binding.supportImage.gone()
         binding.supportBtn.setVidzyClickListener {
@@ -156,7 +152,6 @@ class ProfileFragment : BaseFragment() {
             }
         }
 
-        binding.btnSetting.setTvFocusableChange()
         binding.btnSetting.setVidzyClickListener {
             viewModel.sendClickOnSetting()
             SettingActivity.showSettingActivity(
@@ -183,11 +178,15 @@ class ProfileFragment : BaseFragment() {
         if (timeEnd - System.currentTimeMillis() > 0) {
             Logger.d("profile sub", "timeEnd - System.currentTimeMillis() > 0")
             binding.withSubscriptionLayout?.root?.show()
+            binding.userFavouritesHolder.topToBottomOf(binding.withSubscriptionLayout.root)
+            binding.noFavouritesHolder.topToBottomOf(binding.withSubscriptionLayout.root)
             binding.withoutSubscriptionLayout?.root?.hide()
         } else {
             Logger.d("profile sub", "timeEnd - System.currentTimeMillis() < 0")
             binding.withSubscriptionLayout?.root?.hide()
             binding.withoutSubscriptionLayout?.root?.show()
+            binding.userFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
+            binding.noFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
         }
     }
 
@@ -252,6 +251,7 @@ class ProfileFragment : BaseFragment() {
                 (binding.favouritesRecyclerView.adapter as FavouritesVideoAdapter).updateFavouritesListItems(
                     list
                 )
+
             } else {
                 binding.favouritesRecyclerView.hide()
                 binding.moreFavItemsButton.gone()
@@ -275,6 +275,8 @@ class ProfileFragment : BaseFragment() {
                 Logger.d("profile sub", "has not sub")
                 binding.withSubscriptionLayout.root.gone()
                 binding.withoutSubscriptionLayout.root.show()
+                binding.userFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
+                binding.noFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
             }
         }
 
@@ -282,7 +284,10 @@ class ProfileFragment : BaseFragment() {
         viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
                 binding.withSubscriptionLayout.timerWidget.root.show()
-                updateLeagueTimerView(remainTimer)
+                binding.withSubscriptionLayout.timerWidget.timerProgramCountdown.startCountDown(
+                    remainTimer.getTimeMilSec()
+                )
+
                 lifecycleScope.launch {
                     delay(1000)
                     viewModel.decreaseRemainingTimer()
@@ -352,10 +357,10 @@ class ProfileFragment : BaseFragment() {
     }
 
     private fun updateLeagueTimerView(timer: TimerModel) {
-        binding.withSubscriptionLayout.timerWidget.day.text = timer.day.toString()
-        binding.withSubscriptionLayout.timerWidget.hour.text = timer.getHour()
-        binding.withSubscriptionLayout.timerWidget.minute.text = timer.getMinute()
-        binding.withSubscriptionLayout.timerWidget.seconds.text = timer.getSecond()
+        /*        binding.withSubscriptionLayout.timerWidget.day.text = timer.day.toString()
+                binding.withSubscriptionLayout.timerWidget.hour.text = timer.getHour()
+                binding.withSubscriptionLayout.timerWidget.minute.text = timer.getMinute()
+                binding.withSubscriptionLayout.timerWidget.seconds.text = timer.getSecond()*/
     }
 
 }
