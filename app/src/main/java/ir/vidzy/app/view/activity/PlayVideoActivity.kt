@@ -8,6 +8,7 @@ import android.transition.ChangeBounds
 import android.transition.Transition
 import android.transition.TransitionManager
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.viewModels
@@ -127,6 +128,18 @@ class PlayVideoActivity : BaseActivity(), Listener {
         videoPlayer?.pause()
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val showController = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                keyCode == KeyEvent.KEYCODE_DPAD_CENTER)
+        if (showController)
+            binding.exoPlayerView.showController()
+
+        return super.onKeyDown(keyCode, event)
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         // check for payment or deep link data
@@ -143,7 +156,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             } else {
                 binding.internetStateTextView.text = "اینترنت تمام بها"
             }
-            binding.internetStateTextView.background = resources.getDrawable(R.drawable.bg_text_view_yellow)
+            binding.internetStateTextView.background =
+                resources.getDrawable(R.drawable.bg_text_view_yellow)
         }
 
         viewModel.adsActionLink.observe(this) { link ->
@@ -200,6 +214,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             if (isFinished) {
                 videoPlayer?.pause()
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -255,7 +270,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             )
             exoQuality?.gone()
 
-            binding.internetStateTextView.background = resources.getDrawable(R.drawable.bg_text_view_yellow)
+            binding.internetStateTextView.background =
+                resources.getDrawable(R.drawable.bg_text_view_yellow)
             binding.internetStateTextView.text = "پخش آفلاین"
 
             val file = File(this.filesDir.path)

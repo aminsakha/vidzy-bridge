@@ -184,42 +184,49 @@
         android:id="@+id/btnSetVoucher"
         style="@style/Button.Secondary"
         android:layout_width="0dp"
-        app:layout_constraintWidth_percent="0.46"
+        app:layout_constraintWidth_percent="0.3"
         android:layout_gravity="center_horizontal"
-        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:text="@string/subscription_voucher_button"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/centerGuideLine"
         />
 
     <TextView
         android:id="@+id/btnDeleteVoucher"
         style="@style/Button.Red"
         android:layout_width="0dp"
-        app:layout_constraintWidth_percent="0.46"
+        app:layout_constraintWidth_percent="0.3"
         android:layout_gravity="center_horizontal"
-        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:visibility="visible"
         android:elevation="1dp"
         android:text="حذف کد "
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/centerGuideLine"
         />
 
     <EditText
         android:id="@+id/edtVoucher"
         style="@style/EditText"
         android:layout_width="0dp"
-        app:layout_constraintWidth_percent="0.46"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_small"
+        app:layout_constraintWidth_percent="0.3"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
         android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:hint="@string/subscription_voucher_title"
         android:singleLine="true"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintRight_toRightOf="parent" />
+        app:layout_constraintLeft_toRightOf="@id/centerGuideLine"
+         />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/centerGuideLine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent=".5"/>
 
 
     <!--timer locker-->

@@ -500,6 +500,7 @@ class SingleVideoActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }

@@ -163,7 +163,8 @@ class SerialActivity : BaseActivity() {
     }
 
     private fun initSeasonList() {
-        val layoutManager = LinearLayoutManager(this)
+        val rowCount = if(isTablet()) 2 else 1
+        val layoutManager = RtlGridLayoutManager(this,rowCount)
         layoutManager.isAutoMeasureEnabled = true
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
@@ -217,6 +218,7 @@ class SerialActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }

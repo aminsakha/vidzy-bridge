@@ -26,14 +26,17 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
+import ir.vidzy.app.util.extension.endToEndOf
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.startToStartOf
 import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
@@ -145,6 +148,10 @@ class HomeFragment : BaseFragment() {
         viewModel.hasPremiumService.observe(viewLifecycleOwner) {
             if (it) {
                 binding.btnBuySubscription.gone()
+                if (requireActivity().isTablet()){
+                    binding.searchBox.root.startToStartOf(binding.centerGuideline as View)
+                    binding.searchBox.root.endToEndOf(binding.centerGuideline as View)
+                }
                 binding.premiumIcon.gone()
             } else {
                 binding.btnBuySubscription.show()
@@ -179,9 +186,16 @@ class HomeFragment : BaseFragment() {
 
                 EmptyStateCause.Data, EmptyStateCause.Server -> {
                     binding.serverErrorLayout?.root?.show()
+                    binding.searchBox.searchVideoEditText.nextFocusDownId =
+                        binding.serverErrorLayout.tryAgainButton.id
+                    binding.btnBuySubscription.nextFocusDownId =
+                        binding.serverErrorLayout.tryAgainButton.id
                     binding.searchNotFoundLayout?.root?.gone()
                     binding.bannersList.gone()
                     binding.searchBox.root.setMargins(
+                        topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
+                    )
+                    binding.btnBuySubscription.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
                     )
                 }
@@ -204,14 +218,23 @@ class HomeFragment : BaseFragment() {
                     )
 
             binding.searchNotFoundLayout?.root?.gone()
-            binding.bannersList.setData(bannerList)
-            binding.bannersList.show()
+            if (!requireActivity().isTablet()) {
+                binding.bannersList.setData(bannerList)
+                binding.bannersList.show()
+            }
 
             if (videoGroups.size > 0)
                 binding.homeLists.adapter?.let {
                     binding.homeLists.show()
                     binding.serverErrorLayout?.root?.gone()
+                    binding.searchBox.searchVideoEditText.nextFocusDownId =
+                        binding.homeLists.id
+                    binding.btnBuySubscription.nextFocusDownId =
+                        binding.homeLists.id
                     binding.searchBox.root.setMargins(
+                        topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny).toInt()
+                    )
+                    binding.btnBuySubscription.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny).toInt()
                     )
                     (it as HomeVideosAdapter).addAllToPosition(
@@ -232,17 +255,6 @@ class HomeFragment : BaseFragment() {
     }
 
     private fun initViews() {
-
-        //calculate movie banner height
-        val screenWidth = activity?.windowManager?.defaultDisplay?.width
-        val bannerWidth =
-            if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) screenWidth?.times(
-                0.77
-            ) else screenWidth
-        val bannerHeight = bannerWidth?.let { bannerWidth.toInt() / 2.2 }
-        bannerHeight?.let {
-            binding.bannersList.layoutParams.height = bannerHeight.toInt()
-        }
 
 
         val layoutManager = LinearLayoutManager(requireActivity())
