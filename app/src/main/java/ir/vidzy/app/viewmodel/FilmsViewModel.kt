@@ -251,6 +251,10 @@ class FilmsViewModel @Inject constructor(
         eventManager.clickOnMovieMoviesPage(name)
     }
 
+    fun clickMovieAgeRangeEvent(ageRange: String) {
+        eventManager.clickMovieAgeRangeEvent(ageRange)
+    }
+
     /**
      * Rate
      */

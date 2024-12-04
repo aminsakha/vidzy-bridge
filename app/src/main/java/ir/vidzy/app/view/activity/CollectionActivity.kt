@@ -167,7 +167,6 @@ class CollectionActivity : BaseActivity() {
             }
         })
 
-        binding.btnBack.setTvFocusableChange()
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
         }
@@ -274,7 +273,6 @@ class CollectionActivity : BaseActivity() {
 
 
         // age ranges
-        binding.bannerAgeRangeHolder25.setTvFocusableChange()
         binding.bannerAgeRangeHolder25.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_2_5) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_2_5")
@@ -302,7 +300,6 @@ class CollectionActivity : BaseActivity() {
             binding.bannerAgeRangeHolder10Plus.setTextColor(resources.getColor(R.color.white))
         }
 
-        binding.bannerAgeRangeHolder69.setTvFocusableChange()
         binding.bannerAgeRangeHolder69.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_6_9) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_6_9")
@@ -330,7 +327,6 @@ class CollectionActivity : BaseActivity() {
             binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
         }
 
-        binding.bannerAgeRangeHolder10Plus.setTvFocusableChange()
         binding.bannerAgeRangeHolder10Plus.setVidzyClickListener {
             if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
                 viewModel.clickCollectionAgeRangeBannerEvent("AGE_10_PLUS")

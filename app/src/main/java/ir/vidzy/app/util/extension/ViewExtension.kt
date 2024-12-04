@@ -117,9 +117,10 @@ fun View.setTvFocusableChange() {
  * Custom click listener
  **/
 
-@RequiresApi(Build.VERSION_CODES.M)
 fun View.setVidzyClickListener(onClick: () -> Unit) {
-    setTvFocusableChange()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        setTvFocusableChange()
+    }
     setOnClickListener {
         MusicManager.getInstance().playClickSound(context)
         val scaleDown = AnimatorSet()
