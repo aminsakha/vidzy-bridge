@@ -15,6 +15,7 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -171,7 +172,7 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
-
+//        nightModeViewModel.checkNightModeForSwitch()
 
         if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             viewModel.updateMusicSettingWithPlayer()
@@ -273,6 +274,38 @@ class HomeActivity : BaseActivity() {
                         viewModel.sendSelectCategoryEvent(category.name)
                     }
                 })
+        }
+    }
+
+    private fun setUpNightModeButton(nightMode: String) {
+        when (nightMode) {
+            NightMode.NIGHT.name -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_moon)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.DAY)
+                    }
+                }
+            }
+
+            NightMode.DAY.name -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_sun)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.AUTO)
+                    }
+                }
+            }
+
+            else -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_sun_moon)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.NIGHT)
+                    }
+                }
+            }
+
         }
     }
 
@@ -387,6 +420,10 @@ class HomeActivity : BaseActivity() {
             }
 
             updateListNightMode()
+        }
+
+        nightModeViewModel.nightModeSwitch.observe(this) { nightMode ->
+            setUpNightModeButton(nightMode)
         }
 
         viewModel.categories.observe(this) { categories ->

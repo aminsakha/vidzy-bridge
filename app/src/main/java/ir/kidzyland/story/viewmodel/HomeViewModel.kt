@@ -29,7 +29,7 @@ class HomeViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) :
     BaseViewModel() {
 
@@ -46,9 +46,6 @@ class HomeViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-//    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
-//    var selectedStory: StoryModel? = null
-
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
@@ -58,8 +55,6 @@ class HomeViewModel @Inject constructor(
 
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
-//        showPopUp.value = false
-
         appStartTime = System.currentTimeMillis()
     }
 
