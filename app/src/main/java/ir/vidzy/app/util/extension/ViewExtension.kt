@@ -95,19 +95,21 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
     setTextColor(ContextCompat.getColor(context, color))
 }
 
-@RequiresApi(Build.VERSION_CODES.M)
 fun View.setTvFocusableChange() {
-    @RequiresApi(Build.VERSION_CODES.O)
     this.isFocusable = true
     this.setOnFocusChangeListener { view, hasFocus ->
         if (hasFocus) {
             scaleX = 1.08F
             scaleY = 1.08F
-            foreground = view.context.getDrawable(R.color.black_transparent_50)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                foreground = view.context.getDrawable(R.color.black_transparent_50)
+            }
         } else {
             scaleX = 1.0F
             scaleY = 1.0F
-            foreground = view.context.getDrawable(R.color.transparent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                foreground = view.context.getDrawable(R.color.transparent)
+            }
         }
 
     }
