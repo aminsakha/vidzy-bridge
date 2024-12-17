@@ -28,6 +28,9 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.fadeIn
 import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
@@ -412,11 +415,19 @@ class HomeActivity : BaseActivity() {
 
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
+                // Sunset effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_day)
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
-                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_night)
+                binding.parandeh.animateSun(rising = false)
             } else {
+                // Sunrise effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_night)
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
-                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_day)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_day)
+                binding.parandeh.animateSun(rising = true)
             }
 
             updateListNightMode()

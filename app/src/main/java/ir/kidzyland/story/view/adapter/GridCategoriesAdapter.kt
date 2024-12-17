@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.adapter
 
+import android.animation.ObjectAnimator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -83,6 +84,19 @@ class GridCategoriesAdapter(
                     )
                 )
             }
+            binding.root.fadeIn(1000)
+        }
+    }
+}
+
+// Extension function for fade-in animation
+fun View.fadeIn(duration: Long = 500) {
+    this.apply {
+        visibility = View.VISIBLE // Ensure the view is visible
+        alpha = 0.5f // Start from fully transparent
+        ObjectAnimator.ofFloat(this, "alpha", 1f).apply {
+            this.duration = duration
+            start()
         }
     }
 }

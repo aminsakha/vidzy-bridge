@@ -1,10 +1,16 @@
 package ir.kidzyland.story.view.utils.extension
 
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
+import android.view.View
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
+import androidx.core.animation.addListener
 import androidx.databinding.BindingAdapter
 import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
@@ -70,6 +76,61 @@ fun ImageView.loadImage(hash: String?) {
         //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
 
+}
+
+// Function to smoothly change the image resource with animation
+fun ImageView.animateImageChange(newImageRes: Int, duration: Long = 1000) {
+    // Fade out
+    ObjectAnimator.ofFloat(this, "alpha", 1f, 0f).apply {
+        this.duration = duration / 2
+        interpolator = DecelerateInterpolator()
+        addListener(onEnd = {
+            // Change the image resource
+            this@animateImageChange.setImageResource(newImageRes)
+            // Fade in
+            ObjectAnimator.ofFloat(this@animateImageChange, "alpha", 0f, 1f).apply {
+                this.duration = duration / 2
+                interpolator = DecelerateInterpolator()
+                start()
+            }
+        })
+        start()
+    }
+}
+
+// Extension function for fade-in animation
+fun ImageView.fadeIn(duration: Long = 500) {
+    this.apply {
+        visibility = View.VISIBLE // Ensure the view is visible
+        alpha = 0f // Start from fully transparent
+        ObjectAnimator.ofFloat(this, "alpha", 1f).apply {
+            this.duration = duration
+            start()
+        }
+    }
+}
+
+// Function to animate the "sun" movement and scaling
+fun ImageView.animateSun(rising: Boolean, duration: Long = 1000) {
+    val startScale = if (rising) 0.5f else 1f
+    val endScale = if (rising) 1f else 0.5f
+    val startAlpha = if (rising) 0.5f else 1f
+    val endAlpha = if (rising) 1f else 0.5f
+
+    // Scale and alpha animation for the sun
+    ValueAnimator.ofFloat(0f, 1f).apply {
+        this.duration = duration
+        interpolator = AccelerateDecelerateInterpolator()
+        addUpdateListener { animation ->
+            val progress = animation.animatedValue as Float
+            val mScale = startScale + (endScale - startScale) * progress
+            val mAlpha = startAlpha + (endAlpha - startAlpha) * progress
+            scaleX = mScale
+            scaleY = mScale
+            alpha = mAlpha
+        }
+        start()
+    }
 }
 
 

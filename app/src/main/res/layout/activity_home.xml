@@ -24,6 +24,16 @@
         style="@style/GuideLine.Right" />
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_home_back"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_home_circle_day"
+        tools:layout_editor_absoluteX="0dp"
+        tools:layout_editor_absoluteY="0dp" />
+
+    <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bg_home"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -34,6 +44,7 @@
         tools:layout_editor_absoluteY="0dp" />
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/parandeh"
         android:layout_width="150dp"
         android:layout_height="150dp"
         android:layout_marginEnd="-50dp"
