@@ -125,24 +125,23 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun removeFromFavourites(entityId: Long, postId: Long) {
-        viewModelScope.launch {
-            startLoading()
+        viewModelScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) { startLoading() }
             when (val result =
                 favouriteRepositoryUseCase.removeFromFavourites(
                     entityId,
                     postId
                 )
-                    .also { stopLoading() }) {
+                    .also { withContext(Dispatchers.Main) { stopLoading() } }) {
                 is Result.Success -> {
                     favouriteRepositoryUseCase.deleteFav(postId)
                     // delete
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.video_remove_from_favourite)
+                    messageEvent.postValue(MessageEvent(textRes = R.string.video_remove_from_favourite))
 
                     getFavourites()
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
             }
         }
     }

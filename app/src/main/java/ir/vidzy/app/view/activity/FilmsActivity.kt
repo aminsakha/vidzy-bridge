@@ -28,7 +28,6 @@ import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.giveMarketRate
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.isTablet
@@ -51,7 +50,6 @@ import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 @AndroidEntryPoint
 class FilmsActivity : BaseActivity() {
-
 
     companion object {
 
@@ -81,6 +79,7 @@ class FilmsActivity : BaseActivity() {
     private var filmsAdapter: FilmsAdapter? = null
     private var searchedAdapter: FilmsAdapter? = null
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requestedOrientation = orientationInitialization()
@@ -97,6 +96,11 @@ class FilmsActivity : BaseActivity() {
         closeSoftKey()
     }
 
+    override fun onBackPressed() {
+
+        super.onBackPressed()
+    }
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
@@ -111,13 +115,6 @@ class FilmsActivity : BaseActivity() {
         binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
 
 
-        //calculate movie banner height
-        val bannerWidth =
-            windowManager.defaultDisplay.width
-        val bannerHeight = bannerWidth / 2.2
-
-        binding.bannersList.layoutParams.height = bannerHeight.toInt()
-
         initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
             onRenewalClick = {
@@ -129,8 +126,9 @@ class FilmsActivity : BaseActivity() {
 
         val rowCount = if (isTablet()) 4 else 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
+        val screenWith = windowManager.defaultDisplay.width
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
+            (screenWith - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
                 R.dimen.margin_padding_xxNormal
             )) / rowCount
 
@@ -272,6 +270,7 @@ class FilmsActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -358,7 +357,9 @@ class FilmsActivity : BaseActivity() {
         viewModel.films.observe(this) { films ->
             if (films.isNotEmpty()) {
                 binding.searchNotFoundLayout.root.gone()
+
                 binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+
             }
         }
 
@@ -376,11 +377,9 @@ class FilmsActivity : BaseActivity() {
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                binding.filmsNoData.unFade()
                 binding.bannersList.unFade()
 
             } else {
-                binding.filmsNoData.fade()
                 binding.bannersList.fade()
             }
         }
@@ -490,35 +489,14 @@ class FilmsActivity : BaseActivity() {
 
 
     private fun showNoInternetEmptyState() {
-        binding.filmsNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllFilms("")
-            }
-        )
-        binding.filmsNoData.show()
+
     }
 
     private fun hideEmptyState() {
-        binding.filmsNoData.hide()
     }
 
     private fun showServerEmptyState() {
-        binding.filmsNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllFilms("")
-            })
 
-        binding.filmsNoData.show()
     }
 
 

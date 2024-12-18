@@ -177,6 +177,7 @@ class SettingUsageTimerFragment : BaseFragment() {
         val minutes = ((number - hours) * 60).roundToInt()
 
         return when {
+            number < 0 -> "0  دقیقه"
             hours == 0 && minutes == 0 -> "0  دقیقه"
             hours == 0 -> "${minutes} دقیقه "
             else -> "${hours} ساعت و  ${minutes} دقیقه "

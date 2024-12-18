@@ -343,6 +343,10 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
 
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.ServerError("کد وارد شده اشتباه است یا دیگر منقضی شده است"))
+            }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }

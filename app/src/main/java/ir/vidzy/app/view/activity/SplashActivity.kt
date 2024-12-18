@@ -72,6 +72,7 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun startMainActivity() {
+        viewModel.finishTimerJob?.cancel()
         startActivity(Intent(this@SplashActivity, MainActivity::class.java))
         finish()
     }

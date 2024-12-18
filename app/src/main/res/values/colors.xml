@@ -16,7 +16,8 @@
 
 
     <!--toaster-->
-    <color name="toaster_background_color">#EB45A4</color>
+
+    <color name="toaster_background_color">#F04438</color>
     <color name="toaster_border_color">#ffffff</color>
 
     <!--    dialogs-->

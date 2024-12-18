@@ -70,14 +70,6 @@ class CollectionActivity : BaseActivity() {
     private var collectionAdapter: CollectionListAdapter? = null
     private var searchedAdapter: CollectionListAdapter? = null
 
-    private var selectedAgeRange: AgeRange = AgeRange.NONE
-    private val collectionItems: ArrayList<SerialModel> = arrayListOf()
-
-    /*    private val isBannerTypeUI: Boolean =
-            BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "direct" || BuildConfig.FLAVOR == "podbox"*/
-
-    private val isBannerTypeUI: Boolean = true
-    private var isAgeRangeInitialized = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,26 +99,14 @@ class CollectionActivity : BaseActivity() {
 
     override fun onBackPressed() {
 
-        if (selectedAgeRange != AgeRange.NONE) {
-            selectedAgeRange = AgeRange.NONE
-            collectionAdapter?.clear()
-            collectionAdapter?.addAll(collectionItems)
-            binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
-            binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
-            binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder10Plus.setTextColor(resources.getColor(R.color.white))
-            return
-        }
-
         super.onBackPressed()
 
     }
 
     private fun initViews() {
 
-        binding.searchBox.searchVideoEditText.hint = getString(R.string.collection_page_edit_text_hint)
+        binding.searchBox.searchVideoEditText.hint =
+            getString(R.string.collection_page_edit_text_hint)
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.renewalButton,
@@ -167,7 +147,6 @@ class CollectionActivity : BaseActivity() {
             }
         })
 
-        binding.btnBack.setTvFocusableChange()
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
         }
@@ -186,7 +165,8 @@ class CollectionActivity : BaseActivity() {
                     }
 
                     CollectionViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox.searchVideoEditText.hint = getString(R.string.collection_page_edit_text_hint)
+                        binding.searchBox.searchVideoEditText.hint =
+                            getString(R.string.collection_page_edit_text_hint)
                         binding.searchBox.searchVideoEditText.text?.clear()
                         binding.collectionList.adapter = collectionAdapter
                         binding.collectionList.show()
@@ -225,7 +205,8 @@ class CollectionActivity : BaseActivity() {
 
 
         binding.searchBox.clearTextIcon.setVidzyClickListener {
-            binding.searchBox.searchVideoEditText.hint = getString(R.string.collection_page_edit_text_hint)
+            binding.searchBox.searchVideoEditText.hint =
+                getString(R.string.collection_page_edit_text_hint)
             binding.searchBox.searchVideoEditText.text?.clear()
             binding.collectionList.adapter = collectionAdapter
             binding.collectionList.layoutManager = RtlGridLayoutManager(this, rowCount)
@@ -273,92 +254,6 @@ class CollectionActivity : BaseActivity() {
         }
 
 
-        // age ranges
-        binding.bannerAgeRangeHolder25.setTvFocusableChange()
-        binding.bannerAgeRangeHolder25.setVidzyClickListener {
-            if (selectedAgeRange != AgeRange.AGE_2_5) {
-                viewModel.clickCollectionAgeRangeBannerEvent("AGE_2_5")
-                var list: ArrayList<SerialModel>? = arrayListOf()
-
-                for (item in collectionItems)
-                    if (item.ageRange in 2..5)
-                        list!!.add(item)
-
-                collectionAdapter?.clear()
-                collectionAdapter?.addAll(list)
-                selectedAgeRange = AgeRange.AGE_2_5
-                binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_yellow)
-                binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.primary_color_purple_500))
-            } else {
-                selectedAgeRange = AgeRange.NONE
-                collectionAdapter?.clear()
-                collectionAdapter?.addAll(collectionItems)
-                binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
-                binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
-            }
-            binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
-            binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder10Plus.setTextColor(resources.getColor(R.color.white))
-        }
-
-        binding.bannerAgeRangeHolder69.setTvFocusableChange()
-        binding.bannerAgeRangeHolder69.setVidzyClickListener {
-            if (selectedAgeRange != AgeRange.AGE_6_9) {
-                viewModel.clickCollectionAgeRangeBannerEvent("AGE_6_9")
-                var list: ArrayList<SerialModel>? = arrayListOf()
-
-                for (item in collectionItems)
-                    if (item.ageRange in 6..9)
-                        list!!.add(item)
-
-                collectionAdapter?.clear()
-                collectionAdapter?.addAll(list)
-                selectedAgeRange = AgeRange.AGE_6_9
-                binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_yellow)
-                binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.primary_color_purple_500))
-            } else {
-                selectedAgeRange = AgeRange.NONE
-                collectionAdapter?.clear()
-                collectionAdapter?.addAll(collectionItems)
-                binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
-                binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
-            }
-            binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
-            (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.white))
-            binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
-        }
-
-        binding.bannerAgeRangeHolder10Plus.setTvFocusableChange()
-        binding.bannerAgeRangeHolder10Plus.setVidzyClickListener {
-            if (selectedAgeRange != AgeRange.AGE_10_PLUS) {
-                viewModel.clickCollectionAgeRangeBannerEvent("AGE_10_PLUS")
-                var list: ArrayList<SerialModel>? = arrayListOf()
-
-                for (item in collectionItems)
-                    if (item.ageRange >= 10)
-                        list!!.add(item)
-
-                collectionAdapter?.clear()
-                collectionAdapter?.addAll(list)
-                selectedAgeRange = AgeRange.AGE_10_PLUS
-                binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_yellow)
-                (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.primary_color_purple_500))
-            } else {
-                selectedAgeRange = AgeRange.NONE
-                collectionAdapter?.clear()
-                collectionAdapter?.addAll(collectionItems)
-                binding.bannerAgeRangeHolder10Plus.setBackgroundResource(R.drawable.bg_text_view_purple)
-                (binding.bannerAgeRangeHolder10Plus as TextView).setTextColor(resources.getColor(R.color.white))
-            }
-
-            binding.bannerAgeRangeHolder25.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder25.setTextColor(resources.getColor(R.color.white))
-            binding.bannerAgeRangeHolder69.setBackgroundResource(R.drawable.bg_text_view_purple)
-            binding.bannerAgeRangeHolder69.setTextColor(resources.getColor(R.color.white))
-        }
-
 
         binding.collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
 
@@ -378,6 +273,7 @@ class CollectionActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -391,13 +287,13 @@ class CollectionActivity : BaseActivity() {
             if (serials.isNotEmpty()) {
                 binding.collectionList.adapter = searchedAdapter
                 binding.collectionLoading.show()
-                binding.searchNotFoundLayout?.root?.gone()
+                binding.searchNotFoundLayout.root.gone()
                 binding.collectionList.adapter.let {
                     (it as CollectionListAdapter).addAll(serials)
                 }
             } else {
                 binding.collectionList.gone()
-                binding.searchNotFoundLayout?.root?.show()
+                binding.searchNotFoundLayout.root.show()
                 Toaster.error(this, "نتیجه ای یافت نشد. ")
             }
         }
@@ -433,38 +329,8 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.serialsUpdated.observe(this) { videos ->
-            collectionItems.addAll(videos)
             binding.searchNotFoundLayout?.root?.gone()
-            if (videos.isNotEmpty() && !isAgeRangeInitialized) {
-                initializeBannerUi()
-                isAgeRangeInitialized = true
-            }
-            if (selectedAgeRange == AgeRange.NONE)
-                binding.collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
-            else {
-                var list: ArrayList<SerialModel>? = arrayListOf()
-                when (selectedAgeRange) {
-                    AgeRange.AGE_2_5 -> {
-                        for (item in videos)
-                            if (item.ageRange in 2..5)
-                                list!!.add(item)
-                    }
-
-                    AgeRange.AGE_6_9 -> {
-                        for (item in videos)
-                            if (item.ageRange in 6..9)
-                                list!!.add(item)
-                    }
-
-                    else -> {
-                        for (item in videos)
-                            if (item.ageRange >= 10)
-                                list!!.add(item)
-                    }
-                }
-
-                collectionAdapter?.addAll(list)
-            }
+            binding.collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
 
         }
 
@@ -475,11 +341,11 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.noVideosFound.observe(this) {
-            if (it) {
+/*            if (it) {
                 binding.collectionNoData?.unFade()
             } else {
                 binding.collectionNoData?.fade()
-            }
+            }*/
         }
     }
 
@@ -492,36 +358,23 @@ class CollectionActivity : BaseActivity() {
         }
     }
 
-    private fun showNoInternetEmptyState() {
-        binding.collectionNoData?.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllSerials()
-            }
-        )
-        binding.collectionNoData?.show()
-    }
 
     private fun hideEmptyState() {
-        binding.collectionNoData?.hide()
+//        binding.collectionNoData?.hide()
     }
 
     private fun showServerEmptyState() {
-        binding.collectionNoData?.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllSerials()
-            })
+        /*        binding.collectionNoData?.setData(
+                    R.drawable.bg_server_error_fullscreen,
+                    R.string.error_server_timeout,
+                    R.string.retry, backClickListener = {
+                        finish()
+                    }, buttonClickListener = {
+                        hideEmptyState()
+                        viewModel.getAllSerials()
+                    })
 
-        binding.collectionNoData?.show()
+                binding.collectionNoData?.show()*/
     }
 
     private fun initializeBannerUi() {
@@ -529,9 +382,9 @@ class CollectionActivity : BaseActivity() {
         lifecycleScope.launch(Dispatchers.Main) {
             try {
                 delay(300)
-                binding.appBarLayout.setExpanded(false)
+                binding.appBarLayout?.setExpanded(false)
                 delay(700)
-                binding.appBarLayout.setExpanded(true)
+                binding.appBarLayout?.setExpanded(true)
 
             } catch (e: Exception) {
                 e.message?.let {
@@ -539,22 +392,6 @@ class CollectionActivity : BaseActivity() {
                 }
             }
         }
-
-        if (!isBannerTypeUI) {
-            viewModel.enterCollectionActivityNotBanner()
-            binding.bannerAgeRangeHolder25.gone()
-            binding.bannerAgeRangeHolder69.gone()
-            binding.bannerAgeRangeHolder10Plus.gone()
-        } else {
-            viewModel.enterCollectionActivityBanner()
-            binding.bannerAgeRangeHolder25.show()
-            binding.bannerAgeRangeHolder69.show()
-            binding.bannerAgeRangeHolder10Plus.show()
-        }
-    }
-
-    private enum class AgeRange {
-        AGE_2_5, AGE_6_9, AGE_10_PLUS, NONE
     }
 
 

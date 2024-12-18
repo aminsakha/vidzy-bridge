@@ -11,6 +11,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginValidateCodeBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.showSoftKey
@@ -52,8 +53,10 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
 
         // otp width and height initialization
+        val screenWidth =
+            if (requireActivity().isTablet()) requireActivity().windowManager.defaultDisplay.height else requireActivity().windowManager.defaultDisplay.width
         val itemWidth =
-            (requireActivity().windowManager.defaultDisplay.width - 10 * resources.getDimensionPixelSize(
+            (screenWidth - 10 * resources.getDimensionPixelSize(
                 R.dimen.margin_padding_tiny
             ) - 2 * resources.getDimensionPixelSize(
                 R.dimen.margin_padding_normal
