@@ -18,8 +18,15 @@
         android:scaleType="fitXY"
         app:layout_constraintHeight_percent=".5"
         app:srcCompat="@mipmap/bg_background_dialog_shadow"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottomRadiusView"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"/>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bottomRadiusView"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/margin_padding_normal"
+        app:srcCompat="@drawable/bg_dialog_bottom"
+        app:layout_constraintBottom_toBottomOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -7,13 +7,12 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPurchaseHistoryBinding
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.PurchaseHistoryAdapter
-import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
-import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PurchaseHistoryViewmodel
 
 
@@ -48,14 +47,30 @@ class PurchaseHistoryActivity : BaseActivity() {
         binding.historyRecyclerView.setHasFixedSize(true)
         val adapter = PurchaseHistoryAdapter(arrayListOf())
         binding.historyRecyclerView.adapter = adapter
+
+
+        viewmodel.loading.observe(this) { isLoading ->
+            if (isLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
     }
 
     private fun initViews() {
 
+        binding.toolBar.titleTextView.text =
+            resources.getString(R.string.activity_purchase_history_title_simple)
+
+        binding.toolBar.backButton.setVidzyClickListener {
+            onBackPressed()
+        }
+
         viewmodel.userPurchaseHistoryList.observe(this) {
             if (it.size > 0) {
-                Toaster.message(this,"لیست دانلود شد ! ")
                 (binding.historyRecyclerView.adapter as PurchaseHistoryAdapter).addAll(it)
+            } else {
+                binding.purchaseHistoryNotFound.root.show()
             }
         }
 

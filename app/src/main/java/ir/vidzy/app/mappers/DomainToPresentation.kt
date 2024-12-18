@@ -213,6 +213,32 @@ fun SubscriptionModel.toDomain(): Subscription {
     )
 }
 
+fun PurchaseHistory.toPresentation(): PurchaseHistoryModel {
+    val purchaseStatus = when (status) {
+        "SUBSCRIPTION_CONFIRM" -> "فعال"
+        "SUBSCRIPTION_EXPIRED" -> "اتمام"
+        else -> "نامشخص"
+    }
+    val isActive = when (status) {
+        "SUBSCRIPTION_CONFIRM" -> true
+        "SUBSCRIPTION_EXPIRED" -> false
+        else -> null
+    }
+    return PurchaseHistoryModel(
+        status = purchaseStatus,
+        name = plan.name,
+        fromDate = fromDate,
+        toDate = toDate,
+        priceBeforeCountToman = invoiceInfo.totalAmountWithoutDiscount / 10,
+        priceAfterCountToman = invoiceInfo.totalAmount / 10,
+        voucherHash = invoiceInfo.voucherHash,
+        paymentDate = invoiceInfo.paymentDate,
+        paymentBillNumber = invoiceInfo.paymentBillNumber,
+        parentSsoId = parentSsoId,
+        isActive = isActive
+    )
+}
+
 
 /**
  * Update

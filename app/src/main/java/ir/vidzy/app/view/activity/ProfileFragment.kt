@@ -92,7 +92,11 @@ class ProfileFragment : BaseFragment() {
         binding.favouritesRecyclerView.adapter = adapter
 
 
-        binding.morePurchaseTextView.setVidzyClickListener {
+        binding.withoutSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
+        }
+
+        binding.withSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
             PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
         }
 

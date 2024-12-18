@@ -177,148 +177,13 @@
                 app:layout_constraintTop_toBottomOf="@id/userInformationHolder" />
 
 
-            <!--purchase history-->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/userPurchaseHistoryHolder"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginLeft="@dimen/margin_padding_normal"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                android:layout_marginTop="@dimen/margin_padding_normal"
-                app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/withoutSubscriptionLayout"
-                app:layout_constraintBottom_toBottomOf="@id/bottomView"
-                >
-
-                <include
-                    layout="@layout/bg_dialog_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintLeft_toLeftOf="parent"
-                    app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-
-            </com.google.android.material.card.MaterialCardView>
-
-
-            <TextView
-                android:id="@+id/PurchasesTitle"
-                style="@style/Text.Purple"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_padding_normal"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
-                android:text="تاریخچه خرید اشتراک"
-                app:layout_constraintRight_toRightOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintTop_toTopOf="@id/userPurchaseHistoryHolder" />
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/morePurchaseButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_normal"
-                android:elevation="2dp"
-                app:layout_constraintLeft_toLeftOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintTop_toTopOf="@id/PurchasesTitle"
-                app:layout_constraintBottom_toBottomOf="@+id/PurchasesTitle"
-                app:srcCompat="@drawable/ic_more_items_purple" />
-
-            <TextView
-                android:id="@+id/morePurchaseTextView"
-                style="@style/Text.Purple"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_small"
-                android:elevation="2dp"
-                android:text="@string/activity_profile_more_item"
-                app:layout_constraintBottom_toBottomOf="@id/morePurchaseButton"
-                app:layout_constraintLeft_toRightOf="@id/morePurchaseButton"
-                app:layout_constraintTop_toTopOf="@id/morePurchaseButton" />
-
-            <View
-                android:id="@+id/separatorViewHolder"
-                android:layout_width="0dp"
-                android:layout_height="2dp"
-                android:layout_marginLeft="@dimen/margin_padding_small"
-                android:layout_marginRight="@dimen/margin_padding_small"
-                android:layout_marginTop="@dimen/margin_padding_normal"
-                android:elevation="@dimen/margin_padding_very_tiny"
-                android:background="@color/primary_color_purple_400"
-                app:layout_constraintTop_toBottomOf="@id/PurchasesTitle"
-                app:layout_constraintLeft_toLeftOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintRight_toRightOf="@id/userPurchaseHistoryHolder"/>
-
-            <TextView
-                android:id="@+id/purchaseName"
-                style="@style/Text.Purple"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_padding_small"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
-                android:text="@string/activity_favourites_title"
-                app:layout_constraintRight_toRightOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintTop_toBottomOf="@id/separatorViewHolder" />
-
-            <View
-                android:id="@+id/bottomView"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/margin_padding_xSmall"
-                app:layout_constraintLeft_toLeftOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintRight_toRightOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintTop_toBottomOf="@id/emptyHistoryTextView"/>
-
-            <TextView
-                android:id="@+id/fromDate"
-                style="@style/Text.Purple"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
-                android:text="@string/activity_favourites_title"
-                app:layout_constraintRight_toLeftOf="@id/purchaseName"
-                app:layout_constraintTop_toTopOf="@id/purchaseName"
-                app:layout_constraintBottom_toBottomOf="@id/purchaseName"/>
-
-            <TextView
-                android:id="@+id/toDate"
-                style="@style/Text.Purple"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
-                android:text="@string/activity_favourites_title"
-                app:layout_constraintRight_toLeftOf="@id/fromDate"
-                app:layout_constraintTop_toTopOf="@id/purchaseName"
-                app:layout_constraintBottom_toBottomOf="@id/purchaseName" />
-
-            <TextView
-                android:id="@+id/emptyHistoryTextView"
-                style="@style/Text.Purple"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
-                android:visibility="invisible"
-                android:text="تاریخچه خرید اشتراک خالی است ! "
-                app:layout_constraintTop_toBottomOf="@id/separatorViewHolder"
-                app:layout_constraintLeft_toLeftOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintRight_toRightOf="@id/userPurchaseHistoryHolder"
-                app:layout_constraintBottom_toBottomOf="@id/userPurchaseHistoryHolder"
-                 />
-
 
             <View
                 android:id="@+id/viewSeparator"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/margin_padding_xxNormal"
                 android:background="@color/transparent"
-                app:layout_constraintTop_toBottomOf="@id/userPurchaseHistoryHolder"/>
+                app:layout_constraintTop_toBottomOf="@id/withoutSubscriptionLayout"/>
 
 
             <!--User Favourites-->
@@ -350,7 +215,7 @@
                 app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@id/userPurchaseHistoryHolder">
+                app:layout_constraintTop_toBottomOf="@id/withoutSubscriptionLayout">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="match_parent"

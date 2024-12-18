@@ -39,12 +39,22 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/subscriptionName" />
 
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/purchaseHistoryTextView"
+        style="@style/Text.Purple"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:gravity="center"
+        android:text="@string/activity_purchase_history_title"
+        app:layout_constraintTop_toBottomOf="@id/timerWidget"/>
+
     <View
         android:layout_width="match_parent"
-        android:layout_height="@dimen/margin_padding_xSmall"
+        android:layout_height="@dimen/margin_padding_normal"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/timerWidget" />
+        app:layout_constraintTop_toBottomOf="@id/purchaseHistoryTextView" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

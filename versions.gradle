@@ -101,6 +101,8 @@ versions.fetch = "3.3.0"
 
 versions.multidex = "2.0.1"
 
+versions.persian_date = "1.7.1"
+
 //UNIT TEST
 versions.junit = "4.12"
 versions.androidx_test_core = "1.2.0"
@@ -249,6 +251,8 @@ deps.fetch = "com.github.tonyofrancis.Fetch:fetch2:$versions.fetch"
 //slider
 deps.slider = "org.imaginativeworld.whynotimagecarousel:whynotimagecarousel:$versions.slider"
 deps.indicator = "me.relex:circleindicator:$versions.indicator"
+
+deps.persian_date = "com.github.samanzamani:PersianDate:$versions.persian_date"
 
 //test
 def test = [:]

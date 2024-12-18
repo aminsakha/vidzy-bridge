@@ -1,6 +1,5 @@
 package ir.vidzy.data.model.response
 
-import android.text.BoringLayout
 import com.google.gson.annotations.SerializedName
 
 data class SubscriptionItem(
@@ -11,8 +10,8 @@ data class SubscriptionItem(
     val name: String,
     val price: Int,
     val taxRate: Float,
-    val cafeBazarProductId: String?,
-    val myketProductId: String?,
+    val cafeBazarProductId: String = "",
+    val myketProductId: String = "",
     val imageHash: String?,
     val description: String?
 ) {
@@ -72,17 +71,28 @@ data class VoucherUsageItem(
     val voucherDiscountPercentage: Int
 )
 
-data class SubscriptionHistoryResponse(
+data class PurchaseHistoryResponse(
     val id: Long,
-/*
-    val plan: SubscriptionItem?,
-*/
+    val plan: PurchaseItem,
     val status: String,
     val fromDate: Long,
     val toDate: Long,
-/*
-    val invoiceInfo: InvoiceInfoResponse
-*/
+    val invoiceInfo: List<InvoiceInfoResponse>,
+    val parentSsoId: Long
+)
+
+data class PurchaseItem(
+    val id: Long,
+    val productId: Long,
+    val periodTypeCode: String,
+    val periodCount: Int,
+    val name: String,
+    val price: Int,
+    val taxRate: Float,
+    val cafeBazarProductId: String?,
+    val myketProductId: String?,
+    val imageHash: String?,
+    val description: String?
 )
 
 data class InvoiceInfoResponse(
@@ -91,7 +101,9 @@ data class InvoiceInfoResponse(
     val paymentDate: Long,
     val totalAmount: Long,
     val payableAmount: Long,
+    val totalAmountWithoutDiscount: Long,
     val payed: Boolean,
     val canceled: Boolean,
-    val voucherHash: String
+    val voucherHash: String?,
+    val canceledDate: Long?
 )

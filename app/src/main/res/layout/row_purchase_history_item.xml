@@ -32,77 +32,117 @@
 
         <TextView
             android:id="@+id/purchaseTitle"
+            style="@style/Text.Purple.Bold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Text.Purple"
-            android:elevation="2dp"
-            android:text="@string/activity_favourites_title"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
+            android:elevation="2dp"
+            android:text="@string/activity_favourites_title"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/purchaseState"
+            style="@style/Text.Purple.Bold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Text.Purple"
+            android:layout_marginRight="@dimen/margin_padding_normal"
             android:elevation="2dp"
             android:text="وضعیت"
-            android:layout_marginRight="@dimen/margin_padding_normal"
+            app:layout_constraintBottom_toBottomOf="@id/purchaseTitle"
             app:layout_constraintRight_toLeftOf="@id/purchaseTitle"
-            app:layout_constraintTop_toTopOf="@id/purchaseTitle"
-            app:layout_constraintBottom_toBottomOf="@id/purchaseTitle"/>
+            app:layout_constraintTop_toTopOf="@id/purchaseTitle" />
 
         <TextView
             android:id="@+id/fromDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             style="@style/Text.Purple"
-            android:text="@string/activity_favourites_title"
-            android:textSize="@dimen/text_size_xxTiny"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintLeft_toRightOf="@id/toDate"
-            app:layout_constraintTop_toBottomOf="@id/purchaseTitle"/>
-        <TextView
-            android:id="@+id/toDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            style="@style/Text.Purple"
+            android:gravity="right"
+            android:text="ار تاریخ .... "
             android:textSize="@dimen/text_size_xxTiny"
-            android:text="@string/activity_favourites_title"
-            android:layout_marginRight="@dimen/margin_padding_normal"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="@id/fromDate"
-            app:layout_constraintLeft_toRightOf="@id/priceTextView"
-            app:layout_constraintRight_toLeftOf="@id/fromDate"/>
+            app:layout_constraintTop_toBottomOf="@id/purchaseTitle" />
 
         <TextView
-            android:id="@+id/priceTextView"
+            android:id="@+id/toDate"
+            style="@style/Text.Purple"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:gravity="right"
+            android:text="تا تاریخ ..... "
+            android:textSize="@dimen/text_size_xxTiny"
+            app:layout_constraintRight_toLeftOf="@id/fromDate"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/fromDate" />
+
+
+
+        <TextView
+            android:id="@+id/priceAfterDiscountTextView"
+            style="@style/Text.Purple"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:gravity="right"
+            android:text="@string/activity_favourites_title"
+            android:textSize="@dimen/text_size_xxTiny"
+            app:layout_constraintLeft_toRightOf="@id/voucherHashTextView"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/fromDate" />
+
+        <TextView
+            android:id="@+id/voucherHashTextView"
+            style="@style/Text.Purple"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:gravity="right"
+            android:text="25 هزار تومان"
+            android:textSize="@dimen/text_size_xxTiny"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/priceAfterDiscountTextView"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/priceAfterDiscountTextView" />
+
+
+        <TextView
+            android:id="@+id/paymentNumberTextView"
+            style="@style/Text.Purple"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Text.Purple"
-            android:textSize="@dimen/text_size_xxTiny"
-            android:text="25 هزار تومان"
+            android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
+            android:gravity="right"
+            android:text="شماره تراکنش : ...."
+            android:textSize="@dimen/text_size_xxTiny"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="@id/fromDate"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/toDate"/>
+            app:layout_constraintTop_toBottomOf="@id/priceAfterDiscountTextView" />
+
+        <TextView
+            android:id="@+id/parentSsoIdTextView"
+            style="@style/Text.Purple"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:gravity="right"
+            android:text="شناسه خانواده : ...."
+            android:textSize="@dimen/text_size_xxTiny"
+            app:layout_constraintRight_toLeftOf="@+id/paymentNumberTextView"
+            app:layout_constraintTop_toBottomOf="@id/priceAfterDiscountTextView" />
 
 
         <View
             android:id="@+id/viewSeparator"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/margin_padding_large"
-            app:layout_constraintTop_toBottomOf="@id/fromDate"/>
-
-
-
-
-
+            android:layout_height="@dimen/margin_padding_xNormal"
+            app:layout_constraintTop_toBottomOf="@id/paymentNumberTextView" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -425,22 +425,10 @@ class SubscriptionDataSource @Inject constructor(
     suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> {
         return when (val response = subscriptionApiService.getUserSubscriptionHistory()) {
             is NetworkResponse.Success -> {
-                Logger.d(
-                    "getUserSubscriptionHistory",
-                    " getUserSubscriptionHistory is : ${response.body.result}"
-                )
                 response.body.result?.let { histories ->
                     if (histories.size > 0) {
-                        Logger.d(
-                            "getUserSubscriptionHistory",
-                            " histories is : ${histories.map { item -> item.toDomain() }.size}"
-                        )
                         Result.Success(histories.map { item -> item.toDomain() })
                     } else {
-                        Logger.d(
-                            "getUserSubscriptionHistory",
-                            " EmptyResult is :"
-                        )
                         Result.Error(Error.EmptyResult)
                     }
                 } ?: run {

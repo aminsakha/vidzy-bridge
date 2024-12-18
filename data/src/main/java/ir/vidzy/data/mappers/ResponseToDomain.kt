@@ -322,15 +322,34 @@ internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boole
     )
 }
 
-internal fun SubscriptionHistoryResponse.toDomain(): PurchaseHistory {
+internal fun PurchaseHistoryResponse.toDomain(): PurchaseHistory {
     return PurchaseHistory(
         id = id,
         status = status,
+        plan = plan.toDomain(),
         fromDate = fromDate,
         toDate = toDate,
-//        invoiceInfo = invoiceInfo.toDomain()
+        invoiceInfo = invoiceInfo[0].toDomain(), parentSsoId = parentSsoId
     )
 }
+
+
+internal fun PurchaseItem.toDomain(): Purchase {
+    return Purchase(
+        id,
+        productId,
+        periodTypeCode,
+        periodCount,
+        name,
+        price,
+        taxRate,
+        cafeBazarProductId,
+        myketProductId,
+        imageHash,
+        description
+    )
+}
+
 
 internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
     return InvoiceInfo(
@@ -339,9 +358,11 @@ internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
         paymentDate,
         totalAmount,
         payableAmount,
+        totalAmountWithoutDiscount,
         payed,
         canceled,
-        voucherHash
+        voucherHash,
+        canceledDate
     )
 }
 
