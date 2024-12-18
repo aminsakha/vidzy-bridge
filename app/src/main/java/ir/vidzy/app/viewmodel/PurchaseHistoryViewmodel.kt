@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.PurchaseHistoryModel
+import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -12,7 +13,10 @@ import javax.inject.Inject
 
 
 @HiltViewModel
-class PurchaseHistoryViewmodel @Inject constructor(private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase) :
+class PurchaseHistoryViewmodel @Inject constructor(
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val eventManager: EventManager
+) :
     BaseViewModel() {
 
 
@@ -20,6 +24,7 @@ class PurchaseHistoryViewmodel @Inject constructor(private val subscriptionRepos
         MutableLiveData()
 
     init {
+        enterPurchaseHistoryPage()
         getUserSubscriptionHistory()
     }
 
@@ -39,6 +44,14 @@ class PurchaseHistoryViewmodel @Inject constructor(private val subscriptionRepos
                 }
             }
         }
+    }
+
+    /**
+     * events
+     */
+
+    private fun enterPurchaseHistoryPage() {
+        eventManager.enterPurchaseHistoryPage()
     }
 
 }

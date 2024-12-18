@@ -45,6 +45,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
         private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
             "click_on_buy_subscription_button"
+        private const val FIREBASE_ENTER_PURCHASE_HISTORY =
+            "enter_purchase_history_page"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
@@ -244,39 +246,39 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
     fun enterProfilePage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_forget_password_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_forget_password_setting_page")
         sendFirebaseEvent(FIREBASE_ENTER_PROFILE_PAGE)
     }
 
     fun clickOnCollectionFreemiumDialog() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_collection_freemium_dialog")
+        Logger.d(ANALYTICS_EVENTS, "click_on_collection_freemium_dialog")
         sendFirebaseEvent(FIREBASE_CLICK_ON_COLLECTION_FREEMIUM_DIALOG)
     }
 
 
     fun clickOnBuySubFreemiumDialogFilmFinished() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_buy_sub_finish_film_freemium_dlg")
+        Logger.d(ANALYTICS_EVENTS, "click_buy_sub_finish_film_freemium_dlg")
         sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_FILM_FREEMIUM_DIALOG)
     }
 
     fun clickOnFilmFreemiumDialog() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_film_freemium_dialog")
+        Logger.d(ANALYTICS_EVENTS, "click_on_film_freemium_dialog")
         sendFirebaseEvent(FIREBASE_CLICK_ON_FILM_FREEMIUM_DIALOG)
     }
 
     fun clickOnBuySubFreemiumDialogEpisodeFinished() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_buy_sub_finish_ep_freemium_dlg")
+        Logger.d(ANALYTICS_EVENTS, "click_buy_sub_finish_ep_freemium_dlg")
         sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_EPISODE_FREEMIUM_DIALOG)
     }
 
     fun clickOnForgetPassword() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_forget_password_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_forget_password_setting_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD)
 
     }
 
     fun clickOnEpisode(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_episode")
+        Logger.d(ANALYTICS_EVENTS, "click_on_episode")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -285,7 +287,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnMovieMoviesPage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_movie_movies_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_movie_movies_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -294,27 +296,27 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnRenewalTimerDialog() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_renewal_timer_dialog")
+        Logger.d(ANALYTICS_EVENTS, "click_on_renewal_timer_dialog")
         sendFirebaseEvent(FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG)
     }
 
     fun clickOnExitTimerDialog() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_exit_timer_dialog")
+        Logger.d(ANALYTICS_EVENTS, "click_on_exit_timer_dialog")
         sendFirebaseEvent(FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG)
     }
 
     fun showFinishTimerDialog() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "show_finish_timer_dialog")
+        Logger.d(ANALYTICS_EVENTS, "show_finish_timer_dialog")
         sendFirebaseEvent(FIREBASE_SHOW_FINISH_TIMER_DIALOG)
     }
 
     fun clickOnMenuProfileEvent() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_menu_in_profile")
+        Logger.d(ANALYTICS_EVENTS, "click_on_menu_in_profile")
         sendFirebaseEvent(FIREBASE_CLICK_ON_MENU_PROFILE)
     }
 
     fun clickOnSaveTimerButton(hour: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_save_timer_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_save_timer_setting_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, hour)
         }
@@ -322,12 +324,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSavePasswordButton() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_save_pass_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_save_pass_setting_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_PASS_SETTING_PAGE)
     }
 
     fun clickOnSaveReportButton(reportType: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_save_report_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_save_report_setting_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, reportType)
         }
@@ -335,7 +337,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSerialSearchedSerialPageEvent(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_serial_searched_serials_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_serial_searched_serials_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -343,7 +345,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSerialSerialsPageEvent(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_serial_serial_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_serial_serial_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -351,7 +353,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSearchBoxSerialsPage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_search_box_serials_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_search_box_serials_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -359,7 +361,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSearchBoxHomePage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_search_box_home_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_search_box_home_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -367,7 +369,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSearchBoxMoviesPage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_search_box_movies_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_search_box_movies_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -376,7 +378,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     //
     fun voiceSearchSerialsPage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "voice_search_serials_page")
+        Logger.d(ANALYTICS_EVENTS, "voice_search_serials_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -384,7 +386,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun voiceSearchHomePage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "voice_search_home_page")
+        Logger.d(ANALYTICS_EVENTS, "voice_search_home_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -392,7 +394,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun voiceSearchMoviesPage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "voice_search_movies_page")
+        Logger.d(ANALYTICS_EVENTS, "voice_search_movies_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -400,7 +402,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSerialSearchedHomeEvent(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_serial_searched_home_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_serial_searched_home_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -408,7 +410,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnMovieSearchedHomeEvent(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_movie_searched_home_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_movie_searched_home_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -416,7 +418,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSerialHomeEvent(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_serial_home_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_serial_home_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -424,7 +426,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnMovieHomeEvent(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_movie_home_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_movie_home_page")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
@@ -432,42 +434,42 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnTimerIcon() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_timer_icon_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_timer_icon_setting_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_TIMER_ICON_SETTING_PAGE)
     }
 
     fun clickOnSetPasswordIcon() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_set_pass_icon_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_set_pass_icon_setting_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_SET_PASS_ICON_SETTING_PAGE)
     }
 
     fun clickOnReportIcon() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_report_icon_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_report_icon_setting_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_REPORT_ICON_SETTING_PAGE)
     }
 
     fun correctPasswordCustomSettingPage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "correct_pass_custom_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "correct_pass_custom_setting_page")
         sendFirebaseEvent(FIREBASE_CORRECT_PASS_CUSTOM_SETTING_PAGE)
     }
 
     fun wrongPasswordCustomSettingPage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "wrong_pass_custom_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "wrong_pass_custom_setting_page")
         sendFirebaseEvent(FIREBASE_WRONG_PASS_CUSTOM_SETTING_PAGE)
     }
 
     fun correctPasswordMultipleSettingPage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "correct_pass_multiple_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "correct_pass_multiple_setting_page")
         sendFirebaseEvent(FIREBASE_CORRECT_PASS_MULTIPLE_SETTING_PAGE)
     }
 
     fun wrongPasswordMultipleSettingPage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "wrong_pass_multiple_setting_page")
+        Logger.d(ANALYTICS_EVENTS, "wrong_pass_multiple_setting_page")
         sendFirebaseEvent(FIREBASE_WRONG_PASS_MULTIPLE_SETTING_PAGE)
     }
 
     fun showEnterPasswordDialog(dialogType: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "show_enter_pass_dialog")
+        Logger.d(ANALYTICS_EVENTS, "show_enter_pass_dialog")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, dialogType)
         }
@@ -475,12 +477,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSettingIconProfilePage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_setting_icon_profile_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_setting_icon_profile_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE)
     }
 
     fun clickOnParentSettingIconProfilePage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_parent_setting_icn_profile_page")
+        Logger.d(ANALYTICS_EVENTS, "click_parent_setting_icn_profile_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PARENT_SETTING_ICON_PROFILE_PAGE)
     }
 
@@ -656,13 +658,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnTeaserSinglePage(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_teaser_single_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_teaser_single_page")
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
         sendFirebaseEvent(FIREBASE_CLICK_ON_TEASER_SINGLE_PAGE, bundle)
     }
 
     fun autoPlayTeaser(name: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "auto_play_teaser")
+        Logger.d(ANALYTICS_EVENTS, "auto_play_teaser")
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
         sendFirebaseEvent(FIREBASE_AUTO_PLAY_TEASER, bundle)
     }
@@ -688,7 +690,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnPremiumIconHomePage() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_premium_icon_home_page")
+        Logger.d(ANALYTICS_EVENTS, "click_on_premium_icon_home_page")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PREMIUM_ICON_HOME_PAGE)
     }
 
@@ -846,7 +848,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnSeasonDetail(title: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_season_detail")
+        Logger.d(ANALYTICS_EVENTS, "click_on_season_detail")
 
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
         sendFirebaseEvent(FIREBASE_CLICK_ON_SEASON_DETAIL, bundle)
@@ -984,29 +986,34 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
     fun percent25IsWatched(title: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "watched_25_percent , title is : $title")
+        Logger.d(ANALYTICS_EVENTS, "watched_25_percent , title is : $title")
         sendFirebaseEvent(FIREBASE_WATCHED_25_PERCENT)
     }
 
     fun percent50IsWatched(title: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "watched_50_percent , title is : $title")
+        Logger.d(ANALYTICS_EVENTS, "watched_50_percent , title is : $title")
         sendFirebaseEvent(FIREBASE_WATCHED_50_PERCENT)
     }
 
     fun percent75IsWatched(title: String) {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "watched_75_percent , title is : $title")
+        Logger.d(ANALYTICS_EVENTS, "watched_75_percent , title is : $title")
         sendFirebaseEvent(FIREBASE_WATCHED_75_PERCENT)
     }
 
     fun confirmEditProfile() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "confirm_edit_profile")
+        Logger.d(ANALYTICS_EVENTS, "confirm_edit_profile")
         sendFirebaseEvent(FIREBASE_CONFIRM_EDIT_PROFILE)
     }
 
 
     fun clickOnEditProfile() {
-        ir.kidzy.logger.Logger.d(ANALYTICS_EVENTS, "click_on_edit_profile")
+        Logger.d(ANALYTICS_EVENTS, "click_on_edit_profile")
         sendFirebaseEvent(FIREBASE_CLICK_ON_EDIT_PROFILE)
+    }
+
+    fun enterPurchaseHistoryPage(){
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_ENTER_PURCHASE_HISTORY)
+        sendFirebaseEvent(FIREBASE_ENTER_PURCHASE_HISTORY)
     }
 
 
