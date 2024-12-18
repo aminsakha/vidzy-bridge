@@ -183,6 +183,14 @@
     <string name="single_related_video"> کارتون های مرتبط :</string>
 
 
+    <!--play activity-->
+    <string name="activity_play_skip_ads">رد کردن تبلیغ</string>
+    <string name="play_activity_seconds">"%1$s ثانیه "</string>
+    <string name="play_activity_offline">پخش آفلاین</string>
+    <string name="activity_play_half_price">اینترنت نیم بها</string>
+    <string name="activity_play_full_pirce">اینترنت تمام بها</string>
+
+
 
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک</string>
@@ -363,6 +371,7 @@
     <!--login layout-->
     <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
+
 
 
 </resources>
