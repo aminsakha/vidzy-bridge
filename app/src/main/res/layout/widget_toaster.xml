@@ -10,6 +10,7 @@
     android:orientation="horizontal"
     android:layout_marginLeft="@dimen/margin_padding_small"
     android:layout_marginRight="@dimen/margin_padding_small"
+    android:layout_marginTop="@dimen/margin_padding_small"
     android:paddingLeft="@dimen/margin_padding_xNormal"
     android:paddingTop="@dimen/margin_padding_xSmall"
     android:paddingRight="@dimen/margin_padding_xNormal"

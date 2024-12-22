@@ -22,6 +22,7 @@ import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.openUrlInBrowser
@@ -246,6 +247,7 @@ class MainActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -343,28 +345,29 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
             viewModel.showPromotionBannerEvent()
-            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                if (!link.isNullOrEmpty()) {
-                    if (link.contains(DEEPLINK_DOMAIN)) {
-                        handleDeepLink(
-                            link,
-                            Uri.parse(link),
-                            onBuyingSubscription = {
-                                viewModel.extractionDataFromPaymentUri(
-                                    Uri.parse(link)
-                                )
-                            })
-                    } else {
-                        openUrlInBrowser(link)
+            if (!isTablet())
+                DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+                    if (!link.isNullOrEmpty()) {
+                        if (link.contains(DEEPLINK_DOMAIN)) {
+                            handleDeepLink(
+                                link,
+                                Uri.parse(link),
+                                onBuyingSubscription = {
+                                    viewModel.extractionDataFromPaymentUri(
+                                        Uri.parse(link)
+                                    )
+                                })
+                        } else {
+                            openUrlInBrowser(link)
+                        }
                     }
-                }
-                viewModel.sendBannerClickedEvent()
-            }, onDismiss = {
-                // do nothing
-                viewModel.resumeBackgroundMusicState()
-            }, onEndPromotionBanner = {
-                viewModel.endPromotionVideoBannerEvent()
-            })
+                    viewModel.sendBannerClickedEvent()
+                }, onDismiss = {
+                    // do nothing
+                    viewModel.resumeBackgroundMusicState()
+                }, onEndPromotionBanner = {
+                    viewModel.endPromotionVideoBannerEvent()
+                })
 
         }
 

@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.TypedValue
@@ -14,11 +15,14 @@ import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.annotation.RequiresApi
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.ui.StyledPlayerView
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
 
 fun View.show() {
@@ -92,15 +96,20 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
 }
 
 fun View.setTvFocusableChange() {
-    @RequiresApi(Build.VERSION_CODES.O)
     this.isFocusable = true
     this.setOnFocusChangeListener { view, hasFocus ->
         if (hasFocus) {
             scaleX = 1.08F
             scaleY = 1.08F
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                foreground = view.context.getDrawable(R.color.black_transparent_50)
+            }
         } else {
             scaleX = 1.0F
             scaleY = 1.0F
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                foreground = view.context.getDrawable(R.color.transparent)
+            }
         }
 
     }
@@ -111,7 +120,9 @@ fun View.setTvFocusableChange() {
  **/
 
 fun View.setVidzyClickListener(onClick: () -> Unit) {
-    setTvFocusableChange()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        setTvFocusableChange()
+    }
     setOnClickListener {
         MusicManager.getInstance().playClickSound(context)
         val scaleDown = AnimatorSet()
@@ -145,6 +156,32 @@ fun View.setMargins(
         requestLayout()
     }
 }
+
+
+infix fun View.startToStartOf(target: View) {
+    ConstraintSet().apply {
+        clone(parent as ConstraintLayout)
+        connect(id, ConstraintSet.START, target.id, ConstraintSet.START)
+        applyTo(parent as ConstraintLayout)
+    }
+}
+
+infix fun View.endToEndOf(target: View) {
+    ConstraintSet().apply {
+        clone(parent as ConstraintLayout)
+        connect(id, ConstraintSet.END, target.id, ConstraintSet.END)
+        applyTo(parent as ConstraintLayout)
+    }
+}
+
+infix fun View.topToBottomOf(target: View) {
+    ConstraintSet().apply {
+        clone(parent as ConstraintLayout)
+        connect(id, ConstraintSet.TOP, target.id, ConstraintSet.BOTTOM)
+        applyTo(parent as ConstraintLayout)
+    }
+}
+
 
 @BindingAdapter("selectable")
 fun TextView.bindSelectable(selectable: Boolean) {

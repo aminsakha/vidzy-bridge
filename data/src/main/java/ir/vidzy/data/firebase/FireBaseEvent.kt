@@ -60,6 +60,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "collection_age_range_click_not_banner"
         private const val FIREBASE_COLLECTION_AGE_RANGE_CLICK_BANNER =
             "collection_age_range_click_banner"
+        private const val FIREBASE_MOVIE_AGE_RANGE_CLICK =
+            "movie_age_range_click"
         private const val FIREBASE_SUBSCRIPTION_IS_BOUGHT = "subscription_is_bought"
         private const val FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL = "payment_not_successful"
         private const val FIREBASE_HOME_SCREEN_END_LIST = "home_screen_end_list"
@@ -732,6 +734,15 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = ageRange
         sendAdTraceEvent(FIREBASE_COLLECTION_AGE_RANGE_CLICK_BANNER, hashMap)
+    }
+
+    fun clickMovieAgeRangeEvent(ageRange: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, ageRange) }
+        sendFirebaseEvent(FIREBASE_MOVIE_AGE_RANGE_CLICK, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = ageRange
+        sendAdTraceEvent(FIREBASE_MOVIE_AGE_RANGE_CLICK, hashMap)
     }
 
     fun clickCollectionAgeRangeNotBannerEvent(ageRange: String) {

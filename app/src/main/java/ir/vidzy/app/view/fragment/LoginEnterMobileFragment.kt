@@ -12,6 +12,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.databinding.FragmentLoginEnterPhoneBinding
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.isTablet
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.viewmodel.LoginViewModel
@@ -50,6 +51,8 @@ open class LoginEnterMobileFragment : BaseFragment() {
     }
 
     private fun initViews() {
+        if (requireActivity().isTablet())
+            binding.edtLoginMobileNum.requestFocus()
         binding.edtLoginMobileNum.setOnFocusChangeListener { v, hasFocus ->
             Log.d("setOnFocusChange", "hasFocus : $hasFocus")
             if (hasFocus)
