@@ -159,6 +159,15 @@ object DialogManager {
         )
     }
 
+    fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionModel) {
+        showDialogFragment(
+            context,
+            PaymentQrCodeDialog().setValues(
+                url, plan
+            ), ""
+        )
+    }
+
     fun showSupportDialog(
         context: Context,
         onAction: () -> Unit,

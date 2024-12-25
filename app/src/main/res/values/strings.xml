@@ -228,6 +228,7 @@
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
     <string name="subscription_activity_toman">"  تومان "</string>
     <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
+    <string name="subscription_activity_scan_code">برای پرداخت کد زیر را اسکن کن! </string>
 
 
     <!--grid video list activity -->
