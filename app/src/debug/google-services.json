@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "564042048889",
     "project_id": "vidzydebug",
-    "storage_bucket": "vidzydebug.appspot.com"
+    "storage_bucket": "vidzydebug.firebasestorage.app"
   },
   "client": [
     {
@@ -10,6 +10,35 @@
         "mobilesdk_app_id": "1:564042048889:android:95299b64d8a3cfacc4bba8",
         "android_client_info": {
           "package_name": "ir.vidzy.app.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "564042048889-5irmjq5fhprbt3kitu0fh0e73i8f7o2n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJkolXY6oM91_Sc0AVCBkOjHo399rBonQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "564042048889-5irmjq5fhprbt3kitu0fh0e73i8f7o2n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:564042048889:android:4d68b81dfd856027c4bba8",
+        "android_client_info": {
+          "package_name": "ir.vidzy.app.tv.debug"
         }
       },
       "oauth_client": [

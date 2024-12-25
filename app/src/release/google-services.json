@@ -1,8 +1,9 @@
 {
   "project_info": {
     "project_number": "22059968523",
+    "firebase_url": "https://vidzy-9549a-default-rtdb.firebaseio.com",
     "project_id": "vidzy-9549a",
-    "storage_bucket": "vidzy-9549a.appspot.com"
+    "storage_bucket": "vidzy-9549a.firebasestorage.app"
   },
   "client": [
     {
@@ -10,6 +11,35 @@
         "mobilesdk_app_id": "1:22059968523:android:b45e0328654e244ca17f0e",
         "android_client_info": {
           "package_name": "ir.vidzy.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "22059968523-p8h9m8s4kp3b0jgnujoh2pmsf54jp438.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6S8dZWW5rYp2WrPEfU2PrYd5SIgMIlx8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "22059968523-p8h9m8s4kp3b0jgnujoh2pmsf54jp438.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:22059968523:android:8b9334a0e7533a57a17f0e",
+        "android_client_info": {
+          "package_name": "ir.vidzy.app.tv"
         }
       },
       "oauth_client": [
