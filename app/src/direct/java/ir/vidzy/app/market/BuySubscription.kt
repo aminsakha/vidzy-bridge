@@ -13,7 +13,7 @@ import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
-//playstore
+//direct
 class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : IBuySubscription {
