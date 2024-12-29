@@ -3,8 +3,6 @@ package ir.vidzy.app.util.extension
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -13,7 +11,6 @@ import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
-import com.google.android.gms.common.util.DeviceProperties.isTablet
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.model.ReviewErrorCode
@@ -49,7 +46,6 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
 
 
-
 /**
  * Screen Orientation
  */
@@ -60,13 +56,13 @@ fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
             >= Configuration.SCREENLAYOUT_SIZE_LARGE)
 }*/
 
-fun Context.orientationInitialization(): Int {
+/*fun Context.orientationInitialization(): Int {
     return if (isTablet(this)) {
         ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     } else {
         ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
-}
+}*/
 
 
 /**
@@ -115,9 +111,27 @@ fun Activity.getDeviceSizeCategory(): DeviceSize {
         DeviceSize.PHONE_SMALL
 }
 
-fun Activity.isTablet(): Boolean = this.getDeviceSizeCategory() == DeviceSize.TABLET
+enum class UserDeviceType { TV, TABLET, PHONE }
 
-fun Activity.isSmallPhone(): Boolean = this.getDeviceSizeCategory() == DeviceSize.PHONE_SMALL
+fun Activity.getUserDeviceType(): UserDeviceType {
+    val configuration = resources.configuration
+    val screenWidthDp = configuration.screenWidthDp
+    return when {
+        screenWidthDp < 600 -> UserDeviceType.PHONE
+        screenWidthDp in 600..699 -> UserDeviceType.TABLET
+        else -> {
+            UserDeviceType.TV
+        }
+    }
+}
+
+fun Activity.isLandscapeDevice(): Boolean = isTabletDevice() || isTVDevice()
+
+fun Activity.isPhoneDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.PHONE
+
+fun Activity.isTVDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.TV
+
+fun Activity.isTabletDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.TABLET
 
 
 /**

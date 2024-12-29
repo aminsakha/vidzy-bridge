@@ -40,7 +40,6 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImage
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.sharePost
@@ -104,7 +103,6 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivitySingleVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

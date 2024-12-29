@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -14,7 +13,6 @@ import ir.vidzy.app.databinding.ActivitySerialBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SerialViewModel
@@ -55,7 +53,6 @@ class SerialActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivitySerialBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -103,7 +100,7 @@ class SerialActivity : BaseActivity() {
     }
 
     private fun initSeasonList() {
-        val rowCount = if(isTablet()) 2 else 1
+        val rowCount = if(isLandscapeDevice()) 2 else 1
         val layoutManager = RtlGridLayoutManager(this,rowCount)
         layoutManager.isAutoMeasureEnabled = true
         binding.seasonList.layoutManager = layoutManager
