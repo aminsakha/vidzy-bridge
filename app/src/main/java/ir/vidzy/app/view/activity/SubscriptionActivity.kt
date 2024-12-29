@@ -53,6 +53,8 @@ class SubscriptionActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySubscriptionBinding
 
+    val isTelevisionVersion = BuildConfig.FLAVOR == TV_VERSION
+
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
@@ -61,6 +63,7 @@ class SubscriptionActivity : BaseActivity() {
         const val PLAYSTORE_VERSION = "playstore"
         const val BAZAAR_VERSION = "bazaar"
         const val MYKET_VERSION = "myket"
+        const val TV_VERSION = "tv"
 
         const val isIranianMarket =
             BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
@@ -398,8 +401,19 @@ class SubscriptionActivity : BaseActivity() {
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
                 if (!isBazaarVersion || viewModel.paidByWallet) {
-                    openUrlInBrowser(url)
-                    finish()
+                    if (!isTelevisionVersion) {
+                        openUrlInBrowser(url)
+                        finish()
+                    } else {
+                        viewModel.getSelectedPlan()?.let { plan ->
+                            viewModel.stopLoading()
+                            DialogManager.showPaymentLinkQrCodeDialog(
+                                this,
+                                url,
+                                plan
+                            )
+                        }
+                    }
                 } else
                     viewModel.payThePrice(
                         true,
