@@ -19,6 +19,7 @@ object MediaPlaybackConstants {
     const val PLAYBACK_STORY_MODEL_SIZE = "playbackSize"
     const val PLAYBACK_STORY_MODEL_LINK = "playbackLink"
     const val PLAYBACK_STORY_HLS_LINK = "playbackLinkHLS"
+    const val PLAYBACK_STORY_MODEL_SUBMITTED = "submitted"
     const val PLAYBACK_STORY_MODEL_HASH = "playbackHash"
     const val PLAYBACK_STORY_NAME = "playbackStoryName"
     const val PLAYBACK_STORY_ENTITY_ID = "entityId"
@@ -34,6 +35,8 @@ object MediaPlaybackConstants {
 
     const val REGISTER_ERROR_TRUE = 777771L
     const val REGISTER_ERROR_FALSE = 777772L
+    const val REGISTER_NO_LINK_TRUE = 777773L
+    const val REGISTER_NO_LINK_FALSE = 777774L
 
     const val STORY_PLAY_SOURCE_ERROR_NOT_FOUND = 666661L
     const val STORY_PLAY_SOURCE_ERROR = 666662L

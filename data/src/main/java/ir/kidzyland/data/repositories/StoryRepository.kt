@@ -31,7 +31,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         storyName: String,
         startTimeSeconds: Long,
         endTimeSeconds: Long,
-        storyDurationTime: Long
+        storyDurationTime: Long,
     ): Result<Unit> {
         return storyDataSource.createUserGameInfo(
             entityId,
@@ -46,7 +46,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         page: Int,
         pageSize: Int,
         query: String?,
-        tags: List<String>?
+        tags: List<String>?,
     ): Flow<Result<List<SingleStory>>> =
         storyDataSource.getAllStories(page = page, pageSize = pageSize, query = query, tags = tags)
 
@@ -74,7 +74,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override suspend fun getSuggestedStories(
         storyId: Int,
-        isLoggedIn: Boolean
+        isLoggedIn: Boolean,
     ): Result<List<SingleStory>> {
         return storyDataSource.getSuggestedStories(storyId, isLoggedIn)
     }
@@ -83,8 +83,8 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getSuggestedStoriesForSearch(code)
     }
 
-    override suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>> {
-        return storyDataSource.getAllStoryDynamicTagTree()
+    override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> {
+        return storyDataSource.getAllStoryDynamicTagTree(limitedCategories)
     }
 
     override fun getAllProducts(
@@ -92,7 +92,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         page: Int,
         pageSize: Int,
         tags: List<String>?,
-        tagTrees: List<String>?
+        tagTrees: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
         return storyDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
     }
@@ -107,6 +107,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
         return storyDataSource.getAllCollectionAudioStories(collectionId)
+    }
+
+    override fun getAllSubmittedStories(
+        page: Int,
+        pageSize: Int,
+    ): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getAllSubmittedStories(page, pageSize)
     }
 
     override fun getAllCollections(): Flow<Result<List<Collection>>> {
@@ -158,7 +165,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
     }
 
     override suspend fun rateStory(storyBody: RateStory): Result<Boolean> {
-       return storyDataSource.rateStory(storyBody)
+        return storyDataSource.rateStory(storyBody)
     }
 
     override suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {

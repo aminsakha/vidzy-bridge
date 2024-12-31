@@ -42,15 +42,20 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_STORY = "extra_story"
         private const val EXTRA_STORY_ID = "extra_story_id"
         private const val EXTRA_STORY_STATION = "extra_story_station"
+        private const val EXTRA_STORY_SUBMITTED = "extra_story_submitted"
 
         fun showStory(
             context: Context,
             story: StoryModel,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+            submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
+            submitted?.let {
+                intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
+            }
             context.startActivity(intent)
         }
 
@@ -58,10 +63,14 @@ class StoryDetailsActivity : BaseActivity() {
             context: Context,
             entityId: Long,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+            submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
+            submitted?.let {
+                intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
+            }
             context.startActivity(intent)
         }
     }
@@ -103,9 +112,24 @@ class StoryDetailsActivity : BaseActivity() {
     private fun initObservers() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
-                binding.bgDetails.setImageResource(R.drawable.bg_story_details_night)
+                binding.bgDetails.setImageResource(
+                    if (viewModel.submitted) {
+                        R.drawable.bg_details_submitted_night
+                    } else {
+                        R.drawable.bg_story_details_night
+                    }
+                )
+                binding.narrator.setTextColor(resources.getColor(R.color.primary_color_100))
+
             } else {
-                binding.bgDetails.setImageResource(R.drawable.bg_story_details_day)
+                binding.bgDetails.setImageResource(
+                    if (viewModel.submitted) {
+                        R.drawable.bg_details_submitted_day
+                    } else {
+                        R.drawable.bg_story_details_day
+                    }
+                )
+                binding.narrator.setTextColor(resources.getColor(R.color.primary_color_800))
             }
         }
 
@@ -149,6 +173,10 @@ class StoryDetailsActivity : BaseActivity() {
                 if (viewModel.isGuestClicked) {
                     viewModel.sendOpenStoryAsGuestEvent()
                 }
+
+                if (viewModel.submitted) {
+                    viewModel.sendOpenSubmittedStoryEvent(story.persianName ?: "")
+                }
             }
         }
 
@@ -181,7 +209,8 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
         viewModel.storyRate.observe(this) { rate ->
-            binding.ratingbar.rating = rate
+            val roundRate = Math.round(rate * 10) / 10f
+            binding.ratingbar.rating = roundRate
             val title =
                 if (rate == 0f) {
                     getString(
@@ -190,7 +219,7 @@ class StoryDetailsActivity : BaseActivity() {
                 } else {
                     getString(
                         rating_title
-                    ) + "  $rate"
+                    ) + "  $roundRate"
                 }
             binding.rateTitle.text = title
         }
@@ -239,7 +268,12 @@ class StoryDetailsActivity : BaseActivity() {
                 resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
             )
 
-            viewModel.story.value?.author
+            viewModel.story.value?.narrators?.let {
+                narratorParent.show()
+                narrator.text = viewModel.story.value!!.narrators
+            } ?: run {
+                narratorParent.gone()
+            }
 
             btnPlayStory.setStoryClickListener {
                 if (!btnPlayStoryClicked) {
@@ -247,7 +281,7 @@ class StoryDetailsActivity : BaseActivity() {
 
                     if (viewModel.isUserLoggedIn()) {
                         viewModel.story.value?.let { story ->
-
+                            story.submitted = viewModel.submitted
                             viewModel.sendPlayStoryByStationEvent(
                                 story.persianName.toString(),
                                 viewModel.storyStation
@@ -274,6 +308,11 @@ class StoryDetailsActivity : BaseActivity() {
 
                     MusicManager.getInstance().stopStoryTitleSound(false)
 
+
+                    if (viewModel.submitted) {
+                        viewModel.sendOpenSubmittedStoryEvent(viewModel.story.value?.persianName ?: "")
+                    }
+
                     lifecycleScope.launch {
                         delay(TIME_CLICK_DELAY)
                         btnPlayStoryClicked = false
@@ -288,8 +327,8 @@ class StoryDetailsActivity : BaseActivity() {
                         R.string.story_share_description,
                         viewModel.story.value?.persianName
                     ) +
-                        "\r\n" +
-                        shareUrl()
+                            "\r\n" +
+                            shareUrl()
                 )
             }
         }
@@ -322,9 +361,6 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-//        binding.btnPlayStory.setImageResource(R.drawable.bg_accept_confirm_dialog)
-//        binding.buttonImage.setImageResource(R.drawable.ic_play_story)
-
         if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()
         }
@@ -342,6 +378,11 @@ class StoryDetailsActivity : BaseActivity() {
             if (containsKey(EXTRA_STORY_STATION)) {
                 viewModel.storyStation =
                     intent.extras?.getSerializable(EXTRA_STORY_STATION) as EventManager.StoryStationType
+            }
+
+            if (containsKey(EXTRA_STORY_SUBMITTED)) {
+                viewModel.submitted =
+                    intent.extras?.getBoolean(EXTRA_STORY_SUBMITTED)!!
             }
         }
     }

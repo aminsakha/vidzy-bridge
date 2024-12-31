@@ -48,15 +48,15 @@ class SettingActivity : BaseActivity() {
             }
 
             btnDayMode.setOnClick {
-                viewModel.setNighMode(NightMode.DAY)
+                changeNighMode(NightMode.DAY)
             }
 
             btnAutoMode.setOnClick {
-                viewModel.setNighMode(NightMode.AUTO)
+                changeNighMode(NightMode.AUTO)
             }
 
             btnNighMode.setOnClick {
-                viewModel.setNighMode(NightMode.NIGHT)
+                changeNighMode(NightMode.NIGHT)
             }
         }
     }
@@ -95,8 +95,7 @@ class SettingActivity : BaseActivity() {
 
         }
 
-        viewModel.nightModeSwitch.observe(this) { nightMode ->
-
+        nightModeViewModel.nightModeSwitch.observe(this) { nightMode ->
             setNightModeSwitchSelected(nightMode)
         }
     }
@@ -142,14 +141,11 @@ class SettingActivity : BaseActivity() {
                     .playOn(binding.icAuto)
             }
 
-        }.also {
-            nightModeViewModel.updateNightMode()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.checkNightModeForSwitch()
         viewModel.sendScreenViewEvent(activityName())
     }
 }

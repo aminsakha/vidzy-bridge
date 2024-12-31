@@ -29,6 +29,7 @@ class StoryDetailsViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
+    var submitted: Boolean = false
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val storyRate: MutableLiveData<Float> = MutableLiveData()
     val totalStoryRate: MutableLiveData<Int> = MutableLiveData()
@@ -208,6 +209,14 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun sendOpenStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
         eventManager.openStoryByStationEvent(title, stationType)
+    }
+
+    fun sendPlaySubmittedStoryEvent(title: String) {
+        eventManager.playSubmittedStoryEvent(title)
+    }
+
+    fun sendOpenSubmittedStoryEvent(title: String) {
+        eventManager.openSubmittedStoryEvent(title)
     }
 
     fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {

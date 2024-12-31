@@ -59,7 +59,8 @@ internal fun StoryEntity.toDomain(): SingleStory {
         durationTime = null,
         category = category,
         downloadState = DownloadState.IS_DOWNLOADING,
-        isRated = false
+        isRated = false,
+        submitted = false
     )
 }
 
@@ -110,6 +111,7 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         downloadState = downloadState.toDownloadState<DownloadState>(),
         downloadedBytes = downloadedBytes,
         size = size,
-        isRated = false
+        isRated = false,
+        submitted = submitted
     )
 }

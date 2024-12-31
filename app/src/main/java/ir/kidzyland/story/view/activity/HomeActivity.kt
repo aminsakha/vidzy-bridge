@@ -15,16 +15,22 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_NEWS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.fadeIn
 import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
@@ -130,11 +136,32 @@ class HomeActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
-//                StoryListActivity.showList(this)
+                //Do nothing
+            }
+
+            link.contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
+
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryListActivity.showList(
+                            this@HomeActivity,
+                            it,
+                            null,
+                            null
+                        )
+
+                    } catch (e: NumberFormatException) {
+//                        finish()
+                    }
+                }
             }
 
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
+            }
+
+            link.contains(ACTION_OPEN_NEWS, ignoreCase = true) -> {
+                NewsActivity.showNews(this)
             }
         }
     }
@@ -148,7 +175,7 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
-
+//        nightModeViewModel.checkNightModeForSwitch()
 
         if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             viewModel.updateMusicSettingWithPlayer()
@@ -250,6 +277,38 @@ class HomeActivity : BaseActivity() {
                         viewModel.sendSelectCategoryEvent(category.name)
                     }
                 })
+        }
+    }
+
+    private fun setUpNightModeButton(nightMode: String) {
+        when (nightMode) {
+            NightMode.NIGHT.name -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_moon)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.DAY)
+                    }
+                }
+            }
+
+            NightMode.DAY.name -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_sun)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.AUTO)
+                    }
+                }
+            }
+
+            else -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_sun_moon)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.NIGHT)
+                    }
+                }
+            }
+
         }
     }
 
@@ -356,14 +415,26 @@ class HomeActivity : BaseActivity() {
 
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
+                // Sunset effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_day)
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
-                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_night)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_night)
+                binding.parandeh.animateSun(rising = false)
             } else {
+                // Sunrise effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_night)
                 binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
-                binding.bgHomeCloud.setImageResource(R.drawable.bg_home_cloud_day)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_day)
+                binding.parandeh.animateSun(rising = true)
             }
 
             updateListNightMode()
+        }
+
+        nightModeViewModel.nightModeSwitch.observe(this) { nightMode ->
+            setUpNightModeButton(nightMode)
         }
 
         viewModel.categories.observe(this) { categories ->
@@ -373,7 +444,7 @@ class HomeActivity : BaseActivity() {
 
     private fun updateListNightMode() {
         // apply nightMode on every categories to change title color
-        if (filteredCategories.isNotEmpty()){
+        if (filteredCategories.isNotEmpty()) {
             filteredCategories.forEach { it.nightMode = isNightMode() }
             binding.categoryList.adapter?.notifyDataSetChanged()
         }

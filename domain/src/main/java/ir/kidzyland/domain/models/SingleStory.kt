@@ -37,7 +37,8 @@ data class SingleStory(
     val editor: String? = null,
     val translator: String? = null,
     val illustrator: String? = null,
-    val soundDesigner: String? = null
+    val soundDesigner: String? = null,
+    val submitted: Boolean?
 ) : Product()
 
 enum class DownloadState(val value: Int) {

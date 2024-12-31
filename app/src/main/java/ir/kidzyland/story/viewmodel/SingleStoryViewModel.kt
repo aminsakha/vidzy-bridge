@@ -36,7 +36,7 @@ import javax.inject.Inject
 class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     lateinit var storyModel: StoryModel
@@ -60,6 +60,7 @@ class SingleStoryViewModel @Inject constructor(
 
     val storyIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val registerError: MutableLiveData<Boolean> = MutableLiveData()
+    val emptyHLSLinkError: MutableLiveData<Boolean> = MutableLiveData()
     val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
@@ -81,6 +82,7 @@ class SingleStoryViewModel @Inject constructor(
     val suggestedStories: MutableList<StoryModel> = arrayListOf()
     var suggestedIsShow = false
     var dialogRatingShowed = false
+    private var submitted = false
 
     fun showSuggested() {
         showSuggestedView.value = true
@@ -133,6 +135,7 @@ class SingleStoryViewModel @Inject constructor(
     fun setStory(storyModel: StoryModel) {
         downloadLinkLiveData.value = null
         this.storyModel = storyModel
+        submitted = storyModel.submitted ?: false
         isStoryDownloaded()
         if (storyModel.imagesGallery?.size!! > 1) {
             slideIsLoading.value = true
@@ -255,9 +258,7 @@ class SingleStoryViewModel @Inject constructor(
         } else {
             viewModelScope.launch {
 
-                when (val result =
-                    storyRepositoryUseCase.getSingleStory(storyModel.entityId).also {
-                    }) {
+                when (val result = storyRepositoryUseCase.getSingleStory(storyModel.entityId)) {
                     is Result.Success -> {
                         getStoryError.value = false
 
@@ -413,6 +414,7 @@ class SingleStoryViewModel @Inject constructor(
         Logger.d("DOWNLOAD", "saving...............................................")
         viewModelScope.launch {
             storyModel.downloadState = DownloadState.IS_DOWNLOADING
+            storyModel.submitted = submitted
             storyRepositoryUseCase.saveDownloadingStory(storyModel.toDomain())
         }
     }
@@ -453,7 +455,7 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-     fun rateStory(id: Int, rate: Int) {
+    fun rateStory(id: Int, rate: Int) {
         viewModelScope.launch {
             storyRepositoryUseCase.rateStory(
                 RateStory(id, rate)
@@ -479,6 +481,10 @@ class SingleStoryViewModel @Inject constructor(
 
     fun sendShowStoryTextEvent() {
         eventManager.showStoryText()
+    }
+
+    fun sendRateStoryEvent(title: String) {
+        eventManager.rateStoryEvent(title)
     }
 
     fun sendShowStoryInfoEvent() {

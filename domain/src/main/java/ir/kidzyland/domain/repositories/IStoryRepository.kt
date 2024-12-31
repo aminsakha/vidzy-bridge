@@ -54,7 +54,7 @@ interface IStoryRepository {
     suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean): Result<List<SingleStory>>
     suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>>
 
-    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
+    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>>
 
     fun getAllProducts(
         name: String?,
@@ -113,4 +113,6 @@ interface IStoryRepository {
         singleStory: SingleStory, downloadRange: Int,
         tryAgainCount: Int,
     ): Flow<Result<DownloadResponse>>
+
+    fun getAllSubmittedStories(page: Int, pageSize: Int): Flow<Result<List<SingleStory>>>
 }

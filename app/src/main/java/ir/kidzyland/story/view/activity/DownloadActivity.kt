@@ -71,7 +71,8 @@ class DownloadActivity : BaseActivity() {
                     StoryDetailsActivity.showStory(
                         this@DownloadActivity,
                         story,
-                        storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY
+                        storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
+                        submitted = story.submitted
                     )
                 }, onDeleteClicked = { story ->
                     DialogManager.showConfirmationDialogNewDesign(

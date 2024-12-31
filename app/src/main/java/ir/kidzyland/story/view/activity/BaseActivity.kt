@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -39,7 +40,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     fun showLoginActivity(
         showToast: Boolean = true,
         finish: Boolean = false,
-        notLoginText: String = this.getString(R.string.error_not_login)
+        notLoginText: String = this.getString(R.string.error_not_login),
     ) {
         lifecycleScope.launch {
             if (showToast) {
@@ -115,6 +116,10 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     fun isNightMode(): Boolean {
         return nightModeViewModel.isNightMode.value == true
+    }
+
+    fun changeNighMode(nightMode: NightMode) {
+        nightModeViewModel.changeNighMode(nightMode)
     }
 
     /**

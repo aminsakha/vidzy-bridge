@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.adapter
 
+import android.animation.ObjectAnimator
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +17,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 class GridCategoriesAdapter(
     val itemWidth: Int,
     objects: MutableList<TagTreeModel>,
-    val onClick: (TagTreeModel) -> Unit
+    val onClick: (TagTreeModel) -> Unit,
 ) :
     BaseRecyclerAdapter<TagTreeModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
 
@@ -44,10 +45,8 @@ class GridCategoriesAdapter(
                 )
                 storyCategoryName.text = tagTreeModel.name
                 storyCategoryName.isSelected = true
-                root.setOnClickListener {
-                    binding.root.setStoryClickListener {
-                        onClick(tagTreeModel)
-                    }
+                root.setStoryClickListener {
+                    onClick(tagTreeModel)
                 }
 
                 tagTreeModel.code?.let { code ->
@@ -59,13 +58,14 @@ class GridCategoriesAdapter(
 
                         var padding = 10
                         binding.root.context?.let {
-                          padding =  binding.root.context.dpToPx(4)
+                            padding = binding.root.context.dpToPx(4)
                         }
                         layoutParams.setMargins(
-                         padding,
-                         padding,
-                         padding,
-                         padding)
+                            padding,
+                            padding,
+                            padding,
+                            padding
+                        )
 
                     } else {
                         newBadge.visibility = View.INVISIBLE
@@ -84,6 +84,19 @@ class GridCategoriesAdapter(
                     )
                 )
             }
+            binding.root.fadeIn(1000)
+        }
+    }
+}
+
+// Extension function for fade-in animation
+fun View.fadeIn(duration: Long = 500) {
+    this.apply {
+        visibility = View.VISIBLE // Ensure the view is visible
+        alpha = 0.5f // Start from fully transparent
+        ObjectAnimator.ofFloat(this, "alpha", 1f).apply {
+            this.duration = duration
+            start()
         }
     }
 }

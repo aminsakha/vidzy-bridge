@@ -106,7 +106,7 @@ class DownloadViewModel @Inject constructor(
 
                     result.data.let { streamItem ->
                         if (TextUtils.isEmpty(streamItem.link)) {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
                             return@launch
                         }
                         downloadLinkLiveData.value = streamItem.link
@@ -127,7 +127,7 @@ class DownloadViewModel @Inject constructor(
                         }
 
                         else -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
                         }
                     }
                 }

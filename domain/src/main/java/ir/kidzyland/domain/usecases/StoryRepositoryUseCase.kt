@@ -25,14 +25,14 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         storyName: String,
         startTimeSeconds: Long,
         endTimeSeconds: Long,
-        storyDurationTime: Long
+        storyDurationTime: Long,
     ) =
         iStoryRepository.createUserStoryInfo(
             entityId, storyName, startTimeSeconds, endTimeSeconds, storyDurationTime
         )
 
 
-     fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
+    fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
         iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
 
 
@@ -48,23 +48,26 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
-        suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
+    suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
 
     suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
 
     suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean) =
         iStoryRepository.getSuggestedStories(storyId, isLoggedIn)
 
-    suspend fun getSuggestedStoriesForSearch(code: String?) = iStoryRepository.getSuggestedStoriesForSearch(code)
+    suspend fun getSuggestedStoriesForSearch(code: String?) =
+        iStoryRepository.getSuggestedStoriesForSearch(code)
 
-    suspend fun getAllStoryDynamicTagTree() = iStoryRepository.getAllStoryDynamicTagTree()
+    suspend fun getAllStoryDynamicTagTree(
+        limitedCategories: List<String>? = null,
+    ) = iStoryRepository.getAllStoryDynamicTagTree(limitedCategories)
 
     fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
         tags: List<String>?,
-        tagTrees: List<String>?
+        tagTrees: List<String>?,
     ) = iStoryRepository.getAllProducts(name, page, pageSize, tags, tagTrees)
 
     fun getQueryStories(code: String, category: String) =
@@ -72,6 +75,11 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun getAllCollectionAudioStories(collectionId: Long) =
         iStoryRepository.getAllCollectionAudioStories(collectionId)
+
+    fun getAllSubmittedStories(
+        page: Int,
+        pageSize: Int,
+    ) = iStoryRepository.getAllSubmittedStories(page, pageSize)
 
     fun getAllCollections() = iStoryRepository.getAllCollections()
 
@@ -82,7 +90,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     }
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean =
-            iStoryRepository.updateAsIsDownloadingStory(singleStory)
+        iStoryRepository.updateAsIsDownloadingStory(singleStory)
 
     fun updateAsPausedStory(singleStory: SingleStory): Boolean =
         iStoryRepository.updateAsPausedStory(singleStory)
@@ -120,7 +128,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     suspend fun downloadStoryFile(
         singleStory: SingleStory,
         downloadRange: Int,
-        tryAgainCount: Int
+        tryAgainCount: Int,
     ): Flow<Result<DownloadResponse>> {
         return iStoryRepository.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
     }
@@ -129,11 +137,11 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return iStoryRepository.getDownloadedStory(entityId)
     }
 
-    suspend fun rateStory(rateStory: RateStory) : Result<Boolean> {
-        return  iStoryRepository.rateStory(rateStory)
+    suspend fun rateStory(rateStory: RateStory): Result<Boolean> {
+        return iStoryRepository.rateStory(rateStory)
     }
 
-    suspend fun getRateStoryReport(storyId: Long) : Result<StoryRateReport> {
+    suspend fun getRateStoryReport(storyId: Long): Result<StoryRateReport> {
         return iStoryRepository.getRatingReportByStoryId(storyId)
     }
 }

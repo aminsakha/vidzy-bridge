@@ -239,7 +239,8 @@ internal fun StoryItem.toDomain(): SingleStory {
         durationTime = fields.durationTime?.value,
         episode = fields.episode?.value,
         downloadState = null,
-        isRated = isRated
+        isRated = isRated,
+        submitted = submitted
     )
 }
 
