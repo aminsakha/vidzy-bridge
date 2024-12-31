@@ -67,7 +67,7 @@ class PlayVideoViewModel @Inject constructor(
     var hlsVideoPlayer: ExoPlayer? = null
 
 
-    var hlsStream: MutableLiveData<Stream> = MutableLiveData()
+    var hlsStream: MutableLiveData<Stream?> = MutableLiveData()
     var adsActionLink: MutableLiveData<String?> = MutableLiveData()
     var activeSkippAdsButton: MutableLiveData<Boolean> = MutableLiveData()
     var halfDurationOfVideo: Long? = null
