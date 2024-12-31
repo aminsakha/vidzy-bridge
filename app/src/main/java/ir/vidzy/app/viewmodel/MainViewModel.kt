@@ -41,7 +41,6 @@ class MainViewModel @Inject constructor(
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
-    private val preferences: VidzyPreferences,
     private val settingRepositoryUseCase: SettingRepositoryUseCase
 ) : BaseViewModel() {
 
@@ -136,6 +135,8 @@ class MainViewModel @Inject constructor(
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
                 }
+
+                else -> {}
             }
         }.launchIn(viewModelScope)
     }
@@ -158,6 +159,8 @@ class MainViewModel @Inject constructor(
                 is Result.Error -> {
                     Logger.d("Error , getting user usage subscription status ")
                 }
+
+                else -> {}
             }
         }
     }
@@ -197,6 +200,8 @@ class MainViewModel @Inject constructor(
                 is Result.Error -> {
                     hasPremiumService.value = false
                 }
+
+                else -> {}
             }
         }
     }
@@ -231,6 +236,8 @@ class MainViewModel @Inject constructor(
                 is Result.Error -> {
                     Logger.d("Error in checking for update ")
                 }
+
+                else -> {}
             }
             updateActiveSubscriptionStatus()
         }
