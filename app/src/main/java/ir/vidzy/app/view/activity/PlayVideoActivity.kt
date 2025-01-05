@@ -369,11 +369,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 // Create a player instance.
                 Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                 trackSelector = DefaultTrackSelector(this)
-                if (!viewModel.isAdVideo) {
-                    (trackSelector as DefaultTrackSelector).parameters =
-                        (trackSelector as DefaultTrackSelector).buildUponParameters()
-                            .setForceLowestBitrate(true).build()
-                }
 
                 videoPlayer = SimpleExoPlayer.Builder(this)
                     .setTrackSelector(trackSelector as DefaultTrackSelector).build()
