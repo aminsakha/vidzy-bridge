@@ -269,10 +269,12 @@ class StoryDetailsActivity : BaseActivity() {
             )
 
             viewModel.story.value?.narrators?.let {
-                narratorParent.show()
-                narrator.text = viewModel.story.value!!.narrators
-            } ?: run {
-                narratorParent.gone()
+                if (it.isBlank()) {
+                    narratorParent.gone()
+                } else {
+                    narrator.text = it
+                    narratorParent.show()
+                }
             }
 
             btnPlayStory.setStoryClickListener {
