@@ -123,6 +123,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         videoPlayer?.pause()
     }
 
+    override fun onStop() {
+        super.onStop()
+        usageTimerViewModel.stopCheckingAppUsageTimer()
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val showController = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
                 keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||

@@ -27,7 +27,7 @@ class UsageTimerViewModel @Inject constructor(
     var startResumeTime: Long = 0
 
 
-    private var timerJob: Job? = null
+    private var usageTimerJob: Job? = null
 
     private val SHOW_ENDIG_APP_USAGE_TIME_INTERVAL = 600
 
@@ -63,8 +63,8 @@ class UsageTimerViewModel @Inject constructor(
     }
 
     fun checkAppUsageTimer() {
-        if (timerJob == null || timerJob != null && !timerJob!!.isActive)
-            timerJob = viewModelScope.launch {
+        if (usageTimerJob == null || usageTimerJob != null && !usageTimerJob!!.isActive)
+            usageTimerJob = viewModelScope.launch {
                 delay(240000)
                 while (true) {
                     ir.kidzy.logger.Logger.d(
@@ -102,6 +102,10 @@ class UsageTimerViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
-        timerJob?.cancel()
+        usageTimerJob?.cancel()
+    }
+
+    fun stopCheckingAppUsageTimer() {
+        usageTimerJob?.cancel()
     }
 }
