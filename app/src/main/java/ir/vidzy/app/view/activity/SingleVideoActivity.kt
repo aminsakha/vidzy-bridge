@@ -182,18 +182,22 @@ class SingleVideoActivity : BaseActivity() {
         )
 
         binding.playVideoButton.setVidzyClickListener {
-            viewModel.sendClickOnPlayButtonEvent()
-            if (viewModel.isLoggedIn())
-                if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
-                    PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
-                else
-                    PlayVideoActivity.showVideo(this, viewModel.videoModel)
-            else {
-                DialogManager.showMustLoginDialog(this, onLoginAction = {
-                    showLoginActivity(false)
-                }, onCloseAction = {
+            if (viewModel.needTryAgainToWatch.value == false) {
+                viewModel.sendClickOnPlayButtonEvent()
+                if (viewModel.isLoggedIn())
+                    if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
+                        PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
+                    else
+                        PlayVideoActivity.showVideo(this, viewModel.videoModel)
+                else {
+                    DialogManager.showMustLoginDialog(this, onLoginAction = {
+                        showLoginActivity(false)
+                    }, onCloseAction = {
 
-                })
+                    })
+                }
+            } else {
+                viewModel.checkWatchingAndGetRelativeVideos()
             }
         }
 
@@ -290,26 +294,6 @@ class SingleVideoActivity : BaseActivity() {
         // relative videos
         initRelativeVideosList()
 
-    }
-
-    private fun showRelatedNoInternetEmptyState() {
-        binding.relativeNoData.setData(R.string.error_no_network, R.string.retry) {
-            hideRelatedEmptyState()
-            viewModel.updateRelatedVideos()
-        }
-        binding.relativeNoData.show()
-    }
-
-    private fun showRelatedServerEmptyState() {
-        binding.relativeNoData.setData(R.string.error_server_timeout, R.string.retry) {
-            hideRelatedEmptyState()
-            viewModel.updateRelatedVideos()
-        }
-        binding.relativeNoData.show()
-    }
-
-    private fun hideRelatedEmptyState() {
-        binding.relativeNoData.hide()
     }
 
     private fun shareUrl() =
@@ -416,7 +400,7 @@ class SingleVideoActivity : BaseActivity() {
 
 
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
-            viewModel.apply { setVideo(videoModel) }
+//            viewModel.apply { setVideo(videoModel) }
             binding.downloadLoading.gone()
             if (isDownloaded) {
                 binding.downloadBtn.show()
@@ -526,12 +510,23 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.needPremiumSubscriptionToWatch.observe(this) {
             if (it) {
                 binding.playVideoButton.gone()
+                binding.tryAgainImageView.gone()
                 binding.playVideoImageView.gone()
                 binding.buySubscriptionButton.show()
             } else {
                 binding.playVideoButton.show()
+                binding.tryAgainImageView.gone()
                 binding.playVideoImageView.show()
                 binding.buySubscriptionButton.gone()
+            }
+        }
+
+        viewModel.needTryAgainToWatch.observe(this) {
+            if (it) {
+                binding.playVideoButton.show()
+                binding.tryAgainImageView.show()
+            } else {
+                binding.tryAgainImageView.gone()
             }
         }
 
@@ -586,18 +581,17 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.relativeEmptyState.observe(this) { state ->
-            when (state) {
-                EmptyStateCause.Internet -> showRelatedNoInternetEmptyState()
-                EmptyStateCause.None -> hideRelatedEmptyState()
-                else -> showRelatedServerEmptyState()
-            }
-        }
 
         viewModel.relativeVideos.observe(this) { videos ->
             binding.relativeVideoList.adapter?.let {
                 (it as RelativeVideosAdapter).addAll(videos)
-                hideRelatedEmptyState()
+            }
+            if (videos.size > 0) {
+                binding.txtRelativeVideosHeader.show()
+                binding.relativeVideoList.show()
+            } else {
+                binding.txtRelativeVideosHeader.gone()
+                binding.relativeVideoList.gone()
             }
         }
 
