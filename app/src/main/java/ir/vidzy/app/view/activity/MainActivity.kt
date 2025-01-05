@@ -124,27 +124,6 @@ class MainActivity : BaseActivity() {
 
         binding.btnShowProfile.setTvFocusableChange()
 
-        /*        // searchBox
-                btnShowSearchBox.setTvFocusableChange()
-                btnShowSearchBox.setVidzyClickListener {
-                    viewModel.sendClickOnSearchIconHomePage()
-                    SearchActivity.showSearch(this)
-                }*/
-
-        // collection
-        /*        btnShowCollection.setTvFocusableChange()
-                btnShowCollection.setVidzyClickListener {
-                    viewModel.sendClickOnCollectionIconHomePage()
-                    showCollectionActivity()
-                }*/
-
-        //film products
-        /*        btnShowFilms.setTvFocusableChange()
-                btnShowFilms.setVidzyClickListener {
-                    viewModel.sendClickOnFilmIconHomePage()
-                    FilmsActivity.showMoviesActivity(this)
-                }*/
-
         //downloads
         binding.btnShowDownloads.setTvFocusableChange()
         binding.btnShowDownloads.setVidzyClickListener {
@@ -264,14 +243,6 @@ class MainActivity : BaseActivity() {
         }
 
 
-        /*        viewModel.hasPremiumService.observe(this) {
-                    if (it)
-                        btnShowPremium.gone()
-                    else
-                        btnShowPremium.show()
-                }*/
-
-
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
                 resetApp()
@@ -299,19 +270,6 @@ class MainActivity : BaseActivity() {
             Handler(Looper.getMainLooper()).postDelayed({
                 messageEvent.showToast(this)
             }, TOAST_DELAY_TIME)
-        }
-
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-/*            if (notLoggedIn) {
-//                setDefaultIconToAvatar()
-                btnShowProfile.setVidzyClickListener {
-                    showLoginActivity(true)
-                }
-            } else {
-                btnShowProfile.setVidzyClickListener {
-                    ProfileActivity.showProfile(this)
-                }
-            }*/
         }
 
         // show update app dialog
@@ -493,14 +451,6 @@ class MainActivity : BaseActivity() {
         }
 
 
-    }
-
-    private fun setDefaultIconToAvatar() {
-//        userAvatar.setIcon(R.mipmap.ic_default_avatar)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
-//        super.onSaveInstanceState(outState, outPersistentState)
     }
 
 
