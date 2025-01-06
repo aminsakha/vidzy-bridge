@@ -231,8 +231,8 @@ class HomeFragment : BaseFragment() {
 
             binding.searchNotFoundLayout?.root?.gone()
             binding.bannersList.setData(bannerList)
-            binding.bannersList.show()
-
+            if (bannerList.size > 0)
+                toggleBannersVisibility(true)
 
             if (videoGroups.size > 0)
                 binding.homeLists.adapter?.let {
@@ -568,6 +568,24 @@ class HomeFragment : BaseFragment() {
             removeSystemUi(requireActivity().window)
             requireActivity().closeSoftKey()
             viewModel.searchTheWord(word, searchType)
+        }
+    }
+
+    fun toggleBannersVisibility(show: Boolean) {
+        if (show) {
+            binding.bannersList.show()
+            binding.playBannerIcon?.show()
+            binding.playBannerTitle?.show()
+            binding.playBannerHolder?.show()
+            binding.bottomShadowHolder?.show()
+            binding.topShadowHolder?.show()
+        } else {
+            binding.bannersList.hide()
+            binding.playBannerIcon?.hide()
+            binding.playBannerTitle?.hide()
+            binding.playBannerHolder?.hide()
+            binding.bottomShadowHolder?.hide()
+            binding.topShadowHolder?.hide()
         }
     }
 
