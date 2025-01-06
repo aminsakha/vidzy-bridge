@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
+import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -1296,6 +1297,13 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.downloadStoryModel.value?.let {
                 mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
             }
+
+            //it will observe playing state to keep screen On
+            mediaController.playbackState?.let { playbackState ->
+                val isPlaying = playbackState.state == PlaybackStateCompat.STATE_PLAYING
+                updateKeepScreenOn(isPlaying)
+            }
+
             startTimer()
         }
 
@@ -1430,6 +1438,15 @@ class SingleStoryActivity : BaseActivity() {
         override fun onSessionDestroyed() {
             mediaBrowserConnectionCallback.onConnectionSuspended()
             Log.d("PLAY_BACK", "onSessionDestroyed method called")
+        }
+    }
+
+    // Keep screen on while playing
+    private fun updateKeepScreenOn(playWhenReady: Boolean) {
+        if (playWhenReady) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
 
