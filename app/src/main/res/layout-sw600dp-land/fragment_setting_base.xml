@@ -45,6 +45,14 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnClose"
+        style="@style/ImageButton.Small"
+        android:padding="@dimen/margin_padding_tiny"
+        app:ib_icon="@drawable/ic_close_purple"
+        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline" />
+
     <TextView
         android:id="@+id/pageSubTittle"
         style="@style/Text.Purple"

@@ -68,7 +68,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                app:layout_constraintGuide_percent=".15"/>
+                app:layout_constraintGuide_percent=".20"/>
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/btnSetting"
@@ -321,6 +321,7 @@
         android:id="@+id/supportBtn"
         style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_margin="@dimen/margin_padding_tiny"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
