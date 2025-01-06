@@ -11,6 +11,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySplashBinding
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.extension.getUserDeviceType
 import ir.vidzy.app.viewmodel.SplashViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -56,6 +57,8 @@ class SplashActivity : BaseActivity() {
 
     private fun initViews() {
         binding.txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
+
+        viewModel.sendDeviceTypeEvent(getUserDeviceType().name)
 
         lifecycleScope.launch {
             MusicManager.getInstance().playSplashSound(this@SplashActivity)

@@ -57,4 +57,8 @@ class SplashViewModel @Inject constructor(
         eventManager.sendScreenViewEvent(screenName)
     }
 
+    fun sendDeviceTypeEvent(userDeviceType: String) {
+        eventManager.sendDeviceTypeEvent(userDeviceType)
+    }
+
 }
