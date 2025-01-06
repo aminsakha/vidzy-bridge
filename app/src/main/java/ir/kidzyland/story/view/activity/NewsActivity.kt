@@ -104,10 +104,11 @@ class NewsActivity : BaseActivity() {
         }
 
         binding.slider.setItemClickListener { _, _, index, _ ->
+            viewModel.sendBannerClickedEvent()
             handleSliderAction(index)
         }
         binding.slider.setOnViewPagerClicked {
-            //nothing
+            // nothing
         }
 
         binding.btnBack.setStoryClickListener {
