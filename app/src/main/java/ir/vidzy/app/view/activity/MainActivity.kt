@@ -180,7 +180,7 @@ class MainActivity : BaseActivity() {
 
         subscriptionViewModel.getMarketPurchaseToken().observe(this) {
             it?.let { token ->
-                if (token.isNotEmpty()) {
+                if (token.isNotEmpty() && viewModel.hasPremiumService.value == false) {
                     subscriptionViewModel.getMarketSelectedModel()
                     subscriptionViewModel.handleMarketPurchaseVerification(this, it)
                 }
