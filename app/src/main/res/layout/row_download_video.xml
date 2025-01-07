@@ -126,7 +126,7 @@
 
             <TextView
                 android:id="@+id/percentTextView"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
@@ -142,7 +142,7 @@
 
             <TextView
                 android:id="@+id/sizeTextView"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
