@@ -247,6 +247,18 @@
                 app:layout_constraintTop_toTopOf="@+id/playVideoButton"
                 app:srcCompat="@drawable/ic_play_purple" />
 
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/tryAgainImageView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:elevation="3dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/playVideoButton"
+                app:layout_constraintLeft_toLeftOf="@+id/playVideoButton"
+                app:layout_constraintRight_toRightOf="@+id/playVideoButton"
+                app:layout_constraintTop_toTopOf="@+id/playVideoButton"
+                app:srcCompat="@drawable/ic_try_again_purple" />
+
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/videoTitle"
                 style="@style/Text.White.Bold"
