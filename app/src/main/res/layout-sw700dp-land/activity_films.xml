@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#4E1F9A"
+    android:background="@color/primary_color_purple_500"
     tools:context=".view.activity.FilmsActivity">
 
 
@@ -28,20 +28,49 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/vidzyIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_vidzy_white" />
+
+    <View
+        android:id="@+id/moviesHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_selected_home_bav_bar"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintLeft_toLeftOf="@id/moviesTitle"
+        app:layout_constraintRight_toRightOf="@id/moviesIcon"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/moviesIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        android:paddingRight="@dimen/margin_padding_small"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon"
+        app:srcCompat="@drawable/ic_movies_main_menu" />
 
     <TextView
-        style="@style/Text.Purple.Bold"
+        android:id="@+id/moviesTitle"
+        style="@style/Text.White"
         android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        android:background="@drawable/bg_page_title"
-        android:elevation="1dp"
-        android:padding="@dimen/margin_padding_small"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_tiny"
+        android:paddingLeft="@dimen/margin_padding_small"
         android:text="@string/film_page_title"
-        android:textSize="@dimen/text_size_normal"
-        app:layout_constraintBottom_toBottomOf="@id/btnBack"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="@id/btnBack" />
+        app:layout_constraintBottom_toBottomOf="@id/moviesIcon"
+        app:layout_constraintRight_toLeftOf="@id/moviesIcon"
+        app:layout_constraintTop_toTopOf="@id/moviesIcon" />
+
 
     <org.imaginativeworld.whynotimagecarousel.ImageCarousel
         android:id="@+id/bannersList"
@@ -54,11 +83,11 @@
         app:imageScaleType="centerCrop"
         app:indicatorMargin="10dp"
         app:infiniteCarousel="true"
-        app:layout_constraintWidth_percent=".4"
         app:layout_constraintDimensionRatio="2.18:1"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent=".4"
         app:showCaption="false"
         app:showIndicator="true"
         app:showTopShadow="false"
@@ -78,9 +107,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margin_padding_xSmall"
-        app:layout_constraintTop_toBottomOf="@id/btnBack"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        app:layout_constraintTop_toBottomOf="@id/btnBack">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -95,11 +124,10 @@
                 android:layout_marginLeft="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                app:layout_constraintWidth_percent=".7"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_percent=".7" />
 
 
             <androidx.recyclerview.widget.RecyclerView
@@ -145,7 +173,6 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
 
 
     <!--timer locker-->

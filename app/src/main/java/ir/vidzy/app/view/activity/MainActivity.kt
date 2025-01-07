@@ -22,11 +22,10 @@ import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isTablet
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -91,7 +90,6 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -303,7 +301,7 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
             viewModel.showPromotionBannerEvent()
-            if (!isTablet())
+            if (!isLandscapeDevice())
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                     if (!link.isNullOrEmpty()) {
                         if (link.contains(DEEPLINK_DOMAIN)) {
