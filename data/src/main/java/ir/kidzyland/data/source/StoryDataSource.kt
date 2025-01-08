@@ -203,57 +203,25 @@ class StoryDataSource @Inject constructor(
         tagTrees: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
         return flow {
-            if (page == 1) {
-                when (val cachedData = cachedStoryDataSource.getAllProducts(tagTrees!![0])) {
+            emit(
+                when (
+                    val result = remoteStoryDataSource.getAllProducts(
+                        name,
+                        page,
+                        pageSize,
+                        tags,
+                        tagTrees
+                    )
+                ) {
                     is Result.Success -> {
-                        updateItemsDownloadState(cachedData.data)
-                        emit(Result.Success(cachedData.data))
-                        remoteStoryDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
+                        updateItemsDownloadState(result.data)
+                        result
                     }
 
-                    is Result.Error -> {
-                        emit(
-                            when (
-                                val result = remoteStoryDataSource.getAllProducts(
-                                    name,
-                                    page,
-                                    pageSize,
-                                    tags,
-                                    tagTrees
-                                )
-                            ) {
-                                is Result.Success -> {
-                                    updateItemsDownloadState(result.data)
-                                    result
-                                }
-
-                                else ->
-                                    result
-                            }
-                        )
-                    }
+                    else ->
+                        result
                 }
-            } else {
-                emit(
-                    when (
-                        val result = remoteStoryDataSource.getAllProducts(
-                            name,
-                            page,
-                            pageSize,
-                            tags,
-                            tagTrees
-                        )
-                    ) {
-                        is Result.Success -> {
-                            updateItemsDownloadState(result.data)
-                            result
-                        }
-
-                        else ->
-                            result
-                    }
-                )
-            }
+            )
         }
     }
 
@@ -263,24 +231,15 @@ class StoryDataSource @Inject constructor(
 
     fun getQueryStories(code: String, category: String): Flow<Result<List<SingleStory>>> {
         return flow {
-            when (val cachedData = cachedStoryDataSource.getAllProducts(category)) {
+
+            when (val result = remoteStoryDataSource.getQueryStories(code, category)) {
                 is Result.Success -> {
-                    updateItemsDownloadState(cachedData.data)
-                    emit(cachedData)
-                    remoteStoryDataSource.getQueryStories(code, category)
+                    updateItemsDownloadState(result.data)
+                    emit(result)
                 }
 
-                else -> {
-                    when (val result = remoteStoryDataSource.getQueryStories(code, category)) {
-                        is Result.Success -> {
-                            updateItemsDownloadState(result.data)
-                            emit(result)
-                        }
-
-                        is Result.Error -> {
-                            emit(result)
-                        }
-                    }
+                is Result.Error -> {
+                    emit(result)
                 }
             }
         }
