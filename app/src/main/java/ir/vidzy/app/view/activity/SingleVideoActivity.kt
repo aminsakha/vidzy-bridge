@@ -27,7 +27,6 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
-import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
@@ -37,7 +36,6 @@ import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.setTvFocusableChange
@@ -364,14 +362,14 @@ class SingleVideoActivity : BaseActivity() {
      * Relative videos
      */
     private fun initRelativeVideosList() {
-        val layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        val layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
         binding.relativeVideoList.layoutManager = layoutManager
         binding.relativeVideoList.itemAnimator = DefaultItemAnimator()
         binding.relativeVideoList.setHasFixedSize(true)
         binding.relativeVideoList.adapter =
             RelativeVideosAdapter(mutableListOf(), onClick = { video ->
                 viewModel.sendClickOnRelatedVideo()
-                SingleVideoActivity.showVideo(this, video)
+                showVideo(this, video)
             })
     }
 
