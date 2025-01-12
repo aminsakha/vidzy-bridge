@@ -529,38 +529,7 @@ class HomeFragment : BaseFragment() {
         }
     }
 
-    private fun showNoInternetEmptyState() {
-        binding.homeNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-//                finish()
-            }, buttonClickListener = {
-//                hideEmptyState()
-//                viewModel.loadHomeData()
-            }
-        )
-//        homeNoData.show()
 
-    }
-
-
-    private fun showServerEmptyState() {
-        binding.homeNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-            }, buttonClickListener = {
-/*                hideEmptyState()
-                viewModel.loadHomeData()*/
-            }
-        )
-//        homeNoData.show()
-    }
-
-    private fun hideEmptyState() {
-        binding.homeNoData.hide()
-    }
 
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox?.searchVideoEditText?.text.toString().let { word ->

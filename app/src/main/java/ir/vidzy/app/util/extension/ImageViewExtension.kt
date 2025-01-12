@@ -126,7 +126,7 @@ fun ImageView.loadImageWithRoundedCorners(
                 cornerType
             )
         )
-        .placeholder(R.drawable.ic_video_placeholder)
+        .placeholder(R.drawable.ic_image_placeholder)
         .into(this)
 
 }
@@ -200,7 +200,7 @@ fun ImageView.bindImageUrl(
         if (cornerRadius > 0) {
             loadImageWithRoundedCorners(imageUrl, cornerRadius.toInt())
         } else {
-            loadImage(imageUrl, R.drawable.ic_video_placeholder)
+            loadImage(imageUrl, R.drawable.ic_image_placeholder)
         }
     }
 }
