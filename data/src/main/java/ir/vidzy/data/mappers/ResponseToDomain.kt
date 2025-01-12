@@ -401,3 +401,24 @@ internal fun UserSetting.toData(): SettingItem {
         password
     )
 }
+
+/**
+ * Activity info
+ */
+
+internal fun ActivityInfoResponse.toDomain(): ActivityInfo {
+    return ActivityInfo(
+        disliked,
+        entityId,
+        favorite,
+        liked,
+        numOfComments,
+        numOfDisLikes,
+        numOfFavorites,
+        numOfLikes,
+        numOfSaved,
+        numOfShare,
+        postId,
+        saved
+    )
+}

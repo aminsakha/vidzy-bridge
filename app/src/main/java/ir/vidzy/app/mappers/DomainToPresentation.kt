@@ -276,3 +276,11 @@ internal fun HomeModel.toCharacter(): Character {
 internal fun FilmBanner.toPresentation(): FilmBannerModel {
     return FilmBannerModel(imageHash, gifHash, jsonAnimationHash, link)
 }
+
+/**
+ * activity info
+ */
+
+internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
+    return ActivityInfoModel(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
+}

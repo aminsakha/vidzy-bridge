@@ -27,7 +27,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
-import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
@@ -37,7 +37,6 @@ import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.setTvFocusableChange
@@ -214,11 +213,6 @@ class SingleVideoActivity : BaseActivity() {
             })
 
 
-
-
-
-
-
         binding.btnBack.setTvFocusableChange()
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
@@ -291,6 +285,15 @@ class SingleVideoActivity : BaseActivity() {
 
         // relative videos
         initRelativeVideosList()
+
+
+        binding.activityInfoLike?.root?.setVidzyClickListener {
+            viewModel.likeOrRemoveProduct()
+        }
+
+        binding.activityInfoDislike?.root?.setVidzyClickListener {
+            viewModel.dislikeOrRemoveProduct()
+        }
 
     }
 
@@ -607,6 +610,31 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
+        viewModel.activityInfoModel.observe(this) {
+            initializeActivityInfo(it)
+        }
+
+
+    }
+
+    private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
+
+        binding.activityInfoLike?.root?.show()
+        binding.activityInfoDislike?.root?.show()
+
+        binding.activityInfoLike?.countTextView?.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoDislike?.countTextView?.text =
+            activityInfoModel.numOfDisLikes.toString()
+
+        binding.activityInfoLike?.iconImageView?.setImageResource(
+            if (activityInfoModel.liked) R.drawable.ic_like_white
+            else R.drawable.ic_like_purple
+        )
+
+        binding.activityInfoDislike?.iconImageView?.setImageResource(
+            if (activityInfoModel.disliked) R.drawable.ic_dislike_white
+            else R.drawable.ic_dislike_purple
+        )
     }
 
     override fun onResume() {

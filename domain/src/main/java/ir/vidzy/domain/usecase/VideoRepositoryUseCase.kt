@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ActivityInfo
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.repository.IVideoRepository
@@ -88,4 +89,23 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String) =
         iVideoRepository.saveWatchTime(entityId, watchTime, marketType)
+
+
+    /**
+     * activity info
+     */
+    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> =
+        iVideoRepository.getUserActivityInfo(entityId)
+
+    suspend fun dislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
+        iVideoRepository.dislikeProduct(postId, entityId)
+
+    suspend fun likeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
+        iVideoRepository.likeProduct(postId, entityId)
+
+    suspend fun removeLikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
+        iVideoRepository.removeLikeProduct(postId, entityId)
+
+    suspend fun removeDislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
+        iVideoRepository.removeDislikeProduct(postId, entityId)
 }

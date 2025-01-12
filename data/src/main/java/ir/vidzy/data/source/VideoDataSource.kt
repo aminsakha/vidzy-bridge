@@ -541,4 +541,115 @@ class VideoDataSource @Inject constructor(
     }
 
 
+    /**
+     * activity info
+     */
+
+    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> {
+        return when (val response = videoApiService.getUserActivityInfo(entityId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(it.toDomain())
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun likeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+        when (val response = videoApiService.likeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return getUserActivityInfo(entityId)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun removeLikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+        when (val response = videoApiService.removeLikeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return getUserActivityInfo(entityId)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun dislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+        when (val response = videoApiService.dislikeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return getUserActivityInfo(entityId)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun removeDislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+        when (val response = videoApiService.removeDislikeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return getUserActivityInfo(entityId)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
 }

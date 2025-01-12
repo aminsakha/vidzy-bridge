@@ -258,6 +258,27 @@
                 app:layout_constraintTop_toBottomOf="@id/playVideoButton"
                 tools:text="نام فیلم نوشته می شود" />
 
+            <include
+                android:id="@+id/activityInfoDislike"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:visibility="gone"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
+                layout="@layout/activity_info_layout"
+                app:layout_constraintTop_toBottomOf="@id/videoTitle"
+                app:layout_constraintRight_toRightOf="@id/videoTitle"/>
+
+            <include
+                android:id="@+id/activityInfoLike"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:visibility="gone"
+                android:layout_marginRight="@dimen/margin_padding_xTiny"
+                layout="@layout/activity_info_layout"
+                app:layout_constraintTop_toTopOf="@id/activityInfoDislike"
+                app:layout_constraintRight_toLeftOf="@id/activityInfoDislike"
+                />
+
             <TextView
                 android:id="@+id/videoDescriptionTextView"
                 style="@style/Text.White"
@@ -271,7 +292,7 @@
                 android:maxLines="5"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
-                app:layout_constraintTop_toBottomOf="@id/videoTitle"
+                app:layout_constraintTop_toBottomOf="@id/activityInfoDislike"
                 tools:text="لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی سوالات پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد." />
 
             <androidx.appcompat.widget.AppCompatTextView
