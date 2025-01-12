@@ -157,15 +157,6 @@
                 tools:text="اشتراک گذاری" />
 
 
-            <ir.vidzy.app.view.widget.NoData
-                android:id="@+id/relativeNoData"
-                style="@style/NoData"
-                android:layout_marginBottom="@dimen/margin_padding_normal"
-                android:alpha="1"
-                app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
-                app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
-                app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
-                app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
 
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/relativeVideosLoading"
@@ -211,7 +202,7 @@
                 android:id="@+id/playVideoButton"
                 style="@style/Button.PrimaryLight"
                 android:layout_width="0dp"
-                app:layout_constraintWidth_percent=".5"
+                app:layout_constraintWidth_percent=".4"
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
                 android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:elevation="2dp"
@@ -224,7 +215,7 @@
                 android:id="@+id/buySubscriptionButton"
                 style="@style/Button.Secondary"
                 android:layout_width="0dp"
-                app:layout_constraintWidth_percent=".5"
+                app:layout_constraintWidth_percent=".4"
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
                 android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:elevation="2dp"
@@ -263,7 +254,7 @@
                 android:id="@+id/videoTitle"
                 style="@style/Text.White.Bold"
                 android:layout_marginTop="@dimen/margin_padding_xxNormal"
-                android:layout_marginRight="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/playVideoButton"
                 tools:text="نام فیلم نوشته می شود" />
@@ -273,7 +264,7 @@
                 style="@style/Text.White"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_small"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:ellipsize="end"
                 android:gravity="right"
@@ -336,6 +327,7 @@
                 style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_xxxNormal"
                 android:text="@string/single_related_video"
+                android:visibility="gone"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
                 app:layout_constraintTop_toBottomOf="@id/downloadTextView"
                 tools:text="  کارتون های مرتبط : " />
@@ -345,6 +337,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/single_video_relative_list_height"
                 android:layout_marginTop="@dimen/margin_padding_small"
+                android:visibility="gone"
                 android:fadingEdge="horizontal"
                 android:fadingEdgeLength="@dimen/margin_padding_small"
                 android:paddingTop="@dimen/margin_padding_tiny"
