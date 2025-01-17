@@ -63,7 +63,8 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result = storyRepositoryUseCase.getAllStoryDynamicTagTree(
-                    listOf(BuildConfig.LIST_TAG_SUBMISSION_CAT_ID)
+                    // remove submitted story category bu commenting this line
+//                    listOf(BuildConfig.LIST_TAG_SUBMISSION_CAT_ID)
                 ).also {
                     stopLoading()
                 }
