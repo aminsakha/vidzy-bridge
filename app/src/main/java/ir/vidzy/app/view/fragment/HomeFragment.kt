@@ -121,7 +121,7 @@ class HomeFragment : BaseFragment() {
                 binding.searchNotFoundLayout?.root?.gone()
                 binding.homeLists.adapter = searchedAdapter
                 binding.homeLists.adapter.let {
-                    (it as SearchedHomeAdapter).addAll(films)
+                    (it as? SearchedHomeAdapter)?.addAll(films)
                 }
             } else {
                 if (isTvVersion) toggleBannersVisibility(false)
@@ -258,12 +258,12 @@ class HomeFragment : BaseFragment() {
                             .toInt()
                     )
                     if (!requireActivity().isTVDevice()) {
-                        (it as HomeVideosAdapter).addAllToPosition(
+                        (it as? HomeVideosAdapter)?.addAllToPosition(
                             0,
                             videoGroups.subList(1, videoGroups.size - 1)
                         )
                     } else {
-                        (it as HomeVideosAdapter).addAllToPosition(
+                        (it as? HomeVideosAdapter)?.addAllToPosition(
                             0,
                             videoGroups.subList(3, videoGroups.size - 1)
                         )
