@@ -123,6 +123,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         videoPlayer?.pause()
     }
 
+    override fun onStop() {
+        super.onStop()
+        usageTimerViewModel.stopCheckingAppUsageTimer()
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val showController = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
                 keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
@@ -364,11 +369,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 // Create a player instance.
                 Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                 trackSelector = DefaultTrackSelector(this)
-                if (!viewModel.isAdVideo) {
-                    (trackSelector as DefaultTrackSelector).parameters =
-                        (trackSelector as DefaultTrackSelector).buildUponParameters()
-                            .setForceLowestBitrate(true).build()
-                }
 
                 videoPlayer = SimpleExoPlayer.Builder(this)
                     .setTrackSelector(trackSelector as DefaultTrackSelector).build()

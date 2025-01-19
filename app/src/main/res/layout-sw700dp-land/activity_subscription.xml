@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/screenHolder"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/primary_color_purple_500" />
+
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        app:ib_icon="@drawable/ic_back_button"
+        android:elevation="@dimen/margin_padding_very_tiny"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/vidzyIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnBack"
+        app:layout_constraintBottom_toBottomOf="@id/btnBack"
+        app:srcCompat="@drawable/ic_vidzy_white" />
+
+    <View
+        android:id="@+id/titleHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_selected_home_bav_bar"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintLeft_toLeftOf="@id/subscriptionTitle"
+        app:layout_constraintRight_toRightOf="@id/subIcon"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/subIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        android:paddingRight="@dimen/margin_padding_small"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon"
+        app:srcCompat="@drawable/ic_premium" />
+
+    <TextView
+        android:id="@+id/subscriptionTitle"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_tiny"
+        android:text="اشتراک"
+        android:paddingLeft="@dimen/margin_padding_small"
+        app:layout_constraintBottom_toBottomOf="@id/subIcon"
+        app:layout_constraintRight_toLeftOf="@id/subIcon"
+        app:layout_constraintTop_toTopOf="@id/subIcon" />
+
+
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_xSmall"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/btnSetVoucher"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnBack">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/scrollHolder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/subscriptionIcon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:src="@drawable/ic_subscription_yellow"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_percent="0.15" />
+
+            <TextView
+                android:id="@+id/title"
+                style="@style/Text.Title.fragment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+                android:layout_marginTop="@dimen/margin_padding_xxNormal"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
+                android:paddingLeft="@dimen/margin_padding_normal"
+                android:paddingRight="@dimen/margin_padding_normal"
+                android:gravity="center"
+                android:text="@string/subscription_premium_services_title"
+                android:textColor="@color/white"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/subscriptionIcon" />
+
+            <TextView
+                android:id="@+id/subTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+                android:layout_marginTop="@dimen/margin_padding_xTiny"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
+                android:paddingLeft="@dimen/margin_padding_small"
+                android:paddingRight="@dimen/margin_padding_small"
+                android:fontFamily="@font/pelak"
+                android:gravity="center"
+                android:textColor="@color/white"
+                android:textSize="@dimen/text_size_normal"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/title" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/adsFreeIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_xNormal"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/unlimitedWatchingIcon"
+                app:layout_constraintTop_toBottomOf="@id/subTitle"
+                app:srcCompat="@drawable/ic_no_ads" />
+
+            <TextView
+                android:id="@+id/adsFreeText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:text="@string/subscription_premium_service_no_ads"
+                app:layout_constraintLeft_toLeftOf="@id/adsFreeIcon"
+                app:layout_constraintRight_toRightOf="@id/adsFreeIcon"
+                app:layout_constraintTop_toBottomOf="@id/adsFreeIcon" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/unlimitedWatchingIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_normal"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                app:layout_constraintLeft_toRightOf="@id/adsFreeIcon"
+                app:layout_constraintRight_toLeftOf="@id/offlineWatchingIcon"
+                app:layout_constraintTop_toTopOf="@id/adsFreeIcon"
+                app:srcCompat="@drawable/ic_unlimited_watching" />
+
+            <TextView
+                android:id="@+id/unlimitedWatchingText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:text="@string/subscription_premium_service_watch_unlimited"
+                app:layout_constraintLeft_toLeftOf="@id/unlimitedWatchingIcon"
+                app:layout_constraintRight_toRightOf="@id/unlimitedWatchingIcon"
+                app:layout_constraintTop_toBottomOf="@id/unlimitedWatchingIcon" />
+
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/offlineWatchingIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintLeft_toRightOf="@id/unlimitedWatchingIcon"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/adsFreeIcon"
+                app:srcCompat="@drawable/ic_watching_without_internet" />
+
+            <TextView
+                android:id="@+id/offlineWatchingText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:text="@string/subscription_premium_service_download_and_watch"
+                app:layout_constraintLeft_toLeftOf="@id/offlineWatchingIcon"
+                app:layout_constraintRight_toRightOf="@id/offlineWatchingIcon"
+                app:layout_constraintTop_toBottomOf="@id/offlineWatchingIcon" />
+
+            <TextView
+                android:id="@+id/subscriptionList"
+                style="@style/Text.Title.fragment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+                android:layout_marginTop="@dimen/margin_padding_dialog"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
+                android:gravity="center"
+                android:text="اشتراک های ویدزی "
+                android:textColor="@color/white"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/adsFreeText" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/subscriptionsList"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_xNormal"
+                android:fadingEdge="horizontal"
+                android:fillViewport="false"
+                android:requiresFadingEdge="vertical"
+                android:fadingEdgeLength="@dimen/margin_padding_xNormal"
+                android:layout_marginLeft="@dimen/margin_padding_xSmall"
+                android:layout_marginRight="@dimen/margin_padding_xSmall"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/subscriptionList"
+                />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/btnSetVoucher"
+        style="@style/Button.Secondary"
+        android:layout_width="0dp"
+        app:layout_constraintWidth_percent="0.3"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:text="@string/subscription_voucher_button"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/centerGuideLine"
+        />
+
+    <TextView
+        android:id="@+id/btnDeleteVoucher"
+        style="@style/Button.Red"
+        android:layout_width="0dp"
+        app:layout_constraintWidth_percent="0.3"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:visibility="gone"
+        android:elevation="1dp"
+        android:text="حذف کد "
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toLeftOf="@id/centerGuideLine"
+        />
+
+    <EditText
+        android:id="@+id/edtVoucher"
+        style="@style/EditText"
+        android:layout_width="0dp"
+        app:layout_constraintWidth_percent="0.3"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:hint="@string/subscription_voucher_title"
+        android:singleLine="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toRightOf="@id/centerGuideLine"
+        />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/centerGuideLine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent=".5"/>
+
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="gone" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

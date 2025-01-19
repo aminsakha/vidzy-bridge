@@ -30,9 +30,8 @@ import ir.vidzy.app.util.extension.giveMarketRate
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isTablet
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
@@ -82,10 +81,9 @@ class FilmsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
+
         binding = ActivityFilmsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         initViews()
         initObservers()
     }
@@ -124,7 +122,7 @@ class FilmsActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        val rowCount = if (isTablet()) 4 else 2
+        val rowCount = if (isLandscapeDevice()) 4 else 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
         val screenWith = windowManager.defaultDisplay.width
         val itemWidth =

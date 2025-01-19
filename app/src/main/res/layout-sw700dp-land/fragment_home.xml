@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".view.fragment.HomeFragment">
+
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="homeLists" />
+
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/homeLoading"
+        style="@style/LottieLoadingView.White"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/vidzyIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
+                android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/ic_vidzy_white" />
+
+
+            <!--movies-->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/moviesIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+                app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
+                app:layout_constraintTop_toTopOf="@id/vidzyIcon"
+                app:srcCompat="@drawable/ic_movies_main_menu" />
+
+            <TextView
+                android:id="@+id/moviesTitle"
+                style="@style/Text.White"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_tiny"
+                android:text="@string/film_page_title"
+                app:layout_constraintBottom_toBottomOf="@id/moviesIcon"
+                app:layout_constraintRight_toLeftOf="@id/moviesIcon"
+                app:layout_constraintTop_toTopOf="@id/moviesIcon" />
+
+            <View
+                android:id="@+id/moviesHolder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="@id/moviesTitle"
+                app:layout_constraintLeft_toLeftOf="@id/moviesTitle"
+                app:layout_constraintRight_toRightOf="@id/moviesIcon"
+                app:layout_constraintTop_toTopOf="@id/moviesTitle" />
+
+            <!--serials-->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/serialsIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                app:layout_constraintBottom_toBottomOf="@id/moviesHolder"
+                app:layout_constraintRight_toLeftOf="@id/moviesHolder"
+                app:layout_constraintTop_toTopOf="@id/moviesHolder"
+                app:srcCompat="@drawable/ic_collection_main_menu" />
+
+            <TextView
+                android:id="@+id/serialsTitle"
+                style="@style/Text.White"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_tiny"
+                android:text="@string/collection_page_title"
+                app:layout_constraintBottom_toBottomOf="@id/serialsIcon"
+                app:layout_constraintRight_toLeftOf="@id/serialsIcon"
+                app:layout_constraintTop_toTopOf="@id/serialsIcon" />
+
+            <View
+                android:id="@+id/serialsHolder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="@id/serialsTitle"
+                app:layout_constraintLeft_toLeftOf="@id/serialsTitle"
+                app:layout_constraintRight_toRightOf="@id/serialsIcon"
+                app:layout_constraintTop_toTopOf="@id/serialsTitle" />
+
+            <!--buying subscription-->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/premiumIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+                app:layout_constraintBottom_toBottomOf="@id/serialsHolder"
+                app:layout_constraintRight_toLeftOf="@id/serialsHolder"
+                app:layout_constraintTop_toTopOf="@id/serialsHolder"
+                app:srcCompat="@drawable/ic_premium" />
+
+            <TextView
+                android:id="@+id/premiumTitle"
+                style="@style/Text.White"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_tiny"
+                android:text="اشتراک"
+                app:layout_constraintBottom_toBottomOf="@id/premiumIcon"
+                app:layout_constraintRight_toLeftOf="@id/premiumIcon"
+                app:layout_constraintTop_toTopOf="@id/premiumIcon" />
+
+            <View
+                android:id="@+id/premiumHolder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="@id/premiumTitle"
+                app:layout_constraintLeft_toLeftOf="@id/premiumTitle"
+                app:layout_constraintRight_toRightOf="@id/premiumIcon"
+                app:layout_constraintTop_toTopOf="@id/premiumTitle" />
+
+
+            <include
+                android:id="@+id/searchBox"
+                layout="@layout/search_video_layout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xxxNormal"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintTop_toTopOf="@id/vidzyIcon"
+                app:layout_constraintWidth_percent=".37" />
+
+
+            <org.imaginativeworld.whynotimagecarousel.ImageCarousel
+                android:id="@+id/bannersList"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:visibility="gone"
+                app:autoPlay="true"
+                app:carouselGravity="CENTER"
+                app:carouselType="SHOWCASE"
+                app:imageScaleType="fitXY"
+                app:indicatorMargin="10dp"
+                app:infiniteCarousel="true"
+                app:showNavigationButtons="false"
+                app:layout_constraintDimensionRatio="2.18:1"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/searchBox"
+                app:layout_constraintWidth_percent=".5"
+                app:scaleOnScroll="true"
+                app:showCaption="false"
+                app:touchToPause="true" />
+
+
+            <View
+                android:id="@+id/playBannerHolder"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:visibility="invisible"
+                android:background="@drawable/bg_selected_home_bav_bar"
+                app:layout_constraintBottom_toBottomOf="@id/playBannerTitle"
+                app:layout_constraintLeft_toLeftOf="@id/playBannerTitle"
+                app:layout_constraintRight_toRightOf="@id/playBannerIcon"
+                app:layout_constraintTop_toTopOf="@id/playBannerTitle" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/playBannerIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="invisible"
+                android:layout_marginLeft="@dimen/margin_padding_xTiny"
+                android:layout_marginBottom="@dimen/margin_padding_xLarge"
+                android:paddingRight="@dimen/margin_padding_large"
+                app:layout_constraintBottom_toBottomOf="@id/bannersList"
+                app:layout_constraintLeft_toRightOf="@id/playBannerTitle"
+                app:srcCompat="@drawable/ic_play_white" />
+
+            <TextView
+                android:id="@+id/playBannerTitle"
+                style="@style/Text.White"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="invisible"
+                android:layout_marginRight="@dimen/margin_padding_tiny"
+                android:layout_marginLeft="@dimen/margin_padding_xLarge"
+                android:paddingTop="@dimen/margin_padding_tiny"
+                android:paddingBottom="@dimen/margin_padding_tiny"
+                android:text="تماشا"
+                android:paddingLeft="@dimen/margin_padding_large"
+                app:layout_constraintBottom_toBottomOf="@id/playBannerIcon"
+                app:layout_constraintLeft_toLeftOf="@id/bannersList"
+                app:layout_constraintTop_toTopOf="@id/playBannerIcon" />
+
+            <View
+                android:id="@+id/bottomShadowHolder"
+                android:layout_width="0dp"
+                android:layout_height="80dp"
+                android:background="@drawable/bg_text_row_video"
+                android:visibility="invisible"
+                app:layout_constraintBottom_toBottomOf="@id/bannersList"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent" />
+
+            <View
+                android:id="@+id/topShadowHolder"
+                android:layout_width="0dp"
+                android:layout_height="80dp"
+                android:background="@drawable/bg_text_row_video"
+                android:rotation="180"
+                android:visibility="invisible"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/bannersList" />
+
+
+            <!--Lists-->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/homeLists"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginRight="@dimen/home_main_menu_home_recyclerview"
+                android:alpha="1"
+                android:clipToPadding="false"
+                android:descendantFocusability="beforeDescendants"
+                android:focusableInTouchMode="true"
+                android:paddingRight="@dimen/margin_padding_xxxxLarge"
+                android:paddingBottom="@dimen/margin_padding_xxxLarge"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/bannersList" />
+
+            <include
+                android:id="@+id/serverErrorLayout"
+                layout="@layout/server_error_layout"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                android:layout_marginTop="@dimen/margin_padding_xxLarge"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/searchBox" />
+
+            <include
+                android:id="@+id/searchNotFoundLayout"
+                layout="@layout/not_found_search_layout"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/text_size_header"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/searchBox" />
+
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+

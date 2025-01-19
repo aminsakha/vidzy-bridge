@@ -145,7 +145,9 @@ fun Activity.openUrlInBrowser(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         startActivity(intent)
     } catch (e: Exception) {
-        Toaster.message(this, R.string.need_to_install_browser, Toast.LENGTH_LONG)
+        CoroutineScope(Dispatchers.Main).launch {
+            Toaster.message(this@openUrlInBrowser, R.string.need_to_install_browser, Toast.LENGTH_LONG)
+        }
         CoroutineScope(Dispatchers.IO).launch {
             delay(1000)
             openAppPageInMarket()
@@ -219,7 +221,7 @@ fun Activity.getListsGridSize(): Int {
  * soft key
  */
 
-fun Activity.closeSoftKey(){
+fun Activity.closeSoftKey() {
     this.currentFocus?.let { view ->
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(view.windowToken, 0)

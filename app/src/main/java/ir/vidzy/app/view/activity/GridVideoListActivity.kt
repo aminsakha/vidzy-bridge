@@ -63,7 +63,6 @@ class GridVideoListActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityGridVideoListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -93,7 +92,7 @@ class GridVideoListActivity : BaseActivity() {
         viewModel.sendEventToFirebase()
 
         // search list
-        val rowCount = if (isTablet()) 4 else 2
+        val rowCount = if (isLandscapeDevice()) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.videosList.layoutManager = layoutManager
         binding.videosList.itemAnimator = DefaultItemAnimator()

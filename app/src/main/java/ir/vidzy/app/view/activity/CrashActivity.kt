@@ -8,7 +8,6 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.CrashViewModel
 
@@ -32,7 +31,6 @@ class CrashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         setContentView(R.layout.activity_crash)
 
         intent.extras?.apply {

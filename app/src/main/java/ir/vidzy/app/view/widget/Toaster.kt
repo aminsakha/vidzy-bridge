@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.Toast
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import ir.vidzy.app.R
@@ -24,6 +25,7 @@ object Toaster {
         message: String,
         @DrawableRes iconRes: Int = R.drawable.ic_toast_info,
         @DrawableRes toasterBg: Int = R.drawable.bg_toaster,
+        @ColorRes textColor: Int = R.color.white,
         duration: Int = Toast.LENGTH_SHORT,
         isFullScreen: Boolean = false
     ) {
@@ -43,6 +45,7 @@ object Toaster {
             WidgetToasterBinding.inflate(LayoutInflater.from(context))
         binding.toasterParent.setBackgroundResource(toasterBg)
         binding.toastMessage.text = message
+        binding.toastMessage.setTextColor(context.resources.getColor(textColor))
         binding.toasterIcon.setImageResource(iconRes)
 
         // add x offset to left of toast because os can't detect full screen flag and
@@ -75,7 +78,8 @@ object Toaster {
             context,
             context.getString(messageRes),
             duration = duration,
-            isFullScreen = isFullScreen
+            isFullScreen = isFullScreen,
+            textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
         )
     }
 
@@ -85,7 +89,10 @@ object Toaster {
         duration: Int = Toast.LENGTH_SHORT,
         isFullScreen: Boolean = false
     ) {
-        show(context, message, duration = duration, isFullScreen = isFullScreen)
+        show(
+            context, message, duration = duration, isFullScreen = isFullScreen,
+            textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
+        )
     }
 
     fun error(

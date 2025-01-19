@@ -20,7 +20,10 @@
 
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/bottomGuideline"
-        style="@style/GuideLine.BottomVertical" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".6"/>
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -73,18 +76,16 @@
 
 
         <TextView
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
             android:id="@+id/btnAction"
             style="@style/Button.Primary"
             android:layout_centerHorizontal="true"
             android:layout_marginTop="@dimen/margin_padding_tiny"
-            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:layout_marginBottom="@dimen/margin_padding_xxNormal"
             android:padding="@dimen/margin_padding_small"
             android:paddingLeft="@dimen/margin_padding_xSmall"
             android:paddingRight="@dimen/margin_padding_xSmall"
             android:text="@string/retry"
-            android:textSize="@dimen/text_size_small"
+            android:textSize="@dimen/text_size_dialog_txt"
             android:elevation="5dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"

@@ -13,32 +13,25 @@ import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityCollectionBinding
 import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
-import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.giveMarketRate
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isTablet
-import ir.vidzy.app.util.extension.orientationInitialization
-import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.CollectionListAdapter
@@ -73,7 +66,6 @@ class CollectionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityCollectionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -118,7 +110,7 @@ class CollectionActivity : BaseActivity() {
             })
 
         viewModel.enterCollectionActivity()
-        val rowCount = if (isTablet()) 4 else 2
+        val rowCount = if (isLandscapeDevice()) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.collectionList.layoutManager = layoutManager
         binding.collectionList.itemAnimator = DefaultItemAnimator()

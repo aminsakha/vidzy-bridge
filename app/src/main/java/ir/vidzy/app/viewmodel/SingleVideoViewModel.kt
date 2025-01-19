@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.net.Uri
 import android.util.Log
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.tonyodev.fetch2.Fetch
@@ -50,15 +51,22 @@ class SingleVideoViewModel @Inject constructor(
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
 
 
-    val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val needTryAgainToWatch: MutableLiveData<Boolean> = MutableLiveData()
     val needPremiumSubscriptionToWatch: MutableLiveData<Boolean> = MutableLiveData()
+
+    // MediatorLiveData to combine A and B
+    val userCanWatch = MediatorLiveData<Pair<Boolean?, Boolean?>>().apply {
+        addSource(needTryAgainToWatch) { value = Pair(it, needPremiumSubscriptionToWatch.value) }
+        addSource(needPremiumSubscriptionToWatch) { value = Pair(needTryAgainToWatch.value, it) }
+    }
+
+
     val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
 
     val relativeVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    val relativeEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var relativeVideosPageNumber = 1
     private var hasMoreRelatedVideo = true
 
@@ -167,20 +175,14 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * Relative videos
      */
-    fun isRelatedVideosLoading(): Boolean = relativeVideosLoading.value == true
-    fun isRelatedFirstPage(): Boolean = relativeVideosPageNumber == 1
 
-    private fun checkWatchingAndGetRelativeVideos() {
-        // Its important to run getRelativeVideos firstly and then  registerVideo
+    fun checkWatchingAndGetRelativeVideos() {
         viewModelScope.launch {
             userCanWatch(videoModel.entityId)
             getRelativeVideos()
         }
     }
 
-    fun updateRelatedVideos() {
-        viewModelScope.launch { getRelativeVideos() }
-    }
 
     private suspend fun getRelativeVideos() {
         relativeVideosPageNumber = 1
@@ -194,7 +196,6 @@ class SingleVideoViewModel @Inject constructor(
                 return
         }
 
-        relativeEmptyState.postValue(EmptyStateCause.None)
         relativeVideosLoading.value = true
 
         when (val result = videoRepositoryUseCase.getRelatedVideos(
@@ -213,32 +214,25 @@ class SingleVideoViewModel @Inject constructor(
                 }
 
             is Result.Error -> {
-                handleNoRelatedVideo(result.error)
+                relativeVideos.value = arrayListOf()
             }
-        }
-    }
-
-    private fun handleNoRelatedVideo(error: Error? = null) {
-        if (relativeVideosPageNumber == 1) {
-            relativeEmptyState.postValue(
-                when (error) {
-                    is Error.Internet -> EmptyStateCause.Internet
-                    else -> EmptyStateCause.Server
-                }
-            )
-        } else {
-            error?.let { handleError(it) }
-            hasMoreRelatedVideo = false
         }
     }
 
     fun userCanWatch(entityId: Long) {
 
+
         if (!isLoggedIn()) {
-            stopLoading()
-            needPremiumSubscriptionToWatch.postValue(false)
+            needTryAgainToWatch.value = false
+            needPremiumSubscriptionToWatch.value = false
             return
         }
+
+        if (!isLoggedIn()) {
+            stopLoading()
+            return
+        }
+
 
         startLoading()
         lastRegisterJob = viewModelScope.launch {
@@ -248,11 +242,13 @@ class SingleVideoViewModel @Inject constructor(
             ).also { stopLoading() }) {
                 is Result.Success -> {
                     needPremiumSubscriptionToWatch.postValue(false)
+                    needTryAgainToWatch.postValue(false)
                 }
 
                 is Result.Error -> {
                     when (result.error) {
                         Error.NotFound -> {
+                            needTryAgainToWatch.value = true
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
                         }
 
@@ -262,6 +258,7 @@ class SingleVideoViewModel @Inject constructor(
 
                         else -> {
                             eventManager.videoErrorEvent()
+                            needTryAgainToWatch.value = true
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                         }
                     }

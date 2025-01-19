@@ -63,7 +63,11 @@ class UpdateAppDialog : BaseDialog() {
 
         val adapter = UpdateFeaturesAdapter(features)
         binding.updateFeatureList.layoutManager =
-            LinearLayoutManager(binding.updateFeatureList.context, LinearLayoutManager.VERTICAL, false)
+            LinearLayoutManager(
+                binding.updateFeatureList.context,
+                LinearLayoutManager.VERTICAL,
+                false
+            )
         binding.updateFeatureList.setHasFixedSize(true)
         binding.updateFeatureList.adapter = adapter
 
@@ -82,7 +86,8 @@ class UpdateAppDialog : BaseDialog() {
 
         //click listeners
         binding.baseDialogLayout.btnPositive.setVidzyClickListener {
-            onPositive()
+            if (::onPositive.isInitialized)
+                onPositive()
             closeDialog(binding.dialogParent)
         }
 

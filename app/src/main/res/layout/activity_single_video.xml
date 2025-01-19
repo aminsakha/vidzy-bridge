@@ -152,20 +152,10 @@
                 app:layout_constraintTop_toBottomOf="@id/btnFav"
                 tools:text="اشتراک گذاری" />
 
-
-            <ir.vidzy.app.view.widget.NoData
-                android:id="@+id/relativeNoData"
-                style="@style/NoData"
-                android:layout_marginBottom="@dimen/margin_padding_normal"
-                android:alpha="1"
-                app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
-                app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
-                app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
-                app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
-
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/relativeVideosLoading"
                 style="@style/LottieLoadingView"
+                android:elevation="@dimen/margin_padding_very_tiny"
                 app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
                 app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
                 app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
@@ -240,6 +230,18 @@
                 app:layout_constraintRight_toRightOf="@+id/playVideoButton"
                 app:layout_constraintTop_toTopOf="@+id/playVideoButton"
                 app:srcCompat="@drawable/ic_play_purple" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/tryAgainImageView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:elevation="3dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/playVideoButton"
+                app:layout_constraintLeft_toLeftOf="@+id/playVideoButton"
+                app:layout_constraintRight_toRightOf="@+id/playVideoButton"
+                app:layout_constraintTop_toTopOf="@+id/playVideoButton"
+                app:srcCompat="@drawable/ic_try_again_purple" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/videoTitle"
@@ -318,6 +320,7 @@
                 style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_xNormal"
                 android:text="@string/single_related_video"
+                android:visibility="gone"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
                 app:layout_constraintTop_toBottomOf="@id/shareTextView"
                 tools:text="  کارتون های مرتبط : " />
@@ -327,6 +330,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/single_video_relative_list_height"
                 android:layout_marginTop="@dimen/margin_padding_small"
+                android:visibility="gone"
                 android:fadingEdge="horizontal"
                 android:fadingEdgeLength="@dimen/margin_padding_small"
                 android:requiresFadingEdge="horizontal"
