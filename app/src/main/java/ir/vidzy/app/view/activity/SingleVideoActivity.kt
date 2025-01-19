@@ -503,7 +503,7 @@ class SingleVideoActivity : BaseActivity() {
                             }
                         }*/
 
-        viewModel.needPremiumSubscriptionToWatch.observe(this) {
+/*        viewModel.needPremiumSubscriptionToWatch.observe(this) {
             if (it) {
                 binding.playVideoButton.gone()
                 binding.tryAgainImageView.gone()
@@ -521,8 +521,31 @@ class SingleVideoActivity : BaseActivity() {
             if (it) {
                 binding.playVideoButton.show()
                 binding.tryAgainImageView.show()
+                binding.playVideoImageView.gone()
             } else {
                 binding.tryAgainImageView.gone()
+            }
+        }*/
+
+
+        viewModel.userCanWatch.observe(this) { (needTryAgainToWatch, needPremiumSubscriptionToWatch) ->
+
+            if (needPremiumSubscriptionToWatch == true) {
+                binding.playVideoButton.gone()
+                binding.tryAgainImageView.gone()
+                binding.playVideoImageView.gone()
+                binding.buySubscriptionButton.show()
+            }
+            if (needTryAgainToWatch == true) {
+                binding.playVideoImageView.gone()
+                binding.buySubscriptionButton.gone()
+                binding.playVideoButton.show()
+                binding.tryAgainImageView.show()
+            } else {
+                binding.playVideoButton.show()
+                binding.tryAgainImageView.gone()
+                binding.playVideoImageView.show()
+                binding.buySubscriptionButton.gone()
             }
         }
 
