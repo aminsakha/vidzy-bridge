@@ -70,8 +70,13 @@ class PaymentQrCodeDialog : BaseDialog() {
             if (::plan.isInitialized) {
                 binding.planName.text = plan.name
 
+                val taxPrice =
+                    (plan.price * plan.taxRate).toInt()
+
+                val lastPrice = plan.price + taxPrice
+
                 planPrice.text = buildString {
-                    append(plan.price.toCurrency())
+                    append(lastPrice.toCurrency())
                     append(getString(R.string.subscription_activity_toman))
                 }
             }
