@@ -8,8 +8,11 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -30,6 +33,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.animateImageChange
 import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.fadeIn
 import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
@@ -39,10 +43,12 @@ import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
 import ir.kidzyland.story.viewmodel.MainViewModel
+import ir.kidzyland.story.viewmodel.NewsViewModel
 
 
 @AndroidEntryPoint
@@ -61,6 +67,8 @@ class HomeActivity : BaseActivity() {
     private var backedOnce = false
 
     private val viewModel: HomeViewModel by viewModels()
+    private val newsViewModel: NewsViewModel by viewModels()
+
     private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -191,6 +199,9 @@ class HomeActivity : BaseActivity() {
         if (!viewModel.isCategoriesLoaded()) {
             viewModel.getCategories()
         }
+
+        if (!newsViewModel.isSlidersLoaded())
+            newsViewModel.getSliders()
     }
 
 
@@ -209,6 +220,20 @@ class HomeActivity : BaseActivity() {
     private fun initView() {
         binding.apply {
             // toggle bg song
+
+            binding.slider.setSlidePadding(0)
+            binding.slider.setOnPageChanged {
+
+            }
+
+            binding.slider.setItemClickListener { _, _, index, _ ->
+                newsViewModel.sendBannerClickedEvent()
+//                    handleSliderAction(index)
+            }
+
+            binding.slider.setOnViewPagerClicked {
+                // nothing
+            }
 
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
@@ -313,6 +338,18 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        newsViewModel.sliders.observe(this) { sliders ->
+            binding.slider.show()
+            binding.slider.removeAllViews()
+            binding.slider.addSlides(sliders.map { bannerModel ->
+                Slide(createImageUrlFromHash(bannerModel.image))
+            })
+            binding.slider.setAutoSlide(true)
+            YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                .playOn(binding.slider)
+            binding.slider.unFade()
+        }
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()

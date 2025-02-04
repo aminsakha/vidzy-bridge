@@ -14,7 +14,6 @@
         android:background="@color/default_ripple_color"
         android:padding="1dp">
 
-
         <ImageView
             android:id="@+id/sliderImage"
             android:layout_width="match_parent"
