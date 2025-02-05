@@ -314,7 +314,8 @@ class SerialActivity : BaseActivity() {
             binding.ageRangeDescriptionTextView.text =
                 getString(R.string.serial_age_rage_description, it?.ageRange.toString())
 
-            commentViewmodel.getAllComments(it.entityId)
+            //comment feature is deleted
+            //commentViewmodel.getAllComments(it.entityId)
         }
 
         viewModel.activityInfoModel.observe(this) {

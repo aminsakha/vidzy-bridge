@@ -368,6 +368,7 @@
                 android:id="@+id/commentHolder"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_large"
                 android:layout_marginRight="@dimen/margin_padding_small"

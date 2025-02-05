@@ -397,8 +397,9 @@ class SingleVideoActivity : BaseActivity() {
             binding.videoTitle.unFade()
 
             // get Comments
-            if (viewModel.isMovie())
-                commentViewmodel.getAllComments(it.entityId)
+            //comment feature is deleted
+            /*if (viewModel.isMovie())
+                commentViewmodel.getAllComments(it.entityId)*/
 
         }
 
