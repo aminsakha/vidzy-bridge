@@ -188,7 +188,7 @@ class SingleVideoActivity : BaseActivity() {
             resources.getDimension(R.dimen.text_size_normal)
         )
 
-        initCommentList()
+        //initCommentList()
 
         binding.moreCommentsTextView?.setVidzyClickListener {
             viewModel.getVideoEntityId().let {

@@ -140,7 +140,7 @@ class SerialActivity : BaseActivity() {
         }
         initSeasonList()
 
-        initCommentList()
+        //initCommentList()
 
         binding.btnBack.setVidzyClickListener { onBackPressed() }
 
