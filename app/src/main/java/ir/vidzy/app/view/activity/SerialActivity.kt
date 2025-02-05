@@ -10,6 +10,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySerialBinding
+import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
@@ -97,6 +98,14 @@ class SerialActivity : BaseActivity() {
         initSeasonList()
 
         binding.btnBack.setVidzyClickListener { onBackPressed() }
+
+        binding.activityInfoLike?.root?.setVidzyClickListener {
+            viewModel.likeOrRemoveProduct()
+        }
+
+        binding.activityInfoDislike?.root?.setVidzyClickListener {
+            viewModel.dislikeOrRemoveProduct()
+        }
     }
 
     private fun initSeasonList() {
@@ -170,6 +179,10 @@ class SerialActivity : BaseActivity() {
                 getString(R.string.serial_age_rage_description, it?.ageRange.toString())
         }
 
+        viewModel.activityInfoModel.observe(this) {
+            initializeActivityInfo(it)
+        }
+
     }
 
     private fun showNoConnectionView() {
@@ -216,5 +229,25 @@ class SerialActivity : BaseActivity() {
 
     override fun onBackPressed() {
         showMainActivity()
+    }
+
+    private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
+
+        binding.activityInfoLike?.root?.show()
+        binding.activityInfoDislike?.root?.show()
+
+        binding.activityInfoLike?.countTextView?.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoDislike?.countTextView?.text =
+            activityInfoModel.numOfDisLikes.toString()
+
+        binding.activityInfoLike?.iconImageView?.setImageResource(
+            if (activityInfoModel.liked) R.drawable.ic_like_white
+            else R.drawable.ic_like_purple
+        )
+
+        binding.activityInfoDislike?.iconImageView?.setImageResource(
+            if (activityInfoModel.disliked) R.drawable.ic_dislike_white
+            else R.drawable.ic_dislike_purple
+        )
     }
 }
