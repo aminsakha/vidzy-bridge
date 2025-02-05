@@ -243,6 +243,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
         private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
+
+        private const val ADTRACE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL = "6s06mi"
     }
 
 
@@ -541,6 +543,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, flavor)
         }
         sendFirebaseEvent(FIREBASE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL, bundle)
+
+        val hashMap = HashMap<String, String>()
+        name?.let {
+            hashMap[FirebaseAnalytics.Param.ITEM_NAME] = name
+        }
+        hashMap[FirebaseAnalytics.Param.CONTENT_TYPE] = flavor
+
+        sendAdTraceEvent(ADTRACE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL, hashMap)
     }
 
     fun buyingSubscriptionIsNotSuccessful(name: String?, flavor: String) {

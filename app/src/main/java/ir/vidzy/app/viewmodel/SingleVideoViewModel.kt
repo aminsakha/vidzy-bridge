@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.net.Uri
 import android.util.Log
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.tonyodev.fetch2.Fetch
@@ -51,6 +52,14 @@ class SingleVideoViewModel @Inject constructor(
 
     val needTryAgainToWatch: MutableLiveData<Boolean> = MutableLiveData()
     val needPremiumSubscriptionToWatch: MutableLiveData<Boolean> = MutableLiveData()
+
+    // MediatorLiveData to combine A and B
+    val userCanWatch = MediatorLiveData<Pair<Boolean?, Boolean?>>().apply {
+        addSource(needTryAgainToWatch) { value = Pair(it, needPremiumSubscriptionToWatch.value) }
+        addSource(needPremiumSubscriptionToWatch) { value = Pair(needTryAgainToWatch.value, it) }
+    }
+
+
     val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -208,12 +217,18 @@ class SingleVideoViewModel @Inject constructor(
 
     fun userCanWatch(entityId: Long) {
 
+
         if (!isLoggedIn()) {
-            stopLoading()
-            needPremiumSubscriptionToWatch.postValue(false)
-            needTryAgainToWatch.postValue(false)
+            needTryAgainToWatch.value = false
+            needPremiumSubscriptionToWatch.value = false
             return
         }
+
+        if (!isLoggedIn()) {
+            stopLoading()
+            return
+        }
+
 
         startLoading()
         lastRegisterJob = viewModelScope.launch {

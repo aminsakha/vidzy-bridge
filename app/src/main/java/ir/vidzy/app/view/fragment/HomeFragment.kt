@@ -61,6 +61,9 @@ import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 class HomeFragment : BaseFragment() {
 
 
+    private val isTvVersion = BuildConfig.FLAVOR == "tv"
+
+
     private lateinit var binding: FragmentHomeBinding
 
     private var homeAdapter: HomeVideosAdapter? = null
@@ -108,6 +111,8 @@ class HomeFragment : BaseFragment() {
 
         viewModel.updatedSearchedVideos.observe(viewLifecycleOwner) { films ->
             if (films.isNotEmpty()) {
+                binding.serverErrorLayout.root.gone()
+                if (isTvVersion) toggleBannersVisibility(false)
                 val rowCount =
                     if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
                 val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
@@ -116,10 +121,12 @@ class HomeFragment : BaseFragment() {
                 binding.searchNotFoundLayout?.root?.gone()
                 binding.homeLists.adapter = searchedAdapter
                 binding.homeLists.adapter.let {
-                    (it as SearchedHomeAdapter).addAll(films)
+                    (it as? SearchedHomeAdapter)?.addAll(films)
                 }
             } else {
+                if (isTvVersion) toggleBannersVisibility(false)
                 binding.homeLists.gone()
+                binding.serverErrorLayout.root.gone()
                 Toaster.error(requireContext(), "نتیجه ای یافت نشد. ")
                 binding.searchNotFoundLayout?.root?.show()
             }
@@ -251,12 +258,12 @@ class HomeFragment : BaseFragment() {
                             .toInt()
                     )
                     if (!requireActivity().isTVDevice()) {
-                        (it as HomeVideosAdapter).addAllToPosition(
+                        (it as? HomeVideosAdapter)?.addAllToPosition(
                             0,
                             videoGroups.subList(1, videoGroups.size - 1)
                         )
                     } else {
-                        (it as HomeVideosAdapter).addAllToPosition(
+                        (it as? HomeVideosAdapter)?.addAllToPosition(
                             0,
                             videoGroups.subList(3, videoGroups.size - 1)
                         )
@@ -267,7 +274,6 @@ class HomeFragment : BaseFragment() {
         }
 
         viewModel.videosLoading.observe(viewLifecycleOwner) {
-            binding.homeNoData.hide()
             binding.homeLoading.changeState(it)
             if (!it) {
                 binding.homeLists.unFade()
@@ -529,38 +535,6 @@ class HomeFragment : BaseFragment() {
         }
     }
 
-    private fun showNoInternetEmptyState() {
-        binding.homeNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-//                finish()
-            }, buttonClickListener = {
-//                hideEmptyState()
-//                viewModel.loadHomeData()
-            }
-        )
-//        homeNoData.show()
-
-    }
-
-
-    private fun showServerEmptyState() {
-        binding.homeNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-            }, buttonClickListener = {
-/*                hideEmptyState()
-                viewModel.loadHomeData()*/
-            }
-        )
-//        homeNoData.show()
-    }
-
-    private fun hideEmptyState() {
-        binding.homeNoData.hide()
-    }
 
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
@@ -580,12 +554,12 @@ class HomeFragment : BaseFragment() {
             binding.bottomShadowHolder?.show()
             binding.topShadowHolder?.show()
         } else {
-            binding.bannersList.hide()
-            binding.playBannerIcon?.hide()
-            binding.playBannerTitle?.hide()
-            binding.playBannerHolder?.hide()
-            binding.bottomShadowHolder?.hide()
-            binding.topShadowHolder?.hide()
+            binding.bannersList.gone()
+            binding.playBannerIcon?.gone()
+            binding.playBannerTitle?.gone()
+            binding.playBannerHolder?.gone()
+            binding.bottomShadowHolder?.gone()
+            binding.topShadowHolder?.gone()
         }
     }
 

@@ -252,7 +252,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {
-                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    result.data?.let {
+                        hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    }
                 }
 
                 is Result.Error -> {
