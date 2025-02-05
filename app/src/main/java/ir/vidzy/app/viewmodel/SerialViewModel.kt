@@ -41,6 +41,10 @@ class SerialViewModel @Inject constructor(
 
     fun isDataLoaded() = !seasons.value.isNullOrEmpty()
 
+    fun getSerialId() = this.serialId
+
+    fun getEntityId() = serial.value?.entityId
+
     init {
         seasons.value = arrayListOf()
     }
@@ -104,6 +108,12 @@ class SerialViewModel @Inject constructor(
             }
         }
     }
+
+
+    fun isLoggedIn(): Boolean {
+        return profileRepositoryUseCase.isLoggedIn()
+    }
+
 
     /**
      * send firebase events

@@ -103,13 +103,16 @@
             android:name=".view.activity.SubscriptionActivity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity android:name=".view.activity.GridVideoListActivity" />
-        <activity android:name=".view.activity.SerialActivity" />
+        <activity
+            android:name=".view.activity.SerialActivity"
+            android:windowSoftInputMode="adjustPan" />
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.SingleVideoActivity"
+            android:windowSoftInputMode="adjustPan"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:usesCleartextTraffic="true">
@@ -128,8 +131,8 @@
         </activity>
         <activity
             android:name=".view.activity.CollectionActivity"
-            android:windowSoftInputMode="stateAlwaysHidden"
-            android:exported="false" /> <!-- file provider -->
+            android:exported="false"
+            android:windowSoftInputMode="stateAlwaysHidden" /> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -150,8 +153,8 @@
         <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
         <service
             android:name=".util.downloader.DownloadForegroundService"
-            android:label="Service"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse"
+            android:label="Service" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

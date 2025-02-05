@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <variable
+            name="comment"
+            type="ir.vidzy.app.model.CommentModel" />
+
+    </data>
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:background="@color/transparent">
+
+        <View
+            android:id="@+id/lineHeader"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:paddingBottom="@dimen/margin_padding_small"
+            android:background="@color/primary_color_purple_200"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <ImageView
+            android:id="@+id/userAvatar"
+            android:layout_width="@dimen/comment_user_avatar_width"
+            android:layout_height="@dimen/comment_user_avatar_width"
+            android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:src="@drawable/ic_profile"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/nameTextView"
+            style="@style/Text.White"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_small"
+            app:layout_constraintLeft_toLeftOf="@id/likeHolder"
+            android:gravity="right"
+            android:maxLines="1"
+            android:textSize="@dimen/text_size_xxTiny"
+            app:layout_constraintRight_toLeftOf="@id/userAvatar"
+            app:layout_constraintBottom_toBottomOf="@id/userAvatar"
+            app:layout_constraintTop_toTopOf="@id/userAvatar" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/descriptionTextView"
+            style="@style/Text.White"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginRight="@dimen/margin_padding_small"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            android:textSize="@dimen/text_size_small"
+            android:gravity="right"
+            app:layout_constraintLeft_toRightOf="@id/likeHolder"
+            app:layout_constraintRight_toRightOf="@id/userAvatar"
+            app:layout_constraintTop_toBottomOf="@id/userAvatar" />
+
+        <!--like-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/likeHolder"
+            app:srcCompat="@drawable/bg_like_dislike_comment"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintLeft_toLeftOf="@id/likeCommentTextView"
+            app:layout_constraintRight_toRightOf="@id/likeIcon"
+            app:layout_constraintBottom_toBottomOf="@id/likeIcon"
+            app:layout_constraintTop_toTopOf="@id/likeIcon"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/likeCommentTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="500"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="@id/lineHeader" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/likeIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/margin_padding_tiny"
+            android:paddingBottom="@dimen/margin_padding_tiny"
+            android:paddingRight="@dimen/margin_padding_tiny"
+            app:srcCompat="@drawable/ic_like_unselected"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            app:layout_constraintLeft_toRightOf="@id/likeCommentTextView"
+            app:layout_constraintTop_toTopOf="@id/likeCommentTextView"
+            app:layout_constraintBottom_toBottomOf="@id/likeCommentTextView"/>
+
+
+        <!--dislike-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/disLikeHolder"
+            app:srcCompat="@drawable/bg_like_dislike_comment"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintLeft_toLeftOf="@id/disLikeCommentTextView"
+            app:layout_constraintRight_toRightOf="@id/disLikeIcon"
+            app:layout_constraintBottom_toBottomOf="@id/disLikeIcon"
+            app:layout_constraintTop_toTopOf="@id/disLikeIcon"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/disLikeCommentTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="500"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:layout_marginLeft="@dimen/margin_padding_tiny"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/likeHolder" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/disLikeIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/margin_padding_tiny"
+            android:paddingBottom="@dimen/margin_padding_tiny"
+            android:paddingRight="@dimen/margin_padding_tiny"
+            app:srcCompat="@drawable/ic_dislike_unselected"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            app:layout_constraintLeft_toRightOf="@id/disLikeCommentTextView"
+            app:layout_constraintTop_toTopOf="@id/disLikeCommentTextView"
+            app:layout_constraintBottom_toBottomOf="@id/disLikeCommentTextView"/>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

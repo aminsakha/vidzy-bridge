@@ -32,5 +32,7 @@ data class TimerModel(
 
     fun getTimeSec() = (day * 24 * 60 * 60) + (hour * 3600) + (minute * 60) + seconds
 
+    fun getTimeMilSec() = ((day * 24 * 60 * 60) + (hour * 3600) + (minute * 60) + seconds) * 1000
+
 
 }
