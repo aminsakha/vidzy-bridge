@@ -8,6 +8,7 @@ import android.view.View.OnFocusChangeListener
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,15 +19,6 @@ import ir.vidzy.app.model.CommentModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isFade
-import ir.vidzy.app.util.extension.isTablet
-import ir.vidzy.app.util.extension.loadImage
-import ir.vidzy.app.util.extension.orientationInitialization
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.CommentAdapter
 import ir.vidzy.app.view.adapter.SerialAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -115,19 +107,19 @@ class SerialActivity : BaseActivity() {
             })
 
 
-        binding.moreCommentsTextView.setVidzyClickListener {
+        binding.moreCommentsTextView?.setVidzyClickListener {
             viewModel.getSerialId()?.let {
                 commentViewmodel.clickOnShowMoreComments()
                 commentViewmodel.getAllComments(it)
             }
         }
 
-        binding.writeCommentEditText.setOnFocusChangeListener(object : OnFocusChangeListener {
+        binding.writeCommentEditText?.setOnFocusChangeListener(object : OnFocusChangeListener {
             override fun onFocusChange(p0: View?, hasFocus: Boolean) {
                 if (hasFocus) {
                     if (!viewModel.isLoggedIn()) {
                         commentViewmodel.clickOnCommentNotLogin()
-                        binding.writeCommentEditText.clearFocus()
+                        binding.writeCommentEditText?.clearFocus()
                         DialogManager.showMustLoginDialog(
                             this@SerialActivity,
                             onLoginAction = {
@@ -160,21 +152,21 @@ class SerialActivity : BaseActivity() {
             viewModel.dislikeOrRemoveProduct()
         }
 
-        binding.sendIcon.setVidzyClickListener {
-            if (!binding.writeCommentEditText.text.isNullOrBlank())
+        binding.sendIcon?.setVidzyClickListener {
+            if (!binding.writeCommentEditText?.text.isNullOrBlank())
                 viewModel.apply {
                     commentViewmodel.comment(
                         entityId = serial.value!!.entityId,
                         serial.value!!.postId,
-                        binding.writeCommentEditText.text.toString()
+                        binding.writeCommentEditText?.text.toString()
                     )
                 }
         }
     }
 
     private fun initSeasonList() {
-        val rowCount = if(isLandscapeDevice()) 2 else 1
-        val layoutManager = RtlGridLayoutManager(this,rowCount)
+        val rowCount = if (isLandscapeDevice()) 2 else 1
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
         layoutManager.isAutoMeasureEnabled = true
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
@@ -188,9 +180,9 @@ class SerialActivity : BaseActivity() {
     private fun initCommentList() {
         val layoutManager = LinearLayoutManager(this)
         layoutManager.isAutoMeasureEnabled = true
-        binding.commentsList.layoutManager = layoutManager
-        binding.commentsList.itemAnimator = DefaultItemAnimator()
-        binding.commentsList.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
+        binding.commentsList?.layoutManager = layoutManager
+        binding.commentsList?.itemAnimator = DefaultItemAnimator()
+        binding.commentsList?.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
         }, onDisLikeClicked = { comment ->
             if (viewModel.isLoggedIn()) {
                 commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
@@ -259,7 +251,7 @@ class SerialActivity : BaseActivity() {
         }
 
         commentViewmodel.messageEvent.observe(this) {
-            binding.writeCommentEditText.setText("")
+            binding.writeCommentEditText?.setText("")
             it.showToast(this)
         }
 
@@ -278,13 +270,13 @@ class SerialActivity : BaseActivity() {
         commentViewmodel.comments.observe(this) { comments ->
 
             if (commentViewmodel.hasMoreComments)
-                binding.moreCommentsViews.show()
+                binding.moreCommentsViews?.show()
             else {
-                binding.moreCommentsViews.gone()
+                binding.moreCommentsViews?.gone()
             }
             if (!comments.isNullOrEmpty()) {
 
-                binding.commentsList.adapter?.let {
+                binding.commentsList?.adapter?.let {
                     (it as CommentAdapter).updateList(comments)
                 }
 
@@ -367,7 +359,7 @@ class SerialActivity : BaseActivity() {
 
     private fun updateComment(commentModel: CommentModel) {
         val currentList =
-            (binding.commentsList.adapter as CommentAdapter).differ.currentList
+            (binding.commentsList?.adapter as CommentAdapter).differ.currentList
         val copyList = ArrayList(currentList.map { it.copy() })
 
         val newList = copyList.map {
@@ -382,21 +374,21 @@ class SerialActivity : BaseActivity() {
                 it
             }
         }.toList()
-        (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+        (binding.commentsList?.adapter as CommentAdapter).submitList(newList)
     }
 
 
     private fun addNewComment(commentModel: CommentModel) {
         val currentList =
-            (binding.commentsList.adapter as CommentAdapter).differ.currentList
+            (binding.commentsList?.adapter as CommentAdapter).differ.currentList
         val copyList = ArrayList(currentList.map { it.copy() })
 
         val newList = arrayListOf(commentModel) + copyList
-        (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+        (binding.commentsList?.adapter as CommentAdapter).submitList(newList)
 
         lifecycleScope.launch {
             delay(400)
-            binding.commentsList.smoothScrollToPosition(0)
+            binding.commentsList?.smoothScrollToPosition(0)
         }
     }
 

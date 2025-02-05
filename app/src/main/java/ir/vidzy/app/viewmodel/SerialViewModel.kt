@@ -110,11 +110,6 @@ class SerialViewModel @Inject constructor(
     }
 
 
-    fun isLoggedIn(): Boolean {
-        return profileRepositoryUseCase.isLoggedIn()
-    }
-
-
     /**
      * send firebase events
      */

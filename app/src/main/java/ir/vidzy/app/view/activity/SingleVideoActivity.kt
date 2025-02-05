@@ -190,19 +190,19 @@ class SingleVideoActivity : BaseActivity() {
 
         initCommentList()
 
-        binding.moreCommentsTextView.setVidzyClickListener {
+        binding.moreCommentsTextView?.setVidzyClickListener {
             viewModel.getVideoEntityId().let {
                 commentViewmodel.clickOnShowMoreComments()
                 commentViewmodel.getAllComments(it)
             }
         }
 
-        binding.writeCommentEditText.setOnFocusChangeListener(object : OnFocusChangeListener {
+        binding.writeCommentEditText?.setOnFocusChangeListener(object : OnFocusChangeListener {
             override fun onFocusChange(p0: View?, hasFocus: Boolean) {
                 if (hasFocus) {
                     if (!viewModel.isLoggedIn()) {
                         commentViewmodel.clickOnCommentNotLogin()
-                        binding.writeCommentEditText.clearFocus()
+                        binding.writeCommentEditText?.clearFocus()
                         DialogManager.showMustLoginDialog(
                             this@SingleVideoActivity,
                             onLoginAction = {
@@ -216,13 +216,13 @@ class SingleVideoActivity : BaseActivity() {
             }
         })
 
-        binding.sendIcon.setVidzyClickListener {
-            if (!binding.writeCommentEditText.text.isNullOrBlank())
+        binding.sendIcon?.setVidzyClickListener {
+            if (!binding.writeCommentEditText?.text.isNullOrBlank())
                 viewModel.apply {
                     commentViewmodel.comment(
                         entityId = getVideoEntityId(),
                         getVideoPostId(),
-                        binding.writeCommentEditText.text.toString()
+                        binding.writeCommentEditText?.text.toString()
                     )
                 }
         }
@@ -240,11 +240,10 @@ class SingleVideoActivity : BaseActivity() {
                         showLoginActivity(false)
                     }, onCloseAction = {
 
-                    })
+                    }, description = resources.getString(R.string.layout_must_login_watch))
                 }
             } else {
                 viewModel.checkWatchingAndGetRelativeVideos()
-                }, description = resources.getString(R.string.layout_must_login_watch))
             }
         }
 
@@ -420,9 +419,9 @@ class SingleVideoActivity : BaseActivity() {
         if (viewModel.isMovie()) {
             val layoutManager = LinearLayoutManager(this)
             layoutManager.isAutoMeasureEnabled = true
-            binding.commentsList.layoutManager = layoutManager
-            binding.commentsList.itemAnimator = DefaultItemAnimator()
-            binding.commentsList.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
+            binding.commentsList?.layoutManager = layoutManager
+            binding.commentsList?.itemAnimator = DefaultItemAnimator()
+            binding.commentsList?.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
             }, onDisLikeClicked = { comment ->
                 if (viewModel.isLoggedIn())
                     commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
@@ -453,7 +452,7 @@ class SingleVideoActivity : BaseActivity() {
                 }
             })
         } else
-            binding.commentHolder.gone()
+            binding.commentHolder?.gone()
     }
 
 
@@ -608,7 +607,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         commentViewmodel.messageEvent.observe(this) {
-            binding.writeCommentEditText.setText("")
+            binding.writeCommentEditText?.setText("")
             it.showToast(this)
         }
 
@@ -619,53 +618,19 @@ class SingleVideoActivity : BaseActivity() {
         commentViewmodel.comments.observe(this) { comments ->
 
             if (commentViewmodel.hasMoreComments)
-                binding.moreCommentsViews.show()
+                binding.moreCommentsViews?.show()
             else {
-                binding.moreCommentsViews.gone()
+                binding.moreCommentsViews?.gone()
             }
             if (!comments.isNullOrEmpty()) {
 
-                binding.commentsList.adapter?.let {
+                binding.commentsList?.adapter?.let {
                     (it as CommentAdapter).updateList(comments)
                 }
 
 
             }
         }
-
-        /*                viewModel.needWatchingPremiumService.observe(this) {
-                            if (it) {
-                                setLockedState()
-                                showVideoPremiumDialog(true)
-                            } else {
-                                setNotLockedState()
-                            }
-                        }*/
-
-/*        viewModel.needPremiumSubscriptionToWatch.observe(this) {
-            if (it) {
-                binding.playVideoButton.gone()
-                binding.tryAgainImageView.gone()
-                binding.playVideoImageView.gone()
-                binding.buySubscriptionButton.show()
-            } else {
-                binding.playVideoButton.show()
-                binding.tryAgainImageView.gone()
-                binding.playVideoImageView.show()
-                binding.buySubscriptionButton.gone()
-            }
-        }
-
-        viewModel.needTryAgainToWatch.observe(this) {
-            if (it) {
-                binding.playVideoButton.show()
-                binding.tryAgainImageView.show()
-                binding.playVideoImageView.gone()
-            } else {
-                binding.tryAgainImageView.gone()
-            }
-        }*/
-
 
         viewModel.userCanWatch.observe(this) { (needTryAgainToWatch, needPremiumSubscriptionToWatch) ->
 
@@ -825,7 +790,7 @@ class SingleVideoActivity : BaseActivity() {
 
     fun updateComment(commentModel: CommentModel) {
         val currentList =
-            (binding.commentsList.adapter as CommentAdapter).differ.currentList
+            (binding.commentsList?.adapter as CommentAdapter).differ.currentList
         val copyList = ArrayList(currentList.map { it.copy() })
 
         val newList = copyList.map {
@@ -840,20 +805,20 @@ class SingleVideoActivity : BaseActivity() {
                 it
             }
         }.toList()
-        (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+        (binding.commentsList?.adapter as CommentAdapter).submitList(newList)
     }
 
     private fun addNewComment(commentModel: CommentModel) {
         val currentList =
-            (binding.commentsList.adapter as CommentAdapter).differ.currentList
+            (binding.commentsList?.adapter as CommentAdapter).differ.currentList
         val copyList = ArrayList(currentList.map { it.copy() })
 
         val newList = arrayListOf(commentModel) + copyList
-        (binding.commentsList.adapter as CommentAdapter).submitList(newList)
+        (binding.commentsList?.adapter as CommentAdapter).submitList(newList)
 
         lifecycleScope.launch {
             delay(400)
-            binding.commentsList.smoothScrollToPosition(0)
+            binding.commentsList?.smoothScrollToPosition(0)
         }
     }
 
