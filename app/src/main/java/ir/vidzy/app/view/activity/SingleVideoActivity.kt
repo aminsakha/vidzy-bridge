@@ -13,10 +13,13 @@ import android.provider.Settings
 import android.util.Log
 import android.util.TypedValue
 import android.view.KeyEvent
+import android.view.View
+import android.view.View.OnFocusChangeListener
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -27,6 +30,9 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
+import ir.vidzy.app.model.CommentModel
+import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
@@ -45,12 +51,16 @@ import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.removeSystemUi
+import ir.vidzy.app.view.adapter.CommentAdapter
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.CommentViewModel
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.Video
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -92,6 +102,7 @@ class SingleVideoActivity : BaseActivity() {
 
 
     private val viewModel: SingleVideoViewModel by viewModels()
+    private val commentViewmodel: CommentViewModel by viewModels()
 
 
     var fetch: Fetch? = null
@@ -177,6 +188,45 @@ class SingleVideoActivity : BaseActivity() {
             resources.getDimension(R.dimen.text_size_normal)
         )
 
+        //initCommentList()
+
+        binding.moreCommentsTextView?.setVidzyClickListener {
+            viewModel.getVideoEntityId().let {
+                commentViewmodel.clickOnShowMoreComments()
+                commentViewmodel.getAllComments(it)
+            }
+        }
+
+        binding.writeCommentEditText?.setOnFocusChangeListener(object : OnFocusChangeListener {
+            override fun onFocusChange(p0: View?, hasFocus: Boolean) {
+                if (hasFocus) {
+                    if (!viewModel.isLoggedIn()) {
+                        commentViewmodel.clickOnCommentNotLogin()
+                        binding.writeCommentEditText?.clearFocus()
+                        DialogManager.showMustLoginDialog(
+                            this@SingleVideoActivity,
+                            onLoginAction = {
+                                showLoginActivity(false)
+                            },
+                            onCloseAction = {},
+                            description = resources.getString(R.string.layout_must_login_comment)
+                        )
+                    }
+                }
+            }
+        })
+
+        binding.sendIcon?.setVidzyClickListener {
+            if (!binding.writeCommentEditText?.text.isNullOrBlank())
+                viewModel.apply {
+                    commentViewmodel.comment(
+                        entityId = getVideoEntityId(),
+                        getVideoPostId(),
+                        binding.writeCommentEditText?.text.toString()
+                    )
+                }
+        }
+
         binding.playVideoButton.setVidzyClickListener {
             if (viewModel.needTryAgainToWatch.value == false) {
                 viewModel.sendClickOnPlayButtonEvent()
@@ -190,7 +240,7 @@ class SingleVideoActivity : BaseActivity() {
                         showLoginActivity(false)
                     }, onCloseAction = {
 
-                    })
+                    }, description = resources.getString(R.string.layout_must_login_watch))
                 }
             } else {
                 viewModel.checkWatchingAndGetRelativeVideos()
@@ -210,11 +260,6 @@ class SingleVideoActivity : BaseActivity() {
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
-
-
-
-
-
 
 
         binding.btnBack.setTvFocusableChange()
@@ -290,6 +335,15 @@ class SingleVideoActivity : BaseActivity() {
         // relative videos
         initRelativeVideosList()
 
+
+        binding.activityInfoLike?.root?.setVidzyClickListener {
+            viewModel.likeOrRemoveProduct()
+        }
+
+        binding.activityInfoDislike?.root?.setVidzyClickListener {
+            viewModel.dislikeOrRemoveProduct()
+        }
+
     }
 
     private fun shareUrl() =
@@ -342,6 +396,11 @@ class SingleVideoActivity : BaseActivity() {
             setFavState()
             binding.videoTitle.unFade()
 
+            // get Comments
+            //comment feature is deleted
+            /*if (viewModel.isMovie())
+                commentViewmodel.getAllComments(it.entityId)*/
+
         }
 
 
@@ -355,6 +414,46 @@ class SingleVideoActivity : BaseActivity() {
         } else {
             binding.btnFav.setIcon(R.drawable.ic_not_like)
         }
+    }
+
+    private fun initCommentList() {
+        if (viewModel.isMovie()) {
+            val layoutManager = LinearLayoutManager(this)
+            layoutManager.isAutoMeasureEnabled = true
+            binding.commentsList?.layoutManager = layoutManager
+            binding.commentsList?.itemAnimator = DefaultItemAnimator()
+            binding.commentsList?.adapter = CommentAdapter(arrayListOf(), onClick = { comment ->
+            }, onDisLikeClicked = { comment ->
+                if (viewModel.isLoggedIn())
+                    commentViewmodel.disLikeOrRemoveDisLikeComment(comment.copy())
+                else {
+                    commentViewmodel.commentActionNotLogin()
+                    DialogManager.showMustLoginDialog(
+                        this@SingleVideoActivity,
+                        onLoginAction = {
+                            showLoginActivity(false)
+                        },
+                        onCloseAction = {},
+                        description = resources.getString(R.string.layout_must_login_comment_action)
+                    )
+                }
+            }, onLikeClicked = { comment ->
+                if (viewModel.isLoggedIn())
+                    commentViewmodel.likeOrRemoveLikeComment(comment.copy())
+                else {
+                    commentViewmodel.commentActionNotLogin()
+                    DialogManager.showMustLoginDialog(
+                        this@SingleVideoActivity,
+                        onLoginAction = {
+                            showLoginActivity(false)
+                        },
+                        onCloseAction = {},
+                        description = resources.getString(R.string.layout_must_login_comment_action)
+                    )
+                }
+            })
+        } else
+            binding.commentHolder?.gone()
     }
 
 
@@ -393,7 +492,6 @@ class SingleVideoActivity : BaseActivity() {
                 binding.usageTimerLockView.root.gone()
             }
         }
-
 
         viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
 //            viewModel.apply { setVideo(videoModel) }
@@ -493,40 +591,47 @@ class SingleVideoActivity : BaseActivity() {
                 })
         }
 
+        commentViewmodel.updatedCommentModel.observe(this) {
+            updateComment(it)
+        }
 
-        /*                viewModel.needWatchingPremiumService.observe(this) {
-                            if (it) {
-                                setLockedState()
-                                showVideoPremiumDialog(true)
-                            } else {
-                                setNotLockedState()
-                            }
-                        }*/
+        commentViewmodel.newCommentModel.observe(this) {
+            addNewComment(it)
+        }
 
-/*        viewModel.needPremiumSubscriptionToWatch.observe(this) {
-            if (it) {
-                binding.playVideoButton.gone()
-                binding.tryAgainImageView.gone()
-                binding.playVideoImageView.gone()
-                binding.buySubscriptionButton.show()
+        commentViewmodel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
             } else {
-                binding.playVideoButton.show()
-                binding.tryAgainImageView.gone()
-                binding.playVideoImageView.show()
-                binding.buySubscriptionButton.gone()
+                hideLoadingDialog()
             }
         }
 
-        viewModel.needTryAgainToWatch.observe(this) {
-            if (it) {
-                binding.playVideoButton.show()
-                binding.tryAgainImageView.show()
-                binding.playVideoImageView.gone()
-            } else {
-                binding.tryAgainImageView.gone()
-            }
-        }*/
+        commentViewmodel.messageEvent.observe(this) {
+            binding.writeCommentEditText?.setText("")
+            it.showToast(this)
+        }
 
+        commentViewmodel.errorEvent.observe(this) {
+            it.showToast(this)
+        }
+
+        commentViewmodel.comments.observe(this) { comments ->
+
+            if (commentViewmodel.hasMoreComments)
+                binding.moreCommentsViews?.show()
+            else {
+                binding.moreCommentsViews?.gone()
+            }
+            if (!comments.isNullOrEmpty()) {
+
+                binding.commentsList?.adapter?.let {
+                    (it as CommentAdapter).updateList(comments)
+                }
+
+
+            }
+        }
 
         viewModel.userCanWatch.observe(this) { (needTryAgainToWatch, needPremiumSubscriptionToWatch) ->
 
@@ -628,6 +733,31 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
+        viewModel.activityInfoModel.observe(this) {
+            initializeActivityInfo(it)
+        }
+
+
+    }
+
+    private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
+
+        binding.activityInfoLike?.root?.show()
+        binding.activityInfoDislike?.root?.show()
+
+        binding.activityInfoLike?.countTextView?.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoDislike?.countTextView?.text =
+            activityInfoModel.numOfDisLikes.toString()
+
+        binding.activityInfoLike?.iconImageView?.setImageResource(
+            if (activityInfoModel.liked) R.drawable.ic_like_white
+            else R.drawable.ic_like_purple
+        )
+
+        binding.activityInfoDislike?.iconImageView?.setImageResource(
+            if (activityInfoModel.disliked) R.drawable.ic_dislike_white
+            else R.drawable.ic_dislike_purple
+        )
     }
 
     override fun onResume() {
@@ -659,6 +789,39 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
+    fun updateComment(commentModel: CommentModel) {
+        val currentList =
+            (binding.commentsList?.adapter as CommentAdapter).differ.currentList
+        val copyList = ArrayList(currentList.map { it.copy() })
+
+        val newList = copyList.map {
+            if (it.id == commentModel.id) {
+                commentModel.apply {
+                    it.numOfLikes = numOfLikes
+                    it.numOfDislikes = numOfDislikes
+                    it.liked = liked
+                    it.disliked = disliked
+                }
+            } else {
+                it
+            }
+        }.toList()
+        (binding.commentsList?.adapter as CommentAdapter).submitList(newList)
+    }
+
+    private fun addNewComment(commentModel: CommentModel) {
+        val currentList =
+            (binding.commentsList?.adapter as CommentAdapter).differ.currentList
+        val copyList = ArrayList(currentList.map { it.copy() })
+
+        val newList = arrayListOf(commentModel) + copyList
+        (binding.commentsList?.adapter as CommentAdapter).submitList(newList)
+
+        lifecycleScope.launch {
+            delay(400)
+            binding.commentsList?.smoothScrollToPosition(0)
+        }
+    }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

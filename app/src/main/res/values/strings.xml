@@ -371,8 +371,18 @@
 
     <!--login layout-->
     <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
+    <string name="layout_must_login_comment">برای نظر دادن وارد بشو!</string>
+    <string name="layout_must_login_comment_action">برای استقاده از این بخش وارد بشو!</string>
+    <string name="layout_must_login_watch">برای مشاهده کارتون وارد بشو!</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
 
+
+    <!--count down timer -->
+    <string name="layout_count_down_timer_day">روز</string>
+    <string name="layout_count_down_timer_hour">ساعت</string>
+    <string name="layout_count_down_timer_minute">دقیقه</string>
+    <string name="layout_count_down_timer_second">ثانیه</string>
+    <string name="layout_count_down_timer_preview">-</string>
 
 
 </resources>
