@@ -78,4 +78,14 @@ interface IVideoRepository {
         marketType: String
     ): Result<Boolean>
 
+    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo>
+
+    suspend fun dislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo>
+
+    suspend fun likeProduct(postId: Long, entityId: Long): Result<ActivityInfo>
+
+    suspend fun removeLikeProduct(postId: Long, entityId: Long): Result<ActivityInfo>
+
+    suspend fun removeDislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo>
+
 }

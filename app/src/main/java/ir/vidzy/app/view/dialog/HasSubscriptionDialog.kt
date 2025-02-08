@@ -46,11 +46,7 @@ class HasSubscriptionDialog : BaseDialog() {
     private fun initObservers() {
         viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
-                updateLeagueTimerView(remainTimer)
-                lifecycleScope.launch {
-                    delay(1000)
-                    viewModel.decreaseRemainingTimer()
-                }
+                binding.timerWidget.timerProgramCountdown.startCountDown(remainTimer.getTimeMilSec())
             } else {
                 binding.timerWidget.root.gone()
             }
@@ -62,10 +58,10 @@ class HasSubscriptionDialog : BaseDialog() {
     }
 
     private fun updateLeagueTimerView(timer: TimerModel) {
-        binding.timerWidget.day.text = timer.day.toString()
-        binding.timerWidget.hour.text = timer.getHour()
-        binding.timerWidget.minute.text = timer.getMinute()
-        binding.timerWidget.seconds.text = timer.getSecond()
+        /*        binding.timerWidget.day.text = timer.day.toString()
+                binding.timerWidget.hour.text = timer.getHour()
+                binding.timerWidget.minute.text = timer.getMinute()
+                binding.timerWidget.seconds.text = timer.getSecond()*/
     }
 
     override fun dismiss() {
