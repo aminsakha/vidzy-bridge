@@ -105,13 +105,16 @@
             android:name=".view.activity.SubscriptionActivity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity android:name=".view.activity.GridVideoListActivity" />
-        <activity android:name=".view.activity.SerialActivity" />
+        <activity
+            android:name=".view.activity.SerialActivity"
+            android:windowSoftInputMode="adjustPan" />
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.SingleVideoActivity"
+            android:windowSoftInputMode="adjustPan"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:usesCleartextTraffic="true">

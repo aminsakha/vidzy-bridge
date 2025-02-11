@@ -99,6 +99,9 @@ versions.play_store_review = "2.0.1"
 //downloader
 versions.fetch = "3.3.0"
 
+versions.qr_generator = "1.6.2"
+
+
 versions.multidex = "2.0.1"
 
 versions.persian_date = "1.7.1"
@@ -251,6 +254,9 @@ deps.fetch = "com.github.tonyofrancis.Fetch:fetch2:$versions.fetch"
 //slider
 deps.slider = "org.imaginativeworld.whynotimagecarousel:whynotimagecarousel:$versions.slider"
 deps.indicator = "me.relex:circleindicator:$versions.indicator"
+
+deps.qr_generator = "com.github.alexzhirkevich:custom-qr-generator:$versions.qr_generator"
+
 
 deps.persian_date = "com.github.samanzamani:PersianDate:$versions.persian_date"
 

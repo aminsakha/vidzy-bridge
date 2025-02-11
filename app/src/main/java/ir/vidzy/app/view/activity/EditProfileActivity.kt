@@ -19,7 +19,6 @@ import ir.vidzy.app.databinding.RowAvatarPagerTabBinding
 import ir.vidzy.app.util.extension.getAvatarGridSize
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.loadCircleImage
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.removeSystemUi
@@ -47,7 +46,6 @@ class EditProfileActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityEditProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

@@ -62,9 +62,8 @@
         <include
             android:id="@+id/timerWidget"
             layout="@layout/widget_timer"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginBottom="@dimen/margin_padding_normal"
             android:paddingBottom="@dimen/margin_padding_xxNormal"
             app:layout_constraintLeft_toLeftOf="parent"

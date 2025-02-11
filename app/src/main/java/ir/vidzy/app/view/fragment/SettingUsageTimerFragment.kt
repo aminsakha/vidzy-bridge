@@ -134,7 +134,7 @@ class SettingUsageTimerFragment : BaseFragment() {
     private fun initObservers() {
 
         viewModel.newUserSetting.observe(viewLifecycleOwner) {
-            handleTimerUIs(it.inAppPresenceLimitationHourPerDay)
+            handleTimerUIs(it?.inAppPresenceLimitationHourPerDay)
         }
 
     }

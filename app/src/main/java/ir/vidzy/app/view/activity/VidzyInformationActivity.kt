@@ -9,10 +9,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityVidzyInformationBinding
 import ir.vidzy.app.util.extension.htmlToString
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.removeSystemUi
-import ir.vidzy.app.viewmodel.VideoGridListViewModel
 import ir.vidzy.app.viewmodel.VidzyInformationViewModel
 
 @AndroidEntryPoint
@@ -46,7 +44,6 @@ class VidzyInformationActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityVidzyInformationBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

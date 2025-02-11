@@ -19,7 +19,7 @@
         style="@style/Text.Purple.Bold"
         android:elevation="2dp"
         android:paddingLeft="@dimen/margin_padding_xNormal"
-        android:paddingTop="@dimen/margin_padding_small"
+        android:paddingTop="@dimen/margin_padding_xSmall"
         android:paddingRight="@dimen/margin_padding_small"
         android:text="اشتراک "
         android:textSize="@dimen/text_size_xNormal"
@@ -30,11 +30,10 @@
     <include
         android:id="@+id/timerWidget"
         layout="@layout/widget_timer"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_padding_xTiny"
         android:layout_marginBottom="@dimen/margin_padding_normal"
-        android:paddingBottom="@dimen/margin_padding_xxNormal"
+        android:paddingBottom="@dimen/margin_padding_normal"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/subscriptionName" />

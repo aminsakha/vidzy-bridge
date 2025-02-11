@@ -54,16 +54,24 @@ class FactorDialog : BaseDialog() {
                     append(subscriptionModel.beforeDiscountPrice?.toCurrency())
                     append(getString(R.string.subscription_activity_toman))
                 }
-                subscriptionModel.let {
-                    val discountPrice =
-                        if (it.discountPrice != 0) it.discountPrice.toCurrency() else " 0 "
-                    voucherTextView.text = it.discountPrice.toCurrency() + getString(R.string.subscription_activity_toman)
+                voucherTextView.text =
+                    subscriptionModel.discountPrice.toCurrency() + getString(R.string.subscription_activity_toman)
 
-                    lastPriceTextView.text = buildString {
-                        append(it.price.toCurrency())
-                        append(getString(R.string.subscription_activity_toman))
-                    }
+                val taxPrice =
+                    (subscriptionModel.price * subscriptionModel.taxRate).toInt()
+
+                taxTextView?.text = buildString {
+                    append(taxPrice.toCurrency())
+                    append(getString(R.string.subscription_activity_toman))
                 }
+
+                val lastPrice = subscriptionModel.price + taxPrice
+
+                lastPriceTextView.text = buildString {
+                    append(lastPrice.toCurrency())
+                    append(getString(R.string.subscription_activity_toman))
+                }
+
             }
 
 

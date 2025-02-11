@@ -159,6 +159,15 @@ object DialogManager {
         )
     }
 
+    fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionModel) {
+        showDialogFragment(
+            context,
+            PaymentQrCodeDialog().setValues(
+                url, plan
+            ), ""
+        )
+    }
+
     fun showSupportDialog(
         context: Context,
         onAction: () -> Unit,
@@ -260,11 +269,12 @@ object DialogManager {
     fun showMustLoginDialog(
         context: Context,
         onLoginAction: () -> Unit,
-        onCloseAction: () -> Unit
+        onCloseAction: () -> Unit,
+        description: String,
     ) {
         showDialogFragment(
             context,
-            NeedLoginDialog().setValues("", "", onCloseAction, onLoginAction), ""
+            NeedLoginDialog().setValues(description, onCloseAction, onLoginAction), "NeedLoginDialog"
 
         )
 

@@ -4,15 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.transition.ChangeBounds
-import android.transition.Transition
-import android.transition.TransitionManager
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.widget.LinearLayout
 import androidx.activity.viewModels
-import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -45,6 +41,7 @@ import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
@@ -90,13 +87,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
 
     lateinit var binding: ActivityPlayVideoBinding
-
     private val viewModel: PlayVideoViewModel by viewModels()
 
     private var videoViewCornerSize = 35
 
-    private var isFullScreen = false
-    private var isFullScreenForFirstTime = false
+    private var currentPosition: Long? = null
 
     //player
     private var trackSelector: TrackSelector? = null
@@ -128,6 +123,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         videoPlayer?.pause()
     }
 
+    override fun onStop() {
+        super.onStop()
+        usageTimerViewModel.stopCheckingAppUsageTimer()
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val showController = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
                 keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
@@ -152,9 +152,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         viewModel.isUsingIranianIp.observe(this) { isUsingIranianIp ->
             if (isUsingIranianIp) {
-                binding.internetStateTextView.text = "اینترنت نیم بها"
+                binding.internetStateTextView.text = getString(R.string.activity_play_half_price)
             } else {
-                binding.internetStateTextView.text = "اینترنت تمام بها"
+                binding.internetStateTextView.text = getString(R.string.activity_play_full_pirce)
             }
             binding.internetStateTextView.background =
                 resources.getDrawable(R.drawable.bg_text_view_yellow)
@@ -240,11 +240,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
             if (remainedSkippTime < 1) {
                 binding.apply {
                     changeAdsClickableState(true)
-                    skipTextView.text = "رد کردن تبلیغ"
+                    skipTextView.text = getString(R.string.activity_play_skip_ads)
                 }
             } else {
                 binding.apply {
-                    skipTextView.text = "$remainedSkippTime ثانیه "
+                    skipTextView.text = getString(R.string.play_activity_seconds, remainedSkippTime)
                     changeAdsClickableState(false)
 
                 }
@@ -272,7 +272,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
             binding.internetStateTextView.background =
                 resources.getDrawable(R.drawable.bg_text_view_yellow)
-            binding.internetStateTextView.text = "پخش آفلاین"
+            binding.internetStateTextView.text = getString(R.string.play_activity_offline)
 
             val file = File(this.filesDir.path)
 
@@ -369,11 +369,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 // Create a player instance.
                 Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                 trackSelector = DefaultTrackSelector(this)
-                if (!viewModel.isAdVideo) {
-                    (trackSelector as DefaultTrackSelector).parameters =
-                        (trackSelector as DefaultTrackSelector).buildUponParameters()
-                            .setForceLowestBitrate(true).build()
-                }
 
                 videoPlayer = SimpleExoPlayer.Builder(this)
                     .setTrackSelector(trackSelector as DefaultTrackSelector).build()
@@ -395,10 +390,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 viewModel.stopLoading()
 
 
-                /*                currentPosition?.let {
-                                    videoPlayer?.seekTo(it)
-                                }
-                                currentPosition = null*/
+                currentPosition?.let {
+                    videoPlayer?.seekTo(it)
+                }
+                currentPosition = null
 
 
             }
@@ -408,14 +403,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         viewModel.video.observe(this)
         {
             setVideo(it)
-        }
-
-        viewModel.fullscreenStateChanged.observe(this)
-        {
-            if (it) {
-                animateVideoToFullscreenAndBack()
-            }
-
         }
 
     }
@@ -555,9 +542,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 Log.d("javad", "videoHash is null   :  ")
 
 
-//            binding.playerViewHolder.gone()
-            isFullScreenForFirstTime = false
-//            binding.videoTitle.unFade()
             viewModel.apply { setVideo(videoModel) }
 
         }
@@ -709,56 +693,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         return C.TRACK_TYPE_VIDEO == trackType
     }
 
-    private fun animateVideoToFullscreenAndBack() {
-        val constraint1 = ConstraintSet()
-        constraint1.clone(this, R.layout.activity_play_video)
-        val constraint2 = ConstraintSet()
-        constraint2.clone(this, R.layout.activity_play_video_full)
-
-        val transition: Transition = ChangeBounds()
-        transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(transition: Transition?) {
-                removeSystemUi(window)
-            }
-
-            override fun onTransitionEnd(transition: Transition?) {
-                if (isFullScreen) {
-                    isFullScreenForFirstTime = true
-
-                } else {
-
-                }
-            }
-
-            override fun onTransitionCancel(transition: Transition?) {
-                // it is not used
-            }
-
-            override fun onTransitionPause(transition: Transition?) {
-                // it is not used
-            }
-
-            override fun onTransitionResume(transition: Transition?) {
-                // it is not used
-            }
-        })
-        TransitionManager.beginDelayedTransition(binding.root, transition)
-        val constraint = if (isFullScreen) constraint1 else constraint2
-        constraint.applyTo(binding.root)
-        isFullScreen = !isFullScreen
-    }
-
-    override fun onBackPressed() {
-
-        if (isFullScreen) {
-            animateVideoToFullscreenAndBack()
-        } else {
-            super.onBackPressed()
-        }
-
-
-    }
-
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -776,15 +710,21 @@ class PlayVideoActivity : BaseActivity(), Listener {
             "onPlayerError",
             "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
         )
-        error.message?.let {
-            Toaster.error(this, message = it, isFullScreen = false)
-        }
 
-        if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) {
-            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
-//            currentPosition = videoPlayer?.currentPosition
-            viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId, true)
+        when (error.errorCode) {
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> {
+                currentPosition = videoPlayer?.currentPosition
+                viewModel.apply {
+                    viewModel.registerVideo(videoModel.entityId, true)
+                }
+            }
+
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED -> {
+                Toaster.error(
+                    this,
+                    message = resources.getString(R.string.error_no_network),
+                    isFullScreen = false
+                )
             }
         }
     }

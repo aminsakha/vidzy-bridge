@@ -49,6 +49,10 @@ class SettingBaseFragment : BaseFragment() {
         initKeyboard()
         initMultiplicationTable()
 
+        binding.btnClose?.setVidzyClickListener {
+            activity?.onBackPressed()
+        }
+
         binding.btnConfirm.setVidzyClickListener {
             viewModel.checkMultiplePassword(binding.answerTextView.text, correctAnswer)
         }

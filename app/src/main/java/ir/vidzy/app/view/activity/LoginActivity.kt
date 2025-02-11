@@ -14,10 +14,8 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityLoginBinding
 import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -42,7 +40,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

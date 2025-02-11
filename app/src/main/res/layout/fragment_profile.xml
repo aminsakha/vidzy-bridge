@@ -197,6 +197,9 @@
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
                 app:layout_constraintTop_toBottomOf="@id/viewSeparator">
+                app:layout_constraintTop_toBottomOf="@id/withSubscriptionLayout"
+                app:layout_constraintBottom_toBottomOf="@id/favouritesRecyclerView"
+                >
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="match_parent"
@@ -212,9 +215,11 @@
                 android:layout_height="0dp"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
+                app:layout_constraintTop_toBottomOf="@id/withSubscriptionLayout"
+                app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView"
+                >
                 app:layout_constraintTop_toBottomOf="@id/withoutSubscriptionLayout">
 
                 <androidx.appcompat.widget.AppCompatImageView

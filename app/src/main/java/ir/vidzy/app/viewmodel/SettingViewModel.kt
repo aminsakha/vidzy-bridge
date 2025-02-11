@@ -34,7 +34,7 @@ class SettingViewModel @Inject constructor(
     lateinit var userSetting: UserSetting
     val isUserSettingInitialized get() = this::userSetting.isInitialized
 
-    val newUserSetting: MutableLiveData<UserSetting> = MutableLiveData()
+    val newUserSetting: MutableLiveData<UserSetting?> = MutableLiveData()
 
     val passwordIsWrong: MutableLiveData<Boolean> = MutableLiveData()
     val settingSaved: MutableLiveData<Boolean> = MutableLiveData()

@@ -183,6 +183,15 @@
     <string name="single_related_video"> کارتون های مرتبط :</string>
 
 
+    <!--play activity-->
+    <string name="activity_play_skip_ads">رد کردن تبلیغ</string>
+    <string name="play_activity_seconds">"%1$s ثانیه "</string>
+    <string name="play_activity_offline">پخش آفلاین</string>
+    <string name="activity_play_half_price">اینترنت نیم بها</string>
+    <string name="activity_play_full_pirce">اینترنت تمام بها</string>
+
+
+
     <!--Subscription-->
     <string name="subscription_plan_dialog_title">خرید اشتراک</string>
     <string name="subscription_plan_button_title">خرید اشتراک</string>
@@ -227,6 +236,7 @@
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
     <string name="subscription_activity_toman">"  تومان "</string>
     <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
+    <string name="subscription_activity_scan_code">برای پرداخت کد زیر را اسکن کن! </string>
 
 
     <!--grid video list activity -->
@@ -361,6 +371,9 @@
 
     <!--login layout-->
     <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
+    <string name="layout_must_login_comment">برای نظر دادن وارد بشو!</string>
+    <string name="layout_must_login_comment_action">برای استقاده از این بخش وارد بشو!</string>
+    <string name="layout_must_login_watch">برای مشاهده کارتون وارد بشو!</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
 
 
@@ -375,6 +388,14 @@
     <string name="activity_purchase_discount_code">"کد تخفیف : "</string>
     <string name="activity_purchase_payment_num">"شماره تراکنش : "</string>
     <string name="activity_purchase_family_id">"شناسه خانواده : "</string>
+
+
+    <!--count down timer -->
+    <string name="layout_count_down_timer_day">روز</string>
+    <string name="layout_count_down_timer_hour">ساعت</string>
+    <string name="layout_count_down_timer_minute">دقیقه</string>
+    <string name="layout_count_down_timer_second">ثانیه</string>
+    <string name="layout_count_down_timer_preview">-</string>
 
 
 </resources>

@@ -53,18 +53,21 @@ class RateDialog : BaseDialog() {
 
         //click listeners
         binding.btnAction.setVidzyClickListener {
-            onGoAction()
+            if (::onGoAction.isInitialized)
+                onGoAction()
             closeDialog(binding.dialogParent)
         }
 
 
         binding.btnRememberMe.setVidzyClickListener {
-            onRememberMe()
+            if (::onRememberMe.isInitialized)
+                onRememberMe()
             dismiss()
         }
 
         binding.dontShowCheckBox.setVidzyClickListener {
-            onDontShowAction()
+            if (::onDontShowAction.isInitialized)
+                onDontShowAction()
             dismiss()
         }
 

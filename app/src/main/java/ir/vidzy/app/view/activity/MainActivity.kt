@@ -22,11 +22,10 @@ import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isTablet
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -91,7 +90,6 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -123,27 +121,6 @@ class MainActivity : BaseActivity() {
 
 
         binding.btnShowProfile.setTvFocusableChange()
-
-        /*        // searchBox
-                btnShowSearchBox.setTvFocusableChange()
-                btnShowSearchBox.setVidzyClickListener {
-                    viewModel.sendClickOnSearchIconHomePage()
-                    SearchActivity.showSearch(this)
-                }*/
-
-        // collection
-        /*        btnShowCollection.setTvFocusableChange()
-                btnShowCollection.setVidzyClickListener {
-                    viewModel.sendClickOnCollectionIconHomePage()
-                    showCollectionActivity()
-                }*/
-
-        //film products
-        /*        btnShowFilms.setTvFocusableChange()
-                btnShowFilms.setVidzyClickListener {
-                    viewModel.sendClickOnFilmIconHomePage()
-                    FilmsActivity.showMoviesActivity(this)
-                }*/
 
         //downloads
         binding.btnShowDownloads.setTvFocusableChange()
@@ -201,7 +178,7 @@ class MainActivity : BaseActivity() {
 
         subscriptionViewModel.getMarketPurchaseToken().observe(this) {
             it?.let { token ->
-                if (token.isNotEmpty()) {
+                if (token.isNotEmpty() && viewModel.hasPremiumService.value == false) {
                     subscriptionViewModel.getMarketSelectedModel()
                     subscriptionViewModel.handleMarketPurchaseVerification(this, it)
                 }
@@ -264,14 +241,6 @@ class MainActivity : BaseActivity() {
         }
 
 
-        /*        viewModel.hasPremiumService.observe(this) {
-                    if (it)
-                        btnShowPremium.gone()
-                    else
-                        btnShowPremium.show()
-                }*/
-
-
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
                 resetApp()
@@ -299,19 +268,6 @@ class MainActivity : BaseActivity() {
             Handler(Looper.getMainLooper()).postDelayed({
                 messageEvent.showToast(this)
             }, TOAST_DELAY_TIME)
-        }
-
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-/*            if (notLoggedIn) {
-//                setDefaultIconToAvatar()
-                btnShowProfile.setVidzyClickListener {
-                    showLoginActivity(true)
-                }
-            } else {
-                btnShowProfile.setVidzyClickListener {
-                    ProfileActivity.showProfile(this)
-                }
-            }*/
         }
 
         // show update app dialog
@@ -345,7 +301,7 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
             viewModel.showPromotionBannerEvent()
-            if (!isTablet())
+            if (!isLandscapeDevice())
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                     if (!link.isNullOrEmpty()) {
                         if (link.contains(DEEPLINK_DOMAIN)) {
@@ -493,14 +449,6 @@ class MainActivity : BaseActivity() {
         }
 
 
-    }
-
-    private fun setDefaultIconToAvatar() {
-//        userAvatar.setIcon(R.mipmap.ic_default_avatar)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
-//        super.onSaveInstanceState(outState, outPersistentState)
     }
 
 

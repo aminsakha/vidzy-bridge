@@ -10,6 +10,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.BaseApiService
 import ir.vidzy.data.api.CharacterApiService
+import ir.vidzy.data.api.CommentApiService
 import ir.vidzy.data.api.CrashApiService
 import ir.vidzy.data.api.IpAddressApiService
 import ir.vidzy.data.api.ProfileApiService
@@ -220,6 +221,12 @@ object NetworkModule {
     @Singleton
     fun provideCharacterApiService(@CommonRetrofit retrofit: Retrofit): CharacterApiService {
         return retrofit.create(CharacterApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCommentApiService(@CommonRetrofit retrofit: Retrofit): CommentApiService {
+        return retrofit.create(CommentApiService::class.java)
     }
 
     @Provides

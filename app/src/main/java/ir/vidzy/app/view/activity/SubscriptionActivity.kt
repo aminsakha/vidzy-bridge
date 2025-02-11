@@ -27,9 +27,8 @@ import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isBazaarVersion
-import ir.vidzy.app.util.extension.isTablet
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -53,6 +52,8 @@ class SubscriptionActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySubscriptionBinding
 
+    val isTelevisionVersion = BuildConfig.FLAVOR == TV_VERSION
+
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
@@ -61,6 +62,7 @@ class SubscriptionActivity : BaseActivity() {
         const val PLAYSTORE_VERSION = "playstore"
         const val BAZAAR_VERSION = "bazaar"
         const val MYKET_VERSION = "myket"
+        const val TV_VERSION = "tv"
 
         const val isIranianMarket =
             BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
@@ -97,7 +99,6 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivitySubscriptionBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -127,7 +128,7 @@ class SubscriptionActivity : BaseActivity() {
 
 
     private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
-        val rowCount = if (isTablet()) 3 else 1
+        val rowCount = if (isLandscapeDevice()) 3 else 1
         binding.subscriptionsList.layoutManager =
             RtlGridLayoutManager(this, rowCount)
         binding.subscriptionsList.itemAnimator = null
@@ -398,8 +399,19 @@ class SubscriptionActivity : BaseActivity() {
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
                 if (!isBazaarVersion || viewModel.paidByWallet) {
-                    openUrlInBrowser(url)
-                    finish()
+                    if (!isTelevisionVersion) {
+                        openUrlInBrowser(url)
+                        finish()
+                    } else {
+                        viewModel.getSelectedPlan()?.let { plan ->
+                            viewModel.stopLoading()
+                            DialogManager.showPaymentLinkQrCodeDialog(
+                                this,
+                                url,
+                                plan
+                            )
+                        }
+                    }
                 } else
                     viewModel.payThePrice(
                         true,
