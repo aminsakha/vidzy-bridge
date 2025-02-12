@@ -7,12 +7,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
@@ -34,7 +36,6 @@ class HomeViewModel @Inject constructor(
     BaseViewModel() {
 
     companion object {
-        const val NEW_TAG = "New"
         var appStartTime: Long = 0
     }
 
@@ -47,7 +48,9 @@ class HomeViewModel @Inject constructor(
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
 
+    fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
@@ -56,6 +59,42 @@ class HomeViewModel @Inject constructor(
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
         appStartTime = System.currentTimeMillis()
+    }
+
+    fun getSliders() {
+        startLoading()
+        viewModelScope.launch {
+            when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
+
+                is Result.Success -> {
+                    val sliderItems: MutableList<BannerModel> = mutableListOf()
+
+                    result.data.map { it.toPresentation() }.toMutableList().forEach { item ->
+                        if (item.bannerType == BannerType.SLIDER) {  // todo it will change to BannerType.BANNER
+                            sliderItems.add(item)
+                        }
+                    }
+
+                    if (sliderItems.isNotEmpty())
+                        sliders.value = sliderItems
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
+                }
+            }
+        }
+    }
+
+    fun getSelectedSlider(position: Int): BannerModel? {
+        sliders.value?.let {
+            return it[position]
+        }
+        return null
     }
 
     fun getCategories() {
@@ -237,5 +276,9 @@ class HomeViewModel @Inject constructor(
 
     fun sendSelectCategoryEvent(category: String) {
         eventManager.selectCategoryEvent(category)
+    }
+
+    fun sendBannerClickedEvent() {
+        eventManager.bannerClickedEvent()
     }
 }

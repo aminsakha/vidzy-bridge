@@ -43,7 +43,6 @@ class NewsActivity : BaseActivity() {
 
     companion object {
 
-        private const val DEEPLINK_DOMAIN = "kidzy.land"
         fun showNews(context: Context) {
             context.startActivity(Intent(context, NewsActivity::class.java))
         }
@@ -81,8 +80,8 @@ class NewsActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        if (!viewModel.isSlidersLoaded())
-            viewModel.getSliders()
+        if (!viewModel.isBannersLoaded())
+            viewModel.getBanners()
     }
 
     private fun initViews() {
@@ -140,7 +139,7 @@ class NewsActivity : BaseActivity() {
             }
         }
 
-        viewModel.sliders.observe(this) { sliders ->
+        viewModel.banners.observe(this) { sliders ->
             binding.slider.show()
             binding.slider.removeAllViews()
             binding.slider.addSlides(sliders.map { bannerModel ->
@@ -154,7 +153,7 @@ class NewsActivity : BaseActivity() {
 
 
         viewModel.newsListEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isSlidersLoaded())
+            if (!viewModel.isBannersLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> Toaster.error(

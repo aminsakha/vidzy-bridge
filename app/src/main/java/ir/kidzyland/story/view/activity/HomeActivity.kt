@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -42,6 +43,7 @@ import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.unFade
@@ -49,7 +51,6 @@ import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
 import ir.kidzyland.story.viewmodel.MainViewModel
-import ir.kidzyland.story.viewmodel.NewsViewModel
 
 
 @AndroidEntryPoint
@@ -68,7 +69,6 @@ class HomeActivity : BaseActivity() {
     private var backedOnce = false
 
     private val viewModel: HomeViewModel by viewModels()
-    private val newsViewModel: NewsViewModel by viewModels()
 
     private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
 
@@ -201,8 +201,8 @@ class HomeActivity : BaseActivity() {
             viewModel.getCategories()
         }
 
-        if (!newsViewModel.isSlidersLoaded())
-            newsViewModel.getSliders()
+        if (!viewModel.isSlidersLoaded())
+            viewModel.getSliders()
     }
 
 
@@ -228,8 +228,8 @@ class HomeActivity : BaseActivity() {
             }
 
             binding.slider.setItemClickListener { _, _, index, _ ->
-                newsViewModel.sendBannerClickedEvent()
-//                    handleSliderAction(index)
+                viewModel.sendBannerClickedEvent()
+                handleSliderAction(index)
             }
 
             binding.slider.setOnViewPagerClicked {
@@ -306,6 +306,34 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    private fun handleSliderAction(index: Int) {
+        val banner = viewModel.getSelectedSlider(index)
+
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
+
+        if (!banner?.link.isNullOrEmpty()) {
+            if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
+                handleDeepLink(banner.link!!, banner.link!!.toUri())
+            } else {
+                banner?.link?.let { openUrlInBrowser(it) }
+            }
+        } else if (!banner?.productIds.isNullOrEmpty()) {
+            viewModel.startLoading()
+            banner?.productIds?.first()?.toLong()?.let {
+                StoryDetailsActivity.showStory(
+                    this,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
+                )
+            }.also {
+                viewModel.stopLoading()
+            }
+        }
+    }
+
     private fun setUpNightModeButton(nightMode: String) {
         when (nightMode) {
             NightMode.NIGHT.name -> {
@@ -358,7 +386,7 @@ class HomeActivity : BaseActivity() {
 
     private fun initObservers() {
 
-        newsViewModel.sliders.observe(this) { sliders ->
+        viewModel.sliders.observe(this) { sliders ->
             binding.slider.show()
             binding.slider.removeAllViews()
             binding.slider.addSlides(sliders.map { bannerModel ->

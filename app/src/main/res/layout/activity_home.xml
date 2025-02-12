@@ -89,6 +89,7 @@
                 app:layout_constraintDimensionRatio="h, 18:4"
                 app:layout_constraintTop_toTopOf="parent"
                 android:layout_marginTop="@dimen/content_top_padding"
+                android:layout_marginHorizontal="@dimen/margin_padding_small"
                 android:alpha="0"
                 android:clickable="true"
                 android:focusable="true"
