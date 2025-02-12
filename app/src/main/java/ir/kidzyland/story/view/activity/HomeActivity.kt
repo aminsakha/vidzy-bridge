@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -312,6 +313,12 @@ class HomeActivity : BaseActivity() {
                     setIcon(R.drawable.ic_nm_moon)
                     setStoryClickListener {
                         changeNighMode(NightMode.DAY)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_day,
+                            iconRes = R.drawable.ic_sun_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
                     }
                 }
             }
@@ -321,6 +328,12 @@ class HomeActivity : BaseActivity() {
                     setIcon(R.drawable.ic_nm_sun)
                     setStoryClickListener {
                         changeNighMode(NightMode.AUTO)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_auto,
+                            iconRes = R.drawable.ic_auto_night_mode_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
                     }
                 }
             }
@@ -330,6 +343,12 @@ class HomeActivity : BaseActivity() {
                     setIcon(R.drawable.ic_nm_sun_moon)
                     setStoryClickListener {
                         changeNighMode(NightMode.NIGHT)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_night,
+                            iconRes = R.drawable.ic_moon_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
                     }
                 }
             }

@@ -49,6 +49,10 @@
     <string name="dialog_vpn_is_on_title">وی‌پی‌ان روشنه!</string>
     <string name="dialog_vpn_is_on_comment">وقتی فیلترشکن روشن باشه، پرنده نمی‌تونه خوب پرواز کنه! لطفاً وی‌پی‌ان رو خاموش کن تا پرنده با بهترین کیفیت برات باز بشه.</string>
 
+    <!--night Mode-->
+    <string name="night_mode_auto">حالت خودکار فعال شد</string>
+    <string name="night_mode_day">حالت روز فعال شد</string>
+    <string name="night_mode_night">حالت شب فعال شد</string>
 
     <!--Date-->
     <string name="some_minutes_ago" formatted="false">%s دقیقه قبل</string>
