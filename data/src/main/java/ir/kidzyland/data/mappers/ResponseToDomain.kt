@@ -306,7 +306,8 @@ internal fun BannerItem.toDomain(): Banner {
 
     val bannerType = when (fields?.bannerType?.value) {
         "slider" -> BannerType.SLIDER
-        else -> BannerType.BANNER
+        "news" -> BannerType.NEWS
+        else -> BannerType.NONE
     }
 
     return Banner(

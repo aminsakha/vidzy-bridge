@@ -16,6 +16,7 @@ data class Banner(
 )
 
 enum class BannerType(val value: String) {
-    BANNER("banner"),
-    SLIDER("slider")
+    NEWS("news"),
+    SLIDER("slider"),
+    NONE("none")
 }

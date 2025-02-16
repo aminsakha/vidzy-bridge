@@ -40,7 +40,7 @@ class NewsViewModel @Inject constructor(
             when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
                 is Result.Success -> {
                     result.data.map { it.toPresentation() }.toMutableList().forEach { item ->
-                        if (item.bannerType == BannerType.SLIDER) {
+                        if (item.bannerType == BannerType.NEWS) {
                             bannerItems.add(item)
                         }
                     }
