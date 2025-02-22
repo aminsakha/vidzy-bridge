@@ -36,6 +36,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_SUBSCRIPTION_STATUS = "Pref_subscription_status"
 
+        private const val PREF_SUBSCRIPTION_NAME = "Pref_subscription_name"
+
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
 
         private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
@@ -61,6 +63,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
         private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
         private const val PREF_CLICK_ON_SETTING_ICON = "Pref_click_on_setting_icon"
+
+        //zypod collaboration
+        private const val PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION =
+            "Pref_need_family_check_zypod_collaboration"
+        private const val PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION =
+            "Pref_last_time_family_check_zypod_collaboration"
 
 
         // subscription
@@ -200,6 +208,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(
                 PREF_SUBSCRIPTION_STATUS,
+                value
+            )
+        }
+
+    var subscriptionName: String
+        get() = sharedPreferences.getString(PREF_SUBSCRIPTION_NAME, "") ?: kotlin.run { "" }
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_SUBSCRIPTION_NAME,
                 value
             )
         }
@@ -369,7 +386,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
 
-
     /**
      * setting
      */
@@ -417,6 +433,24 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, value)
         }
 
+    /**
+     * zypod collaboration
+     */
+
+    var needFamilyCheckedForZypodCollaboration: Boolean
+        get() = sharedPreferences.getBoolean(PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION, true)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION, value)
+        }
+
+    var lastFamilyCheckTimeForZypodCollaboration: Long
+        get() = sharedPreferences.getLong(
+            PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION,
+            System.currentTimeMillis()
+        )
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION, value)
+        }
 
 
     /**

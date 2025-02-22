@@ -92,4 +92,11 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> =
         iSubscriptionRepository.getUserSubscriptionHistory()
 
+    suspend fun checkAndActiveZypodCollaborationSubscription() =
+        iSubscriptionRepository.checkAndActiveZypodCollaborationSubscription()
+//        Result.Success(true)
+
+    fun isZypodCollaborationSubscription() =
+        iSubscriptionRepository.isZypodCollaborationSubscription()
+
 }

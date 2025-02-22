@@ -229,11 +229,11 @@ fun PurchaseHistory.toPresentation(): PurchaseHistoryModel {
         name = plan.name,
         fromDate = fromDate,
         toDate = toDate,
-        priceBeforeCountToman = invoiceInfo.totalAmountWithoutDiscount / 10,
-        priceAfterCountToman = invoiceInfo.totalAmount / 10,
-        voucherHash = invoiceInfo.voucherHash,
-        paymentDate = invoiceInfo.paymentDate,
-        paymentBillNumber = invoiceInfo.paymentBillNumber,
+        priceBeforeCountToman = invoiceInfo?.totalAmountWithoutDiscount?.div(10),
+        priceAfterCountToman = invoiceInfo?.totalAmount?.div(10)  ,
+        voucherHash = invoiceInfo?.voucherHash,
+        paymentDate = invoiceInfo?.paymentDate,
+        paymentBillNumber = invoiceInfo?.paymentBillNumber,
         parentSsoId = parentSsoId,
         isActive = isActive
     )

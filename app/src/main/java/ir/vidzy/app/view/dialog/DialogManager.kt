@@ -274,7 +274,8 @@ object DialogManager {
     ) {
         showDialogFragment(
             context,
-            NeedLoginDialog().setValues(description, onCloseAction, onLoginAction), "NeedLoginDialog"
+            NeedLoginDialog().setValues(description, onCloseAction, onLoginAction),
+            "NeedLoginDialog"
 
         )
 
@@ -289,6 +290,19 @@ object DialogManager {
             context,
             EndWatchTimeFreemiumDialog().setValues(
                 onBuyingSubscriptionClicked,
+                onCloseClicked
+            ), "EndEpisodeOrMovieFreemiumDialog"
+
+        )
+    }
+
+    fun showActivatedZypodSubscriptionDialog(
+        context: Context,
+        onCloseClicked: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ActivatedZypodSubscriptionDialog().setValues(
                 onCloseClicked
             ), "EndEpisodeOrMovieFreemiumDialog"
 

@@ -142,7 +142,18 @@
             android:id="@+id/viewSeparator"
             android:layout_width="match_parent"
             android:layout_height="@dimen/margin_padding_xNormal"
-            app:layout_constraintTop_toBottomOf="@id/paymentNumberTextView" />
+            app:layout_constraintTop_toBottomOf="@id/parentSsoIdTextView" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/giftImageView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_gift_yellow"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

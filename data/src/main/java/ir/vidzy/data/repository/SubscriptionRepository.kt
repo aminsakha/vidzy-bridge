@@ -121,5 +121,13 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
         return subscriptionDataSource.getUserSubscriptionHistory()
     }
 
+    override suspend fun checkAndActiveZypodCollaborationSubscription(): Result<Boolean> {
+        return subscriptionDataSource.checkAndActiveZypodCollaborationSubscription()
+    }
+
+    override fun isZypodCollaborationSubscription(): Boolean {
+        return subscriptionDataSource.isZypodCollaborationSubscription()
+    }
+
 
 }

@@ -130,6 +130,8 @@
     <string name="profile_single_timer_seconds">ثانیه</string>
     <string name="activity_profile_log_out_title">خروج از ویدزی</string>
     <string name="activity_edit_profile_title">ویرایش پروفایل</string>
+    <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
+
 
 
     <!--Search-->
@@ -378,7 +380,7 @@
 
 
     <!--purchase history-->
-    <string name="activity_purchase_history_title"><u>تاریخچه خرید اشتراک</u></string>
+    <string name="activity_purchase_history_title">تاریخچه خرید اشتراک</string>
     <string name="activity_purchase_history_title_simple"><u>تاریخچه خرید اشتراک</u></string>
     <string name="activity_purchase_history_not_found">هنوز اشتراکی نخریدی !</string>
     <string name="activity_purchase_from_date">" از تاریخ : "</string>

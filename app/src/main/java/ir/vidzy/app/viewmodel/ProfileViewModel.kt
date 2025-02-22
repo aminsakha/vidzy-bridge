@@ -248,8 +248,9 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 
-    fun getSubscriptionPlanPercentage() =
-        subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
+    fun isZypodCollaborationSubscription() =
+        subscriptionRepositoryUseCase.isZypodCollaborationSubscription()
+
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 

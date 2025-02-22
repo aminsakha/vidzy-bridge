@@ -13,19 +13,83 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/purchaseHistoryTextView"
+        style="@style/Text.Purple.Bold"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:gravity="center"
+        android:text="@string/activity_purchase_history_title"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/moreSubscriptionItemsButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:elevation="2dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="@id/moreSubscriptionTextView"
+        app:layout_constraintBottom_toBottomOf="@+id/moreSubscriptionTextView"
+        app:srcCompat="@drawable/ic_more_items_purple" />
+
+    <TextView
+        android:id="@+id/moreSubscriptionTextView"
+        style="@style/Text.Purple.Bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:elevation="2dp"
+        android:text="@string/activity_profile_more_item"
+        app:layout_constraintBottom_toBottomOf="@id/purchaseHistoryTextView"
+        app:layout_constraintLeft_toRightOf="@id/moreSubscriptionItemsButton"
+        app:layout_constraintTop_toTopOf="@id/purchaseHistoryTextView" />
+
+
+    <View
+        android:id="@+id/historySeparator"
+        android:layout_width="0dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:background="@color/primary_color_purple_500"
+        app:layout_constraintTop_toBottomOf="@id/purchaseHistoryTextView"
+        app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
+        app:layout_constraintRight_toRightOf="@id/purchaseHistoryTextView"/>
+
+
 
     <TextView
         android:id="@+id/subscriptionName"
         style="@style/Text.Purple.Bold"
         android:elevation="2dp"
-        android:paddingLeft="@dimen/margin_padding_xNormal"
+        android:paddingLeft="@dimen/margin_padding_small"
         android:paddingTop="@dimen/margin_padding_xSmall"
         android:paddingRight="@dimen/margin_padding_small"
-        android:text="اشتراک "
+        android:text=" "
         android:textSize="@dimen/text_size_xNormal"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintRight_toRightOf="@id/purchaseHistoryTextView"
+        app:layout_constraintTop_toBottomOf="@id/historySeparator" />
+
+    <TextView
+        android:id="@+id/purchaseState"
+        style="@style/Text.Purple.Bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/margin_padding_xSmall"
+        android:textSize="@dimen/text_size_small"
+        android:paddingLeft="@dimen/margin_padding_small"
+        android:elevation="2dp"
+        android:visibility="visible"
+        android:textColor="@color/green_500"
+        android:text="فعال"
+        app:layout_constraintBottom_toBottomOf="@id/subscriptionName"
+        app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
+        app:layout_constraintRight_toLeftOf="@id/subscriptionName"
+        app:layout_constraintTop_toTopOf="@id/subscriptionName" />
+
 
     <include
         android:id="@+id/timerWidget"
@@ -38,22 +102,14 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/subscriptionName" />
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/purchaseHistoryTextView"
-        style="@style/Text.Purple"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
-        android:gravity="center"
-        android:text="@string/activity_purchase_history_title"
-        app:layout_constraintTop_toBottomOf="@id/timerWidget"/>
+
 
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/margin_padding_normal"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/purchaseHistoryTextView" />
+        app:layout_constraintTop_toBottomOf="@id/timerWidget" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

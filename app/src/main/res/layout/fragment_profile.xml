@@ -15,6 +15,8 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+
+
     <ScrollView
         android:id="@+id/profileScrollView"
         android:layout_width="match_parent"
@@ -45,13 +47,6 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
 
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/userAvatarGuideLine"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                app:layout_constraintGuide_percent=".15" />
-
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/btnSetting"
                 style="@style/ImageButton"
@@ -79,9 +74,9 @@
                 style="@style/ShadowLayout.Bottom.Wrap"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 android:elevation="12dp"
-                app:layout_constraintBottom_toBottomOf="@id/userAvatarGuideLine"
+                app:layout_constraintBottom_toTopOf="@id/userInformationHolder"
                 app:layout_constraintEnd_toEndOf="@id/userInformationHolder"
-                app:layout_constraintTop_toTopOf="@id/userAvatarGuideLine">
+                app:layout_constraintTop_toTopOf="@id/userInformationHolder">
 
                 <ImageView
                     android:id="@+id/userAvatar"
@@ -130,11 +125,12 @@
                 android:layout_height="0dp"
                 android:layout_marginLeft="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/margin_padding_large"
                 app:cardCornerRadius="@dimen/button_corner_radius"
                 app:layout_constraintBottom_toBottomOf="@id/userNameTextView"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="@id/userAvatarGuideLine">
+                app:layout_constraintTop_toBottomOf="@+id/moreOptionButton">
 
                 <include
                     layout="@layout/bg_dialog_layout"
@@ -144,6 +140,7 @@
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+
             </com.google.android.material.card.MaterialCardView>
 
             <androidx.constraintlayout.widget.Guideline
@@ -161,20 +158,32 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_normal"
+                android:visibility="visible"
+                app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
+                app:layout_constraintRight_toRightOf="@id/userInformationHolder"
+                app:layout_constraintTop_toBottomOf="@id/zypodCollaborationSubscription" />
+
+            <include
+                android:id="@+id/zypodCollaborationSubscription"
+                layout="@layout/zypod_collaboration_subscription_layout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:visibility="gone"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@id/userInformationHolder" />
+                app:layout_constraintTop_toBottomOf="@id/userInformationHolder"
+                android:layout_marginTop="@dimen/margin_padding_normal"/>
 
             <include
                 android:id="@+id/withoutSubscriptionLayout"
                 layout="@layout/without_subscription_layout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@id/userInformationHolder" />
+                app:layout_constraintTop_toBottomOf="@id/zypodCollaborationSubscription" />
 
 
 
@@ -193,10 +202,8 @@
                 android:layout_height="0dp"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintBottom_toBottomOf="@id/favouritesRecyclerView"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@id/viewSeparator">
                 app:layout_constraintTop_toBottomOf="@id/withSubscriptionLayout"
                 app:layout_constraintBottom_toBottomOf="@id/favouritesRecyclerView"
                 >
@@ -220,7 +227,6 @@
                 app:layout_constraintTop_toBottomOf="@id/withSubscriptionLayout"
                 app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView"
                 >
-                app:layout_constraintTop_toBottomOf="@id/withoutSubscriptionLayout">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="match_parent"

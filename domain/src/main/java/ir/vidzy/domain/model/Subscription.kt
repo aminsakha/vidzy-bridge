@@ -58,7 +58,7 @@ data class PurchaseHistory(
     val status: String,
     val fromDate: Long,
     val toDate: Long,
-    val invoiceInfo: InvoiceInfo,
+    val invoiceInfo: InvoiceInfo?,
     val parentSsoId: Long
 )
 

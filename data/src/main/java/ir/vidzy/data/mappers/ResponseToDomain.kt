@@ -329,7 +329,7 @@ internal fun PurchaseHistoryResponse.toDomain(): PurchaseHistory {
         plan = plan.toDomain(),
         fromDate = fromDate,
         toDate = toDate,
-        invoiceInfo = invoiceInfo[0].toDomain(), parentSsoId = parentSsoId
+        invoiceInfo = invoiceInfo?.get(0)?.toDomain(), parentSsoId = parentSsoId
     )
 }
 

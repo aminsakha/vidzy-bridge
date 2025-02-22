@@ -45,7 +45,6 @@ class ProfileFragment : BaseFragment() {
 
     private var loadingDialog: DialogFragment? = null
     private val viewModel: ProfileViewModel by viewModels()
-    private var avatarsDialog: DialogFragment? = null
 
     private lateinit var binding: FragmentProfileBinding
 
@@ -93,13 +92,30 @@ class ProfileFragment : BaseFragment() {
         binding.favouritesRecyclerView.adapter = adapter
 
 
-        binding.withoutSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
+        binding.withoutSubscriptionLayout.purchaseHistoryTextView?.setVidzyClickListener {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
+        }
+
+        binding.withoutSubscriptionLayout.moreSubscriptionTextView?.setVidzyClickListener {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
+        }
+
+        binding.withoutSubscriptionLayout.moreSubscriptionItemsButton?.setVidzyClickListener {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
+        }
+
+        binding.withSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
             PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
         }
 
         binding.withSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
             PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
         }
+
+        binding.withSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
+        }
+
 
 
         binding.editAvatar.setTvFocusableChange()
@@ -187,13 +203,27 @@ class ProfileFragment : BaseFragment() {
     private fun changeSubscriptionStatus(timeEnd: Long) {
         if (timeEnd - System.currentTimeMillis() > 0) {
             Logger.d("profile sub", "timeEnd - System.currentTimeMillis() > 0")
+            val isZypodSubscription = viewModel.isZypodCollaborationSubscription()
             binding.withSubscriptionLayout?.root?.show()
+            binding.withoutSubscriptionLayout?.root?.gone()
             binding.userFavouritesHolder.topToBottomOf(binding.withSubscriptionLayout.root)
             binding.noFavouritesHolder.topToBottomOf(binding.withSubscriptionLayout.root)
-            binding.withoutSubscriptionLayout?.root?.hide()
+
+            if (isZypodSubscription) {
+                binding.withSubscriptionLayout.timerWidget.root.gone()
+                binding.zypodCollaborationSubscription?.root?.show()
+                binding.zypodCollaborationSubscription?.root.let {
+                    binding.withSubscriptionLayout.root.topToBottomOf(binding.zypodCollaborationSubscription!!.root)
+                    binding.withSubscriptionLayout.root.topToBottomOf(binding.zypodCollaborationSubscription!!.root)
+                }
+            } else {
+                binding.withSubscriptionLayout.root.topToBottomOf(binding.userInformationHolder)
+                binding.withSubscriptionLayout.root.topToBottomOf(binding.userInformationHolder)
+                binding.zypodCollaborationSubscription?.root?.gone()
+            }
         } else {
             Logger.d("profile sub", "timeEnd - System.currentTimeMillis() < 0")
-            binding.withSubscriptionLayout?.root?.hide()
+            binding.withSubscriptionLayout?.root?.gone()
             binding.withoutSubscriptionLayout?.root?.show()
             binding.userFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
             binding.noFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
@@ -285,6 +315,7 @@ class ProfileFragment : BaseFragment() {
                 Logger.d("profile sub", "has not sub")
                 binding.withSubscriptionLayout.root.gone()
                 binding.withoutSubscriptionLayout.root.show()
+                binding.zypodCollaborationSubscription?.root?.gone()
                 binding.userFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
                 binding.noFavouritesHolder.topToBottomOf(binding.withoutSubscriptionLayout.root)
             }
@@ -293,7 +324,6 @@ class ProfileFragment : BaseFragment() {
 
         viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
-                binding.withSubscriptionLayout.timerWidget.root.show()
                 binding.withSubscriptionLayout.timerWidget.timerProgramCountdown.startCountDown(
                     remainTimer.getTimeMilSec()
                 )
@@ -309,6 +339,7 @@ class ProfileFragment : BaseFragment() {
 
         viewModel.purchasedSubscriptionName.observe(viewLifecycleOwner) {
             binding.withSubscriptionLayout.subscriptionName.text = it
+            binding.withSubscriptionLayout.purchaseState.show()
         }
 
         viewModel.messageEvent.observe(viewLifecycleOwner) { messageEvent ->

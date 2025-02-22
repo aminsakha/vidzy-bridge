@@ -77,7 +77,7 @@ data class PurchaseHistoryResponse(
     val status: String,
     val fromDate: Long,
     val toDate: Long,
-    val invoiceInfo: List<InvoiceInfoResponse>,
+    val invoiceInfo: List<InvoiceInfoResponse>?,
     val parentSsoId: Long
 )
 

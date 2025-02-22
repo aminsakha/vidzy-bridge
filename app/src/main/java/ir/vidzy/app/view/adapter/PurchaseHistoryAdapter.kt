@@ -6,6 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowPurchaseHistoryItemBinding
 import ir.vidzy.app.model.PurchaseHistoryModel
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.toPresentationDate
 
 
@@ -61,24 +63,40 @@ class PurchaseHistoryAdapter(
                     append(purchaseHistory.toDate.toPresentationDate())
                 } else binding.toDate.text =
                 ""
-            binding.priceAfterDiscountTextView.text =
-                buildString {
-                    append(binding.root.context.getString(R.string.activity_purchase_paid))
-                    append(purchaseHistory.priceAfterCountToman.toString())
-                    append(binding.root.context.getString(R.string.activity_purchase_toman))
-                }
+            purchaseHistory.priceAfterCountToman?.let {
+                binding.priceAfterDiscountTextView.text =
+                    buildString {
+                        append(binding.root.context.getString(R.string.activity_purchase_paid))
+                        append(purchaseHistory.priceAfterCountToman.toString())
+                        append(binding.root.context.getString(R.string.activity_purchase_toman))
+                    }
+            } ?: run { binding.priceAfterDiscountTextView.gone() }
             binding.voucherHashTextView.text =
                 if (!purchaseHistory.voucherHash.isNullOrBlank()) binding.root.context.getString(R.string.activity_purchase_discount_code) + purchaseHistory.voucherHash else ""
-            binding.paymentNumberTextView.text =
-                buildString {
-                    append(binding.root.context.getString(R.string.activity_purchase_payment_num))
-                    append(purchaseHistory.paymentBillNumber)
-                }
+
+            purchaseHistory.paymentBillNumber?.let {
+                binding.paymentNumberTextView.text =
+                    buildString {
+                        append(binding.root.context.getString(R.string.activity_purchase_payment_num))
+                        append(purchaseHistory.paymentBillNumber)
+                    }
+            } ?: kotlin.run {
+                binding.paymentNumberTextView.gone()
+            }
+
             binding.parentSsoIdTextView.text =
                 buildString {
                     append(binding.root.context.getString(R.string.activity_purchase_family_id))
                     append(purchaseHistory.parentSsoId.toString())
                 }
+
+            if (purchaseHistory.isZypodCollaborationSubscription()) {
+                binding.voucherHashTextView.gone()
+                binding.paymentNumberTextView.gone()
+                binding.priceAfterDiscountTextView.gone()
+                binding.giftImageView.show()
+                binding.toDate.gone()
+            }
 
         }
 
