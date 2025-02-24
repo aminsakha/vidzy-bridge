@@ -324,9 +324,9 @@ class HomeActivity : BaseActivity() {
             viewModel.startLoading()
             banner?.productIds?.first()?.toLong()?.let {
                 StoryDetailsActivity.showStory(
-                    this,
+                    this@HomeActivity,
                     it,
-                    storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
+                    storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
                 )
             }.also {
                 viewModel.stopLoading()
@@ -387,15 +387,19 @@ class HomeActivity : BaseActivity() {
     private fun initObservers() {
 
         viewModel.sliders.observe(this) { sliders ->
-            binding.slider.show()
-            binding.slider.removeAllViews()
-            binding.slider.addSlides(sliders.map { bannerModel ->
-                Slide(createImageUrlFromHash(bannerModel.image))
-            })
-            binding.slider.setAutoSlide(true)
-            YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                .playOn(binding.slider)
-            binding.slider.unFade()
+            if (sliders.isEmpty()) {
+                binding.slider.gone()
+            } else {
+                binding.slider.show()
+                binding.slider.removeAllViews()
+                binding.slider.addSlides(sliders.map { bannerModel ->
+                    Slide(createImageUrlFromHash(bannerModel.image))
+                })
+                binding.slider.setAutoSlide(true)
+                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                    .playOn(binding.slider)
+                binding.slider.unFade()
+            }
         }
 
         viewModel.loading.observe(this) { isLoading ->

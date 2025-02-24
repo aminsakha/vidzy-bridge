@@ -36,17 +36,15 @@ class NewsViewModel @Inject constructor(
     fun getBanners() {
         startLoading()
         viewModelScope.launch {
-            val bannerItems: MutableList<BannerModel> = mutableListOf()
-            when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
-                is Result.Success -> {
-                    result.data.map { it.toPresentation() }.toMutableList().forEach { item ->
-                        if (item.bannerType == BannerType.NEWS) {
-                            bannerItems.add(item)
-                        }
-                    }
 
-                    if (bannerItems.isNotEmpty())
-                        banners.value = bannerItems
+            when (val result = storyRepositoryUseCase.getBanners(BannerType.NEWS).also { stopLoading() }) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        newsListEmptyStateCause.postValue(EmptyStateCause.Data)
+
+                    } else {
+                        banners.value = result.data.map { it.toPresentation() }
+                    }
                 }
 
                 is Result.Error -> {
@@ -55,10 +53,6 @@ class NewsViewModel @Inject constructor(
                         is Error.Internet -> newsListEmptyStateCause.postValue(EmptyStateCause.Internet)
                         else -> newsListEmptyStateCause.postValue(EmptyStateCause.Server)
                     }
-                }
-
-                else -> {
-                    newsListEmptyStateCause.postValue(EmptyStateCause.Server)
                 }
             }
         }

@@ -1,6 +1,7 @@
 package ir.kidzyland.domain.usecases
 
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.RateStory
@@ -83,7 +84,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun getAllCollections() = iStoryRepository.getAllCollections()
 
-    suspend fun getSliders() = iStoryRepository.getSliders()
+    suspend fun getBanners(type: BannerType) = iStoryRepository.getBanners(type)
 
     suspend fun saveDownloadingStory(singleStory: SingleStory) {
         iStoryRepository.saveDownloadingStory(singleStory)

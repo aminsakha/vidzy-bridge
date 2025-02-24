@@ -3,6 +3,7 @@ package ir.kidzyland.data.repositories
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
@@ -97,8 +98,8 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
     }
 
-    override suspend fun getSliders(): Result<List<Banner>> {
-        return storyDataSource.getAllBanners()
+    override suspend fun getBanners(type: BannerType): Result<List<Banner>> {
+        return storyDataSource.getAllBanners(type)
     }
 
     override fun getQueryStories(code: String, category: String): Flow<Result<List<SingleStory>>> {

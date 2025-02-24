@@ -15,8 +15,7 @@ data class Banner(
     val timelineId: Int?
 )
 
-enum class BannerType(val value: String) {
-    NEWS("news"),
-    SLIDER("slider"),
-    NONE("none")
+enum class BannerType {
+    NEWS,
+    SLIDER,
 }

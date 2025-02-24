@@ -64,27 +64,24 @@ class HomeViewModel @Inject constructor(
     fun getSliders() {
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
-
+            when (
+                val result =
+                    storyRepositoryUseCase.getBanners(BannerType.SLIDER).also { stopLoading() }
+            ) {
                 is Result.Success -> {
-                    val sliderItems: MutableList<BannerModel> = mutableListOf()
-
-                    result.data.map { it.toPresentation() }.toMutableList().forEach { item ->
-                        if (item.bannerType == BannerType.SLIDER) {  // todo it will change to BannerType.BANNER
-                            sliderItems.add(item)
-                        }
+                    if (result.data.isEmpty()) {
+                        sliders.value = mutableListOf()
+                    } else {
+                        sliders.value = result.data.map { it.toPresentation() }
                     }
-
-                    if (sliderItems.isNotEmpty())
-                        sliders.value = sliderItems
                 }
 
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                    }
+                is Result.Error -> {  //todo  how to handle handle
+//                    when (result.error) {
+//                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+//                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+//                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+//                    }
                 }
             }
         }
