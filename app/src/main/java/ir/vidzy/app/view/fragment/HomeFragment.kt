@@ -137,11 +137,13 @@ class HomeFragment : BaseFragment() {
             when (it) {
                 HomeViewModel.SearchButtonMode.CLEAR_READY -> {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.searchVideoIcon.isClickable = false
                     binding.searchBox.clearTextIcon.show()
                 }
 
                 HomeViewModel.SearchButtonMode.SEARCH_READY -> {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    binding.searchBox.searchVideoIcon.isClickable = true
                     if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
                         binding.searchBox.clearTextIcon.gone()
                     else
