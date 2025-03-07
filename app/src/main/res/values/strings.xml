@@ -49,6 +49,12 @@
     <string name="dialog_vpn_is_on_title">وی‌پی‌ان روشنه!</string>
     <string name="dialog_vpn_is_on_comment">وقتی فیلترشکن روشن باشه، پرنده نمی‌تونه خوب پرواز کنه! لطفاً وی‌پی‌ان رو خاموش کن تا پرنده با بهترین کیفیت برات باز بشه.</string>
 
+    <!--dialog campaign-->
+    <string name="dialog_campaign_warning_title">این قصه رو قبلا گوش دادی!</string>
+    <string name="dialog_campaign_warning_description">میتونی دوباره گوش بدی اما، قبلا برات ثبت شده</string>
+    <string name="dialog_campaign_done_title">7 تا قصه رو گوش دادی</string>
+    <string name="dialog_campaign_done_description">منتظر قرعه کشی باش</string>
+
     <!--night Mode-->
     <string name="night_mode_auto">حالت خودکار فعال شد</string>
     <string name="night_mode_day">حالت روز فعال شد</string>
@@ -192,6 +198,9 @@
 
     <!-- Details-->
     <string name="details_narrator">گوینده: </string>
+
+    <!-- Campaign-->
+    <string name="campaign_details_info"> تا قصه عیدانه گوش دادی</string>
 
     <!-- rating-->
     <string name="rating_dialog_text">این داستان رو چقدر دوست داشتی؟</string>

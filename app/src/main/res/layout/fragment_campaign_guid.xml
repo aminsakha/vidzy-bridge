@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_news"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        app:srcCompat="@mipmap/bg_campain_guid" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/btn_parent"
+        android:padding="@dimen/margin_padding_xNormal">
+
+        <TextView
+            android:id="@+id/description"
+            style="@style/Text.Medium.White"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingStart="@dimen/margin_padding_xxLarge"
+            android:paddingEnd="@dimen/margin_padding_xxLarge"
+            android:textSize="@dimen/text_size_xNormal" />
+
+    </ScrollView>
+
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btn_parent"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation">
+
+        <FrameLayout
+            android:id="@+id/btnStartCampaign"
+            android:layout_width="300dp"
+            android:layout_height="match_parent"
+            android:shadowColor="@color/black_transparent_25"
+            android:shadowDy="5"
+            android:shadowRadius="2">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="300dp"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+            <TextView
+                android:id="@+id/btnConfirm"
+                style="@style/ButtonText"
+                android:layout_width="match_parent"
+                tools:text="@string/app_intro_done_button" />
+        </FrameLayout>
+
+    </com.gigamole.library.ShadowLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
