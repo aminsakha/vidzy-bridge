@@ -1132,6 +1132,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         FROM_FAV_ACTIVITY("from favorite activity"),
         FROM_DOWNLOAD_ACTIVITY("from download activity"),
         FROM_LIST_ACTIVITY("from list activity"),
+        FROM_CAMPAIGN_ACTIVITY("from campaign activity"),
         FROM_NEWS_ACTIVITY("from news activity"),
         FROM_SEARCH_ACTIVITY("from search activity"),
         FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),

@@ -27,6 +27,7 @@ import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CAMPAIGN
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_NEWS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
@@ -110,6 +111,14 @@ class HomeActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
+            link.contains(ACTION_OPEN_CAMPAIGN, ignoreCase = true) -> {
+                try {
+                    CampaignActivity.showCampaign(this)
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
@@ -308,11 +317,13 @@ class HomeActivity : BaseActivity() {
 
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(index)
+        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign" // todo it will remove
 
 //        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
 //        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
 //        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
 //        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign"
 
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
