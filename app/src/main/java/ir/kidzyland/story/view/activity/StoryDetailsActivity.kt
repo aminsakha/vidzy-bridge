@@ -43,6 +43,7 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_STORY_ID = "extra_story_id"
         private const val EXTRA_STORY_STATION = "extra_story_station"
         private const val EXTRA_STORY_SUBMITTED = "extra_story_submitted"
+        private const val EXTRA_STORY_CAMPAIGN = "extra_story_campaign"
 
         fun showStory(
             context: Context,
@@ -64,12 +65,16 @@ class StoryDetailsActivity : BaseActivity() {
             entityId: Long,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
+            isCampaign: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             submitted?.let {
                 intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
+            }
+            submitted?.let {
+                intent.putExtra(EXTRA_STORY_CAMPAIGN, isCampaign)
             }
             context.startActivity(intent)
         }
@@ -111,7 +116,10 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun initObservers() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
-            if (nightMode) {
+            if (viewModel.isCampaign) {
+                binding.bgDetails.setImageResource(R.mipmap.bg_details_campaign)
+
+            } else if (nightMode) {
                 binding.bgDetails.setImageResource(
                     if (viewModel.submitted) {
                         R.drawable.bg_details_submitted_night
@@ -312,7 +320,9 @@ class StoryDetailsActivity : BaseActivity() {
 
 
                     if (viewModel.submitted) {
-                        viewModel.sendOpenSubmittedStoryEvent(viewModel.story.value?.persianName ?: "")
+                        viewModel.sendOpenSubmittedStoryEvent(
+                            viewModel.story.value?.persianName ?: ""
+                        )
                     }
 
                     lifecycleScope.launch {
@@ -385,6 +395,11 @@ class StoryDetailsActivity : BaseActivity() {
             if (containsKey(EXTRA_STORY_SUBMITTED)) {
                 viewModel.submitted =
                     intent.extras?.getBoolean(EXTRA_STORY_SUBMITTED)!!
+            }
+
+            if (containsKey(EXTRA_STORY_CAMPAIGN)) {
+                viewModel.isCampaign =
+                    intent.extras?.getBoolean(EXTRA_STORY_CAMPAIGN)!!
             }
         }
     }
