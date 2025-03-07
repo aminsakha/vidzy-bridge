@@ -135,6 +135,12 @@
             android:screenOrientation="landscape" />
 
         <activity
+            android:name=".view.activity.CampaignActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape" />
+
+        <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
 
