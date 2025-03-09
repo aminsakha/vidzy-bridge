@@ -45,6 +45,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
         private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
             "click_on_buy_subscription_button"
+        private const val FIREBASE_ENTER_PURCHASE_HISTORY =
+            "enter_purchase_history_page"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
@@ -1071,6 +1073,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun clickOnEditProfile() {
         Logger.d(ANALYTICS_EVENTS, "click_on_edit_profile")
         sendFirebaseEvent(FIREBASE_CLICK_ON_EDIT_PROFILE)
+    }
+
+    fun enterPurchaseHistoryPage(){
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_ENTER_PURCHASE_HISTORY)
+        sendFirebaseEvent(FIREBASE_ENTER_PURCHASE_HISTORY)
     }
 
     fun sendDeviceTypeEvent(name: String) {

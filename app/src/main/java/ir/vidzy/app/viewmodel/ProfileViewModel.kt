@@ -15,6 +15,7 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
@@ -247,8 +248,9 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
     }
 
-    fun getSubscriptionPlanPercentage() =
-        subscriptionRepositoryUseCase.getSubscriptionPlanPercentage()
+    fun isZypodCollaborationSubscription() =
+        subscriptionRepositoryUseCase.isZypodCollaborationSubscription()
+
 
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 

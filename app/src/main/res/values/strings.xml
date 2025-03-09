@@ -130,6 +130,8 @@
     <string name="profile_single_timer_seconds">ثانیه</string>
     <string name="activity_profile_log_out_title">خروج از ویدزی</string>
     <string name="activity_edit_profile_title">ویرایش پروفایل</string>
+    <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
+
 
 
     <!--Search-->
@@ -375,6 +377,19 @@
     <string name="layout_must_login_comment_action">برای استقاده از این بخش وارد بشو!</string>
     <string name="layout_must_login_watch">برای مشاهده کارتون وارد بشو!</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
+
+
+    <!--purchase history-->
+    <string name="activity_purchase_history_title">تاریخچه خرید اشتراک</string>
+    <string name="activity_purchase_history_title_simple"><u>تاریخچه خرید اشتراک</u></string>
+    <string name="activity_purchase_history_not_found">هنوز اشتراکی نخریدی !</string>
+    <string name="activity_purchase_from_date">" از تاریخ : "</string>
+    <string name="activity_purchase_to_date">" تا تاریخ : "</string>
+    <string name="activity_purchase_paid">"پرداخت شده : "</string>
+    <string name="activity_purchase_toman">" تومان "</string>
+    <string name="activity_purchase_discount_code">"کد تخفیف : "</string>
+    <string name="activity_purchase_payment_num">"شماره تراکنش : "</string>
+    <string name="activity_purchase_family_id">"شناسه خانواده : "</string>
 
 
     <!--count down timer -->

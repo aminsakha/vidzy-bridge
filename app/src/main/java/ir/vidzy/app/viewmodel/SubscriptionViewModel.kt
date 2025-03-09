@@ -393,14 +393,14 @@ class SubscriptionViewModel @Inject constructor(
                 if (BuildConfig.FLAVOR == SubscriptionActivity.BAZAAR_VERSION) {
                     subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
                         selectedPlan!!.id,
-                        selectedPlan!!.cafeBazarProductId,
+                        selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(selectedPlan!!)
                     )
                 } else {
                     subscriptionRepositoryUseCase.validateMyketPaymentAndActivatePodSubscription(
                         selectedPlan!!.id,
-                        selectedPlan!!.myketProductId,
+                        selectedPlan?.myketProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(selectedPlan!!)
                     )

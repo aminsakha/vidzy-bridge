@@ -1,11 +1,14 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.*
+import ir.vidzy.data.model.response.ActiveSubscriptionItem
+import ir.vidzy.data.model.response.PurchaseHistoryResponse
+import ir.vidzy.data.model.response.SubscriptionItem
+import ir.vidzy.data.model.response.SubscriptionRequestItem
+import ir.vidzy.data.model.response.UsageSubscriptionStatusItem
+import ir.vidzy.data.model.response.VoucherItem
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import ir.vidzy.domain.model.Voucher
 import retrofit2.http.GET
-import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface SubscriptionApiService {
@@ -69,5 +72,17 @@ interface SubscriptionApiService {
     @NeedAuthentication
     @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
     suspend fun checkUserUsageSubscriptionStatus(): GenericResponse<UsageSubscriptionStatusItem>
+
+    @NeedAuthentication
+    @GET("api/usersubscription/Inquiry-user-or-sibble-zypod-authorization-and-activation-subscription")
+    suspend fun checkAndActiveZypodCollaborationSubscription(
+        @Query("isFamilyCheck") needFamilyCheck: Boolean
+    ):GenericResponse<Boolean>
+
+
+
+    @NeedAuthentication
+    @GET("api/usersubscription/subscription-history")
+    suspend fun getUserSubscriptionHistory(): GenericResponse<PurchaseHistoryResponse>
 
 }

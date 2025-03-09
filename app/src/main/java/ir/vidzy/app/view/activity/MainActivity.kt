@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.PersistableBundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -327,6 +326,13 @@ class MainActivity : BaseActivity() {
 
         }
 
+        // zypod collaboration
+        viewModel.zypodCollaborationSubscriptionActivated.observe(this) { active ->
+            if (active) {
+                DialogManager.showActivatedZypodSubscriptionDialog(this, onCloseClicked = {})
+            }
+        }
+
     }
 
     private fun showEndSubscriptionDialog() {
@@ -414,7 +420,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.checkForUpdate(this)
+        viewModel.checkForSubscriptionAndAppUpdate(this)
         viewModel.checkFirstTimeGettingPatentSetting()
     }
 

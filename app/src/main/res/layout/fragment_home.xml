@@ -42,6 +42,7 @@
                         android:layout_height="0dp"
                         app:layout_constraintDimensionRatio="2.18:1"
                         android:visibility="gone"
+                        app:autoPlayDelay="5000"
                         app:autoPlay="true"
                         app:carouselGravity="CENTER"
                         app:carouselType="BLOCK"
@@ -75,6 +76,7 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -85,7 +87,7 @@
                     android:id="@+id/btnBuySubscription"
                     style="@style/Button.Secondary"
                     android:layout_width="0dp"
-                    android:layout_marginTop="@dimen/margin_padding_xSmall"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
                     android:text="@string/subscription_premium_service_watch_unlimited"
                     android:visibility="gone"
                     app:layout_constraintLeft_toLeftOf="@id/searchBox"

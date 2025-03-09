@@ -26,7 +26,6 @@
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
-
     <application
         android:name=".VidzyApp"
         android:allowBackup="true"
@@ -42,6 +41,9 @@
         android:usesCleartextTraffic="true"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
+        <activity
+            android:name=".view.activity.PurchaseHistoryActivity"
+            android:exported="false" />
         <activity
             android:name=".view.activity.PlayVideoActivity"
             android:exported="false"
@@ -149,8 +151,7 @@
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service>
-        <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
+        </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
         <service
             android:name=".util.downloader.DownloadForegroundService"
             android:foregroundServiceType="specialUse"

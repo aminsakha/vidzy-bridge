@@ -104,6 +104,8 @@ versions.qr_generator = "1.6.2"
 
 versions.multidex = "2.0.1"
 
+versions.persian_date = "1.7.1"
+
 //UNIT TEST
 versions.junit = "4.12"
 versions.androidx_test_core = "1.2.0"
@@ -255,6 +257,8 @@ deps.indicator = "me.relex:circleindicator:$versions.indicator"
 
 deps.qr_generator = "com.github.alexzhirkevich:custom-qr-generator:$versions.qr_generator"
 
+
+deps.persian_date = "com.github.samanzamani:PersianDate:$versions.persian_date"
 
 //test
 def test = [:]

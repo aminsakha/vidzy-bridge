@@ -258,6 +258,13 @@ dependencies {
     //downloader
     implementation deps.fetch
 
+    implementation "jp.wasabeef:blurry:4.0.1"
+
+    implementation "fr.tvbarthel.blurdialogfragment:lib:2.2.0"
+
+    implementation deps.persian_date
+
+
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
 
 

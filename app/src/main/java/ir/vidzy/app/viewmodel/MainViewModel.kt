@@ -1,7 +1,6 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
@@ -14,17 +13,12 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
-import ir.vidzy.app.util.extension.deleteFile
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Film
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -55,6 +49,8 @@ class MainViewModel @Inject constructor(
     //subscription
     val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
+    val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -81,6 +77,7 @@ class MainViewModel @Inject constructor(
         //TODO has not been tested , so it was commented.
 //        getUsageSubscriptionStatus()
     }
+
 
     /**
      * page state
@@ -190,11 +187,16 @@ class MainViewModel @Inject constructor(
      * update subscription status each time main opens
      */
 
-    private fun updateActiveSubscriptionStatus() {
+    private fun updateActiveSubscriptionStatus(context: Context) {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    if (!hasPremiumService.value!!)
+                        checkAndActiveZypodCollaborationSubscription(context)
+                    else
+                        getPromotionBanner(context)
+
                 }
 
                 is Result.Error -> {
@@ -210,7 +212,7 @@ class MainViewModel @Inject constructor(
      * Check For Update
      */
 
-    fun checkForUpdate(context: Context) {
+    fun checkForSubscriptionAndAppUpdate(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = updateRepositoryUseCases.checkForUpdate(
                 BuildConfig.VERSION_CODE,
@@ -228,7 +230,7 @@ class MainViewModel @Inject constructor(
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
                         } else {
-                            getPromotionBanner(context)
+                            updateActiveSubscriptionStatus(context)
                         }
                     }
                 }
@@ -239,7 +241,6 @@ class MainViewModel @Inject constructor(
 
                 else -> {}
             }
-            updateActiveSubscriptionStatus()
         }
     }
 
@@ -382,6 +383,26 @@ class MainViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
+    /**
+     * zypod collaboration
+     */
 
+    private fun checkAndActiveZypodCollaborationSubscription(context: Context) {
+        viewModelScope.launch {
+            when (val result =
+                subscriptionRepositoryUseCase.checkAndActiveZypodCollaborationSubscription()) {
+                is Result.Success -> {
+                    zypodCollaborationSubscriptionActivated.value = result.data
+                    if (!result.data) getPromotionBanner(context) else hasPremiumService.value =
+                        true
+                }
+
+                else -> {
+                    zypodCollaborationSubscriptionActivated.value = false
+                    getPromotionBanner(context)
+                }
+            }
+        }
+    }
 }
 

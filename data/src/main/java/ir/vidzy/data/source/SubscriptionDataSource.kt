@@ -10,9 +10,11 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
@@ -24,10 +26,14 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response =
             subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
             is NetworkResponse.Success -> {
+                Logger.d(
+                    "getUserSubscriptionHistory",
+                    " getUserSubscriptionHistory is :${response.body.result?.size}"
+                )
                 response.body.result?.let {
                     return Result.Success(it.map { item -> item.toDomain() })
-                }
-                Result.Error(Error.Unknown)
+                } ?: run { Result.Error(Error.EmptyResult) }
+
             }
 
             is NetworkResponse.ApiError -> {
@@ -51,6 +57,13 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds
+
+    fun isZypodCollaborationSubscription(): Boolean {
+        val subscriptionName = vidzyPreferences.subscriptionName
+        return subscriptionName.contains("زیپاد")
+    }
+
+
     fun getSubscriptionPlanPercentage(): Int {
         return vidzyPreferences.usedSubscriptionPercentage
     }
@@ -59,18 +72,16 @@ class SubscriptionDataSource @Inject constructor(
         vidzyPreferences.subscriptionTimeEnds = milliSeconds
     }
 
-    fun setSubscriptionStatus(status: String) {
-        vidzyPreferences.subscriptionStatus = status
-    }
-
-    fun setSubscriptionParameters(
+    private fun setSubscriptionParameters(
         milliSeconds: Long,
         status: String,
-        usedSubscriptionPercentage: Int
+        usedSubscriptionPercentage: Int,
+        subscriptionPlanName: String
     ) {
         vidzyPreferences.subscriptionTimeEnds = milliSeconds
         vidzyPreferences.subscriptionStatus = status
         vidzyPreferences.usedSubscriptionPercentage = usedSubscriptionPercentage
+        vidzyPreferences.subscriptionName = subscriptionPlanName
     }
 
     suspend fun getActiveSubscriptionPlan(): Result<Long> {
@@ -83,12 +94,13 @@ class SubscriptionDataSource @Inject constructor(
                     setSubscriptionParameters(
                         it.remained,
                         it.status,
-                        it.usedSubscriptionPercentage
+                        it.usedSubscriptionPercentage,
+                        it.plan.name
                     )
 //                    setSubscriptionTimeLeft(it.remained)
 //                    setSubscriptionStatus(it.status)
                 } ?: kotlin.run {
-                    setSubscriptionParameters(0, "", 0)
+                    setSubscriptionParameters(0, "", 0, "")
 //                    setSubscriptionTimeLeft(0)
 //                    setSubscriptionStatus("")
                 }
@@ -413,4 +425,96 @@ class SubscriptionDataSource @Inject constructor(
         return vidzyPreferences.isUserLoggedIn()
     }
 
+    /**
+     * History
+     */
+
+    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> {
+        return when (val response = subscriptionApiService.getUserSubscriptionHistory()) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { histories ->
+                    if (histories.size > 0) {
+                        Result.Success(histories.map { item -> item.toDomain() })
+                    } else {
+                        Result.Error(Error.EmptyResult)
+                    }
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    /**
+     * zypod collaboration
+     */
+
+    private fun checkNeedFamilyZypodCollaboration() {
+        val lastSavedTime = vidzyPreferences.lastFamilyCheckTimeForZypodCollaboration
+        Logger.d(
+            "checkNeedFamilyZypodCollaboration",
+            "lastSavedTime days : $lastSavedTime"
+        )
+        val currentTime = System.currentTimeMillis()
+        val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.MILLISECONDS)
+        Logger.d(
+            "checkNeedFamilyZypodCollaboration",
+            "currentTime days : $currentTime"
+        )
+        Logger.d(
+            "checkNeedFamilyZypodCollaboration",
+            "checkNeedFamilyZypodCollaboration days : $days"
+        )
+        if (days > 0) vidzyPreferences.needFamilyCheckedForZypodCollaboration = true
+    }
+
+    suspend fun checkAndActiveZypodCollaborationSubscription(): Result<Boolean> {
+        checkNeedFamilyZypodCollaboration()
+        val needFamilyCheck = vidzyPreferences.needFamilyCheckedForZypodCollaboration
+        return when (val response =
+            subscriptionApiService.checkAndActiveZypodCollaborationSubscription(
+                needFamilyCheck
+            )) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    if (needFamilyCheck) {
+                        vidzyPreferences.needFamilyCheckedForZypodCollaboration = false
+                        vidzyPreferences.lastFamilyCheckTimeForZypodCollaboration =
+                            System.currentTimeMillis()
+                    }
+                    Result.Success(true)
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+
+        }
+    }
+
+
 }
+
