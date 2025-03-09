@@ -137,11 +137,13 @@ class HomeFragment : BaseFragment() {
             when (it) {
                 HomeViewModel.SearchButtonMode.CLEAR_READY -> {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.searchVideoIcon.isClickable = false
                     binding.searchBox.clearTextIcon.show()
                 }
 
                 HomeViewModel.SearchButtonMode.SEARCH_READY -> {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    binding.searchBox.searchVideoIcon.isClickable = true
                     if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
                         binding.searchBox.clearTextIcon.gone()
                     else
@@ -217,11 +219,13 @@ class HomeFragment : BaseFragment() {
 
             val bannerList = mutableListOf<CarouselItem>()
             if (videoGroups.size > 0)
-                for (videoGroup in videoGroups[0].items)
+                for (videoGroup in videoGroups[0].items) {
+                    val imageHash =
+                        if (!videoGroup.image.isNullOrEmpty()) videoGroup.image else videoGroup.gifHash
                     if (!requireActivity().isTVDevice()) {
                         bannerList.add(
                             CarouselItem(
-                                imageUrl = BuildConfig.IMAGE_BASE_URL + videoGroup.image,
+                                imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
                                 caption = videoGroup.link
                             )
                         )
@@ -229,12 +233,13 @@ class HomeFragment : BaseFragment() {
                         if (isPlayable(videoGroup.link)) {
                             bannerList.add(
                                 CarouselItem(
-                                    imageUrl = BuildConfig.IMAGE_BASE_URL + videoGroup.image,
+                                    imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
                                     caption = videoGroup.link
                                 )
                             )
                         }
                     }
+                }
 
             binding.searchNotFoundLayout?.root?.gone()
             binding.bannersList.setData(bannerList)

@@ -169,6 +169,7 @@
                 app:carouselGravity="CENTER"
                 app:carouselType="SHOWCASE"
                 app:imageScaleType="fitXY"
+                app:autoPlayDelay="5000"
                 app:indicatorMargin="10dp"
                 app:infiniteCarousel="true"
                 app:showNavigationButtons="false"
