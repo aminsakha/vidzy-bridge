@@ -26,7 +26,6 @@ import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.CampaignViewModel
-import ir.kidzyland.story.viewmodel.StoryListViewModel
 
 @AndroidEntryPoint
 class CampaignActivity : BaseActivity() {
@@ -41,7 +40,6 @@ class CampaignActivity : BaseActivity() {
 
     private lateinit var binding: ActivityCampaignBinding
     private val viewModel: CampaignViewModel by viewModels()
-    private val storyViewModel: StoryListViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,6 +78,9 @@ class CampaignActivity : BaseActivity() {
             MusicManager.getInstance().muteMusic()
         }
         viewModel.sendScreenViewEvent(activityName())
+        viewModel.campaignTagTreeId?.let {
+//            viewModel.getUserStoryStatics(it)
+        }
     }
 
     private fun loadData() {
@@ -90,7 +91,7 @@ class CampaignActivity : BaseActivity() {
         setupBlurView()
 
         binding.btnBack.setStoryClickListener {
-            showMainActivity()
+            handleBackPressed()
         }
     }
 
@@ -152,7 +153,8 @@ class CampaignActivity : BaseActivity() {
                 campaignGuidDescription = viewModel.campaignDescription,
                 campaignButtonText = viewModel.campaignButtonTitle,
                 onConfirm = {
-                    viewModel.showList() }
+                    viewModel.showList()
+                }
             )
         )
     }

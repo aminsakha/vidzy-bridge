@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@mipmap/bg_campain_guid" />
+        app:srcCompat="@mipmap/bg_campaign_guid" />
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/listPageBlurView"
@@ -46,10 +46,10 @@
                 android:layout_height="@dimen/row_story_category_width"
                 android:background="@drawable/bg_home_item_white"
                 android:padding="2dp"
+                android:src="@drawable/ic_all_stories_circle"
                 app:layout_constraintBottom_toBottomOf="@id/bgCampaignTitle"
                 app:layout_constraintRight_toRightOf="@id/bgCampaignTitle"
-                app:layout_constraintTop_toTopOf="@id/bgCampaignTitle"
-                android:src="@drawable/ic_all_stories_circle" />
+                app:layout_constraintTop_toTopOf="@id/bgCampaignTitle" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/campaignTitle"
@@ -69,18 +69,18 @@
                 android:id="@+id/campaignStatistics"
                 style="@style/Text.Bold.tertiary"
                 android:layout_width="wrap_content"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:singleLine="true"
-                android:paddingVertical="@dimen/margin_padding_tiny"
-                android:paddingHorizontal="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:background="@drawable/bg_campaign_info_box"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/margin_padding_normal"
+                android:paddingVertical="@dimen/margin_padding_xTiny"
+                android:singleLine="true"
+                android:text="@string/campaign_details_info"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/bgCampaignTitle"
-                tools:text="@string/campaign_details_info" />
-            
+                app:layout_constraintTop_toBottomOf="@+id/bgCampaignTitle" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/storyList"
                 android:layout_width="match_parent"
@@ -88,9 +88,9 @@
                 android:clipToPadding="false"
                 android:fadingEdge="vertical"
                 android:fadingEdgeLength="@dimen/margin_padding_large"
+                android:paddingHorizontal="@dimen/margin_padding_xxxLarge"
                 android:requiresFadingEdge="vertical"
                 android:visibility="invisible"
-                android:paddingHorizontal="@dimen/margin_padding_xxxLarge"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/campaignStatistics"
                 tools:listitem="@layout/row_grid_story" />

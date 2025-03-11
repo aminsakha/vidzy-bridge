@@ -11,24 +11,31 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@mipmap/bg_campain_guid" />
+        app:srcCompat="@mipmap/bg_campaign_guid" />
 
     <ScrollView
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="0dp"
+        app:layout_constraintWidth_percent="0.65"
+        android:layout_marginTop="@dimen/margin_padding_xxLarge"
+        android:layout_marginHorizontal="@dimen/margin_padding_xxxHuge"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@+id/btn_parent"
+        android:background="@drawable/bg_campaign_description_box"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginBottom="@dimen/margin_padding_xxxLarge"
         android:padding="@dimen/margin_padding_xNormal">
 
         <TextView
             android:id="@+id/description"
-            style="@style/Text.Medium.White"
+            style="@style/Text.Bold.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:paddingStart="@dimen/margin_padding_xxLarge"
-            android:paddingEnd="@dimen/margin_padding_xxLarge"
+            tools:text="@string/text_story_text"
+            android:paddingTop="@dimen/margin_padding_normal"
+            android:paddingBottom="@dimen/margin_padding_xxLarge"
             android:textSize="@dimen/text_size_xNormal" />
 
     </ScrollView>

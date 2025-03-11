@@ -317,7 +317,6 @@ class HomeActivity : BaseActivity() {
 
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(index)
-        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign" // todo it will remove
 
 //        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
 //        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="

@@ -12,7 +12,6 @@ import ir.kidzyland.story.databinding.FragmentCampaignListBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.activity.StoryDetailsActivity
 import ir.kidzyland.story.view.adapter.GridCampaignStoryListAdapter
-import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -91,7 +90,7 @@ class CampaignListFragment : BaseFragment() {
 
         campaignStories.observe(viewLifecycleOwner) { stories ->
             binding.storyList.adapter?.let {
-                (it as GridStoryListAdapter).addAll(stories)
+                (it as GridCampaignStoryListAdapter).addAll(stories)
             }
         }
     }

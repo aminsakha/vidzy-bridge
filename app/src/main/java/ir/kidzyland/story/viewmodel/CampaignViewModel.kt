@@ -35,7 +35,7 @@ class CampaignViewModel @Inject constructor(
     var _userStoryDoneListIds: MutableList<Long> = mutableListOf()
     val campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
 
-    private var campaignTagTreeId: String? = null
+    var campaignTagTreeId: String? = null
     private var hasMoreStories = true
     private var pageNum = 1
     private var getStoriesJob: Job? = null
@@ -95,7 +95,7 @@ class CampaignViewModel @Inject constructor(
         }
     }
 
-    private fun getUserStoryStatics(tagTreeId: String?) {
+    fun getUserStoryStatics(tagTreeId: String?) {
         startLoading()
         viewModelScope.launch {
 
@@ -157,7 +157,8 @@ class CampaignViewModel @Inject constructor(
                         }
 
                         items.map {
-                            it.isDoneInCampaign = (_userStoryDoneListIds.contains(element = it.entityId))
+                            it.isDoneInCampaign =
+                                (_userStoryDoneListIds.contains(element = it.entityId))
                         }
 
                         campaignStories.value = items.toMutableList()
