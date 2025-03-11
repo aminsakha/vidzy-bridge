@@ -23,6 +23,7 @@ import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
@@ -302,10 +303,16 @@ internal fun Children.toDomain(): Tag {
  * Banner
  */
 internal fun BannerItem.toDomain(): Banner {
+
+    val bannerType = when (fields?.bannerType?.value) {
+        "0" -> BannerType.NEWS
+        else -> BannerType.SLIDER
+    }
+
     return Banner(
         id = id,
         entityId = entityId,
-        bannerType = fields?.bannerType?.value,
+        bannerType = bannerType,
         description = fields?.description?.value,
         file = fields?.file?.value,
         fileType = fields?.fileType?.value,

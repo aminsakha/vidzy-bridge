@@ -10,6 +10,7 @@ import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
@@ -225,8 +226,8 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getAllBanners(): Result<List<Banner>> {
-        return remoteStoryDataSource.getAllBanners()
+    suspend fun getAllBanners(type: BannerType): Result<List<Banner>> {
+        return remoteStoryDataSource.getAllBanners(type)
     }
 
     fun getQueryStories(code: String, category: String): Flow<Result<List<SingleStory>>> {

@@ -69,7 +69,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private var sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
 
     fun setSlidePadding(
-        slidePaddingDP: Int
+        slidePaddingDP: Int,
     ) {
         sidePadding = slidePaddingDP
         pagerMargin = sidePadding / 3
@@ -174,10 +174,10 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     fun slideToNextPage() {
         try {
-            if (currentPageNumber < slideCount)
+            if (currentPageNumber < (slideCount - 1))
                 currentPageNumber += 1
             else
-                currentPageNumber = 1
+                currentPageNumber = 0
             viewPager.setCurrentItem(currentPageNumber, true)
             handler.removeCallbacksAndMessages(null)
         } catch (e: Exception) {

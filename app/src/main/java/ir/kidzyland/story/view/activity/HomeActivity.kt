@@ -5,11 +5,16 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -30,6 +35,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.animateImageChange
 import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.fadeIn
 import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
@@ -37,8 +43,10 @@ import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -61,6 +69,7 @@ class HomeActivity : BaseActivity() {
     private var backedOnce = false
 
     private val viewModel: HomeViewModel by viewModels()
+
     private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -191,6 +200,9 @@ class HomeActivity : BaseActivity() {
         if (!viewModel.isCategoriesLoaded()) {
             viewModel.getCategories()
         }
+
+        if (!viewModel.isSlidersLoaded())
+            viewModel.getSliders()
     }
 
 
@@ -209,6 +221,20 @@ class HomeActivity : BaseActivity() {
     private fun initView() {
         binding.apply {
             // toggle bg song
+
+            binding.slider.setSlidePadding(0)
+            binding.slider.setOnPageChanged {
+
+            }
+
+            binding.slider.setItemClickListener { _, _, index, _ ->
+                viewModel.sendBannerClickedEvent()
+                handleSliderAction(index)
+            }
+
+            binding.slider.setOnViewPagerClicked {
+                // nothing
+            }
 
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
@@ -280,6 +306,34 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    private fun handleSliderAction(index: Int) {
+        val banner = viewModel.getSelectedSlider(index)
+
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
+
+        if (!banner?.link.isNullOrEmpty()) {
+            if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
+                handleDeepLink(banner.link!!, banner.link!!.toUri())
+            } else {
+                banner?.link?.let { openUrlInBrowser(it) }
+            }
+        } else if (!banner?.productIds.isNullOrEmpty()) {
+            viewModel.startLoading()
+            banner?.productIds?.first()?.toLong()?.let {
+                StoryDetailsActivity.showStory(
+                    this@HomeActivity,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                )
+            }.also {
+                viewModel.stopLoading()
+            }
+        }
+    }
+
     private fun setUpNightModeButton(nightMode: String) {
         when (nightMode) {
             NightMode.NIGHT.name -> {
@@ -287,6 +341,12 @@ class HomeActivity : BaseActivity() {
                     setIcon(R.drawable.ic_nm_moon)
                     setStoryClickListener {
                         changeNighMode(NightMode.DAY)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_day,
+                            iconRes = R.drawable.ic_sun_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
                     }
                 }
             }
@@ -296,6 +356,12 @@ class HomeActivity : BaseActivity() {
                     setIcon(R.drawable.ic_nm_sun)
                     setStoryClickListener {
                         changeNighMode(NightMode.AUTO)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_auto,
+                            iconRes = R.drawable.ic_auto_night_mode_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
                     }
                 }
             }
@@ -305,6 +371,12 @@ class HomeActivity : BaseActivity() {
                     setIcon(R.drawable.ic_nm_sun_moon)
                     setStoryClickListener {
                         changeNighMode(NightMode.NIGHT)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_night,
+                            iconRes = R.drawable.ic_moon_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
                     }
                 }
             }
@@ -313,6 +385,22 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun initObservers() {
+
+        viewModel.sliders.observe(this) { sliders ->
+            if (sliders.isEmpty()) {
+                binding.slider.gone()
+            } else {
+                binding.slider.show()
+                binding.slider.removeAllViews()
+                binding.slider.addSlides(sliders.map { bannerModel ->
+                    Slide(createImageUrlFromHash(bannerModel.image))
+                })
+                binding.slider.setAutoSlide(true)
+                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                    .playOn(binding.slider)
+                binding.slider.unFade()
+            }
+        }
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()
