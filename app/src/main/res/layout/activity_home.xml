@@ -70,7 +70,7 @@
         android:layout_height="match_parent"
         android:paddingLeft="0dp"
         android:paddingRight="0dp"
-        android:paddingTop="@dimen/content_top_padding"
+        android:paddingTop="0dp"
         android:paddingBottom="@dimen/margin_padding_xxxLarge"
         android:clipToPadding="false"
         android:layout_marginHorizontal="@dimen/appintro_statusbar_height"
@@ -89,7 +89,7 @@
                 android:layout_height="0dp"
                 app:layout_constraintDimensionRatio="h, 18:4"
                 app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginTop="@dimen/content_top_padding"
+                android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginHorizontal="@dimen/margin_padding_small"
                 android:alpha="0"
                 android:clickable="true"
@@ -102,11 +102,12 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/categoryList"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                app:layout_constraintHeight_min="600dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintHeight_min="700dp"
                 android:clipToPadding="true"
                 android:nestedScrollingEnabled="false"
                 android:layout_marginTop="@dimen/content_top_padding"
+                android:layout_marginBottom="@dimen/margin_padding_normal"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/slider"
@@ -115,11 +116,6 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.core.widget.NestedScrollView>
-
-
-
-
-
 
     <!-- Search-->
     <ir.kidzyland.story.view.widget.ImageButton
