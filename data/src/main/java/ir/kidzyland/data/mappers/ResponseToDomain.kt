@@ -344,8 +344,8 @@ internal fun Children.toDomain(): Tag {
 internal fun BannerItem.toDomain(): Banner {
 
     val bannerType = when (fields?.bannerType?.value) {
-        "0" -> BannerType.NEWS
-        else -> BannerType.SLIDER
+        "0" -> BannerType.SLIDER_NEWS
+        else -> BannerType.BANNER_HOME
     }
 
     return Banner(

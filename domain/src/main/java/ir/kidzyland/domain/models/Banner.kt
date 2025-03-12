@@ -16,6 +16,6 @@ data class Banner(
 )
 
 enum class BannerType {
-    SLIDER,
-    NEWS,
+    SLIDER_NEWS,
+    BANNER_HOME,
 }
