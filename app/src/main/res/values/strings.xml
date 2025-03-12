@@ -201,6 +201,7 @@
 
     <!-- Campaign-->
     <string name="campaign_details_info"> تا قصه عیدانه گوش دادی</string>
+    <string name="campaign_details_info_zero"> هنوز قصه‌ای گوش ندادی!</string>
 
     <!-- rating-->
     <string name="rating_dialog_text">این داستان رو چقدر دوست داشتی؟</string>

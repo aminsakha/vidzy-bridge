@@ -31,8 +31,9 @@ class CampaignViewModel @Inject constructor(
     val campaignButtonTitle: MutableLiveData<String?> = MutableLiveData()
     val campaignTitle: MutableLiveData<String> = MutableLiveData()
     val userStoryDoneCount: MutableLiveData<Int> = MutableLiveData()
-    val userStoryDoneListIds: MutableLiveData<List<Long>> = MutableLiveData()
-    var _userStoryDoneListIds: MutableList<Long> = mutableListOf()
+    val userStoryDoneListIds: MutableLiveData<MutableList<Long>> = MutableLiveData()
+    private var _userStoryDoneListIds: MutableList<Long> = mutableListOf()
+    var storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>> = MutableLiveData()
     val campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
 
     var campaignTagTreeId: String? = null
@@ -47,6 +48,7 @@ class CampaignViewModel @Inject constructor(
 
     init {
         isMute.value = MusicManager.getInstance().isMute
+        storyDoubleDialogShowedList.value = mutableListOf()
         showGuid()
 //        sendOpenNewsPageEvent()
     }

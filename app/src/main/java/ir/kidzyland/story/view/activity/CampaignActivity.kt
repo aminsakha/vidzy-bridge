@@ -13,6 +13,7 @@ import ir.kidzyland.story.databinding.ActivityCampaignBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.fragment.BaseFragment
 import ir.kidzyland.story.view.fragment.CampaignGuidFragment
 import ir.kidzyland.story.view.fragment.CampaignListFragment
@@ -165,10 +166,11 @@ class CampaignActivity : BaseActivity() {
                 viewModel.campaignTitle,
                 viewModel.userStoryDoneCount,
                 viewModel.userStoryDoneListIds,
+                viewModel.storyDoubleDialogShowedList,
                 viewModel.campaignStories,
-                onConfirm = { },
+                onDoublePlay = { showDoublePlayDialog()},
+                onCampaignDone = {showCampaignDoneDialog() },
                 onLoadMoreStories = { viewModel.getAllCampaignStories()},
-
             ))
     }
 
@@ -182,6 +184,30 @@ class CampaignActivity : BaseActivity() {
 
     private fun showLoading() {
         binding.loading.start()
+    }
+
+    private fun showDoublePlayDialog() {
+            DialogManager.showCampaignDoubleWarningDialog(
+                this,
+              getString(R.string.dialog_campaign_warning_title),
+              getString(R.string.dialog_campaign_warning_description),
+                onDismiss = {
+                },
+                true,
+                isNightMode()
+            )
+    }
+
+    private fun showCampaignDoneDialog() {
+            DialogManager.showCampaignDoneDialog(
+                this,
+              getString(R.string.dialog_campaign_done_title),
+              getString(R.string.dialog_campaign_done_description),
+                onDismiss = {
+                },
+                true,
+                isNightMode()
+            )
     }
 
     private fun showInternetError() {

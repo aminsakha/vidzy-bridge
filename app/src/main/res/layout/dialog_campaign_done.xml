@@ -27,12 +27,12 @@
         android:background="@drawable/shadow_bottom_round"
         android:layout_marginHorizontal="6dp"
         android:layout_marginBottom="3dp"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
-        app:layout_constraintBottom_toBottomOf="@+id/bgDialogUpdate"/>
+        app:layout_constraintEnd_toEndOf="@id/bgDialog"
+        app:layout_constraintStart_toStartOf="@id/bgDialog"
+        app:layout_constraintBottom_toBottomOf="@+id/bgDialog"/>
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/bgDialogUpdate"
+        android:id="@+id/bgDialog"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:adjustViewBounds="true"
@@ -53,9 +53,9 @@
         android:layout_marginTop="@dimen/margin_padding_normal"
         app:layout_constraintWidth_percent="0.2"
         app:layout_constraintDimensionRatio="h,209:154"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
-        app:layout_constraintTop_toTopOf="@+id/bgDialogUpdate"
+        app:layout_constraintEnd_toEndOf="@id/bgDialog"
+        app:layout_constraintStart_toStartOf="@id/bgDialog"
+        app:layout_constraintTop_toTopOf="@+id/bgDialog"
         app:srcCompat="@mipmap/campaign_done" />
 
 
@@ -66,12 +66,12 @@
         android:orientation="vertical"
         android:paddingLeft="@dimen/margin_padding_normal"
         android:paddingRight="@dimen/margin_padding_normal"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
+        app:layout_constraintEnd_toEndOf="@id/bgDialog"
+        app:layout_constraintStart_toStartOf="@id/bgDialog"
         app:layout_constraintTop_toBottomOf="@+id/ic_warning">
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/updateTitle"
+            android:id="@+id/dialogTitle"
             style="@style/Text.Bold.Secondary"
             android:paddingLeft="@dimen/margin_padding_xNormal"
             android:paddingTop="@dimen/margin_padding_small"
@@ -84,7 +84,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/updateDescription"
+            android:id="@+id/dialogDescription"
             style="@style/Text.Medium.Dark"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,7 +96,7 @@
             android:textSize="@dimen/text_size_normal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/updateTitle" />
+            app:layout_constraintTop_toBottomOf="@+id/dialogTitle" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -108,8 +108,8 @@
         android:layout_marginTop="18dp"
         android:adjustViewBounds="true"
         android:scaleType="fitXY"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
-        app:layout_constraintTop_toTopOf="@id/bgDialogUpdate"
+        app:layout_constraintStart_toStartOf="@id/bgDialog"
+        app:layout_constraintTop_toTopOf="@id/bgDialog"
         app:srcCompat="@drawable/ic_close" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

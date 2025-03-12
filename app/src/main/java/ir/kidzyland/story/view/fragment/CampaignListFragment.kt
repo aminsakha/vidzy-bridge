@@ -24,24 +24,31 @@ class CampaignListFragment : BaseFragment() {
 
     private var campaignTitle: MutableLiveData<String> = MutableLiveData()
     private var userStoryDoneCount: MutableLiveData<Int> = MutableLiveData()
-    private var userStoryDoneListIds: MutableLiveData<List<Long>> = MutableLiveData()
+    private var userStoryDoneListIds: MutableLiveData<MutableList<Long>> = MutableLiveData()
+    private var storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>> = MutableLiveData()
     private var campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    private var onConfirm: (() -> Unit)? = null
+    private var onDoublePlay: (() -> Unit)? = null
+    private var onCampaignDone: (() -> Unit)? = null
     private var onLoadMoreStories: (() -> Unit)? = null
 
     fun setInitialData(
         campaignTitle: MutableLiveData<String>,
         userStoryDoneCount: MutableLiveData<Int>,
-        userStoryDoneListIds: MutableLiveData<List<Long>>,
+        userStoryDoneListIds: MutableLiveData<MutableList<Long>>,
+        storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>>,
         campaignStories: MutableLiveData<MutableList<StoryModel>>,
-        onConfirm: () -> Unit,
+        onDoublePlay: () -> Unit,
+        onCampaignDone: () -> Unit,
         onLoadMoreStories: () -> Unit,
+
     ): BaseFragment {
         this.campaignTitle = campaignTitle
         this.userStoryDoneCount = userStoryDoneCount
         this.userStoryDoneListIds = userStoryDoneListIds
+        this.storyDoubleDialogShowedList = storyDoubleDialogShowedList
         this.campaignStories = campaignStories
-        this.onConfirm = onConfirm
+        this.onDoublePlay = onDoublePlay
+        this.onCampaignDone = onCampaignDone
         this.onLoadMoreStories = onLoadMoreStories
         return this
     }
@@ -77,11 +84,15 @@ class CampaignListFragment : BaseFragment() {
 
         userStoryDoneCount.observe(viewLifecycleOwner) {
             binding.campaignStatistics.text =
-                buildString {
-                    append(it)
-                    append(" ")
-                    append(activity?.getString(R.string.campaign_details_info))
-                }
+
+                if (it == 0) {
+                    activity?.getString(R.string.campaign_details_info_zero)
+                } else
+                    buildString {
+                        append(it)
+                        append(" ")
+                        append(activity?.getString(R.string.campaign_details_info))
+                    }
         }
 
         userStoryDoneListIds.observe(viewLifecycleOwner) {
@@ -114,13 +125,20 @@ class CampaignListFragment : BaseFragment() {
 
                 storyList.adapter =
                     GridCampaignStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                        activity?.let {
-                            StoryDetailsActivity.showStory(
-                                it,
-                                story.entityId,
-                                storyStationType = EventManager.StoryStationType.FROM_CAMPAIGN_ACTIVITY,
-                                isCampaign = true
-                            )
+                        if (story.isDoneInCampaign &&
+                            storyDoubleDialogShowedList.value?.contains(story.entityId) == true){
+                            storyDoubleDialogShowedList.value!!.add(story.entityId)
+                            onDoublePlay?.invoke()
+
+                        }else{
+                            activity?.let {
+                                StoryDetailsActivity.showStory(
+                                    it,
+                                    story.entityId,
+                                    storyStationType = EventManager.StoryStationType.FROM_CAMPAIGN_ACTIVITY,
+                                    isCampaign = true
+                                )
+                            }
                         }
                     })
 
