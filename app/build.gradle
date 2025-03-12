@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 4
-def versionMinor = 7
+def versionMinor = 8
 def versionPatch = 0
 def versionDebug = 0
 
@@ -260,7 +260,7 @@ dependencies {
 
     implementation "jp.wasabeef:blurry:4.0.1"
 
-    implementation "fr.tvbarthel.blurdialogfragment:lib:2.2.0"
+//    implementation "fr.tvbarthel.blurdialogfragment:lib:2.2.0"
 
     implementation deps.persian_date
 
