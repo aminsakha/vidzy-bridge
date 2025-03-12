@@ -14,6 +14,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -28,7 +29,6 @@ import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.isTVDevice
@@ -71,6 +71,9 @@ class HomeFragment : BaseFragment() {
 
     private val viewModel: HomeViewModel by viewModels()
 
+    var zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
+
     private val DEEPLINK_DOMAIN = "kidzy.land"
 
 
@@ -99,7 +102,17 @@ class HomeFragment : BaseFragment() {
         initObservers()
     }
 
+    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): HomeFragment {
+        this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
+        return this
+    }
+
     private fun initObservers() {
+
+        this.zypodCollaborationSubscriptionActivated.observe(viewLifecycleOwner) {
+            if (it)
+                viewModel.updateActiveSubscriptionStatus()
+        }
 
         viewModel.errorEvent.observe(viewLifecycleOwner) { error ->
             error.showToast(requireActivity())

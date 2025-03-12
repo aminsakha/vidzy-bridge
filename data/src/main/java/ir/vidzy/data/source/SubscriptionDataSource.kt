@@ -494,7 +494,7 @@ class SubscriptionDataSource @Inject constructor(
                         vidzyPreferences.lastFamilyCheckTimeForZypodCollaboration =
                             System.currentTimeMillis()
                     }
-                    Result.Success(true)
+                    Result.Success(it)
                 } ?: kotlin.run {
                     Result.Error(Error.NotFound)
                 }
