@@ -248,7 +248,7 @@ class HomeViewModel @Inject constructor(
      * update subscription status each time main opens
      */
 
-    private fun updateActiveSubscriptionStatus() {
+    fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {

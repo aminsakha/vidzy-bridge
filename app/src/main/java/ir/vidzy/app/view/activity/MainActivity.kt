@@ -204,12 +204,12 @@ class MainActivity : BaseActivity() {
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {
                     animateSelectedNavIcon(binding.btnShowHome)
-                    showFragment(HomeFragment())
+                    showFragment(HomeFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated))
                 }
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(ProfileFragment())
+                    showFragment(ProfileFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated))
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
@@ -416,12 +416,11 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        Logger.d("javad", "onResume")
-
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.checkForSubscriptionAndAppUpdate(this)
         viewModel.checkFirstTimeGettingPatentSetting()
+        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onStart() {

@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -29,6 +30,7 @@ import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
 import ir.vidzy.domain.model.TimerModel
@@ -48,6 +50,8 @@ class ProfileFragment : BaseFragment() {
 
     private lateinit var binding: FragmentProfileBinding
 
+    var zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -64,6 +68,11 @@ class ProfileFragment : BaseFragment() {
 
         initViews()
         initObservers()
+    }
+
+    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): ProfileFragment {
+        this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
+        return this
     }
 
 
@@ -261,6 +270,11 @@ class ProfileFragment : BaseFragment() {
 
 
     private fun initObservers() {
+
+        this.zypodCollaborationSubscriptionActivated.observe(viewLifecycleOwner) {
+            if (it)
+                viewModel.updateActiveSubscriptionStatus()
+        }
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it)

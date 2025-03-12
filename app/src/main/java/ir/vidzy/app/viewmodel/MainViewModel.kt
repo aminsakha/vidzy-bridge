@@ -187,16 +187,13 @@ class MainViewModel @Inject constructor(
      * update subscription status each time main opens
      */
 
-    private fun updateActiveSubscriptionStatus(context: Context) {
+    fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
                     if (!hasPremiumService.value!!)
-                        checkAndActiveZypodCollaborationSubscription(context)
-                    else
-                        getPromotionBanner(context)
-
+                        checkAndActiveZypodCollaborationSubscription()
                 }
 
                 is Result.Error -> {
@@ -230,7 +227,7 @@ class MainViewModel @Inject constructor(
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
                         } else {
-                            updateActiveSubscriptionStatus(context)
+                            getPromotionBanner(context)
                         }
                     }
                 }
@@ -387,19 +384,16 @@ class MainViewModel @Inject constructor(
      * zypod collaboration
      */
 
-    private fun checkAndActiveZypodCollaborationSubscription(context: Context) {
+    private fun checkAndActiveZypodCollaborationSubscription() {
         viewModelScope.launch {
             when (val result =
                 subscriptionRepositoryUseCase.checkAndActiveZypodCollaborationSubscription()) {
                 is Result.Success -> {
                     zypodCollaborationSubscriptionActivated.value = result.data
-                    if (!result.data) getPromotionBanner(context) else hasPremiumService.value =
-                        true
                 }
 
                 else -> {
                     zypodCollaborationSubscriptionActivated.value = false
-                    getPromotionBanner(context)
                 }
             }
         }
