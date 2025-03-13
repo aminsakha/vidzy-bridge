@@ -221,7 +221,8 @@ internal fun GuidItem.toDomain(): CampaignGuid {
     return CampaignGuid(
         title.value,
         guidDescription.value,
-        categoryId.value,
+        tagTreeId.value,
+        tagTree.value,
         link?.value,
         buttonTitle?.value,
         isActive = try {

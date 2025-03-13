@@ -227,7 +227,8 @@ internal fun CampaignGuid.toPresentation(): CampaignGuidModel {
     return CampaignGuidModel(
         title,
         guidDescription,
-        categoryId,
+        tagTreeId,
+        tagTreeName,
         buttonTitle,
         link,
         isActive,

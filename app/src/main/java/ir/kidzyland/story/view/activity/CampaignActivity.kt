@@ -86,6 +86,9 @@ class CampaignActivity : BaseActivity() {
 
     private fun loadData() {
         viewModel.getGuid()
+        viewModel.campaignTagTreeId?.let {
+            viewModel.getUserStoryStatics(viewModel.campaignTagTreeId)
+        }
     }
 
     private fun initViews() {

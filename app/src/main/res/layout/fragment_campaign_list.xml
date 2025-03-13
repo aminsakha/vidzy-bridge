@@ -73,6 +73,7 @@
                 android:background="@drawable/bg_campaign_info_box"
                 android:ellipsize="end"
                 android:gravity="center"
+                android:visibility="gone"
                 android:paddingHorizontal="@dimen/margin_padding_normal"
                 android:paddingVertical="@dimen/margin_padding_xTiny"
                 android:singleLine="true"
@@ -90,7 +91,7 @@
                 android:fadingEdgeLength="@dimen/margin_padding_large"
                 android:paddingHorizontal="@dimen/margin_padding_xxxLarge"
                 android:requiresFadingEdge="vertical"
-                android:visibility="invisible"
+                android:visibility="visible"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/campaignStatistics"
                 tools:listitem="@layout/row_grid_story" />

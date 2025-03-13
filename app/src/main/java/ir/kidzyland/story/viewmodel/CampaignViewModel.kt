@@ -37,6 +37,7 @@ class CampaignViewModel @Inject constructor(
     val campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
 
     var campaignTagTreeId: String? = null
+    private var campaignTagTreeName: String? = null
     private var hasMoreStories = true
     private var pageNum = 1
     private var getStoriesJob: Job? = null
@@ -82,7 +83,8 @@ class CampaignViewModel @Inject constructor(
                         campaignTitle.value = it.title
                         campaignDescription.value = it.guidDescription
                         campaignButtonTitle.value = it.buttonTitle
-                        campaignTagTreeId = it.categoryId
+                        campaignTagTreeId = it.tagTreeId
+                        campaignTagTreeName = it.tagTreeName
                     }
                 }
 
@@ -140,7 +142,7 @@ class CampaignViewModel @Inject constructor(
         getStoriesJob = campaignRepositoryUseCases.getAllCampaignStories(
             page = pageNum,
             pageSize = 15,
-            campaignTagTreeId.toString()
+            campaignTagTreeName.toString()
 
         ).onEach { result ->
             when (result) {

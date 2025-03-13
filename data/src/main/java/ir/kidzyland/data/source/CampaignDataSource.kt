@@ -50,7 +50,7 @@ class CampaignDataSource @Inject constructor(
                     Result.Success(userStoryStatics)
                 }
 
-                Result.Error(Error.Empty)
+                Result.Success(UserStoryStatics(mutableListOf(),0))
             }
 
             is NetworkResponse.NetworkError -> {
