@@ -122,7 +122,6 @@ object DialogManager {
         description: String?,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -131,8 +130,7 @@ object DialogManager {
                     title,
                     description,
                     onDismiss,
-                    closeDialogWhenClickOutside,
-                    nightMode
+                    closeDialogWhenClickOutside
                 ),
                 "CampaignDoubleWarningDialogFragment",
             )
@@ -145,7 +143,6 @@ object DialogManager {
         description: String?,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -154,8 +151,7 @@ object DialogManager {
                     title,
                     description,
                     onDismiss,
-                    closeDialogWhenClickOutside,
-                    nightMode
+                    closeDialogWhenClickOutside
                 ),
                 "CampaignDoneDialogFragment",
             )

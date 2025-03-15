@@ -1,7 +1,6 @@
 package ir.kidzyland.story.view.adapter
 
 import android.view.LayoutInflater
-import android.view.View.GONE
 import android.view.View.INVISIBLE
 import android.view.View.VISIBLE
 import android.view.ViewGroup
@@ -55,12 +54,6 @@ class GridCampaignStoryListAdapter(
                 )
 
                 parentCard.setStoryClickListener { onClick(story) }
-
-                if (story.episode != null) {
-                    episode.visibility = VISIBLE
-                    episode.text = story.episode
-                } else
-                    episode.visibility = GONE
 
                 icDone.visibility = if (story.isDoneInCampaign) VISIBLE else INVISIBLE
 

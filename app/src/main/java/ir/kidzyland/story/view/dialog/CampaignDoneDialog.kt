@@ -17,7 +17,6 @@ class CampaignDoneDialog : BaseDialog() {
     private var description: String? = null
     private lateinit var onDismiss: () -> Unit
     private var closeDialogWhenClickOutside = false
-    private var nightMode: Boolean = false
     private lateinit var binding: DialogCampaignDoneBinding
 
     fun setValues(
@@ -32,7 +31,6 @@ class CampaignDoneDialog : BaseDialog() {
         this.description = description
         this.onDismiss = onDismiss
         this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
-        this.nightMode = nightMode
         return this
     }
 

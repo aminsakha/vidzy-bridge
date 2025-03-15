@@ -6,10 +6,8 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogCampaignDoubleBinding
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
@@ -19,7 +17,6 @@ class CampaignDoubleWarningDialog : BaseDialog() {
     private var description: String? = null
     private lateinit var onDismiss: () -> Unit
     private var closeDialogWhenClickOutside = false
-    private var nightMode: Boolean = false
     private lateinit var binding: DialogCampaignDoubleBinding
 
 
@@ -28,14 +25,12 @@ class CampaignDoubleWarningDialog : BaseDialog() {
         description: String?,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean = false
     ): CampaignDoubleWarningDialog {
 
         this.title = title
         this.description = description
         this.onDismiss = onDismiss
         this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
-        this.nightMode = nightMode
         return this
     }
 
@@ -77,24 +72,6 @@ class CampaignDoubleWarningDialog : BaseDialog() {
 
         binding.bgDialogUpdate.setOnClickListener { }
 
-        binding.bgDialogUpdate.setImageResource(
-            if (nightMode)
-                R.drawable.bg_dialog_night
-            else
-                R.drawable.bg_dialog_day
-
-        )
-
-        binding.updateTitle.setTextColor(
-            ContextCompat.getColor(
-                binding.updateTitle.context,
-
-                if (nightMode)
-                    R.color.white
-                else
-                    R.color.primaryText
-            )
-        )
     }
 
     override fun onDismiss(dialog: DialogInterface) {

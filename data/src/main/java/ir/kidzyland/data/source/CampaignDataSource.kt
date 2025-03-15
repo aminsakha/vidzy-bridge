@@ -1,9 +1,11 @@
 package ir.kidzyland.data.source
 
+import android.text.TextUtils
 import ir.kidzyland.data.api.CampaignApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.CampaignGuid
@@ -16,6 +18,7 @@ import javax.inject.Inject
 class CampaignDataSource @Inject constructor(
     private val campaignApiService: CampaignApiService,
     private val storyApiService: StoryApiService,
+    private val storyPreferences: StoryPreferences,
 ) {
 
     suspend fun getAllGuid(): Result<List<CampaignGuid?>> {
@@ -48,9 +51,9 @@ class CampaignDataSource @Inject constructor(
                 item?.let {
                     val userStoryStatics = item.toDomain()
                     Result.Success(userStoryStatics)
+                } ?: run {
+                    Result.Success(UserStoryStatics(mutableListOf(), 0))
                 }
-
-                Result.Success(UserStoryStatics(mutableListOf(),0))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -106,5 +109,11 @@ class CampaignDataSource @Inject constructor(
                 }
             )
         }
+    }
+
+    fun isUserLogin(): Boolean {
+        return storyPreferences.userToken?.let {
+            !TextUtils.isEmpty(storyPreferences.userToken)
+        } ?: run { false }
     }
 }

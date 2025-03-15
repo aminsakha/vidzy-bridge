@@ -85,9 +85,10 @@ class CampaignActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        viewModel.getGuid()
-        viewModel.campaignTagTreeId?.let {
+        if (viewModel.isLisState()) {
             viewModel.getUserStoryStatics(viewModel.campaignTagTreeId)
+        } else {
+            viewModel.getGuid()
         }
     }
 
@@ -126,6 +127,18 @@ class CampaignActivity : BaseActivity() {
                 CampaignViewModel.CampaignState.GUID -> showGuidFragment()
                 CampaignViewModel.CampaignState.LIST -> showCampaignListFragment()
                 else -> {}
+            }
+        }
+
+        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+            if (notLoggedIn) {
+                viewModel.showList()
+
+            } else {
+                showLoginActivity(
+                    true,
+                    notLoginText = getString(R.string.dialog_campaign_login)
+                )
             }
         }
 
@@ -171,10 +184,11 @@ class CampaignActivity : BaseActivity() {
                 viewModel.userStoryDoneListIds,
                 viewModel.storyDoubleDialogShowedList,
                 viewModel.campaignStories,
-                onDoublePlay = { showDoublePlayDialog()},
-                onCampaignDone = {showCampaignDoneDialog() },
-                onLoadMoreStories = { viewModel.getAllCampaignStories()},
-            ))
+                onDoublePlay = { showDoublePlayDialog() },
+                onCampaignDone = { showCampaignDoneDialog() },
+                onLoadMoreStories = { viewModel.getAllCampaignStories() },
+            )
+        )
     }
 
     private fun showFragment(fragment: BaseFragment) {
@@ -190,27 +204,25 @@ class CampaignActivity : BaseActivity() {
     }
 
     private fun showDoublePlayDialog() {
-            DialogManager.showCampaignDoubleWarningDialog(
-                this,
-              getString(R.string.dialog_campaign_warning_title),
-              getString(R.string.dialog_campaign_warning_description),
-                onDismiss = {
-                },
-                true,
-                isNightMode()
-            )
+        DialogManager.showCampaignDoubleWarningDialog(
+            this,
+            getString(R.string.dialog_campaign_warning_title),
+            getString(R.string.dialog_campaign_warning_description),
+            onDismiss = {
+            },
+            true,
+        )
     }
 
     private fun showCampaignDoneDialog() {
-            DialogManager.showCampaignDoneDialog(
-                this,
-              getString(R.string.dialog_campaign_done_title),
-              getString(R.string.dialog_campaign_done_description),
-                onDismiss = {
-                },
-                true,
-                isNightMode()
-            )
+        DialogManager.showCampaignDoneDialog(
+            this,
+            getString(R.string.dialog_campaign_done_title),
+            getString(R.string.dialog_campaign_done_description),
+            onDismiss = {
+            },
+            true,
+        )
     }
 
     private fun showInternetError() {
