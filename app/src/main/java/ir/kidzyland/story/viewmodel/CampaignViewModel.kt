@@ -31,8 +31,8 @@ class CampaignViewModel @Inject constructor(
     val campaignButtonTitle: MutableLiveData<String?> = MutableLiveData()
     val campaignTitle: MutableLiveData<String> = MutableLiveData()
     val userStoryDoneCount: MutableLiveData<Int> = MutableLiveData()
-    val userStoryDoneListIds: MutableLiveData<MutableList<Long>> = MutableLiveData()
-    private var _userStoryDoneListIds: MutableList<Long> = mutableListOf()
+    val userStoryDoneListIds: MutableLiveData<MutableList<Long?>> = MutableLiveData()
+    private var _userStoryDoneListIds: MutableList<Long?> = mutableListOf()
     var storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>> = MutableLiveData()
     val campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
 
@@ -51,7 +51,6 @@ class CampaignViewModel @Inject constructor(
         isMute.value = MusicManager.getInstance().isMute
         storyDoubleDialogShowedList.value = mutableListOf()
         showGuid()
-//        sendOpenNewsPageEvent()
     }
 
     fun showGuid() {
@@ -59,9 +58,8 @@ class CampaignViewModel @Inject constructor(
     }
 
     fun showList() {
-//        getUserStoryStatics(campaignTagTreeId)
+        getUserStoryStatics(campaignTagTreeId)
         changeState(CampaignState.LIST)
-        getAllCampaignStories()
     }
 
     private fun changeState(newState: CampaignState) {
@@ -110,16 +108,17 @@ class CampaignViewModel @Inject constructor(
                     userStoryDoneListIds.value = result.data.storyIds
                     _userStoryDoneListIds.clear()
                     _userStoryDoneListIds.addAll(result.data.storyIds)
-                    changeState(CampaignState.LIST)
                     getAllCampaignStories()
                 }
 
                 is Result.Error -> {
-                    when (result.error) {
-                        is Error.NotFound -> campaignEmptyStateCause.postValue(EmptyStateCause.Data)
-                        is Error.Internet -> campaignEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        else -> campaignEmptyStateCause.postValue(EmptyStateCause.Server)
-                    }
+//                    when (result.error) {
+//                        is Error.NotFound -> campaignEmptyStateCause.postValue(EmptyStateCause.Data)
+//                        is Error.Internet -> campaignEmptyStateCause.postValue(EmptyStateCause.Internet)
+//                        else -> campaignEmptyStateCause.postValue(EmptyStateCause.Server)
+//                    }
+
+                    getAllCampaignStories()
                 }
 
                 else -> {}

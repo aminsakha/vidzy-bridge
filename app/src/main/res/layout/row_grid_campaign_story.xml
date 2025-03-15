@@ -58,21 +58,6 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/episode"
-                    style="@style/Text.Bold"
-                    android:layout_width="24dp"
-                    android:background="@drawable/bg_box_top_round"
-                    android:gravity="center"
-                    android:paddingBottom="12dp"
-                    android:singleLine="true"
-                    tools:text="56"
-                    app:layout_constraintBottom_toBottomOf="@id/storyImage"
-                    app:layout_constraintHorizontal_bias="0.07"
-                    app:layout_constraintLeft_toLeftOf="parent"
-                    app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/storyImage" />
-
-                <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/txtTitle"
                     style="@style/Text.Medium.Tertiary"
                     selectable="@{true}"
@@ -105,11 +90,10 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/icDone"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_marginLeft="2dp"
-            android:layout_marginTop="2dp"
-            android:layout_marginRight="2dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:paddingTop="4dp"
+            android:paddingLeft="4dp"
             android:elevation="4dp"
             android:visibility="visible"
             app:srcCompat="@mipmap/ic_campaign_done"

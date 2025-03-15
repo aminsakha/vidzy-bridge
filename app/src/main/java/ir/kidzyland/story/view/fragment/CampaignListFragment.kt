@@ -3,9 +3,12 @@ package ir.kidzyland.story.view.fragment
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.VISIBLE
 import android.view.ViewGroup
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentCampaignListBinding
@@ -24,7 +27,7 @@ class CampaignListFragment : BaseFragment() {
 
     private var campaignTitle: MutableLiveData<String> = MutableLiveData()
     private var userStoryDoneCount: MutableLiveData<Int> = MutableLiveData()
-    private var userStoryDoneListIds: MutableLiveData<MutableList<Long>> = MutableLiveData()
+    private var userStoryDoneListIds: MutableLiveData<MutableList<Long?>> = MutableLiveData()
     private var storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>> = MutableLiveData()
     private var campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     private var onDoublePlay: (() -> Unit)? = null
@@ -34,14 +37,14 @@ class CampaignListFragment : BaseFragment() {
     fun setInitialData(
         campaignTitle: MutableLiveData<String>,
         userStoryDoneCount: MutableLiveData<Int>,
-        userStoryDoneListIds: MutableLiveData<MutableList<Long>>,
+        userStoryDoneListIds: MutableLiveData<MutableList<Long?>>,
         storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>>,
         campaignStories: MutableLiveData<MutableList<StoryModel>>,
         onDoublePlay: () -> Unit,
         onCampaignDone: () -> Unit,
         onLoadMoreStories: () -> Unit,
 
-    ): BaseFragment {
+        ): BaseFragment {
         this.campaignTitle = campaignTitle
         this.userStoryDoneCount = userStoryDoneCount
         this.userStoryDoneListIds = userStoryDoneListIds
@@ -83,9 +86,12 @@ class CampaignListFragment : BaseFragment() {
         }
 
         userStoryDoneCount.observe(viewLifecycleOwner) {
-            binding.campaignStatistics.text =
 
-                if (it == 0) {
+            binding.campaignStatistics.apply {
+                YoYo.with(Techniques.Flash).duration(500).playOn(this)
+                visibility = VISIBLE
+
+                text = if (it == 0) {
                     activity?.getString(R.string.campaign_details_info_zero)
                 } else
                     buildString {
@@ -93,10 +99,13 @@ class CampaignListFragment : BaseFragment() {
                         append(" ")
                         append(activity?.getString(R.string.campaign_details_info))
                     }
+            }
         }
 
         userStoryDoneListIds.observe(viewLifecycleOwner) {
-
+                if (it.size>=7){
+                    onCampaignDone?.invoke()
+                }
         }
 
         campaignStories.observe(viewLifecycleOwner) { stories ->
@@ -126,11 +135,12 @@ class CampaignListFragment : BaseFragment() {
                 storyList.adapter =
                     GridCampaignStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
                         if (story.isDoneInCampaign &&
-                            storyDoubleDialogShowedList.value?.contains(story.entityId) == true){
+                            storyDoubleDialogShowedList.value?.contains(story.entityId) == false
+                        ) {
                             storyDoubleDialogShowedList.value!!.add(story.entityId)
                             onDoublePlay?.invoke()
 
-                        }else{
+                        } else {
                             activity?.let {
                                 StoryDetailsActivity.showStory(
                                     it,

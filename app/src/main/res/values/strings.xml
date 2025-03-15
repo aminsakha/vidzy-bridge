@@ -54,6 +54,8 @@
     <string name="dialog_campaign_warning_description">میتونی دوباره گوش بدی اما، قبلا برات ثبت شده</string>
     <string name="dialog_campaign_done_title">7 تا قصه رو گوش دادی</string>
     <string name="dialog_campaign_done_description">منتظر قرعه کشی باش</string>
+    <string name="dialog_campaign_login"> برای شرکت در کمپین، اول باید وارد بشی</string>
+
 
     <!--night Mode-->
     <string name="night_mode_auto">حالت خودکار فعال شد</string>
