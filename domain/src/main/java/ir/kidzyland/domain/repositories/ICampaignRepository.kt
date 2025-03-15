@@ -17,4 +17,6 @@ interface ICampaignRepository {
         pageSize: Int,
         tagTree: String,
     ): Flow<Result<List<SingleStory>>>
+
+    fun isUserLogin(): Boolean
 }

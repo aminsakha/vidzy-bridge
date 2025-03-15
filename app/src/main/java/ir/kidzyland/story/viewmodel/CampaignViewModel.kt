@@ -42,6 +42,9 @@ class CampaignViewModel @Inject constructor(
     private var pageNum = 1
     private var getStoriesJob: Job? = null
 
+    fun isUserLogin() = campaignRepositoryUseCases.isUserLogin()
+
+
     enum class CampaignState {
         GUID,
         LIST,
@@ -61,6 +64,8 @@ class CampaignViewModel @Inject constructor(
         getUserStoryStatics(campaignTagTreeId)
         changeState(CampaignState.LIST)
     }
+
+    fun isLisState() = currentState.value == CampaignState.LIST
 
     private fun changeState(newState: CampaignState) {
         if (currentState.value == newState) {
@@ -207,14 +212,6 @@ class CampaignViewModel @Inject constructor(
     /**
      * send firebase events
      */
-
-    private fun sendOpenNewsPageEvent() {
-//        eventManager.openNewsPageEvent()
-    }
-
-    fun sendBannerClickedEvent() {
-        eventManager.bannerClickedEvent()
-    }
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)

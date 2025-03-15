@@ -19,4 +19,9 @@ class CampaignRepositoryUseCases @Inject constructor(private val iCampaignReposi
         tagTree: String,
     ): Flow<Result<List<SingleStory>>> =
         iCampaignRepository.getAllCampaignStories(page, pageSize, tagTree)
+
+
+    fun isUserLogin(): Boolean = iCampaignRepository.isUserLogin()
+
+
 }

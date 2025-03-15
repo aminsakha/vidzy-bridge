@@ -27,4 +27,6 @@ class CampaignRepository @Inject constructor(private val campaignDataSource: Cam
     ): Flow<Result<List<SingleStory>>> {
         return campaignDataSource.getCampaignStories(page, pageSize, listOf(tagTree) )
     }
+
+    override fun isUserLogin(): Boolean = campaignDataSource.isUserLogin()
 }

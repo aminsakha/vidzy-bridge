@@ -170,7 +170,17 @@ class CampaignActivity : BaseActivity() {
                 campaignGuidDescription = viewModel.campaignDescription,
                 campaignButtonText = viewModel.campaignButtonTitle,
                 onConfirm = {
-                    viewModel.showList()
+
+                    if (viewModel.isUserLogin()) {
+                        viewModel.showList()
+
+                    } else {
+                        showLoginActivity(
+                            true,
+                            notLoginText = getString(R.string.dialog_campaign_login)
+                        )
+                    }
+
                 }
             )
         )

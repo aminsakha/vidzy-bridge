@@ -8,6 +8,7 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.CampaignApiService
 import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.CampaignRepository
 import ir.kidzyland.data.source.CampaignDataSource
 import ir.kidzyland.domain.repositories.ICampaignRepository
@@ -35,6 +36,7 @@ class CampaignModule {
     fun provideCampaignDataSource(
         campaignApiService: CampaignApiService,
         storyApiService: StoryApiService,
-    ) = CampaignDataSource(campaignApiService, storyApiService)
+        storyPreferences: StoryPreferences
+    ) = CampaignDataSource(campaignApiService, storyApiService, storyPreferences)
 
 }

@@ -74,14 +74,16 @@ class HomeViewModel @Inject constructor(
                     } else {
                         sliders.value = result.data.map { it.toPresentation() }
                     }
+
+                    getCategories()
                 }
 
-                is Result.Error -> {  //todo  how to handle handle
-//                    when (result.error) {
-//                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-//                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-//                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-//                    }
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
                 }
             }
         }
