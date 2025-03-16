@@ -95,7 +95,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 app:layOutType = "round_corner"
-                android:visibility="invisible"
+                android:visibility="gone"
                 app:hideIndicators="true"
                 app:intervalSecond="10"
                 app:loopSlides="true" />

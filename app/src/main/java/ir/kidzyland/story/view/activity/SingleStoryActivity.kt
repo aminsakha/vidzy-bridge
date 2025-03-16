@@ -967,11 +967,10 @@ class SingleStoryActivity : BaseActivity() {
     }*/
 
     private fun isTheSameMusicIsPlaying(story: StoryModel): Boolean {
-        return (
-                mediaBrowser.isConnected &&
-                        MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
-                        story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0)
-                )
+        return (mediaBrowser.isConnected &&
+                MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
+                story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0)
+                && mediaController.playbackState.state == PlaybackStateCompat.STATE_PLAYING)
     }
 
     private fun showSuggestedStories() {
@@ -1370,7 +1369,10 @@ class SingleStoryActivity : BaseActivity() {
                 }
 
                 PlaybackStateCompat.STATE_NONE -> {
-                    Log.e("PLAY_BACK", "Activity - onPlaybackStateChanged : STATE_NONE  -->>  onplay")
+                    Log.e(
+                        "PLAY_BACK",
+                        "Activity - onPlaybackStateChanged : STATE_NONE  -->>  onplay"
+                    )
                     configAfterRemoveNotification()
                 }
 
@@ -1471,16 +1473,19 @@ class SingleStoryActivity : BaseActivity() {
     private fun configForPlayerError() {
         viewModel.loading.value = false
         retryPosition = mediaController.playbackState.position
-        Log.e("PLAY_BACK", "configForPlayerError ------------>>>   retryPosition = ${retryPosition}")
+        Log.e(
+            "PLAY_BACK",
+            "configForPlayerError ------------>>>   retryPosition = ${retryPosition}"
+        )
 
         binding.exoPlay.setImageResource(R.drawable.ic_play)
         binding.retryBlurView.show()
         binding.retryBlurView.setOnClickListener {
             retryPlaying()
         }
-        binding.exoPlay.setOnClickListener {
-            retryPlaying()
-        }
+//        binding.exoPlay.setOnClickListener {
+//            retryPlaying()
+//        }
     }
 
     private fun configAfterRemoveNotification() {
