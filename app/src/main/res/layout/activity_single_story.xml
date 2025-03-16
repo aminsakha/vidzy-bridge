@@ -51,6 +51,7 @@
                 android:alpha="0"
                 android:clickable="true"
                 android:visibility="visible"
+                app:layOutType = "square"
                 app:animateIndicators="false"
                 app:hideIndicators="true"
                 app:intervalSecond="10"

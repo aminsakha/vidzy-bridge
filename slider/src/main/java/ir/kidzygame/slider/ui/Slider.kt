@@ -30,6 +30,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     var slideCount = 0
     private var currentPageNumber = 0
     private var autoSlide = false
+    private var cornerType: LayOutType = LayOutType.SQUARE
 
     constructor(context: Context) : super(context) {}
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
@@ -56,6 +57,15 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 val slideShowIntervalSecond =
                     typedArray.getInt(R.styleable.BannerSlider_intervalSecond, 100000)
                 slideShowInterval = slideShowIntervalSecond * 1000L
+
+                // Read banner type from attributes
+                val bannerTypeAttr = typedArray.getInt(R.styleable.BannerSlider_layOutType, 0)
+                cornerType = when (bannerTypeAttr) {
+                    0 -> LayOutType.SQUARE
+                    1 -> LayOutType.ROUND_CORNER
+                    else -> LayOutType.SQUARE
+                }
+
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -75,7 +85,9 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         pagerMargin = sidePadding / 3
     }
 
-    fun addSlides(slideList: List<Slide>) {
+    fun addSlides(
+        slideList: List<Slide>,
+    ) {
         if (slideList.isEmpty()) return
         viewPager = LooperWrapViewPager(context)
 
@@ -97,12 +109,16 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.setPadding(sidePadding, 0, sidePadding, 0)
         viewPager.offscreenPageLimit = 2
 
-        //TODO DOUBLE CODE
         viewPager.removeAllViews()
         // Set transformer
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)
-        val adapter = SliderAdapter(context, slideList, itemClickListener)
+
+        val adapter = SliderAdapter(
+            context, slideList,
+            cornerType,
+            itemClickListener
+        )
         viewPager.adapter = adapter
         slideCount = slideList.size
         viewPager.currentItem = 0
@@ -196,6 +212,12 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     private fun generateId(): Int {
         return Math.abs(Random().nextInt(5000 - 1000 + 1) + 1000)
+    }
+
+
+    enum class LayOutType {
+        SQUARE,
+        ROUND_CORNER,
     }
 
     companion object {

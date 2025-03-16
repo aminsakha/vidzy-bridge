@@ -142,7 +142,8 @@ class NewsActivity : BaseActivity() {
         viewModel.banners.observe(this) { sliders ->
             binding.slider.show()
             binding.slider.removeAllViews()
-            binding.slider.addSlides(sliders.map { bannerModel ->
+            binding.slider.addSlides(
+                sliders.map { bannerModel ->
                 Slide(createImageUrlFromHash(bannerModel.image))
             })
             binding.slider.setAutoSlide(true)
@@ -151,14 +152,13 @@ class NewsActivity : BaseActivity() {
             binding.slider.unFade()
         }
 
-
         viewModel.newsListEmptyStateCause.observe(this) { state ->
             if (!viewModel.isBannersLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> Toaster.error(
                         this,
-                        getString(R.string.error_no_story_found_for_this_category)
+                        getString(R.string.error_no_news_found_for_this_category)
                     )
 
                     EmptyStateCause.None -> hideNoData()
