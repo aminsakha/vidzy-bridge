@@ -133,17 +133,17 @@ class CampaignActivity : BaseActivity() {
             }
         }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
-                viewModel.showList()
-
-            } else {
-                showLoginActivity(
-                    true,
-                    notLoginText = getString(R.string.dialog_campaign_login)
-                )
-            }
-        }
+//        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
+//            if (notLoggedIn) {
+//                viewModel.showList()
+//
+//            } else {
+//                showLoginActivity(
+//                    true,
+//                    notLoginText = getString(R.string.dialog_campaign_login)
+//                )
+//            }
+//        }
 
         viewModel.campaignEmptyStateCause.observe(this) { state ->
             when (state) {
@@ -178,12 +178,9 @@ class CampaignActivity : BaseActivity() {
                         viewModel.showList()
 
                     } else {
-                        showLoginActivity(
-                            true,
-                            notLoginText = getString(R.string.dialog_campaign_login)
-                        )
+                        Toaster.message(this@CampaignActivity, R.string.dialog_campaign_login)
+                        LoginActivity.openActivityForCampaign(this@CampaignActivity, hideFreePlayButton = true)
                     }
-
                 }
             )
         )
