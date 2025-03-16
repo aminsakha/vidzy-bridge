@@ -61,7 +61,7 @@ class CampaignActivity : BaseActivity() {
     }
 
     private fun handleBackPressed() {
-        if (viewModel.currentState.value == CampaignViewModel.CampaignState.LIST) {
+        if (viewModel.isLisState()) {
             viewModel.showGuid()
         } else {
             finish()
@@ -78,10 +78,13 @@ class CampaignActivity : BaseActivity() {
         ) {
             MusicManager.getInstance().muteMusic()
         }
+
+        if (viewModel.isLisState())
+            viewModel.campaignTagTreeId?.let {
+                viewModel.getUserStoryStatics(it)
+            }
+
         viewModel.sendScreenViewEvent(activityName())
-        viewModel.campaignTagTreeId?.let {
-//            viewModel.getUserStoryStatics(it)
-        }
     }
 
     private fun loadData() {
@@ -194,6 +197,7 @@ class CampaignActivity : BaseActivity() {
                 viewModel.userStoryDoneListIds,
                 viewModel.storyDoubleDialogShowedList,
                 viewModel.campaignStories,
+                viewModel.doneStoryEntityId,
                 onDoublePlay = { showDoublePlayDialog() },
                 onCampaignDone = { showCampaignDoneDialog() },
                 onLoadMoreStories = { viewModel.getAllCampaignStories() },

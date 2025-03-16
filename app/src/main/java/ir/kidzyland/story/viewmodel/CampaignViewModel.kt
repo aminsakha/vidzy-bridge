@@ -32,6 +32,7 @@ class CampaignViewModel @Inject constructor(
     val campaignTitle: MutableLiveData<String> = MutableLiveData()
     val userStoryDoneCount: MutableLiveData<Int> = MutableLiveData()
     val userStoryDoneListIds: MutableLiveData<MutableList<Long?>> = MutableLiveData()
+    val doneStoryEntityId: MutableLiveData<Long> = MutableLiveData()
     private var _userStoryDoneListIds: MutableList<Long?> = mutableListOf()
     var storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>> = MutableLiveData()
     val campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
@@ -113,20 +114,31 @@ class CampaignViewModel @Inject constructor(
                     userStoryDoneListIds.value = result.data.storyIds
                     _userStoryDoneListIds.clear()
                     _userStoryDoneListIds.addAll(result.data.storyIds)
-                    getAllCampaignStories()
+                    checkCampaignDoneList(_userStoryDoneListIds)
                 }
 
                 is Result.Error -> {
-//                    when (result.error) {
-//                        is Error.NotFound -> campaignEmptyStateCause.postValue(EmptyStateCause.Data)
-//                        is Error.Internet -> campaignEmptyStateCause.postValue(EmptyStateCause.Internet)
-//                        else -> campaignEmptyStateCause.postValue(EmptyStateCause.Server)
-//                    }
-
-                    getAllCampaignStories()
+                    when (result.error) {
+                        is Error.NotFound -> campaignEmptyStateCause.postValue(EmptyStateCause.Data)
+                        is Error.Internet -> campaignEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        else -> campaignEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
                 }
 
                 else -> {}
+            }
+        }
+    }
+
+    private fun checkCampaignDoneList(doneListIds: MutableList<Long?>) {
+        if (campaignStories.value?.isEmpty() == true) {
+            getAllCampaignStories()
+        } else if (doneListIds.size > 0){
+            campaignStories.value?.map {
+                if (doneListIds.contains(it.entityId)){
+                    it.isDoneInCampaign = true
+                    doneStoryEntityId.value = it.entityId
+                }
             }
         }
     }
@@ -145,7 +157,7 @@ class CampaignViewModel @Inject constructor(
         startLoading()
         getStoriesJob = campaignRepositoryUseCases.getAllCampaignStories(
             page = pageNum,
-            pageSize = 15,
+            pageSize = 20,
             campaignTagTreeName.toString()
 
         ).onEach { result ->

@@ -30,6 +30,7 @@ class CampaignListFragment : BaseFragment() {
     private var userStoryDoneListIds: MutableLiveData<MutableList<Long?>> = MutableLiveData()
     private var storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>> = MutableLiveData()
     private var campaignStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
+    private var doneStoryEntityId: MutableLiveData<Long> = MutableLiveData()
     private var onDoublePlay: (() -> Unit)? = null
     private var onCampaignDone: (() -> Unit)? = null
     private var onLoadMoreStories: (() -> Unit)? = null
@@ -40,6 +41,7 @@ class CampaignListFragment : BaseFragment() {
         userStoryDoneListIds: MutableLiveData<MutableList<Long?>>,
         storyDoubleDialogShowedList: MutableLiveData<MutableList<Long>>,
         campaignStories: MutableLiveData<MutableList<StoryModel>>,
+        doneStoryEntityId: MutableLiveData<Long>,
         onDoublePlay: () -> Unit,
         onCampaignDone: () -> Unit,
         onLoadMoreStories: () -> Unit,
@@ -50,6 +52,7 @@ class CampaignListFragment : BaseFragment() {
         this.userStoryDoneListIds = userStoryDoneListIds
         this.storyDoubleDialogShowedList = storyDoubleDialogShowedList
         this.campaignStories = campaignStories
+        this.doneStoryEntityId = doneStoryEntityId
         this.onDoublePlay = onDoublePlay
         this.onCampaignDone = onCampaignDone
         this.onLoadMoreStories = onLoadMoreStories
@@ -113,6 +116,18 @@ class CampaignListFragment : BaseFragment() {
                 (it as GridCampaignStoryListAdapter).addAll(stories)
             }
         }
+
+        doneStoryEntityId.observe(viewLifecycleOwner) { entityId ->
+            val position = findStoryPositionByEntityId(entityId)
+            if (position != -1) {
+                binding.storyList.adapter?.notifyItemChanged(findStoryPositionByEntityId(entityId))
+            }
+        }
+    }
+
+    private fun findStoryPositionByEntityId(entityId: Long): Int {
+        val stories = campaignStories.value ?: return -1
+        return stories.indexOfFirst { it.entityId == entityId }
     }
 
 
