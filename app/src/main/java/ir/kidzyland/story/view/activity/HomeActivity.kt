@@ -206,13 +206,10 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun loadData() {
-
         if (!viewModel.isSlidersLoaded())
             viewModel.getSliders()
-        else {
-            if (!viewModel.isCategoriesLoaded()) {
-                viewModel.getCategories()
-            }
+        else if (!viewModel.isCategoriesLoaded()) {
+            viewModel.getCategories()
         }
     }
 

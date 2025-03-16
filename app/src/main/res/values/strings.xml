@@ -15,6 +15,7 @@
     <string name="error_no_network">اینترنت رو چک کن</string>
     <string name="error_no_story_found">یه قسمتی از اسم قصه رو وارد کن</string>
     <string name="error_no_story_found_for_this_category">قصه‌ای پیدا نشد</string>
+    <string name="error_no_news_found_for_this_category">خبری پیدا نشد</string>
     <string name="error_no_collection_found_for_this_category">مجموعه‌ای پیدا نشد</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
     <string name="error_server_timeout">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>

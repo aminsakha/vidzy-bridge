@@ -50,7 +50,7 @@ class HomeViewModel @Inject constructor(
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
 
-    fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
+    fun isSlidersLoaded() = sliders.value != null
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
@@ -110,6 +110,7 @@ class HomeViewModel @Inject constructor(
                 is Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         val items = result.data.map { it.toPresentation() }
+                        _categories.clear()
                         _categories.addAll(items)
                         categories.value = _categories
                     }
