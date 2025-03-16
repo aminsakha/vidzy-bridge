@@ -96,6 +96,8 @@ class CampaignListFragment : BaseFragment() {
 
                 text = if (it == 0) {
                     activity?.getString(R.string.campaign_details_info_zero)
+                }else if (it == 1) {
+                    activity?.getString(R.string.campaign_details_info_one)
                 } else
                     buildString {
                         append(it)
