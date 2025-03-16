@@ -131,7 +131,7 @@ class CampaignViewModel @Inject constructor(
     }
 
     private fun checkCampaignDoneList(doneListIds: MutableList<Long?>) {
-        if (campaignStories.value?.isEmpty() == true) {
+        if (campaignStories.value.isNullOrEmpty()) {
             getAllCampaignStories()
         } else if (doneListIds.size > 0){
             campaignStories.value?.map {
