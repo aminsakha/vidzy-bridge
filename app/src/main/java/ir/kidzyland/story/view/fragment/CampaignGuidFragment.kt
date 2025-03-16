@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.databinding.FragmentCampaignGuidBinding
+import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class CampaignGuidFragment : BaseFragment() {
@@ -50,7 +51,6 @@ class CampaignGuidFragment : BaseFragment() {
 
     private fun initView() {
         binding.apply {
-
             btnStartCampaign.setStoryClickListener {
                 onConfirm?.invoke()
             }
@@ -59,7 +59,7 @@ class CampaignGuidFragment : BaseFragment() {
 
     private fun initObserver() {
         campaignGuidDescription.observe(viewLifecycleOwner) {
-            binding.description.text = it
+            binding.description.text = it?.htmlToString()
         }
 
         campaignButtonText.observe(viewLifecycleOwner) {
