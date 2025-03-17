@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 6
+def versionMinor = 7
 def versionPatch = 0
 def versionDebug = 1
 
