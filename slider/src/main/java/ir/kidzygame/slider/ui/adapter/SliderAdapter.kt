@@ -19,22 +19,24 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzygame.slider.model.Slide
 import ir.kidzygame.slider.ui.Slider
+import ir.kidzygame.slider.ui.Slider.LayOutType
 import ir.kidzygame.slider.ui.widget.RoundedCornersTransformations
 import ir.kidzygame.sliderlibrary.R
-
-import java.util.*
 
 
 class SliderAdapter(
     context: Context,
     items: List<Slide>,
-    itemClickListener: AdapterView.OnItemClickListener?
+    layoutType: LayOutType = LayOutType.SQUARE,
+    itemClickListener: AdapterView.OnItemClickListener?,
 ) : PagerAdapter() {
     private val layoutInflater: LayoutInflater
     private var items: List<Slide> = ArrayList()
     private var imageCorner = 0
     private val handler = WeakHandler()
     private var requestImageCounter = 0
+    private var cornerType: LayOutType = LayOutType.SQUARE
+
 
     private var itemClickListener: AdapterView.OnItemClickListener?
 
@@ -49,7 +51,11 @@ class SliderAdapter(
 
 
     override fun instantiateItem(container: ViewGroup, position: Int): Any {
-        val view = layoutInflater.inflate(R.layout.row_slider, container, false)
+        val view = layoutInflater.inflate(
+            if (cornerType == LayOutType.SQUARE) R.layout.row_slider else R.layout.row_slider_radius,
+            container,
+            false
+        )
         val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
         loadImage(sliderImage, items[position].imageUrl)
         container.addView(view)
@@ -85,10 +91,10 @@ class SliderAdapter(
                         e: GlideException?,
                         model: Any?,
                         target: Target<Drawable>?,
-                        isFirstResource: Boolean
+                        isFirstResource: Boolean,
                     ): Boolean {
-                        if(requestImageCounter < 3) {
-                            requestImageCounter +=1
+                        if (requestImageCounter < 3) {
+                            requestImageCounter += 1
                             val runnable = Runnable { loadImage(imageView, url) }
                             handler.postDelayed(runnable, 1)
                         }
@@ -100,7 +106,7 @@ class SliderAdapter(
                         model: Any?,
                         target: Target<Drawable>?,
                         dataSource: DataSource?,
-                        isFirstResource: Boolean
+                        isFirstResource: Boolean,
                     ): Boolean {
                         requestImageCounter = 0
                         return false
@@ -123,6 +129,7 @@ class SliderAdapter(
 
     init {
         this.items = items
+        this.cornerType = layoutType
         layoutInflater = LayoutInflater.from(context)
         imageCorner = context.resources.getDimensionPixelSize(R.dimen.image_corners)
         this.itemClickListener = itemClickListener

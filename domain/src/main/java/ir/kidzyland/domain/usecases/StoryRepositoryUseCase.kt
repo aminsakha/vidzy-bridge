@@ -1,6 +1,7 @@
 package ir.kidzyland.domain.usecases
 
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.RateStory
@@ -19,7 +20,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun refreshToken() = iStoryRepository.refreshToken()
 
-
     suspend fun createUserStoryInfo(
         entityId: Long,
         storyName: String,
@@ -28,23 +28,23 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         storyDurationTime: Long,
     ) =
         iStoryRepository.createUserStoryInfo(
-            entityId, storyName, startTimeSeconds, endTimeSeconds, storyDurationTime
+            entityId,
+            storyName,
+            startTimeSeconds,
+            endTimeSeconds,
+            storyDurationTime
         )
-
 
     fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
         iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
 
-
     suspend fun getHomePageStories() =
         iStoryRepository.getHomePageStories()
 
-    //suspend fun getAllInteractiveStories(): Result<List<>>
-
+    // suspend fun getAllInteractiveStories(): Result<List<>>
 
     suspend fun searchForStory(page: Int, storyName: String) =
         iStoryRepository.searchForStory(page, storyName)
-
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
@@ -83,7 +83,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun getAllCollections() = iStoryRepository.getAllCollections()
 
-    suspend fun getSliders() = iStoryRepository.getSliders()
+    suspend fun getBanners(type: BannerType) = iStoryRepository.getBanners(type)
 
     suspend fun saveDownloadingStory(singleStory: SingleStory) {
         iStoryRepository.saveDownloadingStory(singleStory)
@@ -94,7 +94,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     fun updateAsPausedStory(singleStory: SingleStory): Boolean =
         iStoryRepository.updateAsPausedStory(singleStory)
-
 
     operator fun invoke(): Flow<List<SingleStory>> =
         iStoryRepository.getAllDownloadedStories()

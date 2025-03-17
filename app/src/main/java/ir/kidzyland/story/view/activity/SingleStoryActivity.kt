@@ -20,6 +20,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
+import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -59,6 +60,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_TR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_INTERNET_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_UNKNOWN_ERROR
@@ -950,7 +952,7 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    private fun retryPlaying() {
+    /*private fun retryPlaying() {
         viewModel.onlineStoryModel.value?.let {
             it.audioFile?.let { audioFile ->
                 MainViewModel.selectedStoryModel = it
@@ -962,14 +964,13 @@ class SingleStoryActivity : BaseActivity() {
                 )
             }
         }
-    }
+    }*/
 
     private fun isTheSameMusicIsPlaying(story: StoryModel): Boolean {
-        return (
-                mediaBrowser.isConnected &&
-                        MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
-                        story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0)
-                )
+        return (mediaBrowser.isConnected &&
+                MainViewModel.playingStoryType == PLAYBACK_COMMAND_KEY_ONLINE_STORY &&
+                story.entityId == (MainViewModel.selectedStoryModel?.entityId ?: 0)
+                && mediaController.playbackState.state == PlaybackStateCompat.STATE_PLAYING)
     }
 
     private fun showSuggestedStories() {
@@ -1296,6 +1297,13 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.downloadStoryModel.value?.let {
                 mediaController.transportControls.playFromMediaId(it.audioFile.toString(), null)
             }
+
+            //it will observe playing state to keep screen On
+            mediaController.playbackState?.let { playbackState ->
+                val isPlaying = playbackState.state == PlaybackStateCompat.STATE_PLAYING
+                updateKeepScreenOn(isPlaying)
+            }
+
             startTimer()
         }
 
@@ -1335,6 +1343,9 @@ class SingleStoryActivity : BaseActivity() {
                     binding.exoPlay.setImageResource(R.drawable.ic_pause)
                     viewModel.storyIsLoading.value = false
                     Log.d("LOADING", "Story is Loading false STATE_PLAYING")
+
+                    retryPosition = 0
+                    binding.retryBlurView.gone()
                 }
 
                 PlaybackStateCompat.STATE_PAUSED -> {
@@ -1349,6 +1360,25 @@ class SingleStoryActivity : BaseActivity() {
 
                 PlaybackStateCompat.STATE_BUFFERING -> {
                     binding.exoPlay.setImageResource(R.drawable.ic_pause)
+                }
+
+                PlaybackStateCompat.STATE_ERROR -> {
+                    Log.e("PLAY_BACK", "Activity - onPlaybackStateChanged : STATE_ERROR")
+
+                    configForPlayerError()
+                }
+
+                PlaybackStateCompat.STATE_NONE -> {
+                    Log.e(
+                        "PLAY_BACK",
+                        "Activity - onPlaybackStateChanged : STATE_NONE  -->>  onplay"
+                    )
+                    configAfterRemoveNotification()
+                }
+
+                else -> {
+                    Log.e("PLAY_BACK", "state ==== - onPlaybackStateChanged : ${state?.state}")
+
                 }
             }
         }
@@ -1401,10 +1431,17 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == REGISTER_NO_LINK_FALSE) {
                     Log.d("NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_FALSE)")
                     viewModel.emptyHLSLinkError.value = false
-                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR) {
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_INTERNET_ERROR) {
+                    Log.e("PLAY_BACK", "Activity - onMetadataChanged : STORY_PLAY_INTERNET_ERROR")
+
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_UNKNOWN_ERROR) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+
+                } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR) {
+                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+
                 } else {
                 }
             }
@@ -1433,8 +1470,71 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
+    private fun configForPlayerError() {
+        viewModel.loading.value = false
+        retryPosition = mediaController.playbackState.position
+        Log.e(
+            "PLAY_BACK",
+            "configForPlayerError ------------>>>   retryPosition = ${retryPosition}"
+        )
+
+        binding.exoPlay.setImageResource(R.drawable.ic_play)
+        binding.retryBlurView.show()
+        binding.retryBlurView.setOnClickListener {
+            retryPlaying()
+        }
+//        binding.exoPlay.setOnClickListener {
+//            retryPlaying()
+//        }
+    }
+
+    private fun configAfterRemoveNotification() {
+        binding.exoPlay.setImageResource(R.drawable.ic_play)
+        binding.exoPlay.setOnClickListener {
+            retryPlaying()
+        }
+    }
+
+    // Keep screen on while playing
+    private fun updateKeepScreenOn(playWhenReady: Boolean) {
+        if (playWhenReady) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+    }
+
     enum class TextType {
         STORY_INFO,
         STORY_TEXT
+    }
+
+    // متغیر برای ذخیره موقعیت هنگام خطا
+    private var retryPosition: Long = 0L
+
+    private fun retryPlaying() {
+        // چک اتصال اینترنت
+        /*if (!isNetworkConnected()) {
+            showNoInternetError()
+            return
+        }
+*/
+        // ارسال موقعیت ذخیره شده به سرویس
+        Log.e("PLAY_BACK", "retryPlaying() ->> retryPosition = ${retryPosition}")
+        mediaController.transportControls.seekTo(retryPosition)
+        mediaController.transportControls.play()
+
+        // یا اگر نیاز به راه اندازی مجدد سرویس است:
+        viewModel.onlineStoryModel.value?.let { story ->
+            val intent = Intent(this, MediaPlaybackService::class.java).apply {
+                putExtra(
+                    MediaPlaybackConstants.PLAYBACK_COMMAND_KEY,
+                    PLAYBACK_COMMAND_KEY_ONLINE_STORY
+                )
+                putExtra(MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID, story.entityId)
+                putExtra(MediaPlaybackConstants.PLAYBACK_LAST_POSITION, retryPosition)
+            }
+            ContextCompat.startForegroundService(this, intent)
+        }
     }
 }

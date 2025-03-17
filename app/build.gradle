@@ -80,7 +80,6 @@ android {
             buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_PRODUCTION_ALL_CAT_ID
             buildConfigField "String", "LIST_TAG_SUBMISSION_CAT_ID", LIST_PRODUCTION_SUBMISSION_CAT_ID
 
-
             minifyEnabled false
             debuggable true
         }

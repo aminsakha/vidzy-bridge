@@ -38,6 +38,10 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="Text.Medium.Dark">
+        <item name="android:textColor">@color/primary_color_900</item>
+    </style>
+
     <style name="Text.Medium.small">
         <item name="android:textSize">@dimen/text_size_small</item>
     </style>
@@ -50,6 +54,14 @@
 
     <style name="Text.Bold.White">
         <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Bold.Secondary">
+        <item name="android:textColor">@color/secondaryText</item>
+    </style>
+
+    <style name="Text.Bold.tertiary">
+        <item name="android:textColor">@color/tertiaryText</item>
     </style>
 
     <style name="Text.Bold.White.xNormal">

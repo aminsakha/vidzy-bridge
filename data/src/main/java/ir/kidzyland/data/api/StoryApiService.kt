@@ -12,6 +12,7 @@ import ir.kidzyland.data.models.response.RateStoryResponse
 import ir.kidzyland.data.models.response.SingleStoryItem
 import ir.kidzyland.data.models.response.StoryListResponse
 import ir.kidzyland.data.models.response.StreamItemResponse
+import ir.kidzyland.data.models.response.UserStoryStaticsResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import okhttp3.ResponseBody
 import retrofit2.http.Body
@@ -64,6 +65,12 @@ interface StoryApiService {
     @NeedAuthentication
     @GET("/api/Story/GetMyFavoriteStories")
     suspend fun getMyFavoriteStories(): GenericResponse<StoryListResponse>
+
+    @NeedAuthentication
+    @GET("/api/Story/GetUserStoryStatics")
+    suspend fun getUserStoryStatics(
+        @Query("tagTreeId") tagTreeId: String? = null,
+    ): GenericResponse<UserStoryStaticsResponse>
 
     @NeedAuthentication
     @GET("/api/Stream/RegisterFile")
