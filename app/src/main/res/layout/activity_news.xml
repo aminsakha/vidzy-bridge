@@ -36,6 +36,7 @@
                 android:visibility="visible"
                 app:hideIndicators="true"
                 app:intervalSecond="10"
+                app:layOutType = "square"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

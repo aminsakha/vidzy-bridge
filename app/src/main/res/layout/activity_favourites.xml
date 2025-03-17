@@ -61,17 +61,26 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="fitXY"
+        app:layout_constraintBottom_toBottomOf="@+id/btnBack"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/bg_rectangle_gradiant" />
 
     <TextView
         android:id="@+id/title"
         style="@style/Text.Bold.White.xNormal"
         android:layout_height="wrap_content"
-        android:text="@string/favourites_title"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:text="@string/favourites_title"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"

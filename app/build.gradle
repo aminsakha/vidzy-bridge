@@ -12,7 +12,7 @@ plugins {
 def versionMajor = 3
 def versionMinor = 5
 def versionPatch = 1
-def versionDebug = 9
+def versionDebug = 27
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -79,7 +79,6 @@ android {
             buildConfigField "String", "LIST_TAG_FAV_CAT_ID", LIST_PRODUCTION_FAV_CAT_ID
             buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_PRODUCTION_ALL_CAT_ID
             buildConfigField "String", "LIST_TAG_SUBMISSION_CAT_ID", LIST_PRODUCTION_SUBMISSION_CAT_ID
-
 
             minifyEnabled false
             debuggable true

@@ -30,6 +30,7 @@ class StoryDetailsViewModel @Inject constructor(
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false
+    var isCampaign: Boolean = false
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val storyRate: MutableLiveData<Float> = MutableLiveData()
     val totalStoryRate: MutableLiveData<Int> = MutableLiveData()

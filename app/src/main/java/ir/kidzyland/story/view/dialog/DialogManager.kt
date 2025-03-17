@@ -116,6 +116,48 @@ object DialogManager {
         }
     }
 
+    fun showCampaignDoubleWarningDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                CampaignDoubleWarningDialog().setValues(
+                    title,
+                    description,
+                    onDismiss,
+                    closeDialogWhenClickOutside
+                ),
+                "CampaignDoubleWarningDialogFragment",
+            )
+        }
+    }
+
+    fun showCampaignDoneDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                CampaignDoneDialog().setValues(
+                    title,
+                    description,
+                    onDismiss,
+                    closeDialogWhenClickOutside
+                ),
+                "CampaignDoneDialogFragment",
+            )
+        }
+    }
+
     fun showEnterAgeDialog(
         context: Context?,
         title: String?,

@@ -22,6 +22,7 @@ import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
@@ -576,8 +577,8 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getAllBanners(): Result<List<Banner>> {
-        return when (val response = bannerApiService.getAllBanners()) {
+    suspend fun getAllBanners(type: BannerType): Result<List<Banner>> {
+        return when (val response = bannerApiService.getAllBanners(type = type.ordinal)) {
             is NetworkResponse.Success -> {
                 val banners = response.body.entities
                 banners?.let { items ->

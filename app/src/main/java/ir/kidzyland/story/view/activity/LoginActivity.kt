@@ -55,15 +55,25 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
     private lateinit var loginReasonBinding: ActivityLoginReasonBinding
+    private var hideFreePlayButton: Boolean = false
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
+        private const val EXTRA_HIDE_FREE_PLAY_BUTTON = "show_free_play_button"
 
         fun openActivityWithStoryInfo(context: Context?, story: StoryModel) {
             context?.let {
                 val intent = Intent(context, LoginActivity::class.java)
                 intent.putExtra(EXTRA_STORY, story)
+                it.startActivity(intent)
+            }
+        }
+
+        fun openActivityForCampaign(context: Context?, hideFreePlayButton: Boolean = false) {
+            context?.let {
+                val intent = Intent(context, LoginActivity::class.java)
+                intent.putExtra(EXTRA_HIDE_FREE_PLAY_BUTTON, hideFreePlayButton)
                 it.startActivity(intent)
             }
         }
@@ -83,10 +93,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         loginReasonBinding = binding.loginReason
 
         setContentView(binding.root)
+        handleIntentData()
         // viewModel.sendOpenAppLoginModeEvent()
         initView()
         initObserver()
-        handleIntentData()
         saveAdvertisingId()
 
         // just need to be called once!
@@ -176,27 +186,32 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-            binding.loginReason.btnGustPlayParent.setStoryClickListener {
-                if (viewModel.canPlay) {
-                    if (viewModel.storyModel != null) {
-                        SingleStoryActivity.playStory(
-                            this@LoginActivity,
-                            viewModel.storyModel!!,
-                            true
-                        )
-                        sendPlayEvent()
-                    } else if (viewModel.storyId != null) {
-                        SingleStoryActivity.playStory(
-                            this@LoginActivity,
-                            viewModel.storyId!!,
-                            true
-                        )
-                        sendPlayEvent()
+            if (hideFreePlayButton){
+                binding.loginReason.btnGustPlayParent.gone()
+
+            }else{
+                binding.loginReason.btnGustPlayParent.setStoryClickListener {
+                    if (viewModel.canPlay) {
+                        if (viewModel.storyModel != null) {
+                            SingleStoryActivity.playStory(
+                                this@LoginActivity,
+                                viewModel.storyModel!!,
+                                true
+                            )
+                            sendPlayEvent()
+                        } else if (viewModel.storyId != null) {
+                            SingleStoryActivity.playStory(
+                                this@LoginActivity,
+                                viewModel.storyId!!,
+                                true
+                            )
+                            sendPlayEvent()
+                        }
+                        finish()
+                    } else {
+                        viewModel.sendGuestWantToPlayMoreFreeStoryEvent()
+                        this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
                     }
-                    finish()
-                } else {
-                    viewModel.sendGuestWantToPlayMoreFreeStoryEvent()
-                    this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
                 }
             }
         }
@@ -216,6 +231,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.storyModel = getParcelable(EXTRA_STORY)!!
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
+            }
+
+            if (containsKey(EXTRA_HIDE_FREE_PLAY_BUTTON)){
+                hideFreePlayButton = getBoolean(EXTRA_HIDE_FREE_PLAY_BUTTON)
             }
         }
     }

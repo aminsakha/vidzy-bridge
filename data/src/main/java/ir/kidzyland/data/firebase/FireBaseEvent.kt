@@ -31,6 +31,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_PLAY_STORY_SCREEN_TIME = "play_story_screen_time"
         private const val FIREBASE_OPEN_LIST_PAGE = "open_list_page"
         private const val FIREBASE_OPEN_NEWS_PAGE = "open_news_page"
+        private const val FIREBASE_BANNER_CLICKED = "banner_clicked"
         private const val FIREBASE_OPEN_LIST_PAGE_ERROR = "open_list_page_error"
         private const val FIREBASE_OPEN_HOME_PAGE_ERROR = "open_home_page_error"
         private const val FIREBASE_REGISTER_STORY_ERROR = "register_story_error"
@@ -135,6 +136,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_REGISTER_STORY_ERROR = "y2qxfi"
         private const val AD_TRACE_OPEN_LIST_PAGE = "66qjgg"
         private const val AD_TRACE_OPEN_NEWS_PAGE = "cq25cr"
+        private const val AD_TRACE_FIREBASE_BANNER_CLICKED = "54bw32"
         private const val AD_TRACE_OPEN_LIST_PAGE_ERROR = "p1dovd"
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
         private const val AD_TRACE_OPEN_HOME_PAGE_SCREEN_TIME = "y9pl1z"
@@ -531,6 +533,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :openNewsPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_NEWS_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_NEWS_PAGE)
+    }
+
+
+    fun bannerClickedEvent() {
+        Logger.d(ANALYTICS_EVENTS, " :bannerClickedEvent()")
+        sendFirebaseEvent(FIREBASE_BANNER_CLICKED)
+        sendAdTraceEvent(AD_TRACE_FIREBASE_BANNER_CLICKED)
     }
 
     fun openListPageErrorEvent() {
@@ -1123,6 +1132,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         FROM_FAV_ACTIVITY("from favorite activity"),
         FROM_DOWNLOAD_ACTIVITY("from download activity"),
         FROM_LIST_ACTIVITY("from list activity"),
+        FROM_CAMPAIGN_ACTIVITY("from campaign activity"),
         FROM_NEWS_ACTIVITY("from news activity"),
         FROM_SEARCH_ACTIVITY("from search activity"),
         FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),

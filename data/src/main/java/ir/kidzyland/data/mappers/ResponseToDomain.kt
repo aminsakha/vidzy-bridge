@@ -11,9 +11,11 @@ import ir.kidzyland.data.models.response.ConfirmOTPResponse
 import ir.kidzyland.data.models.response.CreateChildResponse
 import ir.kidzyland.data.models.response.DependentUserItem
 import ir.kidzyland.data.models.response.GuestCreditResponse
+import ir.kidzyland.data.models.response.GuidItem
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.ProfileResponse
 import ir.kidzyland.data.models.response.RateReportResponse
+import ir.kidzyland.data.models.response.StaticsFieldsItem
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.TagTreeItem
@@ -23,6 +25,8 @@ import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
+import ir.kidzyland.domain.models.CampaignGuid
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
@@ -36,6 +40,7 @@ import ir.kidzyland.domain.models.Tag
 import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.UserStoryStatics
 
 
 internal fun VerifyOtpForParentResponse.toDomain(): User {
@@ -207,6 +212,42 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     )
 }
 
+/**
+ * Guid
+ */
+
+internal fun GuidItem.toDomain(): CampaignGuid {
+
+    return CampaignGuid(
+        title.value,
+        guidDescription.value,
+        tagTreeId.value,
+        tagTree.value,
+        link?.value,
+        buttonTitle?.value,
+        isActive = try {
+            isActive?.value.toBoolean()
+        } catch (e: Exception) {
+            null
+        },
+        goalCount = try {
+            goalCount?.value?.toInt()
+        } catch (e: Exception) {
+            null
+        }
+    )
+}
+
+/**
+ * UserStoryStatics
+ */
+internal fun StaticsFieldsItem.toDomain(): UserStoryStatics {
+    return UserStoryStatics(
+        storyIds = storyIds.toMutableList(),
+        totalReadCount = totalReadCount
+    )
+}
+
 internal fun StoryItem.toDomain(): SingleStory {
     return SingleStory(
         id = id,
@@ -302,10 +343,16 @@ internal fun Children.toDomain(): Tag {
  * Banner
  */
 internal fun BannerItem.toDomain(): Banner {
+
+    val bannerType = when (fields?.bannerType?.value) {
+        "0" -> BannerType.SLIDER_NEWS
+        else -> BannerType.BANNER_HOME
+    }
+
     return Banner(
         id = id,
         entityId = entityId,
-        bannerType = fields?.bannerType?.value,
+        bannerType = bannerType,
         description = fields?.description?.value,
         file = fields?.file?.value,
         fileType = fields?.fileType?.value,
@@ -321,7 +368,7 @@ internal fun BannerItem.toDomain(): Banner {
 /*
 RateStory
  */
-internal fun RateReportResponse.toDomain() : StoryRateReport {
+internal fun RateReportResponse.toDomain(): StoryRateReport {
     return StoryRateReport(
         storyId = entity.storyId,
         averageRating = entity.averageRating,

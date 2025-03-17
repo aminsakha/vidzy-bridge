@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/rootParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="centerCrop"
+        app:srcCompat="@mipmap/bg_campaign_guid" />
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/listPageBlurView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_blur"
+        app:blurOverlayColor="@color/transparent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/bgCampaignTitle"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/campaign_title_height"
+                android:layout_marginTop="@dimen/content_top_padding"
+                android:adjustViewBounds="true"
+                android:paddingRight="4dp"
+                android:scaleType="fitXY"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintWidth_percent="0.7"
+                app:srcCompat="@drawable/bg_rectangle" />
+
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/campaignImage"
+                android:layout_width="@dimen/row_story_category_width"
+                android:layout_height="@dimen/row_story_category_width"
+                android:background="@drawable/bg_home_item_white"
+                android:padding="2dp"
+                android:src="@drawable/ic_all_stories_circle"
+                app:layout_constraintBottom_toBottomOf="@id/bgCampaignTitle"
+                app:layout_constraintRight_toRightOf="@id/bgCampaignTitle"
+                app:layout_constraintTop_toTopOf="@id/bgCampaignTitle" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/campaignTitle"
+                style="@style/Text.Bold.White"
+                android:layout_width="0dp"
+                android:layout_marginRight="@dimen/margin_padding_xTiny"
+                android:ellipsize="marquee"
+                android:gravity="center"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:singleLine="true"
+                app:layout_constraintBottom_toBottomOf="@id/bgCampaignTitle"
+                app:layout_constraintRight_toLeftOf="@+id/campaignImage"
+                app:layout_constraintTop_toTopOf="@+id/bgCampaignTitle"
+                tools:text="خوک صورتی" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/campaignStatistics"
+                style="@style/Text.Bold.tertiary"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:background="@drawable/bg_campaign_info_box"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:visibility="gone"
+                android:paddingHorizontal="@dimen/margin_padding_normal"
+                android:paddingVertical="@dimen/margin_padding_xTiny"
+                android:singleLine="true"
+                android:text="@string/campaign_details_info"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/bgCampaignTitle" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/storyList"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:clipToPadding="false"
+                android:fadingEdge="vertical"
+                android:fadingEdgeLength="@dimen/margin_padding_large"
+                android:paddingHorizontal="@dimen/margin_padding_xxxLarge"
+                android:requiresFadingEdge="vertical"
+                android:visibility="visible"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/campaignStatistics"
+                tools:listitem="@layout/row_grid_story" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </eightbitlab.com.blurview.BlurView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

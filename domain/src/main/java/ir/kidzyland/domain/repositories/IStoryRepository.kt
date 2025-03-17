@@ -2,6 +2,7 @@ package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
@@ -64,7 +65,7 @@ interface IStoryRepository {
         tagTrees: List<String>?
     ): Flow<Result<List<SingleStory>>>
 
-    suspend fun getSliders(): Result<List<Banner>>
+    suspend fun getBanners(type: BannerType): Result<List<Banner>>
 
     fun getQueryStories(
         code: String, category: String
