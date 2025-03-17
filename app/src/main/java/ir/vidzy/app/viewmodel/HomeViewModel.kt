@@ -134,6 +134,7 @@ class HomeViewModel @Inject constructor(
                                         3,
                                         HomeGroupModel(
                                             "کاراکترها",
+                                            categoryImageHash = null,
                                             characterList.map { item -> item.toHome() }
                                                 .toMutableList(),
                                             HomeProductType.Characters

@@ -142,6 +142,7 @@ internal fun HomePageListItem.toDomain(): VideoGroup {
 internal fun HomePageItem.toDomain(): HomeGroup {
     return HomeGroup(
         title,
+        categoryImageHash = categoryImageHash,
         items = homeItems?.map { it.toDomain() } ?: kotlin.run { arrayListOf() },
         type = when (englishTitle) {
             "mainPageBanners" -> HomeProductType.Banners

@@ -20,7 +20,10 @@ data class Home(
     ) : Product()
 
 data class HomeGroup(
-    val title: String, val items: List<Home>, val type: HomeProductType
+    val title: String,
+    val categoryImageHash: String?,
+    val items: List<Home>,
+    val type: HomeProductType
 )
 
 enum class HomeProductType {
