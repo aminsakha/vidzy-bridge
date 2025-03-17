@@ -174,6 +174,7 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
 fun HomeGroup.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
+        categoryImageHash = categoryImageHash,
         items = items.map { it.toPresentation() }.toMutableList(),
         type = type
     )
@@ -230,7 +231,7 @@ fun PurchaseHistory.toPresentation(): PurchaseHistoryModel {
         fromDate = fromDate,
         toDate = toDate,
         priceBeforeCountToman = invoiceInfo?.totalAmountWithoutDiscount?.div(10),
-        priceAfterCountToman = invoiceInfo?.totalAmount?.div(10)  ,
+        priceAfterCountToman = invoiceInfo?.totalAmount?.div(10),
         voucherHash = invoiceInfo?.voucherHash,
         paymentDate = invoiceInfo?.paymentDate,
         paymentBillNumber = invoiceInfo?.paymentBillNumber,
