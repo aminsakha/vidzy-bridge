@@ -226,14 +226,18 @@ class CampaignActivity : BaseActivity() {
     }
 
     private fun showCampaignDoneDialog() {
-        DialogManager.showCampaignDoneDialog(
-            this,
-            getString(R.string.dialog_campaign_done_title),
-            getString(R.string.dialog_campaign_done_description),
-            onDismiss = {
-            },
-            true,
-        )
+        if (!viewModel.campaignDoneShowed){
+            viewModel.campaignDoneShowed = true
+
+            DialogManager.showCampaignDoneDialog(
+                this,
+                getString(R.string.dialog_campaign_done_title),
+                getString(R.string.dialog_campaign_done_description),
+                onDismiss = {
+                },
+                true,
+            )
+        }
     }
 
     private fun showInternetError() {

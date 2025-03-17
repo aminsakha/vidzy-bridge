@@ -42,6 +42,7 @@ class CampaignViewModel @Inject constructor(
     private var hasMoreStories = true
     private var pageNum = 1
     private var getStoriesJob: Job? = null
+    var campaignDoneShowed : Boolean = false
 
     fun isUserLogin() = campaignRepositoryUseCases.isUserLogin()
 
