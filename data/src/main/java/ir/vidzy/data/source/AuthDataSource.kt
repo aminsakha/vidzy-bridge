@@ -431,6 +431,7 @@ class AuthDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult.let {
+                    vidzyPref.userSsoId = it?.ssoId?.toLong()
                     saveUserAccessToken(it!!.accessToken, it.refreshToken)
                     val userEntity = it.toDomain().toEntity()
                     saveProfileDataAndActivateFreeSubscription(userEntity)
