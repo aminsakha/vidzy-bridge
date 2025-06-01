@@ -49,14 +49,14 @@ class AuthDataSource @Inject constructor(
                 is NetworkResponse.Success -> {
                     response.body.let { tokenResponse ->
                         storyPref.updateToken(
-                            tokenResponse.accessToken,
+                            tokenResponse.singleResult?.accessToken,
                             BuildConfig.TESTER_REFRESH_TOKEN,
-                            tokenResponse.expiresIn
+                            tokenResponse.singleResult?.expiresIn
                         )
                         val userEntity = UserEntity(
                             BuildConfig.TESTER_USER_ID.toLong(),
                             BuildConfig.TESTER_SSO_ID,
-                            tokenResponse.accessToken,
+                            tokenResponse.singleResult?.accessToken,
                             BuildConfig.TESTER_USERNAME,
                             null,
                             null,
@@ -68,27 +68,35 @@ class AuthDataSource @Inject constructor(
                         return Result.Error(Error.TestUser)
                     }
                 }
+
                 else -> {
                     return Result.Error(Error.Unknown)
                 }
             }
         }
 
-        return when (val response = authApiService.getMyChildren("bearer $parentToken")) {
+        return when (val response = authApiService.getMyChildren(parentToken, isOwner = true)) {
             is NetworkResponse.Success -> {
-                val childes = response.body.entities
-                val childItems = childes.map { it.toDomain() }
-                return Result.Success(childItems)
+                val children = response.body.result
+                return children?.let {
+                    Result.Success(it.map { item -> item.toDomain() })
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -109,15 +117,18 @@ class AuthDataSource @Inject constructor(
                 )
             )) {
             is NetworkResponse.Success -> {
-                storyPref.keyId = response.body.keyId
+                storyPref.keyId = response.body.singleResult?.keyId
                 Result.Success(Unit)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -140,31 +151,37 @@ class AuthDataSource @Inject constructor(
                 CreateChildBody(idToken, keyId, deviceId, nickname, avatar, age, 0)
             )) {
             is NetworkResponse.Success -> {
-                response.body.let {
+                response.body.singleResult.let {
                     storyPref.apply {
                         loggedInMobileNumber = mobileNumber
-                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                        updateToken(it?.accessToken, it?.refreshToken, it?.expiresIn)
                     }
-                    val userEntity = it.toDomain().toEntity()
+                    val userEntity = it?.toDomain()?.toEntity()
                     eventManager.signupAsDependentUser()
                     //override user data with meta data values
-                    userEntity.nickName = it.nickname
-                    userEntity.age = it.age ?: 0
-                    userEntity.picture = it.avatar
-                    saveUserInDatabase(userEntity)
+                    userEntity?.nickName = it?.nickname
+                    userEntity?.age = it?.age ?: 0
+                    userEntity?.picture = it?.avatar
+                    userEntity?.let {
+                        saveUserInDatabase(userEntity)
+                    }
                     return Result.Success(Unit)
                 }
 
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -183,17 +200,26 @@ class AuthDataSource @Inject constructor(
                 )
             )) {
             is NetworkResponse.Success -> {
-                Result.Success(ParentTokens(response.body.accessToken, response.body.idToken))
+                Result.Success(
+                    ParentTokens(
+                        response.body.singleResult?.accessToken,
+                        response.body.singleResult?.idToken
+                    )
+                )
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.ServerError("کد وارد شده اشتباه است یا منقضی شده است"))
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -218,34 +244,42 @@ class AuthDataSource @Inject constructor(
         val keyId = storyPref.keyId!!
         return when (val response =
             authApiService.childLogin(
-                "bearer $parentToken",
                 ChildLoginBody(
-                    idToken = idToken,
+                    mobile = mobileNumber,
                     keyId = keyId,
-                    childSsoId = ssoId,
-                    deviceId = deviceId
+                    childSSOId = ssoId,
+                    deviceId = deviceId,
+                    parentIdToken = idToken
                 )
             )) {
             is NetworkResponse.Success -> {
-                response.body.let {
+                response.body.singleResult.let {
                     storyPref.apply {
                         loggedInMobileNumber = mobileNumber
-                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                        updateToken(
+                            it?.accessToken,
+                            it?.refreshToken,
+                            it?.expiresIn
+                        )
                     }
-                    val userEntity = it.toDomain().toEntity()
+                    val userEntity = it?.toDomain()?.toEntity()
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     getProfile(userEntity)
                 }
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -253,33 +287,38 @@ class AuthDataSource @Inject constructor(
     }
 
 
-    private suspend fun getProfile(userEntity: UserEntity): Result<Unit> {
+    private suspend fun getProfile(userEntity: UserEntity?): Result<Unit> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 eventManager.loginAsDependentUser()
                 //override user data with meta data values
-                response.body.let { metaData ->
-                    userEntity.nickName = metaData.entity?.nickname
-                    userEntity.age = metaData.entity?.age ?: 0
-                    userEntity.picture = metaData.entity?.avatar
+                response.body.singleResult?.let { metaData ->
+                    userEntity?.nickName = metaData.nickname
+                    userEntity?.age = metaData.age ?: 0
+                    userEntity?.picture = metaData.avatar
                 }
-                saveUserInDatabase(userEntity)
+                userEntity?.let {
+                    saveUserInDatabase(userEntity)
+                }
                 return Result.Success(Unit)
             }
-            is NetworkResponse.ApiError ->{
+
+            is NetworkResponse.ApiError -> {
                 eventManager.userLoginError()
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
 
-            is NetworkResponse.AuthenticationError ->{
+            is NetworkResponse.AuthenticationError -> {
                 eventManager.userLoginError()
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 eventManager.userLoginError()
                 Result.Error(Error.Internet)
             }
-            else ->{
+
+            else -> {
                 eventManager.userLoginError()
                 Result.Error(Error.Unknown)
             }
@@ -311,20 +350,24 @@ class AuthDataSource @Inject constructor(
                 saveUserInDatabase(userEntity)
                 return Result.Success(Unit)
             }
-            is NetworkResponse.ApiError ->{
+
+            is NetworkResponse.ApiError -> {
                 eventManager.userSignUpError()
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
 
             }
-            is NetworkResponse.AuthenticationError ->{
+
+            is NetworkResponse.AuthenticationError -> {
                 eventManager.userSignUpError()
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 eventManager.userSignUpError()
                 Result.Error(Error.Internet)
             }
-            else ->{
+
+            else -> {
                 eventManager.userSignUpError()
                 Result.Error(Error.Unknown)
             }
@@ -349,15 +392,19 @@ class AuthDataSource @Inject constructor(
                 afterLogOutWorks()
                 return Result.Success(Unit)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }

@@ -27,11 +27,12 @@ data class ConfirmOTPBody(
 )
 
 data class ChildLoginBody(
-    val idToken: String,
+    val mobile: String,
     val keyId: String,
-    val childSsoId: Long,
+    val childSSOId: Long,
     val deviceId: String,
-)
+    val parentIdToken: String,
+    )
 
 data class RequestSSOTokenBody(
     val code: String

@@ -7,15 +7,18 @@ import retrofit2.http.*
 
 interface AuthApiService {
 
-    @GET("/api/Child/GetMyChildren")
-    suspend fun getMyChildren(@Header("Authorization") parentToken: String): GenericResponse<ChildResponse>
+    @GET("api/account/my-children")
+    suspend fun getMyChildren(
+        @Header("parentAccessToken") parentToken: String,
+        @Query("isOwner") isOwner: Boolean
+    ): GenericResponse<ChildrenItem>
 
     /**
      * Request to send an OTP code to entered mobileNumber
      * @param requestOTPBodyForParent  Must contain mobileNumber and UUID
      * @return return keyId, must be sent with verifyOtpForParent api
      */
-    @POST("/api/Account/RequestOtpForParent")
+    @POST("api/account/request-for-otp-parent")
     suspend fun requestOTPForParent(
         @Body requestOTPBodyForParent: RequestOTPBodyForParent,
     ): GenericResponse<RequestOTPResponse>
@@ -25,7 +28,7 @@ interface AuthApiService {
      * @param verifyOtpForParentBody  Must contain code, keyId and mobileNumber
      * @return return parent token and idToken, idToken must be sent with child login api
      */
-    @POST("/api/Account/VerifyOtpForParent")
+    @POST("api/account/login-parent")
     suspend fun verifyOtpForParent(
         @Body verifyOtpForParentBody: VerifyOtpForParentBody,
     ): GenericResponse<VerifyOtpForParentResponse>
@@ -35,9 +38,9 @@ interface AuthApiService {
      * @param createChildBody  Must nickname
      * @return return ssoId and userName , we use userName in childLogin api for login new child
      */
-    @POST("api/Child/Create")
+    @POST("api/account/create-child")
     suspend fun createChild(
-        @Header("Authorization") parentToken: String,
+        @Header("parentAccessToken") parentToken: String,
         @Body createChildBody: CreateChildBody,
     ): GenericResponse<CreateChildResponse>
 
@@ -46,15 +49,14 @@ interface AuthApiService {
      * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
      * @return user data
      */
-    @POST("api/Account/ChildLogin")
+    @POST("api/account/login-child")
     suspend fun childLogin(
-        @Header("Authorization") parentToken: String,
         @Body childLoginBody: ChildLoginBody,
     ): GenericResponse<ChildLoginResponse>
 
     /**
      * Update token for single story page
      */
-    @POST("/api/Account/RefreshToken")
+    @POST("api/Account/RefreshToken")
     suspend fun refreshToken(@Body refreshTokenBody: RefreshTokenBody): GenericResponse<RefreshTokenResponse>
 }

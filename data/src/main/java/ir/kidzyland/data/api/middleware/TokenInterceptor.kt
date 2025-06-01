@@ -62,12 +62,12 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
 
         if (useGuestTokenAnnotation != null)
             requestBuilder.header(
-                "Authorization",
+                "accessToken",
                 userToken
-                    ?: kotlin.run { "Bearer ${BuildConfig.GUEST_TOKEN}" })
+                    ?: kotlin.run { BuildConfig.GUEST_TOKEN })
         if (needAuthAnnotation != null)
             userToken?.let {
-                requestBuilder.header("Authorization", "Bearer $it")
+                requestBuilder.header("accessToken", "$it")
             }
 
 

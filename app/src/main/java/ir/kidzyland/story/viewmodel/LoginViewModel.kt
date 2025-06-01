@@ -123,7 +123,6 @@ class LoginViewModel @Inject constructor(
 
         getAboutUsText()
         getPrivacyPolicyText()
-        getLoginReasonText()
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
@@ -445,8 +444,8 @@ class LoginViewModel @Inject constructor(
                     )
             ) {
                 is Result.Success -> {
-                    parentToken = result.data.parentToken
-                    idToken = result.data.idToken
+                    parentToken = result.data.parentToken?:""
+                    idToken = result.data.idToken?:""
                     getMyChildren()
                 }
 
