@@ -51,7 +51,6 @@ class AuthDataSource @Inject constructor(
                         storyPref.updateToken(
                             tokenResponse.singleResult?.accessToken,
                             BuildConfig.TESTER_REFRESH_TOKEN,
-                            tokenResponse.singleResult?.expiresIn
                         )
                         val userEntity = UserEntity(
                             BuildConfig.TESTER_USER_ID.toLong(),
@@ -154,7 +153,7 @@ class AuthDataSource @Inject constructor(
                 response.body.singleResult.let {
                     storyPref.apply {
                         loggedInMobileNumber = mobileNumber
-                        updateToken(it?.accessToken, it?.refreshToken, it?.expiresIn)
+                        updateToken(it?.accessToken, it?.refreshToken)
                     }
                     val userEntity = it?.toDomain()?.toEntity()
                     eventManager.signupAsDependentUser()
@@ -258,9 +257,7 @@ class AuthDataSource @Inject constructor(
                         loggedInMobileNumber = mobileNumber
                         updateToken(
                             it?.accessToken,
-                            it?.refreshToken,
-                            it?.expiresIn
-                        )
+                            it?.refreshToken)
                     }
                     val userEntity = it?.toDomain()?.toEntity()
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()

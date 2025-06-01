@@ -57,6 +57,6 @@ interface AuthApiService {
     /**
      * Update token for single story page
      */
-    @POST("api/Account/RefreshToken")
+    @POST("api/account/refreshToken")
     suspend fun refreshToken(@Body refreshTokenBody: RefreshTokenBody): GenericResponse<RefreshTokenResponse>
 }
