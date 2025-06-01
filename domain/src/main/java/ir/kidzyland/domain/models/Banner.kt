@@ -1,7 +1,7 @@
 package ir.kidzyland.domain.models
 
 data class Banner(
-    val id: Int,
+    val postId: Int,
     val entityId: Int,
     val bannerType: BannerType,
     val description: String?,
@@ -11,11 +11,9 @@ data class Banner(
     val link: String?,
     val order: String?,
     val title: String?,
-    val productIds: List<Int>?,
-    val timelineId: Int?
 )
 
 enum class BannerType {
-    SLIDER_NEWS,
-    BANNER_HOME,
+    NEWS,
+    SLIDER,
 }

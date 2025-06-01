@@ -250,22 +250,12 @@ class NewsActivity : BaseActivity() {
 //        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
 //        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
 
+
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
                 handleDeepLink(banner.link!!, banner.link!!.toUri())
             } else {
                 banner?.link?.let { openUrlInBrowser(it) }
-            }
-        } else if (!banner?.productIds.isNullOrEmpty()) {
-            showLoading()
-            banner?.productIds?.first()?.toLong()?.let {
-                StoryDetailsActivity.showStory(
-                    this,
-                    it,
-                    storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
-                )
-            }.also {
-                hideLoading()
             }
         }
     }
