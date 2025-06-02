@@ -53,12 +53,12 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
         val userToken = storyPreferences.userToken
 
         // check expire time & refresh token if needed refresh it
-        if (needAuthAnnotation != null && userToken != null) {
+        // TODO: check it in future
+/*        if (needAuthAnnotation != null && userToken != null) {
             if (storyPreferences.isTokenExpired()) {
                 return chain.proceed(requestBuilder.build())
             }
-        }
-
+        }*/
 
         if (useGuestTokenAnnotation != null)
             requestBuilder.header(
@@ -67,7 +67,7 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
                     ?: kotlin.run { BuildConfig.GUEST_TOKEN })
         if (needAuthAnnotation != null)
             userToken?.let {
-                requestBuilder.header("accessToken", "$it")
+                requestBuilder.header("accessToken", it)
             }
 
 
