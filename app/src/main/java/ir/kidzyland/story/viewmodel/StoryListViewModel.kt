@@ -387,7 +387,6 @@ class StoryListViewModel @Inject constructor(
             name = null,
             page = pageNum,
             pageSize = 15,
-            tags = null,
             tagTrees = listOf(selectedCategory)
         ).onEach { result ->
             when (result) {

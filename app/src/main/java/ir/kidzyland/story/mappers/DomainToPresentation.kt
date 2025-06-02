@@ -8,9 +8,8 @@ import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
 import ir.kidzyland.domain.models.GuestCredit
+import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.Tag
-import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserStoryStatics
@@ -21,7 +20,6 @@ import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.DependentUserModel
 import ir.kidzyland.story.model.GuestCreditModel
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
@@ -182,7 +180,7 @@ internal fun Collection.toPresentation(): CollectionModel {
 /**
  * Tag Tree
  */
-internal fun TagTree.toPresentation(): TagTreeModel {
+internal fun HomeTagTree.toPresentation(): TagTreeModel {
     return TagTreeModel(
         id,
         name,
@@ -192,12 +190,8 @@ internal fun TagTree.toPresentation(): TagTreeModel {
         children?.map { it.toPresentation() },
         code,
         level,
-        order
+        order,
     )
-}
-
-internal fun Tag.toPresentation(): TagModel {
-    return TagModel(id, code, displayName, level, name, order)
 }
 
 /**
@@ -205,7 +199,7 @@ internal fun Tag.toPresentation(): TagModel {
  */
 internal fun Banner.toPresentation(): BannerModel {
     return BannerModel(
-        id,
+        postId,
         entityId,
         bannerType,
         description,
@@ -214,9 +208,7 @@ internal fun Banner.toPresentation(): BannerModel {
         image,
         link,
         order,
-        title,
-        productIds,
-        timelineId
+        title
     )
 }
 

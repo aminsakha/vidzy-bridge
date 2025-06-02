@@ -11,7 +11,7 @@ import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.HomeTagTree
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -55,13 +55,12 @@ interface IStoryRepository {
     suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean): Result<List<SingleStory>>
     suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>>
 
-    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>>
+    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>>
 
     fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
-        tags: List<String>?,
         tagTrees: List<String>?
     ): Flow<Result<List<SingleStory>>>
 

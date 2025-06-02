@@ -10,7 +10,7 @@ data class TagTreeModel(
     val displayName: String?,
     val image : String?,
     val iconSquare : String?,
-    val children: List<TagModel>?,
+    val children: List<TagTreeModel>?,
     val code: String?,
     val level: Int?,
     val order: String?,
@@ -18,13 +18,3 @@ data class TagTreeModel(
     var selected : Boolean = false
 ) : Parcelable
 
-@Parcelize
-data class TagModel(
-    val id: Int,
-    val code: String?,
-    val displayName: String?,
-    val level: Int?,
-    val name: String?,
-    val order: String?,
-    var selected : Boolean = false
-): Parcelable

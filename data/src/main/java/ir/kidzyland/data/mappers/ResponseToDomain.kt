@@ -4,7 +4,6 @@ import ir.kidzyland.data.models.response.AvatarCat
 import ir.kidzyland.data.models.response.AvatarItem
 import ir.kidzyland.data.models.response.BannerItem
 import ir.kidzyland.data.models.response.ChildLoginResponse
-import ir.kidzyland.data.models.response.Children
 import ir.kidzyland.data.models.response.ChildrenItem
 import ir.kidzyland.data.models.response.CollectionItem
 import ir.kidzyland.data.models.response.ConfirmOTPResponse
@@ -13,12 +12,12 @@ import ir.kidzyland.data.models.response.DependentUserItem
 import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.GuidItem
 import ir.kidzyland.data.models.response.HLSItemResponse
+import ir.kidzyland.data.models.response.HomeTagTreeItem
 import ir.kidzyland.data.models.response.ProfileResponse
 import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.StaticsFieldsItem
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.StreamItemResponse
-import ir.kidzyland.data.models.response.TagTreeItem
 import ir.kidzyland.data.models.response.UpdateItem
 import ir.kidzyland.data.models.response.UserPostInfoItem
 import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
@@ -32,12 +31,11 @@ import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DependentUser
 import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.HLSItem
+import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryInfo
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.Tag
-import ir.kidzyland.domain.models.TagTree
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserStoryStatics
@@ -101,7 +99,15 @@ internal fun ConfirmOTPResponse.toDomain(): User {
  * Child
  */
 internal fun ChildrenItem.toDomain(): Child {
-    return Child(avatar, nickname, image, lastName, name, ssoId, type, typeDesc, userId, username)
+    return Child(
+        avatar = avatar,
+        nickname = nickname,
+        ssoId = ssoId,
+        userId = userId,
+        username = username,
+        age = age,
+        gender = gender
+    )
 }
 
 internal fun DependentUserItem.toDomain(): DependentUser {
@@ -152,7 +158,7 @@ internal fun GuestCreditResponse.toDomain(): GuestCredit {
 
 internal fun AvatarCat.toDomain(): AvatarCategory {
     return AvatarCategory(
-        name = name,
+        name = packageName,
         imageHash = avatars[0].picture,
         avatars = avatars.map { it.toDomain() })
 }
@@ -250,38 +256,38 @@ internal fun StaticsFieldsItem.toDomain(): UserStoryStatics {
 
 internal fun StoryItem.toDomain(): SingleStory {
     return SingleStory(
-        id = id,
-        entityId = entityId,
-        postId = userPostInfo?.postId,
-        imagesGalleryModels = imagesGalleryModels,
+        id = id.toLong(),
+        entityId = entityId.toLong(),
+        postId = postId?.toLong(),
+        imagesGalleryModels = null,
         tags = tags,
-        timelineId = timelineId,
+        timelineId = null,
         hasSubscription = true,
-        audioFile = fields.audioFile?.value,
-        audioTitle = fields.audioTitle?.value,
-        collectionPersianName = fields.collectionPersianName?.value,
-        coverImage = fields.coverImage?.value,
-        displayMode = fields.displayMode?.value,
-        englishName = fields.englishName?.value,
-        narrators = fields.narrators?.value,
-        aboutStory = fields.aboutStory?.value,
-        author = fields.author?.value,
-        editor = fields.author?.value,
-        translator = fields.translator?.value,
-        illustrator = fields.illustrator?.value,
-        soundDesigner = fields.soundDesigner?.value,
-        persianName = fields.persianName?.value,
-        previewImage = fields.previewImage?.value,
-        price = fields.price?.value,
-        studio = fields.studio?.value,
-        summaryFile = fields.summaryFile?.value,
-        text = fields.text?.value,
-        isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        durationTime = fields.durationTime?.value,
-        episode = fields.episode?.value,
+        audioFile = audioFile?.value,
+        audioTitle = audioTitle?.value,
+        collectionPersianName = collectionName?.value,
+        coverImage = coverImage?.value,
+        displayMode = displayMode?.value,
+        englishName = englishName?.value,
+        narrators = narrators?.value,
+        aboutStory = aboutStory?.value,
+        author = author?.value,
+        editor = author?.value,
+        translator = translator?.value,
+        illustrator = illustrator?.value,
+        soundDesigner = soundDesigner?.value,
+        persianName = persianName?.value,
+        previewImage = previewImage?.value,
+        price = price?.value,
+        studio = studio?.value,
+        summaryFile = summaryFile?.value,
+        text = null,
+        isFaved = false,
+        durationTime = durationTime?.value,
+        episode = null,
         downloadState = null,
-        isRated = isRated,
-        submitted = submitted
+        isRated = false,
+        submitted = false
     )
 }
 
@@ -321,52 +327,48 @@ internal fun UserPostInfoItem.toDomain(): StoryInfo {
  * TagTree
  */
 
-internal fun TagTreeItem.toDomain(): TagTree {
-    return TagTree(
+internal fun HomeTagTreeItem.toDomain(): HomeTagTree {
+
+    return HomeTagTree(
         id = id,
         name = name,
-        displayName = displayName,
+        displayName = name,
         image = image,
         iconSquare = icon,
         children = children?.map { it.toDomain() },
-        code = code,
+        code = null,
         level = level,
-        order = order
+        order = order,
     )
 }
 
-internal fun Children.toDomain(): Tag {
-    return Tag(id, code, displayName, level, name, order)
-}
 
 /**
  * Banner
  */
 internal fun BannerItem.toDomain(): Banner {
 
-    val bannerType = when (fields?.bannerType?.value) {
-        "0" -> BannerType.SLIDER_NEWS
-        else -> BannerType.BANNER_HOME
+    val bannerType = when (bannerType) {
+        "slider" -> BannerType.SLIDER
+        "news" -> BannerType.NEWS
+        else -> BannerType.SLIDER
     }
-
     return Banner(
-        id = id,
+        postId = postId,
         entityId = entityId,
         bannerType = bannerType,
-        description = fields?.description?.value,
-        file = fields?.file?.value,
-        fileType = fields?.fileType?.value,
-        image = fields?.image?.value,
-        link = fields?.link?.value,
-        order = fields?.order?.value,
-        title = fields?.title?.value,
-        productIds = productIds,
-        timelineId = timelineId
+        description = description,
+        file = file,
+        fileType = fileType,
+        image = image,
+        link = androidLink,
+        order = order,
+        title = title,
     )
 }
 
-/*
-RateStory
+/**
+ * RateStory
  */
 internal fun RateReportResponse.toDomain(): StoryRateReport {
     return StoryRateReport(
