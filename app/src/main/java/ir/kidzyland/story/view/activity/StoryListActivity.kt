@@ -17,7 +17,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.TagModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
@@ -165,7 +164,7 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private fun initSubCategoryList(subTags: List<TagModel>) {
+    private fun initSubCategoryList(subTags: List<TagTreeModel>) {
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, true)
         binding.apply {
             subTagsList.layoutManager = layoutManager

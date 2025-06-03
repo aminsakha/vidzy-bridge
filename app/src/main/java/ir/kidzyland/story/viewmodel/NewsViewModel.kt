@@ -37,7 +37,7 @@ class NewsViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
 
-            when (val result = storyRepositoryUseCase.getBanners(BannerType.SLIDER_NEWS).also { stopLoading() }) {
+            when (val result = storyRepositoryUseCase.getBanners(BannerType.NEWS).also { stopLoading() }) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
                         newsListEmptyStateCause.postValue(EmptyStateCause.Data)

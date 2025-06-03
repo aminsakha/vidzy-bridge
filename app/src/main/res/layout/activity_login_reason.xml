@@ -69,7 +69,7 @@
                 android:gravity="right"
                 android:lineSpacingExtra="4dp"
                 android:paddingBottom="32dp"
-                tools:text="@string/login_reason_text" />
+                android:text="@string/login_reason_text" />
 
         </ScrollView>
 

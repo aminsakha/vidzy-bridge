@@ -5,10 +5,10 @@ import ir.kidzyland.data.models.body.GuestPlayBody
 import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.response.AnotherUserMetadata
-import ir.kidzyland.data.models.response.AvatarResponse
+import ir.kidzyland.data.models.response.AvatarCat
 import ir.kidzyland.data.models.response.CreateGuestResponse
 import ir.kidzyland.data.models.response.GuestCreditResponse
-import ir.kidzyland.data.models.response.MetaDataResponse
+import ir.kidzyland.data.models.response.ProfileMetaData
 import ir.kidzyland.data.models.response.ProfileResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.Body
@@ -36,25 +36,25 @@ interface ProfileApiService {
     suspend fun getAvatars(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100,
-    ): GenericResponse<AvatarResponse>
+    ): GenericResponse<AvatarCat>
 
     /**
      * Get Avatars for guest
      * @return List of avatars
      */
-    @GET("/api/Avatar/GetAllForGuest")
+    @GET("api/account/avatars")
     suspend fun getAvatarsForGuest(
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 100,
-    ): GenericResponse<AvatarResponse>
+        @Query("offset") offset: Int = 0,
+        @Query("size") size: Int = 50,
+    ): GenericResponse<AvatarCat>
 
     /**
      * Get user meta data
      * @return user profile data
      */
     @NeedAuthentication
-    @GET("/api/UserMetadata/GetMetaData")
-    suspend fun getUserMetaData(): GenericResponse<MetaDataResponse>
+    @GET("api/account/getUserInfo")
+    suspend fun getUserMetaData(): GenericResponse<ProfileMetaData>
 
     @NeedAuthentication
     @GET("/api/UserMetadata/GetOtherUserMetadata")
@@ -68,10 +68,10 @@ interface ProfileApiService {
      * @return user profile data
      */
     @NeedAuthentication
-    @POST("/api/UserMetadata/Update")
+    @POST("api/account/updateUserInfo")
     suspend fun updateUserMetaData(
         @Body updateMetaDataBody: UpdateMetaDataBody
-    ): GenericResponse<Unit>
+    ): GenericResponse<UpdateMetaDataBody>
 
     @POST("/api/Story/CreateGustUserStory")
     suspend fun addGuestPlayedStory(

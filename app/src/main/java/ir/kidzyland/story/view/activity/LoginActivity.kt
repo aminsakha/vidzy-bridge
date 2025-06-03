@@ -316,13 +316,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
-        viewModel.reasonText.observe(this) { loginReasonText ->
-            if (!TextUtils.isEmpty(loginReasonText)) {
-                binding.loginReason.reasonText.text = loginReasonText.htmlToString()
-            } else {
-                binding.loginReason.reasonText.text = getString(R.string.login_reason_text)
-            }
-        }
     }
 
     private fun changeBottomConstraint(view: View, targetViewId: Int) {

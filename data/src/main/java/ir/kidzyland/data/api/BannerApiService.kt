@@ -1,6 +1,6 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.response.BannerResponse
+import ir.kidzyland.data.models.response.BannerItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -8,10 +8,10 @@ import retrofit2.http.Query
 interface BannerApiService {
 
 
-    @GET("/api/Banner/GetAll")
+    @GET("api/content/banners")
     suspend fun getAllBanners(
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 100,
-        @Query("type") type: Int = 0,
-        ): GenericResponse<BannerResponse>
+        @Query("offset") page: Int = 0,
+        @Query("size") pageSize: Int = 50,
+        @Query("bannerType") type: String ,
+        ): GenericResponse<BannerItem>
 }

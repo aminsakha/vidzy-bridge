@@ -11,7 +11,7 @@ import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -49,7 +49,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         query: String?,
         tags: List<String>?,
     ): Flow<Result<List<SingleStory>>> =
-        storyDataSource.getAllStories(page = page, pageSize = pageSize, query = query, tags = tags)
+        storyDataSource.getAllStories( pageSize = pageSize, query = query)
 
     override suspend fun getHomePageStories(): Result<List<SingleStory>> {
         return storyDataSource.getHomePageStories()
@@ -84,18 +84,17 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getSuggestedStoriesForSearch(code)
     }
 
-    override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> {
-        return storyDataSource.getAllStoryDynamicTagTree(limitedCategories)
+    override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>> {
+        return storyDataSource.getAllStoryDynamicTagTree()
     }
 
     override fun getAllProducts(
         name: String?,
         page: Int,
         pageSize: Int,
-        tags: List<String>?,
         tagTrees: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
-        return storyDataSource.getAllProducts(name, page, pageSize, tags, tagTrees)
+        return storyDataSource.getAllProducts(name, page, pageSize, tagTrees)
     }
 
     override suspend fun getBanners(type: BannerType): Result<List<Banner>> {

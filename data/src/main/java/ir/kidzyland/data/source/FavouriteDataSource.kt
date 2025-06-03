@@ -61,6 +61,7 @@ class FavouriteDataSource @Inject constructor(
                     }
                     insertAllFav(faves)
                 }
+
                 is Result.Error -> Result.Error(Error.Unknown)
             }
         }
@@ -70,21 +71,25 @@ class FavouriteDataSource @Inject constructor(
     suspend fun getFavStories(): Result<List<SingleStory>> {
         return when (val response = storyApiService.getMyFavoriteStories()) {
             is NetworkResponse.Success -> {
-                response.body.entities.let {
+                response.body.result?.let {
                     if (it.isNotEmpty())
                         return Result.Success(it.map { item -> item.toDomain() })
                 }
                 Result.Error(Error.NotFound)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -97,6 +102,7 @@ class FavouriteDataSource @Inject constructor(
      * @param postId post id
      *
      */
+    // TODO: will be fix in the future
     suspend fun favPost(postId: Long): Result<StoryInfo> {
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
@@ -104,17 +110,26 @@ class FavouriteDataSource @Inject constructor(
         return when (val response =
             postApiService.favPost(FavPostBody(postId))) {
             is NetworkResponse.Success -> {
-                Result.Success(response.body.toDomain())
+                /*                response.body.singleResult?.let {
+                                    Result.Success(it.toDomain())
+                                }?:run {
+                                    Result.Error(Error.EmptyResult)
+                                }*/
+                Result.Error(Error.EmptyResult)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
             }
+
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }

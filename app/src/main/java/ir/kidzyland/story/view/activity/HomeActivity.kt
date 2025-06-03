@@ -325,20 +325,9 @@ class HomeActivity : BaseActivity() {
 
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
-                handleDeepLink(banner.link!!, banner.link!!.toUri())
+                handleDeepLink(banner.link, banner.link.toUri())
             } else {
                 banner?.link?.let { openUrlInBrowser(it) }
-            }
-        } else if (!banner?.productIds.isNullOrEmpty()) {
-            viewModel.startLoading()
-            banner?.productIds?.first()?.toLong()?.let {
-                StoryDetailsActivity.showStory(
-                    this@HomeActivity,
-                    it,
-                    storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
-                )
-            }.also {
-                viewModel.stopLoading()
             }
         }
     }

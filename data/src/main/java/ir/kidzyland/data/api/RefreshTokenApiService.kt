@@ -1,9 +1,8 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.body.RefreshTokenBody
-import ir.kidzyland.data.models.response.RefreshTokenResponse
+import ir.kidzyland.data.models.response.RefreshTokenItem
 import retrofit2.Call
-import retrofit2.http.Body
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface RefreshTokenApiService {
@@ -13,7 +12,7 @@ interface RefreshTokenApiService {
      * @param
      * @return Access token
      */
-    @POST("/api/Account/RefreshToken")
-    fun refreshToken(@Body refreshTokenBody: RefreshTokenBody): Call<RefreshTokenResponse>
+    @POST("api/account/refreshToken")
+    fun refreshToken(@Header("refreshToken") refreshToken: String): Call<RefreshTokenItem>
 
 }

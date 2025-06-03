@@ -91,10 +91,9 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
         }
 
-    fun updateToken(token: String, refreshToken: String, expireIn: Int) {
-        userToken = token
+    fun updateToken(userToken: String?, refreshToken: String?) {
+        this.userToken = userToken
         this.refreshToken = refreshToken
-        tokenExpireTimeStamp = System.currentTimeMillis() + expireIn * 1000
     }
 
 
