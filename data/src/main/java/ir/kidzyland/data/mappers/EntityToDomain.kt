@@ -14,7 +14,7 @@ internal fun UserEntity.toDomain(): User {
     return User(
         userId = id,
         ssoId = ssoId,
-        token = token,
+        token = token?:"",
         username = username,
         nickName = nickName,
         firstName = firstName,

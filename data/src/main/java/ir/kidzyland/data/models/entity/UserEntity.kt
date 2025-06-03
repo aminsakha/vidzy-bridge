@@ -11,7 +11,7 @@ class UserEntity (
     @ColumnInfo(name = "ssoId")
     val ssoId: String,
     @ColumnInfo(name = "token")
-    val token: String,
+    val token: String?,
     @ColumnInfo(name = "username")
     val username: String,
     @ColumnInfo(name = "nick_name")

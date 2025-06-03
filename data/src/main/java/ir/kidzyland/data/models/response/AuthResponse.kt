@@ -53,9 +53,11 @@ data class CreateChildResponse(
     val username: String
 )
 
+data class RefreshTokenItem(
+    var singleResult: RefreshTokenResponse,
+)
 
 data class RefreshTokenResponse(
     var accessToken: String,
     val refreshToken: String,
-    val expiresIn: Int,
 )

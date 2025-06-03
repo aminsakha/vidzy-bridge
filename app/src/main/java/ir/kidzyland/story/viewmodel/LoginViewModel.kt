@@ -99,7 +99,6 @@ class LoginViewModel @Inject constructor(
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
-    var reasonText: MutableLiveData<String> = MutableLiveData()
 
     val avatars: MutableLiveData<MutableList<String>> = MutableLiveData()
 
@@ -123,7 +122,6 @@ class LoginViewModel @Inject constructor(
 
         getAboutUsText()
         getPrivacyPolicyText()
-        getLoginReasonText()
 
         avatars.value = arrayListOf()
         getAvatarsFromServer()
@@ -445,8 +443,8 @@ class LoginViewModel @Inject constructor(
                     )
             ) {
                 is Result.Success -> {
-                    parentToken = result.data.parentToken
-                    idToken = result.data.idToken
+                    parentToken = result.data.parentToken?:""
+                    idToken = result.data.idToken?:""
                     getMyChildren()
                 }
 
@@ -629,15 +627,6 @@ class LoginViewModel @Inject constructor(
             when (val result = baseRepositoryUseCase.getPrivacyPolicyContent()) {
                 is Result.Success -> privacyText.value = result.data
                 else -> {}
-            }
-        }
-    }
-
-    private fun getLoginReasonText() {
-        viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getLoginReasonContent()) {
-                is Result.Success -> reasonText.value = result.data
-                else -> reasonText.value = ""
             }
         }
     }

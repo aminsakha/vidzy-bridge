@@ -19,7 +19,7 @@ import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.toInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -53,20 +53,16 @@ class StoryDataSource @Inject constructor(
      * @param page page number
      */
     fun getAllStories(
-        page: Int,
         pageSize: Int,
         query: String?,
-        tags: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
         return flow {
             emit(
                 when (
                     val result = remoteStoryDataSource.getAllStories(
                         storyPreferences.isUserLoggedIn(),
-                        page = page,
                         pageSize = pageSize,
                         query = query,
-                        tags = tags
                     )
                 ) {
                     is Result.Success -> {
@@ -169,8 +165,8 @@ class StoryDataSource @Inject constructor(
             storyDurationTime
         )
 
-    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> =
-        remoteStoryDataSource.getAllStoryDynamicTagTree(limitedCategories)
+    suspend fun getAllStoryDynamicTagTree(): Result<List<HomeTagTree>> =
+        remoteStoryDataSource.getAllStoryDynamicTagTree()
 
     fun getAllSubmittedStories(
         page: Int,
@@ -200,7 +196,6 @@ class StoryDataSource @Inject constructor(
         name: String?,
         page: Int,
         pageSize: Int,
-        tags: List<String>?,
         tagTrees: List<String>?,
     ): Flow<Result<List<SingleStory>>> {
         return flow {
@@ -210,7 +205,6 @@ class StoryDataSource @Inject constructor(
                         name,
                         page,
                         pageSize,
-                        tags,
                         tagTrees
                     )
                 ) {

@@ -1,6 +1,5 @@
 package ir.kidzyland.data.models.response.adapter
 
-import java.io.IOException
 
 sealed class NetworkResponse<out T : Any, out U : Any> {
     /**
@@ -29,5 +28,11 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
     data class UnknownError(val error: Throwable?) : NetworkResponse<Nothing, Nothing>()
 }
 
+data class Response<T : Any>(
+    val result: MutableList<T>?,
+    val singleResult: T?,
+    val message: String?
+)
 
-typealias GenericResponse<S> = NetworkResponse<S, ResponseError>
+
+typealias GenericResponse<S> = NetworkResponse<Response<S>, ResponseError>

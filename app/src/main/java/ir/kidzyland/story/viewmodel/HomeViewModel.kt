@@ -66,7 +66,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    storyRepositoryUseCase.getBanners(BannerType.BANNER_HOME).also { stopLoading() }
+                    storyRepositoryUseCase.getBanners(BannerType.SLIDER).also { stopLoading() }
             ) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {

@@ -1,7 +1,7 @@
 package ir.kidzyland.data.util
 
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.api.RefreshTokenApiService
-import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.preferences.StoryPreferences
 import javax.inject.Inject
 
@@ -24,14 +24,18 @@ class TokenRefresher @Inject constructor(
         retryCounter += 1
         val refreshToken = storyPreferences.refreshToken
         refreshToken?.let {
-            val tokenResponse = refreshTokenApiService.refreshToken(RefreshTokenBody(it)).execute()
+            val tokenResponse = refreshTokenApiService.refreshToken(it).execute()
             if (tokenResponse.isSuccessful) {
                 resetCounter()
                 // save new token
-                val body = tokenResponse.body()!!
-                storyPreferences.updateToken(body.accessToken, body.refreshToken, body.expiresIn)
+                val body = tokenResponse.body()
 
-                return body.accessToken
+                storyPreferences.updateToken(
+                    body?.singleResult?.accessToken,
+                    body?.singleResult?.refreshToken
+                )
+
+                return body?.singleResult?.accessToken
             }
         }
 

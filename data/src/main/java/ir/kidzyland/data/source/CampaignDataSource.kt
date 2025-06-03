@@ -21,18 +21,21 @@ class CampaignDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
 ) {
 
+    // TODO: will be fix in the future
     suspend fun getAllGuid(): Result<List<CampaignGuid?>> {
         return when (val response = campaignApiService.getAllGuide()) {
             is NetworkResponse.Success -> {
-                val items = response.body.entities.map {
-                    it.fields.toDomain()
-                }
-
-                if (items.isEmpty())
-                    Result.Error(Error.Empty)
-                else
-                    Result.Success(items)
+                Result.Error(Error.Empty)
             }
+            /*                val items = response.body.result?.map {
+                                it.toDomain()
+                            }
+
+                            if (items.isEmpty())
+                                Result.Error(Error.Empty)
+                            else
+                                Result.Success(items)
+                        }*/
 
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
@@ -44,16 +47,18 @@ class CampaignDataSource @Inject constructor(
         }
     }
 
+    // TODO: will be fix in the future
     suspend fun getUserStoryStatics(tagTreeId: String?): Result<UserStoryStatics> {
         return when (val response = storyApiService.getUserStoryStatics(tagTreeId)) {
             is NetworkResponse.Success -> {
-                val item = response.body.entity
-                item?.let {
-                    val userStoryStatics = item.toDomain()
-                    Result.Success(userStoryStatics)
-                } ?: run {
-                    Result.Success(UserStoryStatics(mutableListOf(), 0))
-                }
+                /*                val item = response.body.entity
+                                item?.let {
+                                    val userStoryStatics = item.toDomain()
+                                    Result.Success(userStoryStatics)
+                                } ?: run {
+                                    Result.Success(UserStoryStatics(mutableListOf(), 0))
+                                }*/
+                Result.Error(Error.EmptyResult)
             }
 
             is NetworkResponse.NetworkError -> {
@@ -67,6 +72,7 @@ class CampaignDataSource @Inject constructor(
     }
 
 
+    // TODO: will be fix in the future
     fun getCampaignStories(
         page: Int,
         pageSize: Int,
@@ -79,16 +85,17 @@ class CampaignDataSource @Inject constructor(
                         name = null,
                         page = page,
                         pageSize = pageSize,
-                        tags = null,
                         tagTrees = tagTrees
                     )
                 ) {
                     is NetworkResponse.Success -> {
-                        val stories = response.body.entities
-                        stories.let { items ->
-                            val mappedItems = items.map { it.toDomain() }
-                            Result.Success(mappedItems)
-                        }
+                        /*                        val stories = response.body.entities
+                                                stories.let { items ->
+                                                    val mappedItems = items.map { it.toDomain() }
+                                                    Result.Success(mappedItems)
+                                                }*/
+                        Result.Error(Error.TokenExpired)
+
                     }
 
                     is NetworkResponse.ApiError -> {

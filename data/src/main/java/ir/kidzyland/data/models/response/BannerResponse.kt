@@ -1,24 +1,19 @@
 package ir.kidzyland.data.models.response
 
-data class BannerResponse(
-    val entities: List<BannerItem>?
-)
+import com.google.gson.annotations.SerializedName
 
 data class BannerItem(
-    val id: Int,
     val entityId: Int,
-    val fields: BannerFields?,
-    val productIds: List<Int>?,
-    val timelineId: Int?
+    val postId: Int,
+    val name: String,
+    val description: String,
+    val title: String,
+    val image: String,
+    val order: String,
+    val bannerType: String,
+    val fileType: String,
+    val file: String,
+    @SerializedName("android-link")
+    val androidLink: String
 )
 
-data class BannerFields(
-    val bannerType: FieldValue?,
-    val description: FieldValue?,
-    val `file`: FieldValue?,
-    val fileType: FieldValue?,
-    val image: FieldValue?,
-    val link: FieldValue?,
-    val order: FieldValue?,
-    val title: FieldValue?
-)

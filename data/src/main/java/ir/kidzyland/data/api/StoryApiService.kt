@@ -5,12 +5,12 @@ import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RateStoryBody
+import ir.kidzyland.data.models.response.CollectionItem
 import ir.kidzyland.data.models.response.CollectionListResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.RateStoryResponse
-import ir.kidzyland.data.models.response.SingleStoryItem
-import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.UserStoryStaticsResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -25,13 +25,12 @@ import retrofit2.http.Url
 interface StoryApiService {
 
     @NeedAuthentication
-    @GET("/api/Story/GetAllAudioStories")
+    @GET("api/product/all-audio-stories")
     suspend fun getAllAudioStories(
         @Query("name") query: String? = null,
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 9,
-        @Query("tags") tags: List<String>? = null
-    ): GenericResponse<StoryListResponse>
+        @Query("offset") offset: Int = 0,
+        @Query("size") pageSize: Int = 50,
+    ): GenericResponse<StoryItem>
 
     /**
      * Add user story playing time
@@ -43,28 +42,30 @@ interface StoryApiService {
         @Body body: AddPlayingTimeBody
     ): GenericResponse<Unit>
 
-    @GET("/api/Story/GetAllAudioStoriesForGuest")
+    @GET("/api/product/all-audio-stories-for-guest")
     suspend fun getAllAudioStoriesForGuest(
         @Query("name") query: String? = null,
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 9,
-        @Query("tags") tags: List<String>? = null
-    ): GenericResponse<StoryListResponse>
+        @Query("offset") offset: Int = 0,
+        @Query("size") pageSize: Int = 50,
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
     @GET("/api/Story/GetSingleStory")
     suspend fun getSingleStory(
         @Query("id") entityId: Long
-    ): GenericResponse<SingleStoryItem>
+    ): GenericResponse<StoryItem>
 
     @GET("/api/Story/GetSingleStoryForGuest")
     suspend fun getSingleStoryForGuest(
         @Query("id") entityId: Long
-    ): GenericResponse<SingleStoryItem>
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
-    @GET("/api/Story/GetMyFavoriteStories")
-    suspend fun getMyFavoriteStories(): GenericResponse<StoryListResponse>
+    @GET("api/product/user-product-favorites")
+    suspend fun getMyFavoriteStories(
+        @Query("offset") offset: Int = 0,
+        @Query("size") pageSize: Int = 50,
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
     @GET("/api/Story/GetUserStoryStatics")
@@ -100,43 +101,42 @@ interface StoryApiService {
     @GET("/api/Story/GetSuggestedStoriesForGuest")
     suspend fun getSuggestedStoriesForGuest(
         @Query("storyId") storyId: Int
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @Version11
     @NeedAuthentication
     @GET("/api/Story/GetSuggestedStories")
     suspend fun getSuggestedStories(
         @Query("storyId") storyId: Int
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
-    @GET("/api/Story/GetAllProducts")
+    @GET("api/product/all-products")
     suspend fun getAllProducts(
         @Query("name") name: String? = null,
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 9,
-        @Query("tags") tags: List<String>? = null,
+        @Query("offset") page: Int = 0,
+        @Query("size") pageSize: Int = 50,
         @Query("tagTrees") tagTrees: List<String>? = null
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
     @GET("/api/Story/getQueryStories")
     suspend fun getQueryStories(
         @Query("code") code: String? = null
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
     @GET("/api/Story/GetAllCollection")
     suspend fun getAllCollection(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100
-    ): GenericResponse<CollectionListResponse>
+    ): GenericResponse<CollectionItem>
 
     @GET("/api/Story/GetAllCollectionForGuest")
     suspend fun getAllCollectionForGuest(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100
-    ): GenericResponse<CollectionListResponse>
+    ): GenericResponse<CollectionItem>
 
     @NeedAuthentication
     @GET("/api/Story/GetAllCollectionAudioStories")
@@ -144,27 +144,27 @@ interface StoryApiService {
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100,
         @Query("collectionId") collectionId: Long? = null
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
     @GET("/api/Story/GetAllSubmittedStories")
     suspend fun getAllSubmittedStories(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 20
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @GET("/api/Story/GetAllSubmittedStoriesForGuest")
     suspend fun getAllSubmittedStoriesForGuest(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 20
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @GET("/api/Story/GetAllCollectionAudioStoriesForGuest")
     suspend fun getAllCollectionAudioStoriesForGuest(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100,
         @Query("collectionId") collectionId: Long? = null
-    ): GenericResponse<StoryListResponse>
+    ): GenericResponse<StoryItem>
 
     @NeedAuthentication
     @POST("/api/Story/RateStory")

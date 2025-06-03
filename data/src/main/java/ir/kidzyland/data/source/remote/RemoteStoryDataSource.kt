@@ -12,8 +12,7 @@ import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RateStoryBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.Timestamp
-import ir.kidzyland.data.models.response.SingleStoryItem
-import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
@@ -27,7 +26,7 @@ import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.HomeTagTree
 import retrofit2.HttpException
 import java.net.HttpURLConnection
 import javax.inject.Inject
@@ -58,11 +57,17 @@ class RemoteStoryDataSource @Inject constructor(
                 storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }
         ) {
             is NetworkResponse.Success -> {
-                response.body.let {
+                response.body.singleResult.let {
                     storyPreferences.apply {
-                        updateToken(it.accessToken, it.refreshToken, it.expiresIn)
+                        updateToken(it?.accessToken, it?.refreshToken)
                     }
-                    return Result.Success(it.accessToken)
+                    return it?.let {
+                        Result.Success(it.accessToken)
+                    } ?: kotlin.run {
+                        Result.Error(Error.EmptyResult)
+                    }
+
+
                 }
             }
 
@@ -79,26 +84,21 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getAllStories(
         isLoggedIn: Boolean,
-        page: Int,
         pageSize: Int,
         query: String?,
-        tags: List<String>?,
     ): Result<List<SingleStory>> {
         return when (
             val response =
                 getStoriesResponseByAuthStatus(
                     isLoggedIn,
-                    page,
                     pageSize,
                     query = query,
-                    tags = tags
                 )
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
+                val stories = response.body.result
                 stories.let { items ->
-
-                    return Result.Success(items.map { it.toDomain() })
+                    return Result.Success(items?.map { it.toDomain() } ?: emptyList())
                 }
             }
 
@@ -125,18 +125,20 @@ class RemoteStoryDataSource @Inject constructor(
             val response =
                 getStoriesResponseByAuthStatus(
                     storyPreferences.isUserLoggedIn(),
-                    1,
                     50,
                     query = null,
-                    tags = listOf("Homepage")
                 )
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
+                val stories = response.body.result
                 stories.let { items ->
-                    val storyItems = items.map { it.toDomain() }
-                    cacher.saveHomePageStories(storyItems)
-                    return Result.Success(storyItems)
+                    val storyItems = items?.map { it.toDomain() }
+                    return storyItems?.let {
+                        cacher.saveHomePageStories(storyItems)
+                        Result.Success(storyItems)
+                    } ?: run {
+                        Result.Error(Error.EmptyResult)
+                    }
                 }
             }
 
@@ -158,15 +160,17 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
+    // TODO: will be fix in the future
     suspend fun getStory(
         isLoggedIn: Boolean,
         entityId: Long,
     ): Result<SingleStory> {
         return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {
             is NetworkResponse.Success -> {
-                response.body.let {
-                    return Result.Success(it.entity.toDomain())
-                }
+                /*                response.body.result.let {
+                                    return Result.Success(it.map { storyItem -> storyItem.toDomain() })
+                                }*/
+                Result.Error(Error.AccessDenied)
             }
 
             is NetworkResponse.ApiError -> {
@@ -195,10 +199,12 @@ class RemoteStoryDataSource @Inject constructor(
                 }
         ) {
             is NetworkResponse.Success -> {
-                response.body.let {
+                response.body.singleResult?.let {
                     val userToken =
                         if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
                     return Result.Success(it.toDomain(userToken))
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -227,10 +233,12 @@ class RemoteStoryDataSource @Inject constructor(
                 }
         ) {
             is NetworkResponse.Success -> {
-                response.body.let {
+                response.body.singleResult?.let {
                     val userToken =
                         if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
                     return Result.Success(it.toDomain(userToken))
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -259,9 +267,11 @@ class RemoteStoryDataSource @Inject constructor(
             }
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -286,9 +296,11 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>> {
         return when (val response = storyApiService.getQueryStories(code)) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -312,24 +324,20 @@ class RemoteStoryDataSource @Inject constructor(
 
     private suspend fun getStoriesResponseByAuthStatus(
         isLoggedIn: Boolean,
-        page: Int,
-        pageSize: Int = 9,
+        pageSize: Int = 50,
         query: String? = null,
-        tags: List<String>? = null,
-    ): GenericResponse<StoryListResponse> {
+    ): GenericResponse<StoryItem> {
         return if (isLoggedIn) {
             storyApiService.getAllAudioStories(
-                page = page,
+                offset = 0,
                 pageSize = pageSize,
                 query = query,
-                tags = tags
             )
         } else {
             storyApiService.getAllAudioStoriesForGuest(
-                page = page,
+                offset = 0,
                 pageSize = pageSize,
                 query = query,
-                tags = tags
             )
         }
     }
@@ -339,13 +347,11 @@ class RemoteStoryDataSource @Inject constructor(
         page: Int,
         pageSize: Int = 9,
         query: String? = null,
-        tags: List<String>? = null,
-    ): GenericResponse<StoryListResponse> {
+    ): GenericResponse<StoryItem> {
         return storyApiService.getAllProducts(
             page = page,
             pageSize = pageSize,
             name = query,
-            tags = tags
         )
     }
 
@@ -412,9 +418,11 @@ class RemoteStoryDataSource @Inject constructor(
                 )
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -439,7 +447,7 @@ class RemoteStoryDataSource @Inject constructor(
     private suspend fun getSingleStoryResponseByAuthStatus(
         isLoggedIn: Boolean,
         entityId: Long,
-    ): GenericResponse<SingleStoryItem> {
+    ): GenericResponse<StoryItem> {
         return if (isLoggedIn) {
             storyApiService.getSingleStory(entityId)
         } else {
@@ -447,11 +455,11 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>> {
+    suspend fun getAllStoryDynamicTagTree(): Result<List<HomeTagTree>> {
         return when (val response =
-            tagTreeApiService.getAllStoryDynamicTagTree(limitedCategories)) {
+            tagTreeApiService.getAllStoryDynamicTagTree()) {
             is NetworkResponse.Success -> {
-                val tagTrees = response.body.entities
+                val tagTrees = response.body.result
                 tagTrees?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
                 } ?: kotlin.run {
@@ -498,10 +506,12 @@ class RemoteStoryDataSource @Inject constructor(
                 }
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     return Result.Success(mappedItems)
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -527,7 +537,6 @@ class RemoteStoryDataSource @Inject constructor(
         name: String?,
         page: Int,
         pageSize: Int,
-        tags: List<String>?,
         tagTrees: List<String>?,
     ): Result<List<SingleStory>> {
         return when (
@@ -535,13 +544,12 @@ class RemoteStoryDataSource @Inject constructor(
                 name = name,
                 page = page,
                 pageSize = pageSize,
-                tags = tags,
                 tagTrees = tagTrees
             )
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     if (page == 1) {
                         tagTrees?.get(0)?.let { category ->
@@ -556,6 +564,8 @@ class RemoteStoryDataSource @Inject constructor(
                         }
                     }
                     return Result.Success(mappedItems)
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -578,9 +588,9 @@ class RemoteStoryDataSource @Inject constructor(
     }
 
     suspend fun getAllBanners(type: BannerType): Result<List<Banner>> {
-        return when (val response = bannerApiService.getAllBanners(type = type.ordinal)) {
+        return when (val response = bannerApiService.getAllBanners(type = type.name)) {
             is NetworkResponse.Success -> {
-                val banners = response.body.entities
+                val banners = response.body.result
                 banners?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
                 } ?: kotlin.run {
@@ -613,12 +623,14 @@ class RemoteStoryDataSource @Inject constructor(
             )
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     cachedStoryDataSource.removeStoriesByCategory(category)
                     cachedStoryDataSource.insertAllStories(mappedItems.map { it.toEntity(category) })
                     return Result.Success(mappedItems)
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -663,10 +675,12 @@ class RemoteStoryDataSource @Inject constructor(
                 }
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.entities
-                stories.let { items ->
+                val stories = response.body.result
+                stories?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     return Result.Success(mappedItems)
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -708,10 +722,12 @@ class RemoteStoryDataSource @Inject constructor(
                 }
         ) {
             is NetworkResponse.Success -> {
-                val collections = response.body.entities
-                collections.let { items ->
+                val collections = response.body.result
+                collections?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     return Result.Success(mappedItems)
+                }?:run {
+                    Result.Error(Error.EmptyResult)
                 }
             }
 
@@ -761,7 +777,11 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun rateStory(storyBody: RateStoryBody): Result<Boolean> {
         return when (val response = storyApiService.rateStory(storyBody)) {
             is NetworkResponse.Success -> {
-                Result.Success(response.body.isSuccess)
+                response.body?.singleResult?.let {
+                    Result.Success(it.isSuccess)
+                }?:run {
+                    Result.Error(Error.EmptyResult)
+                }
             }
 
             is NetworkResponse.ApiError -> {
@@ -785,7 +805,11 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
         return when (val response = storyApiService.getRatingReportByStoryId(storyId)) {
             is NetworkResponse.Success -> {
-                Result.Success(response.body.toDomain())
+                response.body.singleResult?.let {
+                    Result.Success(it.toDomain())
+                }?:run {
+                    Result.Error(Error.EmptyResult)
+                }
             }
 
             is NetworkResponse.ApiError -> {
