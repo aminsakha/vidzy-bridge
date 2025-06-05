@@ -9,8 +9,6 @@ android {
     defaultConfig {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
-        versionCode 6
-        versionName "1.5"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
 
@@ -34,6 +32,7 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+    namespace 'com.asp.fliptimerviewlibrary'
 
 }
 

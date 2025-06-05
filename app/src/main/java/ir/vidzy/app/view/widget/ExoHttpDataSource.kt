@@ -114,7 +114,7 @@ class ExoHttpDataSource private constructor(
         }
 
         @Deprecated("Use {@link #setDefaultRequestProperties(Map)} instead. ")
-        override fun getDefaultRequestProperties(): RequestProperties {
+        fun getDefaultRequestProperties(): RequestProperties {
             return defaultRequestProperties
         }
 
@@ -521,7 +521,7 @@ class ExoHttpDataSource private constructor(
     @Throws(IOException::class)
     private fun makeConnection(dataSpec: DataSpec): HttpURLConnection {
         var url = URL(dataSpec.uri.toString())
-        @DataSpec.HttpMethod var httpMethod = dataSpec.httpMethod
+        var httpMethod = dataSpec.httpMethod
         var httpBody = dataSpec.httpBody
         val position = dataSpec.position
         val length = dataSpec.length
@@ -601,7 +601,7 @@ class ExoHttpDataSource private constructor(
     @Throws(IOException::class)
     private fun makeConnection(
         url: URL,
-        @DataSpec.HttpMethod httpMethod: Int,
+        httpMethod: Int,
         httpBody: ByteArray?,
         position: Long,
         length: Long,
