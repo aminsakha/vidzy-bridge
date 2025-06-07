@@ -32,15 +32,9 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
-
-    namespace 'ir.vidzy.data'
-}
-
-kotlin {
-    jvmToolchain(17)
 }
 
 dependencies {
@@ -83,4 +77,6 @@ dependencies {
     // cache
     implementation deps.cache
 
+    // pr downloader
+    implementation 'com.mindorks.android:prdownloader:0.6.0'
 }
