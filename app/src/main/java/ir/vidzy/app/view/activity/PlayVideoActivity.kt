@@ -8,16 +8,11 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.C
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.Format
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
@@ -25,11 +20,10 @@ import com.google.android.exoplayer2.Player.Listener
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
-import com.google.android.exoplayer2.trackselection.DefaultTrackSelector.SelectionOverride
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
-import com.google.android.exoplayer2.trackselection.MappingTrackSelector.MappedTrackInfo
 import com.google.android.exoplayer2.trackselection.TrackSelector
 import com.google.android.exoplayer2.ui.DefaultTimeBar
+import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
 import com.google.android.exoplayer2.upstream.DataSource
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
@@ -47,6 +41,7 @@ import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
@@ -55,7 +50,6 @@ import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import kotlinx.coroutines.launch
 import java.io.File
-
 
 @AndroidEntryPoint
 class PlayVideoActivity : BaseActivity(), Listener {
@@ -92,8 +86,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
 
-    private val AUTO_KEYWORD = "اتوماتیک"
-
     lateinit var binding: ActivityPlayVideoBinding
     private val viewModel: PlayVideoViewModel by viewModels()
 
@@ -103,7 +95,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     //player
     private var trackSelector: TrackSelector? = null
-    var videoPlayer: ExoPlayer? = null
+    var videoPlayer: SimpleExoPlayer? = null
     private var exoQuality: View? = null
 
 
@@ -371,13 +363,15 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 val hlsMediaSource: HlsMediaSource = HlsMediaSource.Factory(dataSourceFactory)
                     .createMediaSource(MediaItem.fromUri(playLink!!))
 
+
+                Logger.d("hlsPlayerTest", "this is  :  $this")
+
+                // Create a player instance.
+                Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                 trackSelector = DefaultTrackSelector(this)
 
-
-                videoPlayer = ExoPlayer.Builder(this)
-                    .setTrackSelector(trackSelector as DefaultTrackSelector)
-                    .build();
-
+                videoPlayer = SimpleExoPlayer.Builder(this)
+                    .setTrackSelector(trackSelector as DefaultTrackSelector).build()
 
 
                 viewModel.hlsVideoPlayer = videoPlayer
@@ -576,107 +570,33 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     private fun initPopupQuality() {
+        val mappedTrackInfo = (trackSelector as DefaultTrackSelector).currentMappedTrackInfo
+        var videoRenderer: Int? = null
 
+        if (mappedTrackInfo == null) return else exoQuality?.visibility =
+            View.VISIBLE
 
-        val mappedTrackInfo: MappedTrackInfo =
-            (trackSelector as DefaultTrackSelector).currentMappedTrackInfo ?: return
-
-        var rendererIndex = -1
-
-
-        // Find the video renderer index
         for (i in 0 until mappedTrackInfo.rendererCount) {
-            if (mappedTrackInfo.getRendererType(i) == C.TRACK_TYPE_VIDEO) {
-                rendererIndex = i
-                break
+            if (isVideoRenderer(mappedTrackInfo, i)) {
+                videoRenderer = i
             }
         }
 
-        if (rendererIndex == -1) return
-
-        val trackGroups = mappedTrackInfo.getTrackGroups(rendererIndex)
-        if (trackGroups.length == 0) return
-
-        val qualityLabels: MutableList<String> = ArrayList()
-        val overrideIndices: MutableList<Pair<Int, Int>> = ArrayList()
-
-        var selectedQuality = AUTO_KEYWORD
-
-        for (groupIndex in 0 until trackGroups.length) {
-            val group = trackGroups[groupIndex]
-            for (trackIndex in 0 until group.length) {
-                val format: Format = group.getFormat(trackIndex)
-                val label: String =
-                    (format.height.toString() + " p (" + format.bitrate / 1000) + " kbps)"
-                qualityLabels.add(label)
-                overrideIndices.add(Pair(groupIndex, trackIndex))
-            }
-        }
-        qualityLabels.add(AUTO_KEYWORD) // Add auto option at the end
-
-        // Show the dialog with radio buttons for quality options
-        val radioGroup = RadioGroup(this).apply {
-            orientation = RadioGroup.VERTICAL
-        }
-        // Populate the radio buttons
-        for (i in qualityLabels.indices) {
-            val radioButton = RadioButton(this).apply {
-                text = qualityLabels[i]
-                id = i
-            }
-            radioGroup.addView(radioButton)
+        if (videoRenderer == null) {
+            exoQuality?.visibility = View.GONE
+            return
         }
 
-
-        // Find the current selection to pre-check the radio button
-        val parameters = (trackSelector as DefaultTrackSelector).parameters
-        val selectionOverride = parameters.getSelectionOverride(rendererIndex, trackGroups)
-
-        var selectedIndex = qualityLabels.size - 1 // Default to "Auto"
-
-        if (selectionOverride != null) {
-            // Find the index of the current override in overrideIndices
-            for (i in overrideIndices.indices) {
-                val (groupIndex, trackIndex) = overrideIndices[i]
-                if (groupIndex == selectionOverride.groupIndex && trackIndex == selectionOverride.tracks[0]) {
-                    selectedIndex = i
-                    break
-                }
-            }
+        val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
+            this, resources.getString(R.string.video_qualitySelector),
+            trackSelector as DefaultTrackSelector, videoRenderer
+        )
+        trackSelectionDialogBuilder.setTrackNameProvider {
+            // Override function getTrackName
+            it.height.toString()
         }
-
-
-        radioGroup.check(selectedIndex)
-
-
-        // Create an AlertDialog to show available options
-        AlertDialog.Builder(this)
-            .setTitle("کیفیت پخش :")
-            .setView(radioGroup)
-            .setPositiveButton("تایید") { _, _ ->
-                // Get selected radio button index
-                val selectedRadioId = radioGroup.checkedRadioButtonId
-                val selectedLabel = qualityLabels[selectedRadioId]
-
-                // Create ParametersBuilder
-                val builder = DefaultTrackSelector.ParametersBuilder(this)
-
-                if (selectedRadioId == qualityLabels.size - 1) {
-                    // Auto mode
-                    builder.clearSelectionOverrides()
-                    builder.setForceHighestSupportedBitrate(false)
-                } else {
-                    val override = overrideIndices[selectedRadioId]
-                    val selectionOverride = SelectionOverride(override.first, override.second)
-                    builder.setSelectionOverride(rendererIndex, trackGroups, selectionOverride)
-                }
-
-                // Apply the updated parameters
-                (trackSelector as DefaultTrackSelector).parameters = builder.build()
-
-            }
-            .show()
-
+        val trackDialog = trackSelectionDialogBuilder.build()
+        trackDialog.show()
 
     }
 
@@ -827,10 +747,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
         super.onPlayerStateChanged(playWhenReady, playbackState)
-        Log.d(
-            "playertest",
-            "onPlayerStateChanged : player duration is : ${videoPlayer?.duration}"
-        )
+        Log.d("playertest", "onPlayerStateChanged : player duration is : ${videoPlayer?.duration}")
         Log.d("playertest", "onPlayerStateChanged : playbackState is : $playbackState")
 
         viewModel.apply {
