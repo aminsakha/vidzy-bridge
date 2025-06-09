@@ -8,6 +8,6 @@ data class ChildrenItem(
     val ssoId: Long,
     val userId: String?,
     val username: String,
-    val age:Int,
+    val age:Int?,
     val gender:Int,
 )
