@@ -32,8 +32,6 @@ class StoryDetailsViewModel @Inject constructor(
     var submitted: Boolean = false
     var isCampaign: Boolean = false
     val story: MutableLiveData<StoryModel> = MutableLiveData()
-    val storyRate: MutableLiveData<Float> = MutableLiveData()
-    val totalStoryRate: MutableLiveData<Int> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
@@ -87,7 +85,6 @@ class StoryDetailsViewModel @Inject constructor(
                     favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
-                    if (result.data.favorite) {
                         isFav.value = true
                         story.isFaved = true
                         messageEvent.value =
@@ -97,8 +94,8 @@ class StoryDetailsViewModel @Inject constructor(
                             )
                         favouriteRepositoryUseCases.insertFav(story.id)
                         sendAddToFavoriteEvent(story.entityId, story.persianName)
-                    } else {
-                        isFav.value = false
+                        // TODO: must add to unfave service
+/*                        isFav.value = false
                         story.isFaved = false
                         messageEvent.value =
                             MessageEvent(
@@ -106,8 +103,8 @@ class StoryDetailsViewModel @Inject constructor(
                                 iconRes = R.drawable.ic_fav
                             )
                         favouriteRepositoryUseCases.deleteFav(story.id)
-                        sendRemoveFavoriteEvent(story.entityId, story.persianName)
-                    }
+                        sendRemoveFavoriteEvent(story.entityId, story.persianName)*/
+
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -143,33 +140,6 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    /*
-    Rate report
-     */
-    private var canOneMoreTryForGetRating = true
-    fun getStoryRateById(id: Long) {
-        viewModelScope.launch {
-            when (
-                val result =
-                    storyRepositoryUseCase.getRateStoryReport(id)
-            ) {
-                is Result.Success -> {
-                    storyRate.value = result.data.averageRating
-                    totalStoryRate.value = result.data.totalRatings
-                    canOneMoreTryForGetRating = true
-                }
-
-                is Result.Error -> {
-                    if (canOneMoreTryForGetRating) {
-                        story.value?.entityId.let {
-                            getStoryRateById(story.value!!.entityId)
-                        }
-                        canOneMoreTryForGetRating = false
-                    }
-                }
-            }
-        }
-    }
 
     /**
      * send events

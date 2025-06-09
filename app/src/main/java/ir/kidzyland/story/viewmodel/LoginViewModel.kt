@@ -131,7 +131,6 @@ class LoginViewModel @Inject constructor(
         return profileRepositoryUseCase.getNightMode() == NightMode.NIGHT.name
     }
 
-    fun canCreateNewUser() = dependentUsers.value?.size!! < MAX_DEPENDENT_USERS_COUNT
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {

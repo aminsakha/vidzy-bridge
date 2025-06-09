@@ -1,11 +1,9 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
-import ir.kidzyland.data.models.body.FavPostBody
-import ir.kidzyland.data.models.response.UserPostInfoItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
-import retrofit2.http.Body
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface PostApiService {
 
@@ -14,8 +12,8 @@ interface PostApiService {
      * @param body post id
      */
     @NeedAuthentication
-    @POST("/api/Story/Favorite")
-    suspend fun favPost(@Body body: FavPostBody): GenericResponse<UserPostInfoItem>
+    @POST("api/product/add-product-to-user-favorites")
+    suspend fun favPost(@Query("postId") postId: Long): GenericResponse<String>
 
 
 }
