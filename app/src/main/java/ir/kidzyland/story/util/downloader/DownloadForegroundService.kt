@@ -97,7 +97,7 @@ class DownloadForegroundService : Service(),
                     id,
                     entityId,
                     postId,
-                    imagesGalleryModels = imagesGalleryModels,
+                    imagesGalleryModels = imagesGallery,
                     storyCollectionId,
                     tags,
                     timelineId,
@@ -131,7 +131,9 @@ class DownloadForegroundService : Service(),
                     translator,
                     illustrator,
                     soundDesigner,
-                    submitted
+                    submitted,
+                    rate,
+                    rateCount
                 )
             }
 
@@ -185,7 +187,7 @@ class DownloadForegroundService : Service(),
     private fun handleError() {
 
         Handler(Looper.getMainLooper()).post {
-            Toaster.message(this,  getString(R.string.download_story_error))
+            Toaster.message(this, getString(R.string.download_story_error))
         }
 
         downloadingStory?.let {
@@ -200,7 +202,8 @@ class DownloadForegroundService : Service(),
 
     private fun startDownload(story: SingleStory) {
         val size = story.size!!
-        story.downloadedBytes = getAllByteArrays(getFile(downloadingStory!!.audioFile)).size.toLong()
+        story.downloadedBytes =
+            getAllByteArrays(getFile(downloadingStory!!.audioFile)).size.toLong()
 
         launch {
             val flow = storyRepositoryUseCase.downloadStoryFile(

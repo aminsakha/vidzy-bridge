@@ -105,7 +105,7 @@ internal fun ChildrenItem.toDomain(): Child {
         ssoId = ssoId,
         userId = userId,
         username = username,
-        age = age,
+        age = age?:-1,
         gender = gender
     )
 }
@@ -254,40 +254,43 @@ internal fun StaticsFieldsItem.toDomain(): UserStoryStatics {
     )
 }
 
+// TODO: must remove
 internal fun StoryItem.toDomain(): SingleStory {
     return SingleStory(
-        id = id.toLong(),
+        id = id?.toLong() ?: 0,
         entityId = entityId.toLong(),
         postId = postId?.toLong(),
-        imagesGalleryModels = null,
-        tags = tags,
+        imagesGalleryModels = imageGallery,
+        tags = null,
         timelineId = null,
         hasSubscription = true,
-        audioFile = audioFile?.value,
-        audioTitle = audioTitle?.value,
-        collectionPersianName = collectionName?.value,
-        coverImage = coverImage?.value,
-        displayMode = displayMode?.value,
-        englishName = englishName?.value,
-        narrators = narrators?.value,
-        aboutStory = aboutStory?.value,
-        author = author?.value,
-        editor = author?.value,
-        translator = translator?.value,
-        illustrator = illustrator?.value,
-        soundDesigner = soundDesigner?.value,
-        persianName = persianName?.value,
-        previewImage = previewImage?.value,
-        price = price?.value,
-        studio = studio?.value,
-        summaryFile = summaryFile?.value,
+        audioFile = customFields?.audioFile?.value,
+        audioTitle = customFields?.audioTitle?.value,
+        collectionPersianName = null,
+        coverImage = customFields?.coverImage?.value,
+        displayMode = customFields?.displayMode?.value,
+        englishName = customFields?.englishName?.value,
+        narrators = customFields?.narrators?.value,
+        aboutStory = customFields?.aboutStory?.value,
+        author = customFields?.author?.value,
+        editor = customFields?.author?.value,
+        translator = customFields?.translator?.value,
+        illustrator = customFields?.illustrator?.value,
+        soundDesigner = customFields?.soundDesigner?.value,
+        persianName = customFields?.persianName?.value,
+        previewImage = customFields?.previewImage?.value,
+        price = customFields?.price?.value,
+        studio = customFields?.studio?.value,
+        summaryFile = customFields?.summaryFile?.value,
         text = null,
         isFaved = false,
-        durationTime = durationTime?.value,
+        durationTime = customFields?.durationTime?.value,
         episode = null,
         downloadState = null,
         isRated = false,
-        submitted = false
+        submitted = false,
+        rate = rate?.rate ?: 0F,
+        rateCount = rate?.rateCount ?: 0
     )
 }
 
@@ -333,7 +336,7 @@ internal fun HomeTagTreeItem.toDomain(): HomeTagTree {
         id = id,
         name = name,
         displayName = name,
-        image = image,
+        image = preview,
         iconSquare = icon,
         children = children?.map { it.toDomain() },
         code = null,

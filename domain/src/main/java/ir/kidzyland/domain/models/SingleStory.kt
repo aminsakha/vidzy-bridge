@@ -4,7 +4,7 @@ data class SingleStory(
     override val id: Long,
     override val entityId: Long,
     override val postId: Long?,
-    override val imagesGalleryModels: List<ImageGalleryModel>?,
+    override val imagesGalleryModels: List<String>?,
     override val storyCollectionId: Long? = null,
     override val tags: List<String>?,
     override val timelineId: Long?,
@@ -38,7 +38,9 @@ data class SingleStory(
     val translator: String? = null,
     val illustrator: String? = null,
     val soundDesigner: String? = null,
-    val submitted: Boolean?
+    val submitted: Boolean?,
+    val rate: Float,
+    val rateCount: Int
 ) : Product()
 
 enum class DownloadState(val value: Int) {

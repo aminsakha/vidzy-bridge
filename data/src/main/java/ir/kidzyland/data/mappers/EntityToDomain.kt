@@ -14,7 +14,7 @@ internal fun UserEntity.toDomain(): User {
     return User(
         userId = id,
         ssoId = ssoId,
-        token = token?:"",
+        token = token ?: "",
         username = username,
         nickName = nickName,
         firstName = firstName,
@@ -24,6 +24,7 @@ internal fun UserEntity.toDomain(): User {
     )
 }
 
+// TODO: must check later
 internal fun StoryEntity.toDomain(): SingleStory {
     return SingleStory(
         id = id,
@@ -60,17 +61,26 @@ internal fun StoryEntity.toDomain(): SingleStory {
         category = category,
         downloadState = DownloadState.IS_DOWNLOADING,
         isRated = false,
-        submitted = false
+        submitted = false,
+        rate = 0F,
+        rateCount = 0
     )
 }
 
+
+// TODO: must check later
 internal fun DownloadStoryEntity.toDomain(): SingleStory {
 
     var imagesGalleryModels: List<ImageGalleryModel>? = null
     imagesGalleryTimes?.let {
         imagesGalleryModels = mutableListOf()
         imagesGalleryTimes.forEachIndexed { index, time ->
-            (imagesGalleryModels as MutableList<ImageGalleryModel>).add(ImageGalleryModel(imagesGallery!![index], imagesGalleryTimes[index]))
+            (imagesGalleryModels as MutableList<ImageGalleryModel>).add(
+                ImageGalleryModel(
+                    imagesGallery!![index],
+                    imagesGalleryTimes[index]
+                )
+            )
         }
     }
 
@@ -78,7 +88,7 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         id = id,
         entityId = entityId,
         postId = postId,
-        imagesGalleryModels = imagesGalleryModels,
+        imagesGalleryModels = imagesGallery,
         storyCollectionId = storyCollectionId,
         episode = episode,
         tags = null,
@@ -112,6 +122,8 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         downloadedBytes = downloadedBytes,
         size = size,
         isRated = false,
-        submitted = submitted
+        submitted = submitted,
+        rate = 0F,
+        rateCount = 0
     )
 }
