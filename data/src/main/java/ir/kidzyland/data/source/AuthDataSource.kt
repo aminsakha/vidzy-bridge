@@ -85,7 +85,7 @@ class AuthDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -121,7 +121,7 @@ class AuthDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -146,8 +146,8 @@ class AuthDataSource @Inject constructor(
         val keyId = storyPref.keyId!!
         return when (val response =
             authApiService.createChild(
-                "bearer $parentToken",
-                CreateChildBody(idToken, keyId, deviceId, nickname, avatar, age, 0)
+                parentToken,
+                CreateChildBody(mobileNumber, deviceId, "", keyId, age, nickname, avatar, 1)
             )) {
             is NetworkResponse.Success -> {
                 response.body.singleResult.let {
@@ -170,7 +170,7 @@ class AuthDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -208,7 +208,7 @@ class AuthDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -257,7 +257,8 @@ class AuthDataSource @Inject constructor(
                         loggedInMobileNumber = mobileNumber
                         updateToken(
                             it?.accessToken,
-                            it?.refreshToken)
+                            it?.refreshToken
+                        )
                     }
                     val userEntity = it?.toDomain()?.toEntity()
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
@@ -266,7 +267,7 @@ class AuthDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -302,7 +303,7 @@ class AuthDataSource @Inject constructor(
 
             is NetworkResponse.ApiError -> {
                 eventManager.userLoginError()
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -350,7 +351,7 @@ class AuthDataSource @Inject constructor(
 
             is NetworkResponse.ApiError -> {
                 eventManager.userSignUpError()
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
 
             }
 
@@ -391,7 +392,7 @@ class AuthDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {

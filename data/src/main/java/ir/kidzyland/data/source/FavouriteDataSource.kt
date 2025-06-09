@@ -4,7 +4,6 @@ import ir.kidzyland.data.api.PostApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.body.FavPostBody
 import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
@@ -79,7 +78,7 @@ class FavouriteDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -93,6 +92,7 @@ class FavouriteDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
+
         }
     }
 
@@ -108,18 +108,18 @@ class FavouriteDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response =
-            postApiService.favPost(FavPostBody(postId))) {
+            postApiService.favPost(postId)) {
             is NetworkResponse.Success -> {
-                /*                response.body.singleResult?.let {
-                                    Result.Success(it.toDomain())
-                                }?:run {
-                                    Result.Error(Error.EmptyResult)
-                                }*/
+                response.body.singleResult?.let {
+                    Result.Success(it)
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
                 Result.Error(Error.EmptyResult)
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {

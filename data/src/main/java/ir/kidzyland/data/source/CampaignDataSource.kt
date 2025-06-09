@@ -99,7 +99,7 @@ class CampaignDataSource @Inject constructor(
                     }
 
                     is NetworkResponse.ApiError -> {
-                        Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                        Result.Error(Error.ServerError(response.body.getErrorMessage()))
                     }
 
                     is NetworkResponse.AuthenticationError -> {
