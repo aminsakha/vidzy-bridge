@@ -123,8 +123,8 @@ class StoryListActivity : BaseActivity() {
 
     private fun loadData() {
         if (!viewModel.isStoriesLoaded()) {
-            viewModel.category.value?.code?.let {
-                viewModel.loadStories(viewModel.category.value!!.code)
+            viewModel.selectedCategory.let {
+                viewModel.loadStories()
             }
         }
     }
@@ -146,9 +146,9 @@ class StoryListActivity : BaseActivity() {
     private fun initCategory(category: TagTreeModel) {
         binding.apply {
             viewModel.loading.value = true
-            if (category.code.toString() == BuildConfig.LIST_SERIES_CAT_ID) {
-                viewModel.getAllCollections()
-            } else if (!category.children.isNullOrEmpty()) {
+
+
+            if (!category.children.isNullOrEmpty()) {
                 initSubCategoryList(category.children)
                 subTagsList.adapter?.let {
                     (it as SubCategoryAdapter).selectSubTag(0)
@@ -231,9 +231,7 @@ class StoryListActivity : BaseActivity() {
             storyList.addOnScrollListener(object :
                 EndlessRecyclerViewScrollListener(layoutManager) {
                 override fun onLoadMore() {
-                    viewModel.loadStories(
-                        viewModel.category.value?.code
-                    )
+                    viewModel.loadStories()
                 }
             })
         }
