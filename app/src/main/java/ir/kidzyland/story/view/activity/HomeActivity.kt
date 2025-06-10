@@ -543,21 +543,6 @@ class HomeActivity : BaseActivity() {
                 category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
             }.toMutableList()
 
-            // Creating a TagTreeModel instance for All Stories
-            val tagTreeModelInstance = TagTreeModel(
-                id = 1,
-                name = "همه قصه\u200Cها",
-                displayName = "همه قصه\u200Cها",
-                image = "",
-                iconSquare = "",
-                children = listOf(),
-                code = BuildConfig.LIST_TAG_ALL_CAT_ID,
-                level = 1,
-                order = "0",
-                selected = false,
-            )
-
-            filteredCategories.add(0, tagTreeModelInstance)
             filteredCategories.forEach { it.nightMode = isNightMode() }
             binding.categoryList.adapter?.let {
                 (it as GridCategoriesAdapter).addAll(

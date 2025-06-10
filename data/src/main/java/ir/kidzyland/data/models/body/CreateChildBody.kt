@@ -1,11 +1,12 @@
 package ir.kidzyland.data.models.body
 
 data class CreateChildBody(
-    val idToken: String,
-    val keyId: String,
+    val mobile: String,
     val deviceId: String,
+    val parentSsoId: String,
+    val keyId: String,
+    val age: Int,
     val nickname: String,
     val avatar: String?,
-    val age: Int = 0,
-    val gender: Int = 0
+    val gender: Int
 )

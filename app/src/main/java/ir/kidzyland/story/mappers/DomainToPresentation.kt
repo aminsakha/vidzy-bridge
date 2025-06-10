@@ -120,9 +120,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         imagesGallery = mutableListOf()
         imagesGalleryTimes = mutableListOf()
 
-        for (model in imagesGalleryModels!!) {
-            (imagesGallery as MutableList<String>).add(model.hash)
-            (imagesGalleryTimes as MutableList<String>).add(model.displayTime ?: "")
+        for (model in it) {
+            (imagesGallery as MutableList<String>).add(model)
         }
     }
 
@@ -164,7 +163,9 @@ internal fun SingleStory.toPresentation(): StoryModel {
         downloadedBytes = downloadedBytes,
         downloadState = downloadState,
         isRated = isRated,
-        submitted = submitted
+        submitted = submitted,
+        rate = rate,
+        rateCount = rateCount
     )
 }
 

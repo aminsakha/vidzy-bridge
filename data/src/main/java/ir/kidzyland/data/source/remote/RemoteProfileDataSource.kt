@@ -37,7 +37,7 @@ class RemoteProfileDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
 
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
@@ -61,7 +61,7 @@ class RemoteProfileDataSource @Inject constructor(
                     return Result.Success(Unit)
                 }
 
-                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
                 is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
                 is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
                 else -> Result.Error(Error.Unknown)
@@ -96,7 +96,7 @@ class RemoteProfileDataSource @Inject constructor(
                     return Result.Success(Unit)
                 }
 
-                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
                 is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
                 is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
                 else -> Result.Error(Error.Unknown)
@@ -120,7 +120,7 @@ class RemoteProfileDataSource @Inject constructor(
                 }
             }
 
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
@@ -139,7 +139,7 @@ class RemoteProfileDataSource @Inject constructor(
                 return Result.Success(avatars.map { it.toDomain() })
             }
 
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
             is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
@@ -160,7 +160,7 @@ class RemoteProfileDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                return Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -197,7 +197,7 @@ class RemoteProfileDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                return Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {

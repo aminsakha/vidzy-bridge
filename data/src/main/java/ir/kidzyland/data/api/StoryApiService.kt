@@ -50,9 +50,9 @@ interface StoryApiService {
     ): GenericResponse<StoryItem>
 
     @NeedAuthentication
-    @GET("/api/Story/GetSingleStory")
+    @GET("api/product/story-details")
     suspend fun getSingleStory(
-        @Query("id") entityId: Long
+        @Query("entityId") entityId: Long
     ): GenericResponse<StoryItem>
 
     @GET("/api/Story/GetSingleStoryForGuest")
@@ -86,9 +86,9 @@ interface StoryApiService {
     ): GenericResponse<StreamItemResponse>
 
     @NeedAuthentication
-    @GET("/api/Stream/HLSRegisterFile")
+    @GET("api/stream/register-hls")
     suspend fun registerStoryHLS(
-        @Query("storyId") entityId: Long
+        @Query("entityId") entityId: Long
     ): GenericResponse<HLSItemResponse>
 
     @UseGuestToken
@@ -144,6 +144,13 @@ interface StoryApiService {
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100,
         @Query("collectionId") collectionId: Long? = null
+    ): GenericResponse<StoryItem>
+
+    @GET("api/product/products-of-category")
+    suspend fun getAllProductsOfCategory(
+        @Query("offset") offset: Int = 0,
+        @Query("size") pageSize: Int = 50,
+        @Query("tagTreeName") categoryName: String
     ): GenericResponse<StoryItem>
 
     @NeedAuthentication

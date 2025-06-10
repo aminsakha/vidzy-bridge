@@ -74,6 +74,10 @@ interface IStoryRepository {
         collectionId: Long
     ): Flow<Result<List<SingleStory>>>
 
+    fun getAllProductsOfCategory(
+        categoryName: String
+    ): Flow<Result<List<SingleStory>>>
+
     fun getAllCollections(
     ): Flow<Result<List<Collection>>>
 

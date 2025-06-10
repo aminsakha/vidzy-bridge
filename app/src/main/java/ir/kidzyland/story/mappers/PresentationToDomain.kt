@@ -9,7 +9,12 @@ fun StoryModel.toDomain(): SingleStory {
     imagesGalleryTimes?.let {
         imagesGalleryModels = mutableListOf()
         imagesGalleryTimes.forEachIndexed { index, time ->
-            (imagesGalleryModels as MutableList<ImageGalleryModel>).add(ImageGalleryModel(imagesGallery!![index], imagesGalleryTimes[index]))
+            (imagesGalleryModels as MutableList<ImageGalleryModel>).add(
+                ImageGalleryModel(
+                    imagesGallery!![index],
+                    imagesGalleryTimes[index]
+                )
+            )
         }
     }
 
@@ -17,7 +22,7 @@ fun StoryModel.toDomain(): SingleStory {
         id = id,
         entityId = entityId,
         postId = postId,
-        imagesGalleryModels = imagesGalleryModels,
+        imagesGalleryModels = imagesGallery,
         storyCollectionId = storyCollectionId,
         episode = episode,
         tags = tags,
@@ -51,6 +56,7 @@ fun StoryModel.toDomain(): SingleStory {
         category = category,
         downloadState = downloadState,
         isRated = isRated,
-        submitted = submitted
+        submitted = submitted,
+        rate = rate, rateCount = rateCount
     )
 }

@@ -266,6 +266,26 @@ class StoryDataSource @Inject constructor(
         }
     }
 
+    fun getAllProductsOfCategory(categoryName: String): Flow<Result<List<SingleStory>>> {
+        return flow {
+            when (
+                val result = remoteStoryDataSource.getAllProductsOfCategory(
+                    categoryName,
+                )
+            ) {
+                is Result.Success -> {
+                    // TODO: must check it !!
+                    updateItemsDownloadState(result.data)
+                    emit(result)
+                }
+
+                is Result.Error -> {
+                    emit(result)
+                }
+            }
+        }
+    }
+
     suspend fun saveDownloadingStory(singleStory: SingleStory) {
         return cachedStoryDataSource.saveDownloadedStory(singleStory)
     }

@@ -49,7 +49,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         query: String?,
         tags: List<String>?,
     ): Flow<Result<List<SingleStory>>> =
-        storyDataSource.getAllStories( pageSize = pageSize, query = query)
+        storyDataSource.getAllStories(pageSize = pageSize, query = query)
 
     override suspend fun getHomePageStories(): Result<List<SingleStory>> {
         return storyDataSource.getHomePageStories()
@@ -107,6 +107,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override fun getAllCollectionAudioStories(collectionId: Long): Flow<Result<List<SingleStory>>> {
         return storyDataSource.getAllCollectionAudioStories(collectionId)
+    }
+
+    override fun getAllProductsOfCategory(categoryName: String): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getAllProductsOfCategory(categoryName)
     }
 
     override fun getAllSubmittedStories(

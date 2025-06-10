@@ -6,7 +6,7 @@ import retrofit2.http.GET
 
 interface TagTreeApiService {
 
-    @GET("api/product/all-story-dynamic-tag-tree")
+    @GET("api/product/all-story-categories")
     suspend fun getAllStoryDynamicTagTree(
     ): GenericResponse<HomeTagTreeItem>
 }

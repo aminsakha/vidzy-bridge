@@ -149,12 +149,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     }
 
                     viewModel.isDependentUsersState() -> {
-                        if (viewModel.canCreateNewUser()) {
-                            viewModel.isNewUser = true
-                            viewModel.showEnterUserData()
-                        } else {
-                            this@LoginActivity.message(message = R.string.max_dependent_user_count)
-                        }
+                        viewModel.isNewUser = true
+                        viewModel.showEnterUserData()
                     }
 
                     else -> {
@@ -186,10 +182,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.showEnterPhoneNum()
             }
 
-            if (hideFreePlayButton){
+            if (hideFreePlayButton) {
                 binding.loginReason.btnGustPlayParent.gone()
 
-            }else{
+            } else {
                 binding.loginReason.btnGustPlayParent.setStoryClickListener {
                     if (viewModel.canPlay) {
                         if (viewModel.storyModel != null) {
@@ -233,7 +229,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
             }
 
-            if (containsKey(EXTRA_HIDE_FREE_PLAY_BUTTON)){
+            if (containsKey(EXTRA_HIDE_FREE_PLAY_BUTTON)) {
                 hideFreePlayButton = getBoolean(EXTRA_HIDE_FREE_PLAY_BUTTON)
             }
         }

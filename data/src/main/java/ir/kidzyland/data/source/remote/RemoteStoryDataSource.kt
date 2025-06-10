@@ -103,7 +103,7 @@ class RemoteStoryDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -143,7 +143,7 @@ class RemoteStoryDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -160,21 +160,20 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    // TODO: will be fix in the future
     suspend fun getStory(
         isLoggedIn: Boolean,
         entityId: Long,
     ): Result<SingleStory> {
         return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {
             is NetworkResponse.Success -> {
-                /*                response.body.result.let {
-                                    return Result.Success(it.map { storyItem -> storyItem.toDomain() })
-                                }*/
+                response.body.result?.get(0)?.let {
+                    return Result.Success(it.toDomain())
+                }
                 Result.Error(Error.AccessDenied)
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -212,7 +211,7 @@ class RemoteStoryDataSource @Inject constructor(
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
                     HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                    else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
                 }
             }
 
@@ -221,23 +220,20 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
+    //todo , will fix in future
     suspend fun registerStoryHLS(
         entityId: Long,
     ): Result<HLSItem> {
         return when (
-            val response =
-                if (!storyPreferences.isUserLoggedIn() && storyPreferences.getGustPlayRemainCount() > 0) {
-                    storyApiService.registerStoryHLSForGuest(entityId)
-                } else {
-                    storyApiService.registerStoryHLS(entityId)
-                }
+            val response = storyApiService.registerStoryHLS(entityId)
+
         ) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     val userToken =
                         if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
                     return Result.Success(it.toDomain(userToken))
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
@@ -246,7 +242,7 @@ class RemoteStoryDataSource @Inject constructor(
                 when (response.code) {
                     HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
                     HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                    else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
                 }
             }
 
@@ -270,13 +266,13 @@ class RemoteStoryDataSource @Inject constructor(
                 val stories = response.body.result
                 stories?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -299,13 +295,13 @@ class RemoteStoryDataSource @Inject constructor(
                 val stories = response.body.result
                 stories?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -392,7 +388,7 @@ class RemoteStoryDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -421,13 +417,13 @@ class RemoteStoryDataSource @Inject constructor(
                 val stories = response.body.result
                 stories?.let { items ->
                     return Result.Success(items.map { it.toDomain() })
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -468,7 +464,7 @@ class RemoteStoryDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -510,13 +506,13 @@ class RemoteStoryDataSource @Inject constructor(
                 stories?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     return Result.Success(mappedItems)
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -564,13 +560,13 @@ class RemoteStoryDataSource @Inject constructor(
                         }
                     }
                     return Result.Success(mappedItems)
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -599,7 +595,7 @@ class RemoteStoryDataSource @Inject constructor(
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -629,13 +625,13 @@ class RemoteStoryDataSource @Inject constructor(
                     cachedStoryDataSource.removeStoriesByCategory(category)
                     cachedStoryDataSource.insertAllStories(mappedItems.map { it.toEntity(category) })
                     return Result.Success(mappedItems)
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -679,13 +675,53 @@ class RemoteStoryDataSource @Inject constructor(
                 stories?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     return Result.Success(mappedItems)
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAllProductsOfCategory(
+        categoryName: String,
+        offset: Int = 0,
+        pageSize: Int = 50,
+    ): Result<List<SingleStory>> {
+        return when (
+            val response = storyApiService.getAllProductsOfCategory(
+                offset = offset,
+                pageSize = pageSize,
+                categoryName = categoryName
+            )
+        ) {
+            is NetworkResponse.Success -> {
+                val stories = response.body.result
+                stories?.let { items ->
+                    val mappedItems = items.map { it.toDomain() }
+                    return Result.Success(mappedItems)
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -726,13 +762,13 @@ class RemoteStoryDataSource @Inject constructor(
                 collections?.let { items ->
                     val mappedItems = items.map { it.toDomain() }
                     return Result.Success(mappedItems)
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -779,13 +815,13 @@ class RemoteStoryDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body?.singleResult?.let {
                     Result.Success(it.isSuccess)
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
@@ -807,13 +843,13 @@ class RemoteStoryDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
                     Result.Success(it.toDomain())
-                }?:run {
+                } ?: run {
                     Result.Error(Error.EmptyResult)
                 }
             }
 
             is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getJoinedErrorMessages()))
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {

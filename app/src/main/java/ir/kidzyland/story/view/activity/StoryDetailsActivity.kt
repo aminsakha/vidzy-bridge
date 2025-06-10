@@ -100,9 +100,6 @@ class StoryDetailsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getProfile()
-        viewModel.story.value?.let {
-            viewModel.getStoryRateById(viewModel.story.value!!.entityId)
-        }
         viewModel.sendScreenViewEvent(activityName())
     }
 
@@ -162,7 +159,6 @@ class StoryDetailsActivity : BaseActivity() {
 
                 CoroutineScope(Dispatchers.IO).launch {
                     viewModel.getIsStoryDownloaded(story.entityId)
-                    viewModel.getStoryRateById(story.entityId)
                     delay(500)
                     MusicManager.getInstance()
                         .playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
@@ -177,6 +173,8 @@ class StoryDetailsActivity : BaseActivity() {
                     story.persianName ?: "",
                     viewModel.storyStation
                 )
+
+                setRateView(story.rate, story.rateCount)
 
                 if (viewModel.isGuestClicked) {
                     viewModel.sendOpenStoryAsGuestEvent()
@@ -214,37 +212,6 @@ class StoryDetailsActivity : BaseActivity() {
                     errorEvent.showToast(this)
                 }
             }
-        }
-
-        viewModel.storyRate.observe(this) { rate ->
-            val roundRate = Math.round(rate * 10) / 10f
-            binding.ratingbar.rating = roundRate
-            val title =
-                if (rate == 0f) {
-                    getString(
-                        rating_title
-                    )
-                } else {
-                    getString(
-                        rating_title
-                    ) + "  $roundRate"
-                }
-            binding.rateTitle.text = title
-        }
-
-        viewModel.totalStoryRate.observe(this) { totalStoryRate ->
-            val title =
-                if (totalStoryRate == 0) {
-                    getString(
-                        R.string.rating_user_count_zero
-                    )
-                } else {
-                    "  $totalStoryRate  " + getString(
-                        R.string.rating_user_count
-                    )
-                }
-
-            binding.rateUserCount.text = title
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
@@ -376,6 +343,34 @@ class StoryDetailsActivity : BaseActivity() {
         if (!viewModel.isUserLoggedIn()) {
             viewModel.prepareGuestClickEvent()
         }
+    }
+
+    private fun setRateView(rate: Float, totalStoryRate: Int) {
+        val titleTotal =
+            if (totalStoryRate == 0) {
+                getString(
+                    R.string.rating_user_count_zero
+                )
+            } else {
+                "  $totalStoryRate  " + getString(
+                    R.string.rating_user_count
+                )
+            }
+
+        binding.rateUserCount.text = titleTotal
+
+        binding.ratingbar.rating = rate
+        val title =
+            if (rate == 0f) {
+                getString(
+                    rating_title
+                )
+            } else {
+                getString(
+                    rating_title
+                ) + "  $rate"
+            }
+        binding.rateTitle.text = title
     }
 
     private fun handleIntent() {
