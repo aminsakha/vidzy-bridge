@@ -83,13 +83,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <TextView
+                <!--<TextView
                     android:id="@+id/btnBuySubscription"
                     style="@style/Button.Secondary"
                     android:layout_width="0dp"
                     android:layout_marginTop="@dimen/margin_padding_normal"
                     android:text="@string/subscription_premium_service_watch_unlimited"
-                    android:visibility="gone"
                     app:layout_constraintLeft_toLeftOf="@id/searchBox"
                     app:layout_constraintRight_toRightOf="@id/searchBox"
                     app:layout_constraintTop_toBottomOf="@id/searchBox" />
@@ -99,11 +98,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginRight="@dimen/margin_padding_normal"
-                    android:visibility="gone"
                     app:layout_constraintBottom_toBottomOf="@id/btnBuySubscription"
                     app:layout_constraintRight_toRightOf="@id/btnBuySubscription"
                     app:layout_constraintTop_toTopOf="@id/btnBuySubscription"
-                    app:srcCompat="@drawable/ic_premium" />
+                    app:srcCompat="@drawable/ic_premium" />-->
 
                 <include
                     android:id="@+id/searchBox"
@@ -132,7 +130,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/searchBox"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/btnBuySubscription" />
+                    app:layout_constraintTop_toBottomOf="@id/searchBox" />
 
 
                 <include
@@ -156,7 +154,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/premiumIcon"/>
+                    app:layout_constraintTop_toBottomOf="@id/searchBox"/>
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>

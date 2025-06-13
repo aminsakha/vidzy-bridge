@@ -168,15 +168,17 @@ class HomeFragment : BaseFragment() {
 
         viewModel.hasPremiumService.observe(viewLifecycleOwner) {
             if (it) {
-                binding.btnBuySubscription?.gone()
+/*                binding.btnBuySubscription?.gone()
                 if (requireActivity().isLandscapeDevice()) {
-                    /*                    binding.searchBox.root.startToStartOf(binding.centerGuideline as View)
-                                        binding.searchBox.root.endToEndOf(binding.centerGuideline as View)*/
-                }
+                    *//*                    binding.searchBox.root.startToStartOf(binding.centerGuideline as View)
+                                        binding.searchBox.root.endToEndOf(binding.centerGuideline as View)*//*
+                }*/
                 binding.premiumIcon.gone()
                 binding.premiumTitle?.gone()
             } else {
+/*
                 binding.btnBuySubscription?.show()
+*/
                 binding.premiumIcon.show()
                 binding.premiumTitle?.show()
             }
@@ -211,16 +213,16 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.show()
                     binding.searchBox.searchVideoEditText.nextFocusDownId =
                         binding.serverErrorLayout.tryAgainButton.id
-                    binding.btnBuySubscription?.nextFocusDownId =
-                        binding.serverErrorLayout.tryAgainButton.id
+                    /*binding.btnBuySubscription?.nextFocusDownId =
+                        binding.serverErrorLayout.tryAgainButton.id*/
                     binding.searchNotFoundLayout?.root?.gone()
                     binding.bannersList.gone()
                     binding.searchBox.root.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
                     )
-                    binding.btnBuySubscription?.setMargins(
+/*                    binding.btnBuySubscription?.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
-                    )
+                    )*/
                 }
 
                 else -> {}
@@ -265,16 +267,16 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.gone()
                     binding.searchBox.searchVideoEditText.nextFocusDownId =
                         binding.homeLists.id
-                    binding.btnBuySubscription?.nextFocusDownId =
-                        binding.homeLists.id
+/*                    binding.btnBuySubscription?.nextFocusDownId =
+                        binding.homeLists.id*/
                     binding.searchBox.root.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
                             .toInt()
                     )
-                    binding.btnBuySubscription?.setMargins(
+/*                    binding.btnBuySubscription?.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
                             .toInt()
-                    )
+                    )*/
                     if (!requireActivity().isTVDevice()) {
                         (it as? HomeVideosAdapter)?.addAllToPosition(
                             0,
@@ -356,13 +358,13 @@ class HomeFragment : BaseFragment() {
             viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
         }
 
-        binding.btnBuySubscription?.setVidzyClickListener {
+/*        binding.btnBuySubscription?.setVidzyClickListener {
             viewModel.clickOnPremiumIconHomePage()
             SubscriptionActivity.showSubscription(
                 requireActivity(),
                 BuildConfig.PAYMENT_REDIRECT_URL
             )
-        }
+        }*/
 
         homeAdapter = HomeVideosAdapter(arrayListOf(),
             onVideoClick = { video ->

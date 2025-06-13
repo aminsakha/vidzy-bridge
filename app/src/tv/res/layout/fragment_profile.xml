@@ -186,6 +186,17 @@
                 android:layout_marginTop="@dimen/margin_padding_normal"/>
 
             <include
+                android:id="@+id/zypodCollaborationSubscription"
+                layout="@layout/zypod_collaboration_subscription_layout"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
+                app:layout_constraintRight_toRightOf="@id/userInformationHolder"
+                app:layout_constraintTop_toBottomOf="@id/userInformationHolder"
+                android:layout_marginTop="@dimen/margin_padding_normal"/>
+
+            <include
                 android:id="@+id/withoutSubscriptionLayout"
                 layout="@layout/without_subscription_layout"
                 android:layout_width="0dp"

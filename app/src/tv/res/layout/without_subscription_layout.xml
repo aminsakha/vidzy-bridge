@@ -41,7 +41,7 @@
         app:layout_constraintTop_toTopOf="parent"/>
 
     <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/moreFavItemsButton"
+        android:id="@+id/moreSubscriptionItemsButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_normal"
@@ -60,7 +60,7 @@
         android:elevation="2dp"
         android:text="@string/activity_profile_more_item"
         app:layout_constraintBottom_toBottomOf="@id/purchaseHistoryTextView"
-        app:layout_constraintLeft_toRightOf="@id/moreFavItemsButton"
+        app:layout_constraintLeft_toRightOf="@id/moreSubscriptionItemsButton"
         app:layout_constraintTop_toTopOf="@id/purchaseHistoryTextView" />
 
 
@@ -72,7 +72,7 @@
         android:layout_marginTop="@dimen/margin_padding_normal"
         android:background="@color/primary_color_purple_500"
         app:layout_constraintTop_toBottomOf="@id/purchaseHistoryTextView"
-        app:layout_constraintLeft_toLeftOf="@id/moreFavItemsButton"
+        app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
         app:layout_constraintRight_toRightOf="@id/purchaseHistoryTextView"/>
 
     <TextView
