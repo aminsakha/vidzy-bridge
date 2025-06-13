@@ -371,6 +371,144 @@
 
 
 
+            <!--comment-->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/commentHolder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:layout_marginLeft="@dimen/margin_padding_small"
+                android:layout_marginTop="@dimen/margin_padding_large"
+                android:layout_marginRight="@dimen/margin_padding_small"
+                android:layout_marginBottom="@dimen/margin_padding_large"
+                android:background="@drawable/bg_comments_purple"
+                app:layout_constraintTop_toBottomOf="@id/relativeVideoList">
+
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/commentTitle"
+                    style="@style/Text.White"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/margin_padding_small"
+                    android:text="دیدگاه ها : "
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/writeCommentTitle"
+                    style="@style/Text.Purple"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/margin_padding_small"
+                    android:text="نظرت رو در مورد این کارتون بنویس"
+                    android:textColor="@color/primary_color_purple_50"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/commentTitle" />
+
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/writeCommentHolder"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:background="@drawable/bg_write_comment"
+                    app:layout_constraintBottom_toBottomOf="@id/writeCommentEditText"
+                    app:layout_constraintLeft_toLeftOf="@id/sendIcon"
+                    app:layout_constraintRight_toRightOf="@id/writeCommentEditText"
+                    app:layout_constraintTop_toTopOf="@id/writeCommentEditText" />
+
+                <androidx.appcompat.widget.AppCompatEditText
+                    android:id="@+id/writeCommentEditText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:layout_marginRight="@dimen/margin_padding_small"
+                    android:background="@color/transparent"
+                    android:gravity="right"
+                    android:hint="....................................."
+                    android:paddingTop="@dimen/margin_padding_normal"
+                    android:paddingRight="@dimen/margin_padding_small"
+                    android:paddingBottom="@dimen/margin_padding_normal"
+                    app:layout_constraintLeft_toRightOf="@id/sendIcon"
+                    app:layout_constraintRight_toRightOf="@id/commentHolder"
+                    app:layout_constraintTop_toBottomOf="@id/writeCommentTitle" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/sendIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/margin_padding_small"
+                    android:paddingLeft="@dimen/margin_padding_small"
+                    app:layout_constraintBottom_toBottomOf="@id/writeCommentEditText"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/writeCommentEditText"
+                    app:srcCompat="@drawable/ic_send_comment_white" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/commentsList"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/margin_padding_normal"
+                    android:layout_marginTop="@dimen/margin_padding_normal"
+                    android:layout_marginRight="@dimen/margin_padding_normal"
+                    android:paddingBottom="@dimen/margin_padding_small"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/writeCommentHolder" />
+
+
+                <View
+                    android:id="@+id/moreCommentHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:layout_marginLeft="@dimen/margin_padding_normal"
+                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:layout_marginRight="@dimen/margin_padding_normal"
+                    android:background="@color/primary_color_purple_200"
+                    app:layout_constraintTop_toBottomOf="@id/commentsList" />
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/moreCommentsTextView"
+                    style="@style/Text.White.Bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_padding_small"
+                    android:text="بیشتر"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/moreCommentHeader" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/moreCommentsIcon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="@id/moreCommentsTextView"
+                    app:layout_constraintRight_toLeftOf="@id/moreCommentsTextView"
+                    app:layout_constraintTop_toTopOf="@id/moreCommentsTextView"
+                    app:srcCompat="@drawable/ic_more_comments_white" />
+
+
+                <View
+                    android:id="@+id/bottomSpacer"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/margin_padding_small"
+                    app:layout_constraintTop_toBottomOf="@id/moreCommentsTextView" />
+
+                <androidx.constraintlayout.widget.Group
+                    android:id="@+id/moreCommentsViews"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    app:constraint_referenced_ids="moreCommentHeader,moreCommentsIcon,moreCommentsTextView,moreCommentsViews,bottomSpacer" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </ScrollView>
