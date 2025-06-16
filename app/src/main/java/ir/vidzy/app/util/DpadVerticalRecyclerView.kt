@@ -4,6 +4,7 @@ package ir.vidzy.app.util
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.KeyEvent
 import android.view.View
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -14,44 +15,44 @@ class DPadVerticalRecyclerView @JvmOverloads constructor(
     defStyle: Int = 0
 ) : RecyclerView(context, attrs, defStyle) {
 
-    override fun focusSearch(focused: View?, direction: Int): View? {
-        val layoutManager = layoutManager as? LinearLayoutManager
-        val adapter = adapter
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            val focusedChild = focusedChild ?: return super.dispatchKeyEvent(event)
 
-        if (layoutManager == null || adapter == null || focused == null) {
-            return super.focusSearch(focused, direction)
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    val nextFocus = focusSearch(focusedChild, View.FOCUS_DOWN)
+                    if (nextFocus == null || nextFocus == this) {
+                        // Reached end - manually scroll and request focus
+                        val currentPos = getChildAdapterPosition(focusedChild)
+                        if (currentPos < adapter?.itemCount?.minus(1) ?: 0) {
+                            scrollToPosition(currentPos + 1)
+                            post {
+                                findViewHolderForAdapterPosition(currentPos + 1)
+                                    ?.itemView?.requestFocus()
+                            }
+                            return true
+                        }
+                    }
+                }
+
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    val prevFocus = focusSearch(focusedChild, View.FOCUS_UP)
+                    if (prevFocus == null || prevFocus == this) {
+                        val currentPos = getChildAdapterPosition(focusedChild)
+                        if (currentPos > 0) {
+                            scrollToPosition(currentPos - 1)
+                            post {
+                                findViewHolderForAdapterPosition(currentPos - 1)
+                                    ?.itemView?.requestFocus()
+                            }
+                            return true
+                        }
+                    }
+                }
+            }
         }
 
-        val currentPosition = getChildAdapterPosition(focused)
-        if (currentPosition == NO_POSITION) return super.focusSearch(focused, direction)
-
-        val itemCount = adapter.itemCount
-
-        when (direction) {
-            View.FOCUS_DOWN -> {
-                val nextPosition = currentPosition + 1
-                if (nextPosition >= itemCount) return focused // Block jumping out
-                layoutManager.scrollToPositionWithOffset(nextPosition, 0)
-                post {
-                    layoutManager.findViewByPosition(nextPosition)?.requestFocus()
-                }
-                return focused
-            }
-
-            View.FOCUS_UP -> {
-                val prevPosition = currentPosition - 1
-                if (prevPosition < 0) return focused // Block jumping out
-                layoutManager.scrollToPositionWithOffset(prevPosition, 0)
-                post {
-                    layoutManager.findViewByPosition(prevPosition)?.requestFocus()
-                }
-                return focused
-            }
-
-            // Let horizontal nav bubble up to parent
-            /*View.FOCUS_LEFT, View.FOCUS_RIGHT -> return null*/
-        }
-
-        return super.focusSearch(focused, direction)
+        return super.dispatchKeyEvent(event)
     }
 }

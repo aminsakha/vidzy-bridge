@@ -540,6 +540,16 @@ class HomeFragment : BaseFragment() {
             }
         }
 
+
+        binding.homeLists.setHasFixedSize(false)
+        binding.homeLists.setOnFocusChangeListener { v, hasFocus ->
+            if (!hasFocus) {
+                binding.homeLists.post {
+                    binding.homeLists.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
+                }
+            }
+        }
+
     }
 
     private fun handleBannerAction(bannerLink: String) {
