@@ -16,6 +16,8 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:focusableInTouchMode="true"
+        android:focusable="true"
         android:layout_marginLeft="@dimen/margin_padding_very_tiny"
         android:layout_marginRight="@dimen/margin_padding_very_tiny"
         android:layout_marginBottom="@dimen/margin_padding_normal">

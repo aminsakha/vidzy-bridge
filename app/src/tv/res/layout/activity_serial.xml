@@ -136,7 +136,7 @@
             app:layout_constraintTop_toTopOf="@id/ageRangeTextView" />
 
 
-        <androidx.recyclerview.widget.RecyclerView
+        <ir.vidzy.app.util.DPadGridRecyclerView
             android:id="@+id/seasonList"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -145,6 +145,9 @@
             android:fadingEdgeLength="@dimen/margin_padding_normal"
             android:layout_marginLeft="@dimen/margin_padding_small"
             android:paddingBottom="@dimen/margin_padding_xLarge"
+            android:descendantFocusability="afterDescendants"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             android:requiresFadingEdge="vertical"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="@id/serialTitleTextView"
