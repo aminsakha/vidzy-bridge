@@ -18,7 +18,8 @@ class DPadHorizontalRecyclerView @JvmOverloads constructor(
 ) : RecyclerView(context, attrs, defStyle) {
 
     override fun focusSearch(focused: View?, direction: Int): View? {
-        Logger.d("focusSearch","focusSearch DPad HorizontalRecyclerView")
+
+        Logger.d("focusSearch", "child direction is $direction ")
 
         val layoutManager = layoutManager as? LinearLayoutManager ?: return super.focusSearch(focused, direction)
         val adapter = adapter ?: return super.focusSearch(focused, direction)
@@ -54,10 +55,5 @@ class DPadHorizontalRecyclerView @JvmOverloads constructor(
 
         // Allow vertical focus to bubble up
         return super.focusSearch(focused, direction)
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
-        Logger.d("focusSearch","dispatchKeyEvent DPad HorizontalRecyclerView")
-        return super.dispatchKeyEvent(event)
     }
 }

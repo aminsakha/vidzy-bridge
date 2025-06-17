@@ -4,6 +4,8 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.databinding.RowHomeBannersBinding
 import ir.vidzy.app.databinding.RowHomeVideosBinding
 import ir.vidzy.app.mappers.toCharacter
 import ir.vidzy.app.mappers.toPresentation
@@ -14,31 +16,113 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.domain.model.HomeProductType
+import org.imaginativeworld.whynotimagecarousel.ImageCarousel
+import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
+import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 
-class HomeVideosAdapter(
+class HomeDataAdapter(
     objects: MutableList<HomeGroupModel>,
     val onVideoClick: (VideoModel) -> Unit,
     val onCharacterClick: (String) -> Unit,
+    val onBannerClick: (String) -> Unit,
     val onMoreItemClick: (HomeGroupModel) -> Unit,
 ) :
     BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
+    private val BANNER_TYPE = 0
+    private val ITEM_TYPE = 1
+
+    override fun getItemViewType(position: Int): Int {
+        return when (allItems[position].type) {
+            HomeProductType.Banners -> {
+                BANNER_TYPE
+            }
+
+            else -> {
+                ITEM_TYPE
+            }
+        }
+    }
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
         }
-        return VideoListViewHolder(RowHomeVideosBinding.inflate(inflater, parent, false))
+        return when (viewType) {
+            BANNER_TYPE -> {
+                BannerListViewHolder(RowHomeBannersBinding.inflate(inflater, parent, false))
+            }
+
+            else -> {
+                VideoListViewHolder(RowHomeVideosBinding.inflate(inflater, parent, false))
+            }
+        }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        if (holder is VideoListViewHolder)
-            holder.bind(getItem(position), position)
+        when (allItems[position].type) {
+            HomeProductType.Banners -> {
+                (holder as BannerListViewHolder).bind(getItem(position), position)
+            }
+
+            else -> {
+                (holder as VideoListViewHolder).bind(getItem(position), position)
+            }
+        }
     }
 
+
+    inner class BannerListViewHolder(private val binding: RowHomeBannersBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(videoGroupModel: HomeGroupModel, position: Int) {
+
+            val bannerList = mutableListOf<CarouselItem>()
+            for (videoGroup in videoGroupModel.items) {
+                val imageHash =
+                    if (!videoGroup.image.isNullOrEmpty()) videoGroup.image else videoGroup.gifHash
+                if (isPlayable(videoGroup.link))
+                    bannerList.add(
+                        CarouselItem(
+                            imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
+                            caption = videoGroup.link
+                        )
+                    )
+            }
+            binding.bannersList.setData(bannerList)
+
+            binding.playBannerHolder?.setVidzyClickListener {
+                binding.bannersList.apply {
+                    val item = getData()?.get(currentPosition)
+                    item?.caption?.let {
+                        onBannerClick(it)
+                    }
+                }
+            }
+
+
+            binding.bannersList.carouselListener = object : CarouselListener {
+                override fun onClick(position: Int, carouselItem: CarouselItem) {
+                    carouselItem.caption?.let {
+                        onBannerClick(it)
+                    }
+                }
+
+                override fun onLongClick(position: Int, dataObject: CarouselItem) {
+                    // ...
+                }
+            }
+
+        }
+
+        private fun isPlayable(url: String?): Boolean {
+            return url?.contains("films") ?: kotlin.run { false }
+        }
+    }
 
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
         RecyclerView.ViewHolder(binding.root) {
