@@ -499,19 +499,23 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-/*        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { view, i, keyEvent ->
+        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { view, i, keyEvent ->
             Logger.d("DefaultTimeBar", "keyEvent is : $keyEvent")
             if (keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
                 videoPlayer?.let { player ->
                     if (player.isCurrentWindowSeekable && player.duration >= 0) {
-                        val seekAmount = 60_000L
+                        val seekAmount = 30_000L
                         val currentPosition = player.currentPosition
-                        player.seekTo(currentPosition + seekAmount)
+                        if (keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+                            player.seekTo(currentPosition + seekAmount)
+                        else
+                            player.seekTo(currentPosition - seekAmount)
+                        return@setOnKeyListener true
                     }
                 } ?: false
             }
             false
-        }*/
+        }
 
     }
 
