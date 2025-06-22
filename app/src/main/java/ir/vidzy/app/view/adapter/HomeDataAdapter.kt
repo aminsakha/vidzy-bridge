@@ -14,10 +14,10 @@ import ir.vidzy.app.model.HomeGroupModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.HomeProductType
-import org.imaginativeworld.whynotimagecarousel.ImageCarousel
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
@@ -128,6 +128,7 @@ class HomeDataAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(videoGroupModel: HomeGroupModel, position: Int) {
+            binding.root.setTvFocusableChange()
             if (!videoGroupModel.isCharacterGroup()) {
                 binding.videoGroup = videoGroupModel
                 binding.executePendingBindings()
