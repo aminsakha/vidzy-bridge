@@ -14,12 +14,13 @@
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/downloadItemHolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_xTiny"
         android:layout_marginTop="@dimen/margin_padding_xTiny"
         android:layout_marginRight="@dimen/margin_padding_xTiny"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
         android:background="@drawable/bg_favourite_video_item">
 
         <FrameLayout
@@ -27,9 +28,11 @@
             android:layout_width="@dimen/download_item_width"
             android:layout_height="@dimen/download_item_height"
             android:layout_margin="@dimen/margin_padding_xTiny"
-            app:layout_constraintBottom_toBottomOf="@id/downloadItemHolder"
-            app:layout_constraintRight_toRightOf="@id/downloadItemHolder"
-            app:layout_constraintTop_toTopOf="@id/downloadItemHolder">
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/videoImageView"
@@ -56,6 +59,8 @@
             android:text="@{video.name}"
             android:textColor="@color/primary_color_purple_500"
             android:textSize="@dimen/text_size_small"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintRight_toLeftOf="@id/videoImage"
@@ -69,6 +74,8 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:src="@drawable/ic_delete_download"
             android:visibility="visible"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
