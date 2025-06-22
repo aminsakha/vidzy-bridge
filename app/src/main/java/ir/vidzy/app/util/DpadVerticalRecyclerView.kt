@@ -47,6 +47,9 @@ class DPadVerticalRecyclerView @JvmOverloads constructor(
 
         // Only intercept vertical directions
         if (direction == View.FOCUS_DOWN || direction == View.FOCUS_UP) {
+
+            if (nextFocus ==null) return null
+
             if (nextFocus != null && isChildView(nextFocus)) {
                 return nextFocus
             }
@@ -65,7 +68,9 @@ class DPadVerticalRecyclerView @JvmOverloads constructor(
                     val nextView = layoutManager?.findViewByPosition(nextPosition)
                     nextView?.requestFocus()
                 }
-            }
+            } else
+                return super.focusSearch(focused, direction)
+
             return null // Returning null tells the system "I'll handle it myself"
         }
 
