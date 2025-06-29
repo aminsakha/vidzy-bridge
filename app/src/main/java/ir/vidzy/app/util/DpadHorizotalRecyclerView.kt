@@ -1,15 +1,10 @@
-
 package ir.vidzy.app.util
-
 
 import android.content.Context
 import android.util.AttributeSet
 import android.view.KeyEvent
-import android.view.View
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzy.logger.Logger
 
 class DPadHorizontalRecyclerView @JvmOverloads constructor(
     context: Context,
@@ -17,43 +12,74 @@ class DPadHorizontalRecyclerView @JvmOverloads constructor(
     defStyle: Int = 0
 ) : RecyclerView(context, attrs, defStyle) {
 
-    override fun focusSearch(focused: View?, direction: Int): View? {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (handleDpadNavigation(event.keyCode)) {
+                        return true
+                    }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
-        Logger.d("focusSearch", "child direction is $direction ")
+    private fun handleDpadNavigation(keyCode: Int): Boolean {
+        val lm = layoutManager as? LinearLayoutManager ?: return false
+        val adapter = adapter ?: return false
+        val focusedChild = findFocus() ?: return false
+        val currentPosition = getChildAdapterPosition(focusedChild)
 
-        val layoutManager = layoutManager as? LinearLayoutManager ?: return super.focusSearch(focused, direction)
-        val adapter = adapter ?: return super.focusSearch(focused, direction)
+        if (currentPosition == NO_POSITION) return false
 
-        if (focused == null) return super.focusSearch(focused, direction)
+        val nextPosition = calculateNextPosition(
+            currentPosition,
+            keyCode,
+            lm.orientation,
+            lm.reverseLayout
+        )
 
-        val currentPosition = getChildAdapterPosition(focused)
-        if (currentPosition == NO_POSITION) return super.focusSearch(focused, direction)
+        // Allow focus to leave RecyclerView at boundaries
+        if (nextPosition < 0 ) {
+            return false
+        }
 
-        val itemCount = adapter.itemCount
+        val nextView = lm.findViewByPosition(nextPosition)
+        if (nextView != null) {
+            nextView.requestFocus()
+        } else {
+            lm.scrollToPositionWithOffset(nextPosition, 0)
+            post {
+                lm.findViewByPosition(nextPosition)?.requestFocus()
+                if (findFocus() == null) focusedChild.requestFocus()
+            }
+        }
+        return true
+    }
 
-        val nextPosition = when (direction) {
-            View.FOCUS_LEFT -> currentPosition + 1
-            View.FOCUS_RIGHT -> currentPosition - 1
+    private fun calculateNextPosition(
+        currentPosition: Int,
+        keyCode: Int,
+        orientation: Int,
+        reverseLayout: Boolean
+    ): Int {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                if (orientation == LinearLayoutManager.HORIZONTAL && !reverseLayout) {
+                    currentPosition - 1
+                } else {
+                    currentPosition + 1
+                }
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (orientation == LinearLayoutManager.HORIZONTAL && !reverseLayout) {
+                    currentPosition + 1
+                } else {
+                    currentPosition - 1
+                }
+            }
             else -> -1
         }
-
-        // Only handle horizontal directions, pass others to parent
-        if ( direction == View.FOCUS_LEFT) {
-            if (nextPosition < 0 || nextPosition >= itemCount) {
-                return focused // Prevent jumping out
-            }
-
-            layoutManager.scrollToPositionWithOffset(nextPosition, 0)
-
-            post {
-                val nextView = layoutManager.findViewByPosition(nextPosition)
-                nextView?.requestFocus()
-            }
-
-            return focused
-        }
-
-        // Allow vertical focus to bubble up
-        return super.focusSearch(focused, direction)
     }
 }
