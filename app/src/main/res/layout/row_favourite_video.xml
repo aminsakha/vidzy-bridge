@@ -67,6 +67,16 @@
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintLeft_toRightOf="@id/deleteVideo"/>
 
+        <View
+            android:id="@+id/tvFocusableItem"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginHorizontal="@dimen/margin_padding_normal"
+            app:layout_constraintLeft_toLeftOf="@id/videoTitle"
+            app:layout_constraintTop_toTopOf="@id/videoImage"
+            app:layout_constraintBottom_toBottomOf="@id/videoImage"
+            app:layout_constraintRight_toRightOf="@id/videoImage"/>
+
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/deleteVideo"
             android:layout_width="wrap_content"

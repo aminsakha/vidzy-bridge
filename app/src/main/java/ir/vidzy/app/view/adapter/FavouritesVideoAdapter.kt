@@ -70,6 +70,10 @@ class FavouritesVideoAdapter(
                 onItemClick(video, position)
             }
 
+            binding.tvFocusableItem.setVidzyClickListener {
+                onItemClick(video,position)
+            }
+
         }
 
     }
