@@ -1,4 +1,3 @@
-
 package ir.vidzy.app.util
 
 
@@ -15,7 +14,8 @@ class DPadGridRecyclerView @JvmOverloads constructor(
 ) : RecyclerView(context, attrs, defStyle) {
 
     override fun focusSearch(focused: View?, direction: Int): View? {
-        val layoutManager = layoutManager as? GridLayoutManager ?: return super.focusSearch(focused, direction)
+        val layoutManager =
+            layoutManager as? GridLayoutManager ?: return super.focusSearch(focused, direction)
         val adapter = adapter ?: return super.focusSearch(focused, direction)
 
         if (focused == null) return super.focusSearch(focused, direction)
@@ -35,9 +35,9 @@ class DPadGridRecyclerView @JvmOverloads constructor(
         }
 
         // Prevent out-of-bound navigation
-        if (nextPosition < 0 || nextPosition >= itemCount) {
-            return focused
-        }
+        if (nextPosition >= itemCount) return focused
+
+        if (nextPosition < 0) return super.focusSearch(focused, direction)
 
         // Scroll directly to the target position
         layoutManager.scrollToPositionWithOffset(nextPosition, 0)
