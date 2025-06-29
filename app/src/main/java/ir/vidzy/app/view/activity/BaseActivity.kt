@@ -64,6 +64,8 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         loadingDialog?.dismiss()
     }
 
+    fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
