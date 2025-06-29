@@ -120,7 +120,7 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
 
-                <androidx.recyclerview.widget.RecyclerView
+                <ir.vidzy.app.util.DPadGridRecyclerView
                     android:id="@+id/collectionList"
                     style="@style/collection_scrollbar_style"
                     android:layout_width="match_parent"

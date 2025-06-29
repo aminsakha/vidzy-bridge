@@ -69,7 +69,7 @@ class FilmsViewModel @Inject constructor(
         changeSearchButtonState(SearchButtonMode.SEARCH_READY)
     }
 
-    fun firstPageIsLoaded() = filmPageNum == 1 || filmPageNum == 2
+    fun firstPageIsLoaded() =filmPageNum == 2
 
     fun changePageState(pageState: PageState) {
         this.pageState.value = pageState

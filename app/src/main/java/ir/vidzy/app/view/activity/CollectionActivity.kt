@@ -324,6 +324,20 @@ class CollectionActivity : BaseActivity() {
             binding.searchNotFoundLayout?.root?.gone()
             binding.collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
 
+            //focus on first item of list in tv flavor
+            if (isTvFlavor() && viewModel.firstPageIsLoaded()) {
+                binding.collectionList.post {
+                    (binding.collectionList.layoutManager as RtlGridLayoutManager).scrollToPositionWithOffset(
+                        0,
+                        0
+                    )
+                    (binding.collectionList.layoutManager as RtlGridLayoutManager).findViewByPosition(
+                        0
+                    )
+                        ?.requestFocus()
+                }
+            }
+
         }
 
         viewModel.serialEmptyState.observe(this) { state ->
