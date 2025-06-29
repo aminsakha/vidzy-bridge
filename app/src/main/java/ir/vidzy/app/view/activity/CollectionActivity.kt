@@ -385,7 +385,7 @@ class CollectionActivity : BaseActivity() {
 
     private fun initializeBannerUi() {
         // scroll smoothly
-        lifecycleScope.launch(Dispatchers.Main) {
+/*        lifecycleScope.launch(Dispatchers.Main) {
             try {
                 delay(300)
                 binding.appBarLayout?.setExpanded(false)
@@ -397,7 +397,7 @@ class CollectionActivity : BaseActivity() {
                     Logger.d(it)
                 }
             }
-        }
+        }*/
     }
 
 
