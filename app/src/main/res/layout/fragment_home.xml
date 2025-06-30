@@ -83,10 +83,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
 
-                <!--<TextView
+                <TextView
                     android:id="@+id/btnBuySubscription"
                     style="@style/Button.Secondary"
                     android:layout_width="0dp"
+                    android:visibility="gone"
                     android:layout_marginTop="@dimen/margin_padding_normal"
                     android:text="@string/subscription_premium_service_watch_unlimited"
                     app:layout_constraintLeft_toLeftOf="@id/searchBox"
@@ -97,11 +98,14 @@
                     android:id="@+id/premiumIcon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:visibility="gone"
                     android:layout_marginRight="@dimen/margin_padding_normal"
                     app:layout_constraintBottom_toBottomOf="@id/btnBuySubscription"
                     app:layout_constraintRight_toRightOf="@id/btnBuySubscription"
                     app:layout_constraintTop_toTopOf="@id/btnBuySubscription"
-                    app:srcCompat="@drawable/ic_premium" />-->
+                    app:srcCompat="@drawable/ic_premium" />
+
+
 
                 <include
                     android:id="@+id/searchBox"
@@ -130,7 +134,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/searchBox"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/searchBox" />
+                    app:layout_constraintTop_toBottomOf="@id/btnBuySubscription" />
 
 
                 <include
@@ -181,6 +185,37 @@
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+
+    <!--useless code in app  , use full in tv flavor-->
+    <View
+        android:id="@+id/premiumHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnBuySubscription"
+        app:layout_constraintLeft_toLeftOf="@id/btnBuySubscription"
+        app:layout_constraintRight_toRightOf="@id/premiumIcon"
+        app:layout_constraintTop_toTopOf="@id/btnBuySubscription" />
+
+    <View
+        android:id="@+id/serialsHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:id="@+id/moviesHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
 
