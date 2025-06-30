@@ -182,9 +182,7 @@ class SingleStoryViewModel @Inject constructor(
         suggestedStories.clear()
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getSuggestedStories(
-                storyId,
-                profileRepositoryUseCase.isLoggedIn()
-            )) {
+                storyId)) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })
@@ -455,11 +453,9 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    fun rateStory(id: Int, rate: Int) {
+    fun rateStory(postId: Int, rate: Int) {
         viewModelScope.launch {
-            storyRepositoryUseCase.rateStory(
-                RateStory(id, rate)
-            )
+            storyRepositoryUseCase.rateStory(postId = postId, rate)
         }
     }
 

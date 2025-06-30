@@ -11,7 +11,7 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     IAuthRepository {
     override suspend fun getSavesMobileNumber(): String? = authDataSource.getSavedMobileNumber()
 
-    override suspend fun requestOTPForParent(mobileNumber: String): Result<Unit> {
+    override suspend fun requestOTPForParent(mobileNumber: String): Result<Int> {
         return authDataSource.requestOTPForParent(mobileNumber)
     }
 

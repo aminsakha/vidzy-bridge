@@ -16,6 +16,8 @@ class FavouriteRepositoryUseCases @Inject constructor(private val iFavouriteRepo
 
     suspend fun favPost(postId: Long) = iFavouriteRepository.favPost(postId)
 
+    suspend fun unFavPost(postId: Long) = iFavouriteRepository.unFavPost(postId)
+
 
     /**
      * Room

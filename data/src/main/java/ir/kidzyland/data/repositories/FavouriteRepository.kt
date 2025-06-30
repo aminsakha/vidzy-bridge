@@ -39,8 +39,12 @@ class FavouriteRepository @Inject constructor(
         return favouriteDataSource.getFavStories()
     }
 
-    override suspend fun favPost(postId: Long): Result<StoryInfo> {
+    override suspend fun favPost(postId: Long): Result<Unit> {
         return favouriteDataSource.favPost(postId)
+    }
+
+    override suspend fun unFavPost(postId: Long): Result<Unit> {
+        return favouriteDataSource.unFavPost(postId)
     }
 
 

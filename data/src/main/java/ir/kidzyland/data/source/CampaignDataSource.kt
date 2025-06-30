@@ -83,7 +83,7 @@ class CampaignDataSource @Inject constructor(
                 when (
                     val response = storyApiService.getAllProducts(
                         name = null,
-                        page = page,
+                        offset = page,
                         pageSize = pageSize,
                         tagTrees = tagTrees
                     )

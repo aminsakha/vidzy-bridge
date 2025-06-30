@@ -2,7 +2,8 @@ package ir.kidzyland.data.models.response
 
 
 data class RequestOTPResponse(
-    val keyId: String
+    val keyId: String,
+    val expires_in: Int?
 )
 
 data class VerifyOtpForParentResponse(

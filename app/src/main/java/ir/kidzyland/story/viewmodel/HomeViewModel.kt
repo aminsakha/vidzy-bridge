@@ -155,6 +155,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
+
     fun setEndDay(timeString: String) = profileRepositoryUseCase.setEndDay(timeString)
 
     /**

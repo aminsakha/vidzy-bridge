@@ -412,7 +412,7 @@ class MainActivity : BaseActivity() {
                     viewModel.isFav.value!!,
                     viewModel.selectedStory!!.isStoryDownloaded(),
                     onFavClick = {
-                        viewModel.favStory(it)
+                        viewModel.toggleFavoriteState(it)
 
                     }, onShareClick = { entityId, title ->
                         viewModel.sendClickOnShare(entityId, title)

@@ -105,7 +105,7 @@ internal fun ChildrenItem.toDomain(): Child {
         ssoId = ssoId,
         userId = userId,
         username = username,
-        age = age?:-1,
+        age = age ?: -1,
         gender = gender
     )
 }
@@ -173,18 +173,18 @@ internal fun AvatarItem.toDomain(): Avatar {
 
 internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     val isUpdateReady = try {
-        lastVersion.value.toInt() > currentVersionCode
+        lastVersion.toInt() > currentVersionCode
     } catch (e: Exception) {
         false
     }
     val isForce = try {
-        leastVersion.value.toInt() > currentVersionCode
+        leastVersion.toInt() > currentVersionCode
     } catch (e: Exception) {
         false
     }
 
     val newFeature = newFeaturs?.let {
-        it.value.split(",")
+        it.split(",")
     } ?: run {
         arrayListOf()
     }
@@ -192,26 +192,26 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     return UpdateInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
-        title.value,
-        description.value,
-        link.value,
+        title,
+        description,
+        link,
         newFeature.toMutableList(),
-        podBoxLink = podBoxLink?.value.toString(),
-        startDay = startDay?.value.toString(),
-        endDay = endDay?.value.toString(),
-        adminMobileNumber = adminMobileNumber?.value,
+        podBoxLink = podBoxLink ?: "",
+        startDay = startDay,
+        endDay = endDay,
+        adminMobileNumber = adminMobileNumber,
         freeDownloadLimitCount = try {
-            freeDownloadLimitCount.value.toInt()
+            freeDownloadLimitCount.toInt()
         } catch (e: Exception) {
             null
         },
         storyLimitCountForGuestUser = try {
-            storyLimitCountForGuestUser.value.toInt()
+            storyLimitCountForGuestUser.toInt()
         } catch (e: Exception) {
             null
         },
         userChangedSliderTimerCount = try {
-            userChangedSliderTimerCount.value.toInt()
+            userChangedSliderTimerCount.toInt()
         } catch (e: Exception) {
             null
         }
@@ -283,7 +283,7 @@ internal fun StoryItem.toDomain(): SingleStory {
         studio = customFields?.studio?.value,
         summaryFile = customFields?.summaryFile?.value,
         text = null,
-        isFaved = false,
+        isFaved = userPostInfo?.favorite ?: false,
         durationTime = customFields?.durationTime?.value,
         episode = null,
         downloadState = null,
@@ -294,7 +294,7 @@ internal fun StoryItem.toDomain(): SingleStory {
     )
 }
 
-internal fun CollectionItem.toDomain(): ir.kidzyland.domain.models.Collection {
+internal fun CollectionItem.toDomain(): Collection {
     return Collection(
         id = id,
         entityId = entityId,
@@ -312,11 +312,8 @@ internal fun StreamItemResponse.toDomain(userToken: String): StreamItem {
 internal fun HLSItemResponse.toDomain(userToken: String): HLSItem {
     return HLSItem(
         userToken = userToken,
-        consumLink = consumLink,
-        produceLink = produceLink,
-        refreshLink = refreshLink,
-        manifest = manifest,
-        m3U8Link = m3U8Link
+        audioHash = audioHash,
+        m3U8Link = m3u8Link
     )
 }
 

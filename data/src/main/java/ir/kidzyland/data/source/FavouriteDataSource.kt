@@ -102,20 +102,43 @@ class FavouriteDataSource @Inject constructor(
      * @param postId post id
      *
      */
-    // TODO: will be fix in the future
-    suspend fun favPost(postId: Long): Result<StoryInfo> {
+    suspend fun favPost(postId: Long): Result<Unit> {
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response =
             postApiService.favPost(postId)) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    Result.Success(it)
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
-                Result.Error(Error.EmptyResult)
+                Result.Success(Unit)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun unFavPost(postId: Long): Result<Unit> {
+        if (!storyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        return when (val response =
+            postApiService.unFavPost(postId)) {
+            is NetworkResponse.Success -> {
+                Result.Success(Unit)
             }
 
             is NetworkResponse.ApiError -> {

@@ -7,7 +7,6 @@ import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
-import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
@@ -55,8 +54,12 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getHomePageStories()
     }
 
-    override suspend fun searchForStory(page: Int, storyName: String): Result<List<SingleStory>> {
-        return storyDataSource.searchForStory(page, storyName)
+    override suspend fun searchForStory(
+        page: Int,
+        pageSize: Int,
+        storyName: String
+    ): Result<List<SingleStory>> {
+        return storyDataSource.searchForStory(page = page, pageSize = pageSize, storyName)
     }
 
     override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
@@ -75,13 +78,12 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
 
     override suspend fun getSuggestedStories(
         storyId: Int,
-        isLoggedIn: Boolean,
     ): Result<List<SingleStory>> {
-        return storyDataSource.getSuggestedStories(storyId, isLoggedIn)
+        return storyDataSource.getSuggestedStories(storyId)
     }
 
-    override suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>> {
-        return storyDataSource.getSuggestedStoriesForSearch(code)
+    override suspend fun getSuggestedStoriesForSearch(): Result<List<SingleStory>> {
+        return storyDataSource.getSuggestedStoriesForSearch()
     }
 
     override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>> {
@@ -109,8 +111,12 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllCollectionAudioStories(collectionId)
     }
 
-    override fun getAllProductsOfCategory(categoryName: String): Flow<Result<List<SingleStory>>> {
-        return storyDataSource.getAllProductsOfCategory(categoryName)
+    override fun getAllProductsOfCategory(
+        categoryName: String,
+        page: Int,
+        pageSize: Int
+    ): Flow<Result<List<SingleStory>>> {
+        return storyDataSource.getAllProductsOfCategory(categoryName, page, pageSize)
     }
 
     override fun getAllSubmittedStories(
@@ -168,8 +174,8 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getUserChangedSliderTimerCount()
     }
 
-    override suspend fun rateStory(storyBody: RateStory): Result<Boolean> {
-        return storyDataSource.rateStory(storyBody)
+    override suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
+        return storyDataSource.rateStory(postId, rate)
     }
 
     override suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {

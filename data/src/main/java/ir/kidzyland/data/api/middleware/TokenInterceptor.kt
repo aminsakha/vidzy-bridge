@@ -10,7 +10,6 @@ import retrofit2.Invocation
  * for detecting apis that need authorization in header
  */
 annotation class NeedAuthentication
-annotation class Version11
 
 /**
  * some api need authentication but we want to use them in guest mode
@@ -33,12 +32,6 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
             .addHeader("Accept-Language", "fa")
             .url(originalHttpUrl)
 
-
-        // check version annotation
-        original.tag(Invocation::class.java)?.method()
-            ?.getAnnotation(Version11::class.java)?.let {
-                requestBuilder.addHeader("X-Version", "1.1")
-            }
 
         // check need authentication or not
         val needAuthAnnotation = original.tag(Invocation::class.java)?.method()

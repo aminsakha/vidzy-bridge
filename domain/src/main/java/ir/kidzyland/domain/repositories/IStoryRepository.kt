@@ -7,7 +7,6 @@ import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.HLSItem
-import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
@@ -41,7 +40,11 @@ interface IStoryRepository {
 
     suspend fun getHomePageStories(): Result<List<SingleStory>>
 
-    suspend fun searchForStory(page: Int, storyName: String): Result<List<SingleStory>>
+    suspend fun searchForStory(
+        page: Int,
+        pageSize: Int,
+        storyName: String
+    ): Result<List<SingleStory>>
 
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
@@ -52,8 +55,9 @@ interface IStoryRepository {
 
     suspend fun registerStoryHLS(entityId: Long): Result<HLSItem>
 
-    suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean): Result<List<SingleStory>>
-    suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>>
+    suspend fun getSuggestedStories(storyId: Int): Result<List<SingleStory>>
+
+    suspend fun getSuggestedStoriesForSearch(): Result<List<SingleStory>>
 
     suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>>
 
@@ -75,7 +79,9 @@ interface IStoryRepository {
     ): Flow<Result<List<SingleStory>>>
 
     fun getAllProductsOfCategory(
-        categoryName: String
+        categoryName: String,
+        page: Int,
+        pageSize: Int,
     ): Flow<Result<List<SingleStory>>>
 
     fun getAllCollections(
@@ -109,7 +115,7 @@ interface IStoryRepository {
 
     fun getUserChangedSliderTimerCount(): Int
 
-    suspend fun rateStory(storyBody: RateStory) : Result<Boolean>
+    suspend fun rateStory(postId: Int, rate: Int): Result<Boolean>
 
     suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport>
 

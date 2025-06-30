@@ -2,11 +2,9 @@ package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
-import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
 import ir.kidzyland.data.models.body.RateStoryBody
 import ir.kidzyland.data.models.response.CollectionItem
-import ir.kidzyland.data.models.response.CollectionListResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.RateStoryResponse
@@ -55,11 +53,6 @@ interface StoryApiService {
         @Query("entityId") entityId: Long
     ): GenericResponse<StoryItem>
 
-    @GET("/api/Story/GetSingleStoryForGuest")
-    suspend fun getSingleStoryForGuest(
-        @Query("id") entityId: Long
-    ): GenericResponse<StoryItem>
-
     @NeedAuthentication
     @GET("api/product/user-product-favorites")
     suspend fun getMyFavoriteStories(
@@ -74,38 +67,21 @@ interface StoryApiService {
     ): GenericResponse<UserStoryStaticsResponse>
 
     @NeedAuthentication
-    @GET("/api/Stream/RegisterFile")
+    @GET("api/stream/download")
     suspend fun registerStory(
-        @Query("storyId") entityId: Long
+        @Query("entityId") entityId: Long
     ): GenericResponse<StreamItemResponse>
 
-    @UseGuestToken
-    @GET("/api/Stream/RegisterFile")
-    suspend fun registerStoryForGuest(
-        @Query("storyId") entityId: Long
-    ): GenericResponse<StreamItemResponse>
 
     @NeedAuthentication
+    @UseGuestToken
     @GET("api/stream/register-hls")
     suspend fun registerStoryHLS(
         @Query("entityId") entityId: Long
     ): GenericResponse<HLSItemResponse>
 
-    @UseGuestToken
-    @GET("/api/Stream/HLSRegisterFile")
-    suspend fun registerStoryHLSForGuest(
-        @Query("storyId") entityId: Long
-    ): GenericResponse<HLSItemResponse>
 
-    @Version11
-    @GET("/api/Story/GetSuggestedStoriesForGuest")
-    suspend fun getSuggestedStoriesForGuest(
-        @Query("storyId") storyId: Int
-    ): GenericResponse<StoryItem>
-
-    @Version11
-    @NeedAuthentication
-    @GET("/api/Story/GetSuggestedStories")
+    @GET("api/product/suggested-stories")
     suspend fun getSuggestedStories(
         @Query("storyId") storyId: Int
     ): GenericResponse<StoryItem>
@@ -114,7 +90,7 @@ interface StoryApiService {
     @GET("api/product/all-products")
     suspend fun getAllProducts(
         @Query("name") name: String? = null,
-        @Query("offset") page: Int = 0,
+        @Query("offset") offset: Int = 0,
         @Query("size") pageSize: Int = 50,
         @Query("tagTrees") tagTrees: List<String>? = null
     ): GenericResponse<StoryItem>
@@ -123,6 +99,13 @@ interface StoryApiService {
     @GET("/api/Story/getQueryStories")
     suspend fun getQueryStories(
         @Query("code") code: String? = null
+    ): GenericResponse<StoryItem>
+
+
+    @GET("api/product/most-favorite-stories")
+    suspend fun mostFavoritesStories(
+        @Query("offset") offset: Int ,
+        @Query("size") size: Int
     ): GenericResponse<StoryItem>
 
     @NeedAuthentication
@@ -174,9 +157,10 @@ interface StoryApiService {
     ): GenericResponse<StoryItem>
 
     @NeedAuthentication
-    @POST("/api/Story/RateStory")
+    @POST("api/product/rate")
     suspend fun rateStory(
-        @Body rateStoryBody: RateStoryBody
+        @Query("postId") postId: Int,
+        @Query("rate") rate: Int
     ): GenericResponse<RateStoryResponse>
 
     @NeedAuthentication

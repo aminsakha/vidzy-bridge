@@ -99,7 +99,7 @@ class StoryListViewModel @Inject constructor(
         showLoading = true
         startLoading()
         getStoriesJob = storyRepositoryUseCase.getAllProductsOfCategory(
-            categoryName = selectedCategory
+            categoryName = selectedCategory,pageNum
         ).onEach { result ->
             when (result) {
                 is Result.Success -> {
@@ -118,7 +118,7 @@ class StoryListViewModel @Inject constructor(
 
                         // Query Stories have no Paging so add this two lines here
                         sendArriveEndOfStoriesListEvent(selectedCategory)
-                        hasMoreStories = false
+                        hasMoreStories = true
                     }
                 }
 

@@ -47,6 +47,7 @@ class SearchViewModel @Inject constructor(
     fun sendOpenSearchPage() {
         eventManager.openSearchPage()
     }
+
     fun sendClickOnVoiceSearchEvent() {
         eventManager.clickOnVoiceSearch()
     }
@@ -93,7 +94,7 @@ class SearchViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                storyRepositoryUseCase.searchForStory(page = pageNum, searchKeyword)
+                storyRepositoryUseCase.searchForStory(page = pageNum, pageSize = 50, searchKeyword)
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY
@@ -141,9 +142,11 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
 
             // we will return favorite story list in remotedatasource so we pass LIST_TAG_FAV_CAT_ID
-            when (val result = storyRepositoryUseCase.getSuggestedStoriesForSearch(BuildConfig.LIST_TAG_FAV_CAT_ID).also {
-                stopLoading()
-            }) {
+            when (val result =
+                storyRepositoryUseCase.getSuggestedStoriesForSearch()
+                    .also {
+                        stopLoading()
+                    }) {
                 is Result.Success -> {
                     showSuggestedTitle.value = true
                     if (!result.data.isNullOrEmpty()) {

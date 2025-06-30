@@ -72,7 +72,48 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    fun favStory(story: StoryModel) {
+
+    fun toggleFavoriteState() {
+        story.value?.let { story ->
+            if (!story.isFaved)
+                favStory(story)
+            else
+                unFaveStory(story)
+
+        }
+    }
+
+    private fun unFaveStory(story: StoryModel) {
+        if (isLoading()) {
+            messageEvent.value = MessageEvent(textRes = R.string.be_patient)
+            return
+        }
+
+        startLoading()
+        viewModelScope.launch {
+            when (
+                val result =
+                    favouriteRepositoryUseCases.unFavPost(story.id).also { stopLoading() }
+            ) {
+                is Result.Success -> {
+                    isFav.value = false
+                    story.isFaved = false
+                    messageEvent.value =
+                        MessageEvent(
+                            textRes = R.string.story_details_remove_from_favourites,
+                            iconRes = R.drawable.ic_fav
+                        )
+                    favouriteRepositoryUseCases.deleteFav(story.id)
+                    sendRemoveFavoriteEvent(story.entityId, story.persianName)
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+
+    private fun favStory(story: StoryModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -85,43 +126,18 @@ class StoryDetailsViewModel @Inject constructor(
                     favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
-                        isFav.value = true
-                        story.isFaved = true
-                        messageEvent.value =
-                            MessageEvent(
-                                textRes = R.string.story_details_add_to_favourites,
-                                iconRes = R.drawable.ic_fav_star
-                            )
-                        favouriteRepositoryUseCases.insertFav(story.id)
-                        sendAddToFavoriteEvent(story.entityId, story.persianName)
-                        // TODO: must add to unfave service
-/*                        isFav.value = false
-                        story.isFaved = false
-                        messageEvent.value =
-                            MessageEvent(
-                                textRes = R.string.story_details_remove_from_favourites,
-                                iconRes = R.drawable.ic_fav
-                            )
-                        favouriteRepositoryUseCases.deleteFav(story.id)
-                        sendRemoveFavoriteEvent(story.entityId, story.persianName)*/
-
+                    isFav.value = true
+                    story.isFaved = true
+                    messageEvent.value =
+                        MessageEvent(
+                            textRes = R.string.story_details_add_to_favourites,
+                            iconRes = R.drawable.ic_fav_star
+                        )
+                    favouriteRepositoryUseCases.insertFav(story.id)
+                    sendAddToFavoriteEvent(story.entityId, story.persianName)
                 }
 
                 is Result.Error -> handleError(result.error)
-            }
-        }
-    }
-
-    fun getFavFromDb(postId: Long) {
-        viewModelScope.launch {
-            when (val result = favouriteRepositoryUseCases.isFav(postId)) {
-                true -> {
-                    isFav.value = true
-                }
-
-                false -> {
-                    isFav.value = false
-                }
             }
         }
     }

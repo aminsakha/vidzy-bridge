@@ -118,7 +118,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             val advertisingId = getAdvertisingId()
             advertisingId?.let {
                 viewModel.setAdvertisingId(advertisingId)
-                viewModel.askForGuestCredit(viewModel.advertingId!!)
             } ?: run {
                 println("Failed to retrieve Advertising ID")
             }
@@ -186,8 +185,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.loginReason.btnGustPlayParent.gone()
 
             } else {
+                // TODO: must check
                 binding.loginReason.btnGustPlayParent.setStoryClickListener {
-                    if (viewModel.canPlay) {
+                    if (/*viewModel.canPlay*/true) {
                         if (viewModel.storyModel != null) {
                             SingleStoryActivity.playStory(
                                 this@LoginActivity,
@@ -284,6 +284,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
+        // TODO: must fix
         viewModel.freePlayRemainingCount.observe(this) { freePlayRemainingCount ->
             val text = getString(
                 R.string.login_guest_play_remain_count,
@@ -397,7 +398,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
         } else {
             Logger.d("ADVERTISING", viewModel.advertingId!!)
-            viewModel.askForGuestCredit(viewModel.advertingId!!)
         }
     }
 
