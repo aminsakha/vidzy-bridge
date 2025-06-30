@@ -17,9 +17,9 @@ data class StoryItem(
     val tags: List<String>?,
     val tagTrees: List<TagTree>?,
     val rate: Rate?,
-    val userPostInfo: Any?,
+    val userPostInfo: UserPostInfoItem?,
     val customFields: CustomFields?,
-    val imageGallery:List<String>
+    val imageGallery: List<String>
 )
 
 data class TagTree(
@@ -34,7 +34,8 @@ data class TagTree(
 
 data class Rate(
     val rate: Float,
-    val rateCount: Int
+    val rateCount: Int,
+    val myRate: Int
 )
 
 

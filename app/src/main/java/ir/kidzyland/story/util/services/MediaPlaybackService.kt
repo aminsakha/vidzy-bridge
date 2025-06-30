@@ -652,7 +652,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
                             preparePlayer(mediaSource)
                             mediaSessionConnector?.setPlayer(storyPlayer)
-                            addOneToGuestPlayedStoryCount()
                         }
                     }
                     mediaSession.setCallback(MediaSessionCallback())
@@ -780,10 +779,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     private var getNextStoryCounter = 3
     private fun getSuggestedStories(storyId: Int) {
         serviceScope.launch {
-            when (val result = storyRepositoryUseCase.getSuggestedStories(
-                storyId,
-                profileRepositoryUseCase.isLoggedIn()
-            )) {
+            when (val result = storyRepositoryUseCase.getSuggestedStories(storyId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         MainViewModel.nextStoryModel = result.data.first().toPresentation()
@@ -801,15 +797,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                         getNextStoryCounter--
                     }
                 }
-            }
-        }
-    }
-
-    private fun addOneToGuestPlayedStoryCount() {
-        val advertisingId = profileRepositoryUseCase.getAdvertisingId()
-        advertisingId?.let {
-            serviceScope.launch {
-                profileRepositoryUseCase.addGuestPlayedStory(advertisingId)
             }
         }
     }

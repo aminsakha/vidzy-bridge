@@ -100,9 +100,10 @@ class StoryDataSource @Inject constructor(
      */
     suspend fun searchForStory(
         page: Int,
+        pageSize: Int,
         name: String,
     ): Result<List<SingleStory>> {
-        return when (val result = remoteStoryDataSource.searchForStory(page, name)) {
+        return when (val result = remoteStoryDataSource.searchForStory(page, pageSize, name)) {
             is Result.Success -> {
                 updateItemsDownloadState(result.data)
                 result
@@ -120,7 +121,6 @@ class StoryDataSource @Inject constructor(
         updateAllDownloadedIds()
         return when (
             val result = remoteStoryDataSource.getStory(
-                storyPreferences.isUserLoggedIn(),
                 entityId
             )
         ) {
@@ -143,12 +143,11 @@ class StoryDataSource @Inject constructor(
 
     suspend fun getSuggestedStories(
         storyId: Int,
-        isLoggedIn: Boolean,
     ): Result<List<SingleStory>> =
-        remoteStoryDataSource.getSuggestedStories(storyId, isLoggedIn)
+        remoteStoryDataSource.getSuggestedStories(storyId)
 
-    suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>> =
-        remoteStoryDataSource.getSuggestedStoriesForSearch(code)
+    suspend fun getSuggestedStoriesForSearch(): Result<List<SingleStory>> =
+        remoteStoryDataSource.getSuggestedStoriesForSearch()
 
     suspend fun createUserGameInfo(
         entityId: Long,
@@ -266,11 +265,16 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-    fun getAllProductsOfCategory(categoryName: String): Flow<Result<List<SingleStory>>> {
+    fun getAllProductsOfCategory(
+        categoryName: String,
+        page: Int,
+        pageSize: Int,
+    ): Flow<Result<List<SingleStory>>> {
         return flow {
             when (
                 val result = remoteStoryDataSource.getAllProductsOfCategory(
                     categoryName,
+                    page, pageSize
                 )
             ) {
                 is Result.Success -> {
@@ -497,8 +501,8 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun rateStory(storyBody: RateStory): Result<Boolean> {
-        return remoteStoryDataSource.rateStory(storyBody.toBody())
+    suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
+        return remoteStoryDataSource.rateStory(postId, rate)
     }
 
     suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {

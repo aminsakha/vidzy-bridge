@@ -146,9 +146,7 @@ class StoryDetailsActivity : BaseActivity() {
                 }
             } else {
                 binding.btnFavStory.setStoryClickListener {
-                    viewModel.story.value?.let { story ->
-                        viewModel.favStory(story)
-                    }
+                    viewModel.toggleFavoriteState()
                 }
             }
         }
@@ -164,7 +162,6 @@ class StoryDetailsActivity : BaseActivity() {
                         .playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
                 }
 
-                viewModel.getFavFromDb(it.id)
                 if (viewModel.storyId != null) {
                     initView()
                 }
@@ -175,6 +172,8 @@ class StoryDetailsActivity : BaseActivity() {
                 )
 
                 setRateView(story.rate, story.rateCount)
+
+                changeFavBtnUi(story.isFaved)
 
                 if (viewModel.isGuestClicked) {
                     viewModel.sendOpenStoryAsGuestEvent()

@@ -14,7 +14,6 @@ import ir.kidzyland.data.models.body.ChildLoginBody
 import ir.kidzyland.data.models.body.CreateChildBody
 import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.RequestOTPBodyForParent
-import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.body.VerifyOtpForParentBody
 import ir.kidzyland.data.models.entity.UserEntity
@@ -108,7 +107,7 @@ class AuthDataSource @Inject constructor(
      * @param mobileNumber User's mobile number
      *
      */
-    suspend fun requestOTPForParent(mobileNumber: String): Result<Unit> {
+    suspend fun requestOTPForParent(mobileNumber: String): Result<Int> {
         return when (val response =
             authApiService.requestOTPForParent(
                 RequestOTPBodyForParent(
@@ -117,7 +116,8 @@ class AuthDataSource @Inject constructor(
             )) {
             is NetworkResponse.Success -> {
                 storyPref.keyId = response.body.singleResult?.keyId
-                Result.Success(Unit)
+                val expireInSecond = response.body.singleResult?.expires_in
+                Result.Success(expireInSecond ?: 120)
             }
 
             is NetworkResponse.ApiError -> {
@@ -376,7 +376,7 @@ class AuthDataSource @Inject constructor(
     /**
      * Revoke user access token on logout
      */
-    suspend fun revokeToken(refreshToken: String): Result<Unit> {
+    suspend fun revokeToken(): Result<Unit> {
 
         // DO NOT REVOKE TESTER REFRESH TOKEN
         if (storyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
@@ -384,28 +384,36 @@ class AuthDataSource @Inject constructor(
             return Result.Success(Unit)
         }
 
-        return when (val response =
-            profileApiService.revokeToken(RevokeTokenBody(refreshToken))) {
-            is NetworkResponse.Success -> {
-                afterLogOutWorks()
-                return Result.Success(Unit)
-            }
+        val accessToken = storyPref.userToken
+        val refreshToken = storyPref.refreshToken
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
+        refreshToken?.let {
+            return when (val response =
+                profileApiService.revokeToken(accessToken ?: "", refreshToken)) {
+                is NetworkResponse.Success -> {
+                    afterLogOutWorks()
+                    return Result.Success(Unit)
+                }
 
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
+                is NetworkResponse.ApiError -> {
+                    Result.Error(Error.ServerError(response.body.getErrorMessage()))
+                }
 
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
+                is NetworkResponse.AuthenticationError -> {
+                    Result.Error(Error.TokenExpired)
+                }
 
-            else -> {
-                Result.Error(Error.Unknown)
+                is NetworkResponse.NetworkError -> {
+                    Result.Error(Error.Internet)
+                }
+
+                else -> {
+                    Result.Error(Error.Unknown)
+                }
             }
+        } ?: run {
+            afterLogOutWorks()
+            return Result.Success(Unit)
         }
     }
 

@@ -21,7 +21,6 @@ class UpdateDataSource @Inject constructor(
      *
      */
 
-    // TODO: will be fix in the future
     suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
         return if (storyPreferences.updateCheckedOnce) {
             if (cacher.updateResponseCacheExists())
@@ -34,13 +33,13 @@ class UpdateDataSource @Inject constructor(
         } else {
             when (val response = updateApiService.checkForUpdate()) {
                 is NetworkResponse.Success -> {
-/*                    storyPreferences.updateCheckedOnce = true
-                    val item = response.body.si?.fields
+                    storyPreferences.updateCheckedOnce = true
+                    val item = response.body.result?.get(0)
                     item?.let {
                         val info = it.toDomain(currentVersionCode)
                         cacher.saveUpdateResponse(info)
                         return Result.Success(info)
-                    }*/
+                    }
 
                     return Result.Error(Error.Unknown)
                 }

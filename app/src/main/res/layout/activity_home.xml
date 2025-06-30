@@ -136,6 +136,7 @@
         android:layout_marginTop="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_xxNormal"
         android:padding="0dp"
+        android:visibility="gone"
         app:ib_icon="@drawable/ic_notif"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/btnSearch" />

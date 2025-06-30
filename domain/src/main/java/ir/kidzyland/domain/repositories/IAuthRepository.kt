@@ -8,7 +8,7 @@ interface IAuthRepository {
 
     suspend fun getSavesMobileNumber(): String?
 
-    suspend fun requestOTPForParent(mobileNumber: String): Result<Unit>
+    suspend fun requestOTPForParent(mobileNumber: String): Result<Int>
 
     suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<ParentTokens>
 

@@ -41,7 +41,3 @@ data class RequestSSOTokenBody(
 data class RefreshTokenBody(
     val refreshToken: String
 )
-
-data class RevokeTokenBody(
-    val refreshToken: String
-)

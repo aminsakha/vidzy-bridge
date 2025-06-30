@@ -1,12 +1,17 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.response.UpdateResponse
+import ir.kidzyland.data.models.response.UpdateItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
+import retrofit2.http.Query
 
 interface UpdateApiService {
 
-    @GET("/api/MobileInfo/GetLast")
-    suspend fun checkForUpdate(): GenericResponse<UpdateResponse>
+    @GET("api/content/application-info")
+    suspend fun checkForUpdate(
+        @Query("offset") offset: Int = 0,
+        @Query("size") size: Int = 10,
+        @Query("appType") appType: String = "MOBILE",
+    ): GenericResponse<UpdateItem>
 
 }

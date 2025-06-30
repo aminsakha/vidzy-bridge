@@ -11,7 +11,9 @@ interface IFavouriteRepository {
      */
     suspend fun getFavourites(): Result<List<SingleStory>>
 
-    suspend fun favPost(postId: Long): Result<StoryInfo>
+    suspend fun favPost(postId: Long): Result<Unit>
+
+    suspend fun unFavPost(postId: Long): Result<Unit>
 
     /**
      * Room

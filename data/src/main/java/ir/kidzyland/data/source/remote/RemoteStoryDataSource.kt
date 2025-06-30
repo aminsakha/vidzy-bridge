@@ -40,6 +40,17 @@ class RemoteStoryDataSource @Inject constructor(
     private val cacher: Cacher,
     private val cachedStoryDataSource: CachedStoryDataSource,
 ) {
+
+
+    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int = 50): Int {
+        return if (page - 1 == 0) {
+            0
+        } else {
+            (page - 1) * pageSize
+        }
+    }
+
+
     suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
         if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
             return Result.Success(BuildConfig.GUEST_TOKEN)
@@ -161,15 +172,14 @@ class RemoteStoryDataSource @Inject constructor(
     }
 
     suspend fun getStory(
-        isLoggedIn: Boolean,
         entityId: Long,
     ): Result<SingleStory> {
-        return when (val response = getSingleStoryResponseByAuthStatus(isLoggedIn, entityId)) {
+        return when (val response = getSingleStoryResponseByAuthStatus(entityId)) {
             is NetworkResponse.Success -> {
-                response.body.result?.get(0)?.let {
+                response.body.singleResult?.let {
                     return Result.Success(it.toDomain())
                 }
-                Result.Error(Error.AccessDenied)
+                Result.Error(Error.NotFound)
             }
 
             is NetworkResponse.ApiError -> {
@@ -190,12 +200,7 @@ class RemoteStoryDataSource @Inject constructor(
         entityId: Long,
     ): Result<StreamItem> {
         return when (
-            val response =
-                if (!storyPreferences.isUserLoggedIn() && storyPreferences.getGustPlayRemainCount() > 0) {
-                    storyApiService.registerStoryForGuest(entityId)
-                } else {
-                    storyApiService.registerStory(entityId)
-                }
+            val response = storyApiService.registerStory(entityId)
         ) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
@@ -253,14 +258,10 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getSuggestedStories(
         storyId: Int,
-        isLoggedIn: Boolean,
     ): Result<List<SingleStory>> {
         return when (
-            val response = if (isLoggedIn) {
-                storyApiService.getSuggestedStories(storyId)
-            } else {
-                storyApiService.getSuggestedStoriesForGuest(storyId)
-            }
+            val response = storyApiService.getSuggestedStories(storyId)
+
         ) {
             is NetworkResponse.Success -> {
                 val stories = response.body.result
@@ -289,8 +290,8 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>> {
-        return when (val response = storyApiService.getQueryStories(code)) {
+    suspend fun getSuggestedStoriesForSearch(): Result<List<SingleStory>> {
+        return when (val response = storyApiService.mostFavoritesStories(offset = 0, size = 50)) {
             is NetworkResponse.Success -> {
                 val stories = response.body.result
                 stories?.let { items ->
@@ -339,13 +340,12 @@ class RemoteStoryDataSource @Inject constructor(
     }
 
     private suspend fun getStoriesResponseForSearch(
-        isLoggedIn: Boolean,
         page: Int,
-        pageSize: Int = 9,
+        pageSize: Int,
         query: String? = null,
     ): GenericResponse<StoryItem> {
         return storyApiService.getAllProducts(
-            page = page,
+            offset = calculateOffsetFromPageNum(page, pageSize),
             pageSize = pageSize,
             name = query,
         )
@@ -404,12 +404,12 @@ class RemoteStoryDataSource @Inject constructor(
     /**
      * Search For stories
      */
-    suspend fun searchForStory(page: Int, name: String): Result<List<SingleStory>> {
+    suspend fun searchForStory(page: Int, pageSize: Int, name: String): Result<List<SingleStory>> {
         return when (
             val response =
                 getStoriesResponseForSearch(
-                    isLoggedIn = storyPreferences.isUserLoggedIn(),
                     page = page,
+                    pageSize = pageSize,
                     query = name
                 )
         ) {
@@ -441,14 +441,9 @@ class RemoteStoryDataSource @Inject constructor(
     }
 
     private suspend fun getSingleStoryResponseByAuthStatus(
-        isLoggedIn: Boolean,
         entityId: Long,
     ): GenericResponse<StoryItem> {
-        return if (isLoggedIn) {
-            storyApiService.getSingleStory(entityId)
-        } else {
-            storyApiService.getSingleStoryForGuest(entityId)
-        }
+        return storyApiService.getSingleStory(entityId)
     }
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<HomeTagTree>> {
@@ -538,7 +533,7 @@ class RemoteStoryDataSource @Inject constructor(
         return when (
             val response = storyApiService.getAllProducts(
                 name = name,
-                page = page,
+                offset = page,
                 pageSize = pageSize,
                 tagTrees = tagTrees
             )
@@ -700,12 +695,12 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getAllProductsOfCategory(
         categoryName: String,
-        offset: Int = 0,
-        pageSize: Int = 50,
+        page: Int,
+        pageSize: Int,
     ): Result<List<SingleStory>> {
         return when (
             val response = storyApiService.getAllProductsOfCategory(
-                offset = offset,
+                offset = calculateOffsetFromPageNum(page = page, pageSize = pageSize),
                 pageSize = pageSize,
                 categoryName = categoryName
             )
@@ -810,11 +805,11 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun rateStory(storyBody: RateStoryBody): Result<Boolean> {
-        return when (val response = storyApiService.rateStory(storyBody)) {
+    suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
+        return when (val response = storyApiService.rateStory(postId, rate)) {
             is NetworkResponse.Success -> {
                 response.body?.singleResult?.let {
-                    Result.Success(it.isSuccess)
+                    Result.Success(true)
                 } ?: run {
                     Result.Error(Error.EmptyResult)
                 }

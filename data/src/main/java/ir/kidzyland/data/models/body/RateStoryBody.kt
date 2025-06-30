@@ -1,6 +1,6 @@
 package ir.kidzyland.data.models.body
 
-data class RateStoryBody (
-   val storyId : Int,
-   val rateValue : Int
+data class RateStoryBody(
+    val postId: Int,
+    val rate: Int
 )

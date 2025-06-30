@@ -142,7 +142,14 @@ class MainViewModel @Inject constructor(
     }
 
 
-    fun favStory(id: Long) {
+    fun toggleFavoriteState(storyId: Long) {
+        if (selectedStory?.isFaved == true)
+            unFaveStory(storyId)
+        else
+            favStory(storyId)
+    }
+
+    private fun unFaveStory(storyId: Long) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -150,38 +157,57 @@ class MainViewModel @Inject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                favouriteRepositoryUseCases.favPost(id).also { stopLoading() }) {
+            when (
+                val result =
+                    favouriteRepositoryUseCases.unFavPost(storyId).also { stopLoading() }
+            ) {
                 is Result.Success -> {
-                    if (result.data.favorite) {
-                        isFav.value = true
-                        messageEvent.value =
-                            MessageEvent(
-                                textRes = R.string.story_details_add_to_favourites,
-                                iconRes = R.drawable.ic_fav_star
-                            )
-                        favouriteRepositoryUseCases.insertFav(id)
-                        selectedStory?.let {
-                            sendAddToFavoriteEvent(
-                                selectedStory!!.entityId,
-                                selectedStory!!.persianName
-                            )
-                        }
+                    isFav.value = false
+                    messageEvent.value =
+                        MessageEvent(
+                            textRes = R.string.story_details_remove_from_favourites,
+                            iconRes = R.drawable.ic_fav
+                        )
+                    favouriteRepositoryUseCases.deleteFav(storyId)
+                    selectedStory?.let {
+                        sendRemoveFavoriteEvent(
+                            selectedStory!!.entityId,
+                            selectedStory!!.persianName
+                        )
+                    }
+                }
 
-                    } else {
-                        isFav.value = false
-                        messageEvent.value =
-                            MessageEvent(
-                                textRes = R.string.story_details_remove_from_favourites,
-                                iconRes = R.drawable.ic_fav
-                            )
-                        favouriteRepositoryUseCases.deleteFav(id)
-                        selectedStory?.let {
-                            sendRemoveFavoriteEvent(
-                                selectedStory!!.entityId,
-                                selectedStory!!.persianName
-                            )
-                        }
+                is Result.Error -> handleError(result.error)
+            }
+        }
+    }
+
+
+    private fun favStory(storyId: Long) {
+        if (isLoading()) {
+            messageEvent.value = MessageEvent(textRes = R.string.be_patient)
+            return
+        }
+
+        startLoading()
+        viewModelScope.launch {
+            when (
+                val result =
+                    favouriteRepositoryUseCases.favPost(storyId).also { stopLoading() }
+            ) {
+                is Result.Success -> {
+                    isFav.value = true
+                    messageEvent.value =
+                        MessageEvent(
+                            textRes = R.string.story_details_add_to_favourites,
+                            iconRes = R.drawable.ic_fav_star
+                        )
+                    favouriteRepositoryUseCases.insertFav(storyId)
+                    selectedStory?.let {
+                        sendAddToFavoriteEvent(
+                            selectedStory!!.entityId,
+                            selectedStory!!.persianName
+                        )
                     }
                 }
 
@@ -364,6 +390,7 @@ class MainViewModel @Inject constructor(
     private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
         eventManager.removeFavoriteStory(entityId, title, EventManager.DetailsPlace.MAIN_POP_UP)
     }
+
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
     }

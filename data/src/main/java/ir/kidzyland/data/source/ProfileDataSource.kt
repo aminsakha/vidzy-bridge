@@ -114,7 +114,7 @@ class ProfileDataSource @Inject constructor(
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        val response = authDataSource.revokeToken(storyPreferences.refreshToken!!)
+        val response = authDataSource.revokeToken()
         if (response is Result.Success) {
             removeUserData()
         }

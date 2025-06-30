@@ -111,6 +111,7 @@
         style="@style/ShadowLayout.Bottom.Wrap"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         android:elevation="@dimen/cardview_default_elevation"
+        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="@+id/info_loginContentFrameParent"
         app:layout_constraintStart_toStartOf="@+id/info_loginContentFrameParent"
         app:layout_constraintTop_toBottomOf="@id/info_btnLoginActionParent">

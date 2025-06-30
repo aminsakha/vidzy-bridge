@@ -5,7 +5,7 @@ import ir.kidzyland.domain.models.RateStory
 
 internal fun RateStory.toBody() : RateStoryBody {
     return RateStoryBody(
-        storyId = storyId,
-        rateValue = rateValue
+        postId = storyId,
+        rate = rateValue
     )
 }

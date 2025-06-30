@@ -19,21 +19,17 @@ class CrashDataSource @Inject constructor(
     suspend fun reportCrash(
         title: String,
         stacktrace: String,
-        appVersion: String?,
-        androidVersion: String?,
+        appVersion: String,
+        androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit> {
-
-        val userId: Long? = userDAO.getUser()?.id
-
         return when (crashApiService.reportCrash(
             CrashReportBody(
-                crashTitle = title,
-                crashStackTrace = stacktrace,
-                pODUserID = userId,
+                title = title,
+                body = stacktrace,
                 appVersion = appVersion,
-                oSVersion = androidVersion,
+                androidVersion = androidVersion,
                 deviceModel = deviceModel,
                 deviceBrand = deviceBrand
             )

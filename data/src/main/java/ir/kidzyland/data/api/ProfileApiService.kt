@@ -2,7 +2,6 @@ package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.body.GuestPlayBody
-import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.response.AnotherUserMetadata
 import ir.kidzyland.data.models.response.AvatarCat
@@ -13,6 +12,7 @@ import ir.kidzyland.data.models.response.ProfileResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Query
 
@@ -88,6 +88,9 @@ interface ProfileApiService {
      * @param revokeTokenBody must contain refresh token
      */
     @NeedAuthentication
-    @POST("/api/Account/RevokeToken")
-    suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
+    @POST("api/account/logout")
+    suspend fun revokeToken(
+        @Header("accessToken") accessToken: String,
+        @Header("refreshToken") refreshToken: String
+    ): GenericResponse<String>
 }

@@ -220,7 +220,6 @@ class LoginViewModel @Inject constructor(
             sendBackPressedOnMobileEntryPageEvent()
         }
         isUserExists = false
-        secondsToSendCodeAgain = 0
         currentState.value = lastStates.last()
         lastStates.removeAt(lastStates.lastIndex)
     }
@@ -348,42 +347,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun askForGuestCredit(androidId: String) {
-        startLoading()
-        viewModelScope.launch {
-            when (
-                val result = profileRepositoryUseCase.askForGuestCredit(
-                    androidId
-                )
-            ) {
-                is Result.Success -> {
-                    if ((profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount) > 0) {
-                        freePlayRemainingCount.value =
-                            profileRepositoryUseCase.getGuestPlayLimitCount() - result.data.listenedCount
-                    } else {
-                        freePlayRemainingCount.value = 0
-                    }
-
-                    canPlay = result.data.canPlay
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        else -> {
-                            freePlayRemainingCount.value = 0
-                            canPlay = false
-                        }
-                    }
-                }
-
-                else -> {
-                    freePlayRemainingCount.value = 0
-                    canPlay = false
-                }
-            }
-            stopLoading()
-        }
-    }
 
     fun setAdvertisingId(advertingId: String?) {
         profileRepositoryUseCase.setAdvertisingId(advertingId)
@@ -413,7 +376,7 @@ class LoginViewModel @Inject constructor(
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
-                    resetAndStartTimer()
+                    resetAndStartTimer(result.data)
                 }
 
                 is Result.Error -> {
@@ -442,8 +405,8 @@ class LoginViewModel @Inject constructor(
                     )
             ) {
                 is Result.Success -> {
-                    parentToken = result.data.parentToken?:""
-                    idToken = result.data.idToken?:""
+                    parentToken = result.data.parentToken ?: ""
+                    idToken = result.data.idToken ?: ""
                     getMyChildren()
                 }
 
@@ -552,10 +515,10 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    private fun resetAndStartTimer() {
+    private fun resetAndStartTimer(expiresInSec: Int = SEND_OTP_CODE_LIMIT) {
         // reset send again timer
         clearOtpView.value = true
-        secondsToSendCodeAgain = SEND_OTP_CODE_LIMIT
+        secondsToSendCodeAgain = expiresInSec
         timerUpdated.value = secondsToSendCodeAgain
         startSendAgainTimer()
     }

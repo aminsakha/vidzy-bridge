@@ -1,5 +1,7 @@
 package ir.kidzyland.data.models.response
 
 data class RateStoryResponse(
-    val isSuccess: Boolean
+    val myRate: Int,
+    val rate: Float,
+    val rateCount: Int
 )

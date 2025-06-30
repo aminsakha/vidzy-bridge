@@ -4,7 +4,6 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
-import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -43,8 +42,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     // suspend fun getAllInteractiveStories(): Result<List<>>
 
-    suspend fun searchForStory(page: Int, storyName: String) =
-        iStoryRepository.searchForStory(page, storyName)
+    suspend fun searchForStory(page: Int, pageSize: Int, storyName: String) =
+        iStoryRepository.searchForStory(page, pageSize, storyName)
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
@@ -52,11 +51,11 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
 
-    suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean) =
-        iStoryRepository.getSuggestedStories(storyId, isLoggedIn)
+    suspend fun getSuggestedStories(storyId: Int) =
+        iStoryRepository.getSuggestedStories(storyId)
 
-    suspend fun getSuggestedStoriesForSearch(code: String?) =
-        iStoryRepository.getSuggestedStoriesForSearch(code)
+    suspend fun getSuggestedStoriesForSearch() =
+        iStoryRepository.getSuggestedStoriesForSearch()
 
     suspend fun getAllStoryDynamicTagTree(
         limitedCategories: List<String>? = null,
@@ -75,8 +74,12 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     fun getAllCollectionAudioStories(collectionId: Long) =
         iStoryRepository.getAllCollectionAudioStories(collectionId)
 
-    fun getAllProductsOfCategory(categoryName: String) =
-        iStoryRepository.getAllProductsOfCategory(categoryName)
+    fun getAllProductsOfCategory(
+        categoryName: String,
+        page: Int,
+        pageSize: Int = 50,
+    ) =
+        iStoryRepository.getAllProductsOfCategory(categoryName, page, pageSize)
 
     fun getAllSubmittedStories(
         page: Int,
@@ -138,8 +141,8 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return iStoryRepository.getDownloadedStory(entityId)
     }
 
-    suspend fun rateStory(rateStory: RateStory): Result<Boolean> {
-        return iStoryRepository.rateStory(rateStory)
+    suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
+        return iStoryRepository.rateStory(postId, rate)
     }
 
     suspend fun getRateStoryReport(storyId: Long): Result<StoryRateReport> {

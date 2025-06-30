@@ -22,7 +22,7 @@ class CrashViewModel @Inject constructor(
         reportCrash(
             title, stacktrace,
             BuildConfig.VERSION_NAME,
-            Build.VERSION.SDK_INT.toString(),
+            Build.VERSION.SDK_INT,
             Build.MODEL,
             Build.BRAND
         )
@@ -32,8 +32,8 @@ class CrashViewModel @Inject constructor(
     private fun reportCrash(
         title: String,
         stacktrace: String,
-        appVersion: String?,
-        androidVersion: String?,
+        appVersion: String,
+        androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?
     ) {
