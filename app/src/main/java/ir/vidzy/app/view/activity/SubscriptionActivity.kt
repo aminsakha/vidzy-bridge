@@ -405,11 +405,20 @@ class SubscriptionActivity : BaseActivity() {
                     } else {
                         viewModel.getSelectedPlan()?.let { plan ->
                             viewModel.stopLoading()
-                            DialogManager.showPaymentLinkQrCodeDialog(
-                                this,
-                                url,
-                                plan
-                            )
+                            if (plan.price > 0)
+                                DialogManager.showPaymentLinkQrCodeDialog(
+                                    this,
+                                    url,
+                                    plan
+                                )
+                            else {
+                                Toaster.message(
+                                    this,
+                                    R.string.subscription_plan_activated,
+                                    Toast.LENGTH_LONG
+                                )
+                                finish()
+                            }
                         }
                     }
                 } else

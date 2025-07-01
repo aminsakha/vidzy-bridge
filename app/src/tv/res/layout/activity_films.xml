@@ -130,7 +130,7 @@
                 app:layout_constraintWidth_percent=".7" />
 
 
-            <androidx.recyclerview.widget.RecyclerView
+            <ir.vidzy.app.util.DPadGridRecyclerView
                 android:id="@+id/filmsList"
                 style="@style/collection_scrollbar_style"
                 android:layout_width="match_parent"
@@ -141,6 +141,9 @@
                 android:paddingRight="@dimen/margin_padding_small"
                 android:requiresFadingEdge="vertical"
                 android:scrollbarStyle="outsideOverlay"
+                android:descendantFocusability="afterDescendants"
+                android:focusable="true"
+                android:focusableInTouchMode="true"
                 android:verticalScrollbarPosition="right"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"

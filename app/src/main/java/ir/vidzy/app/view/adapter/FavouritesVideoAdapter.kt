@@ -62,19 +62,16 @@ class FavouritesVideoAdapter(
                 binding.deleteVideo.show()
 
 
-            binding.deleteVideo.setTvFocusableChange()
             binding.deleteVideo.setVidzyClickListener {
                 onRemoveClick(video, position)
             }
 
-            binding.videoImageView.setTvFocusableChange()
             binding.videoImageView.setVidzyClickListener {
                 onItemClick(video, position)
             }
 
-            binding.downloadItemHolder.setTvFocusableChange()
-            binding.downloadItemHolder.setVidzyClickListener {
-                onItemClick(video, position)
+            binding.tvFocusableItem.setVidzyClickListener {
+                onItemClick(video,position)
             }
 
         }

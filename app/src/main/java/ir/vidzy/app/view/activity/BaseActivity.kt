@@ -64,12 +64,16 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         loadingDialog?.dismiss()
     }
 
+    fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (BuildConfig.FLAVOR == "tv") {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
+        } else
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 

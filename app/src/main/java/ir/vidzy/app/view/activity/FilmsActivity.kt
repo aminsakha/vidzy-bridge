@@ -355,8 +355,21 @@ class FilmsActivity : BaseActivity() {
         viewModel.films.observe(this) { films ->
             if (films.isNotEmpty()) {
                 binding.searchNotFoundLayout.root.gone()
-
                 binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+
+                //focus on first item of list in tv flavor
+                if (isTvFlavor() && viewModel.firstPageIsLoaded()) {
+                    binding.filmsList.post {
+                        (binding.filmsList.layoutManager as RtlGridLayoutManager).scrollToPositionWithOffset(
+                            0,
+                            0
+                        )
+                        (binding.filmsList.layoutManager as RtlGridLayoutManager).findViewByPosition(
+                            0
+                        )
+                            ?.requestFocus()
+                    }
+                }
 
             }
         }
