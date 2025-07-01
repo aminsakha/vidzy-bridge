@@ -91,6 +91,9 @@ class CollectionViewModel @Inject constructor(
 
     }
 
+    fun firstPageIsLoaded() = serialPageNum == 1
+
+
     fun getAllSerials() {
         loading.value?.let {
             if (it)

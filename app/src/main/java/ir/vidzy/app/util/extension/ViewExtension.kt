@@ -102,7 +102,7 @@ fun View.setTvFocusableChange() {
             scaleX = 1.08F
             scaleY = 1.08F
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                foreground = view.context.getDrawable(R.color.black_transparent_50)
+                foreground = view.context.getDrawable(R.color.secondary_transparent_50)
             }
         } else {
             scaleX = 1.0F

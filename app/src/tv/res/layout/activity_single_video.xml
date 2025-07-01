@@ -354,7 +354,7 @@
                 app:layout_constraintTop_toBottomOf="@id/downloadTextView"
                 tools:text="  کارتون های مرتبط : " />
 
-            <androidx.recyclerview.widget.RecyclerView
+            <ir.vidzy.app.util.DPadHorizontalRecyclerView
                 android:id="@+id/relativeVideoList"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/single_video_relative_list_height"

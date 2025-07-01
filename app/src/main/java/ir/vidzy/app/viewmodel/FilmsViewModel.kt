@@ -1,6 +1,5 @@
 package ir.vidzy.app.viewmodel
 
-import android.graphics.pdf.PdfDocument.Page
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -69,6 +68,8 @@ class FilmsViewModel @Inject constructor(
         changePageState(PageState.FILMS)
         changeSearchButtonState(SearchButtonMode.SEARCH_READY)
     }
+
+    fun firstPageIsLoaded() =filmPageNum == 2
 
     fun changePageState(pageState: PageState) {
         this.pageState.value = pageState

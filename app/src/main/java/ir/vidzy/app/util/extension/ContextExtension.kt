@@ -125,11 +125,11 @@ fun Activity.getUserDeviceType(): UserDeviceType {
     }
 }
 
-fun Activity.isLandscapeDevice(): Boolean = isTabletDevice() || isTVDevice()
+fun Activity.isLandscapeDevice(): Boolean = isTVDevice()
 
 fun Activity.isPhoneDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.PHONE
 
-fun Activity.isTVDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.TV
+fun Activity.isTVDevice(): Boolean = BuildConfig.FLAVOR == "tv"
 
 fun Activity.isTabletDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.TABLET
 

@@ -29,17 +29,18 @@
             android:id="@+id/planName"
             style="@style/Text.Bold"
             selectable="@{true}"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:alpha="0.8"
             android:ellipsize="marquee"
-            android:gravity="center"
+            android:gravity="left"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{plan.name}"
             android:textColor="@color/black"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintRight_toLeftOf="@id/planPrice"/>
 
         <!--        <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/planImage"

@@ -52,6 +52,7 @@ class CollectionListAdapter(
             binding.pictureHolder.layoutParams.height = ((itemWidth * 4F) / 5F).toInt()
             binding.pictureHolder.setTvFocusableChange()
             binding.pictureHolder.setVidzyClickListener { onClick(serial) }
+            binding.root.setVidzyClickListener { onClick(serial) }
         }
     }
 

@@ -499,6 +499,24 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
+        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { view, i, keyEvent ->
+            Logger.d("DefaultTimeBar", "keyEvent is : $keyEvent")
+            if (keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                videoPlayer?.let { player ->
+                    if (player.isCurrentWindowSeekable && player.duration >= 0) {
+                        val seekAmount = 30_000L
+                        val currentPosition = player.currentPosition
+                        if (keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+                            player.seekTo(currentPosition + seekAmount)
+                        else
+                            player.seekTo(currentPosition - seekAmount)
+                        return@setOnKeyListener true
+                    }
+                } ?: false
+            }
+            false
+        }
+
     }
 
 
@@ -567,6 +585,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
     private fun changeAdsClickableState(isClickable: Boolean) {
         binding.skippButton.isEnabled = isClickable
         binding.skippButton.isFocusable = isClickable
+        binding.skippButton.isFocusableInTouchMode = isClickable
     }
 
     private fun initPopupQuality() {
@@ -628,13 +647,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     RoundedCornersTransformations.CornerType.RIGHT
                 )
 
-            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setPlayedColor(
+            val progressBar = (findViewById<View>(R.id.exo_progress) as DefaultTimeBar)
+            progressBar.setPlayedColor(
                 resources.getColor(
                     R.color.yellow_500
                 )
             )
             findViewById<LinearLayout>(R.id.playerHolder).gone()
-            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).hideScrubber(false)
+            progressBar.hideScrubber(false)
 //            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             binding.lockController.show()
             binding.skippButton.show()
@@ -664,19 +684,30 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     }
                 }
             }
+
+            //disable focusable progressbar in tv flavor
+            progressBar.isFocusable = false
+            progressBar.isFocusableInTouchMode = false
+            binding.actionLinkButton.requestFocus()
+
         } else {
             binding.exoPlayerView.controllerHideOnTouch = true
             binding.exoPlayerView.controllerShowTimeoutMs = 2000
-            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setPlayedColor(
+            val progressBar = (findViewById<View>(R.id.exo_progress) as DefaultTimeBar)
+            progressBar.setPlayedColor(
                 resources.getColor(
                     R.color.player_played_seek_bar
                 )
             )
-            (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).showScrubber()
+            progressBar.showScrubber()
             binding.actionLinkButton.gone()
             binding.skippButton.gone()
             findViewById<LinearLayout>(R.id.playerHolder).show()
             binding.lockController.gone()
+
+            //active focusable progressbar in tv flavor
+            progressBar.isFocusable = true
+            progressBar.isFocusableInTouchMode = true
         }
     }
 

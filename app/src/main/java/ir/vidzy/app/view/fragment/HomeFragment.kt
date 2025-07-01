@@ -30,7 +30,6 @@ import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.isTVDevice
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
@@ -46,7 +45,7 @@ import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
-import ir.vidzy.app.view.adapter.HomeVideosAdapter
+import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -61,12 +60,11 @@ import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 class HomeFragment : BaseFragment() {
 
 
-    private val isTvVersion = BuildConfig.FLAVOR == "tv"
 
 
     private lateinit var binding: FragmentHomeBinding
 
-    private var homeAdapter: HomeVideosAdapter? = null
+    private var homeAdapter: HomeDataAdapter? = null
     private var searchedAdapter: SearchedHomeAdapter? = null
 
     private val viewModel: HomeViewModel by viewModels()
@@ -125,7 +123,9 @@ class HomeFragment : BaseFragment() {
         viewModel.updatedSearchedVideos.observe(viewLifecycleOwner) { films ->
             if (films.isNotEmpty()) {
                 binding.serverErrorLayout.root.gone()
+/*
                 if (isTvVersion) toggleBannersVisibility(false)
+*/
                 val rowCount =
                     if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
                 val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
@@ -137,7 +137,9 @@ class HomeFragment : BaseFragment() {
                     (it as? SearchedHomeAdapter)?.addAll(films)
                 }
             } else {
+/*
                 if (isTvVersion) toggleBannersVisibility(false)
+*/
                 binding.homeLists.gone()
                 binding.serverErrorLayout.root.gone()
                 Toaster.error(requireContext(), "نتیجه ای یافت نشد. ")
@@ -168,36 +170,22 @@ class HomeFragment : BaseFragment() {
 
         viewModel.hasPremiumService.observe(viewLifecycleOwner) {
             if (it) {
-/*                binding.btnBuySubscription?.gone()
-                if (requireActivity().isLandscapeDevice()) {
-                    *//*                    binding.searchBox.root.startToStartOf(binding.centerGuideline as View)
+                /*                binding.btnBuySubscription?.gone()
+                                if (requireActivity().isLandscapeDevice()) {
+                                    *//*                    binding.searchBox.root.startToStartOf(binding.centerGuideline as View)
                                         binding.searchBox.root.endToEndOf(binding.centerGuideline as View)*//*
                 }*/
                 binding.premiumIcon.gone()
                 binding.premiumTitle?.gone()
             } else {
-/*
-                binding.btnBuySubscription?.show()
-*/
+                /*
+                                binding.btnBuySubscription?.show()
+                */
                 binding.premiumIcon.show()
                 binding.premiumTitle?.show()
             }
         }
 
-        // Carousel listener
-        (binding.bannersList as ImageCarousel).carouselListener = object : CarouselListener {
-
-            override fun onClick(position: Int, carouselItem: CarouselItem) {
-                carouselItem.caption?.let {
-                    viewModel.sendClickOnHomeBanner(it)
-                    handleBannerAction(it)
-                }
-            }
-
-            override fun onLongClick(position: Int, dataObject: CarouselItem) {
-                // ...
-            }
-        }
 
         viewModel.videoEmptyState.observe(viewLifecycleOwner) { state ->
             Logger.d("videoEmptyState", "videoEmptyState is : $state")
@@ -213,16 +201,10 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.show()
                     binding.searchBox.searchVideoEditText.nextFocusDownId =
                         binding.serverErrorLayout.tryAgainButton.id
-                    /*binding.btnBuySubscription?.nextFocusDownId =
-                        binding.serverErrorLayout.tryAgainButton.id*/
                     binding.searchNotFoundLayout?.root?.gone()
-                    binding.bannersList.gone()
                     binding.searchBox.root.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
                     )
-/*                    binding.btnBuySubscription?.setMargins(
-                        topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
-                    )*/
                 }
 
                 else -> {}
@@ -232,7 +214,7 @@ class HomeFragment : BaseFragment() {
         // lists
         viewModel.homeVideos.observe(viewLifecycleOwner) { videoGroups ->
 
-            val bannerList = mutableListOf<CarouselItem>()
+/*            val bannerList = mutableListOf<CarouselItem>()
             if (videoGroups.size > 0)
                 for (videoGroup in videoGroups[0].items) {
                     val imageHash =
@@ -254,12 +236,9 @@ class HomeFragment : BaseFragment() {
                             )
                         }
                     }
-                }
+                }*/
 
             binding.searchNotFoundLayout?.root?.gone()
-            binding.bannersList.setData(bannerList)
-            if (bannerList.size > 0)
-                toggleBannersVisibility(true)
 
             if (videoGroups.size > 0)
                 binding.homeLists.adapter?.let {
@@ -267,25 +246,30 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.gone()
                     binding.searchBox.searchVideoEditText.nextFocusDownId =
                         binding.homeLists.id
-/*                    binding.btnBuySubscription?.nextFocusDownId =
-                        binding.homeLists.id*/
+                    /*                    binding.btnBuySubscription?.nextFocusDownId =
+                                            binding.homeLists.id*/
                     binding.searchBox.root.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
                             .toInt()
                     )
-/*                    binding.btnBuySubscription?.setMargins(
-                        topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
-                            .toInt()
-                    )*/
+                    /*                    binding.btnBuySubscription?.setMargins(
+                                            topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
+                                                .toInt()
+                                        )*/
                     if (!requireActivity().isTVDevice()) {
-                        (it as? HomeVideosAdapter)?.addAllToPosition(
+                        (it as? HomeDataAdapter)?.addAllToPosition(
                             0,
                             videoGroups.subList(1, videoGroups.size - 1)
                         )
                     } else {
-                        (it as? HomeVideosAdapter)?.addAllToPosition(
+                        val withOutFilmAndSerialList =
+                            mutableListOf(videoGroups[0]) + videoGroups.subList(
+                                3,
+                                videoGroups.size - 1
+                            )
+                        (it as? HomeDataAdapter)?.addAllToPosition(
                             0,
-                            videoGroups.subList(3, videoGroups.size - 1)
+                            withOutFilmAndSerialList
                         )
                     }
 
@@ -358,15 +342,15 @@ class HomeFragment : BaseFragment() {
             viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
         }
 
-/*        binding.btnBuySubscription?.setVidzyClickListener {
-            viewModel.clickOnPremiumIconHomePage()
-            SubscriptionActivity.showSubscription(
-                requireActivity(),
-                BuildConfig.PAYMENT_REDIRECT_URL
-            )
-        }*/
+        /*        binding.btnBuySubscription?.setVidzyClickListener {
+                    viewModel.clickOnPremiumIconHomePage()
+                    SubscriptionActivity.showSubscription(
+                        requireActivity(),
+                        BuildConfig.PAYMENT_REDIRECT_URL
+                    )
+                }*/
 
-        homeAdapter = HomeVideosAdapter(arrayListOf(),
+        homeAdapter = HomeDataAdapter(arrayListOf(),
             onVideoClick = { video ->
                 when {
                     video.isVideo() -> {
@@ -414,7 +398,7 @@ class HomeFragment : BaseFragment() {
             }, onCharacterClick = {
                 // got to character page
                 GridVideoListActivity.showCharacterVideosActivity(requireActivity(), it)
-            })
+            }, onBannerClick = { handleBannerAction(it) })
 
         val rowCount = if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
         val itemWidth: Int = requireActivity().windowManager.defaultDisplay?.let {
@@ -531,11 +515,21 @@ class HomeFragment : BaseFragment() {
             )
         }
 
-        binding.playBannerHolder?.setVidzyClickListener {
-            binding.bannersList.apply {
-                val item = getData()?.get(currentPosition)
-                item?.caption?.let {
-                    handleBannerAction(it)
+        /*        binding.playBannerHolder?.setVidzyClickListener {
+                    binding.bannersList.apply {
+                        val item = getData()?.get(currentPosition)
+                        item?.caption?.let {
+                            handleBannerAction(it)
+                        }
+                    }
+                }*/
+
+
+        binding.homeLists.setHasFixedSize(false)
+        binding.homeLists.setOnFocusChangeListener { v, hasFocus ->
+            if (!hasFocus) {
+                binding.homeLists.post {
+                    binding.homeLists.findViewHolderForAdapterPosition(0)?.itemView?.requestFocus()
                 }
             }
         }
@@ -562,24 +556,6 @@ class HomeFragment : BaseFragment() {
             removeSystemUi(requireActivity().window)
             requireActivity().closeSoftKey()
             viewModel.searchTheWord(word, searchType)
-        }
-    }
-
-    fun toggleBannersVisibility(show: Boolean) {
-        if (show) {
-            binding.bannersList.show()
-            binding.playBannerIcon?.show()
-            binding.playBannerTitle?.show()
-            binding.playBannerHolder?.show()
-            binding.bottomShadowHolder?.show()
-            binding.topShadowHolder?.show()
-        } else {
-            binding.bannersList.gone()
-            binding.playBannerIcon?.gone()
-            binding.playBannerTitle?.gone()
-            binding.playBannerHolder?.gone()
-            binding.bottomShadowHolder?.gone()
-            binding.topShadowHolder?.gone()
         }
     }
 
