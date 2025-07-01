@@ -71,7 +71,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
         if (BuildConfig.FLAVOR == "tv") {
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        }
+        } else
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 

@@ -51,15 +51,12 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.HomeViewModel
-import org.imaginativeworld.whynotimagecarousel.ImageCarousel
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 
 @AndroidEntryPoint
 class HomeFragment : BaseFragment() {
-
-
 
 
     private lateinit var binding: FragmentHomeBinding
@@ -170,19 +167,11 @@ class HomeFragment : BaseFragment() {
 
         viewModel.hasPremiumService.observe(viewLifecycleOwner) {
             if (it) {
-                /*                binding.btnBuySubscription?.gone()
-                                if (requireActivity().isLandscapeDevice()) {
-                                    *//*                    binding.searchBox.root.startToStartOf(binding.centerGuideline as View)
-                                        binding.searchBox.root.endToEndOf(binding.centerGuideline as View)*//*
-                }*/
                 binding.premiumIcon.gone()
-                binding.premiumTitle?.gone()
+                binding.btnBuySubscription.gone()
             } else {
-                /*
-                                binding.btnBuySubscription?.show()
-                */
                 binding.premiumIcon.show()
-                binding.premiumTitle?.show()
+                binding.btnBuySubscription.show()
             }
         }
 
@@ -214,29 +203,39 @@ class HomeFragment : BaseFragment() {
         // lists
         viewModel.homeVideos.observe(viewLifecycleOwner) { videoGroups ->
 
-/*            val bannerList = mutableListOf<CarouselItem>()
-            if (videoGroups.size > 0)
-                for (videoGroup in videoGroups[0].items) {
-                    val imageHash =
-                        if (!videoGroup.image.isNullOrEmpty()) videoGroup.image else videoGroup.gifHash
-                    if (!requireActivity().isTVDevice()) {
+            // set data for bannersList JUST for non tv flavors
+            if (!requireActivity().isTVDevice()) {
+                val bannerList = mutableListOf<CarouselItem>()
+                if (videoGroups.size > 0)
+                    for (videoGroup in videoGroups[0].items) {
+                        val imageHash =
+                            if (!videoGroup.image.isNullOrEmpty()) videoGroup.image else videoGroup.gifHash
                         bannerList.add(
                             CarouselItem(
                                 imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
                                 caption = videoGroup.link
                             )
                         )
-                    } else {
-                        if (isPlayable(videoGroup.link)) {
-                            bannerList.add(
-                                CarouselItem(
-                                    imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
-                                    caption = videoGroup.link
-                                )
-                            )
+
+                    }
+                if (bannerList.isNotEmpty()) {
+                    binding.bannersList.setData(bannerList)
+                    binding.bannersList.show()
+                }
+                binding.bannersList.carouselListener = object : CarouselListener {
+
+                    override fun onClick(position: Int, carouselItem: CarouselItem) {
+                        carouselItem.caption?.let {
+                            viewModel.sendClickOnHomeBanner(it)
+                            handleBannerAction(it)
                         }
                     }
-                }*/
+
+                    override fun onLongClick(position: Int, dataObject: CarouselItem) {
+                        // ...
+                    }
+                }
+            }
 
             binding.searchNotFoundLayout?.root?.gone()
 
@@ -246,16 +245,16 @@ class HomeFragment : BaseFragment() {
                     binding.serverErrorLayout?.root?.gone()
                     binding.searchBox.searchVideoEditText.nextFocusDownId =
                         binding.homeLists.id
-                    /*                    binding.btnBuySubscription?.nextFocusDownId =
-                                            binding.homeLists.id*/
+
                     binding.searchBox.root.setMargins(
                         topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
                             .toInt()
                     )
-                    /*                    binding.btnBuySubscription?.setMargins(
-                                            topMarginPx = resources.getDimension(R.dimen.margin_padding_tiny)
-                                                .toInt()
-                                        )*/
+
+
+                    //index 0 --> banner list
+                    //index 1 --> movies
+                    //index 2 --> serials
                     if (!requireActivity().isTVDevice()) {
                         (it as? HomeDataAdapter)?.addAllToPosition(
                             0,
@@ -342,13 +341,13 @@ class HomeFragment : BaseFragment() {
             viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
         }
 
-        /*        binding.btnBuySubscription?.setVidzyClickListener {
-                    viewModel.clickOnPremiumIconHomePage()
-                    SubscriptionActivity.showSubscription(
-                        requireActivity(),
-                        BuildConfig.PAYMENT_REDIRECT_URL
-                    )
-                }*/
+        binding.btnBuySubscription.setVidzyClickListener {
+            viewModel.clickOnPremiumIconHomePage()
+            SubscriptionActivity.showSubscription(
+                requireActivity(),
+                BuildConfig.PAYMENT_REDIRECT_URL
+            )
+        }
 
         homeAdapter = HomeDataAdapter(arrayListOf(),
             onVideoClick = { video ->
@@ -515,15 +514,6 @@ class HomeFragment : BaseFragment() {
             )
         }
 
-        /*        binding.playBannerHolder?.setVidzyClickListener {
-                    binding.bannersList.apply {
-                        val item = getData()?.get(currentPosition)
-                        item?.caption?.let {
-                            handleBannerAction(it)
-                        }
-                    }
-                }*/
-
 
         binding.homeLists.setHasFixedSize(false)
         binding.homeLists.setOnFocusChangeListener { v, hasFocus ->
@@ -574,10 +564,6 @@ class HomeFragment : BaseFragment() {
         }
     }
 
-
-    private fun isPlayable(url: String?): Boolean {
-        return url?.contains("films") ?: kotlin.run { false }
-    }
 
 
 }
