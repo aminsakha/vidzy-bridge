@@ -124,7 +124,8 @@ class SingleVideoActivity : BaseActivity() {
         super.onRestart()
 
         viewModel.apply {
-            userCanWatch(videoModel.entityId)
+            if (isVideoModelInitialized())
+                userCanWatch(videoModel.entityId)
         }
     }
 
@@ -777,16 +778,11 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onBackPressed() {
         showMainActivity()
-
-
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        try {
-        } catch (e: Exception) {
-            Logger.d(Log.getStackTraceString(e))
-        }
+        Logger.d("javad_link", "onDestroy , SingleVideoActivity ")
     }
 
     fun updateComment(commentModel: CommentModel) {

@@ -108,8 +108,8 @@
         android:background="@drawable/bg_skipp_icon"
         android:elevation="@dimen/margin_padding_huge"
         android:visibility="gone"
-        android:focusableInTouchMode="true"
-        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:focusable="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent">
 

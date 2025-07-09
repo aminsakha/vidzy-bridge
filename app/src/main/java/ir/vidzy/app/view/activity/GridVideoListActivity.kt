@@ -145,8 +145,8 @@ class GridVideoListActivity : BaseActivity() {
             when (activityType) {
 
                 VideoGridListViewModel.ActivityType.CHARACTER_DATA -> {
-                    intent.getStringExtra(CHARACTER_NAME).let { characterName ->
-                        viewModel.characterName = characterName!!
+                    intent.getStringExtra(CHARACTER_NAME)?.let { characterName ->
+                        viewModel.characterName = characterName
                         binding.toolBar.titleTextView.text =
                             getString(R.string.page_title_character_name, characterName)
                         viewModel.resetData()
@@ -154,8 +154,8 @@ class GridVideoListActivity : BaseActivity() {
                 }
 
                 VideoGridListViewModel.ActivityType.SEASON_DATA -> {
-                    intent.getStringExtra(SEASON_TITLE).let { seasonName ->
-                        viewModel.seasonName = seasonName!!
+                    intent.getStringExtra(SEASON_TITLE)?.let { seasonName ->
+                        viewModel.seasonName = seasonName
                         viewModel.seasonId = intent.getLongExtra(EXTRA_SEASON_ID, -1)
                         binding.toolBar.titleTextView.text = seasonName
                         viewModel.resetData()
