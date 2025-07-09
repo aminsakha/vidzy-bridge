@@ -95,6 +95,8 @@ class SingleVideoViewModel @Inject constructor(
         videoIsDownloading.value = false
     }
 
+    fun isVideoModelInitialized() = ::videoModel.isInitialized
+
     fun getVideoEntityId(): Long = videoModel.entityId
 
     fun getVideoPostId(): Long = videoModel.postId

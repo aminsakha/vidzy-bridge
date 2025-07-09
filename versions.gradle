@@ -278,10 +278,11 @@ ext.versions = versions
 
 //Repositories
 static def addRepos(RepositoryHandler handler) {
-    handler.maven { url "https://maven.google.com" }
     handler.google()
+    handler.maven { url 'https://maven.myket.ir' }
     handler.jcenter()
     handler.mavenCentral()
+    handler.maven { url "https://maven.google.com" }
     handler.maven { url "https://jitpack.io" }
     // cache manager
     handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }

@@ -92,7 +92,11 @@ class MainActivity : BaseActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        handleIntentData(intent)
+        // Handle intent only if not restoring
+        if (savedInstanceState == null) {
+            handleIntentData(intent)
+        }
+
         initView()
         initObservers()
     }

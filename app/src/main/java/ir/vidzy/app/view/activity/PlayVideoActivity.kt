@@ -2,6 +2,7 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -101,6 +102,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         binding = ActivityPlayVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -584,8 +586,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     private fun changeAdsClickableState(isClickable: Boolean) {
         binding.skippButton.isEnabled = isClickable
-        binding.skippButton.isFocusable = isClickable
-        binding.skippButton.isFocusableInTouchMode = isClickable
+        if (isTvFlavor()) {
+            binding.skippButton.isFocusable = isClickable
+            binding.skippButton.isFocusableInTouchMode = isClickable
+        }
     }
 
     private fun initPopupQuality() {
@@ -688,7 +692,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             //disable focusable progressbar in tv flavor
             progressBar.isFocusable = false
             progressBar.isFocusableInTouchMode = false
-            binding.actionLinkButton.requestFocus()
+            if (isTvFlavor())
+                binding.actionLinkButton.requestFocus()
 
         } else {
             binding.exoPlayerView.controllerHideOnTouch = true
