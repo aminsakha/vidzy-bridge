@@ -196,7 +196,7 @@ object DialogManager {
         )
     }
 
-    fun showFactorDialog(
+    fun showInvoiceDialog(
         context: Context,
         subscriptionModel: SubscriptionModel,
         onActionClick: () -> Unit,
@@ -204,8 +204,8 @@ object DialogManager {
     ) {
         showDialogFragment(
             context,
-            FactorDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
-            "showFactorDialog"
+            InvoiceDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
+            "showInvoiceDialog"
         )
     }
 

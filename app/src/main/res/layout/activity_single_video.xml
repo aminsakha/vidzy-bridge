@@ -3,15 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/imageViewBackground"
+
+    <include
+        layout="@layout/bg_page_layout"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_background" />
+        android:layout_height="match_parent" />
 
     <!--timer locker-->
     <include
@@ -26,7 +24,6 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#4E1F9A"
         android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout

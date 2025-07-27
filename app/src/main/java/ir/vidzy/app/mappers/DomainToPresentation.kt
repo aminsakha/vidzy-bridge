@@ -3,6 +3,7 @@ package ir.vidzy.app.mappers
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Status
 import ir.vidzy.app.model.*
+import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.domain.model.*
 
 /**
@@ -82,6 +83,33 @@ fun Video.toPresentation(): VideoModel {
     )
 }
 
+fun VideoModel.toDomain(
+    downloadState: DownloadState,
+    downloadedBytes: Long,
+    size: Long,
+    link: String
+): Video {
+    return Video(
+        postId = postId,
+        entityId = entityId,
+        type = type,
+        name = title,
+        description = description,
+        price = price,
+        thumbnail = image,
+        isFaved = isFaved,
+        videoHash = videoHash,
+        ageRange = ageRange,
+        publishYear = publishYear,
+        order = order,
+        duration = duration,
+        downloadState = downloadState,
+        downloadedBytes = downloadedBytes,
+        size = size,
+        downloadLink = link
+    )
+}
+
 fun Download.toDomain(): Video {
     val extras = this.extras
     val state = when (this.status) {
@@ -111,14 +139,14 @@ fun Download.toDomain(): Video {
     }
     return Video(
         1,
-        extras.getString("entityId", "1").toLong(),
+        extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
         ProductType.Film,
         tag!!,
         null,
         0,
-        extras.getString("thumbnail", ""),
+        extras.getString(DownloadForegroundService.THUMBNAIL, ""),
         true,
-        extras.getString("videoHash", ""),
+        extras.getString(DownloadForegroundService.VIDEO_HASH, ""),
         0,
         0,
         0,
@@ -127,7 +155,7 @@ fun Download.toDomain(): Video {
         downloadedBytes = downloaded,
         size = total,
         downloadLink = url,
-        downloadId = extras.getString("downloadId", "0").toInt()
+        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt()
     )
 }
 

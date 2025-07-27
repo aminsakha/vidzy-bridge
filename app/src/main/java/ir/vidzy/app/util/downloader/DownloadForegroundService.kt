@@ -57,6 +57,13 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class DownloadForegroundService : Service(), FetchListener {
 
+    companion object {
+        const val VIDEO_HASH = "videoHash"
+        const val ENTITY_ID = "entityId"
+        const val THUMBNAIL = "thumbnail"
+        const val DOWNLOAD_ID = "downloadId"
+    }
+
     var downloadingVideo: Video? = null
 
     lateinit var notificationBuilder: NotificationCompat.Builder
@@ -170,10 +177,10 @@ class DownloadForegroundService : Service(), FetchListener {
 
                     request.tag = video!!.name
                     var hashMap: HashMap<String, String> = HashMap()
-                    hashMap.put("videoHash", video!!.videoHash!!)
-                    hashMap.put("entityId", video!!.entityId!!.toString())
-                    hashMap.put("thumbnail", video!!.thumbnail!!)
-                    hashMap.put("downloadId", request.id.toString())
+                    hashMap.put(VIDEO_HASH, video!!.videoHash!!)
+                    hashMap.put(ENTITY_ID, video!!.entityId!!.toString())
+                    hashMap.put(THUMBNAIL, video!!.thumbnail!!)
+                    hashMap.put(DOWNLOAD_ID, request.id.toString())
                     request.extras = Extras(hashMap)
                     request.addHeader(
                         "Authorization",
@@ -297,7 +304,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
         Logger.d("newD", "onCompleted  , state : ${download.status}")
         CoroutineScope(Dispatchers.IO).launch {
-            val entityId = download.extras.getString("entityId", "0").toLong()
+            val entityId = download.extras.getString(ENTITY_ID, "0").toLong()
             videoRepositoryUseCase.publishDownloadEvent(entityId)
         }
         val name = download.tag
@@ -310,7 +317,7 @@ class DownloadForegroundService : Service(), FetchListener {
         val title: String = getString(R.string.foreground_download_completed_notification)
         val body: String = download.tag?.let { it } ?: kotlin.run { "" }
         val link = null
-        val imageHash = download.extras.getString("thumbnail", "")
+        val imageHash = download.extras.getString(THUMBNAIL, "")
         // get image bitmap
         val image = getBitmapFromUrl(createImageUrlFromHash(imageHash))
 

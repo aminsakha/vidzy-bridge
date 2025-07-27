@@ -53,29 +53,6 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
     private var fetch: Fetch? = null
 
-
-    enum class State {
-        NORMAL_MODE, OFFLINE_MODE
-    }
-
-
-    private var activityMode: State? = null
-
-    companion object {
-
-        private const val ACTIVITY_TYPE = "activity_type"
-
-        fun showDownloadActivity(context: Context, activityMode: State) {
-            val intent = Intent(context, DownloadVideoFragment::class.java)
-            intent.putExtra(ACTIVITY_TYPE, activityMode)
-            context.startActivity(intent)
-        }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -379,7 +356,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
     ) {
 
         var position: Int? = null
-        val entityId = download.extras.getString("entityId", "").toLong()
+        val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
         for (i in 0 until downloadAdapter.getRecyclerviewList().size) {
             if (downloadAdapter.getRecyclerviewList()[i].entityId == entityId) {
                 position = i

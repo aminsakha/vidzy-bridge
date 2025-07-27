@@ -5,12 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogActivatedZypodSubscriptionBinding
-import ir.vidzy.app.databinding.DialogFactorBinding
-import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.toCurrency
 
 
 class ActivatedZypodSubscriptionDialog : BaseDialog() {
