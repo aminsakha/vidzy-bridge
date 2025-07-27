@@ -133,7 +133,6 @@ class GridVideoListActivity : BaseActivity() {
             }
         })
 
-        binding.toolBar.backButton.setTvFocusableChange()
         binding.toolBar.backButton.setVidzyClickListener {
             finish()
         }

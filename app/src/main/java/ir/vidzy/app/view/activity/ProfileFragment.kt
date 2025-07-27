@@ -23,14 +23,12 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.relativeDateSubscription
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
 import ir.vidzy.domain.model.TimerModel
@@ -127,7 +125,6 @@ class ProfileFragment : BaseFragment() {
 
 
 
-        binding.editAvatar.setTvFocusableChange()
         binding.editAvatar.setVidzyClickListener {
             viewModel.sendClickOnEditProfile()
             EditProfileActivity.showEditProfileActivity(requireActivity())

@@ -16,7 +16,6 @@ import ir.vidzy.app.helper.SMSReceiver
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
@@ -93,22 +92,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 }*/
 
 
-        binding.btnAbout.setTvFocusableChange()
         binding.btnAbout.setVidzyClickListener {
             viewModel.showAboutUs()
         }
 
-        binding.btnPrivacy.setTvFocusableChange()
         binding.btnPrivacy.setVidzyClickListener {
             viewModel.showPrivacyPolicy()
         }
 
-        /*        binding.btnLoginClose.setTvFocusableChange()
-                binding.btnLoginClose.setVidzyClickListener {
-                    finish()
-                }*/
-
-        binding.toolBar.backButton.setTvFocusableChange()
         binding.toolBar.backButton.setVidzyClickListener {
             onBackPressed()
         }

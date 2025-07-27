@@ -66,11 +66,11 @@ class HomeDataAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (allItems[position].type) {
             HomeProductType.Banners -> {
-                (holder as BannerListViewHolder).bind(getItem(position), position)
+                (holder as BannerListViewHolder).bind(getItem(position))
             }
 
             else -> {
-                (holder as VideoListViewHolder).bind(getItem(position), position)
+                (holder as VideoListViewHolder).bind(getItem(position))
             }
         }
     }
@@ -79,7 +79,7 @@ class HomeDataAdapter(
     inner class BannerListViewHolder(private val binding: RowHomeBannersBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(videoGroupModel: HomeGroupModel, position: Int) {
+        fun bind(videoGroupModel: HomeGroupModel) {
 
             val bannerList = mutableListOf<CarouselItem>()
             for (videoGroup in videoGroupModel.items) {
@@ -127,7 +127,7 @@ class HomeDataAdapter(
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(videoGroupModel: HomeGroupModel, position: Int) {
+        fun bind(videoGroupModel: HomeGroupModel) {
             binding.root.setTvFocusableChange()
             if (!videoGroupModel.isCharacterGroup()) {
                 binding.videoGroup = videoGroupModel

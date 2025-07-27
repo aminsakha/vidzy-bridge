@@ -271,6 +271,9 @@ dependencies {
 
     implementation deps.qr_generator
 
+
+    // Skeleton
+    implementation deps.skeleton
 }
 
 

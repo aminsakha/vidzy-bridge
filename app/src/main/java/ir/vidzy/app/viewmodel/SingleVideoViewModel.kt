@@ -11,9 +11,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ActivityInfoModel
-import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
@@ -21,7 +21,6 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -113,6 +112,8 @@ class SingleVideoViewModel @Inject constructor(
 
 
     fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+
+    fun isUserActivityDataLoaded() = this.activityInfoModel.value != null
 
     /**
      * Video Detail
@@ -397,14 +398,14 @@ class SingleVideoViewModel @Inject constructor(
     fun getActivityInfo() {
         isActivityInfoIsLoading.value = true
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getUserActivityInfo(videoModel.entityId)
-                .also { isActivityInfoIsLoading.value = false }) {
+            when (val result = videoRepositoryUseCase.getUserActivityInfo(videoModel.entityId)) {
                 is Result.Success -> {
                     activityInfoModel.value = result.data.toPresentation()
+                    isActivityInfoIsLoading.value = false
                 }
 
                 else -> {
-
+                    isActivityInfoIsLoading.value = false
                 }
             }
         }
@@ -417,15 +418,17 @@ class SingleVideoViewModel @Inject constructor(
                 viewModelScope.launch {
                     when (val result =
                         if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         ) else videoRepositoryUseCase.likeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         ).also { isActivityInfoIsLoading.value = false }) {
                         is Result.Success -> {
-                            this@SingleVideoViewModel.activityInfoModel.value =
-                                result.data.toPresentation()
+                            if (activityInfoModel.liked)
+                                activityInfoModel.removeLike()
+                            else
+                                activityInfoModel.like()
+
+                            this@SingleVideoViewModel.activityInfoModel.value = activityInfoModel
                         }
 
                         is Result.Error -> {
@@ -435,7 +438,7 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
         } else {
-            errorEvent.value = ErrorEvent("باید ورود یا ثبت نام کنی ):")
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 
@@ -446,16 +449,18 @@ class SingleVideoViewModel @Inject constructor(
                 viewModelScope.launch {
                     when (val result =
                         if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         ) else videoRepositoryUseCase.dislikeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         )
                             .also { isActivityInfoIsLoading.value = false }) {
                         is Result.Success -> {
-                            this@SingleVideoViewModel.activityInfoModel.value =
-                                result.data.toPresentation()
+                            if (activityInfoModel.disliked)
+                                activityInfoModel.removeDisLike()
+                            else
+                                activityInfoModel.disLike()
+
+                            this@SingleVideoViewModel.activityInfoModel.value = activityInfoModel
                         }
 
                         is Result.Error -> {
@@ -465,7 +470,7 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
         } else {
-            errorEvent.value = ErrorEvent("باید ورود یا ثبت نام کنی ):")
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 

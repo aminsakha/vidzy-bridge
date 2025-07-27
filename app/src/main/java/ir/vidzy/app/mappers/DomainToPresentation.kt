@@ -306,28 +306,13 @@ internal fun FilmBanner.toPresentation(): FilmBannerModel {
 
 
 /**
- * Comment
- */
-internal fun Comment.toPresentation(): CommentModel {
-    return CommentModel(
-        id,
-        text,
-        timestamp,
-        confirmed,
-        numOfLikes,
-        numOfComments,
-        numOfDislikes,
-        liked,
-        disliked,
-        user = user
-    )
-}
-
-
-/**
  * activity info
  */
 
 internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
     return ActivityInfoModel(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
+}
+
+internal fun ActivityInfoModel.toDomain(): ActivityInfo {
+    return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }

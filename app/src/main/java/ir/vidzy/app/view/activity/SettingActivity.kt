@@ -13,7 +13,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
@@ -180,7 +179,6 @@ class SettingActivity : AppCompatActivity() {
 
 
 
-        binding.btnSetPassword.setTvFocusableChange()
         binding.btnSetPassword.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnSetPassword)) {
                 settingViewModel.clickOnSetPasswordIcon()
@@ -190,12 +188,10 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnClose.setTvFocusableChange()
         binding.btnClose.setVidzyClickListener {
             finish()
         }
 
-        binding.btnShowReposts.setTvFocusableChange()
         binding.btnShowReposts.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnShowReposts)) {
                 settingViewModel.clickOnReportIcon()
@@ -206,7 +202,6 @@ class SettingActivity : AppCompatActivity() {
 
         }
 
-        binding.btnUsageTimer.setTvFocusableChange()
         binding.btnUsageTimer.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnUsageTimer)) {
                 settingViewModel.clickOnTimerIcon()
@@ -216,7 +211,6 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
-        binding.toolBar.backButton.setTvFocusableChange()
         binding.toolBar.backButton.setVidzyClickListener {
             onBackPressed()
         }

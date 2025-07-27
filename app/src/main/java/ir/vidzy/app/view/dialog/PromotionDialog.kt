@@ -10,7 +10,6 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
-import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -30,10 +29,9 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
-import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.PromotionType
-import kotlin.math.roundToInt
 
 
 class PromotionDialog : BaseDialog() {
@@ -106,8 +104,7 @@ class PromotionDialog : BaseDialog() {
 
     private fun initViews() {
 
-        binding.promotionContent.setTvFocusableChange()
-        binding.promotionContent.setOnClickListener {
+        binding.promotionContent.setVidzyClickListener {
             if (::onOpenLink.isInitialized) {
                 onOpenLink(promotionModel?.link)
             }
@@ -116,8 +113,7 @@ class PromotionDialog : BaseDialog() {
 
         binding.promotionTitle.text = promotionModel?.title
 
-        binding.btnClose.setTvFocusableChange()
-        binding.btnClose.setOnClickListener { dismiss() }
+        binding.btnClose.setVidzyClickListener { dismiss() }
 
         when (promotionModel?.type) {
             PromotionType.IMAGE -> addImageViewAndLoadImage()

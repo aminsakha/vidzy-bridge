@@ -9,6 +9,7 @@ import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.loadCircleImage
 import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class DependentUsersAdapter(
     objects: MutableList<DependentUserModel>,
@@ -40,11 +41,10 @@ class DependentUsersAdapter(
             binding.dependentUser = dependentUser
             binding.executePendingBindings()
             binding.dependentUserAvatar.loadAvatar(dependentUser.avatar)
-            binding.root.setOnClickListener {
+            binding.root.setVidzyClickListener {
                 onClick(dependentUser)
                 selectDependentUser(position)
             }
-            binding.dependentUserHolder.setTvFocusableChange()
         }
     }
 

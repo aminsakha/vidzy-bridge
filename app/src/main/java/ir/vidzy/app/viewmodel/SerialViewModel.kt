@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.EmptyStateCause
@@ -42,6 +43,9 @@ class SerialViewModel @Inject constructor(
     fun isDataLoaded() = !seasons.value.isNullOrEmpty()
 
     fun getSerialId() = this.serialId
+
+    fun isUserActivityDataLoaded() = this.activityInfoModel.value != null
+
 
     fun getEntityId() = serial.value?.entityId
 
@@ -138,14 +142,14 @@ class SerialViewModel @Inject constructor(
         isActivityInfoIsLoading.value = true
         serial.value?.let {
             viewModelScope.launch {
-                when (val result = videoRepositoryUseCase.getUserActivityInfo(it.entityId)
-                    .also { isActivityInfoIsLoading.value = false }) {
+                when (val result = videoRepositoryUseCase.getUserActivityInfo(it.entityId)) {
                     is Result.Success -> {
                         activityInfoModel.value = result.data.toPresentation()
+                        isActivityInfoIsLoading.value = false
                     }
 
                     else -> {
-
+                        isActivityInfoIsLoading.value = false
                     }
                 }
             }
@@ -160,15 +164,17 @@ class SerialViewModel @Inject constructor(
                 viewModelScope.launch {
                     when (val result =
                         if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         ) else videoRepositoryUseCase.likeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         ).also { isActivityInfoIsLoading.value = false }) {
                         is Result.Success -> {
-                            this@SerialViewModel.activityInfoModel.value =
-                                result.data.toPresentation()
+                            if (activityInfoModel.liked)
+                                activityInfoModel.removeLike()
+                            else
+                                activityInfoModel.like()
+
+                            this@SerialViewModel.activityInfoModel.value = activityInfoModel
                         }
 
                         is Result.Error -> {
@@ -178,7 +184,7 @@ class SerialViewModel @Inject constructor(
                 }
             }
         } else {
-            errorEvent.value = ErrorEvent("باید ورود یا ثبت نام کنی ):")
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 
@@ -189,16 +195,18 @@ class SerialViewModel @Inject constructor(
                 viewModelScope.launch {
                     when (val result =
                         if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         ) else videoRepositoryUseCase.dislikeProduct(
-                            activityInfoModel.postId,
-                            activityInfoModel.entityId
+                            activityInfoModel.postId
                         )
                             .also { isActivityInfoIsLoading.value = false }) {
                         is Result.Success -> {
-                            this@SerialViewModel.activityInfoModel.value =
-                                result.data.toPresentation()
+                            if (activityInfoModel.disliked)
+                                activityInfoModel.removeDisLike()
+                            else
+                                activityInfoModel.disLike()
+
+                            this@SerialViewModel.activityInfoModel.value = activityInfoModel
                         }
 
                         is Result.Error -> {
@@ -208,7 +216,7 @@ class SerialViewModel @Inject constructor(
                 }
             }
         } else {
-            errorEvent.value = ErrorEvent("باید ورود یا ثبت نام کنی ):")
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 

@@ -1,16 +1,10 @@
 package ir.vidzy.domain.model
 
 data class ActivityInfo(
-    val disliked: Boolean,
+    var disliked: Boolean,
     val entityId: Long,
-    val favorite: Boolean,
-    val liked: Boolean,
-    val numOfComments: Int,
-    val numOfDisLikes: Int,
-    val numOfFavorites: Int,
-    val numOfLikes: Int,
-    val numOfSaved: Int,
-    val numOfShare: Int,
+    var liked: Boolean,
+    var numOfDisLikes: Int,
+    var numOfLikes: Int,
     val postId: Long,
-    val saved: Boolean
 )
