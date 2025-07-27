@@ -28,6 +28,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
+import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
@@ -51,7 +52,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
 import ir.vidzy.domain.model.DownloadState
-import ir.vidzy.domain.model.Video
 import koleton.api.hideSkeleton
 import koleton.api.loadSkeleton
 import kotlinx.coroutines.delay
@@ -260,7 +260,7 @@ class SingleVideoActivity : BaseActivity() {
             fetch?.getDownloads() { downloads ->
                 for (download in downloads) {
                     if (download.extras.getString(
-                            "videoHash",
+                            DownloadForegroundService.VIDEO_HASH,
                             ""
                         ) == viewModel.videoModel.videoHash
                     ) {
@@ -467,24 +467,11 @@ class SingleVideoActivity : BaseActivity() {
 
                 downloadIntent.putExtra(
                     DOWNLOAD_VIDEO_MODEL_KEY,
-                    Video(
-                        viewModel.videoModel.postId,
-                        viewModel.videoModel.entityId,
-                        viewModel.videoModel.type,
-                        viewModel.videoModel.title,
-                        null,
-                        0,
-                        viewModel.videoModel.image,
-                        false,
-                        viewModel.videoModel.videoHash,
-                        viewModel.videoModel.ageRange,
-                        viewModel.videoModel.publishYear,
-                        viewModel.videoModel.order,
-                        viewModel.videoModel.duration,
-                        DownloadState.IS_DOWNLOADING,
-                        0,
-                        viewModel.downloadVideoSize.toLong(),
-                        "it"
+                    viewModel.videoModel.toDomain(
+                        downloadState = DownloadState.IS_DOWNLOADING,
+                        downloadedBytes = 0,
+                        size = 0,
+                        ""
                     )
                 )
 
@@ -717,7 +704,7 @@ class SingleVideoActivity : BaseActivity() {
             fetch?.getDownloads() { downloads ->
                 for (download in downloads) {
                     if (download.extras.getString(
-                            "videoHash",
+                            DownloadForegroundService.VIDEO_HASH,
                             ""
                         ) == viewModel.videoModel.videoHash
                     ) {

@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -31,7 +32,10 @@ import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.domain.model.PromotionType
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 class PromotionDialog : BaseDialog() {
@@ -86,20 +90,21 @@ class PromotionDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        lifecycleScope.launch {
+            delay(100)
+            try {
+                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
+            } catch (e: Exception) {
+                Logger.e(e)
+            } finally {
+                binding.dialogParent.unFade()
+            }
+        }
+
+
         //set values
         initViews()
 
-        try {
-            binding.dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }, 500)
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
     }
 
     private fun initViews() {

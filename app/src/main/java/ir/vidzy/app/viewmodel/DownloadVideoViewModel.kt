@@ -36,43 +36,8 @@ class DownloadVideoViewModel @Inject constructor(
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    lateinit var checkingInternetJob: Job
-
-    init {
-//        getDownloadVideos()
-    }
-
-
-
-
 
     fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
-    fun startCheckInternetTimer() {
-        checkingInternetJob = CoroutineScope(Dispatchers.IO).launchPeriodicAsync(1000) {
-            val connectionState: CheckConnectivityModule.ConnectivityState =
-                CheckConnectivityModule.checkHasConnectionAndInternet()
-            if (connectionState == CheckConnectivityModule.ConnectivityState.HASINTERNET) {
-                isInternetConnected.postValue(true)
-                checkingInternetJob.cancel()
-            } else
-                isInternetConnected.postValue(false)
-        }
-    }
-
-    private fun CoroutineScope.launchPeriodicAsync(
-        repeatMillis: Long,
-        action: () -> Unit
-    ) = this.async {
-        if (repeatMillis > 0) {
-            while (isActive) {
-                action()
-                delay(repeatMillis)
-            }
-        } else {
-            action()
-        }
-    }
 
     fun updateActiveSubscriptionStatus() {
         hasPremiumService.value =
@@ -100,6 +65,9 @@ class DownloadVideoViewModel @Inject constructor(
         eventManager.clickOnPauseDownloadedVideo(name, mode)
     }
 
+    /**
+     * all downloads
+     */
     fun getAllDownloadsVideos(fetch: Fetch?) {
         fetch?.getDownloads { downloads ->
             Logger.d("newD", "rx list is updated ")

@@ -176,6 +176,15 @@
                 app:layout_constraintTop_toBottomOf="@id/subscriptionList"
                 />
 
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/subscriptionsLoading"
+                style="@style/LottieLoadingView.White"
+                android:visibility="visible"
+                android:layout_marginTop="@dimen/margin_padding_xNormal"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/subscriptionList" />
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
@@ -201,9 +210,9 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_large"
-        android:visibility="visible"
+        android:visibility="gone"
         android:elevation="1dp"
-        android:text="حذف کد "
+        android:text="@string/subscription_voucher_button_delete"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         />

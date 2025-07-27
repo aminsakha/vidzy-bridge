@@ -15,6 +15,7 @@ import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -81,7 +82,6 @@ class SingleVideoViewModel @Inject constructor(
 
 
     var isPermitToDownload: MutableLiveData<Boolean> = MutableLiveData()
-    var downloadVideoSize: Long = 0
 
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
@@ -567,7 +567,11 @@ class SingleVideoViewModel @Inject constructor(
         var isDownloaded = false
         fetch?.getDownloadsWithStatus(Status.COMPLETED) { downloads ->
             for (download in downloads) {
-                if (download.extras.getString("videoHash", "") == videoHash) {
+                if (download.extras.getString(
+                        DownloadForegroundService.VIDEO_HASH,
+                        ""
+                    ) == videoHash
+                ) {
                     isDownloaded = true
                 }
             }

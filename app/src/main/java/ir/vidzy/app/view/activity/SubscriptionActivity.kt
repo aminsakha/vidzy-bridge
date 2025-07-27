@@ -127,49 +127,59 @@ class SubscriptionActivity : BaseActivity() {
     }
 
 
-    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
+    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) = with(binding) {
         val rowCount = if (isLandscapeDevice()) 3 else 1
-        binding.subscriptionsList.layoutManager =
-            RtlGridLayoutManager(this, rowCount)
-        binding.subscriptionsList.itemAnimator = null
+        subscriptionsList.layoutManager =
+            RtlGridLayoutManager(this@SubscriptionActivity, rowCount)
+        subscriptionsList.itemAnimator = null
         val adapter = SubscriptionsAdapter(
             items,
             viewModel.initialSelectedSubscription,
             onItemSelected = { plan ->
-                if (!viewModel.isUserLogIn()) {
-                    showLoginActivity(
-                        showToast = true,
-                        activity = this@SubscriptionActivity,
-                        finishLastActivity = true
-                    )
-                    return@SubscriptionsAdapter
-                }
+                clickOnSubscriptionItem(plan)
 
-                viewModel.apply {
-                    viewModel.sendClickOnSubscriptionPlan(plan.name)
-                    setSelectedPlan(plan)
-                    showSetVoucherState(
-                        getProductId(),
-                        this@SubscriptionActivity,
-                        activityResultRegistry
-                    )
-                }
-
-                DialogManager.showFactorDialog(this, plan, onActionClick = {
-                    viewModel.payThePrice(
-                        false,
-                        "",
-                        this,
-                        activityResultRegistry,
-                        viewModel.getSelectedPlan()?.voucher
-                    )
-                }, onCloseClick = {})
-
-            }) {
-            viewModel.selectedBackgroundColor = it
-
-        }
+            }, onItemSelectedBackground = {
+                viewModel.selectedBackgroundColor = it
+            })
         binding.subscriptionsList.adapter = adapter
+        subscriptionsLoading.gone()
+    }
+
+    private fun clickOnSubscriptionItem(plan: SubscriptionModel) {
+        if (!viewModel.isUserLogIn()) {
+            showLoginActivity(
+                showToast = true,
+                activity = this@SubscriptionActivity,
+                finishLastActivity = true
+            )
+            return
+        }
+
+        viewModel.apply {
+            viewModel.sendClickOnSubscriptionPlan(plan.name)
+            setSelectedPlan(plan)
+            showSetVoucherState(
+                getProductId(),
+                this@SubscriptionActivity,
+                activityResultRegistry
+            )
+        }
+
+        showInvoiceDialog(plan)
+    }
+
+    private fun showInvoiceDialog(plan: SubscriptionModel) {
+        DialogManager.showInvoiceDialog(
+            this@SubscriptionActivity, plan,
+            onActionClick = {
+                viewModel.payThePrice(
+                    false,
+                    "",
+                    this@SubscriptionActivity,
+                    activityResultRegistry,
+                    viewModel.getSelectedPlan()?.voucher
+                )
+            }, onCloseClick = {})
     }
 
     private fun changeVoucherButtonsState(isSet: Boolean) {
