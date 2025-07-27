@@ -239,8 +239,6 @@
     <!--setting-->
     <dimen name="setting_stroke_width">3dp</dimen>
 
-    <!--comment-->
-    <dimen name="comment_user_avatar_width">65dp</dimen>
 
     <!--count down timer-->
     <dimen name="layout_count_down_timer_width">38dp</dimen>

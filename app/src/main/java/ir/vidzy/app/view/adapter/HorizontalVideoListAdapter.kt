@@ -3,12 +3,9 @@ package ir.vidzy.app.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 
@@ -40,7 +37,6 @@ class HorizontalVideoListAdapter(
             binding.video = video
             binding.executePendingBindings()
             binding.parent.setVidzyClickListener { onClick(video) }
-            binding.parent.setTvFocusableChange()
 
             if (video.isEpisodeOrSeason()) {
                 binding.txtSubTitle.show()

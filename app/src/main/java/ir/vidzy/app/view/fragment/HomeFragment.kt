@@ -25,6 +25,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
+import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.gone
@@ -120,9 +121,9 @@ class HomeFragment : BaseFragment() {
         viewModel.updatedSearchedVideos.observe(viewLifecycleOwner) { films ->
             if (films.isNotEmpty()) {
                 binding.serverErrorLayout.root.gone()
-/*
-                if (isTvVersion) toggleBannersVisibility(false)
-*/
+                /*
+                                if (isTvVersion) toggleBannersVisibility(false)
+                */
                 val rowCount =
                     if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
                 val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
@@ -134,9 +135,9 @@ class HomeFragment : BaseFragment() {
                     (it as? SearchedHomeAdapter)?.addAll(films)
                 }
             } else {
-/*
-                if (isTvVersion) toggleBannersVisibility(false)
-*/
+                /*
+                                if (isTvVersion) toggleBannersVisibility(false)
+                */
                 binding.homeLists.gone()
                 binding.serverErrorLayout.root.gone()
                 Toaster.error(requireContext(), "نتیجه ای یافت نشد. ")
@@ -349,7 +350,8 @@ class HomeFragment : BaseFragment() {
             )
         }
 
-        homeAdapter = HomeDataAdapter(arrayListOf(),
+        homeAdapter = HomeDataAdapter(
+            arrayListOf(),
             onVideoClick = { video ->
                 when {
                     video.isVideo() -> {
@@ -431,21 +433,9 @@ class HomeFragment : BaseFragment() {
 
         binding.searchBox.voiceSearchIcon.setVidzyClickListener {
             requireActivity().hideKeyboard(binding.searchBox.searchVideoEditText)
-            if (!SpeechRecognizer.isRecognitionAvailable(requireContext())) {
-                Toaster.message(requireContext(), "تشخیص صدا فعال نیست")
-            } else {
-                val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                i.putExtra(
-                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                )
-                i.putExtra(
-                    RecognizerIntent.EXTRA_LANGUAGE, "fa"
-                )
-                i.putExtra(RecognizerIntent.EXTRA_PROMPT, "اسم ویدیو رو بگو")
 
-                startActivityForResult(i, RQ_SPEECH_REC)
-            }
+            activity?.askSpeechInput()
+
         }
 
         binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
@@ -563,7 +553,6 @@ class HomeFragment : BaseFragment() {
             }
         }
     }
-
 
 
 }

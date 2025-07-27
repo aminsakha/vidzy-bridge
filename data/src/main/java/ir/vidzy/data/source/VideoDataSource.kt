@@ -570,10 +570,10 @@ class VideoDataSource @Inject constructor(
     }
 
 
-    suspend fun likeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+    suspend fun likeProduct(postId: Long): Result<Unit> {
         when (val response = videoApiService.likeProduct(postId)) {
             is NetworkResponse.Success -> {
-                return getUserActivityInfo(entityId)
+                return Result.Success(Unit)
             }
 
             is NetworkResponse.ApiError -> {
@@ -590,10 +590,12 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun removeLikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+    suspend fun removeLikeProduct(
+        postId: Long
+    ): Result<Unit> {
         when (val response = videoApiService.removeLikeProduct(postId)) {
             is NetworkResponse.Success -> {
-                return getUserActivityInfo(entityId)
+                return Result.Success(Unit)
             }
 
             is NetworkResponse.ApiError -> {
@@ -610,10 +612,13 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun dislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+    suspend fun dislikeProduct(
+        postId: Long
+    ): Result<Unit> {
         when (val response = videoApiService.dislikeProduct(postId)) {
             is NetworkResponse.Success -> {
-                return getUserActivityInfo(entityId)
+
+                return Result.Success(Unit)
             }
 
             is NetworkResponse.ApiError -> {
@@ -631,10 +636,12 @@ class VideoDataSource @Inject constructor(
     }
 
 
-    suspend fun removeDislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
+    suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit> {
         when (val response = videoApiService.removeDislikeProduct(postId)) {
             is NetworkResponse.Success -> {
-                return getUserActivityInfo(entityId)
+                return Result.Success(Unit)
             }
 
             is NetworkResponse.ApiError -> {

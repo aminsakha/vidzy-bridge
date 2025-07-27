@@ -106,6 +106,10 @@ versions.multidex = "2.0.1"
 
 versions.persian_date = "1.7.1"
 
+
+//skeleton
+versions.skeleton = "1.0.0-beta01"
+
 //UNIT TEST
 versions.junit = "4.12"
 versions.androidx_test_core = "1.2.0"
@@ -260,6 +264,9 @@ deps.qr_generator = "com.github.alexzhirkevich:custom-qr-generator:$versions.qr_
 
 deps.persian_date = "com.github.samanzamani:PersianDate:$versions.persian_date"
 
+//skeleton
+deps.skeleton = "com.ericktijerou.koleton:koleton:$versions.skeleton"
+
 //test
 def test = [:]
 test.junit = "junit:junit:$versions.junit"
@@ -281,6 +288,10 @@ static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.maven { url 'https://maven.myket.ir' }
     handler.jcenter()
+    handler.maven {
+        url 'https://maven.myket.ir'
+    }
+    handler.maven { url "https://maven.google.com" }
     handler.mavenCentral()
     handler.maven { url "https://maven.google.com" }
     handler.maven { url "https://jitpack.io" }

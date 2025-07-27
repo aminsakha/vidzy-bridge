@@ -97,15 +97,17 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> =
         iVideoRepository.getUserActivityInfo(entityId)
 
-    suspend fun dislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
-        iVideoRepository.dislikeProduct(postId, entityId)
+    suspend fun dislikeProduct(postId: Long): Result<Unit> =
+        iVideoRepository.dislikeProduct(postId)
 
-    suspend fun likeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
-        iVideoRepository.likeProduct(postId, entityId)
+    suspend fun likeProduct(postId: Long): Result<Unit> =
+        iVideoRepository.likeProduct(postId)
 
-    suspend fun removeLikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
-        iVideoRepository.removeLikeProduct(postId, entityId)
+    suspend fun removeLikeProduct(postId: Long): Result<Unit> =
+        iVideoRepository.removeLikeProduct(postId)
 
-    suspend fun removeDislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> =
-        iVideoRepository.removeDislikeProduct(postId, entityId)
+    suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit> =
+        iVideoRepository.removeDislikeProduct(postId)
 }

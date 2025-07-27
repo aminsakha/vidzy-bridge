@@ -214,16 +214,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_WATCHED_50_PERCENT = "watched_50_percent"
         private const val FIREBASE_WATCHED_75_PERCENT = "watched_75_percent"
 
-        //comments
-        private const val FIREBASE_SEND_COMMENT = "send_comment"
-        private const val FIREBASE_CLICK_ON_COMMENT_NOT_LOGIN = "click_on_comment_not_login"
-        private const val FIREBASE_LIKE_COMMENT = "like_comment"
-        private const val FIREBASE_REMOVE_LIKE_COMMENT = "remove_like_comment"
-        private const val FIREBASE_DISLIKE_COMMENT = "dislike_comment"
-        private const val FIREBASE_REMOVE_DISLIKE_COMMENT = "remove_dislike_comment"
-        private const val FIREBASE_COMMENT_ACTION_NOT_LOGIN = "comment_action_not_login"
-        private const val FIREBASE_CLICK_ON_SHOW_MORE_COMMENTS = "click_on_show_more_comments"
-
         //device type
         private const val FIREBASE_USER_DEVICE_TYPE = "user_device_type"
 
@@ -257,47 +247,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
 
         private const val ADTRACE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL = "6s06mi"
-    }
-
-
-    fun sendComment(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_SEND_COMMENT)
-        sendFirebaseEvent(FIREBASE_SEND_COMMENT)
-    }
-
-    fun clickOnCommentNotLogin(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_CLICK_ON_COMMENT_NOT_LOGIN)
-        sendFirebaseEvent(FIREBASE_CLICK_ON_COMMENT_NOT_LOGIN)
-    }
-
-    fun likeComment(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_LIKE_COMMENT)
-        sendFirebaseEvent(FIREBASE_LIKE_COMMENT)
-    }
-
-    fun removeLikeComment(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_REMOVE_LIKE_COMMENT)
-        sendFirebaseEvent(FIREBASE_REMOVE_LIKE_COMMENT)
-    }
-
-    fun dislikeComment(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_DISLIKE_COMMENT)
-        sendFirebaseEvent(FIREBASE_DISLIKE_COMMENT)
-    }
-
-    fun removeDislikeComment(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_REMOVE_DISLIKE_COMMENT)
-        sendFirebaseEvent(FIREBASE_REMOVE_DISLIKE_COMMENT)
-    }
-
-    fun commentActionNotLogin(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_COMMENT_ACTION_NOT_LOGIN)
-        sendFirebaseEvent(FIREBASE_COMMENT_ACTION_NOT_LOGIN)
-    }
-
-    fun clickOnShowMoreComments(){
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_CLICK_ON_SHOW_MORE_COMMENTS)
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SHOW_MORE_COMMENTS)
     }
 
 

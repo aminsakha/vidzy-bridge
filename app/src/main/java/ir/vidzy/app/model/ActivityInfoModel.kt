@@ -1,10 +1,36 @@
 package ir.vidzy.app.model
 
 data class ActivityInfoModel(
-    val disliked: Boolean,
+    var disliked: Boolean,
     val entityId: Long,
-    val liked: Boolean,
-    val numOfDisLikes: Int,
-    val numOfLikes: Int,
+    var liked: Boolean,
+    var numOfDisLikes: Int,
+    var numOfLikes: Int,
     val postId: Long,
-)
+) {
+
+    fun like() {
+        if (disliked) numOfDisLikes--
+        disliked = false
+        liked = true
+        numOfLikes++
+    }
+
+    fun removeLike() {
+        liked = false
+        numOfLikes--
+    }
+
+    fun disLike() {
+        if (liked) numOfLikes--
+        liked = false
+        disliked = true
+        numOfDisLikes++
+    }
+
+    fun removeDisLike() {
+        disliked = false
+        numOfDisLikes--
+
+    }
+}

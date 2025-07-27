@@ -128,20 +128,28 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getUserActivityInfo(entityId)
     }
 
-    override suspend fun dislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
-        return videoDataSource.dislikeProduct(postId, entityId)
+    override suspend fun dislikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.dislikeProduct(postId)
     }
 
-    override suspend fun likeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
-        return videoDataSource.likeProduct(postId, entityId)
+    override suspend fun likeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.likeProduct(postId)
     }
 
-    override suspend fun removeLikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
-        return videoDataSource.removeLikeProduct(postId, entityId)
+    override suspend fun removeLikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.removeLikeProduct(postId)
     }
 
-    override suspend fun removeDislikeProduct(postId: Long, entityId: Long): Result<ActivityInfo> {
-        return videoDataSource.removeDislikeProduct(postId, entityId)
+    override suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.removeDislikeProduct(postId)
     }
 
 

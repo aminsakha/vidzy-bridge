@@ -5,7 +5,6 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowAgeRangeBinding
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
@@ -42,7 +41,6 @@ class AgeRangeAdapter(objects: MutableList<Int>, val onClick: (Int) -> Unit) :
                 binding.txtAge.setTextColor(binding.root.context.resources.getColor(R.color.primary_color_purple_500))
             }
 
-            binding.txtAge.setTvFocusableChange()
             binding.txtAge.setVidzyClickListener {
                 changeSelectedPosition(position)
                 onClick(age)

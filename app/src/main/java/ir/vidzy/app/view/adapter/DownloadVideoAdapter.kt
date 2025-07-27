@@ -9,7 +9,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
@@ -110,22 +109,18 @@ class DownloadVideoAdapter(
                 binding.sizeTextView.text = "$total MB"
             }
 
-            binding.startDownload.setTvFocusableChange()
             binding.startDownload.setVidzyClickListener {
                 onStartClick(video, position)
             }
 
-            binding.deleteVideo.setTvFocusableChange()
             binding.deleteVideo.setVidzyClickListener {
                 onRemoveClick(video, position)
             }
 
-            binding.videoImageView.setTvFocusableChange()
             binding.videoImageView.setVidzyClickListener {
                 onStartClick(video, position)
             }
 
-            binding.downloadItemHolder.setTvFocusableChange()
             binding.downloadItemHolder.setVidzyClickListener {
                 onStartClick(video, position)
             }

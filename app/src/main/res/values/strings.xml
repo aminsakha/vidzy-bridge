@@ -145,6 +145,7 @@
     <string name="season_there_is_problem">مشکلی پیش اومده! نمی تونی این صفحه رو ببینی. </string>
     <string name="serial_age_rage_description">این محتوا برای سنین بالای %1$s سال مناسب است</string>
     <string name="serial_page_season_count">"تعداد فصل : "</string>
+    <string name="serial_must_login">باید ورود یا ثبت نام کنی ):</string>
 
 
     <!--Single Video-->
@@ -398,6 +399,10 @@
     <string name="layout_count_down_timer_minute">دقیقه</string>
     <string name="layout_count_down_timer_second">ثانیه</string>
     <string name="layout_count_down_timer_preview">-</string>
+
+    <!--voice detection-->
+    <string name="voice_detection_not_active">تشخیص صدا فعال نیست</string>
+    <string name="voice_detection_video_name">اسم ویدیو رو بگو</string>
 
 
 </resources>

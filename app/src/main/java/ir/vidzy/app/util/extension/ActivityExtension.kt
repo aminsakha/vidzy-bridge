@@ -181,7 +181,7 @@ fun Activity.hideKeyboard(view: View?) {
 
 fun Activity.askSpeechInput() {
     if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-        Toaster.message(this, "تشخیص صدا فعال نیست")
+        Toaster.message(this, getString(R.string.voice_detection_not_active))
     } else {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         i.putExtra(
@@ -189,9 +189,9 @@ fun Activity.askSpeechInput() {
             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
         )
         i.putExtra(
-            RecognizerIntent.EXTRA_LANGUAGE, "fa"
+            RecognizerIntent.EXTRA_LANGUAGE, "fa-IR"
         )
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "اسم ویدیو رو بگو")
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_detection_video_name))
 
         startActivityForResult(i, RQ_SPEECH_REC)
     }
@@ -247,13 +247,11 @@ fun Activity.initializeUsageTimerLocker(
     onExitClick: () -> Unit
 ) {
 
-    renewalView.setTvFocusableChange()
     renewalView.setVidzyClickListener {
         onRenewalClick()
         SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
     }
 
-    exitView.setTvFocusableChange()
     exitView.setVidzyClickListener {
         onExitClick()
         finishAffinity()

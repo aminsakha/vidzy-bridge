@@ -25,7 +25,6 @@ import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
@@ -113,7 +112,8 @@ class MainActivity : BaseActivity() {
         homeIconViewList.add(1, binding.btnShowDownloads)
         homeIconBackgroundViewList.add(1, binding.downloadsSelectedBackground)
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
+            binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
@@ -123,10 +123,7 @@ class MainActivity : BaseActivity() {
             })
 
 
-        binding.btnShowProfile.setTvFocusableChange()
-
         //downloads
-        binding.btnShowDownloads.setTvFocusableChange()
         binding.btnShowDownloads.setVidzyClickListener {
             if (!viewModel.isDownloadsPageState()) {
                 viewModel.clickOnDownloadIconHomePage()
@@ -268,9 +265,11 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-            Handler(Looper.getMainLooper()).postDelayed({
-                messageEvent.showToast(this)
-            }, TOAST_DELAY_TIME)
+
+            lifecycleScope.launch {
+                delay(TOAST_DELAY_TIME)
+                messageEvent.showToast(this@MainActivity)
+            }
         }
 
         // show update app dialog

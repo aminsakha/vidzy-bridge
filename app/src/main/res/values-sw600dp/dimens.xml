@@ -98,9 +98,6 @@
     <dimen name="collection_character_height">60dp</dimen>
 
 
-    <!--comment-->
-    <dimen name="comment_user_avatar_width">55dp</dimen>
-
     <!--count down timer-->
     <dimen name="layout_count_down_timer_width">28dp</dimen>
     <dimen name="layout_count_down_timer_height_half">22dp</dimen>

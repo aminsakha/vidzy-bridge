@@ -447,48 +447,10 @@ internal fun UserSetting.toData(): SettingItem {
     )
 }
 
-
-/**
- * Comment
- */
-
-internal fun CommentResponse.toDomain(): Comment {
-    return Comment(
-        id,
-        text,
-        timestamp,
-        confirmed,
-        numOfLikes,
-        numOfComments,
-        numOfDislikes,
-        liked,
-        disliked,
-        user = user.toDomain()
-    )
-}
-
-
-internal fun UserCommentResponse.toDomain(): UserComment {
-    return UserComment(id, ssoId, name, profileImage)
-}
-
 /**
  * Activity info
  */
 
 internal fun ActivityInfoResponse.toDomain(): ActivityInfo {
-    return ActivityInfo(
-        disliked,
-        entityId,
-        favorite,
-        liked,
-        numOfComments,
-        numOfDisLikes,
-        numOfFavorites,
-        numOfLikes,
-        numOfSaved,
-        numOfShare,
-        postId,
-        saved
-    )
+    return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
