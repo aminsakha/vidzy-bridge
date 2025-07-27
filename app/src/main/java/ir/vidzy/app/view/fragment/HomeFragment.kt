@@ -37,7 +37,6 @@ import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
@@ -533,7 +532,6 @@ class HomeFragment : BaseFragment() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
             searchedAdapter?.clear()
-            removeSystemUi(requireActivity().window)
             requireActivity().closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }

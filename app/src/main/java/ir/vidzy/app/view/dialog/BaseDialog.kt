@@ -12,10 +12,8 @@ import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import fr.tvbarthel.lib.blurdialogfragment.BlurDialogEngine
-import ir.vidzy.app.util.removeSystemUi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.logging.Logger
 
 open class BaseDialog : DialogFragment() {
 
@@ -129,10 +127,6 @@ open class BaseDialog : DialogFragment() {
             e.printStackTrace()
         }
         mBlurEngine?.onDetach();
-
-        myWindow?.let {
-            removeSystemUi(it)
-        }
         super.onDestroy()
     }
 

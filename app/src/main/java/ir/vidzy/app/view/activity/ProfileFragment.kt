@@ -22,7 +22,6 @@ import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.loadAvatar
-import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.topToBottomOf
@@ -31,7 +30,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
-import ir.vidzy.domain.model.TimerModel
+import ir.vidzy.domain.model.Video
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -77,26 +76,7 @@ class ProfileFragment : BaseFragment() {
     private fun initViews() {
 
         // init recycler view
-        binding.favouritesRecyclerView.layoutManager =
-            RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
-        binding.favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
-        binding.favouritesRecyclerView.setHasFixedSize(true)
-        val adapter =
-            FavouritesVideoAdapter(isActionNeed = true,
-                objects = arrayListOf(), onItemClick = { video, i ->
-                    SingleVideoActivity.showVideo(
-                        context = requireContext(),
-                        video = video.toPresentation()
-                    )
-                }, onRemoveClick = { video, i ->
-                    DialogManager.showUnFavDialog(
-                        requireActivity(),
-                        video.thumbnail,
-                        onRemoveClick = {
-                            viewModel.removeFromFavourites(video.entityId, video.postId)
-                        })
-                })
-        binding.favouritesRecyclerView.adapter = adapter
+        initFavoriteList()
 
 
         binding.withoutSubscriptionLayout.purchaseHistoryTextView?.setVidzyClickListener {
@@ -122,8 +102,6 @@ class ProfileFragment : BaseFragment() {
         binding.withSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
             PurchaseHistoryActivity.openPurchaseHistoryActivity(requireActivity())
         }
-
-
 
         binding.editAvatar.setVidzyClickListener {
             viewModel.sendClickOnEditProfile()
@@ -206,6 +184,42 @@ class ProfileFragment : BaseFragment() {
 
     }
 
+    private fun initFavoriteList() = with(binding) {
+        favouritesRecyclerView.layoutManager =
+            RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
+        favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
+        favouritesRecyclerView.setHasFixedSize(true)
+        val adapter =
+            FavouritesVideoAdapter(
+                isActionNeed = true,
+                objects = arrayListOf(), onItemClick = { video, i ->
+                    showSingleActivity(video)
+                }, onRemoveClick = { video, i ->
+                    showUnFaveDialog(video)
+                })
+        favouritesRecyclerView.adapter = adapter
+    }
+
+    private fun showSingleActivity(video: Video) {
+        activity?.let {
+            SingleVideoActivity.showVideo(
+                context = it,
+                video = video.toPresentation()
+            )
+        }
+    }
+
+    private fun showUnFaveDialog(video: Video) {
+        activity?.let {
+            DialogManager.showUnFavDialog(
+                it,
+                video.thumbnail,
+                onRemoveClick = {
+                    viewModel.removeFromFavourites(video.entityId, video.postId)
+                })
+        }
+    }
+
     private fun changeSubscriptionStatus(timeEnd: Long) {
         if (timeEnd - System.currentTimeMillis() > 0) {
             Logger.d("profile sub", "timeEnd - System.currentTimeMillis() > 0")
@@ -247,23 +261,15 @@ class ProfileFragment : BaseFragment() {
 
 
     private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialog(requireActivity(),
-            getString(R.string.dialog_logout_message),
-            onPositive = {
-                viewModel.logout()
-            }, onNegative = {
-                // just dismiss dialog, do nothing
-            })
+        activity?.let {
+            DialogManager.showConfirmationDialog(
+                it,
+                getString(R.string.dialog_logout_message),
+                onPositive = {
+                    viewModel.logout()
+                }, onNegative = {})
+        }
     }
-
-
-    /**
-     * Subscription days left
-     */
-    private fun timeLeft(secondsLeft: Long): String =
-        getString(
-            R.string.subscription_time_left, requireActivity().relativeDateSubscription(secondsLeft)
-        )
 
 
     private fun initObservers() {
@@ -275,7 +281,8 @@ class ProfileFragment : BaseFragment() {
 
         viewModel.loading.observe(viewLifecycleOwner) {
             if (it)
-                loadingDialog = DialogManager.showLoadingDialog(requireActivity())
+                loadingDialog =
+                    activity?.let { DialogManager.showLoadingDialog(it) } ?: kotlin.run { null }
             else
                 loadingDialog?.dismiss()
         }
@@ -293,23 +300,9 @@ class ProfileFragment : BaseFragment() {
         viewModel.favouritesVideos.observe(viewLifecycleOwner) { list ->
             Logger.d("favourites", "favouritesVideos size is : ${list.size} ")
             if (list.isNotEmpty()) {
-                binding.favouritesRecyclerView.show()
-                binding.moreFavItemsButton.show()
-                binding.moreItemTextView.show()
-                binding.noFavouritesDataTextView.gone()
-                binding.noFavouritesImageView.gone()
-                binding.noFavouritesHolder.gone()
-                (binding.favouritesRecyclerView.adapter as FavouritesVideoAdapter).updateFavouritesListItems(
-                    list
-                )
-
+                setFavoritesData(list)
             } else {
-                binding.favouritesRecyclerView.hide()
-                binding.moreFavItemsButton.gone()
-                binding.moreItemTextView.gone()
-                binding.noFavouritesDataTextView.show()
-                binding.noFavouritesImageView.show()
-                binding.noFavouritesHolder.show()
+                initEmptyFavoritesList()
             }
         }
 
@@ -381,6 +374,41 @@ class ProfileFragment : BaseFragment() {
 
     }
 
+    private fun initEmptyFavoritesList() {
+        binding.favouritesRecyclerView.hide()
+        binding.moreFavItemsButton.gone()
+        binding.moreItemTextView.gone()
+        binding.emptyFavoritesGroup.show()
+    }
+
+    private fun setFavoritesData(list: MutableList<Video>) {
+        binding.favoritesGroup.show()
+        binding.emptyFavoritesGroup.gone()
+        (binding.favouritesRecyclerView.adapter as FavouritesVideoAdapter).updateFavouritesListItems(
+            list
+        )
+
+        //for better ux
+        adjustRecyclerViewHeight(list)
+
+    }
+
+    private fun adjustRecyclerViewHeight(list: MutableList<Video>) {
+        if (list.size == 3) {
+            val itemSize =
+                resources.getDimensionPixelSize(R.dimen.download_item_height) + 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_xTiny
+                )
+            val decreaseValue = itemSize / 3
+            val recyclerviewHeight = list.size * itemSize - decreaseValue
+            binding.favouritesRecyclerView.post {
+                val layoutParams = binding.favouritesRecyclerView.layoutParams
+                layoutParams.height = recyclerviewHeight
+
+            }
+        }
+    }
+
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute)
             binding.playMuteMusic.setIcon(R.drawable.ic_mute_bg_song)
@@ -391,7 +419,6 @@ class ProfileFragment : BaseFragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.checkUserLogin()
         viewModel.getUserProfile()
         viewModel.updateActiveSubscriptionStatus()
         viewModel.initializeBackgroundMusicState(requireActivity())
@@ -406,13 +433,6 @@ class ProfileFragment : BaseFragment() {
             startActivity(intent)
             requireActivity().finish()
         }
-    }
-
-    private fun updateLeagueTimerView(timer: TimerModel) {
-        /*        binding.withSubscriptionLayout.timerWidget.day.text = timer.day.toString()
-                binding.withSubscriptionLayout.timerWidget.hour.text = timer.getHour()
-                binding.withSubscriptionLayout.timerWidget.minute.text = timer.getMinute()
-                binding.withSubscriptionLayout.timerWidget.seconds.text = timer.getSecond()*/
     }
 
 }

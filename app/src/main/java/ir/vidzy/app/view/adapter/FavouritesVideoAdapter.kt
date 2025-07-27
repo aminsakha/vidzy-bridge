@@ -1,9 +1,13 @@
 package ir.vidzy.app.view.adapter
 
+import android.os.Build
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.databinding.RowFavouriteVideoBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -54,6 +58,13 @@ class FavouritesVideoAdapter(
 
         fun bind(video: Video, position: Int) {
             binding.video = video
+
+            //disable touch state for non tv flavors
+            @RequiresApi(Build.VERSION_CODES.O)
+            if (BuildConfig.FLAVOR != "tv") {
+                binding.deleteVideo.focusable = View.NOT_FOCUSABLE
+                binding.deleteVideo.isFocusableInTouchMode = false
+            }
 
             if (!isActionNeed)
                 binding.deleteVideo.gone()
