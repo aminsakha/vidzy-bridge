@@ -28,7 +28,6 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.HomeFragment
@@ -380,7 +379,6 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showFragment(fragment: BaseFragment) {
-        removeSystemUi(window)
         showFragment(fragment, R.id.homeContentFrame, false)
     }
 

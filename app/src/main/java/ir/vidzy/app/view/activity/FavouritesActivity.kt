@@ -14,7 +14,6 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -83,7 +82,6 @@ class FavouritesActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getFavourites()
-        removeSystemUi(window)
     }
 
     private fun initViews() {

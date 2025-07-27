@@ -16,7 +16,6 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
@@ -119,7 +118,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         lifecycleScope.launch {
             MusicManager.getInstance().resumeMusic()
         }
-        removeSystemUi(window)
         usageTimerViewModel.checkAppUsagePermission()
         Logger.d("tst", "onResume base")
         usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000

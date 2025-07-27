@@ -28,6 +28,15 @@
             android:clipChildren="false"
             android:clipToPadding="false" />
 
+        <com.asp.fliptimerviewlibrary.CountDownDigit
+            android:id="@+id/thirdDigitDays"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toEndOf="@+id/secondDigitDays"
+            android:layout_toRightOf="@+id/secondDigitDays"
+            android:clipChildren="false"
+            android:clipToPadding="false" />
+
 
         <TextView
             android:layout_width="wrap_content"

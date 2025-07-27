@@ -46,7 +46,6 @@ import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.util.extension.unFade
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -662,7 +661,6 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
     }

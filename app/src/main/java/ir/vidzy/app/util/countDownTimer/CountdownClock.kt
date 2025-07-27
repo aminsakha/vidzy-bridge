@@ -160,20 +160,25 @@ class CountDownClock : LinearLayout {
 
 
         when {
-            daysString.length == 2 -> {
+
+            daysString.length == 3 -> {
                 binding.firstDigitDays.animateTextChange((daysString[0].toString()))
                 binding.secondDigitDays.animateTextChange((daysString[1].toString()))
+                binding.thirdDigitDays.animateTextChange((daysString[2].toString()))
+            }
+
+            daysString.length == 2 -> {
+                binding.firstDigitDays.animateTextChange("0")
+                binding.secondDigitDays.animateTextChange((daysString[0].toString()))
+                binding.thirdDigitDays.animateTextChange((daysString[1].toString()))
             }
 
             daysString.length == 1 -> {
                 binding.firstDigitDays.animateTextChange(("0"))
-                binding.secondDigitDays.animateTextChange((daysString[0].toString()))
+                binding.secondDigitDays.animateTextChange("0")
+                binding.thirdDigitDays.animateTextChange((daysString[0].toString()))
             }
 
-            else -> {
-                binding.firstDigitDays.animateTextChange(("3"))
-                binding.secondDigitDays.animateTextChange(("0"))
-            }
         }
 
         when {
@@ -246,6 +251,8 @@ class CountDownClock : LinearLayout {
             binding.firstDigitDays.binding.backUpper.background = digitTopDrawable
             binding.secondDigitDays.binding.frontUpper.background = digitTopDrawable
             binding.secondDigitDays.binding.backUpper.background = digitTopDrawable
+            binding.thirdDigitDays.binding.frontUpper.background = digitTopDrawable
+            binding.thirdDigitDays.binding.backUpper.background = digitTopDrawable
             binding.firstDigitHours.binding.frontUpper.background = digitTopDrawable
             binding.firstDigitHours.binding.backUpper.background = digitTopDrawable
             binding.secondDigitHours.binding.frontUpper.background = digitTopDrawable
@@ -269,6 +276,8 @@ class CountDownClock : LinearLayout {
             binding.firstDigitDays.binding.backLower.background = digitBottomDrawable
             binding.secondDigitDays.binding.frontLower.background = digitBottomDrawable
             binding.secondDigitDays.binding.backLower.background = digitBottomDrawable
+            binding.thirdDigitDays.binding.frontLower.background = digitBottomDrawable
+            binding.thirdDigitDays.binding.backLower.background = digitBottomDrawable
             binding.firstDigitHours.binding.frontLower.background = digitBottomDrawable
             binding.firstDigitHours.binding.backLower.background = digitBottomDrawable
             binding.secondDigitHours.binding.frontLower.background = digitBottomDrawable
@@ -294,6 +303,7 @@ class CountDownClock : LinearLayout {
 
         binding.firstDigitDays.binding.digitDivider.setBackgroundColor(dividerColor)
         binding.secondDigitDays.binding.digitDivider.setBackgroundColor(dividerColor)
+        binding.thirdDigitDays.binding.digitDivider.setBackgroundColor(dividerColor)
         binding.firstDigitHours.binding.digitDivider.setBackgroundColor(dividerColor)
         binding.secondDigitHours.binding.digitDivider.setBackgroundColor(dividerColor)
         binding.firstDigitMinute.binding.digitDivider.setBackgroundColor(dividerColor)
@@ -318,6 +328,7 @@ class CountDownClock : LinearLayout {
 
         binding.firstDigitDays.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
         binding.secondDigitDays.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
+        binding.thirdDigitDays.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
         binding.firstDigitHours.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
         binding.secondDigitHours.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
 
@@ -343,6 +354,8 @@ class CountDownClock : LinearLayout {
         binding.firstDigitHours.binding.backUpperText.setTextColor(textColor)
         binding.secondDigitDays.binding.frontUpperText.setTextColor(textColor)
         binding.secondDigitDays.binding.backUpperText.setTextColor(textColor)
+        binding.thirdDigitDays.binding.frontUpperText.setTextColor(textColor)
+        binding.thirdDigitDays.binding.backUpperText.setTextColor(textColor)
         binding.secondDigitHours.binding.frontUpperText.setTextColor(textColor)
         binding.secondDigitHours.binding.backUpperText.setTextColor(textColor)
 
@@ -364,6 +377,8 @@ class CountDownClock : LinearLayout {
 
         binding.secondDigitDays.binding.frontLowerText.setTextColor(textColor)
         binding.secondDigitDays.binding.backLowerText.setTextColor(textColor)
+        binding.thirdDigitDays.binding.frontLowerText.setTextColor(textColor)
+        binding.thirdDigitDays.binding.backLowerText.setTextColor(textColor)
 
         binding.secondDigitHours.binding.frontLowerText.setTextColor(textColor)
         binding.secondDigitHours.binding.backLowerText.setTextColor(textColor)
@@ -380,79 +395,340 @@ class CountDownClock : LinearLayout {
 
     private fun setDigitTextSize(digitsTextSize: Float) {
 
-        binding.firstDigitDays.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitDays.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitDays.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitDays.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitHours.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitHours.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitHours.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitHours.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitMinute.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitMinute.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitMinute.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitMinute.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitSecond.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitSecond.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitSecond.binding.frontUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitSecond.binding.backUpperText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitDays.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitDays.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitDays.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitDays.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitHours.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitHours.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitHours.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitHours.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitMinute.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitMinute.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitMinute.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitMinute.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitSecond.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.firstDigitSecond.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitSecond.binding.frontLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-        binding.secondDigitSecond.binding.backLowerText.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
+        binding.firstDigitDays.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitDays.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitDays.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitDays.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.thirdDigitDays.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.thirdDigitDays.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitHours.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitHours.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitHours.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitHours.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitMinute.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitMinute.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitMinute.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitMinute.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitSecond.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitSecond.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitSecond.binding.frontUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitSecond.binding.backUpperText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitDays.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitDays.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitDays.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitDays.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.thirdDigitDays.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.thirdDigitDays.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitHours.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitHours.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitHours.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitHours.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitMinute.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitMinute.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitMinute.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitMinute.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitSecond.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.firstDigitSecond.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitSecond.binding.frontLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
+        binding.secondDigitSecond.binding.backLowerText.setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            digitsTextSize
+        )
     }
 
     private fun setHalfDigitHeightAndDigitWidth(halfDigitHeight: Int, digitWidth: Int) {
-        setHeightAndWidthToView(binding.firstDigitDays.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitDays.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitDays.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitDays.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitHours.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitHours.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitHours.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitHours.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitMinute.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitMinute.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitMinute.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitMinute.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitSecond.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitSecond.binding.backUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitSecond.binding.frontUpper, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitSecond.binding.backUpper, halfDigitHeight, digitWidth)
+        setHeightAndWidthToView(
+            binding.firstDigitDays.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitDays.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitDays.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitDays.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.thirdDigitDays.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.thirdDigitDays.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitHours.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitHours.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitHours.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitHours.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitMinute.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitMinute.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitMinute.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitMinute.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitSecond.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitSecond.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitSecond.binding.frontUpper,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitSecond.binding.backUpper,
+            halfDigitHeight,
+            digitWidth
+        )
 
         // Lower
-        setHeightAndWidthToView(binding.firstDigitDays.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitDays.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitDays.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitDays.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitHours.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitHours.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitHours.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitHours.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitMinute.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitMinute.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitMinute.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitMinute.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitSecond.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.firstDigitSecond.binding.backLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitSecond.binding.frontLower, halfDigitHeight, digitWidth)
-        setHeightAndWidthToView(binding.secondDigitSecond.binding.backLower, halfDigitHeight, digitWidth)
+        setHeightAndWidthToView(
+            binding.firstDigitDays.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitDays.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitDays.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitDays.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.thirdDigitDays.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.thirdDigitDays.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitHours.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitHours.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitHours.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitHours.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitMinute.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitMinute.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitMinute.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitMinute.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitSecond.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.firstDigitSecond.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitSecond.binding.frontLower,
+            halfDigitHeight,
+            digitWidth
+        )
+        setHeightAndWidthToView(
+            binding.secondDigitSecond.binding.backLower,
+            halfDigitHeight,
+            digitWidth
+        )
 
         // Dividers
         binding.firstDigitDays.binding.digitDivider.layoutParams.width = digitWidth
         binding.secondDigitDays.binding.digitDivider.layoutParams.width = digitWidth
+        binding.thirdDigitDays.binding.digitDivider.layoutParams.width = digitWidth
         binding.firstDigitHours.binding.digitDivider.layoutParams.width = digitWidth
         binding.secondDigitHours.binding.digitDivider.layoutParams.width = digitWidth
         binding.firstDigitMinute.binding.digitDivider.layoutParams.width = digitWidth
@@ -465,12 +741,14 @@ class CountDownClock : LinearLayout {
         val firstDigitMinuteFrontUpperLayoutParams = view.layoutParams
         firstDigitMinuteFrontUpperLayoutParams.height = halfDigitHeight
         firstDigitMinuteFrontUpperLayoutParams.width = digitWidth
-        binding.firstDigitDays.binding.frontUpper.layoutParams = firstDigitMinuteFrontUpperLayoutParams
+        binding.firstDigitDays.binding.frontUpper.layoutParams =
+            firstDigitMinuteFrontUpperLayoutParams
     }
 
     private fun setAnimationDuration(animationDuration: Int) {
         binding.firstDigitDays.setAnimationDuration(animationDuration.toLong())
         binding.secondDigitDays.setAnimationDuration(animationDuration.toLong())
+        binding.thirdDigitDays.setAnimationDuration(animationDuration.toLong())
         binding.firstDigitHours.setAnimationDuration(animationDuration.toLong())
         binding.secondDigitHours.setAnimationDuration(animationDuration.toLong())
         binding.firstDigitMinute.setAnimationDuration(animationDuration.toLong())
@@ -489,6 +767,8 @@ class CountDownClock : LinearLayout {
         binding.firstDigitDays.binding.backLower.setBackgroundColor(transparent)
         binding.secondDigitDays.binding.frontLower.setBackgroundColor(transparent)
         binding.secondDigitDays.binding.backLower.setBackgroundColor(transparent)
+        binding.thirdDigitDays.binding.frontLower.setBackgroundColor(transparent)
+        binding.thirdDigitDays.binding.backLower.setBackgroundColor(transparent)
         binding.firstDigitHours.binding.frontLower.setBackgroundColor(transparent)
         binding.firstDigitHours.binding.backLower.setBackgroundColor(transparent)
         binding.secondDigitHours.binding.frontLower.setBackgroundColor(transparent)
@@ -531,6 +811,8 @@ class CountDownClock : LinearLayout {
         binding.firstDigitDays.setTypeFace(typeface)
         binding.secondDigitDays.setTypeFace(typeface)
         binding.secondDigitDays.setTypeFace(typeface)
+        binding.thirdDigitDays.setTypeFace(typeface)
+        binding.thirdDigitDays.setTypeFace(typeface)
         binding.firstDigitHours.setTypeFace(typeface)
         binding.firstDigitHours.setTypeFace(typeface)
         binding.secondDigitHours.setTypeFace(typeface)

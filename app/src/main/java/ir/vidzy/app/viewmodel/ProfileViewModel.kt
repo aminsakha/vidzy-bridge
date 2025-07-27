@@ -15,7 +15,6 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
@@ -44,8 +43,6 @@ class ProfileViewModel @Inject constructor(
 
     val profile: MutableLiveData<UserModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
-    val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
-    val dismissAvatarsPopup: MutableLiveData<Boolean> = MutableLiveData()
 
     // favourites
     val favouritesVideos: MutableLiveData<MutableList<Video>> = MutableLiveData()
@@ -66,27 +63,21 @@ class ProfileViewModel @Inject constructor(
         enterProfilePage()
     }
 
-    fun checkUserLogin() {
-        isUserLoggedIn.value = profileRepositoryUseCase.isLoggedIn()
-    }
-
     fun getUserProfile() {
-        viewModelScope.launch {
-            // no need to update from remote because updated in home page
-            profileRepositoryUseCase.getProfile(false).flowOn(Dispatchers.IO).onEach { result ->
-                when (result) {
-                    is Result.Success -> {
-                        notLoggedIn.value = false
-                        profile.value = result.data.toPresentation()
-                    }
-
-                    is Result.Error -> {
-                        if (result.error is Error.NotLoggedIn)
-                            notLoggedIn.value = true
-                    }
+        // no need to update from remote because updated in home page
+        profileRepositoryUseCase.getProfile(false).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    notLoggedIn.value = false
+                    profile.value = result.data.toPresentation()
                 }
-            }.launchIn(viewModelScope)
-        }
+
+                is Result.Error -> {
+                    if (result.error is Error.NotLoggedIn)
+                        isUserLoggedIn.value = true
+                }
+            }
+        }.launchIn(viewModelScope)
     }
 
     fun getUserName(context: Context): String? = profile.value?.getDisplayName(context)
@@ -233,7 +224,7 @@ class ProfileViewModel @Inject constructor(
             when (val result = subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo()) {
                 is Result.Success -> {
                     val purchasedSubscription = result.data
-                    calculateLeagueTimer(purchasedSubscription.remained / 1000)
+                    calculateSubscriptionTimer(purchasedSubscription.remained / 1000)
                     purchasedSubscriptionName.value = purchasedSubscription.name
                 }
 
@@ -259,7 +250,7 @@ class ProfileViewModel @Inject constructor(
     /**
      * Timer calculator
      */
-    private fun calculateLeagueTimer(seconds: Long) {
+    private fun calculateSubscriptionTimer(seconds: Long) {
         val day = TimeUnit.SECONDS.toDays(seconds).toInt()
         val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
         val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
@@ -270,7 +261,7 @@ class ProfileViewModel @Inject constructor(
     fun decreaseRemainingTimer() {
         val decreasedRemainingTimeSeconds = remainTimer.value?.getTimeSec()?.minus(1)
         decreasedRemainingTimeSeconds?.let {
-            calculateLeagueTimer(decreasedRemainingTimeSeconds)
+            calculateSubscriptionTimer(decreasedRemainingTimeSeconds)
         }
 
     }

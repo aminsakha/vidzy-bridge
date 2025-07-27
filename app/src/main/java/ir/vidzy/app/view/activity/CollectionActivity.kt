@@ -11,11 +11,9 @@ import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityCollectionBinding
 import ir.vidzy.app.model.EmptyStateCause
@@ -32,16 +30,12 @@ import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.CollectionListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.CollectionViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -77,7 +71,6 @@ class CollectionActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         closeSoftKey()
-        removeSystemUi(window)
     }
 
     override fun onTrimMemory(level: Int) {
@@ -358,7 +351,6 @@ class CollectionActivity : BaseActivity() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox.searchVideoEditText.text.toString().let { word ->
             searchedAdapter?.clear()
-            removeSystemUi(window)
             closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }

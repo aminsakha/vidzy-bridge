@@ -16,7 +16,6 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.fragment.SettingBaseFragment
 import ir.vidzy.app.view.fragment.SettingChangePasswordFragment
 import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
@@ -116,7 +115,6 @@ class SettingActivity : AppCompatActivity() {
                 SettingViewModel.SettingDialogState.FINISH -> {
                     binding.promotionContent.gone()
                     binding.transparentView.gone()
-                    removeSystemUi(window)
                     settingViewModel.getUserSettings()
                 }
 
@@ -295,6 +293,5 @@ class SettingActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi(window)
     }
 }

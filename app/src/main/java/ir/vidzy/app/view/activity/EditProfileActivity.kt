@@ -21,7 +21,6 @@ import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.loadCircleImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.AgeRangeAdapter
 import ir.vidzy.app.view.adapter.AvatarPagerAdapter
 import ir.vidzy.app.view.widget.Toaster
@@ -57,7 +56,6 @@ class EditProfileActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
 
-        removeSystemUi(window)
     }
 
     private fun initObservers() {
