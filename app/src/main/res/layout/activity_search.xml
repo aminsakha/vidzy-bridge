@@ -69,7 +69,7 @@
                     android:layout_width="@dimen/search_button_width"
                     android:layout_height="match_parent"
                     android:background="@drawable/bg_search_box_button"
-                    android:padding="@dimen/margin_padding_tiny"
+                    android:padding="@dimen/margin_padding_xTiny"
                     app:srcCompat="@drawable/ic_mic_search_white" />
 
                 <EditText

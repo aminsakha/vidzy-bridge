@@ -89,13 +89,14 @@
     <!--Age-->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/ageList"
-        android:layout_width="@dimen/login_age_list_width"
+        android:layout_width="0dp"
         android:layout_height="@dimen/login_age_list_height"
         android:layout_marginLeft="@dimen/margin_padding_xxxLarge"
         android:layout_marginTop="0dp"
         android:layout_marginRight="@dimen/margin_padding_xxxLarge"
         android:fadingEdge="horizontal"
         android:fadingEdgeLength="@dimen/margin_padding_xLarge"
+        app:layout_constraintWidth_percent=".6"
         android:requiresFadingEdge="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

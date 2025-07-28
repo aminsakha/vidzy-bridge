@@ -236,7 +236,6 @@ class HomeActivity : BaseActivity() {
             }
 
             binding.slider.setItemClickListener { _, _, index, _ ->
-                viewModel.sendBannerClickedEvent()
                 handleSliderAction(index)
             }
 
@@ -316,6 +315,8 @@ class HomeActivity : BaseActivity() {
 
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(index)
+        viewModel.sendBannerClickedEvent(banner?.link ?: "")
+
 
 //        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
 //        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="

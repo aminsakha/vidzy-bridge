@@ -159,6 +159,8 @@ dependencies {
     implementation project(path: ':shadowLayout')
     implementation project(path: ':keyboardvisibility')
     implementation project(path: ':logger')
+    implementation project(path: ':blurDialog')
+
 
     //kotlin
     implementation deps.kotlin

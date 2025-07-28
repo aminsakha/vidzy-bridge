@@ -333,7 +333,7 @@ class MainViewModel @Inject constructor(
     }
 
     private fun clickOnMuteUnMuteButtonEvent() {
-        eventManager.clickOnMuteUnMuteButtonEvent()
+        eventManager.clickOnMuteUnMuteButtonEvent("")
     }
 
     fun checkForUpdate() {
