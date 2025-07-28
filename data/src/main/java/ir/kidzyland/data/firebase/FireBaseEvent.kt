@@ -61,12 +61,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR =
             "wrong_or_expired_otp_code_error"
         private const val FIREBASE_SEND_OTP_CODE_AGAIN = "send_otp_code_again"
-        private const val FIREBASE_EMPTY_MOBILE_NUMBER_ERROR = "empty_mobile_number_error"
-        private const val FIREBASE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR =
-            "enter_complete_mobile_number_error"
-        private const val FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR =
-            "enter_mobile_number_with_09_error"
-        private const val FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR = "letter_in_mobile_number_error"
+        private const val FIREBASE_CONFIRM_OTP_CODE = "confirm_otp_code"
+        private const val FIREBASE_MOBILE_NUMBER_ERROR = "mobile_number_error"
         private const val FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE =
             "back_pressed_on_mobil_entry_page"
 
@@ -164,10 +160,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_ENTER_COMPLETE_OTP_CODE_ERROR = "jpiq72"
         private const val AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR = "yfpc85"
         private const val AD_TRACE_SEND_OTP_CODE_AGAIN = "u0wz4x"
-        private const val AD_TRACE_EMPTY_MOBILE_NUMBER_ERROR = "mm4xuo"
-        private const val AD_TRACE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR = "v3mbif"
-        private const val AD_TRACE_ENTER_MOBILE_NUMBER_WITH_09_ERROR = "ol6rf5"
-        private const val AD_TRACE_LETTER_IN_MOBILE_NUMBER_ERROR = "ngql69"
+        private const val AD_TRACE_CONFIRM_OTP_CODE = ""
+        private const val AD_TRACE_MOBILE_NUMBER_ERROR = ""
         private const val AD_TRACE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE = "xy4t5v"
 
         private const val AD_TRACE_OPEN_SEARCH_PAGE = "skh3kz"
@@ -277,28 +271,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED, hashMap)
     }
 
-    fun emptyMobileNumberError() {
-        Logger.d(ANALYTICS_EVENTS, " :emptyMobileNumberError()")
-        sendFirebaseEvent(FIREBASE_EMPTY_MOBILE_NUMBER_ERROR)
-        sendAdTraceEvent(AD_TRACE_EMPTY_MOBILE_NUMBER_ERROR)
-    }
+    fun mobileNumberError(errorType: String) {
+        Logger.d(ANALYTICS_EVENTS, " :mobileNumberError() , error type : $errorType")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, errorType)
+        }
+        sendFirebaseEvent(FIREBASE_MOBILE_NUMBER_ERROR,bundle)
 
-    fun enterCompleteMobileNumberError() {
-        Logger.d(ANALYTICS_EVENTS, " :enterCompleteMobileNumberError()")
-        sendFirebaseEvent(FIREBASE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR)
-        sendAdTraceEvent(AD_TRACE_ENTER_COMPLETE_MOBILE_NUMBER_ERROR)
-    }
-
-    fun enterMobileNumberWith09Error() {
-        Logger.d(ANALYTICS_EVENTS, " :enterMobileNumberWith09Error()")
-        sendFirebaseEvent(FIREBASE_ENTER_MOBILE_NUMBER_WITH_09_ERROR)
-        sendAdTraceEvent(AD_TRACE_ENTER_MOBILE_NUMBER_WITH_09_ERROR)
-    }
-
-    fun letterInMobileNumberError() {
-        Logger.d(ANALYTICS_EVENTS, " :letterInMobileNumberError()")
-        sendFirebaseEvent(FIREBASE_LETTER_IN_MOBILE_NUMBER_ERROR)
-        sendAdTraceEvent(AD_TRACE_LETTER_IN_MOBILE_NUMBER_ERROR)
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = errorType
+        sendAdTraceEvent(AD_TRACE_MOBILE_NUMBER_ERROR,hashMap)
     }
 
     fun backPressedOnMobileEntryPage() {
@@ -341,6 +323,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :sendOTPCodeAgain()")
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE_AGAIN)
         sendAdTraceEvent(AD_TRACE_SEND_OTP_CODE_AGAIN)
+    }
+
+    fun confirmOTPCode() {
+        Logger.d(ANALYTICS_EVENTS, " :confirmOTPCode()")
+        sendFirebaseEvent(FIREBASE_CONFIRM_OTP_CODE)
+        sendAdTraceEvent(AD_TRACE_CONFIRM_OTP_CODE)
     }
 
     fun searchFromCategory() {
@@ -536,10 +524,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
 
-    fun bannerClickedEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :bannerClickedEvent()")
-        sendFirebaseEvent(FIREBASE_BANNER_CLICKED)
-        sendAdTraceEvent(AD_TRACE_FIREBASE_BANNER_CLICKED)
+    fun bannerClickedEvent(bannerLink: String) {
+        Logger.d(ANALYTICS_EVENTS, " :bannerClickedEvent() , bannerLink is :$bannerLink")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, bannerLink)
+        }
+        sendFirebaseEvent(FIREBASE_BANNER_CLICKED, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = bannerLink
+        sendAdTraceEvent(AD_TRACE_FIREBASE_BANNER_CLICKED, hashMap)
     }
 
     fun openListPageErrorEvent() {
@@ -777,10 +771,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_REMOVE_FAVORITE_STORY, hashMap)
     }
 
-    fun clickOnMuteUnMuteButtonEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnMuteUnMuteButtonEvent()")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON)
-        sendAdTraceEvent(AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON)
+    fun clickOnMuteUnMuteButtonEvent(muteState: String) {
+        Logger.d(ANALYTICS_EVENTS, " :clickOnMuteUnMuteButtonEvent() , mute state : $muteState")
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, muteState)
+        }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = muteState
+        sendAdTraceEvent(AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON, hashMap)
     }
 
     fun searchStoryEvent(searchWord: String, searchType: SearchType) {

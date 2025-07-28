@@ -87,7 +87,7 @@ class NewsViewModel @Inject constructor(
     }
 
     fun sendBannerClickedEvent() {
-        eventManager.bannerClickedEvent()
+        eventManager.bannerClickedEvent("")
     }
 
     fun sendSearchFromNewsPage() {

@@ -1438,9 +1438,10 @@ class SingleStoryActivity : BaseActivity() {
 
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_UNKNOWN_ERROR) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
-
+                    viewModel.storyIsLoading.value = false
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_PLAY_SOURCE_ERROR) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                    viewModel.storyIsLoading.value = false
 
                 } else {
                 }

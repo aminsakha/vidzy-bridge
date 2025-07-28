@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.dialog
 
 import android.content.Context
+import android.content.DialogInterface
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,12 +10,16 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
+import fr.tvbarthel.lib.blurdialogfragment.BlurDialogEngine
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.removeSystemUi
 
 open class BaseDialog : DialogFragment() {
 
     var myWindow: Window? = null
+
+    private var mBlurEngine: BlurDialogEngine? = null
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -38,6 +43,26 @@ open class BaseDialog : DialogFragment() {
             e.printStackTrace()
         }
         return super.onCreateView(inflater, container, savedInstanceState)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        mBlurEngine = BlurDialogEngine(activity)
+        mBlurEngine?.apply {
+            setBlurRadius(3)
+            setDownScaleFactor(3f)
+            debug(false)
+            setBlurActionBar(true)
+            setUseRenderScript(true)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+
+        mBlurEngine?.onResume(getRetainInstance());
+
     }
 
     override fun onAttach(context: Context) {
@@ -90,7 +115,17 @@ open class BaseDialog : DialogFragment() {
         myWindow?.let {
             removeSystemUi(it)
         }
+
+        mBlurEngine?.onDetach();
+
         super.onDestroy()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+
+        mBlurEngine?.onDismiss()
+
     }
 
     fun cancelDialog() {

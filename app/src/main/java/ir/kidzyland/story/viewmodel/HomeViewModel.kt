@@ -180,7 +180,7 @@ class HomeViewModel @Inject constructor(
      * toggle music mute-unMute
      */
     fun toggleMainIntro() {
-        clickOnMuteUnMuteButtonEvent()
+        clickOnMuteUnMuteButtonEvent(isMute.value)
         if (isMute.value == false) {
             MusicManager.getInstance().muteMusic()
             setMusicMute(true)
@@ -223,8 +223,9 @@ class HomeViewModel @Inject constructor(
         eventManager.openDownloadPageEvent()
     }
 
-    private fun clickOnMuteUnMuteButtonEvent() {
-        eventManager.clickOnMuteUnMuteButtonEvent()
+    private fun clickOnMuteUnMuteButtonEvent(isMute:Boolean?) {
+        val muteState = if (isMute==true) "unMute" else "mute"
+        eventManager.clickOnMuteUnMuteButtonEvent(muteState)
     }
 
     fun checkForUpdate() {
@@ -279,7 +280,7 @@ class HomeViewModel @Inject constructor(
         eventManager.selectCategoryEvent(category)
     }
 
-    fun sendBannerClickedEvent() {
-        eventManager.bannerClickedEvent()
+    fun sendBannerClickedEvent(bannerLink: String) {
+        eventManager.bannerClickedEvent(bannerLink)
     }
 }

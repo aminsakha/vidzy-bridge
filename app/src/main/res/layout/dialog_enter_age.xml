@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    android:background="@color/dialog_bg_color_white"
     tools:alpha="1">
 
     <eightbitlab.com.blurview.BlurView
@@ -21,7 +20,7 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.Bottom.Dialog.Medium" />
 
-    <View
+<!--    <View
         android:layout_width="0dp"
         android:layout_height="24dp"
         android:layout_marginHorizontal="6dp"
@@ -29,7 +28,7 @@
         android:background="@drawable/shadow_bottom_round"
         app:layout_constraintBottom_toBottomOf="@+id/bgDialogUpdate"
         app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate" />
+        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate" />-->
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bgDialogUpdate"

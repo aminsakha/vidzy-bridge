@@ -257,8 +257,10 @@ class StoryListActivity : BaseActivity() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
+                binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle_night)
             } else {
                 binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)
+                binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle)
             }
         }
 

@@ -405,6 +405,7 @@ class LoginViewModel @Inject constructor(
                     )
             ) {
                 is Result.Success -> {
+                    sendConfirmOTPCode()
                     parentToken = result.data.parentToken ?: ""
                     idToken = result.data.idToken ?: ""
                     getMyChildren()
@@ -709,19 +710,19 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun sendEmptyMobileNumberErrorEvent() {
-        eventManager.emptyMobileNumberError()
+        eventManager.mobileNumberError("emptyMobileNumberError")
     }
 
     private fun sendEnterCompleteMobileNumberErrorEvent() {
-        eventManager.enterCompleteMobileNumberError()
+        eventManager.mobileNumberError("enterCompleteMobileNumberError")
     }
 
     private fun sendEnterMobileNumberWith09ErrorEvent() {
-        eventManager.enterMobileNumberWith09Error()
+        eventManager.mobileNumberError("enterMobileNumberWith09Error")
     }
 
     private fun sendLetterInMobileNumberErrorEvent() {
-        eventManager.letterInMobileNumberError()
+        eventManager.mobileNumberError("letterInMobileNumberError")
     }
 
     private fun sendBackPressedOnMobileEntryPageEvent() {
@@ -748,6 +749,10 @@ class LoginViewModel @Inject constructor(
 
     fun sendOTPCodeAgainEvent() {
         eventManager.sendOTPCodeAgain()
+    }
+
+    private fun sendConfirmOTPCode() {
+        eventManager.confirmOTPCode()
     }
 
     fun sendScreenViewEvent(activityName: String) {
