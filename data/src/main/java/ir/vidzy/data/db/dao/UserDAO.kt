@@ -13,13 +13,13 @@ interface UserDAO {
     fun getUserWithId(id: Int): UserEntity?
 
     @Query("SELECT * FROM UserEntity LIMIT 1")
-    fun getUser(): UserEntity?
+    suspend fun getUser(): UserEntity?
 
     @Delete
     fun removeUser(user: UserEntity)
 
     @Query("DELETE FROM UserEntity")
-    fun removeTable()
+    suspend fun removeTable()
 
     @Query("UPDATE UserEntity SET nick_name = :nickName, age =:age, picture =:avatar")
     fun updateUser(nickName: String, age: Int?, avatar: String?) :Int

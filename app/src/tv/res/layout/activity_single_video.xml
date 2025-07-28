@@ -281,6 +281,22 @@
                 app:layout_constraintRight_toLeftOf="@id/activityInfoDislike"
                 />
 
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/likeCelebrationLottie"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:scaleType="centerInside"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/activityInfoLike"
+                app:layout_constraintLeft_toLeftOf="@id/activityInfoLike"
+                app:layout_constraintRight_toRightOf="@id/activityInfoDislike"
+                app:layout_constraintTop_toBottomOf="@+id/videoImage"
+                android:elevation="10dp"
+                app:lottie_autoPlay="true"
+                app:lottie_repeatCount="2"
+                app:lottie_loop="false"
+                app:lottie_rawRes="@raw/like_celebration" />
+
             <TextView
                 android:id="@+id/videoDescriptionTextView"
                 style="@style/Text.White"
