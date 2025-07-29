@@ -227,6 +227,7 @@ class MainViewModel @Inject constructor(
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
                         } else {
+                            delay(3000)
                             getPromotionBanner(context)
                         }
                     }
