@@ -59,9 +59,6 @@ versions.glide = "4.14.2"
 // POD chat
 versions.eventbus = "3.3.1"
 
-// POD offline stream
-versions.pod_offline_stream = "1.0.3.7-SNAPSHOT"
-
 
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
@@ -184,9 +181,6 @@ deps.glide = glide
 
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 deps.exo_player_extension = "com.google.android.exoplayer:extension-mediasession:$versions.exo_player"
-
-// POD offline stream
-deps.pod_offline_stream_core = "io.github.fanapsoft:offline-stream-progressive-core:$versions.pod_offline_stream"
 
 //cache
 deps.cache = "com.iainconnor:objectcache:$versions.cache"
