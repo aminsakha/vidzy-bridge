@@ -64,7 +64,7 @@ versions.gson = "2.8.6"
 //Network connectivity
 versions.network_connection = "1.0"
 //Database
-versions.room = "2.4.1"
+versions.room = "2.6.1"
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
 //Async

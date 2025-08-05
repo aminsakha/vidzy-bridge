@@ -141,7 +141,7 @@ class SubscriptionActivity : BaseActivity() {
             }, onItemSelectedBackground = {
                 viewModel.selectedBackgroundColor = it
             })
-        binding.subscriptionsList.adapter = adapter
+        subscriptionsList.adapter = adapter
         subscriptionsLoading.gone()
     }
 

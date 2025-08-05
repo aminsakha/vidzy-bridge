@@ -68,13 +68,13 @@ class ProfileViewModel @Inject constructor(
         profileRepositoryUseCase.getProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
-                    notLoggedIn.value = false
+                    isUserLoggedIn.value = true
                     profile.value = result.data.toPresentation()
                 }
 
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
-                        isUserLoggedIn.value = true
+                        isUserLoggedIn.value = false
                 }
             }
         }.launchIn(viewModelScope)
