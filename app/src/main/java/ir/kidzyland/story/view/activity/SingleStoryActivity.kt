@@ -32,8 +32,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_NOTING_FETCH
-import com.fanap.android.offlinestream.util.Constants.ERROR_CODE_TIMEOUT
+import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_TIMEOUT
+import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_UNSPECIFIED
 import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
@@ -1396,7 +1396,7 @@ class SingleStoryActivity : BaseActivity() {
                 } else if (it.getLong(METADATA_KEY_YEAR, 0).toInt() == ERROR_CODE_TIMEOUT) {
                     viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.error_no_network_try_again))
                 } else if (it.getLong(METADATA_KEY_YEAR, 0)
-                        .toInt() == ERROR_CODE_NOTING_FETCH
+                        .toInt() == ERROR_CODE_UNSPECIFIED
                 ) {
 //                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {

@@ -239,8 +239,7 @@ dependencies {
     implementation("com.google.android.exoplayer:exoplayer-hls:2.18.7") // Ensure this is included for HLS support
 
 
-    //POD Offline Stream
-    implementation deps.pod_offline_stream_core
+    //rxjava
     implementation deps.retrofit.rxjava
 
 
