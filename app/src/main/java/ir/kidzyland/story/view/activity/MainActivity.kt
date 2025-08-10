@@ -115,7 +115,7 @@ class MainActivity : BaseActivity() {
         binding.bgImage4.setImageResource(R.drawable.bg_no_anim_low_memory_4)
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }
