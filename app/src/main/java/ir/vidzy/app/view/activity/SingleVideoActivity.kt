@@ -150,7 +150,7 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // check for payment or deep link data
         intent?.data?.apply {

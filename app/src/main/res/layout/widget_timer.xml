@@ -7,7 +7,7 @@
     android:layout_marginBottom="@dimen/margin_padding_xNormal">
 
 
-    <com.asp.fliptimerviewlibrary.CountDownClock
+    <ir.vidzy.app.util.countDownTimer.CountDownClock
         android:id="@+id/timerProgramCountdown"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

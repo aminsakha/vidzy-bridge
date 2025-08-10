@@ -20,7 +20,8 @@ class FavouritesVideoAdapter(
     val objects: MutableList<Video>,
     val onItemClick: (Video, Int) -> Unit,
     val onRemoveClick: (Video, Int) -> Unit,
-    val isActionNeed: Boolean = true
+    val isActionNeed: Boolean = true,
+    val isTvDevice: Boolean
 ) :
     BaseRecyclerAdapter<Video, FavouritesVideoAdapter.DownloadViewHolder>(objects) {
 
@@ -60,9 +61,11 @@ class FavouritesVideoAdapter(
             binding.video = video
 
             //disable touch state for non tv flavors
-            @RequiresApi(Build.VERSION_CODES.O)
-            if (BuildConfig.FLAVOR != "tv") {
-                binding.deleteVideo.focusable = View.NOT_FOCUSABLE
+
+            if (isTvDevice) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    binding.deleteVideo.focusable = View.NOT_FOCUSABLE
+                }
                 binding.deleteVideo.isFocusableInTouchMode = false
             }
 
@@ -81,7 +84,7 @@ class FavouritesVideoAdapter(
             }
 
             binding.tvFocusableItem.setVidzyClickListener {
-                onItemClick(video,position)
+                onItemClick(video, position)
             }
 
         }

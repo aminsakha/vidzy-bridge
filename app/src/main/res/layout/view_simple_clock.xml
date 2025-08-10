@@ -12,14 +12,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content">
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/firstDigitDays"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false" />
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/secondDigitDays"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -28,7 +28,7 @@
             android:clipChildren="false"
             android:clipToPadding="false" />
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/thirdDigitDays"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -59,14 +59,14 @@
         android:layout_marginStart="4dp"
         android:layout_marginLeft="4dp">
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/firstDigitHours"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false" />
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/secondDigitHours"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -97,14 +97,14 @@
         android:layout_marginStart="4dp"
         android:layout_marginLeft="4dp">
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/firstDigitMinute"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false" />
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/secondDigitMinute"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -135,14 +135,14 @@
         android:layout_marginStart="4dp"
         android:layout_marginLeft="4dp">
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/firstDigitSecond"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false" />
 
-        <com.asp.fliptimerviewlibrary.CountDownDigit
+        <ir.vidzy.app.util.countDownTimer.CountDownDigit
             android:id="@+id/secondDigitSecond"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

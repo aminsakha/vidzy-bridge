@@ -12,6 +12,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFavouritesBinding
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.isTVDevice
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
@@ -99,7 +100,7 @@ class FavouritesActivity : AppCompatActivity() {
             DialogManager.showUnFavDialog(this, video.thumbnail, onRemoveClick = {
                 viewModel.removeFromFavourites(video.entityId, video.postId)
             })
-        })
+        }, isTvDevice = isTVDevice())
         binding.favouritesRecyclerView.adapter = adapter
 
         binding.toolBar.backButton.setVidzyClickListener {

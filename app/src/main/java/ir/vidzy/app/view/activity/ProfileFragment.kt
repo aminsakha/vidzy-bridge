@@ -21,6 +21,7 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.isTVDevice
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -196,7 +197,8 @@ class ProfileFragment : BaseFragment() {
                     showSingleActivity(video)
                 }, onRemoveClick = { video, i ->
                     showUnFaveDialog(video)
-                })
+                }, isTvDevice = activity?.isTVDevice() ?: false
+            )
         favouritesRecyclerView.adapter = adapter
     }
 
