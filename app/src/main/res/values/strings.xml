@@ -183,7 +183,7 @@
     <string name="single_download_video">دانلود</string>
     <string name="single_is_download_video">دانلود شده</string>
     <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
-    <string name="single_related_video"> کارتون های مرتبط :</string>
+    <string name="single_related_video"> کارتون های پیشنهادی :</string>
 
 
     <!--play activity-->
