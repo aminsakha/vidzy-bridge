@@ -202,22 +202,11 @@ ext.versions = versions
 //Repositories
 static def addRepos(RepositoryHandler handler) {
     handler.maven { url 'https://maven.myket.ir' }
-    handler.maven { url "https://maven.google.com" }
     handler.google()
     handler.mavenCentral()
-    handler.mavenLocal()
     handler.maven { url "https://jitpack.io" }
-    handler.maven {
-        url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'
-    }
-
-
-    // POD' stream
-    handler.maven {
-        url "https://s01.oss.sonatype.org/content/repositories/snapshots/"
-    }
-
-
+    handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'}
+    handler.maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
 }
 
 ext.addRepos = this.&addRepos

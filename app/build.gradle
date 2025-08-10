@@ -10,9 +10,9 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 8
+def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 1
+def versionDebug = 2
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -37,6 +37,15 @@ android {
         renderscriptSupportModeEnabled true
 
         multiDexEnabled true
+
+        compileOptions {
+            sourceCompatibility JavaVersion.VERSION_17
+            targetCompatibility JavaVersion.VERSION_17
+        }
+
+        kotlinOptions {
+            jvmTarget = '17'
+        }
     }
 
     signingConfigs {

@@ -24,6 +24,15 @@ android {
         buildConfigField "String", "TESTER_USERNAME", TESTER_USERNAME
         buildConfigField "String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN
 
+
+        compileOptions {
+            sourceCompatibility JavaVersion.VERSION_17
+            targetCompatibility JavaVersion.VERSION_17
+        }
+
+        kotlinOptions {
+            jvmTarget = '17'
+        }
     }
 
 
