@@ -148,7 +148,7 @@ fun ImageView.loadStoryImage(
                 override fun onLoadFailed(
                     e: GlideException?,
                     model: Any?,
-                    target: Target<Drawable>?,
+                    target: Target<Drawable?>,
                     isFirstResource: Boolean
                 ): Boolean {
                     // crash on stories with no image when activity destroy
@@ -158,10 +158,10 @@ fun ImageView.loadStoryImage(
                 }
 
                 override fun onResourceReady(
-                    resource: Drawable?,
-                    model: Any?,
-                    target: Target<Drawable>?,
-                    dataSource: DataSource?,
+                    resource: Drawable,
+                    model: Any,
+                    target: Target<Drawable?>?,
+                    dataSource: DataSource,
                     isFirstResource: Boolean
                 ): Boolean {
                     return false
@@ -216,7 +216,7 @@ fun ImageView.loadImageWithRoundedCornersLarge(
                 override fun onLoadFailed(
                     e: GlideException?,
                     model: Any?,
-                    target: Target<Drawable>?,
+                    target: Target<Drawable?>,
                     isFirstResource: Boolean
                 ): Boolean {
                     val runnable = Runnable {
@@ -227,10 +227,10 @@ fun ImageView.loadImageWithRoundedCornersLarge(
                 }
 
                 override fun onResourceReady(
-                    resource: Drawable?,
-                    model: Any?,
-                    target: Target<Drawable>?,
-                    dataSource: DataSource?,
+                    resource: Drawable,
+                    model: Any,
+                    target: Target<Drawable?>?,
+                    dataSource: DataSource,
                     isFirstResource: Boolean
                 ): Boolean {
                     return false

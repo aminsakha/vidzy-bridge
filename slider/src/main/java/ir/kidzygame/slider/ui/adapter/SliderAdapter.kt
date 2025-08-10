@@ -90,7 +90,7 @@ class SliderAdapter(
                     override fun onLoadFailed(
                         e: GlideException?,
                         model: Any?,
-                        target: Target<Drawable>?,
+                        target: Target<Drawable?>,
                         isFirstResource: Boolean,
                     ): Boolean {
                         if (requestImageCounter < 3) {
@@ -102,10 +102,10 @@ class SliderAdapter(
                     }
 
                     override fun onResourceReady(
-                        resource: Drawable?,
-                        model: Any?,
-                        target: Target<Drawable>?,
-                        dataSource: DataSource?,
+                        resource: Drawable,
+                        model: Any,
+                        target: Target<Drawable?>?,
+                        dataSource: DataSource,
                         isFirstResource: Boolean,
                     ): Boolean {
                         requestImageCounter = 0
