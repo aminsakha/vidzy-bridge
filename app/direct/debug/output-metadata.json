@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "artifactType": {
     "type": "APK",
     "kind": "Directory"
@@ -10,9 +10,11 @@
     {
       "type": "SINGLE",
       "filters": [],
-      "versionCode": 505,
-      "versionName": "0.5.5.direct.4.debug",
-      "outputFile": "Vidzy_0.5.5_505-direct-debug.apk"
+      "attributes": [],
+      "versionCode": 50200,
+      "versionName": "Vidzy_5.2.0.direct.debug.2",
+      "outputFile": "Vidzy_5.2.0.direct.debug.2_50200.apk"
     }
-  ]
+  ],
+  "elementType": "File"
 }
