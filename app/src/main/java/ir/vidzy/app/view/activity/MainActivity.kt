@@ -99,7 +99,7 @@ class MainActivity : BaseActivity() {
         initObservers()
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }

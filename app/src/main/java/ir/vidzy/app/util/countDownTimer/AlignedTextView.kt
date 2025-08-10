@@ -1,4 +1,4 @@
-package com.asp.fliptimerviewlibrary
+package ir.vidzy.app.util.countDownTimer
 
 import android.content.Context
 import android.graphics.Canvas

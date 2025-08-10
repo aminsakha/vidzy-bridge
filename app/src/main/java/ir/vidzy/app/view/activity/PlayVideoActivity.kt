@@ -142,7 +142,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         return super.onKeyDown(keyCode, event)
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // check for payment or deep link data
         intent?.data?.apply {

@@ -138,6 +138,7 @@ android {
     buildFeatures {
         dataBinding = true
         viewBinding = true
+        aidl true
     }
 
     viewBinding {
@@ -145,14 +146,15 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
 
     testOptions.unitTests {
         includeAndroidResources = true
     }
+    namespace 'ir.vidzy.app'
 }
 
 kapt {
@@ -237,9 +239,6 @@ dependencies {
     implementation deps.eventbus
 
 
-    //blur view
-    implementation deps.blur_view
-
     // bazaar in app billing
     bazaarImplementation deps.bazaar
     implementation deps.bazaar_auth
@@ -258,7 +257,6 @@ dependencies {
     implementation deps.play_store_review_ktx
 
 
-    implementation "jp.wasabeef:blurry:4.0.1"
     implementation deps.persian_date
 
 
