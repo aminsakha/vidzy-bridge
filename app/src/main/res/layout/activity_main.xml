@@ -47,7 +47,6 @@
                 android:id="@+id/profileSelectedBackground"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:alpha="0"
                 android:background="@drawable/bg_selected_home_bav_bar"
                 app:layout_constraintBottom_toBottomOf="@id/btnShowProfile"
                 app:layout_constraintLeft_toLeftOf="@id/btnShowProfile"
@@ -77,8 +76,8 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/btnShowProfile"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/home_main_menu_size"
+                android:layout_height="@dimen/home_main_menu_size"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
                 android:layout_marginTop="@dimen/margin_padding_xTiny"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -97,8 +96,8 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/btnShowHome"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="@dimen/home_main_menu_size"
+                android:layout_height="@dimen/home_main_menu_size"
                 app:layout_constraintLeft_toRightOf="@id/btnShowProfile"
                 app:layout_constraintRight_toLeftOf="@id/btnShowDownloads"
                 app:layout_constraintTop_toTopOf="@id/btnShowProfile"
@@ -117,9 +116,9 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/btnShowDownloads"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginRight="@dimen/margin_padding_normal"
+                android:layout_width="@dimen/home_main_menu_size"
+                android:layout_height="@dimen/home_main_menu_size"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="@id/btnShowProfile"
                 app:srcCompat="@drawable/ic_download" />

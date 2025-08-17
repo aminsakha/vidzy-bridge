@@ -178,10 +178,14 @@ class PromotionDialog : BaseDialog() {
                     Logger.d("promotion", "state is : STATE_READY")
                     binding.dataLoading.gone()
                 }
-                if (playbackState == STATE_ENDED){
+                if (playbackState == STATE_ENDED) {
                     if (::onEndPromotionBanner.isInitialized)
                         onEndPromotionBanner()
-                    dismiss()
+                    try {
+                        dismiss()
+                    } catch (e: Exception) {
+                        Logger.d(e.message.toString())
+                    }
                 }
             }
         })

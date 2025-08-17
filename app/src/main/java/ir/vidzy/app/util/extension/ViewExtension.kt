@@ -4,7 +4,6 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.TypedValue
@@ -14,13 +13,10 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
-import androidx.annotation.RequiresApi
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.ui.StyledPlayerView
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
@@ -147,38 +143,43 @@ fun View.setMargins(
     rightMarginPx: Int? = null,
     bottomMarginPx: Int? = null
 ) {
-    if (layoutParams is ViewGroup.MarginLayoutParams) {
-        val params = layoutParams as ViewGroup.MarginLayoutParams
-        leftMarginPx?.run { params.leftMargin = leftMarginPx }
-        topMarginPx?.run { params.topMargin = topMarginPx }
-        rightMarginPx?.run { params.rightMargin = rightMarginPx }
-        bottomMarginPx?.run { params.bottomMargin = bottomMarginPx }
-        requestLayout()
+    (layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+        leftMarginPx?.let { params.leftMargin = it }
+        topMarginPx?.let { params.topMargin = it }
+        rightMarginPx?.let { params.rightMargin = it }
+        bottomMarginPx?.let { params.bottomMargin = it }
+
+        try {
+            post {
+                requestLayout()
+            }
+        } catch (e: Exception) {
+            // Handle case where view is not attached to hierarchy
+            Logger.e(exception = e)
+        }
+    } ?: run {
+        Logger.d("ViewExtensions", "View does not have MarginLayoutParams")
     }
 }
 
 
-infix fun View.startToStartOf(target: View) {
-    ConstraintSet().apply {
-        clone(parent as ConstraintLayout)
-        connect(id, ConstraintSet.START, target.id, ConstraintSet.START)
-        applyTo(parent as ConstraintLayout)
-    }
-}
+fun ConstraintLayout.topToBottomOf(sourceView: View, targetView: View) {
 
-infix fun View.endToEndOf(target: View) {
-    ConstraintSet().apply {
-        clone(parent as ConstraintLayout)
-        connect(id, ConstraintSet.END, target.id, ConstraintSet.END)
-        applyTo(parent as ConstraintLayout)
-    }
-}
+    try {
+        // Ensure both views have valid IDs
+        if (sourceView.id == View.NO_ID) sourceView.id = View.generateViewId()
+        if (targetView.id == View.NO_ID) targetView.id = View.generateViewId()
 
-infix fun View.topToBottomOf(target: View) {
-    ConstraintSet().apply {
-        clone(parent as ConstraintLayout)
-        connect(id, ConstraintSet.TOP, target.id, ConstraintSet.BOTTOM)
-        applyTo(parent as ConstraintLayout)
+        ConstraintSet().apply {
+            clone(this@topToBottomOf)
+            connect(
+                sourceView.id, ConstraintSet.TOP,
+                targetView.id, ConstraintSet.BOTTOM
+            )
+            applyTo(this@topToBottomOf)
+        }
+    } catch (e: Exception) {
+        Logger.e(e)
     }
 }
 

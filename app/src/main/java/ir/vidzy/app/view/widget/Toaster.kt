@@ -1,14 +1,28 @@
 package ir.vidzy.app.view.widget
 
+import android.app.Activity
 import android.content.Context
-import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Toast
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.WidgetToasterBinding
+import ir.vidzy.app.util.extension.show
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 object Toaster {
 
@@ -31,7 +45,6 @@ object Toaster {
     ) {
 
         val now = System.currentTimeMillis()
-        var xOffset = 0
         if (now < lastTimeStamp + lastDuration) {
             toast?.cancel()
         }
@@ -43,28 +56,47 @@ object Toaster {
         }
         val binding: WidgetToasterBinding =
             WidgetToasterBinding.inflate(LayoutInflater.from(context))
+        if (context is Activity)
+            handleToastEdgeToEdge(binding.root, context)
         binding.toasterParent.setBackgroundResource(toasterBg)
         binding.toastMessage.text = message
         binding.toastMessage.setTextColor(context.resources.getColor(textColor))
         binding.toasterIcon.setImageResource(iconRes)
 
-        // add x offset to left of toast because os can't detect full screen flag and
-        // show toast in center of screen
-        xOffset = if (isFullScreen) {
-            context.resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)
-        } else {
-            0
-        }
-
-        toast = Toast(context).apply {
-            this.view = binding.root
-            setGravity(
-                Gravity.TOP,
-                xOffset,
-                context.resources.getDimensionPixelSize(R.dimen.margin_padding_large)
+        if (context is Activity)
+            context.window.addContentView(
+                binding.root,
+                ViewGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
             )
-            this.duration = duration
-            show()
+
+        YoYo.with(Techniques.BounceInDown)
+            .duration(500)
+            .onStart {
+                try {
+                    binding.root.show()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+            .playOn(binding.root)
+
+
+        CoroutineScope(Dispatchers.Main + SupervisorJob()).launch {
+            delay(lastDuration)
+            runCatching {
+                YoYo.with(Techniques.FadeOutUp)
+                    .duration(300)
+                    .onEnd {
+                        runCatching {
+                            (binding.root.parent as? ViewGroup)?.removeView(binding.root)
+                        }.onFailure {
+                            it.printStackTrace()
+                        }
+                    }
+                    .playOn(binding.root)
+            }.onFailure {
+                it.printStackTrace()
+            }
         }
     }
 
@@ -145,6 +177,20 @@ object Toaster {
             notLoginTxt,
             iconRes = R.drawable.ic_toast_login
         )
+    }
+
+
+    private fun handleToastEdgeToEdge(view: View, activity: Activity) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                activity.resources.getDimension(R.dimen.margin_padding_large).toInt(),
+                systemBars.top,
+                activity.resources.getDimension(R.dimen.margin_padding_large).toInt(),
+                systemBars.bottom
+            )
+            insets
+        }
     }
 
 }

@@ -180,13 +180,15 @@ class ProfileViewModel @Inject constructor(
     /**
      * Background music initialization
      */
-    fun initializeBackgroundMusicState(context: Context) {
-        initializeMediaPlayer(context)
-        isMute.value = baseRepositoryUseCase.readMusicState()
-        if (isMute.value!!)
-            muteBackgroundMusic()
-        else
-            unMuteBackgroundMusic()
+    fun initializeBackgroundMusicState(context: Context?) {
+        context?.let {
+            initializeMediaPlayer(it)
+            isMute.value = baseRepositoryUseCase.readMusicState()
+            if (isMute.value!!)
+                muteBackgroundMusic()
+            else
+                unMuteBackgroundMusic()
+        }
 
     }
 

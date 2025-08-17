@@ -1,37 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/toasterParent"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_toaster"
-    android:gravity="center"
-    android:orientation="horizontal"
-    android:layout_marginLeft="@dimen/margin_padding_small"
-    android:layout_marginRight="@dimen/margin_padding_small"
-    android:layout_marginTop="@dimen/margin_padding_small"
-    android:paddingLeft="@dimen/margin_padding_xNormal"
-    android:paddingTop="@dimen/margin_padding_xSmall"
-    android:paddingRight="@dimen/margin_padding_xNormal"
-    android:paddingBottom="@dimen/margin_padding_xSmall">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_gravity="top|center"
+    android:padding="@dimen/margin_padding_xNormal"
+    android:visibility="invisible">
 
-    <!--text-->
-    <TextView
-        style="@style/Text.White"
-        android:id="@+id/toastMessage"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/toasterParent"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        android:layout_weight="1"
-        android:textSize="@dimen/text_size_xNormal"
+        android:layout_gravity="center"
         android:gravity="center"
-        tools:text="ksddddsjhasdsdasasasdasasasddadsgkdjshh" />
+        android:orientation="horizontal"
+        android:padding="@dimen/margin_padding_normal"
+        tools:background="@drawable/bg_toaster">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/toasterIcon"
-        android:layout_width="@dimen/toaster_icon_size"
-        android:layout_height="@dimen/toaster_icon_size"
-        app:srcCompat="@drawable/ic_toast_info" />
+        <!--text-->
+        <TextView
+            android:id="@+id/toastMessage"
+            style="@style/Text.White"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="@dimen/text_size_xNormal"
+            tools:text="gh" />
 
-</LinearLayout>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/toasterIcon"
+            android:layout_width="@dimen/toaster_icon_size"
+            android:layout_height="@dimen/toaster_icon_size"
+            app:srcCompat="@drawable/ic_toast_info" />
+
+    </LinearLayout>
+
+</FrameLayout>

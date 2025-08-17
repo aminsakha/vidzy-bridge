@@ -34,6 +34,8 @@ class PurchaseHistoryActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityPurchaseHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         initViews()
         initObservers()
