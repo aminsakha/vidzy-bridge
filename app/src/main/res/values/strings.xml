@@ -108,6 +108,8 @@
 
     <!--Home-->
     <string name="home_page_edit_text_hint">نام کارتون</string>
+    <string name="fragment_home_not_found_search">"نتیجه ای یافت نشد. "</string>
+
 
     <!--edit profile-->
     <string name="dialog_update_buy_subscription">خرید اشتراک</string>
@@ -403,6 +405,10 @@
     <!--voice detection-->
     <string name="voice_detection_not_active">تشخیص صدا فعال نیست</string>
     <string name="voice_detection_video_name">اسم ویدیو رو بگو</string>
+
+    <!--must login -->
+    <string name="must_login_dialog_action">ورود / ثبت نام</string>
+    <string name="must_login_description">برای مشاهده کارتون لطفا وارد شو</string>
 
 
 </resources>

@@ -65,6 +65,8 @@ class GridVideoListActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityGridVideoListBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         handleActivityTypeIntent()
         initViews()
@@ -98,7 +100,7 @@ class GridVideoListActivity : BaseActivity() {
         binding.videosList.itemAnimator = DefaultItemAnimator()
         binding.videosList.setHasFixedSize(true)
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_xTiny) - rowCount * resources.getDimensionPixelSize(
+            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) - rowCount * resources.getDimensionPixelSize(
                 R.dimen.margin_padding_normal
             )) / rowCount
         binding.videosList.adapter =

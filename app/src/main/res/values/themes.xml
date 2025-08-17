@@ -1,20 +1,40 @@
 <resources xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="VidzyBase" parent="Theme.MaterialComponents.NoActionBar">
+    <style name="VidzyBase" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowBackground">@color/primary_color_purple_500</item>
         <item name="colorPrimary">@color/primary_color</item>
         <item name="colorPrimaryDark">@color/primary_color_dark</item>
         <item name="colorAccent">@color/color_accent</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowTranslucentStatus">false</item>
-        <item name="android:statusBarColor">@color/primary_color_purple_500</item>
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:statusBarColor">@color/white</item>
         <!--  Disable night mode   -->
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
+
+        <!--for otp view library-->
+        <item name="otpViewStyle">@style/OtpWidget.OtpView</item>
+
+        <item name="colorControlNormal">@color/black</item>
+        <item name="colorControlActivated">@color/color_accent</item>
+        <item name="colorControlHighlight">@color/gray200</item>
+
+
     </style>
 
     <style name="Vidzy" parent="VidzyBase" />
 
-    <style name="Vidzy.Splash">
-        <item name="android:windowBackground">@drawable/bg_splash</item>
+    <style name="Vidzy.FullScreen">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="Vidzy.FullScreen.Splash">
+        <item name="android:statusBarColor">@color/primary_color_purple_500</item>
+        <item name="android:windowBackground">@color/primary_color_purple_500</item>    </style>
+
+    <style name="Vidzy.Activity">
+        <item name="android:navigationBarColor">@color/white</item>
     </style>
 
 

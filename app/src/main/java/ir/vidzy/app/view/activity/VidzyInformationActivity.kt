@@ -13,7 +13,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.viewmodel.VidzyInformationViewModel
 
 @AndroidEntryPoint
-class VidzyInformationActivity : AppCompatActivity() {
+class VidzyInformationActivity : BaseActivity() {
 
     companion object {
 
@@ -45,6 +45,7 @@ class VidzyInformationActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityVidzyInformationBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         handleActivityTypeIntent()
         initViews()

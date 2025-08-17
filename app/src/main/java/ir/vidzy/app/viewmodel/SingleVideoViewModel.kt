@@ -11,7 +11,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
@@ -111,7 +110,10 @@ class SingleVideoViewModel @Inject constructor(
     fun isVideoFaved(): Boolean = videoModel.isFaved
 
 
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+    fun isNotUserLoggedIn(): Boolean {
+        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
+        return notLoggedIn.value ?: true
+    }
 
     fun isUserActivityDataLoaded() = this.activityInfoModel.value != null
 
@@ -225,19 +227,6 @@ class SingleVideoViewModel @Inject constructor(
 
     fun userCanWatch(entityId: Long) {
 
-
-        if (!isLoggedIn()) {
-            needTryAgainToWatch.value = false
-            needPremiumSubscriptionToWatch.value = false
-            return
-        }
-
-        if (!isLoggedIn()) {
-            stopLoading()
-            return
-        }
-
-
         startLoading()
         lastRegisterJob = viewModelScope.launch {
             when (val result = videoRepositoryUseCase.registerVideoForStream(
@@ -251,6 +240,12 @@ class SingleVideoViewModel @Inject constructor(
 
                 is Result.Error -> {
                     when (result.error) {
+                        Error.NotLoggedIn -> {
+                            needTryAgainToWatch.value = false
+                            needPremiumSubscriptionToWatch.value = false
+                            stopLoading()
+                        }
+
                         Error.NotFound -> {
                             needTryAgainToWatch.value = true
                             errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
@@ -308,6 +303,10 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun switchFavStatus() {
+
+        if (isNotUserLoggedIn())
+            return
+
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.please_wait)
             return
@@ -413,64 +412,64 @@ class SingleVideoViewModel @Inject constructor(
 
 
     fun likeOrRemoveProduct() {
-        if (isLoggedIn()) {
-            activityInfoModel.value?.let { activityInfoModel ->
-                viewModelScope.launch {
-                    when (val result =
-                        if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
-                            activityInfoModel.postId
-                        ) else videoRepositoryUseCase.likeProduct(
-                            activityInfoModel.postId
-                        ).also { isActivityInfoIsLoading.value = false }) {
-                        is Result.Success -> {
-                            if (activityInfoModel.liked)
-                                activityInfoModel.removeLike()
-                            else
-                                activityInfoModel.like()
 
-                            this@SingleVideoViewModel.activityInfoModel.value = activityInfoModel
-                        }
+        if (isNotUserLoggedIn())
+            return
 
-                        is Result.Error -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
+        activityInfoModel.value?.let { activityInfoModel ->
+            viewModelScope.launch {
+                when (val result =
+                    if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
+                        activityInfoModel.postId
+                    ) else videoRepositoryUseCase.likeProduct(
+                        activityInfoModel.postId
+                    ).also { isActivityInfoIsLoading.value = false }) {
+                    is Result.Success -> {
+                        if (activityInfoModel.liked)
+                            activityInfoModel.removeLike()
+                        else
+                            activityInfoModel.like()
+
+                        this@SingleVideoViewModel.activityInfoModel.value = activityInfoModel
+                    }
+
+                    is Result.Error -> {
+                        errorEvent.value = result.error.toEvent()
                     }
                 }
             }
-        } else {
-            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 
 
     fun dislikeOrRemoveProduct() {
-        if (isLoggedIn()) {
-            activityInfoModel.value?.let { activityInfoModel ->
-                viewModelScope.launch {
-                    when (val result =
-                        if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
-                            activityInfoModel.postId
-                        ) else videoRepositoryUseCase.dislikeProduct(
-                            activityInfoModel.postId
-                        )
-                            .also { isActivityInfoIsLoading.value = false }) {
-                        is Result.Success -> {
-                            if (activityInfoModel.disliked)
-                                activityInfoModel.removeDisLike()
-                            else
-                                activityInfoModel.disLike()
 
-                            this@SingleVideoViewModel.activityInfoModel.value = activityInfoModel
-                        }
+        if (isNotUserLoggedIn())
+            return
 
-                        is Result.Error -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
+        activityInfoModel.value?.let { activityInfoModel ->
+            viewModelScope.launch {
+                when (val result =
+                    if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
+                        activityInfoModel.postId
+                    ) else videoRepositoryUseCase.dislikeProduct(
+                        activityInfoModel.postId
+                    )
+                        .also { isActivityInfoIsLoading.value = false }) {
+                    is Result.Success -> {
+                        if (activityInfoModel.disliked)
+                            activityInfoModel.removeDisLike()
+                        else
+                            activityInfoModel.disLike()
+
+                        this@SingleVideoViewModel.activityInfoModel.value = activityInfoModel
+                    }
+
+                    is Result.Error -> {
+                        errorEvent.value = result.error.toEvent()
                     }
                 }
             }
-        } else {
-            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 

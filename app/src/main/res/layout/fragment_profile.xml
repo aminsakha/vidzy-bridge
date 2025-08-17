@@ -26,6 +26,7 @@
         >
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/profileScrollViewHolder"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -306,6 +307,21 @@
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
                 app:layout_constraintRight_toRightOf="@id/userFavouritesHolder"
                 app:layout_constraintTop_toBottomOf="@id/favouritesTitle" />
+
+            <com.facebook.shimmer.ShimmerFrameLayout
+                android:id="@+id/shimmerFrameLayout"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:elevation="4dp"
+                android:background="@color/primary_color_purple_50"
+                android:paddingBottom="@dimen/margin_padding_tiny"
+                app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
+                app:layout_constraintRight_toRightOf="@id/userFavouritesHolder"
+                app:layout_constraintTop_toBottomOf="@id/favouritesTitle"
+                app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView">
+
+            </com.facebook.shimmer.ShimmerFrameLayout>
 
             <androidx.constraintlayout.widget.Group
                 android:id="@+id/favoritesGroup"

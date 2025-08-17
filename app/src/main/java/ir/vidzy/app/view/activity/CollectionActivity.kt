@@ -62,6 +62,8 @@ class CollectionActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityCollectionBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         initViews()
         initObservers()

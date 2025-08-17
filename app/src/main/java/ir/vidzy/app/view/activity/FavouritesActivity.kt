@@ -23,7 +23,7 @@ import ir.vidzy.app.viewmodel.FavouritesViewModel
 
 
 @AndroidEntryPoint
-class FavouritesActivity : AppCompatActivity() {
+class FavouritesActivity : BaseActivity() {
 
     companion object {
 
@@ -42,6 +42,7 @@ class FavouritesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityFavouritesBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initViews()
         initObservers()

@@ -105,6 +105,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         binding = ActivityPlayVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         handleIntentData()
         initViews()

@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.widget.Toast
@@ -98,6 +97,8 @@ class SingleVideoActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySingleVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         handleIntentData()
         initViews()
@@ -174,19 +175,7 @@ class SingleVideoActivity : BaseActivity() {
         )
 
         binding.playVideoButton.setVidzyClickListener {
-            if (viewModel.needTryAgainToWatch.value == false) {
-                viewModel.sendClickOnPlayButtonEvent()
-                if (viewModel.isLoggedIn())
-                    if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
-                        PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
-                    else
-                        PlayVideoActivity.showVideo(this, viewModel.videoModel)
-                else {
-                    showMustLoginDialog()
-                }
-            } else {
-                viewModel.checkWatchingAndGetRelativeVideos()
-            }
+            handleClickOnPlayVideoButton()
         }
 
         binding.buySubscriptionButton.setVidzyClickListener {
@@ -214,11 +203,6 @@ class SingleVideoActivity : BaseActivity() {
 
         // fav
         binding.btnFav.setVidzyClickListener {
-            if (!viewModel.isLoggedIn()) {
-                showLoginActivity(true)
-                return@setVidzyClickListener
-            }
-
             viewModel.switchFavStatus()
         }
 
@@ -234,46 +218,11 @@ class SingleVideoActivity : BaseActivity() {
 
         // download
         binding.downloadBtn.setVidzyClickListener {
-            Log.d("downloadVideoFile", "setVidzyClickListener ")
-            viewModel.apply {
-                sendClickOnDownloadIcon(videoModel.title)
-            }
-            if (!viewModel.isLoggedIn()) {
-                showLoginActivity(true)
-                return@setVidzyClickListener
-            }
-
-            //check android 13 notification
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(
-                        this,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) !=
-                    PackageManager.PERMISSION_GRANTED
-                ) {
-                    Logger.d("DownloadVideoActivity", "PERMISSION_GRANTED")
-                    requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    return@setVidzyClickListener
-                }
-            }
-            var isExist = false
-            fetch?.getDownloads() { downloads ->
-                for (download in downloads) {
-                    if (download.extras.getString(
-                            DownloadForegroundService.VIDEO_HASH,
-                            ""
-                        ) == viewModel.videoModel.videoHash
-                    ) {
-                        isExist = true
-                        break
-                    }
-                }
-                viewModel.isVideoExitInDownloadList.value = isExist
-            }
+            handleClickOnDownloadButton()
         }
 
         // relative videos
-        initRelativeVideosList()
+        initRelativeVideosViews()
 
         binding.activityInfoLike?.root?.setVidzyClickListener {
             viewModel.likeOrRemoveProduct()
@@ -285,12 +234,294 @@ class SingleVideoActivity : BaseActivity() {
 
     }
 
+    /**
+     * Observers
+     */
+    private fun initObservers() {
+
+        viewModel.notLoggedIn.observe(this) {
+            if (it) {
+                showMustLoginDialog()
+            }
+        }
+
+        viewModel.loading.observe(this) {
+            if (it)
+                binding.playVideoLoading.show()
+            else
+                binding.playVideoLoading.gone()
+        }
+
+        viewModel.isActivityInfoIsLoading.observe(this) {
+            handleActivityInfoViews(it)
+        }
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
+            } else {
+                binding.usageTimerLockView.root.gone()
+            }
+        }
+
+        viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
+            handleDownloadedVideo(isDownloaded)
+        }
+
+        viewModel.isVideoExitInDownloadList.observe(this) {
+            if (it)
+                Toaster.message(this, R.string.single_video_video_is_exist, Toast.LENGTH_LONG)
+            else {
+                showDownloadConfirmationDialog()
+            }
+        }
+
+        viewModel.isPermitToDownload.observe(this) { isPermitToDownload ->
+
+            if (isPermitToDownload) {
+
+                viewModel.sendStartDownloadVideo()
+
+                Logger.d("download link is :  $isPermitToDownload")
+                binding.downloadLoading.gone()
+                binding.downloadBtn.unFade()
+
+
+                val downloadIntent =
+                    Intent(this, DownloadForegroundService::class.java)
+
+                downloadIntent.putExtra(
+                    DOWNLOAD_COMMAND_KEY,
+                    DOWNLOAD_COMMAND_START
+                )
+
+                downloadIntent.putExtra(
+                    DOWNLOAD_VIDEO_MODEL_KEY,
+                    viewModel.videoModel.toDomain(
+                        downloadState = DownloadState.IS_DOWNLOADING,
+                        downloadedBytes = 0,
+                        size = 0,
+                        ""
+                    )
+                )
+
+                applicationContext.startDownloadService(downloadIntent)
+            }
+        }
+
+        viewModel.needDownloadPremiumService.observe(this) {
+            DialogManager.showNeedPremiumDialog(
+                this,
+                getString(R.string.dialog_need_premium_description_download),
+                getString(R.string.dialog_need_premium_tittle_download),
+
+                onAction = {
+                    viewModel.sendClickOnYesPremiumDownloadDialog()
+                    SubscriptionActivity.showSubscription(
+                        this,
+                        BuildConfig.PAYMENT_REDIRECT_URL
+                    )
+                    finish()
+                }, onCancel = {
+                    viewModel.sendClickOnNoPremiumDownloadDialog()
+                })
+        }
+
+        viewModel.userCanWatch.observe(this) { (needTryAgainToWatch, needPremiumSubscriptionToWatch) ->
+            handleUserCanWatchViews(needTryAgainToWatch, needPremiumSubscriptionToWatch)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            // set isFullScreen flag true because os can't
+            // detect it and toast bot show in middle of screen
+            errorEvent.showToast(this, isFullScreen = true)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            // detect it and toast bot show in middle of screen
+            lifecycleScope.launch {
+                delay(Companion.TOAST_DELAY_TIME)
+                messageEvent.showToast(this@SingleVideoActivity, isFullScreen = true)
+            }
+        }
+
+        viewModel.needInformationDialog.observe(this) {
+            if (it) {
+                DialogManager.showInformationDialog(
+                    this,
+                    getString(R.string.subscription_is_bought_not_active),
+                    onPositive = {})
+            }
+        }
+
+        viewModel.videoTitleChanged.observe(this) { newTitle ->
+            binding.videoTitle.text = newTitle
+        }
+
+
+        // Fav
+        viewModel.favedStateSwitched.observe(this) { faved ->
+            if (faved)
+                binding.btnFav.setIcon(R.drawable.ic_like_button)
+            else
+                binding.btnFav.setIcon(R.drawable.ic_not_like)
+        }
+
+        //Relative videos
+        viewModel.relativeVideosLoading.observe(this) { loading ->
+            handleRelativeVideosLoadingViews(loading)
+        }
+
+
+        viewModel.relativeVideos.observe(this) { videos ->
+            initRelativeVideosVideosData(videos)
+        }
+
+        viewModel.video.observe(this) {
+            setVideoDetail(it)
+        }
+
+        //download icon src
+        viewModel.videoIsDownloading.observe(this) {
+            if (it)
+                binding.downloadBtn.setIcon(R.drawable.ic_download_off)
+            else
+                binding.downloadBtn.setIcon(R.drawable.ic_download)
+
+        }
+
+
+        viewModel.activityInfoModel.observe(this) {
+            initializeActivityInfo(it)
+        }
+
+
+    }
+
+
+    /**
+     * handle clicks
+     */
+
+    private fun handleClickOnDownloadButton() {
+
+        viewModel.apply {
+            sendClickOnDownloadIcon(videoModel.title)
+        }
+        if (viewModel.isNotUserLoggedIn()) {
+            return
+        }
+
+        //check android 13 notification
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                Logger.d("DownloadVideoActivity", "PERMISSION_GRANTED")
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+
+        //check there is in download list or not !
+        var isExist = false
+        fetch?.getDownloads() { downloads ->
+            for (download in downloads) {
+                if (download.extras.getString(
+                        DownloadForegroundService.VIDEO_HASH,
+                        ""
+                    ) == viewModel.videoModel.videoHash
+                ) {
+                    isExist = true
+                    break
+                }
+            }
+            viewModel.isVideoExitInDownloadList.value = isExist
+        }
+    }
+
+    private fun handleClickOnPlayVideoButton() {
+
+        if (viewModel.isNotUserLoggedIn())
+            return
+
+        if (viewModel.needTryAgainToWatch.value == false) {
+            viewModel.sendClickOnPlayButtonEvent()
+            if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
+                PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
+            else
+                PlayVideoActivity.showVideo(this, viewModel.videoModel)
+        } else {
+            viewModel.checkWatchingAndGetRelativeVideos()
+        }
+    }
+
+    /**
+     * handle views
+     */
+
+    private fun handleDownloadedVideo(isDownloaded: Boolean) {
+        binding.downloadLoading.gone()
+        if (isDownloaded) {
+            binding.downloadBtn.show()
+            binding.downloadTextView.show()
+            binding.downloadTextView.text = getString(R.string.single_is_download_video)
+            binding.downloadBtn.setIcon(R.drawable.ic_downloaded)
+            Toaster.message(
+                this,
+                R.string.video_downloaded_is_playing,
+                Toast.LENGTH_LONG,
+                false
+            )
+        }
+    }
+
+    private fun handleUserCanWatchViews(
+        needTryAgainToWatch: Boolean?,
+        needPremiumSubscriptionToWatch: Boolean?
+    ) {
+        if (needPremiumSubscriptionToWatch == true) {
+            binding.playVideoButton.gone()
+            binding.tryAgainImageView.gone()
+            binding.playVideoImageView.gone()
+            binding.buySubscriptionButton.show()
+        }
+        if (needTryAgainToWatch == true) {
+            binding.playVideoImageView.gone()
+            binding.buySubscriptionButton.gone()
+            binding.playVideoButton.show()
+            binding.tryAgainImageView.show()
+        } else {
+            binding.playVideoButton.show()
+            binding.tryAgainImageView.gone()
+            binding.playVideoImageView.show()
+            binding.buySubscriptionButton.gone()
+        }
+    }
+
+    /**
+     * show dialogs
+     */
     private fun showMustLoginDialog() {
         DialogManager.showMustLoginDialog(this, onLoginAction = {
             showLoginActivity(false)
         }, onCloseAction = {
 
         }, description = resources.getString(R.string.layout_must_login_watch))
+    }
+
+    private fun showDownloadConfirmationDialog() {
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.single_do_you_want_to_download),
+            onPositive = {
+                viewModel.getDownloadDetail()
+            },
+            onNegative = {})
     }
 
     private fun shareUrl() =
@@ -349,7 +580,6 @@ class SingleVideoActivity : BaseActivity() {
 
     }
 
-
     private fun setFavState() {
         binding.btnFav.show()
         if (viewModel.isVideoFaved()) {
@@ -362,7 +592,7 @@ class SingleVideoActivity : BaseActivity() {
     /**
      * Relative videos
      */
-    private fun initRelativeVideosList() {
+    private fun initRelativeVideosViews() {
         val layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, true)
         binding.relativeVideoList.layoutManager = layoutManager
         binding.relativeVideoList.itemAnimator = DefaultItemAnimator()
@@ -374,237 +604,32 @@ class SingleVideoActivity : BaseActivity() {
             })
     }
 
-    /**
-     * Observers
-     */
-    private fun initObservers() {
-
-        viewModel.loading.observe(this) {
-            if (it)
-                binding.playVideoLoading.show()
-            else
-                binding.playVideoLoading.gone()
+    private fun handleRelativeVideosLoadingViews(loading: Boolean) {
+        if (loading) {
+            binding.relativeVideosLoading.playAnimation()
+            binding.relativeVideosLoading.show()
+        } else {
+            binding.relativeVideosLoading.pauseAnimation()
+            binding.relativeVideosLoading.gone()
         }
-
-        viewModel.isActivityInfoIsLoading.observe(this) {
-            if (it) {
-                binding.activityInfoLike.root.loadSkeleton()
-                binding.activityInfoDislike.root.loadSkeleton()
-            } else {
-                if (viewModel.isUserActivityDataLoaded()) {
-                    binding.activityInfoLike.root.hideSkeleton()
-                    binding.activityInfoDislike.root.hideSkeleton()
-                    binding.activityInfoLike.root.show()
-                    binding.activityInfoDislike.root.show()
-                } else {
-                    binding.activityInfoLike.root.gone()
-                    binding.activityInfoDislike.root.gone()
-                }
-            }
-        }
-
-        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
-            if (isFinished) {
-                binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
-            } else {
-                binding.usageTimerLockView.root.gone()
-            }
-        }
-
-        viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
-            binding.downloadLoading.gone()
-            if (isDownloaded) {
-                binding.downloadBtn.show()
-                binding.downloadTextView.show()
-                binding.downloadTextView.text = getString(R.string.single_is_download_video)
-                binding.downloadBtn.setIcon(R.drawable.ic_downloaded)
-                Toaster.message(
-                    this,
-                    R.string.video_downloaded_is_playing,
-                    Toast.LENGTH_LONG,
-                    false
-                )
-            }
-        }
-
-        viewModel.hasPremiumService.observe(this) { hasPremium ->
-
-        }
-
-        viewModel.isVideoExitInDownloadList.observe(this) {
-            if (it)
-                Toaster.message(this, R.string.single_video_video_is_exist, Toast.LENGTH_LONG)
-            else {
-                DialogManager.showConfirmationDialog(
-                    this,
-                    getString(R.string.single_do_you_want_to_download),
-                    onPositive = {
-                        viewModel.getDownloadDetail()
-                    },
-                    onNegative = {})
-            }
-        }
-
-        viewModel.isPermitToDownload.observe(this) { isPermitToDownload ->
-
-            if (isPermitToDownload) {
-
-                viewModel.sendStartDownloadVideo()
-
-                Logger.d("download link is :  $isPermitToDownload")
-                binding.downloadLoading.gone()
-                binding.downloadBtn.unFade()
-
-
-                val downloadIntent =
-                    Intent(this, DownloadForegroundService::class.java)
-
-                downloadIntent.putExtra(
-                    DOWNLOAD_COMMAND_KEY,
-                    DOWNLOAD_COMMAND_START
-                )
-
-                downloadIntent.putExtra(
-                    DOWNLOAD_VIDEO_MODEL_KEY,
-                    viewModel.videoModel.toDomain(
-                        downloadState = DownloadState.IS_DOWNLOADING,
-                        downloadedBytes = 0,
-                        size = 0,
-                        ""
-                    )
-                )
-
-                applicationContext.startDownloadService(downloadIntent)
-            }
-        }
-
-        viewModel.needDownloadPremiumService.observe(this) {
-            DialogManager.showNeedPremiumDialog(
-                this,
-                getString(R.string.dialog_need_premium_description_download),
-                getString(R.string.dialog_need_premium_tittle_download),
-
-                onAction = {
-                    viewModel.sendClickOnYesPremiumDownloadDialog()
-                    SubscriptionActivity.showSubscription(
-                        this,
-                        BuildConfig.PAYMENT_REDIRECT_URL
-                    )
-                    finish()
-                }, onCancel = {
-                    viewModel.sendClickOnNoPremiumDownloadDialog()
-                })
-        }
-
-        viewModel.userCanWatch.observe(this) { (needTryAgainToWatch, needPremiumSubscriptionToWatch) ->
-
-            if (needPremiumSubscriptionToWatch == true) {
-                binding.playVideoButton.gone()
-                binding.tryAgainImageView.gone()
-                binding.playVideoImageView.gone()
-                binding.buySubscriptionButton.show()
-            }
-            if (needTryAgainToWatch == true) {
-                binding.playVideoImageView.gone()
-                binding.buySubscriptionButton.gone()
-                binding.playVideoButton.show()
-                binding.tryAgainImageView.show()
-            } else {
-                binding.playVideoButton.show()
-                binding.tryAgainImageView.gone()
-                binding.playVideoImageView.show()
-                binding.buySubscriptionButton.gone()
-            }
-        }
-
-
-
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            // set isFullScreen flag true because os can't
-            // detect it and toast bot show in middle of screen
-            errorEvent.showToast(this, isFullScreen = true)
-        }
-
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            // set isFullScreen flag true because os can't
-            // detect it and toast bot show in middle of screen
-            lifecycleScope.launch {
-                delay(Companion.TOAST_DELAY_TIME)
-                messageEvent.showToast(this@SingleVideoActivity, isFullScreen = true)
-            }
-        }
-
-
-
-        viewModel.needInformationDialog.observe(this) {
-            if (it) {
-                DialogManager.showInformationDialog(
-                    this,
-                    getString(R.string.subscription_is_bought_not_active),
-                    onPositive = {})
-            }
-        }
-
-        viewModel.videoTitleChanged.observe(this) { newTitle ->
-            binding.videoTitle.text = newTitle
-        }
-
-
-        // Fav
-        viewModel.favedStateSwitched.observe(this) { faved ->
-            if (faved)
-                binding.btnFav.setIcon(R.drawable.ic_like_button)
-            else
-                binding.btnFav.setIcon(R.drawable.ic_not_like)
-        }
-
-        //Relative videos
-        viewModel.relativeVideosLoading.observe(this) { loading ->
-            if (loading) {
-                binding.relativeVideosLoading.playAnimation()
-                binding.relativeVideosLoading.show()
-            } else {
-                binding.relativeVideosLoading.pauseAnimation()
-                binding.relativeVideosLoading.gone()
-            }
-        }
-
-
-        viewModel.relativeVideos.observe(this) { videos ->
-            binding.relativeVideoList.adapter?.let {
-                (it as RelativeVideosAdapter).addAll(videos)
-            }
-            if (videos.size > 0) {
-                binding.txtRelativeVideosHeader.show()
-                binding.relativeVideoList.show()
-            } else {
-                binding.txtRelativeVideosHeader.gone()
-                binding.relativeVideoList.gone()
-            }
-        }
-
-        viewModel.video.observe(this) {
-            setVideoDetail(it)
-        }
-
-        //download icon src
-        viewModel.videoIsDownloading.observe(this) {
-            if (it)
-                binding.downloadBtn.setIcon(R.drawable.ic_download_off)
-            else
-                binding.downloadBtn.setIcon(R.drawable.ic_download)
-
-        }
-
-
-        viewModel.activityInfoModel.observe(this) {
-            initializeActivityInfo(it)
-        }
-
-
     }
 
+    private fun initRelativeVideosVideosData(videos: MutableList<VideoModel>) {
+        binding.relativeVideoList.adapter?.let {
+            (it as RelativeVideosAdapter).addAll(videos)
+        }
+        if (videos.isNotEmpty()) {
+            binding.txtRelativeVideosHeader.show()
+            binding.relativeVideoList.show()
+        } else {
+            binding.txtRelativeVideosHeader.gone()
+            binding.relativeVideoList.gone()
+        }
+    }
+
+    /**
+     * activity info
+     */
     private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
 
         binding.activityInfoLike?.root?.show()
@@ -645,6 +670,24 @@ class SingleVideoActivity : BaseActivity() {
 
         })
     }
+
+    private fun handleActivityInfoViews(isLoading: Boolean) {
+        if (isLoading) {
+            binding.activityInfoLike.root.loadSkeleton()
+            binding.activityInfoDislike.root.loadSkeleton()
+        } else {
+            if (viewModel.isUserActivityDataLoaded()) {
+                binding.activityInfoLike.root.hideSkeleton()
+                binding.activityInfoDislike.root.hideSkeleton()
+                binding.activityInfoLike.root.show()
+                binding.activityInfoDislike.root.show()
+            } else {
+                binding.activityInfoLike.root.gone()
+                binding.activityInfoDislike.root.gone()
+            }
+        }
+    }
+
 
     override fun onResume() {
         super.onResume()

@@ -107,6 +107,7 @@ versions.persian_date = "1.7.1"
 
 //skeleton
 versions.skeleton = "1.0.0-beta01"
+versions.shimmer = "0.5.0"
 
 //UNIT TEST
 versions.junit = "4.12"
@@ -263,6 +264,7 @@ deps.persian_date = "com.github.samanzamani:PersianDate:$versions.persian_date"
 
 //skeleton
 deps.skeleton = "com.ericktijerou.koleton:koleton:$versions.skeleton"
+deps.shimmer = "com.facebook.shimmer:shimmer:$versions.shimmer"
 
 //test
 def test = [:]
