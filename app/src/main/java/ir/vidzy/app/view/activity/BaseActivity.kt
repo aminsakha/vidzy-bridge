@@ -3,13 +3,15 @@ package ir.vidzy.app.view.activity
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
@@ -63,6 +65,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         loadingDialog?.dismiss()
     }
 
+    /**
+     * tv device flag
+     */
     fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -306,5 +311,14 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         }
     }
 
+
+    /** Handle edge to edge */
+    protected fun handleEdgeToEdge(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+    }
 
 }

@@ -80,9 +80,10 @@ class FilmsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         binding = ActivityFilmsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
         initViews()
         initObservers()
     }

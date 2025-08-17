@@ -47,6 +47,7 @@ class EditProfileActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityEditProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initViews()
         initObservers()

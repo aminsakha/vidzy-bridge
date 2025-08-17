@@ -21,6 +21,8 @@ class VideoDataSource @Inject constructor(
 
     fun getToken(): String? = vidzyPreferences.userToken
 
+    fun isUserLogin() = vidzyPreferences.isUserLoggedIn()
+
     suspend fun refreshToken(): Result<String> {
         if (vidzyPreferences.refreshToken.isNullOrEmpty())
             Result.Error(Error.Unknown)
@@ -253,20 +255,24 @@ class VideoDataSource @Inject constructor(
         videoId: Long,
         flavor: String,
     ): Result<Stream> {
+
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         return when (val response =
             videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
                     val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
                     userToken?.let {
-                        return Result.Success(
+                        Result.Success(
                             item.toDomain(
                                 it,
                                 vidzyPreferences.defaultVideoQuality
                             )
                         )
                     } ?: kotlin.run {
-                        return Result.Error(Error.Unknown)
+                        Result.Error(Error.Unknown)
                     }
                 }
                 Result.Error(Error.Unknown)

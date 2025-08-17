@@ -61,12 +61,11 @@ class FavouritesVideoAdapter(
             binding.video = video
 
             //disable touch state for non tv flavors
-
-            if (isTvDevice) {
+            if (!isTvDevice) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     binding.deleteVideo.focusable = View.NOT_FOCUSABLE
+                    binding.deleteVideo.isFocusableInTouchMode = false
                 }
-                binding.deleteVideo.isFocusableInTouchMode = false
             }
 
             if (!isActionNeed)

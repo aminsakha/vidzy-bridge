@@ -7,14 +7,15 @@ import android.content.Intent
 import android.net.Uri
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.TypedValue
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -28,10 +29,6 @@ import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 /**
@@ -142,16 +139,10 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
 
 fun Activity.openUrlInBrowser(url: String) {
     try {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         startActivity(intent)
     } catch (e: Exception) {
-        CoroutineScope(Dispatchers.Main).launch {
-            Toaster.message(this@openUrlInBrowser, R.string.need_to_install_browser, Toast.LENGTH_LONG)
-        }
-        CoroutineScope(Dispatchers.IO).launch {
-            delay(1000)
-            openAppPageInMarket()
-        }
+        Logger.e(exception = e)
     }
 }
 
@@ -353,3 +344,18 @@ fun Activity.handleDeepLink(
         }
     }
 }
+
+
+/**
+ * px
+ */
+
+
+fun Activity.dpToPx(dp: Float): Float {
+    return TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        dp,
+        this.resources.displayMetrics
+    )
+}
+

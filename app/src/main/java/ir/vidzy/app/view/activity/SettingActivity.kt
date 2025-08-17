@@ -24,7 +24,7 @@ import ir.vidzy.app.view.fragment.SettingUsageTimerFragment
 import ir.vidzy.app.viewmodel.SettingViewModel
 
 @AndroidEntryPoint
-class SettingActivity : AppCompatActivity() {
+class SettingActivity : BaseActivity() {
 
 
     private var currentActivityType = SETTING_TYPE_WITHOUT_PASS
@@ -65,6 +65,8 @@ class SettingActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         handleIntentData()
         initViews()

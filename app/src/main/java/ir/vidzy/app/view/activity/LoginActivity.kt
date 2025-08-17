@@ -41,6 +41,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         initView()
         initObserver()

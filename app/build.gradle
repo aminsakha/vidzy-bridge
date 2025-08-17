@@ -272,6 +272,8 @@ dependencies {
 
     // Skeleton
     implementation deps.skeleton
+
+    implementation deps.shimmer
 }
 
 

@@ -16,8 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_padding_normal"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_very_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_very_tiny"
         android:background="@drawable/bg_text_view_light_primary">
 
         <TextView

@@ -96,6 +96,7 @@ class SubscriptionActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySubscriptionBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initView()
         handleIntentData()

@@ -4,11 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -18,6 +17,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.util.extension.dpToPx
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
@@ -89,6 +89,7 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         // Handle intent only if not restoring
         if (savedInstanceState == null) {
@@ -110,6 +111,8 @@ class MainActivity : BaseActivity() {
         homeIconBackgroundViewList.add(0, binding.homeSelectedBackground)
         homeIconViewList.add(1, binding.btnShowDownloads)
         homeIconBackgroundViewList.add(1, binding.downloadsSelectedBackground)
+        homeIconViewList.add(2, binding.btnShowProfile)
+        homeIconBackgroundViewList.add(2, binding.profileSelectedBackground)
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.renewalButton,
@@ -144,21 +147,6 @@ class MainActivity : BaseActivity() {
                 viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
             }
         }
-
-        //home lists
-        initHomeList()
-
-        // check subscription
-//        subscriptionViewModel
-
-    }
-
-    private fun showCollectionActivity() {
-        startActivity(Intent(this, CollectionActivity::class.java))
-    }
-
-    private fun initHomeList() {
-
 
     }
 
@@ -258,8 +246,7 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.profileUpdated.observe(this) { user ->
-            binding.btnShowProfile.layoutParams.width = binding.btnShowHome.width
-            binding.btnShowProfile.layoutParams.height = binding.btnShowHome.height
+            binding.btnShowProfile.setPadding(resources.getDimension(R.dimen.margin_padding_very_tiny).toInt())
             binding.btnShowProfile.loadAvatar(user.avatar)
         }
 

@@ -53,10 +53,12 @@
         style="@style/Text.White.Bold"
         android:elevation="2dp"
         android:visibility="gone"
+        android:gravity="center"
         android:text="@string/activity_download_no_downloaded_vidzy_title"
         android:paddingBottom="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/margin_padding_normal"
-        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_xSmall"
+        android:layout_marginLeft="@dimen/margin_padding_xSmall"
         app:layout_constraintTop_toBottomOf="@id/noVideoImageView"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"/>

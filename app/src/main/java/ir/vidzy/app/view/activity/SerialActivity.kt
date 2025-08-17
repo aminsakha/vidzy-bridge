@@ -62,6 +62,7 @@ class SerialActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySerialBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         handleIntent()
         initViews()
