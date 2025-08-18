@@ -8,6 +8,7 @@ data class RequestOTPResponse(
 
 data class VerifyOtpForParentResponse(
     val accessToken: String,
+    val refreshToken: String,
     val expiresIn: Int,
     val firstname: String,
     val idToken: String,
@@ -22,11 +23,12 @@ data class ChildLoginResponse(
     val accessToken: String,
     val refreshToken: String,
     val expiresIn: Int,
-    val age: Int?,
-    val avatar: String?,
-    val nickname: String?,
+    val age: Int,
+    val gender: Int,
+    val image: String,
+    val name: String,
     val ssoId: String,
-    val userId: Long,
+    val userId: String,
     val username: String
 )
 
@@ -39,20 +41,6 @@ data class ConfirmOTPResponse(
 ) {
     val age: Int = 0
 }
-
-
-data class CreateChildResponse(
-    val accessToken: String,
-    val age: Int?,
-    val avatar: String?,
-    val expiresIn: Int,
-    val gender: Int?,
-    val nickname: String?,
-    val refreshToken: String,
-    val ssoId: String,
-    val userId: Int,
-    val username: String
-)
 
 data class RefreshTokenItem(
     var singleResult: RefreshTokenResponse,

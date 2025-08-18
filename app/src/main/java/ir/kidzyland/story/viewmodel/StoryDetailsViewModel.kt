@@ -39,7 +39,7 @@ class StoryDetailsViewModel @Inject constructor(
     var isGuestClicked = false
 
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(false).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false

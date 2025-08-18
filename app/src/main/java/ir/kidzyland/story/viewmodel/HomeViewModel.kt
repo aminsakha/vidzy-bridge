@@ -8,6 +8,8 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
+import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
@@ -16,6 +18,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
@@ -31,6 +34,8 @@ class HomeViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val eventManager: EventManager,
 ) :
     BaseViewModel() {
@@ -47,6 +52,11 @@ class HomeViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
+    // It is false by default. It will be set to true when the app starts from the splash screen,
+    // and then it will be set back to false after checking for authorized children on the home page.
+    var needToCheckAuthorizedChildren: Boolean = false
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
 
@@ -55,11 +65,15 @@ class HomeViewModel @Inject constructor(
 
     init {
         sendOpenHomePageScreenTimeEvent(getCurrentTime())
-
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
         appStartTime = System.currentTimeMillis()
+
+        notLoggedIn.value = isUserLoggedIn()
     }
+
+    fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+
 
     fun getSliders() {
         startLoading()
@@ -94,6 +108,10 @@ class HomeViewModel @Inject constructor(
             return it[position]
         }
         return null
+    }
+
+    fun mustCheckAuthorizedChildren() {
+        needToCheckAuthorizedChildren = true
     }
 
     fun getCategories() {
@@ -137,22 +155,55 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * user profile
+     */
+
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(true).onEach { result ->
             when (result) {
                 is Result.Success -> {
-                    notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
+
+                    // check children authorization
+                    if (!result.data.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
+                        getAuthorizedChildren()
+                    }
                 }
 
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn) {
-                        notLoggedIn.value = true
                     }
                 }
             }
         }.launchIn(viewModelScope)
     }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            when (val response = authRepositoryUseCase.getAuthorizedChildren(false).also {
+                needToCheckAuthorizedChildren = false
+            }) {
+                is Result.Success -> {
+                    if (response.data.isNotEmpty()) {
+                        favouriteRepositoryUseCases.deleteAllFav()
+                        userLoggedOut.value = true
+                        resetNightMode()
+                    }
+                }
+
+                is Result.Error -> {
+                    //do nothing
+                }
+            }
+
+
+        }
+    }
+
+    /**
+     * night mode
+     */
 
     fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
 
@@ -200,6 +251,10 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    private fun resetNightMode() {
+        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+    }
+
     /**
      * send events
      */
@@ -223,8 +278,8 @@ class HomeViewModel @Inject constructor(
         eventManager.openDownloadPageEvent()
     }
 
-    private fun clickOnMuteUnMuteButtonEvent(isMute:Boolean?) {
-        val muteState = if (isMute==true) "unMute" else "mute"
+    private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
+        val muteState = if (isMute == true) "unMute" else "mute"
         eventManager.clickOnMuteUnMuteButtonEvent(muteState)
     }
 

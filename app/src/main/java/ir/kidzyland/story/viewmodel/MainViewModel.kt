@@ -42,7 +42,7 @@ class MainViewModel @Inject constructor(
         const val NEW_TAG = "New"
         var isDownloadTableChanged: Boolean = false
         var selectedStoryModel: StoryModel? = null
-        var playingStoryType  = ""
+        var playingStoryType = ""
         var nextStoryModel: StoryModel? = null
 
         var appStartTime: Long = 0
@@ -79,7 +79,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(true).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
@@ -94,7 +94,7 @@ class MainViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    fun getUserName(context: Context): String? = profileUpdated.value?.getDisplayName(context)
+    fun getUserName(context: Context): String? = profileUpdated.value?.name
 
     fun getUserAge(): Int = profileUpdated.value?.age ?: kotlin.run { 0 }
 

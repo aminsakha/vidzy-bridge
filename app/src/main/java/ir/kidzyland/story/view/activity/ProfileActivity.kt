@@ -3,24 +3,20 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.constraintlayout.widget.ConstraintLayout
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.jackandphantom.carouselrecyclerview.CarouselLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.view.adapter.AgeRangeAdapter
-import ir.kidzyland.story.view.adapter.HorizontalAvatarsAdapter
+import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -36,7 +32,6 @@ class ProfileActivity : BaseActivity() {
     override fun activityName(): String = "ProfileActivity"
 
     private lateinit var binding: ActivityProfileBinding
-    private var ageAdapter: AgeRangeAdapter? = null
 
     companion object {
         fun showProfile(context: Context) {
@@ -55,69 +50,39 @@ class ProfileActivity : BaseActivity() {
         initObservers()
     }
 
-    private fun initViews() {
-        binding.apply {
+    private fun initViews() = with(binding) {
 
-            btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
+        btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
 
-            btnBack.setStoryClickListener {
-                onBackPressed()
-            }
-
-            btnUpdateParent.setStoryClickListener {
-                viewModel.updateProfile()
-            }
-
-            edtUsername.addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-
-                }
-
-                override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-
-                }
-
-                override fun afterTextChanged(p0: Editable?) {
-                    viewModel.setNewName(p0.toString())
-                }
-
-            })
-        }
-        initAgeRangeList()
-
-        binding.leftArrow.setStoryClickListener {
-            viewModel.profile?.let {
-                if (viewModel.profile!!.age!! > 2) {
-                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
-                    setNewAge(viewModel.profile!!.age!!)
-                    ageAdapter?.let {
-                        val position = ageAdapter!!.setCurrentAge(viewModel.profile!!.age!!)
-                        binding.ageList.scrollToPosition(position)
-                    }
-                } else if (viewModel.profile!!.age!! > 11) {
-                    viewModel.profile!!.age = viewModel.profile!!.age?.minus(1)
-                    setNewAge(viewModel.profile!!.age!!)
-                }
-            }
+        btnBack.setStoryClickListener {
+            onBackPressed()
         }
 
-        binding.rightArrow.setStoryClickListener {
-            viewModel.profile?.let {
-                if (viewModel.profile!!.age!! < 11) {
-                    addOne()
-                } else {
-                    addOne()
-                }
-            }
+        btnSetting.setStoryClickListener {
+            SettingActivity.showSetting(this@ProfileActivity)
         }
 
-        binding.btnSetting.setStoryClickListener {
-            SettingActivity.showSetting(this)
+        moreChildrenTextView.setStoryClickListener {
+            handleMoreChildrenViewState()
+        }
+    }
+
+    private fun handleMoreChildrenViewState() {
+        if (binding.childrenListRecyclerview.isShown) {
+            binding.childrenListRecyclerview.gone()
+            binding.emptyChildrenTextView.gone()
+            binding.moreChildrenIcon.rotation = 0f
+        } else {
+            binding.childrenListRecyclerview.show()
+            binding.moreChildrenIcon.rotation = 180f
+            if (!viewModel.authorizedChildrenListIsLoaded())
+                viewModel.getAuthorizedChildren()
         }
     }
 
     private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialogNewDesign(this,
+        DialogManager.showConfirmationDialogNewDesign(
+            this,
             getString(R.string.dialog_logout_message),
             onPositive = {
                 viewModel.logout()
@@ -134,18 +99,34 @@ class ProfileActivity : BaseActivity() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgProfile.setImageResource(R.drawable.bg_profile_night)
-                binding.age.setTextColor(resources.getColor(R.color.white))
-                binding.ageTitle.setTextColor(resources.getColor(R.color.white))
-                binding.leftArrow.setColorFilter(ContextCompat.getColor(this, R.color.white))
-                binding.rightArrow.setColorFilter(ContextCompat.getColor(this, R.color.white))
             } else {
                 binding.bgProfile.setImageResource(R.drawable.bg_profile_day)
-                binding.age.setTextColor(resources.getColor(R.color.primary_color_700))
-                binding.ageTitle.setTextColor(resources.getColor(R.color.primary_color_500))
-                binding.leftArrow.setColorFilter(ContextCompat.getColor(this, R.color.primary_color_500))
-                binding.rightArrow.setColorFilter(ContextCompat.getColor(this, R.color.primary_color_500))
             }
         }
+
+        viewModel.pageState.observe(this) { pageState ->
+            when (pageState) {
+                ProfileViewModel.ProfileState.LOADING -> {
+                    showLoadingDialog()
+                }
+
+                ProfileViewModel.ProfileState.NOT_LOGIN -> {
+                    hideLoadingDialog()
+                    showLoginActivity(showToast = true)
+                }
+
+                ProfileViewModel.ProfileState.CHILD_LOGIN -> {
+                    hideLoadingDialog()
+                    initChildrenData()
+                }
+
+                ProfileViewModel.ProfileState.PARENT_LOGIN -> {
+                    hideLoadingDialog()
+                    initParentData()
+                }
+            }
+        }
+
 
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
@@ -162,68 +143,44 @@ class ProfileActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
+        viewModel.childrenIsLoading.observe(this) {
+            if (it)
+                binding.childrenLoading.show()
+            else
+                binding.childrenLoading.gone()
+        }
+
+        viewModel.authorizedChildrenList.observe(this) {
+            initAuthorizedChildrenList(it)
+
+        }
+
         viewModel.emptyNameError.observe(this) { emptyNameError ->
             if (emptyNameError) {
-                YoYo.with(Techniques.Shake).duration(700).playOn(binding.edtUsername)
-                Toaster.message(this, "اسم را وارد کنید")
+                YoYo.with(Techniques.Shake).duration(700).playOn(binding.usernameTextView)
+                Toaster.message(this, getString(R.string.activity_profile_enter_name))
                 viewModel.emptyNameError.value = false
             }
         }
 
         viewModel.zeroAgeError.observe(this) { zeroAgeError ->
             if (zeroAgeError) {
-                YoYo.with(Techniques.Shake).duration(700).playOn(binding.ageList)
-                Toaster.message(this, "سن با مقدار صفر وارد شده است")
+                Toaster.message(this, getString(R.string.activity_profile_enter_age))
                 viewModel.zeroAgeError.value = false
             }
 
-        }
-
-        viewModel.avatarsHash.observe(this) { avatars ->
-
-            initAvatarsList(avatars)
-            if (avatars.size > 0) {
-                binding.avatarList.adapter?.let {
-                    if (it.itemCount == 0) {
-                        (it as HorizontalAvatarsAdapter).addAll(avatars)
-                    }
-                    binding.avatarList.setItemSelectListener(object :
-                        CarouselLayoutManager.OnSelected {
-                        override fun onItemSelected(position: Int) {
-                            viewModel.setNewAvatar(avatars[position])
-                        }
-                    })
-                }
-            }
-        }
-
-        viewModel.profileEmptyStateCause.observe(this) { state ->
-            if (!viewModel.avatarsIsLoaded())
-                when (state) {
-                    EmptyStateCause.Internet -> showInternetError {
-                        viewModel.getAvatarsFromServer()
-                    }
-
-                    EmptyStateCause.None -> hideNoData()
-                    else -> showServerError {
-                        viewModel.getAvatarsFromServer()
-                    }
-                }
-            else
-                hideNoData()
-            viewModel.stopLoading()
         }
 
         viewModel.profileNoDataViewStateCause.observe(this) { state ->
             when (state) {
                 EmptyStateCause.Internet -> showInternetError {
                     viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
-                    viewModel.getProfile()
+                    viewModel.getChildProfile()
                 }
 
                 EmptyStateCause.Server -> showServerError {
                     viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
-                    viewModel.getProfile()
+                    viewModel.getChildProfile()
                 }
 
                 else -> hideNoData()
@@ -238,23 +195,7 @@ class ProfileActivity : BaseActivity() {
 
         viewModel.name.observe(this) { name ->
             name?.let {
-                binding.edtUsername.text = name.toEditable()
-            }
-        }
-
-        viewModel.age.observe(this) { age ->
-            age?.let {
-                ageAdapter?.let {
-                    val position = ageAdapter!!.setCurrentAge(age)
-                    binding.ageList.scrollToPosition(position)
-                }
-                binding.age.text = "$age ساله"
-            }
-        }
-
-        viewModel.avatar.observe(this) { avatar ->
-            avatar?.let {
-                binding.userAvatar.loadAvatar(avatar)
+                binding.usernameTextView.text = name.toEditable()
             }
         }
 
@@ -265,69 +206,69 @@ class ProfileActivity : BaseActivity() {
         }
     }
 
-    private fun initAvatarsList(objects: MutableList<String>) {
-        binding.avatarList.adapter = HorizontalAvatarsAdapter(objects)
-        binding.avatarList.apply {
-            set3DItem(true)
-            setAlpha(true)
-            setInfinite(true)
-            setIntervalRatio(0.97f)
-            setFlat(false)
-        }
-    }
-
-    private fun initAgeRangeList() {
-        binding.ageList.layoutManager =
-            LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
-        binding.ageList.itemAnimator = DefaultItemAnimator()
-        binding.ageList.setHasFixedSize(true)
-        ageAdapter =
-            AgeRangeAdapter(
-                this, true,
-                resources.getIntArray(R.array.ages).toMutableList()
-            ) { selectedAge ->
-                if (selectedAge == 11) {
-                    showEnterAgeDialog()
-                } else {
-                    setNewAge(selectedAge)
-                }
-            }
-
-        binding.ageList.adapter = ageAdapter
-    }
-
-    private fun showEnterAgeDialog() {
-        DialogManager.showEnterAgeDialog(
-            this,
-            getString(R.string.login_write_your_age),
-            getString(R.string.login_enter_age_hint),
-            onPositive = { age ->
-                setNewAge(age)
-            },
-            onDismiss = {
-
-            },
-            true,
-            isNightMode()
-        )
-    }
-
-    private fun setNewAge(age: Int) {
-        viewModel.setNewAge(age)
-    }
-
-    private fun addOne() {
-        viewModel.profile!!.age = viewModel.profile!!.age?.plus(1)
-        setNewAge(viewModel.profile!!.age!!)
-    }
-
     override fun onResume() {
         super.onResume()
-        if (!viewModel.avatarsIsLoaded())
-            viewModel.getAvatarsFromServer()
 
-        viewModel.getProfile()
         viewModel.sendScreenViewEvent(activityName())
+    }
+
+    private fun initChildrenData() = with(binding) {
+        moreChildrenGroup.show()
+        childrenAvatarHolder.show()
+        userAvatar.loadAvatar(viewModel.getUserAvatar())
+        usernameTextView.text =
+            buildString {
+                append(viewModel.getUserName())
+                append("      ")
+                append(viewModel.getUserAge().toString())
+                append(getString(R.string.activity_profile_age_prefix))
+            }
+
+    }
+
+    private fun initParentData() = with(binding) {
+        childrenAvatarHolder.hide()
+        moreChildrenGroup.gone()
+        usernameTextView.text =
+            getString(R.string.activity_profile_number, viewModel.getUserPhoneNumber())
+
+        // change constraint of usernameTextView programmatically
+        if (binding.usernameTextView.layoutParams is ConstraintLayout.LayoutParams) {
+            val params = binding.usernameTextView.layoutParams as ConstraintLayout.LayoutParams
+            params.rightToLeft = ConstraintLayout.LayoutParams.UNSET
+            params.rightToRight = ConstraintLayout.LayoutParams.PARENT_ID
+            params.leftToLeft = ConstraintLayout.LayoutParams.PARENT_ID
+            binding.usernameTextView.layoutParams = params
+        }
+
+    }
+
+    private fun initAuthorizedChildrenList(authorizedChildren: List<UserModel>) =
+        with(binding) {
+            if (authorizedChildren.isEmpty())
+                binding.emptyChildrenTextView.show()
+            else {
+                childrenListRecyclerview.layoutManager =
+                    RtlGridLayoutManager(this@ProfileActivity, 2)
+                val dependentUsersAdapter =
+                    SwitchChildrenAdapter(authorizedChildren.toMutableList()) { user ->
+                        showSwitchAccountDialog(user.ssoId, user.name ?: "")
+                    }
+                childrenListRecyclerview.adapter = dependentUsersAdapter
+            }
+        }
+
+    private fun showSwitchAccountDialog(ssoId: Long, childName: String) {
+        DialogManager.showConfirmationDialogNewDesign(
+            this,
+            message = getString(R.string.profile_activity_switch_confirm, childName),
+            onNegative = {},
+            onPositive = {
+                viewModel.loginCurrentChild(ssoId)
+            },
+            closeDialogWhenClickOutside = true,
+            nightMode = isNightMode()
+        )
     }
 
     /**

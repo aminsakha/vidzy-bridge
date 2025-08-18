@@ -27,7 +27,6 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.fragment.BaseFragment
 import ir.kidzyland.story.view.fragment.LoginAboutFragment
 import ir.kidzyland.story.view.fragment.LoginDependentUsersFragment
-import ir.kidzyland.story.view.fragment.LoginEnterDataFragment
 import ir.kidzyland.story.view.fragment.LoginEnterMobileFragment
 import ir.kidzyland.story.view.fragment.LoginPrivacyFragment
 import ir.kidzyland.story.view.fragment.LoginValidateCodeFragment
@@ -143,15 +142,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         viewModel.requestOtpForParent()
                     }
 
-                    viewModel.isEnterUserDataState() -> {
-                        viewModel.createNewChild()
-                    }
-
-                    viewModel.isDependentUsersState() -> {
-                        viewModel.isNewUser = true
-                        viewModel.showEnterUserData()
-                    }
-
                     else -> {
                         viewModel.verifyOtpForParent()
                     }
@@ -252,7 +242,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
                     LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
                     LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
-                    LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
                     LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
                     LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
                     LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
@@ -271,11 +260,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.btnPrivacy.hide()
             }
 
-            if (viewModel.isEnterUserDataState()) {
-                changeBottomConstraint(binding.btnLoginActionParent, R.id.parent)
-            } else {
-                changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
-            }
+
+            changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
+
 
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 binding.btnLoginActionParent.hide()
@@ -411,12 +398,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         binding.title.fade()
         binding.btnLoginTextView.text = getString(R.string.login_im_new_user)
         showFragment(LoginDependentUsersFragment())
-    }
-
-    private fun showEnterUserDataFragment() {
-        binding.title.fade()
-        binding.btnLoginTextView.text = getString(R.string.login_lets_go_next_step)
-        showFragment(LoginEnterDataFragment())
     }
 
     private fun showValidateCodeFragment() {

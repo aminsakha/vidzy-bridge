@@ -6,21 +6,17 @@ import ir.kidzyland.data.models.response.BannerItem
 import ir.kidzyland.data.models.response.ChildLoginResponse
 import ir.kidzyland.data.models.response.ChildrenItem
 import ir.kidzyland.data.models.response.CollectionItem
-import ir.kidzyland.data.models.response.ConfirmOTPResponse
-import ir.kidzyland.data.models.response.CreateChildResponse
-import ir.kidzyland.data.models.response.DependentUserItem
 import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.GuidItem
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.HomeTagTreeItem
-import ir.kidzyland.data.models.response.ProfileResponse
 import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.StaticsFieldsItem
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.UpdateItem
+import ir.kidzyland.data.models.response.UserItem
 import ir.kidzyland.data.models.response.UserPostInfoItem
-import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
@@ -28,7 +24,6 @@ import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.CampaignGuid
 import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.DependentUser
 import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
@@ -39,59 +34,35 @@ import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserStoryStatics
+import ir.kidzyland.domain.models.UserType
 
 
-internal fun VerifyOtpForParentResponse.toDomain(): User {
+/*internal fun VerifyOtpForParentResponse.toDomain(): User {
     return User(
-        userId = userId,
-        token = accessToken,
+        ssoId = ssoId.toLong(),
         username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        picture = null,
-        age = 0
+        name = null,
+        age = 0,
+        gender = 0,
     )
-}
+}*/
 
 
 /**
  *  DependentUser
  */
-internal fun ChildLoginResponse.toDomain(): User {
+internal fun ChildLoginResponse.toDomain(isAuthorized: Boolean, phoneNumber: String): User {
     return User(
-        userId = userId,
+        ssoId = ssoId.toLong(),
         username = username,
-        nickName = nickname,
-        firstName = null,
-        lastName = null,
-        picture = null,
-        age = age ?: 0
-    )
-}
-
-internal fun CreateChildResponse.toDomain(): User {
-    return User(
-        userId = userId.toLong(),
-        username = username,
-        nickName = nickname,
-        firstName = null,
-        lastName = null,
-        picture = null,
-        age = age ?: 0
-    )
-}
-
-internal fun ConfirmOTPResponse.toDomain(): User {
-    return User(
-        userId = userId,
-        token = accessToken,
-        username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        picture = null,
-        age = 0
+        name = name,
+        age = age ?: 0,
+        avatar = image,
+        gender = gender,
+        isAuthorized = isAuthorized,
+        userType = UserType.CHILD,
+        phoneNumber = phoneNumber,
+        isCached = false
     )
 }
 
@@ -110,35 +81,21 @@ internal fun ChildrenItem.toDomain(): Child {
     )
 }
 
-internal fun DependentUserItem.toDomain(): DependentUser {
-    return DependentUser(
-        userId = userId,
-        ssoId = ssoId,
-        avatar = avatar,
-        nickname = nickname,
-        privateInfo = privateInfo,
-        username = username
-    )
-}
-
-
-/**
- * Profile
- */
-
-internal fun ProfileResponse.toDomain(accessToken: String): User {
+internal fun UserItem.toDomain(isCached: Boolean): User {
     return User(
-        userId = entity.userId,
-        ssoId = entity.ssoId,
-        token = accessToken,
-        username = entity.username,
-        nickName = entity.nickName,
-        firstName = entity.firstName,
-        lastName = entity.lastName,
-        picture = entity.profileImage,
-        age = entity.age
+        ssoId = ssoId,
+        username = username,
+        age = age,
+        name = name,
+        avatar = image,
+        gender = gender,
+        userType = UserType.CHILD,
+        isAuthorized = authorized,
+        isCached = isCached,
+        phoneNumber = null
     )
 }
+
 
 /**
  * Guest can play

@@ -32,7 +32,11 @@ class RemoteProfileDataSource @Inject constructor(
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return cachedProfileDataSource.saveUserProfile(it.nickname, it.age, it.avatar)
+                    return cachedProfileDataSource.saveUserProfile(
+                        it.age,
+                        it.image,
+                        it.authorized
+                    )
                 }
                 Result.Error(Error.Unknown)
             }
@@ -44,33 +48,6 @@ class RemoteProfileDataSource @Inject constructor(
         }
     }
 
-
-
-    suspend fun updateProfile(userDAO: UserDAO): Result<Unit> {
-        val user = userDAO.getUser()
-        user?.let { userEntity ->
-            return when (val response = profileApiService.getUserMetaData()) {
-                is NetworkResponse.Success -> {
-                    //override user data with meta data values
-                    response.body.singleResult?.let { user ->
-                        userEntity.nickName = user.nickname
-                        userEntity.age = user.age
-                        userEntity.picture = user.avatar
-                        userDAO.saveUser(userEntity)
-                    }
-                    return Result.Success(Unit)
-                }
-
-                is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-                is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-                is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-                else -> Result.Error(Error.Unknown)
-            }
-        } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
-        }
-
-    }
 
     suspend fun updateProfile(
         newName: String,
@@ -89,9 +66,9 @@ class RemoteProfileDataSource @Inject constructor(
             )) {
                 is NetworkResponse.Success -> {
                     //override user data with meta data values
-                    it.nickName = newName
+                    it.name = newName
                     it.age = newAge
-                    it.picture = newAvatar
+                    it.image = newAvatar
                     userDAO.saveUser(user)
                     return Result.Success(Unit)
                 }

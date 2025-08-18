@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentLoginDependentUsersBinding
-import ir.kidzyland.story.view.adapter.DependentUsersAdapter
+import ir.kidzyland.story.view.adapter.LoginUsersAdapter
 import ir.kidzyland.story.viewmodel.LoginViewModel
 
 class LoginDependentUsersFragment : BaseFragment() {
@@ -41,7 +41,7 @@ class LoginDependentUsersFragment : BaseFragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.setUserData(0, "")
+        viewModel.setUserData(0)
     }
 
 
@@ -49,16 +49,16 @@ class LoginDependentUsersFragment : BaseFragment() {
         binding.dependentUsersList.layoutManager =
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         binding.dependentUsersList.itemAnimator = null
-        val dependentUsersAdapter = viewModel.dependentUsers.value?.let {
-            DependentUsersAdapter(it) { dependentUser ->
+        val loginUsersAdapter = viewModel.dependentUsers.value?.let {
+            LoginUsersAdapter(it) { dependentUser ->
                 viewModel.isNewUser = false
-                viewModel.setUserData(dependentUser.ssoId, dependentUser.username)
-                viewModel.nickname.value = dependentUser.nickname
+                viewModel.setUserData(dependentUser.ssoId)
+                viewModel.nickname.value = dependentUser.name
                 viewModel.selectChildToLogin()
                 viewModel.childLogin()
             }
         }
-        binding.dependentUsersList.adapter = dependentUsersAdapter
+        binding.dependentUsersList.adapter = loginUsersAdapter
 
     }
 }

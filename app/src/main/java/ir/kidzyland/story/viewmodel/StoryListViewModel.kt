@@ -9,7 +9,6 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.CollectionModel
 import ir.kidzyland.story.model.EmptyStateCause
@@ -506,7 +505,7 @@ class StoryListViewModel @Inject constructor(
     }
 
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(true).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
