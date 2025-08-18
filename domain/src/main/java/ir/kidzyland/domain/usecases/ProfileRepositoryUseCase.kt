@@ -17,18 +17,14 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun isLoggedIn() = profileRepository.isLoggedIn()
 
+
+    fun getParentPhoneNumber() = profileRepository.getParentPhoneNumber()
+
     suspend fun isMe(userId: Long) = profileRepository.isMe(userId)
 
-    fun getProfile(updateFromServer: Boolean = false) =
+    fun getUserProfile(updateFromServer: Boolean = false) =
         profileRepository.getProfile(updateFromServer)
 
-
-    suspend fun updateProfile() = profileRepository.updateProfile()
-
-    suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?) =
-        profileRepository.updateProfile(newName, newAge, newAvatar)
-
-    suspend fun getAvatars() = profileRepository.getAvatars()
 
     suspend fun getAvatarsForLogin() = profileRepository.getAvatarsForLogin()
 

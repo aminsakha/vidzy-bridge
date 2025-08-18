@@ -3,24 +3,41 @@ package ir.kidzyland.data.mappers
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.ImageGalleryModel
 import ir.kidzyland.domain.models.ProductType
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.UserType
 import ir.kidzyland.domain.models.toDownloadState
 
-internal fun UserEntity.toDomain(): User {
+internal fun UserEntity.toDomain(isCached: Boolean): User {
     return User(
-        userId = id,
-        ssoId = ssoId,
-        token = token ?: "",
+        ssoId = id,
         username = username,
-        nickName = nickName,
-        firstName = firstName,
-        lastName = lastName,
-        picture = picture,
-        age = age
+        avatar = image,
+        age = age,
+        gender = gender,
+        name = name,
+        userType = if (isChild == true) UserType.CHILD else UserType.PARENT,
+        isAuthorized = isAuthorized ?: false,
+        phoneNumber = phoneNumber,
+        isCached = isCached
+    )
+}
+
+internal fun VerifyOtpForParentResponse.toEntity(mobileNumber: String?): UserEntity {
+    return UserEntity(
+        id = ssoId.toLong(),
+        username = username,
+        name = firstname + lastname,
+        image = picture,
+        age = 0,
+        gender = 0,
+        isAuthorized = false,
+        isChild = false,
+        phoneNumber = mobileNumber
     )
 }
 

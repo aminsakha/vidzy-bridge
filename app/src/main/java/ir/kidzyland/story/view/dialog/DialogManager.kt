@@ -41,6 +41,30 @@ object DialogManager {
         }
     }
 
+
+    fun showLogOutDialog(
+        context: Context?,
+        message: String,
+        onPositive: () -> Unit,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                LogOutDialog().setValues(
+                    message,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside,
+                    nightMode
+                ),
+                "ConfirmationDialogFragment"
+            )
+        }
+    }
+
     fun showConfirmationDialog(
         context: Context?,
         message: String,

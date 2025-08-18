@@ -18,24 +18,18 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.isLoggedIn()
     }
 
+
+    override fun getParentPhoneNumber(): String {
+        return profileDataSource.getParentPhoneNumber()
+    }
+
+
     override suspend fun isMe(userId: Long): Boolean {
         return profileDataSource.isMe(userId)
     }
 
     override fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {
         return profileDataSource.getProfile(updateFromServer)
-    }
-
-
-    override suspend fun updateProfile(): Result<Unit> = profileDataSource.updateProfile()
-
-
-    override suspend fun updateProfile(
-        newName: String,
-        newAge: Int,
-        newAvatar: String?
-    ): Result<Unit> {
-        return profileDataSource.updateProfile(newName, newAge, newAvatar)
     }
 
     override suspend fun getAvatars(): Result<List<AvatarCategory>> {

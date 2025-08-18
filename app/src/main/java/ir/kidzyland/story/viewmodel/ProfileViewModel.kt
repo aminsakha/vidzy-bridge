@@ -3,107 +3,101 @@ package ir.kidzyland.story.viewmodel
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.toEvent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
     var profile: UserModel? = null
     val name: MutableLiveData<String?> = MutableLiveData()
-    val age: MutableLiveData<Int?> = MutableLiveData()
     val avatar: MutableLiveData<String?> = MutableLiveData()
 
     val emptyNameError: MutableLiveData<Boolean> = MutableLiveData()
     val zeroAgeError: MutableLiveData<Boolean> = MutableLiveData()
 
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
-    val avatars: MutableLiveData<MutableList<AvatarsModel>> = MutableLiveData()
-    val avatarsHash: MutableLiveData<MutableList<String>> = MutableLiveData()
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
-    val profileEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
-    fun setNewName(name: String?) {
-        profile?.let {
-            profile!!.fullName = name
-        }
+
+    var authorizedChildrenList: MutableLiveData<List<UserModel>> = MutableLiveData()
+    var childrenIsLoading = MutableLiveData<Boolean>()
+
+
+    private var deviceId: String? = null
+
+    enum class ProfileState { LOADING, NOT_LOGIN, CHILD_LOGIN, PARENT_LOGIN }
+
+
+    val pageState: MutableLiveData<ProfileState> = MutableLiveData()
+    private fun setPageState(profileState: ProfileState) {
+        pageState.value = profileState
     }
 
-    fun setNewAge(age: Int?) {
-        profile?.let {
-            profile!!.age = age
-        }
-        this.age.value = age
-    }
-
-    fun setNewAvatar(avatar: String?) {
-        profile?.let {
-            profile!!.avatar = avatar
-        }
-        this.avatar.value = avatar
-    }
 
     init {
-        getProfile()
+        getChildProfile()
         zeroAgeError.value = false
         emptyNameError.value = false
+
+        getFirebaseToken()
     }
 
-    fun getProfile() {
-        profileRepositoryUseCase.getProfile(false).onEach { result ->
+    fun getUserPhoneNumber() = profile?.phoneNumber
+
+    fun getChildProfile() {
+        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
-                    notLoggedIn.value = false
-
                     profile = result.data.toPresentation()
-
-                    profile?.let {
-                        this.name.value = profile!!.fullName
-                        this.age.value = profile!!.age
-                        this.avatar.value = profile!!.avatar
-                    }
+                    handlePageStateBaseOnProfileData(result.data.toPresentation())
                 }
 
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
-                        notLoggedIn.value = true
+                        setPageState(ProfileState.NOT_LOGIN)
                 }
             }
         }.launchIn(viewModelScope)
     }
 
-    private fun getUserAge(): Int {
-        val number = profile!!.age ?: kotlin.run { 1 }
-        return if (number == 0)
-            1
-        else
-            number
+    private fun handlePageStateBaseOnProfileData(userModel: UserModel) {
+        if (userModel.isParentLoggedIn()) {
+            setPageState(ProfileState.PARENT_LOGIN)
+        }
+        if (userModel.isChildLoggedIn())
+            setPageState(ProfileState.CHILD_LOGIN)
     }
 
-    private fun getUserAvatar(): String? = profile?.avatar
+    fun getUserName(): String? = profile?.name
 
-    fun avatarsIsLoaded() = !avatarsHash.value.isNullOrEmpty()
+    fun getUserAge(): Int = profile?.age ?: 0
 
+    fun getUserAvatar(): String? = profile?.avatar
 
     private fun isAgeOk(): Boolean {
         profile?.let {
@@ -114,96 +108,88 @@ class ProfileViewModel @Inject constructor(
         return false
     }
 
+    fun authorizedChildrenListIsLoaded(): Boolean {
+        return authorizedChildrenList.value?.isNotEmpty() == true
+    }
+
     private fun isNameOk(): Boolean {
         profile?.let {
-            return !TextUtils.isEmpty(profile!!.fullName)
+            return !TextUtils.isEmpty(profile!!.name)
         }
         return false
     }
 
-    fun updateProfile() {
-        if (isLoading())
-            return
-
-        if ((!isNameOk()).also { emptyNameError.value = it }) {
-            return
-        }
-
-        if ((!isAgeOk()).also { zeroAgeError.value = it }) {
-            return
-        }
-
-        startLoading()
-        viewModelScope.launch {
-            when (val result =
-                profileRepositoryUseCase.updateProfile(
-                    profile?.fullName!!,
-                    getUserAge(),
-                    getUserAvatar()
-                )) {
-                is Result.Success -> {
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.profile_updated_successfully)
-
-                    closeProfileActivity.value = true
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.Internet -> profileNoDataViewStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.ServerError -> profileNoDataViewStateCause.postValue(
-                            EmptyStateCause.Server
-                        )
-
-                        else -> handleError(result.error)
-                    }
-                }
-            }
-            stopLoading()
-        }
-    }
-
-    fun getAvatars() {
-        startLoading()
-        profileEmptyStateCause.postValue(EmptyStateCause.None)
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatars()) {
-                is Result.Success -> {
-                    val avatarCats = result.data.map { it.toPresentation() }.toMutableList()
-                    avatars.value = avatarCats
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.Internet -> profileEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> profileEmptyStateCause.postValue(EmptyStateCause.Server)
-                        is Error.NotFound -> profileEmptyStateCause.postValue(EmptyStateCause.Data)
-                        else -> handleError(result.error)
-                    }
+    private fun getFirebaseToken() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                task.result?.let {
+                    deviceId = it
                 }
             }
         }
     }
 
-    fun getAvatarsFromServer() {
-//        if (isAvatarsLoading)
-//            return
+    /**
+     *  switch account
+     */
 
+    fun getAuthorizedChildren() {
+
+        if (childrenIsLoading.value == true)
+            return
+
+        childrenIsLoading.value = true
         viewModelScope.launch {
-//            isAvatarsLoading = true
-            startLoading()
+            delay(5000)
             when (val result =
-                profileRepositoryUseCase.getAvatarsForLogin().also {
-//                    isAvatarsLoading = false
+                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)
+                    .also { childrenIsLoading.value = false }) {
+                is Result.Success -> {
+                    if (result.data.isEmpty()) {
+                        //there is not authorized children
+                        authorizedChildrenList.value = emptyList<UserModel>()
+                    } else {
+                        //check is child logged in or not, if not , must login with first child
+                        authorizedChildrenList.value = result.data.map { dependentUser ->
+                            dependentUser.toPresentation()
+                        }.toMutableList()
+                    }
+                }
+
+                is Result.Error -> {
                     stopLoading()
-                }) {
-                is Result.Success -> {
-                    val avatarList = result.data.map { it.toPresentation() }.toMutableList()
-                    avatarsHash.value = avatarList
+                    when (result.error) {
+                        Error.NotLoggedIn -> {
+                            setPageState(ProfileState.NOT_LOGIN)
+                        }
+
+                        else -> {
+                            // TODO: handle error
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
                 }
 
-                else -> {
-                    avatarsHash.value = arrayListOf()
+                else -> {}
+            }
+        }
+    }
+
+    fun loginCurrentChild(ssoId: Long) {
+        setPageState(ProfileState.LOADING)
+        viewModelScope.launch(Dispatchers.IO) {
+            when (val result = authRepositoryUseCase.childLogin(ssoId, deviceId ?: "")) {
+                is Result.Success -> {
+                    withContext(Dispatchers.Main) {
+                        setPageState(ProfileState.CHILD_LOGIN)
+                        delay(100)
+                        getChildProfile()
+//                        userLoggedOut.value = true
+                    }
+                }
+
+                is Result.Error -> {
+                    errorEvent.postValue(result.error.toEvent())
                 }
             }
         }

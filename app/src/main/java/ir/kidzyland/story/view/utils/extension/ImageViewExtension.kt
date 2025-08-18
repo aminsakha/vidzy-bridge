@@ -334,7 +334,7 @@ fun ImageView.loadCircleImage(
 ) {
     Glide
         .with(context)
-        .load(createImageUrlFromHash(hash))
+        .load(hash)
         .circleCrop()
         .placeholder(placeholder)
         .into(this)

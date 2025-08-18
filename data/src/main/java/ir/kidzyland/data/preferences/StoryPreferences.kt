@@ -10,6 +10,8 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_KEY_ID = "Pref_key_id"
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
+        private const val PREF_PARENT_ID_TOKEN = "Pref_parent_id_token"
+        private const val PREF_PARENT_REFRESH_TOKEN = "Pref_parent_refresh_token"
 
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
 
@@ -83,6 +85,18 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_REFRESH_TOKEN, null)
         private set(value) = sharedPreferences.edit {
             it.putString(PREF_REFRESH_TOKEN, value)
+        }
+
+    var parentIdToken: String?
+        get() = sharedPreferences.getString(PREF_PARENT_ID_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_ID_TOKEN, value)
+        }
+
+    var parentRefreshToken: String?
+        get() = sharedPreferences.getString(PREF_PARENT_REFRESH_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_REFRESH_TOKEN, value)
         }
 
     private var tokenExpireTimeStamp: Long
@@ -256,6 +270,8 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_KEY_ID)
             remove(PREF_USER_TOKEN)
             remove(PREF_REFRESH_TOKEN)
+            remove(PREF_PARENT_ID_TOKEN)
+            remove(PREF_PARENT_REFRESH_TOKEN)
             remove(PREF_TOKEN_EXPIRE_TIME)
             remove(PREF_CHECKED_UPDATE_ONCE)
             remove(PREF_FIREBASE_TOKEN)

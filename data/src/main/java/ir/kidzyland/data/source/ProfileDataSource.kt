@@ -30,6 +30,9 @@ class ProfileDataSource @Inject constructor(
         return storyPreferences.isUserLoggedIn()
     }
 
+    fun getParentPhoneNumber(): String = authDataSource.getSavedMobileNumber() ?: ""
+
+
     suspend fun isMe(userId: Long): Boolean {
         val user = userDAO.getUser()
         user?.let {
@@ -55,20 +58,6 @@ class ProfileDataSource @Inject constructor(
         }
     }
 
-
-    suspend fun updateProfile(): Result<Unit> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return remoteProfileDataSource.updateProfile(userDAO)
-    }
-
-    suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return remoteProfileDataSource.updateProfile(newName, newAge, newAvatar, userDAO)
-    }
 
 
     /**
@@ -154,7 +143,7 @@ class ProfileDataSource @Inject constructor(
 
     fun getAdvertisingId(): String? = storyPreferences.advertisingId
 
-    fun setAdvertisingId(advertingId : String?) {
+    fun setAdvertisingId(advertingId: String?) {
         storyPreferences.advertisingId = advertingId
     }
 
@@ -191,7 +180,7 @@ class ProfileDataSource @Inject constructor(
         storyPreferences.endDay = timeString
     }
 
-    fun getEndDay() : String{
+    fun getEndDay(): String {
         return storyPreferences.endDay!!
     }
 

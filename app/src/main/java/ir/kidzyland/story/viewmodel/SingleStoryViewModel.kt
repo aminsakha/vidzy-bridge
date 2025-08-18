@@ -10,7 +10,6 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
@@ -118,11 +117,11 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun getProfile() {
-        profileRepositoryUseCase.getProfile(false).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
-                    ssoId = result.data.ssoId
+                    ssoId = result.data.ssoId.toString()
                 }
 
                 is Result.Error -> {
@@ -182,7 +181,8 @@ class SingleStoryViewModel @Inject constructor(
         suggestedStories.clear()
         viewModelScope.launch {
             when (val result = storyRepositoryUseCase.getSuggestedStories(
-                storyId)) {
+                storyId
+            )) {
                 is Result.Success -> {
                     if (!result.data.isNullOrEmpty()) {
                         suggestedStories.addAll(result.data.map { it.toPresentation() })

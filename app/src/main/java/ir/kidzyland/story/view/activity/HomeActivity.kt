@@ -62,6 +62,7 @@ class HomeActivity : BaseActivity() {
 
     // Deep Link Actions
     companion object {
+        const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
         const val SHOW_PLAYER = "showPlayer"
     }
 
@@ -92,17 +93,26 @@ class HomeActivity : BaseActivity() {
 
     private fun handleIntentData(intent: Intent?) {
 
-        intent?.getStringExtra(SHOW_PLAYER)?.let {
-            if (it == "showPlayer") {
-                MainViewModel.selectedStoryModel?.let {
-                    viewModel.sendOpenPlayerByNotificationEvent(
-                        MainViewModel.selectedStoryModel!!.persianName
-                            ?: ""
-                    )
-                    SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+        intent?.let { intent ->
+            intent.getStringExtra(SHOW_PLAYER)?.let {
+                if (it == "showPlayer") {
+                    MainViewModel.selectedStoryModel?.let {
+                        viewModel.sendOpenPlayerByNotificationEvent(
+                            MainViewModel.selectedStoryModel!!.persianName
+                                ?: ""
+                        )
+                        SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+                    }
                 }
             }
+
+            with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
+                if (this)
+                    viewModel.mustCheckAuthorizedChildren()
+            }
+
         }
+
         // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(this.toString(), this)
@@ -283,11 +293,24 @@ class HomeActivity : BaseActivity() {
             }
 
             btnProfileParent.setStoryClickListener {
-                showLoginActivity(true, notLoginText = getString(R.string.error_not_login_profile))
+                if (viewModel.isUserLoggedIn())
+                    ProfileActivity.showProfile(this@HomeActivity)
+                else
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
+                    )
             }
 
             userAvatarParent.setStoryClickListener {
-                ProfileActivity.showProfile(this@HomeActivity)
+                if (viewModel.isUserLoggedIn())
+                    ProfileActivity.showProfile(this@HomeActivity)
+                else
+                    showLoginActivity(
+                        true,
+                        notLoginText = getString(R.string.error_not_login_profile)
+                    )
+
             }
 
             // category list
@@ -430,20 +453,24 @@ class HomeActivity : BaseActivity() {
                 hideNoData()
         }
 
+        viewModel.userLoggedOut.observe(this) {
+            if (it)
+                showMustLogoutDialog()
+        }
 
         viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            if (notLoggedIn) {
+/*            if (notLoggedIn) {
                 binding.userAvatarParent.visibility = View.INVISIBLE
                 binding.btnProfileParent.show()
             } else {
                 binding.btnProfileParent.visibility = View.INVISIBLE
                 binding.userAvatarParent.show()
-            }
+            }*/
         }
 
         viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
-            if (viewModel.isLoggedIn()) {
+            if (viewModel.isUserLoggedIn()) {
                 binding.btnProfileParent.visibility = View.INVISIBLE
                 binding.userAvatarParent.show()
             } else {
@@ -646,6 +673,19 @@ class HomeActivity : BaseActivity() {
                 true,
                 isNightMode()
             )
+    }
+
+    private fun showMustLogoutDialog() {
+        DialogManager.showLogOutDialog(
+            this,
+            getString(R.string.activity_home_must_logout_authorized_children),
+            onPositive = {},
+            onDismiss = {
+                resetApp()
+            },
+            closeDialogWhenClickOutside = false,
+            nightMode = isNightMode()
+        )
     }
 
     override fun onNewIntent(intent: Intent) {

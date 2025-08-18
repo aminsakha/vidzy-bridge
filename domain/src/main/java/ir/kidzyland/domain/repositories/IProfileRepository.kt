@@ -14,13 +14,14 @@ interface IProfileRepository {
      */
     fun isLoggedIn(): Boolean
 
+
+    fun getParentPhoneNumber(): String
+
     suspend fun isMe(userId: Long): Boolean
 
     fun getProfile(updateFromServer: Boolean): Flow<Result<User>>
 
-    suspend fun updateProfile(): Result<Unit>
 
-    suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit>
 
     suspend fun getAvatars(): Result<List<AvatarCategory>>
 

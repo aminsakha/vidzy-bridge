@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <variable
+            name="dependentUser"
+            type="ir.kidzyland.story.model.UserModel" />
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xSmall"
+        android:layout_marginRight="@dimen/margin_padding_xSmall"
+        android:padding="@dimen/margin_padding_xTiny">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/rowBackground"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_row_switch_profile"
+            android:padding="3dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/dependentUserAvatar"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:padding="3dp"
+            app:layout_constraintBottom_toBottomOf="@id/rowBackground"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintEnd_toEndOf="@id/rowBackground"
+            app:layout_constraintTop_toTopOf="@id/rowBackground"
+            app:srcCompat="@mipmap/ic_default_avatar" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/dependentNickname"
+            style="@style/Text.Medium.Tertiary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@{dependentUser.name}"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:textSize="@dimen/text_size_xNormal"
+            app:layout_constraintBottom_toBottomOf="@id/rowBackground"
+            app:layout_constraintRight_toLeftOf="@id/dependentUserAvatar"
+            app:layout_constraintTop_toTopOf="@id/rowBackground"
+            tools:text="اصغر کهکشانی" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

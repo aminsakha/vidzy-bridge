@@ -1,30 +1,19 @@
 package ir.kidzyland.story.model
 
-import android.content.Context
-import android.text.TextUtils
-import ir.kidzyland.story.R
+import ir.kidzyland.domain.models.UserType
 
 
 data class UserModel(
-    val userId: Long,
-    var fullName: String?,
+    val ssoId: Long,
+    var name: String?,
     var avatar: String?,
-    var age: Int?
+    var age: Int?,
+    val userType: UserType,
+    val isAuthorized: Boolean,
+    val phoneNumber: String?,
 ) {
-    fun isGuest(): Boolean = userId == 0L
 
-    fun getDisplayName(context: Context): String {
-        return if (!TextUtils.isEmpty(fullName))
-            fullName!!
-        else
-            context.getString(R.string.default_username)
-    }
+    fun isParentLoggedIn() = userType == UserType.PARENT
 
+    fun isChildLoggedIn() = userType == UserType.CHILD
 }
-
-data class UserStatusModel(
-    // in seconds
-    val bannedTime: Long,
-    val username: String?,
-    val avatar: String?,
-)

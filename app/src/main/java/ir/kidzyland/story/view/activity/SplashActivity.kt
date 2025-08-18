@@ -61,7 +61,7 @@ class SplashActivity : BaseActivity() {
                 // and used an adapted delay for waiting animation playing
                 delay(2300)
                 if (viewModel.isOnBoardingPageHasShown())
-                    startMainActivity()
+                    startMainActivityFromSplash()
                 else
                     startOnBoardingActivity()
             }
@@ -74,8 +74,10 @@ class SplashActivity : BaseActivity() {
         finish()
     }
 
-    private fun startMainActivity() {
-        startActivity(Intent(this@SplashActivity, HomeActivity::class.java))
+    private fun startMainActivityFromSplash() {
+        val intent = Intent(this@SplashActivity, HomeActivity::class.java)
+        intent.putExtra(HomeActivity.IS_FROM_SPLASH_SCREEN, true)
+        startActivity(intent)
         finish()
     }
 }

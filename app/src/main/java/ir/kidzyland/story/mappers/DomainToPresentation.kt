@@ -4,9 +4,7 @@ import ir.kidzyland.domain.models.Avatar
 import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.CampaignGuid
-import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.DependentUser
 import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
@@ -17,7 +15,6 @@ import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.CampaignGuidModel
 import ir.kidzyland.story.model.CollectionModel
-import ir.kidzyland.story.model.DependentUserModel
 import ir.kidzyland.story.model.GuestCreditModel
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
@@ -31,10 +28,13 @@ import ir.kidzyland.story.model.UserStoryStaticsModel
  */
 fun User.toPresentation(): UserModel {
     return UserModel(
-        userId = userId,
-        fullName = getFullName(),
-        avatar = picture,
-        age = age
+        ssoId = ssoId,
+        name = name,
+        avatar = avatar,
+        age = age,
+        userType = userType,
+        isAuthorized = isAuthorized,
+        phoneNumber = phoneNumber
     )
 }
 
@@ -52,27 +52,16 @@ internal fun GuestCredit.toPresentation(): GuestCreditModel {
 /**
  * DependentUser
  */
-fun Child.toPresentation(): DependentUserModel {
+/*fun Child.toPresentation(): DependentUserModel {
     return DependentUserModel(
-        avatar = avatar.toString(),
-        nickname = nickname.toString(),
-        privateInfo = true,
         ssoId = ssoId,
-        userId = userId,
-        username = username
+        userId = userId?.toInt(),
+        username = username,
+        age = age,
+        name = nam
     )
-}
+}*/
 
-fun DependentUser.toPresentation(): DependentUserModel {
-    return DependentUserModel(
-        avatar = avatar.toString(),
-        nickname = nickname.toString(),
-        privateInfo = privateInfo,
-        ssoId = ssoId.toLong(),
-        userId = userId.toString(),
-        username = username
-    )
-}
 
 /**
  * Avatars

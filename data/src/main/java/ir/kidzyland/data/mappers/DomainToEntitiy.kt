@@ -5,23 +5,24 @@ import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.UserType
 import ir.kidzyland.domain.models.toInt
 
 internal fun User.toEntity(): UserEntity {
     return UserEntity(
-        id = userId,
-        ssoId = ssoId,
-        token = token,
+        id = ssoId,
         username = username,
-        firstName = firstName,
-        lastName = lastName,
-        nickName = nickName,
-        picture = picture,
-        age = age ?: 0
+        name = name,
+        age = age ?: 0,
+        gender = gender?:0,
+        image = avatar,
+        isAuthorized = isAuthorized,
+        isChild = userType == UserType.CHILD,
+        phoneNumber = phoneNumber
     )
 }
 
-internal fun SingleStory.toEntity(category : String): StoryEntity {
+internal fun SingleStory.toEntity(category: String): StoryEntity {
     return StoryEntity(
         id = id,
         entityId = entityId,

@@ -7,11 +7,10 @@ import retrofit2.http.*
 
 interface AuthApiService {
 
-    @GET("api/account/my-children")
-    suspend fun getMyChildren(
-        @Header("parentAccessToken") parentToken: String,
-        @Query("isOwner") isOwner: Boolean
-    ): GenericResponse<ChildrenItem>
+    @GET("api/account/authorized-children-based-on-token-type")
+    suspend fun getAuthorizedChildren(
+        @Header("accessToken") accessToken : String
+    ): GenericResponse<UserItem>
 
     /**
      * Request to send an OTP code to entered mobileNumber
@@ -34,29 +33,18 @@ interface AuthApiService {
     ): GenericResponse<VerifyOtpForParentResponse>
 
     /**
-     * Request to create new child
-     * @param createChildBody  Must nickname
-     * @return return ssoId and userName , we use userName in childLogin api for login new child
-     */
-    @POST("api/account/create-child")
-    suspend fun createChild(
-        @Header("parentAccessToken") parentToken: String,
-        @Body createChildBody: CreateChildBody,
-    ): GenericResponse<CreateChildResponse>
-
-    /**
      * Send otpCode and keyId(that received from request otp code api) and sign user in!
      * @param confirmOTPBody  Must contain mobileNumber, keyId and OTP code
      * @return user data
      */
-    @POST("api/account/login-child")
-    suspend fun childLogin(
+    @POST("api/account/login-authorized-child")
+    suspend fun loginAuthorizedChild(
         @Body childLoginBody: ChildLoginBody,
     ): GenericResponse<ChildLoginResponse>
 
     /**
      * Update token for single story page
      */
-    @POST("api/account/refreshToken")
+    @POST("api/account/refresh-token")
     suspend fun refreshToken(@Body refreshTokenBody: RefreshTokenBody): GenericResponse<RefreshTokenResponse>
 }

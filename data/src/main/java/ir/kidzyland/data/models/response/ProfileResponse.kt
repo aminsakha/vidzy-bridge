@@ -21,11 +21,12 @@ data class Profile(
 data class MetaDataResponse(val entity: ProfileMetaData?, val hasError: Boolean, val message: String)
 
 data class ProfileMetaData(
-    val id: String,
-    val age: Int = 0,
-    val avatar: String?,
-    val nickname: String?,
-    val gender: String?
+    val age: Int = 1,
+    val image: String?,
+    val name: String?,
+    val gender: Int?,
+    val ssoId:String,
+    val authorized : Boolean
 )
 
 data class AnotherUserMetadata(

@@ -30,22 +30,6 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class CommonOkHttp
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class AuthOkHttp
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class CommonRetrofit
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class AuthRetrofit
-
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -74,7 +58,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    @CommonOkHttp
     fun provideOkHttpClient(
         headerInterceptor: HeaderInterceptor,
         tokenAuthenticator: TokenAuthenticator,
@@ -88,25 +71,10 @@ object NetworkModule {
             .build()
     }
 
-    @Provides
-    @Singleton
-    @AuthOkHttp
-    fun provideAuthOkHttpClient(
-        headerInterceptor: HeaderInterceptor,
-        tokenAuthenticator: TokenAuthenticator,
-    ): OkHttpClient {
-        return OkHttpClient.Builder()
-            .addInterceptor(headerInterceptor)
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
-            .connectTimeout(45, TimeUnit.SECONDS)
-            .readTimeout(45, TimeUnit.SECONDS)
-            .build()
-    }
 
     @Provides
     @Singleton
-    @CommonRetrofit
-    fun provideRetrofit(@CommonOkHttp okHttpClient: OkHttpClient): Retrofit {
+    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
@@ -115,22 +83,10 @@ object NetworkModule {
             .build()
     }
 
-    @Provides
-    @Singleton
-    @AuthRetrofit
-    fun provideAuthRetrofit(@AuthOkHttp okHttpClient: OkHttpClient): Retrofit {
-        return Retrofit.Builder()
-            .addCallAdapterFactory(NetworkResponseAdapterFactory())
-            .addConverterFactory(MoshiConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
-            .client(okHttpClient)
-            .build()
-    }
-
 
     @Provides
     @Singleton
-    fun provideAuthApiService(@AuthRetrofit retrofit: Retrofit): AuthApiService {
+    fun provideAuthApiService(retrofit: Retrofit): AuthApiService {
         return retrofit.create(AuthApiService::class.java)
     }
 
@@ -154,57 +110,57 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideBaseApiService(@CommonRetrofit retrofit: Retrofit): BaseApiService {
+    fun provideBaseApiService(retrofit: Retrofit): BaseApiService {
         return retrofit.create(BaseApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideProfileApiService(@CommonRetrofit retrofit: Retrofit): ProfileApiService {
+    fun provideProfileApiService(retrofit: Retrofit): ProfileApiService {
         return retrofit.create(ProfileApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideStoryApiService(@CommonRetrofit retrofit: Retrofit): StoryApiService {
+    fun provideStoryApiService(retrofit: Retrofit): StoryApiService {
         return retrofit.create(StoryApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideUpdateApiService(@CommonRetrofit retrofit: Retrofit): UpdateApiService {
+    fun provideUpdateApiService(retrofit: Retrofit): UpdateApiService {
         return retrofit.create(UpdateApiService::class.java)
     }
 
 
     @Provides
     @Singleton
-    fun provideCrashApiService(@CommonRetrofit retrofit: Retrofit): CrashApiService {
+    fun provideCrashApiService(retrofit: Retrofit): CrashApiService {
         return retrofit.create(CrashApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun providePostApiService(@CommonRetrofit retrofit: Retrofit): PostApiService {
+    fun providePostApiService(retrofit: Retrofit): PostApiService {
         return retrofit.create(PostApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideCampaignApiService(@CommonRetrofit retrofit: Retrofit): CampaignApiService {
+    fun provideCampaignApiService(retrofit: Retrofit): CampaignApiService {
         return retrofit.create(CampaignApiService::class.java)
     }
 
 
     @Provides
     @Singleton
-    fun provideTagTreeApiService(@CommonRetrofit retrofit: Retrofit): TagTreeApiService {
+    fun provideTagTreeApiService(retrofit: Retrofit): TagTreeApiService {
         return retrofit.create(TagTreeApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideBannerApiService(@CommonRetrofit retrofit: Retrofit): BannerApiService {
+    fun provideBannerApiService(retrofit: Retrofit): BannerApiService {
         return retrofit.create(BannerApiService::class.java)
     }
 

@@ -18,7 +18,7 @@ import ir.kidzyland.data.util.ImageGalleryConvertor
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, StoryEntity::class, DownloadStoryEntity::class],
-    version = 9,
+    version = 10,
     exportSchema = false
 )
 
@@ -92,6 +92,61 @@ abstract class AppDatabase : RoomDatabase() {
         val MIGRATION_8_9: Migration = object : Migration(8, 9) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL("ALTER TABLE DownloadStoryEntity ADD COLUMN submitted INTEGER")
+            }
+        }
+
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // 1. Rename original table
+                database.execSQL("ALTER TABLE UserEntity RENAME TO UserEntity_old")
+
+                // 2. Create new table (Room will validate schema)
+                database.execSQL(
+                    """
+            CREATE TABLE IF NOT EXISTS `UserEntity` (
+                `id` INTEGER NOT NULL PRIMARY KEY,
+                `username` TEXT NOT NULL,
+                `name` TEXT,
+                `image` TEXT,
+                `age` INTEGER NOT NULL DEFAULT 0,
+                `gender` INTEGER NOT NULL DEFAULT 0,
+                `isAuthorized` INTEGER,
+                `isChild` INTEGER,
+                `phoneNumber` TEXT
+            )
+        """.trimIndent()
+                )
+
+                // 3. Copy and transform data
+                database.execSQL(
+                    """
+            INSERT INTO UserEntity (
+                id, 
+                username, 
+                name, 
+                image, 
+                age, 
+                gender, 
+                isAuthorized, 
+                isChild, 
+                phoneNumber
+            )
+            SELECT 
+                id, 
+                username, 
+                COALESCE(first_name || ' ' || last_name, nick_name) AS name,
+                picture AS image, 
+                age,
+                0 AS gender,          -- default for new INT column
+                0 AS isAuthorized,     -- default for new Boolean (false)
+                1 AS isChild,          -- default for new Boolean (true)
+                NULL AS phoneNumber   -- default for new NULLable column
+            FROM UserEntity_old
+        """.trimIndent()
+                )
+
+                // 4. Drop backup table
+                database.execSQL("DROP TABLE UserEntity_old")
             }
         }
     }

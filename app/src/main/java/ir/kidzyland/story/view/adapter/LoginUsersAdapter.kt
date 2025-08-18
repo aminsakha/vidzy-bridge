@@ -3,15 +3,15 @@ package ir.kidzyland.story.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzyland.story.databinding.RowDependentUserBinding
-import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.databinding.RowLoginUserBinding
+import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 
-class DependentUsersAdapter(
-    objects: MutableList<DependentUserModel>,
-    val onClick: (DependentUserModel) -> Unit
+class LoginUsersAdapter(
+    objects: MutableList<UserModel>,
+    val onClick: (UserModel) -> Unit
 ) :
-    BaseRecyclerAdapter<DependentUserModel, DependentUsersAdapter.DependentUsersViewHolder>(objects) {
+    BaseRecyclerAdapter<UserModel, LoginUsersAdapter.DependentUsersViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -21,7 +21,13 @@ class DependentUsersAdapter(
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return DependentUsersViewHolder(RowDependentUserBinding.inflate(inflater, parent, false))
+        return DependentUsersViewHolder(
+            binding = RowLoginUserBinding.inflate(
+                inflater,
+                parent,
+                false
+            )
+        )
     }
 
     override fun onBindViewHolder(holder: DependentUsersViewHolder, position: Int) {
@@ -29,29 +35,18 @@ class DependentUsersAdapter(
     }
 
 
-    inner class DependentUsersViewHolder(private val binding: RowDependentUserBinding) :
+    inner class DependentUsersViewHolder(private val binding: RowLoginUserBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(position: Int) {
             val dependentUser = getItem(position)
             binding.dependentUser = dependentUser
+            binding.dependentNickname.text = dependentUser.name
             binding.executePendingBindings()
             binding.dependentUserAvatar.loadAvatar(dependentUser.avatar)
             binding.root.setOnClickListener {
                 onClick(dependentUser)
-                selectDependentUser(position)
             }
-        }
-    }
-
-    fun selectDependentUser(position: Int) {
-        try {
-            allItems.forEach {
-                it.selected = false
-            }
-            allItems[position].selected = true
-            notifyDataSetChanged()
-        } catch (e: Exception) {
         }
     }
 

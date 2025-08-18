@@ -12,7 +12,7 @@ interface RefreshTokenApiService {
      * @param
      * @return Access token
      */
-    @POST("api/account/refreshToken")
+    @POST("api/account/refresh-token")
     fun refreshToken(@Header("refreshToken") refreshToken: String): Call<RefreshTokenItem>
 
 }

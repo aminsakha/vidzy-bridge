@@ -105,6 +105,13 @@
     <!--update age-->
     <string name="dialog_update_age_description">آخر نگفتی چند سالته؟! سن وسالت رو وارد کن!</string>
     <string name="dialog_update_age_hint">چند سالته؟</string>
+    <string name="activity_home_must_logout_authorized_children">
+    فرزند زیپادی داری.\nبرای استفاده از پرنده، باید از برنامه خارج و دوباره وارد بشی!
+    </string>
+
+
+
+
     <!--edit profile-->
     <string name="dialog_update_profile_name_title">اسمت چیه؟</string>
     <string name="dialog_update_profile_age_title">چند سالته؟</string>
@@ -120,6 +127,8 @@
     <string name="profile_page_update_avatar">انتخاب</string>
     <string name="profile_page_save">ذخیره</string>
     <string name="profile_kid_age_title">سن کودک شما :     </string>
+    <string name="activity_profile_no_other_authorized_children">شما فرزند زیپادی دیگری ندارید!</string>
+
 
 
     <!--Login-->
@@ -157,6 +166,13 @@
     <string name="login_user_age_error">لطفا سن را وارد کنید</string>
     <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
     <string name="login_reason_text">می‌دونی چرا ازت میخوایم ثبت نام کنی؟\n . چون با ثبت نام میتونی همه\u200cی قصه‌ها رو ببینی و بشنوی\n . میتونی اون قصه‌هایی رو که دوست داری دانلود کنی و بدون اینترنت هم گوششون بدی.\n  . میتونی قصه‌های مورد علاقه ات  رو مشخص کنی و برای دوستات هم بفرستی.\n  . و تازه با ثبت نام در اینجا میتونی به چند تا اپلیکیشن کارتون و بازی دیگه هم، از محصولات کیدزی، دسترسی داشته باشی. </string>
+    <string name="profile_activity_switch_confirm">"می‌خوای با %1$s وارد بشی ؟ "</string>
+    <string name="activity_profile_age_prefix">" ساله "</string>
+    <string name="activity_profile_number">"شماره همراه :  %1$s "</string>
+    <string name="activity_profile_enter_name">اسم را وارد کنید</string>
+    <string name="activity_profile_enter_age">سن با مقدار صفر وارد شده است</string>
+
+
 
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایل خود را وارد کنید</string>

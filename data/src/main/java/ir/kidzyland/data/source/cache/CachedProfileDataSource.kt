@@ -34,20 +34,24 @@ class CachedProfileDataSource @Inject constructor(
 
         val user = userDAO.getUser()
         user?.let {
-            return Result.Success(it.toDomain())
+            return Result.Success(it.toDomain(isCached = true))
         } ?: kotlin.run {
             return Result.Error(Error.NotLoggedIn)
         }
     }
 
-    suspend fun saveUserProfile(newName: String?, newAge: Int, newAvatar: String?): Result<User> {
+    suspend fun saveUserProfile(
+        newAge: Int,
+        newAvatar: String?,
+        isAuthorized: Boolean
+    ): Result<User> {
         val user = userDAO.getUser()
         user?.let {
-            it.nickName = newName
             it.age = newAge
-            it.picture = newAvatar
+            it.image = newAvatar
+            it.isAuthorized = isAuthorized
             userDAO.saveUser(user)
-            return Result.Success(user.toDomain())
+            return Result.Success(user.toDomain(false))
         } ?: kotlin.run {
             return Result.Error(Error.NotLoggedIn)
         }
