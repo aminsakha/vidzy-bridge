@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -35,7 +36,8 @@ class MainViewModel @Inject constructor(
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
-    private val settingRepositoryUseCase: SettingRepositoryUseCase
+    private val settingRepositoryUseCase: SettingRepositoryUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -50,6 +52,12 @@ class MainViewModel @Inject constructor(
     val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
     val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
+    // It is false by default. It will be set to true when the app starts from the splash screen,
+    // and then it will be set back to false after checking for authorized children on the home page.
+    var needToCheckAuthorizedChildren: Boolean = false
+    val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
+
 
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
@@ -121,11 +129,17 @@ class MainViewModel @Inject constructor(
 
 
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).flowOn(Dispatchers.IO).onEach { result ->
+        profileRepositoryUseCase.getChildProfile(true).flowOn(Dispatchers.IO).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
+
+                    // check children authorization
+                    if (!result.data.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
+                        getAuthorizedChildren()
+                    }
+
                 }
 
                 is Result.Error -> {
@@ -136,6 +150,30 @@ class MainViewModel @Inject constructor(
                 else -> {}
             }
         }.launchIn(viewModelScope)
+    }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            when (val response = authRepositoryUseCase.getAuthorizedChildren(false).also {
+                needToCheckAuthorizedChildren = false
+            }) {
+                is Result.Success -> {
+                    if (response.data.isNotEmpty()) {
+                        needForceLogout.value = true
+                    }
+                }
+
+                else -> {
+                    //do nothing
+                }
+            }
+
+
+        }
+    }
+
+    fun mustCheckAuthorizedChildren() {
+        needToCheckAuthorizedChildren = true
     }
 
 
@@ -396,6 +434,31 @@ class MainViewModel @Inject constructor(
                 else -> {
                     zypodCollaborationSubscriptionActivated.value = false
                 }
+            }
+        }
+    }
+
+    /**
+     * Log out
+     */
+    fun logout() {
+        if (isLoading())
+            return
+
+        loading.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            when (val result = authRepositoryUseCase.revokeToken().also {
+                withContext(Dispatchers.Main) {
+                    loading.value = false
+                }
+            }) {
+                is Result.Success -> {
+                    withContext(Dispatchers.Main) {
+                        userLoggedOut.value = true
+                    }
+                }
+
+                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
             }
         }
     }

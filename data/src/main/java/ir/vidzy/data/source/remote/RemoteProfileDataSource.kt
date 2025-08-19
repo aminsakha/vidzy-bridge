@@ -21,11 +21,16 @@ class RemoteProfileDataSource @Inject constructor(
 ) {
 
 
-    suspend fun getUserProfile(): Result<User> {
+    suspend fun getChildProfile(): Result<User> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return cachedProfileDataSource.saveUserProfile(it.nickname, it.age, it.avatar)
+                    return cachedProfileDataSource.saveUserProfile(
+                        it.name,
+                        it.age,
+                        it.image,
+                        it.authorized
+                    )
                 }
                 Result.Error(Error.Unknown)
             }
@@ -35,34 +40,6 @@ class RemoteProfileDataSource @Inject constructor(
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
-    }
-
-    suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = profileApiService.updateUserMetaData(
-            UpdateMetaDataBody(
-                newAge,
-                newName,
-                newAvatar
-            )
-        )) {
-            is NetworkResponse.Success -> {
-                val updateDatabaseResponse =
-                    cachedProfileDataSource.saveUserProfile(newName, newAge, newAvatar)
-                return if (updateDatabaseResponse is Result.Success)
-                    Result.Success(Unit)
-                else
-                    return Result.Error(Error.NotLoggedIn)
-            }
-
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
-
     }
 
     suspend fun getAvatars(): Result<List<AvatarCategory>> {
@@ -111,7 +88,7 @@ class RemoteProfileDataSource @Inject constructor(
 
     }
 
-    fun getSavedMobileNumber(): String? = vidzyPreferences.loggedInMobileNumber
+    fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
 
     fun settingIconIsClicked(): Boolean = vidzyPreferences.settingIconIsClicked
 

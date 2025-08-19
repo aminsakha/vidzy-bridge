@@ -2,7 +2,6 @@ package ir.vidzy.data.source.cache
 
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
@@ -35,7 +34,7 @@ class CachedProfileDataSource @Inject constructor(
         return vidzyPreferences.isUserLoggedIn()
     }
 
-    suspend fun getUserProfile(): Result<User> {
+    suspend fun getChildProfile(): Result<User> {
         if (!vidzyPreferences.isUserLoggedIn()) {
             userDAO.removeTable()
             return Result.Error(Error.NotLoggedIn)
@@ -43,20 +42,26 @@ class CachedProfileDataSource @Inject constructor(
 
         val user = userDAO.getUser()
         user?.let {
-            return Result.Success(it.toDomain())
+            return Result.Success(it.toDomain(isCached = true))
         } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
+            return Result.Error(Error.EmptyResult)
         }
     }
 
-    suspend fun saveUserProfile(newName: String?, newAge: Int, newAvatar: String?): Result<User> {
+    suspend fun saveUserProfile(
+        newName: String?,
+        newAge: Int,
+        newAvatar: String?,
+        isAuthorized: Boolean
+    ): Result<User> {
         val user = userDAO.getUser()
         user?.let {
-            it.nickName = newName
+            it.name = newName
             it.age = newAge
-            it.avatar = newAvatar
+            it.image = newAvatar
+            it.isAuthorized = isAuthorized
             userDAO.saveUser(user)
-            return Result.Success(user.toDomain())
+            return Result.Success(user.toDomain(isCached = false))
         } ?: kotlin.run {
             return Result.Error(Error.NotLoggedIn)
         }

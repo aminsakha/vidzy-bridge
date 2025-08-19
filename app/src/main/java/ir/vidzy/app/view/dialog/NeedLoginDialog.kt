@@ -4,9 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.databinding.DialogNeedLoginBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
@@ -43,18 +40,11 @@ class NeedLoginDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
 
-
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-                Logger.e(e)
-            }
-        }, 500)
-
         message?.let {
             binding.dialogDescription.text = this.message
         }
+
+        showDialog(binding.dialogParent)
 
         //click listeners
         binding.btnAction.setVidzyClickListener {

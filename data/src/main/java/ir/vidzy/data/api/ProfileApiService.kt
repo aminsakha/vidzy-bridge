@@ -28,7 +28,7 @@ interface ProfileApiService {
      * @return user profile data
      */
     @NeedAuthentication
-    @GET("api/account/getUserInfo")
+    @GET("api/account/child-profile")
     suspend fun getUserMetaData(): GenericResponse<MetaDataResponse>
 
     /**

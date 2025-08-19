@@ -21,7 +21,9 @@ data class Profile(
 
 data class MetaDataResponse(
     val age: Int = 1,
-    val avatar: String?,
-    val nickname: String?,
-    val gender: String?
+    val image: String?,
+    val name: String?,
+    val gender: Int?,
+    val ssoId:String,
+    val authorized : Boolean
 )

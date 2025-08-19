@@ -4,9 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogReservationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -18,7 +15,7 @@ class ReservationDialog : BaseDialog() {
     private lateinit var onAction: () -> Unit
     private lateinit var onClose: () -> Unit
 
-    private lateinit var binding:DialogReservationBinding
+    private lateinit var binding: DialogReservationBinding
 
     fun setValues(
         message: String,
@@ -49,13 +46,7 @@ class ReservationDialog : BaseDialog() {
         binding.txtTittle.text = tittle
         binding.dialogDescription.text = message
 
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-                Logger.e(e)
-            }
-        }, 500)
+        showDialog(binding.dialogParent)
 
         //click listeners
         binding.btnAction.setVidzyClickListener {

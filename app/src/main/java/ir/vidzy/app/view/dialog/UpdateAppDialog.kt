@@ -7,10 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogUpdateAppBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.adapter.UpdateFeaturesAdapter
@@ -71,17 +67,7 @@ class UpdateAppDialog : BaseDialog() {
         binding.updateFeatureList.setHasFixedSize(true)
         binding.updateFeatureList.adapter = adapter
 
-        try {
-            binding.dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }, 500)
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
+        showDialog(binding.dialogParent)
 
 
         //click listeners

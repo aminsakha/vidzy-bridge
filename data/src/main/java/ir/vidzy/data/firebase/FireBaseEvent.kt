@@ -197,8 +197,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_SAVE_TIMER_SETTING_PAGE =
             "click_on_save_timer_setting_page"
         private const val FIREBASE_SHOW_FINISH_TIMER_DIALOG = "show_finish_timer_dialog"
-        private const val FIREBASE_CONFIRM_EDIT_PROFILE = "confirm_edit_profile"
-        private const val FIREBASE_CLICK_ON_EDIT_PROFILE = "click_on_edit_profile"
         private const val FIREBASE_CLICK_ON_MENU_PROFILE = "click_on_menu_in_profile"
         private const val FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG = "click_on_exit_timer_dialog"
         private const val FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG = "click_on_renewal_timer_dialog"
@@ -1011,17 +1009,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun percent75IsWatched(title: String) {
         Logger.d(ANALYTICS_EVENTS, "watched_75_percent , title is : $title")
         sendFirebaseEvent(FIREBASE_WATCHED_75_PERCENT)
-    }
-
-    fun confirmEditProfile() {
-        Logger.d(ANALYTICS_EVENTS, "confirm_edit_profile")
-        sendFirebaseEvent(FIREBASE_CONFIRM_EDIT_PROFILE)
-    }
-
-
-    fun clickOnEditProfile() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_edit_profile")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_EDIT_PROFILE)
     }
 
     fun enterPurchaseHistoryPage(){

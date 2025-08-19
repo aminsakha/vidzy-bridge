@@ -67,12 +67,12 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
         binding.confirmButton.setVidzyClickListener {
             activity?.hideKeyboard(requireView())
-            viewModel.confirmOtp()
+            viewModel.confirmParentOtpCode()
         }
 
         binding.otpCodeView.setOtpCompletionListener {
             activity?.hideKeyboard(requireView())
-            viewModel.confirmOtp()
+            viewModel.confirmParentOtpCode()
         }
 
         binding.otpCodeView.setOnFocusChangeListener { v, hasFocus ->
@@ -88,7 +88,7 @@ open class LoginValidateCodeFragment : BaseFragment() {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
                 binding.txtViewEnterCode.requestFocus()
-                viewModel.confirmOtp()
+                viewModel.confirmParentOtpCode()
             }
             false
         }

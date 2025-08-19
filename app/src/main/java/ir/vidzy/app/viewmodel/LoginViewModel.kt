@@ -1,6 +1,5 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
 import android.os.Handler
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
@@ -11,13 +10,16 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.DependentUserModel
 import ir.vidzy.app.model.UpdateInfoModel
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.util.extension.onlyContainNumber
+import ir.vidzy.app.util.extension.toErrorEvent
+import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
@@ -47,14 +49,7 @@ class LoginViewModel @Inject constructor(
     }
 
 
-    enum class LoginState { ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, ENTER_USER_DATA, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
-
-
-    /**
-     * new log in parameters
-     */
-    private var parentTokenId: String = ""
-    private var parentAccessToken: String = ""
+    enum class LoginState { ENTER_PHONE_NUM, DEPENDENT_USERS_LOGIN, VALIDATE_OTP_CODE, SUCCESSFUL_LOGIN, ABOUT_US, PRIVACY_POLICY }
 
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
@@ -62,7 +57,7 @@ class LoginViewModel @Inject constructor(
 
     private val handler = Handler()
 
-    val dependentUsers: MutableLiveData<MutableList<DependentUserModel>> = MutableLiveData()
+    val dependentUsers: MutableLiveData<MutableList<UserModel>> = MutableLiveData()
     private var isNewUser: Boolean = true
 
 
@@ -96,7 +91,6 @@ class LoginViewModel @Inject constructor(
 
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
-    val usernameError: MutableLiveData<Boolean> = MutableLiveData()
 
 
     init {
@@ -122,12 +116,6 @@ class LoginViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    fun canCreateNewUser(): Boolean {
-        return dependentUsers.value?.let {
-            it.size < MAX_DEPENDENT_USERS_COUNT
-        } ?: kotlin.run { true }
     }
 
     private fun getSavedLoggedInData() {
@@ -156,15 +144,6 @@ class LoginViewModel @Inject constructor(
     }
 
     fun isDependentUsersState(): Boolean = currentState.value == LoginState.DEPENDENT_USERS_LOGIN
-
-    fun isEnterUserDataState(): Boolean = currentState.value == LoginState.ENTER_USER_DATA
-
-    fun showEnterUserData() {
-        isUserExists = false
-        secondsToSendCodeAgain = 0
-        isNewUser = true
-        changeLoginState(LoginState.ENTER_USER_DATA)
-    }
 
     fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
@@ -241,33 +220,6 @@ class LoginViewModel @Inject constructor(
         return false
     }
 
-    private fun isUsernameValid(): Boolean {
-        when {
-            TextUtils.isEmpty(username) -> errorEvent.value =
-                R.string.login_username_error_empty.toErrorEvent()
-
-            username.length < USERNAME_MIN_LENGTH -> errorEvent.value =
-                R.string.login_username_error_short.toErrorEvent()
-
-            username.onlyContainNumber() -> errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_number_error)
-
-            username.containPhoneNumber() -> errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_mobile_number_error)
-
-            username.containForbiddenNames() -> errorEvent.value =
-                ErrorEvent(textRes = R.string.dialog_update_profile_admin_error)
-
-            else -> {
-                usernameError.value = false
-                return true
-            }
-        }
-
-        usernameError.value = true
-        return false
-    }
-
     private fun isUserAgeValid(): Boolean {
         if (userAge == 0) {
             errorEvent.value = R.string.login_user_age_error.toErrorEvent()
@@ -310,77 +262,22 @@ class LoginViewModel @Inject constructor(
 
 
     /**
-     * Get dependent user and check if the new login flow is enabled or not
-     */
-    fun getDependentUsers() {
-        if (!isMobileNumberValid())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
-        viewModelScope.launch {
-            when (val result = mobileNumber.let {
-                authRepositoryUseCase.getDependentUsers(mobileNumber = it)
-            }.also { stopLoading() }) {
-                is Result.Success -> {
-                    sendMobileNumberEvent()
-                    if (result.data.isNullOrEmpty()) {
-                        showEnterUserData()
-                    } else {
-                        dependentUsers.value = result.data.map { dependentUser ->
-                            dependentUser.toPresentation()
-                        }.toMutableList()
-
-                        showDependentUsersLogin()
-                    }
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.TestUser -> {
-                            // show successful login
-                            stopLoading()
-                            showSuccessLogin()
-                        }
-
-                        else -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Get children of parent in the new login flow
      */
     private fun getParentChildren() {
         startLoading()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.getParentChildren(parentAccessToken).also { stopLoading() }) {
+                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = true)) {
                 is Result.Success -> {
                     sendGetChildrenEvent()
-                    if (result.data.isNullOrEmpty()) {
-                        username = "نام فرزند شما"
-                        userAvatar = "K7P4I3F2TOD6Y9LY"
-                        registerNewChild()
-//                        showEnterUserData()
-                    } else {
-                        dependentUsers.value = result.data.map { dependentUser ->
-                            dependentUser.toPresentation()
-                        }.toMutableList()
-                        showDependentUsersLogin()
-                    }
+                    handleAuthorizedChildrenBasedOnDataSize(result.data)
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     if (result.error is Error.TestUser) {
                         // show successful login
-                        stopLoading()
                         showSuccessLogin()
                     } else {
                         errorEvent.value = result.error.toEvent()
@@ -391,56 +288,11 @@ class LoginViewModel @Inject constructor(
     }
 
 
-    fun loginTheChild(dependentUserModel: DependentUserModel) {
-        loginCurrentChild(dependentUserModel.ssoId)
-    }
-
-    fun registerNewChild() {
-        if (!isUserAgeValid() || !isMobileNumberValid() || !isUsernameValid() || !isUserAvatarValid())
-            return
-
-        if (isLoading())
-            return
-
-        startLoading()
-        addNewChild()
-
-    }
-
-    private fun addNewChild() {
+    fun loginAuthorizedChild(ssoId: Long) {
         startLoading()
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = authRepositoryUseCase.createChild(
-                mobileNumber,
-                deviceId,
-                parentAccessToken,
-                parentTokenId,
-                username,
-                userAvatar,
-                userAge
-            ).also {
-                withContext(Dispatchers.Main) {
-                    stopLoading()
-                }
-            }) {
-                is Result.Success -> {
-                    sendUserInfoEvent()
-                    showSuccessLogin()
-                }
-
-                is Result.Error -> {
-                    errorEvent.postValue(result.error.toEvent())
-                }
-            }
-        }
-    }
-
-    private fun loginCurrentChild(ssoId: Long) {
-        startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            when (val result = authRepositoryUseCase.childLogin(
-                mobileNumber,
-                parentTokenId,
+            when (val result = authRepositoryUseCase.loginAuthorizedChild(
+                true,
                 ssoId,
                 deviceId
             ).also { withContext(Dispatchers.Main) { stopLoading() } }) {
@@ -500,35 +352,55 @@ class LoginViewModel @Inject constructor(
         retrivedOtpCode.value = code
     }
 
+    fun handleAuthorizedChildrenBasedOnDataSize(childrenList: List<User>) {
+        when {
+            //there is no children , login as parent
+            childrenList.isEmpty() -> {
+                stopLoading()
+                showSuccessLogin()
+            }
+
+            // show children list to select one of them
+            childrenList.size > 1 -> {
+                stopLoading()
+                dependentUsers.value = childrenList.map { dependentUser ->
+                    dependentUser.toPresentation()
+                }.toMutableList()
+                showDependentUsersLogin()
+            }
+
+            // there is only one child, login with that child
+            else -> {
+                val child = childrenList[0]
+                loginAuthorizedChild(child.ssoId)
+            }
+        }
+
+    }
+
     /**
      * Confirm OTP code
      */
 
-    fun confirmOtp() {
-        confirmParentOtpCode()
-    }
+    fun confirmParentOtpCode() {
 
-    private fun confirmParentOtpCode() {
-
-        if (otpCode.isNullOrEmpty()){
-            errorEvent.postValue(ErrorEvent("وارد کردن کد پیامک شده اجاری است! "))
+        if (otpCode.isNullOrEmpty()) {
+            errorEvent.postValue(ErrorEvent(textRes = R.string.activity_login_empty_otp_error))
             return
         }
 
         startLoading()
         viewModelScope.launch {
             when (val response =
-                authRepositoryUseCase.confirmParentOtpCode(otpCode, mobileNumber)
-                    .also { stopLoading() }) {
+                authRepositoryUseCase.confirmParentOtpCode(otpCode, mobileNumber)) {
                 is Result.Success -> {
-                    parentTokenId = response.data.parentTokenId
-                    parentAccessToken = response.data.parentAccessToken
                     response.data
                     getParentChildren()
                     sendSuccessOtpEvent()
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     errorEvent.value = response.error.toEvent()
                 }
             }

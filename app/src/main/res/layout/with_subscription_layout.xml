@@ -87,7 +87,6 @@
         android:text="فعال"
         app:layout_constraintBottom_toBottomOf="@id/subscriptionName"
         app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
-        app:layout_constraintRight_toLeftOf="@id/subscriptionName"
         app:layout_constraintTop_toTopOf="@id/subscriptionName" />
 
 

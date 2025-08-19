@@ -1,7 +1,5 @@
 package ir.vidzy.data.source
 
-import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.source.cache.CachedSerialDataSource
 import ir.vidzy.data.source.remote.RemoteSerialDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
@@ -10,14 +8,10 @@ import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 class SerialDataSource @Inject constructor(
-    private val remoteSerialDataSource: RemoteSerialDataSource,
-    private val cachedSerialDataSource: CachedSerialDataSource,
-    private val vidzyPreferences: VidzyPreferences
-) {
+    private val remoteSerialDataSource: RemoteSerialDataSource, ) {
 
     suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Serial>> {
         return remoteSerialDataSource.getAllSerials(
-            vidzyPreferences.hasSubscription(),
             page,
             pageSize
         )

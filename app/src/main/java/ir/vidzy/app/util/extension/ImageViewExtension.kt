@@ -11,10 +11,8 @@ import com.bumptech.glide.annotation.GlideModule
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.module.AppGlideModule
-import com.bumptech.glide.request.transition.DrawableCrossFadeFactory
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.VidzyApp
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.glide.RoundedCornersTransformations.CornerType
 
@@ -48,8 +46,12 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 }
 
 
-fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh
+fun createImageUrl(image: String?): String {
+    return if (image?.contains("http") == true)
+        image
+    else
+        BuildConfig.IMAGE_BASE_URL + image
+
 }
 
 fun createFileUrlFromHash(fileHash: String?): String {
@@ -69,7 +71,7 @@ fun ImageView.loadImage(
 ) {
     Glide
         .with(context)
-        .load(createImageUrlFromHash(hash))
+        .load(createImageUrl(hash))
         .centerCrop()
         .placeholder(placeholder)
         .into(this)
@@ -116,7 +118,7 @@ fun ImageView.loadImageWithRoundedCorners(
 ) {
     Glide
         .with(context)
-        .load(createImageUrlFromHash(hash))
+        .load(createImageUrl(hash))
         .transform(
             CenterCrop(),
             RoundedCornersTransformations(
@@ -143,15 +145,15 @@ fun ImageView.loadCircleImage(
 ) {
     Glide
         .with(context)
-        .load(createImageUrlFromHash(hash))
+        .load(createImageUrl(hash))
         .circleCrop()
         .placeholder(placeholder)
         .into(this)
 
 }
 
-fun ImageView.loadAvatar(hash: String?) {
-    this.loadCircleImage(hash = hash, placeholder = R.mipmap.ic_default_avatar)
+fun ImageView.loadAvatar(image: String?) {
+    loadCircleImage(image, placeholder = R.mipmap.ic_default_avatar)
 }
 
 
@@ -163,7 +165,7 @@ fun ImageView.loadAvatar(hash: String?) {
  */
 fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
     Glide.with(context)
-        .load(createImageUrlFromHash(hash))
+        .load(createImageUrl(hash))
         .transform(
             FitCenter(),
             RoundedCornersTransformations(

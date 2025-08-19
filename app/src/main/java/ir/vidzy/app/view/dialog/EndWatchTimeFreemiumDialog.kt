@@ -4,13 +4,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogEndWatchTimeFreemiumBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.unFade
 
 
 class EndWatchTimeFreemiumDialog : BaseDialog() {
@@ -40,19 +36,12 @@ class EndWatchTimeFreemiumDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.dialogParent.postDelayed({
-            try {
-                binding.dialogParent.unFade()
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-                binding.dialogParent.unFade()
-                Logger.e(e)
-            }
-        }, 500)
 
         binding.txtTittle.text = getString(R.string.dialog_end_episode_freemium_title)
         binding.dialogDescription.text =
             getString(R.string.dialog_end_freemium_description)
+
+        showDialog(binding.dialogParent)
 
 
 
