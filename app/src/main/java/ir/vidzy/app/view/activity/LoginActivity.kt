@@ -22,7 +22,6 @@ import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.LoginDependentUsersFragment
-import ir.vidzy.app.view.fragment.LoginEnterDataFragment
 import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
 import ir.vidzy.app.view.fragment.LoginValidateCodeFragment
 import ir.vidzy.app.view.widget.Toaster
@@ -72,27 +71,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        /*        binding.btnLoginAction.setTvFocusableChange()
-                binding.btnLoginAction.setVidzyClickListener {
-                    when {
-                        viewModel.isEnterPhoneNumState() -> viewModel.apply {
-                            requestForOtpCode(mobileNumber)
-                        }
-
-                        viewModel.isEnterUserDataState() -> viewModel.registerNewChild(this)
-                        viewModel.isDependentUsersState() -> {
-                            if (viewModel.canCreateNewUser()) {
-                                viewModel.showEnterUserData()
-                            } else
-                                this.message(message = R.string.max_dependent_user_count)
-                        }
-
-                        else -> {
-                            viewModel.confirmOtp(this)
-                        }
-                    }
-                }*/
-
 
         binding.btnAbout.setVidzyClickListener {
             viewModel.showAboutUs()
@@ -121,7 +99,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             when (loginState) {
                 LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
                 LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
-                LoginViewModel.LoginState.ENTER_USER_DATA -> showEnterUserDataFragment()
                 LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
                 LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
                 LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
@@ -131,32 +108,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 }
             }
 
-            /*            if (viewModel.isEnterPhoneNumState()) {
-                            binding.btnAbout.show()
-                            binding.btnPrivacy.show()
-                            binding.btnLoginAction.show()
-                        } else {
-                            binding.btnAbout.hide()
-                            binding.btnPrivacy.hide()
-                        }*/
 
-            if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
-//                binding.btnLoginAction.hide()
-            } else {
-//                binding.btnLoginAction.show()
-            }
-
-            if (viewModel.isDependentUsersState() && !viewModel.canCreateNewUser()) {
-//                binding.btnLoginAction.hide()
-            }
-
-        }
-
-        viewModel.backPressedDisabled.observe(this) { disabled ->
-/*            if (disabled)
-                binding.btnLoginClose.hide()
-            else
-                binding.btnLoginClose.show()*/
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -266,10 +218,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         showSmallFragment(LoginDependentUsersFragment())
     }
 
-    private fun showEnterUserDataFragment() {
-        showLargeFragment(LoginEnterDataFragment())
-    }
-
     private fun showValidateCodeFragment() {
 
         showSmallFragment(LoginValidateCodeFragment())
@@ -285,18 +233,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showSmallFragment(fragment: BaseFragment) {
         binding.loginContentFrameParent.show()
-        binding.enterUserDataContentFrameParent.gone()
         binding.btnAbout.show()
         binding.btnPrivacy.show()
         showFragment(fragment, R.id.loginContentFrame, false)
-    }
-
-    private fun showLargeFragment(fragment: BaseFragment) {
-        binding.loginContentFrameParent.gone()
-        binding.enterUserDataContentFrameParent.show()
-        binding.btnAbout.gone()
-        binding.btnPrivacy.gone()
-        showFragment(fragment, R.id.enterUserDataContentFrame, false)
     }
 
 

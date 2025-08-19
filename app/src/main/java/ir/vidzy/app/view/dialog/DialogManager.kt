@@ -310,4 +310,20 @@ object DialogManager {
     }
 
 
+    fun showMustLogOutDialog(
+        context: Context,
+        message: String,
+        onLogoutClicked: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            MustLogOutDialog().setValues(
+                message, onLogoutClicked, onDismiss
+            ), "MustLogOutDialog"
+
+        )
+    }
+
+
 }

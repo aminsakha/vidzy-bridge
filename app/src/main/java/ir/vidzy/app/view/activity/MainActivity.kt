@@ -58,6 +58,9 @@ class MainActivity : BaseActivity() {
         const val PAGE_STATE_KEY = "page_state_key"
 
 
+        const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
+
+
         fun showDownloadPage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
@@ -234,6 +237,12 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.needForceLogout.observe(this) { loggedOut ->
+            if (loggedOut) {
+                showMustLogOutDialog()
+            }
+        }
+
         viewModel.errorEvent.observe(this) { error ->
             error.showToast(this)
         }
@@ -354,6 +363,11 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
+            with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
+                if (this)
+                    viewModel.mustCheckAuthorizedChildren()
+            }
         }
 
 
@@ -398,6 +412,16 @@ class MainActivity : BaseActivity() {
         }
 
 
+    }
+
+    private fun showMustLogOutDialog() {
+        DialogManager.showMustLogOutDialog(
+            this,
+            getString(R.string.activity_main_must_logout_authorized_children),
+            onLogoutClicked = {},
+            onDismiss = {
+                viewModel.logout()
+            })
     }
 
 

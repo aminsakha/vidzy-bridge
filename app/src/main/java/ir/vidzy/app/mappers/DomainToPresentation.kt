@@ -11,24 +11,16 @@ import ir.vidzy.domain.model.*
  */
 fun User.toPresentation(): UserModel {
     return UserModel(
-        userId = userId,
-        fullName = getDisplayName(),
+        ssoId = ssoId,
+        name = name,
         avatar = avatar,
-        age = age
+        age = age,
+        userType = userType,
+        isAuthorized = isAuthorized,
+        phoneNumber = phoneNumber
     )
 }
 
-fun DependentUser.toPresentation(): DependentUserModel {
-    return DependentUserModel(
-        ssoId = ssoId,
-        username = username,
-        active = active,
-        avatar = avatar,
-        nickname = nickname,
-        privateInfo = privateInfo,
-        userId = userId
-    )
-}
 
 /**
  * Avatars

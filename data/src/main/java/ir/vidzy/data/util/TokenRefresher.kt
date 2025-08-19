@@ -1,6 +1,5 @@
 package ir.vidzy.data.util
 
-import android.util.Log
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import javax.inject.Inject

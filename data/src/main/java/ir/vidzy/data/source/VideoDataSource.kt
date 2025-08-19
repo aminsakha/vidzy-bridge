@@ -9,7 +9,6 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
-import okhttp3.internal.wait
 import java.net.HttpURLConnection
 import javax.inject.Inject
 

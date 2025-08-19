@@ -37,7 +37,7 @@ class SplashActivity : BaseActivity() {
     private fun initObservers() {
         viewModel.finishActivity.observe(this) { finish ->
             if (finish)
-                startMainActivity()
+                startMainActivityFromSplash()
         }
     }
 
@@ -70,13 +70,15 @@ class SplashActivity : BaseActivity() {
             viewModel.startFinishTimer()
             delay(6000)
             MusicManager.getInstance().stopSplashSound()
-            startMainActivity()
+            startMainActivityFromSplash()
         }
     }
 
-    private fun startMainActivity() {
+    private fun startMainActivityFromSplash() {
         viewModel.finishTimerJob?.cancel()
-        startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+        val intent = Intent(this@SplashActivity, MainActivity::class.java)
+        intent.putExtra(MainActivity.IS_FROM_SPLASH_SCREEN, true)
+        startActivity(intent)
         finish()
     }
 

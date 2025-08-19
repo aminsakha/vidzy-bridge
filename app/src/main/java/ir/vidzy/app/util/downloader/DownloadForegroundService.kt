@@ -34,7 +34,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
-import ir.vidzy.app.util.extension.createImageUrlFromHash
+import ir.vidzy.app.util.extension.createImageUrl
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.widget.Toaster
@@ -319,7 +319,7 @@ class DownloadForegroundService : Service(), FetchListener {
         val link = null
         val imageHash = download.extras.getString(THUMBNAIL, "")
         // get image bitmap
-        val image = getBitmapFromUrl(createImageUrlFromHash(imageHash))
+        val image = getBitmapFromUrl(createImageUrl(imageHash))
 
         var messageId: Long = -1L
 

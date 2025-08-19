@@ -11,6 +11,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_KEY_ID = "Pref_key_id"
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_ID_TOKEN = "Pref_id_token"
+        private const val PREF_PARENT_REFRESH_TOKEN = "Pref_parent_refresh_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
         private const val PREF_GUEST_TOKEN = "Pref_guest_token"
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
@@ -20,10 +21,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         //save logged in user data
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
-        private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
         private const val PREF_USER_MOBILE_NUMBER = "Pref_user_mobile_number"
         private const val PREF_USER_SSO_ID = "Pref_user_sso_id"
-
         private const val PREF_LAST_SEEN_VIDEO = "Pref_last_seen_video"
         private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
@@ -101,10 +100,16 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putString(PREF_KEY_ID, value)
         }
 
-    var parentAccessToken: String?
+    var parentIdToken: String?
         get() = sharedPreferences.getString(PREF_ID_TOKEN, null)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_ID_TOKEN, value)
+        }
+
+    var parentRefreshToken: String?
+        get() = sharedPreferences.getString(PREF_PARENT_REFRESH_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_REFRESH_TOKEN, value)
         }
 
     var userToken: String?
@@ -155,12 +160,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_LOGGED_IN_USERNAME, value)
-        }
-
-    var loggedInMobileNumber: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
         }
 
     var userPhoneNumber: String?
@@ -466,7 +465,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
             remove(PREF_SUBSCRIPTION_PERCENTAGE)
             remove(PREF_LAST_SEEN_PROMOTION)
-            remove(PREF_LOGGED_IN_MOBILE_NUMBER)
             remove(PREF_USER_MOBILE_NUMBER)
             remove(PREF_USER_SSO_ID)
             remove(PREF_WATCH_TIME_FILM_INTERVAL)
@@ -474,6 +472,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_USAGE_TIMER_STATE)
             remove(PREF_USAGE_TIMER_LAST_SAVE_DATE)
             remove(PREF_FIRST_TIME_GET_PARENT_SETTING)
+            remove(PREF_PARENT_REFRESH_TOKEN)
+            remove(PREF_ID_TOKEN)
         }.apply()
     }
 

@@ -4,12 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogVpnBinding
-import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class VpnDialog : BaseDialog() {
 
@@ -34,17 +29,7 @@ class VpnDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(400).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-                Logger.e(e)
-            }
-        }, 200)
-
-        binding.btnClose.setVidzyClickListener {
-            dismiss()
-        }
+        showDialog(binding.dialogParent)
 
     }
 }

@@ -5,21 +5,23 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "UserEntity")
-class UserEntity (
+class UserEntity(
     @PrimaryKey
     val id: Long,
-    @ColumnInfo(name = "token")
-    val token: String,
     @ColumnInfo(name = "username")
     val username: String,
-    @ColumnInfo(name = "nick_name")
-    var nickName: String?,
-    @ColumnInfo(name = "first_name")
-    var firstName: String?,
-    @ColumnInfo(name = "last_name")
-    var lastName: String?,
-    @ColumnInfo(name = "picture")
-    var avatar: String?,
+    @ColumnInfo(name = "name")
+    var name: String?,
+    @ColumnInfo(name = "image")
+    var image: String?,
     @ColumnInfo(name = "age")
-    var age: Int = 0
+    var age: Int = 0,
+    @ColumnInfo(name = "gender")
+    var gender: Int = 0,
+    @ColumnInfo(name = "isAuthorized")
+    var isAuthorized: Boolean? = false,
+    @ColumnInfo(name = "isChild")
+    var isChild: Boolean? = true,
+    @ColumnInfo(name = "phoneNumber")
+    var phoneNumber: String?
 )

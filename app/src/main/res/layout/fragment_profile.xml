@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:animateLayoutChanges="true"
     android:paddingBottom="@dimen/margin_padding_xxLarge">
 
     <include
@@ -22,8 +23,7 @@
         android:layout_height="match_parent"
         android:fillViewport="true"
         android:visibility="gone"
-        tools:visibility="visible"
-        >
+        tools:visibility="visible">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/profileScrollViewHolder"
@@ -113,14 +113,74 @@
                 app:layout_constraintRight_toLeftOf="@id/userNameTextView"
                 tools:text="12 ساله" />
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/editAvatar"
-                style="@style/ImageButton.Small"
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/moreChildrenIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xNormal"
                 android:elevation="2dp"
-                app:ib_icon="@drawable/ic_edit_profile"
-                app:layout_constraintBottom_toBottomOf="@+id/userNameTextView"
-                app:layout_constraintHorizontal_bias="1.0"
-                app:layout_constraintStart_toStartOf="@id/userInformationHolder" />
+                app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
+                app:layout_constraintTop_toTopOf="@id/userNameTextView"
+                app:srcCompat="@drawable/ic_arrow_white" />
+
+            <TextView
+                android:id="@+id/moreChildrenTextView"
+                style="@style/Text.Purple"
+                android:layout_marginLeft="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_normal"
+                android:elevation="2dp"
+                app:layout_constraintBottom_toBottomOf="@id/moreChildrenIcon"
+                app:layout_constraintLeft_toRightOf="@id/moreChildrenIcon"
+                app:layout_constraintTop_toTopOf="@id/moreChildrenIcon"
+                android:text="@string/activity_profile_login_with_other_children" />
+
+
+            <androidx.constraintlayout.widget.Group
+                android:id="@+id/moreChildrenGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                app:constraint_referenced_ids="moreChildrenIcon,moreChildrenTextView" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/childrenListRecyclerview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
+                android:elevation="2dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/userNameTextView" />
+
+            <TextView
+                android:id="@+id/noChildrenTextView"
+                style="@style/Text.Purple"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_xNormal"
+                android:layout_marginLeft="@dimen/margin_padding_xNormal"
+                android:elevation="2dp"
+                android:visibility="gone"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/userNameTextView"
+                android:text="@string/activity_profile_no_other_authorized_children" />
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/childrenLoading"
+                style="@style/LottieLoadingView"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintWidth_percent=".2"
+                app:layout_constraintDimensionRatio="1:1"
+                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+                android:layout_marginTop="@dimen/margin_padding_xxNormal"
+                android:layout_marginRight="@dimen/margin_padding_xxNormal"
+                android:paddingBottom="@dimen/margin_padding_xxNormal"
+                android:elevation="3dp"
+                android:visibility="gone"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/userNameTextView" />
+
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/userInformationHolder"
@@ -130,7 +190,7 @@
                 android:layout_marginTop="@dimen/margin_padding_large"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintBottom_toBottomOf="@id/userNameTextView"
+                app:layout_constraintBottom_toBottomOf="@id/childrenListRecyclerview"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/moreOptionButton">

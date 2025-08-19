@@ -11,13 +11,12 @@ import io.adtrace.sdk.AdTrace
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
-import ir.vidzy.app.util.extension.createImageUrlFromHash
+import ir.vidzy.app.util.extension.createImageUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class FirebaseMessagingService : FirebaseMessagingService() {
@@ -88,7 +87,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
                 val imageHash = get(NOTIFICATION_IMAGE_KEY)
                 // get image bitmap
-                val image = getBitmapFromUrl(createImageUrlFromHash(imageHash))
+                val image = getBitmapFromUrl(createImageUrl(imageHash))
 
                 var messageId: Long = -1L
                 if (containsKey(NOTIFICATION_MESSAGE_ID_KEY))

@@ -2,13 +2,13 @@ package ir.vidzy.app.view.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -18,15 +18,16 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.isTVDevice
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
+import ir.vidzy.app.view.adapter.SwitchChildrenAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -75,88 +76,85 @@ class ProfileFragment : BaseFragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.getUserProfile()
+        viewModel.getChildProfile()
         viewModel.updateActiveSubscriptionStatus()
         viewModel.initializeBackgroundMusicState(context)
         viewModel.getFavourites()
     }
 
 
-    private fun initViews() {
+    private fun initViews() = with(binding) {
 
         // init recycler view
         initFavoriteList()
 
 
-        binding.withoutSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
+        withoutSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
             showPurchaseHistoryActivity()
         }
 
-        binding.withoutSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
+        withoutSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
             showPurchaseHistoryActivity()
         }
 
-        binding.withoutSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
+        withoutSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
             showPurchaseHistoryActivity()
         }
 
-        binding.withSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
+        withSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
             showPurchaseHistoryActivity()
         }
 
-        binding.withSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
+        withSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
             showPurchaseHistoryActivity()
         }
 
-        binding.withSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
+        withSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
             showPurchaseHistoryActivity()
         }
 
-        binding.editAvatar.setVidzyClickListener {
-            viewModel.sendClickOnEditProfile()
-            showEditProfileActivity()
-        }
-
-        binding.moreOptionButton.setVidzyClickListener {
+        moreOptionButton.setVidzyClickListener {
             viewModel.clickOnMenuProfileEvent()
             showMoreOptionsDialog()
         }
 
-        binding.withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
+        withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
             viewModel.sendOpenSubscriptionFromProfilePage()
             showSubscriptionActivity()
         }
 
-        binding.btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
+        btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
         // toggle bg song
-        binding.playMuteMusic.setVidzyClickListener {
+        playMuteMusic.setVidzyClickListener {
             viewModel.toggleMainIntro()
         }
 
-        binding.supportBtn.gone()
-        binding.supportImage.gone()
-        binding.supportBtn.setVidzyClickListener {
+        supportBtn.gone()
+        supportImage.gone()
+        supportBtn.setVidzyClickListener {
             showSupportLogin()
         }
 
-        binding.btnSetting.setVidzyClickListener {
+        btnSetting.setVidzyClickListener {
             viewModel.sendClickOnSetting()
             showSettingActivity()
         }
 
-        binding.moreItemTextView.setVidzyClickListener {
+        moreItemTextView.setVidzyClickListener {
             showFavouritesActivity()
         }
 
-        binding.moreFavItemsButton.setVidzyClickListener {
+        moreFavItemsButton.setVidzyClickListener {
             showFavouritesActivity()
         }
 
-        binding.mustLoginLayout.goToLoginButton.setVidzyClickListener {
-            context?.let {
-                showLoginActivity(it, showToast = false)
-            }
+        mustLoginLayout.goToLoginButton.setVidzyClickListener {
+            showLoginActivity(requireActivity(), showToast = false)
+        }
+
+        listOf(moreChildrenIcon, moreChildrenTextView).forEach { view ->
+            view.setVidzyClickListener { handleClickOnShowingMoreChildren(binding.childrenListRecyclerview.isShown) }
         }
 
     }
@@ -168,21 +166,38 @@ class ProfileFragment : BaseFragment() {
                 viewModel.updateActiveSubscriptionStatus()
         }
 
-        viewModel.loading.observe(viewLifecycleOwner) {
-            if (it)
+        viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
+            if (isLoading)
                 loadingDialog =
                     activity?.let { DialogManager.showLoadingDialog(it) } ?: kotlin.run { null }
             else
                 loadingDialog?.dismiss()
         }
 
-        viewModel.isUserLoggedIn.observe(viewLifecycleOwner) { isUserLoggedIn ->
-            if (isUserLoggedIn) {
-                binding.profileScrollView.show()
-                binding.mustLoginLayout.root.gone()
-            } else {
-                binding.profileScrollView.gone()
-                binding.mustLoginLayout.root.show()
+        viewModel.otherChildrenState.asLiveData().observe(viewLifecycleOwner) { childrenState ->
+            when {
+                childrenState.isLoading() -> {
+                    binding.childrenLoading.show()
+                }
+
+                childrenState.isData() -> {
+                    binding.childrenLoading.gone()
+                    childrenState.getDataOrNull()?.let {
+                        //set data
+                        initAuthorizedChildrenList(it)
+                    }
+                }
+
+                childrenState.isError() -> {
+                    binding.childrenLoading.gone()
+                    activity?.let { activity ->
+                        childrenState.getErrorEventOrNull()?.showToast(activity)
+                    }
+                }
+
+                childrenState.isNotLoading() -> {
+                    binding.childrenLoading.gone()
+                }
             }
         }
 
@@ -221,7 +236,6 @@ class ProfileFragment : BaseFragment() {
                 )
             }
         }
-
 
         viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
@@ -262,10 +276,34 @@ class ProfileFragment : BaseFragment() {
                 hideLoadingDialog()*/
         }
 
-        viewModel.profile.observe(viewLifecycleOwner) { user ->
-            setUserData()
-        }
+        viewModel.pageState.observe(viewLifecycleOwner) { pageState ->
+            when (pageState) {
+                ProfileViewModel.ProfileState.LOADING -> {
+                    activity.let { loadingDialog = DialogManager.showLoadingDialog(it) }
+                }
 
+                ProfileViewModel.ProfileState.NOT_LOGIN -> {
+                    loadingDialog?.dismiss()
+                    initMustLoginView()
+                }
+
+                ProfileViewModel.ProfileState.CHILD_LOGIN -> {
+                    loadingDialog?.dismiss()
+                    initLoginView()
+                    initChildUserProfileData()
+                }
+
+                ProfileViewModel.ProfileState.PARENT_LOGIN -> {
+                    loadingDialog?.dismiss()
+                    initLoginView()
+                    initParentData()
+                }
+
+                ProfileViewModel.ProfileState.NOT_LOADING -> {
+                    loadingDialog?.dismiss()
+                }
+            }
+        }
 
         viewModel.userLoggedOut.observe(viewLifecycleOwner) { loggedOut ->
             if (loggedOut) {
@@ -273,23 +311,78 @@ class ProfileFragment : BaseFragment() {
             }
         }
 
+        viewModel.userSwitched.observe(viewLifecycleOwner) {
+            if (it) {
+                handleUserSwitchedChild()
+            }
+        }
+
+        viewModel.loggedInChildProfile.observe(viewLifecycleOwner) {
+            setUserData()
+        }
+
+    }
+
+
+    /**
+     * init views
+     */
+
+    private fun initChildUserProfileData() = with(binding) {
+        // set current name and avatar
+        userNameTextView.text = viewModel.getUserName()
+
+        userAvatar.loadAvatar(viewModel.getUserAvatar())
+
+        if (viewModel.getUserAge() > 0) {
+            userAgeTextView.text = viewModel.getUserAge().toString() + " ساله "
+            userAgeTextView.show()
+        }
+
+        moreChildrenGroup.show()
+    }
+
+    private fun handleUserSwitchedChild() {
+        binding.childrenListRecyclerview.gone()
+        binding.moreChildrenIcon.rotation = 0f
+        (binding.childrenListRecyclerview.adapter as SwitchChildrenAdapter).clear()
+    }
+
+    private fun handleClickOnShowingMoreChildren(show: Boolean) {
+        if (show) {
+            binding.childrenListRecyclerview.gone()
+            binding.moreChildrenIcon.rotation = 0f
+        } else {
+            binding.childrenListRecyclerview.show()
+            binding.moreChildrenIcon.rotation = 180f
+            if (!viewModel.authorizedChildrenListIsLoaded())
+                viewModel.getAuthorizedChildren()
+        }
+    }
+
+    private fun initMustLoginView() = with(binding) {
+        profileScrollView.gone()
+        mustLoginLayout.root.show()
+    }
+
+    private fun initLoginView() = with(binding) {
+        profileScrollView.show()
+        mustLoginLayout.root.gone()
+    }
+
+    private fun initParentData() = with(binding) {
+        userAvatarParent.gone()
+        moreChildrenGroup.gone()
+        userNameTextView.text = getString(R.string.fragment_profile_phone_number)
+        userAgeTextView.text = viewModel.getParentPhoneNumber()
+        userAgeTextView.show()
+
     }
 
 
     /**
      * show activities
      */
-    private fun showPurchaseHistoryActivity() {
-        activity?.let {
-            PurchaseHistoryActivity.openPurchaseHistoryActivity(it)
-        }
-    }
-
-    private fun showEditProfileActivity() {
-        activity?.let {
-            EditProfileActivity.showEditProfileActivity(it)
-        }
-    }
 
     private fun showSingleActivity(video: Video) {
         activity?.let {
@@ -297,6 +390,12 @@ class ProfileFragment : BaseFragment() {
                 context = it,
                 video = video.toPresentation()
             )
+        }
+    }
+
+    private fun showPurchaseHistoryActivity() {
+        activity?.let {
+            PurchaseHistoryActivity.openPurchaseHistoryActivity(it)
         }
     }
 
@@ -341,17 +440,10 @@ class ProfileFragment : BaseFragment() {
      * favourites data
      */
     private fun initFavoriteList() = with(binding) {
-
-        binding.shimmerFrameLayout.startShimmer()
-
         favouritesRecyclerView.layoutManager =
-            LinearLayoutManager(favouritesRecyclerView.context)
-        favouritesRecyclerView.itemAnimator = DefaultItemAnimator().apply {
-            addDuration = 1000
-            removeDuration = 200
-            moveDuration = 250
-        }
-
+            RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
+        favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
+        favouritesRecyclerView.setHasFixedSize(true)
         val adapter =
             FavouritesVideoAdapter(
                 isActionNeed = true,
@@ -361,20 +453,26 @@ class ProfileFragment : BaseFragment() {
                     showUnFaveDialog(video)
                 }, isTvDevice = isTvDevice()
             )
+
         favouritesRecyclerView.adapter = adapter
-
     }
 
-    private fun showUnFaveDialog(video: Video) {
-        activity?.let {
-            DialogManager.showUnFavDialog(
-                it,
-                video.thumbnail,
-                onRemoveClick = {
-                    viewModel.removeFromFavourites(video.entityId, video.postId)
-                })
+    private fun initAuthorizedChildrenList(authorizedChildren: List<UserModel>) =
+        with(binding) {
+            if (authorizedChildren.isNotEmpty()) {
+                childrenListRecyclerview.show()
+                noChildrenTextView.gone()
+                childrenListRecyclerview.layoutManager =
+                    LinearLayoutManager(activity, LinearLayoutManager.VERTICAL, false)
+                val dependentUsersAdapter =
+                    SwitchChildrenAdapter(authorizedChildren.toMutableList()) { dependentUser ->
+                        showSwitchAccountDialog(dependentUser.ssoId, dependentUser.name ?: "")
+                    }
+                childrenListRecyclerview.adapter = dependentUsersAdapter
+            } else {
+                noChildrenTextView.show()
+            }
         }
-    }
 
     private fun initEmptyFavoritesList() = with(binding) {
         favouritesRecyclerView.hide()
@@ -428,8 +526,14 @@ class ProfileFragment : BaseFragment() {
     private fun handleWithOutSubscriptionStatus() = with(binding) {
         withSubscriptionLayout.root.gone()
         withoutSubscriptionLayout.root.show()
-        profileScrollViewHolder.topToBottomOf(userFavouritesHolder, withoutSubscriptionLayout.root)
-        profileScrollViewHolder.topToBottomOf(noFavouritesHolder, withoutSubscriptionLayout.root)
+        profileScrollViewHolder.topToBottomOf(
+            userFavouritesHolder,
+            withoutSubscriptionLayout.root
+        )
+        profileScrollViewHolder.topToBottomOf(
+            noFavouritesHolder,
+            withoutSubscriptionLayout.root
+        )
     }
 
     private fun handleWithSubscriptionUserStatus() = with(binding) {
@@ -475,7 +579,7 @@ class ProfileFragment : BaseFragment() {
      */
     private fun setUserData() = with(binding) {
         // set current name and avatar
-        userNameTextView.text = viewModel.getUserName(userNameTextView.context)
+        userNameTextView.text = viewModel.getUserName()
 
         userAvatar.loadAvatar(viewModel.getUserAvatar())
 
@@ -489,6 +593,18 @@ class ProfileFragment : BaseFragment() {
     /**
      * show dialogs
      */
+
+    private fun showUnFaveDialog(video: Video) {
+        activity?.let {
+            DialogManager.showUnFavDialog(
+                it,
+                video.thumbnail,
+                onRemoveClick = {
+                    viewModel.removeFromFavourites(video.entityId, video.postId)
+                })
+        }
+    }
+
     private fun showConfirmLogoutDialog() {
         activity?.let {
             DialogManager.showConfirmationDialog(
@@ -543,6 +659,23 @@ class ProfileFragment : BaseFragment() {
         }
     }
 
+    private fun showSwitchAccountDialog(ssoId: Long, childName: String) {
+        activity?.let {
+            DialogManager.showConfirmationDialog(
+                it,
+                message = getString(
+                    R.string.activity_profile_switch_children_confirm,
+                    childName
+                ),
+                onNegative = {},
+                onPositive = {
+                    viewModel.loginCurrentChild(ssoId)
+                }
+            )
+        }
+    }
+
+
     /**
      * song
      */
@@ -554,7 +687,10 @@ class ProfileFragment : BaseFragment() {
     }
 
 
-    fun resetApp() {
+    /**
+     * reset
+     */
+    private fun resetApp() {
         activity?.apply {
             val intent = Intent(this, SplashActivity::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

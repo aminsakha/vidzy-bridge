@@ -1,33 +1,23 @@
 package ir.vidzy.domain.model
 
+
+enum class UserType {
+    CHILD, PARENT
+}
+
 data class User(
-    val userId: Long,
-    val token: String,
+    val ssoId: Long,
     val username: String,
-    var nickName: String? = null,
-    val firstName: String? = null,
-    val lastName: String? = null,
+    var name: String? = null,
     var avatar: String? = null,
-    var age: Int = 1
+    var age: Int? = 1,
+    var gender: Int?,
+    val userType: UserType,
+    val isAuthorized: Boolean,
+    val phoneNumber:String?,
+    val isCached: Boolean
 ) {
     fun getDisplayName(): String? {
-        return if (!nickName.isNullOrBlank()) {
-            nickName!!
-        } else if (firstName.isNullOrEmpty() && lastName.isNullOrEmpty()) {
-            username
-        } else {
-            var temp = ""
-            if (firstName != null)
-                temp = firstName
-
-            if (lastName != null)
-                temp += " $lastName"
-
-            return if (temp.isNotBlank())
-                temp
-            else
-                null
-
-        }
+        return name
     }
 }

@@ -10,6 +10,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.db.AppDatabase
 import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_1_2
 import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_2_3
+import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_3_4
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import javax.inject.Singleton
@@ -29,6 +30,7 @@ object DatabaseModule {
         )
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
+            .addMigrations(MIGRATION_3_4)
             .build()
     }
 

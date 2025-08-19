@@ -7,55 +7,33 @@ import ir.vidzy.domain.model.*
  * Profile
  */
 
-internal fun ConfirmOTPResponse.toDomain(): User {
+internal fun ChildLoginResponse.toDomain(phoneNumber: String): User {
     return User(
-        userId = userId,
-        token = accessToken,
+        ssoId = ssoId.toLong(),
         username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        avatar = null,
-        age = 1
+        name = name,
+        avatar = image,
+        age = age,
+        gender = gender,
+        userType = UserType.CHILD,
+        isAuthorized = true,
+        phoneNumber = phoneNumber,
+        isCached = false
     )
 }
 
-internal fun CreateChildResponse.toDomain(): User {
+internal fun UserResponse.toDomain(isCached: Boolean): User {
     return User(
-        userId = userId,
-        token = accessToken,
-        username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        avatar = null,
-        age = 1
-    )
-}
-
-
-internal fun ChildLoginResponse.toDomain(): User {
-    return User(
-        userId = userId,
-        token = accessToken,
-        username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        avatar = null,
-        age = 1
-    )
-}
-
-internal fun DependentUsersResponse.toDomain(): DependentUser {
-    return DependentUser(
         ssoId = ssoId,
         username = username,
-        active = active,
-        avatar = avatar,
-        nickname = nickname,
-        privateInfo = privateInfo,
-        userId = userId
+        age = age,
+        name = name,
+        avatar = image,
+        gender = gender,
+        userType = UserType.CHILD,
+        isAuthorized = authorized,
+        isCached = isCached,
+        phoneNumber = null
     )
 }
 
@@ -87,7 +65,7 @@ internal fun AvatarItem.toDomain(): Avatar {
  * Serial, Season, Episode
  */
 
-internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
+internal fun SerialItem.toDomain(): Serial {
     return Serial(
         postId = postId,
         entityId = entityId,
