@@ -453,7 +453,13 @@ class HomeActivity : BaseActivity() {
                 hideNoData()
         }
 
-        viewModel.userLoggedOut.observe(this) {
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
+        viewModel.needForceLogout.observe(this) {
             if (it)
                 showMustLogoutDialog()
         }
@@ -681,7 +687,7 @@ class HomeActivity : BaseActivity() {
             getString(R.string.activity_home_must_logout_authorized_children),
             onPositive = {},
             onDismiss = {
-                resetApp()
+                viewModel.logout()
             },
             closeDialogWhenClickOutside = false,
             nightMode = isNightMode()

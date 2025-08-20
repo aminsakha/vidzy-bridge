@@ -17,5 +17,10 @@ interface IAuthRepository {
         deviceId: String,
     ): Result<Unit>
 
+    suspend fun switchAuthorizedChild(
+        ssoId: Long,
+        deviceId: String,
+    ): Result<String>
+
     suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>>
 }

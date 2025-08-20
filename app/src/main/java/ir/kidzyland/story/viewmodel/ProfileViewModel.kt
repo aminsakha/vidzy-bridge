@@ -46,11 +46,12 @@ class ProfileViewModel @Inject constructor(
 
     var authorizedChildrenList: MutableLiveData<List<UserModel>> = MutableLiveData()
     var childrenIsLoading = MutableLiveData<Boolean>()
+    val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
 
     private var deviceId: String? = null
 
-    enum class ProfileState { LOADING, NOT_LOGIN, CHILD_LOGIN, PARENT_LOGIN }
+    enum class ProfileState { LOADING, NOT_LOGIN, CHILD_LOGIN, PARENT_LOGIN, NOT_LOADING }
 
 
     val pageState: MutableLiveData<ProfileState> = MutableLiveData()
@@ -164,7 +165,6 @@ class ProfileViewModel @Inject constructor(
                         }
 
                         else -> {
-                            // TODO: handle error
                             errorEvent.value = result.error.toEvent()
                         }
                     }
@@ -175,16 +175,19 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun loginCurrentChild(ssoId: Long) {
+    fun switchAuthorizedChild(ssoId: Long) {
         setPageState(ProfileState.LOADING)
-        viewModelScope.launch(Dispatchers.IO) {
-            when (val result = authRepositoryUseCase.childLogin(ssoId, deviceId ?: "")) {
+        viewModelScope.launch {
+            when (val result =
+                authRepositoryUseCase.switchAuthorizedChild(ssoId, deviceId ?: "").also {
+                    setPageState(ProfileState.NOT_LOADING)
+                }) {
                 is Result.Success -> {
                     withContext(Dispatchers.Main) {
                         setPageState(ProfileState.CHILD_LOGIN)
                         delay(100)
                         getChildProfile()
-//                        userLoggedOut.value = true
+                        userSwitched.value = true
                     }
                 }
 
