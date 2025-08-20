@@ -40,7 +40,7 @@
             style="@style/Text.Bold.White"
             selectable="@{true}"
             android:text="@{story.persianName}"
-            android:textSize="@dimen/text_size_xNormal"
+            android:textSize="@dimen/text_size_small"
             android:layout_marginLeft="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_small"
             android:layout_width="0dp"

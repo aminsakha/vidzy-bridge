@@ -111,7 +111,6 @@ class SingleStoryActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
-        private const val EXTRA_GUEST_MODE = "story_extra_guest"
 
         var isFirstPlay = true
 
@@ -119,7 +118,6 @@ class SingleStoryActivity : BaseActivity() {
             context?.let {
                 val intent = Intent(context, SingleStoryActivity::class.java)
                 intent.putExtra(EXTRA_STORY, story)
-                intent.putExtra(EXTRA_GUEST_MODE, guestMode)
                 it.startActivity(intent)
             }
         }
@@ -128,17 +126,14 @@ class SingleStoryActivity : BaseActivity() {
             context?.let {
                 val intent = Intent(context, SingleStoryActivity::class.java)
                 intent.putExtra(EXTRA_STORY_ID, entityId)
-                intent.putExtra(EXTRA_GUEST_MODE, guestMode)
                 it.startActivity(intent)
             }
         }
     }
 
     private val viewModel: SingleStoryViewModel by viewModels()
-    private var backedOnce = false
     private var storyHasText = false
     private var storyHasInfo = false
-    private var guestMode = false
 
     private var sliderJob: Job? = null
     private var timerJob: Job? = null
@@ -149,6 +144,8 @@ class SingleStoryActivity : BaseActivity() {
     private val mediaBrowserConnectionCallback = MediaBrowserConnectionCallback(this)
     private lateinit var mediaBrowser: MediaBrowserCompat
     private lateinit var mediaController: MediaControllerCompat
+
+    private val INTERVAL_FORWARD_BACKWARD = 10000
 
     // Create the timer flow
     val timer = (0..Int.MAX_VALUE)
@@ -203,10 +200,6 @@ class SingleStoryActivity : BaseActivity() {
     private fun handleBackPressed() {
         if (binding.storyTextParent.isVisible()) {
             animateStoryTextParent()
-        } else if (!backedOnce && viewModel.isSuggestedStoriesLoaded()) {
-            viewModel.showSuggested()
-            Toaster.message(this, getString(R.string.play_story_exit_description))
-            backedOnce = true
         } else {
             showMainActivity()
         }
@@ -215,9 +208,6 @@ class SingleStoryActivity : BaseActivity() {
     private fun handleIntentData() {
         // get story data from intent
         intent?.extras?.apply {
-            if (containsKey(EXTRA_GUEST_MODE)) {
-                guestMode = getBoolean(EXTRA_GUEST_MODE)
-            }
 
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
@@ -324,6 +314,10 @@ class SingleStoryActivity : BaseActivity() {
                 viewModel.sendShowStoryInfoEvent()
             }
 
+            closeSuggestedStoriesButton.setStoryClickListener {
+                finish()
+            }
+
             storyText.movementMethod = ScrollingMovementMethod()
 
             btnBack.setStoryClickListener {
@@ -353,27 +347,25 @@ class SingleStoryActivity : BaseActivity() {
                 viewModel.calculateNextSlideTime(currentPlayerPosition)
             }
 
-            if (!guestMode) {
-                val rowCount = 5
-                val layoutManager = RtlGridLayoutManager(this@SingleStoryActivity, rowCount)
-                suggestedStoriesList.layoutManager = layoutManager
-                suggestedStoriesList.itemAnimator = DefaultItemAnimator()
-                suggestedStoriesList.setHasFixedSize(true)
-                val itemWidth =
-                    (
-                            windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                                R.dimen.margin_padding_small
-                            ) - resources.getDimensionPixelOffset(
-                                R.dimen.margin_padding_xxxLarge
-                            ) - resources.getDimensionPixelOffset(
-                                R.dimen.margin_padding_xxLarge
-                            )
-                            ) / rowCount
-                suggestedStoriesList.adapter =
-                    SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                        playSuggestedStory(story)
-                    })
-            }
+            val rowCount = 5
+            val layoutManager = RtlGridLayoutManager(this@SingleStoryActivity, rowCount)
+            suggestedStoriesList.layoutManager = layoutManager
+            suggestedStoriesList.itemAnimator = DefaultItemAnimator()
+            suggestedStoriesList.setHasFixedSize(true)
+            val itemWidth =
+                (
+                        windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                            R.dimen.margin_padding_small
+                        ) - resources.getDimensionPixelOffset(
+                            R.dimen.margin_padding_xxxLarge
+                        ) - resources.getDimensionPixelOffset(
+                            R.dimen.margin_padding_xxLarge
+                        )
+                        ) / rowCount
+            suggestedStoriesList.adapter =
+                SuggestedStoryAdapter(itemWidth, arrayListOf(), onClick = { story ->
+                    playSuggestedStory(story)
+                })
 
             storiesSlider.setItemClickListener { adapterView, view, i, l ->
                 toggleShowingPlayMode(!isShowingState)
@@ -589,7 +581,7 @@ class SingleStoryActivity : BaseActivity() {
         if (binding.storyTextParent.isFade()) {
             binding.storyTextParent.show()
             binding.storiesSlider.fade()
-            binding.suggestedStoriesList.gone()
+            binding.suggestedStoryHolder.gone()
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.storyTextParent)
         } else {
             YoYo.with(Techniques.FadeOutDown).duration(500).playOn(binding.storyTextParent)
@@ -597,7 +589,7 @@ class SingleStoryActivity : BaseActivity() {
             if (!viewModel.suggestedIsShow) {
                 binding.storiesSlider.unFade()
             } else {
-                binding.suggestedStoriesList.show()
+                binding.suggestedStoryHolder.show()
             }
         }
     }
@@ -612,7 +604,6 @@ class SingleStoryActivity : BaseActivity() {
     private fun setStory(story: StoryModel?) {
         story?.let {
             createDelayForHidingSlider()
-            backedOnce = false
             viewModel.updateStory(it)
             binding.storyTitle.text = viewModel.getStoryTitle()
 
@@ -886,13 +877,16 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.showSuggestedView.observe(this) { isShow ->
-            if (isShow && !guestMode) {
+            if (isShow) {
                 binding.suggestedStoriesList.adapter?.let {
                     if (viewModel.isSuggestedStoriesLoaded()) {
                         (it as SuggestedStoryAdapter).clear()
                         it.addAll(viewModel.suggestedStories)
                     }
                 }
+
+                Logger.d("javad", "suggested list is : ${viewModel.suggestedStories.size}")
+
                 hideStoryTextParent()
                 showSuggestedStories()
             }
@@ -901,9 +895,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
             Logger.d("Story is Playing : $isPlaying")
             if (isPlaying) {
-                if (!guestMode) {
-                    hideSuggestedStories()
-                }
+                hideSuggestedStories()
                 keepScreenOn()
                 createDelayForHidingSlider()
             } else {
@@ -976,11 +968,10 @@ class SingleStoryActivity : BaseActivity() {
     private fun showSuggestedStories() {
         viewModel.suggestedIsShow = true
         try {
-            if (binding.suggestedStoriesList.isFade() && !binding.suggestedStoriesList.isVisible() && viewModel.isSuggestedStoriesLoaded()) {
-                binding.suggestedStoriesList.show()
-                binding.storiesSlider.fade()
+            if (viewModel.isSuggestedStoriesLoaded()) {
+                binding.suggestedStoryGroup.show()
                 YoYo.with(Techniques.FadeInUp).duration(500)
-                    .playOn(binding.suggestedStoriesList)
+                    .playOn(binding.suggestedStoryGroup)
             }
         } catch (e: Exception) {
         }
@@ -990,10 +981,10 @@ class SingleStoryActivity : BaseActivity() {
     private fun hideSuggestedStories() {
         viewModel.suggestedIsShow = false
         try {
-            if (binding.suggestedStoriesList.isVisible()) {
+            if (binding.suggestedStoryGroup.isVisible()) {
                 YoYo.with(Techniques.FadeOutDown).duration(500)
-                    .playOn(binding.suggestedStoriesList)
-                binding.suggestedStoriesList.gone()
+                    .playOn(binding.suggestedStoryGroup)
+                binding.suggestedStoryGroup.gone()
                 binding.storiesSlider.unFade()
             }
         } catch (e: Exception) {
@@ -1204,7 +1195,7 @@ class SingleStoryActivity : BaseActivity() {
             if (storyHasInfo) {
                 binding.btnStoryInfo.show()
             }
-            if (viewModel.isDownloadReady() && !guestMode) {
+            if (viewModel.isDownloadReady()) {
                 binding.btnDownload.show()
             }
         } else {
@@ -1214,7 +1205,7 @@ class SingleStoryActivity : BaseActivity() {
             binding.storyTitle.gone()
             binding.backGroundBottom.gone()
             binding.backGroundTop.gone()
-            if (viewModel.isDownloadReady() && !guestMode) {
+            if (viewModel.isDownloadReady()) {
                 binding.btnDownload.gone()
             }
             if (storyHasText) {
@@ -1304,7 +1295,21 @@ class SingleStoryActivity : BaseActivity() {
                 updateKeepScreenOn(isPlaying)
             }
 
+            initMediaControllerButtons()
+
             startTimer()
+        }
+
+        private fun initMediaControllerButtons() {
+            binding.exoForwardButton.setOnClickListener {
+                val currentPosition = mediaController.playbackState.position
+                mediaController.transportControls.seekTo(currentPosition + INTERVAL_FORWARD_BACKWARD)
+            }
+
+            binding.exoBackwardButton.setOnClickListener {
+                val currentPosition = mediaController.playbackState.position
+                mediaController.transportControls.seekTo(currentPosition - INTERVAL_FORWARD_BACKWARD)
+            }
         }
 
         /**
@@ -1334,6 +1339,13 @@ class SingleStoryActivity : BaseActivity() {
                     mediaController.transportControls.pause()
                 } else {
                     mediaController.transportControls.play()
+                }
+            }
+
+            binding.repeatBackground.setOnClickListener {
+                if (state?.state != PlaybackStateCompat.STATE_PLAYING) {
+                    hideSuggestedStories()
+                    retryPlaying()
                 }
             }
 
@@ -1401,10 +1413,8 @@ class SingleStoryActivity : BaseActivity() {
 //                    viewModel.errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == STORY_ENDED) {
                     reset()
-                    MainViewModel.nextStoryModel?.let {
-                        viewModel.story.value = MainViewModel.nextStoryModel
-                        viewModel.dialogRatingShowed = false
-                    }
+                    viewModel.showSuggested()
+
 
                     DialogManager.cancelRatingDialog(this@SingleStoryActivity)
                 } else if (it.getLong(METADATA_KEY_YEAR, 0) == IS_LOADING_TRUE) {

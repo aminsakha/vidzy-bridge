@@ -421,24 +421,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
                         eventManager.storyEndedEvent(entityId, storyName)
 
-                        if (storyTypeTemp == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
-
-                            MainViewModel.nextStoryModel?.let {
-                                buildCustomMetadata(STORY_ENDED)
-                                registerStoryHLS(MainViewModel.nextStoryModel!!.entityId)
-                                isForegroundService = false
-                                notificationManager.hideNotification()
-                            } ?: run {
-                                MainViewModel.nextStoryModel = null
-                                storyPlayer?.pause()
-                                storyPlayer?.seekTo(0)
-                            }
-
-                        } else {
-                            MainViewModel.nextStoryModel = null
-                            storyPlayer?.pause()
-                            storyPlayer?.seekTo(0)
-                        }
+                        buildCustomMetadata(STORY_ENDED)
                     }
 
                 }
@@ -717,7 +700,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             when (val result = storyRepositoryUseCase.registerStoryHLS(entityId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (profileRepositoryUseCase.isLoggedIn() && !submitted) {
-                        getSuggestedStories(entityId.toInt())
+//                        getSuggestedStories(entityId.toInt())
                     } else {
                         MainViewModel.nextStoryModel = null
                     }
