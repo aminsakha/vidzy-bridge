@@ -129,7 +129,7 @@ class SettingDataSource @Inject constructor(
         }
     }
 
-    fun usageTimerIsActive(): Boolean = vidzyPreferences.usageTimerIsActive
+    fun usageTimerIsActive(): Boolean = /*vidzyPreferences.usageTimerIsActive*/false
 
     private fun setUsageTimerStatus(isActive: Boolean) {
         vidzyPreferences.usageTimerIsActive = isActive
