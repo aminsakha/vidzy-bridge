@@ -10,7 +10,7 @@ data class RequestOTPResponse(
 data class RefreshTokenResponse(
     var accessToken: String,
     val refreshToken: String,
-    val idToken: String?
+    val idToken: String
 )
 
 data class ConfirmOtpForParentResponse(

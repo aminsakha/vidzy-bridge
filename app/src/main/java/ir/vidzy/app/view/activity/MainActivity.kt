@@ -200,7 +200,13 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(ProfileFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated))
+                    showFragment(
+                        ProfileFragment().setValues(
+                            viewModel.zypodCollaborationSubscriptionActivated,
+                            userSwitched = {
+                                viewModel.getProfile()
+                            })
+                    )
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
@@ -255,7 +261,9 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.profileUpdated.observe(this) { user ->
-            binding.btnShowProfile.setPadding(resources.getDimension(R.dimen.margin_padding_very_tiny).toInt())
+            binding.btnShowProfile.setPadding(
+                resources.getDimension(R.dimen.margin_padding_very_tiny).toInt()
+            )
             binding.btnShowProfile.loadAvatar(user.avatar)
         }
 

@@ -51,6 +51,9 @@ class ProfileFragment : BaseFragment() {
 
     var zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
+    private lateinit var userSwitched: () -> Unit
+
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,8 +72,9 @@ class ProfileFragment : BaseFragment() {
         initObservers()
     }
 
-    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>): ProfileFragment {
+    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> , userSwitched: () -> Unit): ProfileFragment {
         this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
+        this.userSwitched = userSwitched
         return this
     }
 
@@ -314,6 +318,7 @@ class ProfileFragment : BaseFragment() {
         viewModel.userSwitched.observe(viewLifecycleOwner) {
             if (it) {
                 handleUserSwitchedChild()
+                userSwitched()
             }
         }
 
@@ -351,9 +356,11 @@ class ProfileFragment : BaseFragment() {
     private fun handleClickOnShowingMoreChildren(show: Boolean) {
         if (show) {
             binding.childrenListRecyclerview.gone()
+            binding.noChildrenTextView.gone()
             binding.moreChildrenIcon.rotation = 0f
         } else {
             binding.childrenListRecyclerview.show()
+            binding.noChildrenTextView.hide()
             binding.moreChildrenIcon.rotation = 180f
             if (!viewModel.authorizedChildrenListIsLoaded())
                 viewModel.getAuthorizedChildren()
@@ -669,7 +676,7 @@ class ProfileFragment : BaseFragment() {
                 ),
                 onNegative = {},
                 onPositive = {
-                    viewModel.loginCurrentChild(ssoId)
+                    viewModel.switchAuthorizedChild(ssoId)
                 }
             )
         }

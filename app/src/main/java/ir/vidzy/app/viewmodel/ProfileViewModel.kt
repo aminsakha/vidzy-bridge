@@ -216,10 +216,10 @@ class ProfileViewModel @Inject constructor(
     }
 
 
-    fun loginCurrentChild(ssoId: Long) {
+    fun switchAuthorizedChild(ssoId: Long) {
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.loginAuthorizedChild(false, ssoId, deviceId)
+            when (val result = authRepositoryUseCase.switchAuthorizedChild( ssoId, deviceId)
                 .also { setPageState(ProfileState.NOT_LOADING) }) {
                 is Result.Success -> {
                     getChildProfile()
