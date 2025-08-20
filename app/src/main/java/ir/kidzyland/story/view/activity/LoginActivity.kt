@@ -54,7 +54,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
     private lateinit var loginReasonBinding: ActivityLoginReasonBinding
-    private var hideFreePlayButton: Boolean = false
 
     companion object {
         private const val EXTRA_STORY = "story_extra"
@@ -170,36 +169,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.loginReason.loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
             }
-
-            if (hideFreePlayButton) {
-                binding.loginReason.btnGustPlayParent.gone()
-
-            } else {
-                // TODO: must check
-                binding.loginReason.btnGustPlayParent.setStoryClickListener {
-                    if (/*viewModel.canPlay*/true) {
-                        if (viewModel.storyModel != null) {
-                            SingleStoryActivity.playStory(
-                                this@LoginActivity,
-                                viewModel.storyModel!!,
-                                true
-                            )
-                            sendPlayEvent()
-                        } else if (viewModel.storyId != null) {
-                            SingleStoryActivity.playStory(
-                                this@LoginActivity,
-                                viewModel.storyId!!,
-                                true
-                            )
-                            sendPlayEvent()
-                        }
-                        finish()
-                    } else {
-                        viewModel.sendGuestWantToPlayMoreFreeStoryEvent()
-                        this@LoginActivity.message(message = R.string.error_not_login_more_story_as_guest)
-                    }
-                }
-            }
         }
     }
 
@@ -219,9 +188,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
             }
 
-            if (containsKey(EXTRA_HIDE_FREE_PLAY_BUTTON)) {
-                hideFreePlayButton = getBoolean(EXTRA_HIDE_FREE_PLAY_BUTTON)
-            }
+
         }
     }
 
@@ -269,17 +236,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             } else {
                 binding.btnLoginActionParent.show()
             }
-        }
-
-        // TODO: must fix
-        viewModel.freePlayRemainingCount.observe(this) { freePlayRemainingCount ->
-            val text = getString(
-                R.string.login_guest_play_remain_count,
-                freePlayRemainingCount.toString()
-            )
-            binding.loginReason.gustPlayStoryRemainCount.text = text
-
-            viewModel.guestPlayRemainCount = freePlayRemainingCount
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->

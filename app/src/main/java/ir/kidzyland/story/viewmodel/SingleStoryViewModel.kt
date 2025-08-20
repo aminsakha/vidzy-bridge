@@ -101,6 +101,7 @@ class SingleStoryViewModel @Inject constructor(
     fun getStoryText(): String? = storyModel.text
 
     fun isSuggestedStoriesLoaded(): Boolean = suggestedStories.isNotEmpty()
+
     fun isDownloadReady(): Boolean = showDownloadIcon.value == true
 
     private fun isStoryDownloaded() {
@@ -136,12 +137,16 @@ class SingleStoryViewModel @Inject constructor(
         this.storyModel = storyModel
         submitted = storyModel.submitted ?: false
         isStoryDownloaded()
-        if (storyModel.imagesGallery?.size!! > 1) {
-            slideIsLoading.value = true
-        } else {
-            slideIsLoading.value = null
-            storyIsLoading.value = true
+        storyModel.imagesGallery?.let {
+            if (it.size > 1) {
+                slideIsLoading.value = true
+            } else {
+                slideIsLoading.value = null
+                storyIsLoading.value = true
+            }
         }
+
+        getSuggestedStories(storyModel.entityId.toInt())
     }
 
     fun getOneStory(entityId: Long, tryOneTimeMore: Boolean = true) {

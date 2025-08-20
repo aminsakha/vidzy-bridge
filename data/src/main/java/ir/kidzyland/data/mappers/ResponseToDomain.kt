@@ -211,13 +211,12 @@ internal fun StaticsFieldsItem.toDomain(): UserStoryStatics {
     )
 }
 
-// TODO: must remove
 internal fun StoryItem.toDomain(): SingleStory {
     return SingleStory(
         id = id?.toLong() ?: 0,
         entityId = entityId.toLong(),
         postId = postId?.toLong(),
-        imagesGalleryModels = imageGallery,
+        imagesGalleryModels = imageGalleryIds,
         tags = null,
         timelineId = null,
         hasSubscription = true,
