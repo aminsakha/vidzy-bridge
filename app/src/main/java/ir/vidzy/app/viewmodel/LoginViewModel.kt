@@ -290,12 +290,11 @@ class LoginViewModel @Inject constructor(
 
     fun loginAuthorizedChild(ssoId: Long) {
         startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             when (val result = authRepositoryUseCase.loginAuthorizedChild(
-                true,
                 ssoId,
                 deviceId
-            ).also { withContext(Dispatchers.Main) { stopLoading() } }) {
+            ).also { stopLoading() }) {
                 is Result.Success -> {
                     showSuccessLogin()
                 }

@@ -199,16 +199,13 @@ class AuthDataSource @Inject constructor(
      */
 
     suspend fun loginAuthorizedChild(
-        isLoginProcess: Boolean,
         childSSOId: Long,
         deviceId: String?
     ): Result<Boolean> {
-        val keyId = vidzyPreferences.keyId ?: ""
-        val parentRefreshToken = vidzyPreferences.parentRefreshToken ?: ""
-        val parentIdToken = if (isLoginProcess) vidzyPreferences.parentIdToken ?: "" else {
-            getParentIdToken(parentRefreshToken)
-        }
+        val keyId = vidzyPreferences.keyId!!
+        val parentIdToken = vidzyPreferences.parentIdToken!!
         val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
+
         return when (val response = authApiService.loginAuthorizedChild(
             ChildLoginBody(
                 mobile = phoneNumber,
@@ -224,6 +221,63 @@ class AuthDataSource @Inject constructor(
                     saveUserTokens(it.accessToken, it.refreshToken)
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     saveProfileDataAndUpdateSubscription(it.toDomain(phoneNumber).toEntity())
+                } ?: Result.Error(Error.Unknown)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun switchAuthorizedChild(
+        childSSOId: Long,
+        deviceId: String?
+    ): Result<String> {
+        val keyId = vidzyPreferences.keyId!!
+        val parentRefreshToken = vidzyPreferences.parentRefreshToken!!
+
+        // get idToken from  server , if it faced network error , return it to user
+        val parentIdToken = when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
+            is Result.Success -> {
+                idTokenResult.data
+            }
+
+            is Result.Error -> {
+                return idTokenResult
+            }
+        }
+        val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
+
+        return when (val response = authApiService.loginAuthorizedChild(
+            ChildLoginBody(
+                mobile = phoneNumber,
+                parentIdToken = parentIdToken,
+                keyId = keyId,
+                childSSOId = childSSOId,
+                deviceId = deviceId
+            )
+        )) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    vidzyPreferences.userSsoId = childSSOId
+                    saveUserTokens(it.accessToken, it.refreshToken)
+                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                    saveProfileDataAndUpdateSubscription(it.toDomain(phoneNumber).toEntity())
+                    Result.Success("")
                 } ?: Result.Error(Error.Unknown)
             }
 
@@ -355,15 +409,24 @@ class AuthDataSource @Inject constructor(
      * refresh token
      */
 
-    private suspend fun getParentIdToken(parentRefreshToken: String): String {
+    private suspend fun getParentIdToken(parentRefreshToken: String): Result<String> {
         return when (val response = authApiService.refreshToken(parentRefreshToken)) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.idToken ?: ""
+                Result.Success(response.body.singleResult!!.idToken)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
             }
 
             else -> {
-                ""
+                Result.Error(Error.Unknown)
             }
+
         }
     }
 }
