@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.children
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -15,6 +16,7 @@ import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadAvatar
@@ -62,21 +64,31 @@ class ProfileActivity : BaseActivity() {
             SettingActivity.showSetting(this@ProfileActivity)
         }
 
-        moreChildrenTextView.setStoryClickListener {
-            handleMoreChildrenViewState()
+        listOf(moreChildrenIcon, moreChildrenTextView).forEach { item ->
+            item.setStoryClickListener {
+                handleMoreChildrenViewState()
+            }
         }
+
     }
 
-    private fun handleMoreChildrenViewState() {
-        if (binding.childrenListRecyclerview.isShown) {
-            binding.childrenListRecyclerview.gone()
-            binding.emptyChildrenTextView.gone()
-            binding.moreChildrenIcon.rotation = 0f
+    private fun handleMoreChildrenViewState() = with(binding) {
+        if (childrenListRecyclerview.isShown) {
+            childrenListRecyclerview.animate()
+                .alpha(0f)
+                .setDuration(500)
+                .withEndAction {
+                    childrenListRecyclerview.children.forEach { item -> item.gone() }
+                    childrenListRecyclerview.gone()
+                }
+
+            emptyChildrenTextView.gone()
+            moreChildrenIcon.rotation = 0f
         } else {
-            binding.childrenListRecyclerview.show()
-            binding.moreChildrenIcon.rotation = 180f
-            if (!viewModel.authorizedChildrenListIsLoaded())
-                viewModel.getAuthorizedChildren()
+            childrenListRecyclerview.show()
+            childrenListRecyclerview.children.forEach { item -> item.show() }
+            moreChildrenIcon.rotation = 180f
+            viewModel.getAuthorizedChildren()
         }
     }
 
@@ -123,6 +135,11 @@ class ProfileActivity : BaseActivity() {
                 ProfileViewModel.ProfileState.PARENT_LOGIN -> {
                     hideLoadingDialog()
                     initParentData()
+                }
+
+                ProfileViewModel.ProfileState.NOT_LOADING -> {
+                    hideLoadingDialog()
+
                 }
             }
         }
@@ -204,6 +221,12 @@ class ProfileActivity : BaseActivity() {
                 resetApp()
             }
         }
+
+        viewModel.userSwitched.observe(this) {
+            if (it) {
+                handleUserSwitchedChild()
+            }
+        }
     }
 
     override fun onResume() {
@@ -264,11 +287,18 @@ class ProfileActivity : BaseActivity() {
             message = getString(R.string.profile_activity_switch_confirm, childName),
             onNegative = {},
             onPositive = {
-                viewModel.loginCurrentChild(ssoId)
+                viewModel.switchAuthorizedChild(ssoId)
             },
             closeDialogWhenClickOutside = true,
             nightMode = isNightMode()
         )
+    }
+
+    private fun handleUserSwitchedChild() = with(binding) {
+        childrenListRecyclerview.gone()
+        emptyChildrenTextView.gone()
+        moreChildrenIcon.rotation = 0f
+        (childrenListRecyclerview.adapter as SwitchChildrenAdapter).clear()
     }
 
     /**

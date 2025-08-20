@@ -49,4 +49,5 @@ data class RefreshTokenItem(
 data class RefreshTokenResponse(
     var accessToken: String,
     val refreshToken: String,
+    val idToken: String,
 )

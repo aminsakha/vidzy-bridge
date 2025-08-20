@@ -56,6 +56,8 @@ class HomeViewModel @Inject constructor(
     // and then it will be set back to false after checking for authorized children on the home page.
     var needToCheckAuthorizedChildren: Boolean = false
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
+
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
@@ -186,9 +188,7 @@ class HomeViewModel @Inject constructor(
             }) {
                 is Result.Success -> {
                     if (response.data.isNotEmpty()) {
-                        favouriteRepositoryUseCases.deleteAllFav()
-                        userLoggedOut.value = true
-                        resetNightMode()
+                        needForceLogout.value = true
                     }
                 }
 
@@ -253,6 +253,26 @@ class HomeViewModel @Inject constructor(
 
     private fun resetNightMode() {
         profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+    }
+
+    /**
+     * Log out
+     */
+    fun logout() {
+
+        loading.value = true
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.logout()) {
+                is Result.Success -> {
+                    favouriteRepositoryUseCases.deleteAllFav()
+                    resetNightMode()
+                    userLoggedOut.value = true
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+            loading.value = false
+        }
     }
 
     /**

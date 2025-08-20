@@ -425,7 +425,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    authRepositoryUseCase.childLogin(
+                    authRepositoryUseCase.loginAuthorizedChild(
                         ssoId = ssoId,
                         deviceId = deviceId
                     )

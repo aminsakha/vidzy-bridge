@@ -9,7 +9,7 @@ interface AuthApiService {
 
     @GET("api/account/authorized-children-based-on-token-type")
     suspend fun getAuthorizedChildren(
-        @Header("accessToken") accessToken : String
+        @Header("accessToken") accessToken: String
     ): GenericResponse<UserItem>
 
     /**
@@ -46,5 +46,7 @@ interface AuthApiService {
      * Update token for single story page
      */
     @POST("api/account/refresh-token")
-    suspend fun refreshToken(@Body refreshTokenBody: RefreshTokenBody): GenericResponse<RefreshTokenResponse>
+    suspend fun refreshToken(
+        @Header("refreshToken") refreshToken : String
+    ): GenericResponse<RefreshTokenResponse>
 }

@@ -65,7 +65,7 @@ class RemoteStoryDataSource @Inject constructor(
 
         return when (
             val response =
-                storyPreferences.refreshToken?.let { authApiService.refreshToken(RefreshTokenBody(it)) }
+                storyPreferences.refreshToken?.let { authApiService.refreshToken(it) }
         ) {
             is NetworkResponse.Success -> {
                 response.body.singleResult.let {

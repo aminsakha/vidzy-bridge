@@ -13,10 +13,18 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
     suspend fun verifyOtpForParent(code: String, mobileNumber: String) =
         authRepository.verifyOtpForParent(code, mobileNumber)
 
-    suspend fun childLogin(
+    suspend fun loginAuthorizedChild(
         ssoId: Long,
         deviceId: String,
     ) = authRepository.loginAuthorizedChild(
+        ssoId,
+        deviceId,
+    )
+
+    suspend fun switchAuthorizedChild(
+        ssoId: Long,
+        deviceId: String,
+    ) = authRepository.switchAuthorizedChild(
         ssoId,
         deviceId,
     )

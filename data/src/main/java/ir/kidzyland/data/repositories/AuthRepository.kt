@@ -33,6 +33,16 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         )
     }
 
+    override suspend fun switchAuthorizedChild(
+        ssoId: Long,
+        deviceId: String
+    ): Result<String> {
+        return authDataSource.switchAuthorizedChild(
+            ssoId,
+            deviceId
+        )
+    }
+
     override suspend fun getAuthorizedChildren(
         isLoginProcess: Boolean
     ): Result<List<User>> {

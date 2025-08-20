@@ -166,7 +166,7 @@
     <string name="login_user_age_error">لطفا سن را وارد کنید</string>
     <string name="login_user_avatar_error">لطفا آواتار را انتخاب کنید</string>
     <string name="login_reason_text">می‌دونی چرا ازت میخوایم ثبت نام کنی؟\n . چون با ثبت نام میتونی همه\u200cی قصه‌ها رو ببینی و بشنوی\n . میتونی اون قصه‌هایی رو که دوست داری دانلود کنی و بدون اینترنت هم گوششون بدی.\n  . میتونی قصه‌های مورد علاقه ات  رو مشخص کنی و برای دوستات هم بفرستی.\n  . و تازه با ثبت نام در اینجا میتونی به چند تا اپلیکیشن کارتون و بازی دیگه هم، از محصولات کیدزی، دسترسی داشته باشی. </string>
-    <string name="profile_activity_switch_confirm">"می‌خوای با %1$s وارد بشی ؟ "</string>
+    <string name="profile_activity_switch_confirm">"از انتخاب %1$s مطمئنی؟ "</string>
     <string name="activity_profile_age_prefix">" ساله "</string>
     <string name="activity_profile_number">"شماره همراه :  %1$s "</string>
     <string name="activity_profile_enter_name">اسم را وارد کنید</string>
