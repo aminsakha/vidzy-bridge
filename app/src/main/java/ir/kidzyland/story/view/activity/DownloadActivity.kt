@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.activity
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -37,6 +38,15 @@ class DownloadActivity : BaseActivity() {
 
     override fun activityName(): String = "DownloadActivity"
 
+
+    companion object {
+
+        fun showDownloadStores(context: Context) {
+            context.startActivity(Intent(context, DownloadActivity::class.java))
+        }
+
+    }
+
     private val viewModel: DownloadViewModel by viewModels()
     private lateinit var binding: ActivityDownloadBinding
     private var downloadingStoryModel: StoryModel? = null
@@ -67,33 +77,14 @@ class DownloadActivity : BaseActivity() {
                     R.dimen.margin_padding_xxxLarge
                 )) / rowCount
             downloadsList.adapter =
-                GridDownloadedStoriesAdapter(itemWidth, onClick = { story ->
-                    StoryDetailsActivity.showStory(
-                        this@DownloadActivity,
-                        story,
-                        storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
-                        submitted = story.submitted
-                    )
-                }, onDeleteClicked = { story ->
-                    DialogManager.showConfirmationDialogNewDesign(
-                        this@DownloadActivity,
-                        resources.getString(R.string.delete_story),
-                        onPositive = {
-                            viewModel.viewModelScope.launch {
-                                viewModel.deleteDownloadedStory(story)
-                            }
-                        },
-                        onNegative = {},
-                        true,
-                        nightMode = isNightMode()
-                    )
-                },
+                GridDownloadedStoriesAdapter(
+                    itemWidth, onClick = { story ->
+                        showStoryDetailActivity(story)
+                    }, onDeleteClicked = { story ->
+                        showConfirmationDialog(story)
+                    },
                     onPauseDownloadClicked = { story ->
-                        if (isMyServiceRunning(DownloadForegroundService::class.java))
-                            pauseStoryDownloading(storyModel = story)
-                        else {
-                            updateLinkAndGetReadyToResume(story)
-                        }
+                        handleClickOnDownloadingStory(story)
                     },
                     onResumeDownloadClicked = { story ->
                         updateLinkAndGetReadyToResume(story)
@@ -109,99 +100,6 @@ class DownloadActivity : BaseActivity() {
                     (downloadsList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
                 )
             }
-        }
-    }
-
-    private fun pauseStoryDownloading(storyModel: StoryModel) {
-        storyModel.persianName?.let {
-            viewModel.pauseDownloadedStoryEvent(storyModel.entityId, storyModel.persianName)
-        }
-
-        val downloadIntent =
-            Intent(
-                this@DownloadActivity,
-                DownloadForegroundService::class.java
-            )
-
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_COMMAND_KEY,
-            DownloadConstants.DOWNLOAD_COMMAND_PAUSE
-        )
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
-            storyModel
-        )
-
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
-            storyModel.size
-        )
-
-        // Specify the service type for android 14
-        downloadIntent.putExtra("service_type", "generic")
-
-        ContextCompat.startForegroundService(
-            this@DownloadActivity,
-            downloadIntent
-        )
-    }
-
-    private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
-        downloadingStoryModel = storyModel
-        viewModel.registerStory(storyModel.entityId)
-    }
-
-    private fun resumeDownloadingStory(storyModel: StoryModel) {
-
-        storyModel.persianName?.let {
-            viewModel.resumeDownloadedStoryEvent(
-                downloadingStoryModel!!.entityId,
-                downloadingStoryModel!!.persianName ?: ""
-            )
-        }
-
-        if (this.isMyServiceRunning(DownloadForegroundService::class.java)) {
-            viewModel.messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
-
-        } else {
-
-            viewModel.updateAsIsDownloadingStory(storyModel.toDomain())
-
-            val downloadIntent =
-                Intent(
-                    this@DownloadActivity,
-                    DownloadForegroundService::class.java
-                )
-
-            downloadIntent.putExtra(
-                DownloadConstants.DOWNLOAD_COMMAND_KEY,
-                DownloadConstants.DOWNLOAD_COMMAND_RESUME
-            )
-            downloadIntent.putExtra(
-                DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
-                storyModel
-            )
-
-            downloadIntent.putExtra(
-                DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
-                storyModel.size
-            )
-            downloadIntent.putExtra(
-                DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK,
-                storyModel.downloadLink
-            )
-            downloadIntent.putExtra(
-                DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
-                storyModel.downloadedBytes
-            )
-
-            // Specify the service type for android 14
-            downloadIntent.putExtra("service_type", "generic");
-
-            ContextCompat.startForegroundService(
-                this@DownloadActivity,
-                downloadIntent
-            )
         }
     }
 
@@ -306,6 +204,49 @@ class DownloadActivity : BaseActivity() {
 
     private fun hideNoData() {
         binding.downloadNoData.gone()
+    }
+
+    private fun handleClickOnDownloadingStory(story: StoryModel) {
+        if (isMyServiceRunning(DownloadForegroundService::class.java))
+            pauseStoryDownloading(storyModel = story)
+        else {
+            updateLinkAndGetReadyToResume(story)
+        }
+    }
+
+    private fun showStoryDetailActivity(story: StoryModel) {
+        StoryDetailsActivity.showStory(
+            this@DownloadActivity,
+            story,
+            storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
+            submitted = story.submitted
+        )
+    }
+
+    private fun showConfirmationDialog(story: StoryModel) {
+        DialogManager.showConfirmationDialogNewDesign(
+            this@DownloadActivity,
+            resources.getString(R.string.delete_story),
+            onPositive = {
+                viewModel.deleteDownloadedStory(story)
+            },
+            onNegative = {},
+            true,
+            nightMode = isNightMode()
+        )
+    }
+
+    private fun pauseStoryDownloading(storyModel: StoryModel) {
+        DownloadForegroundService.pauseStoryDownloading(this, storyModel)
+    }
+
+    private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
+        downloadingStoryModel = storyModel
+        viewModel.registerStory(storyModel.entityId)
+    }
+
+    private fun resumeDownloadingStory(storyModel: StoryModel) {
+        DownloadForegroundService.resumeDownloadingStory(this, storyModel)
     }
 
     override fun onResume() {

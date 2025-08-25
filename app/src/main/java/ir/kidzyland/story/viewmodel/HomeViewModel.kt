@@ -71,7 +71,7 @@ class HomeViewModel @Inject constructor(
         categories.value = mutableListOf()
         appStartTime = System.currentTimeMillis()
 
-        notLoggedIn.value = isUserLoggedIn()
+        notLoggedIn.value = !isUserLoggedIn()
     }
 
     fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()

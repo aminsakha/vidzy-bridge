@@ -128,6 +128,9 @@
     <string name="profile_page_save">ذخیره</string>
     <string name="profile_kid_age_title">سن کودک شما :     </string>
     <string name="activity_profile_no_other_authorized_children">شما فرزند زیپادی دیگری ندارید!</string>
+    <string name="activity_profile_favourites_stories">قصه های مورد علاقه ت</string>
+    <string name="activity_profile_more_items_title">بیشتر</string>
+    <string name="activity_profile_downloads_stories_titile">قصه های دانلود شده</string>
 
 
 

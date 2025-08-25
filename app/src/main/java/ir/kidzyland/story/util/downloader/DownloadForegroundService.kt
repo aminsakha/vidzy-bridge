@@ -1,10 +1,12 @@
 package ir.kidzyland.story.util.downloader
 
+import android.app.Activity
 import android.app.Service
 import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
@@ -30,6 +32,8 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.saveFile
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
@@ -38,12 +42,92 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import toDomain
 import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class DownloadForegroundService : Service(),
     CoroutineScope {
+
+
+    companion object {
+
+        fun resumeDownloadingStory(activity: Activity, storyModel: StoryModel) {
+
+            if (activity.isMyServiceRunning(DownloadForegroundService::class.java)) {
+                Toaster.message(activity, messageRes = R.string.OTHER_STORY_IS_DOWNLOADING)
+
+            } else {
+
+                val downloadIntent =
+                    Intent(
+                        activity,
+                        DownloadForegroundService::class.java
+                    )
+
+                downloadIntent.putExtra(
+                    DownloadConstants.DOWNLOAD_COMMAND_KEY,
+                    DownloadConstants.DOWNLOAD_COMMAND_RESUME
+                )
+                downloadIntent.putExtra(
+                    DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
+                    storyModel
+                )
+
+                downloadIntent.putExtra(
+                    DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+                    storyModel.size
+                )
+                downloadIntent.putExtra(
+                    DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK,
+                    storyModel.downloadLink
+                )
+                downloadIntent.putExtra(
+                    DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
+                    storyModel.downloadedBytes
+                )
+
+                // Specify the service type for android 14
+                downloadIntent.putExtra("service_type", "generic");
+
+                ContextCompat.startForegroundService(
+                    activity,
+                    downloadIntent
+                )
+            }
+        }
+
+        fun pauseStoryDownloading(activity: Activity, storyModel: StoryModel) {
+            val downloadIntent =
+                Intent(
+                    activity,
+                    DownloadForegroundService::class.java
+                )
+
+            downloadIntent.putExtra(
+                DOWNLOAD_COMMAND_KEY,
+                DOWNLOAD_COMMAND_PAUSE
+            )
+            downloadIntent.putExtra(
+                DOWNLOAD_STORY_MODEL_KEY,
+                storyModel
+            )
+
+            downloadIntent.putExtra(
+                DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
+                storyModel.size
+            )
+
+            // Specify the service type for android 14
+            downloadIntent.putExtra("service_type", "generic")
+
+            ContextCompat.startForegroundService(
+                activity,
+                downloadIntent
+            )
+        }
+    }
 
     @Inject
     lateinit var notificationManager: NotificationManager
@@ -145,7 +229,6 @@ class DownloadForegroundService : Service(),
 
                 if (downloadingStory != null && command != DOWNLOAD_COMMAND_RESUME) {
                     updateAsIsDownloadingStory(tempSingleStory!!)
-
                 } else {
                     downloadingStory = tempSingleStory
 
@@ -315,6 +398,7 @@ class DownloadForegroundService : Service(),
     }
 
     private fun updateAsIsDownloadingStory(singleStory: SingleStory) {
+        eventManager.resumeDownloadedStoryEvent(singleStory.entityId, singleStory.persianName?:"")
         launch {
             storyRepositoryUseCase.updateAsIsDownloadingStory(singleStory)
         }
@@ -325,7 +409,10 @@ class DownloadForegroundService : Service(),
 
         launch {
             cancelDownload()
-
+            eventManager.pauseDownloadedStoryEvent(
+                singleStory.entityId,
+                singleStory.persianName ?: ""
+            )
             val isPaused = storyRepositoryUseCase.updateAsPausedStory(singleStory)
             Logger.d("DOWNLOAD", "updateAsPausedStory $isPaused ")
         }.also {

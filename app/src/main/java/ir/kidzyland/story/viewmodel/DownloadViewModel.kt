@@ -73,6 +73,7 @@ class DownloadViewModel @Inject constructor(
     private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
         eventManager.deleteDownloadedStoryEvent(entityId, title)
     }
+
     fun pauseDownloadedStoryEvent(entityId: Long, title: String) {
         eventManager.pauseDownloadedStoryEvent(entityId, title)
     }
@@ -81,14 +82,14 @@ class DownloadViewModel @Inject constructor(
         eventManager.resumeDownloadedStoryEvent(entityId, title)
     }
 
-    suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
-        if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
-            MainViewModel.isDownloadTableChanged = true
-            story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
-            resetData()
-            return true
+    fun deleteDownloadedStory(story: StoryModel) {
+        viewModelScope.launch {
+            if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
+                MainViewModel.isDownloadTableChanged = true
+                story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
+                resetData()
+            }
         }
-        return false
     }
 
     private fun isMusicMute(): Boolean =
