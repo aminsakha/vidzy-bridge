@@ -1,73 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:animateLayoutChanges="true"
-    tools:context=".view.activity.ProfileActivity">
+    android:background="@drawable/bg_profile_day">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/bg_profile"
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:adjustViewBounds="true"
-        android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_profile_day"
-        tools:layout_editor_absoluteX="47dp"
-        tools:layout_editor_absoluteY="0dp" />
+        android:animateLayoutChanges="true"
+        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        tools:context=".view.activity.ProfileActivity">
 
-    <!--buttons -->
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnLogout"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:layout_marginRight="@dimen/margin_padding_xNormal"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_logout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnSetting"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_marginRight="@dimen/margin_padding_xNormal"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_setting"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnLogout" />
+        <!--buttons -->
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:id="@+id/btnLogout"
+            style="@style/ImageButton.Home"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/content_top_padding"
+            android:layout_marginRight="@dimen/margin_padding_xNormal"
+            android:padding="0dp"
+            app:ib_icon="@drawable/ic_logout"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:elevation="@dimen/cardview_default_elevation"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:id="@+id/btnSetting"
+            style="@style/ImageButton.Home"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginRight="@dimen/margin_padding_xNormal"
+            android:padding="0dp"
+            app:ib_icon="@drawable/ic_setting"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/btnLogout" />
 
-    <!--child info-->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/childInfoHolder"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:srcCompat="@drawable/bg_child_profile_info"
-        android:scaleType="fitXY"
-        app:layout_constraintWidth_percent=".7"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnBack"
-        app:layout_constraintBottom_toBottomOf="@id/childrenListRecyclerview"/>
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:id="@+id/btnBack"
+            style="@style/ImageButton.Home"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:layout_marginTop="@dimen/content_top_padding"
+            android:elevation="@dimen/cardview_default_elevation"
+            android:padding="0dp"
+            app:ib_icon="@drawable/ic_back"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <Space
-        android:id="@+id/profileSpacer"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/margin_padding_normal"
-        app:layout_constraintTop_toBottomOf="@id/childrenAvatarHolder"/>
+        <!--child info-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/childInfoHolder"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:scaleType="fitXY"
+            app:layout_constraintBottom_toBottomOf="@id/childrenListRecyclerview"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnBack"
+            app:layout_constraintWidth_percent=".7"
+            app:srcCompat="@drawable/bg_child_profile_info" />
+
+        <Space
+            android:id="@+id/profileSpacer"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/margin_padding_normal"
+            app:layout_constraintTop_toBottomOf="@id/childrenAvatarHolder" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/childrenListRecyclerview"
@@ -83,37 +80,34 @@
         app:layout_constraintRight_toRightOf="@id/childInfoHolder"/>
 
 
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/childrenLoading"
-        style="@style/LottieLoadingView"
-        android:visibility="gone"
-        tools:visibility="visible"
-        android:layout_marginRight="@dimen/margin_padding_xxNormal"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
-        android:paddingBottom="@dimen/margin_padding_xxNormal"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/childrenLoading"
+            style="@style/LottieLoadingView"
+            android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+            android:layout_marginTop="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xxNormal"
+            android:paddingBottom="@dimen/margin_padding_xxNormal"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/empty_children_text_view"
-        style="@style/Text.Medium.Tertiary.Bold"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="@string/activity_profile_no_other_authorized_children"
-        android:visibility="gone"
-        tools:visibility="visible"
-        android:layout_marginRight="@dimen/margin_padding_xxNormal"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-        android:paddingBottom="@dimen/margin_padding_xxNormal"
-        app:layout_constraintTop_toBottomOf="@id/profileSpacer"
-        app:layout_constraintLeft_toLeftOf="@id/childrenListRecyclerview"
-        app:layout_constraintRight_toRightOf="@id/childrenListRecyclerview"/>
-
-
-
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/empty_children_text_view"
+            style="@style/Text.Medium.Tertiary.Bold"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+            android:layout_marginRight="@dimen/margin_padding_xxNormal"
+            android:paddingBottom="@dimen/margin_padding_xxNormal"
+            android:text="@string/activity_profile_no_other_authorized_children"
+            android:visibility="gone"
+            app:layout_constraintLeft_toLeftOf="@id/childrenListRecyclerview"
+            app:layout_constraintRight_toRightOf="@id/childrenListRecyclerview"
+            app:layout_constraintTop_toBottomOf="@id/profileSpacer"
+            tools:visibility="visible" />
 
 
     <com.gigamole.library.ShadowLayout
@@ -184,14 +178,153 @@
         app:constraint_referenced_ids="moreChildrenIcon,moreChildrenTextView"/>
 
 
-    <ir.kidzyland.story.view.widget.NoData
-        android:id="@+id/childProfileNoData"
-        style="@style/NoData"
-        android:alpha="1"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        <!--favourites-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/favouritesIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            android:layout_marginRight="@dimen/margin_padding_xNormal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/childInfoHolder"
+            app:srcCompat="@drawable/ic_favourites_pink" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/favouritesTitle"
+            style="@style/Text.Medium.Tertiary.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:text="@string/activity_profile_favourites_stories"
+            app:layout_constraintBottom_toBottomOf="@id/favouritesIcon"
+            app:layout_constraintRight_toLeftOf="@id/favouritesIcon"
+            app:layout_constraintTop_toTopOf="@id/favouritesIcon" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/moreFavouritesIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_xNormal"
+            app:layout_constraintBottom_toBottomOf="@id/favouritesIcon"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="@id/favouritesIcon"
+            app:srcCompat="@drawable/ic_more_item_white" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/moreFavouritesTextView"
+            style="@style/Text.Medium.Tertiary.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:text="@string/activity_profile_more_items_title"
+            app:layout_constraintBottom_toBottomOf="@id/favouritesIcon"
+            app:layout_constraintLeft_toRightOf="@id/moreFavouritesIcon"
+            app:layout_constraintTop_toTopOf="@id/favouritesIcon" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/favouritesRecyclerView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            app:layout_constraintLeft_toLeftOf="@id/moreFavouritesIcon"
+            app:layout_constraintRight_toRightOf="@id/favouritesIcon"
+            app:layout_constraintTop_toBottomOf="@id/favouritesIcon" />
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/noFavouritesImageView"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintWidth_percent=".2"
+            app:layout_constraintDimensionRatio="1:1"
+            app:srcCompat="@drawable/ic_no_downloaded_stories"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/favouritesIcon"/>
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/favouritesBarrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="favouritesRecyclerView,noFavouritesImageView" />
+
+
+        <!--downloads-->
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/downloadsIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            android:layout_marginRight="@dimen/margin_padding_xNormal"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/favouritesBarrier"
+            app:srcCompat="@drawable/ic_favourites_pink" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/downloadsTitle"
+            style="@style/Text.Medium.Tertiary.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
+            android:text="@string/activity_profile_downloads_stories_titile"
+            app:layout_constraintBottom_toBottomOf="@id/downloadsIcon"
+            app:layout_constraintRight_toLeftOf="@id/downloadsIcon"
+            app:layout_constraintTop_toTopOf="@id/downloadsIcon" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/moreDownloadsIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_xNormal"
+            app:layout_constraintBottom_toBottomOf="@id/downloadsIcon"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="@id/downloadsIcon"
+            app:srcCompat="@drawable/ic_more_item_white" />
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/moreDownloadsTextView"
+            style="@style/Text.Medium.Tertiary.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_normal"
+            android:text="@string/activity_profile_more_items_title"
+            app:layout_constraintBottom_toBottomOf="@id/downloadsIcon"
+            app:layout_constraintLeft_toRightOf="@id/moreDownloadsIcon"
+            app:layout_constraintTop_toTopOf="@id/downloadsIcon" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/downloadsRecyclerView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            app:layout_constraintLeft_toLeftOf="@id/moreDownloadsIcon"
+            app:layout_constraintRight_toRightOf="@id/downloadsIcon"
+            app:layout_constraintTop_toBottomOf="@id/downloadsIcon" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/noDownloadsImageView"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintWidth_percent=".2"
+            app:layout_constraintDimensionRatio="1:1"
+            app:srcCompat="@drawable/ic_no_downloaded_stories"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/downloadsIcon"/>
+
+
+        <ir.kidzyland.story.view.widget.NoData
+            android:id="@+id/childProfileNoData"
+            style="@style/NoData"
+            android:alpha="1"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

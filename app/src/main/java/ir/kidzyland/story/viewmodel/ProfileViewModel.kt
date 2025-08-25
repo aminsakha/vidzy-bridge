@@ -11,17 +11,26 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import toDomain
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,6 +38,7 @@ class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -53,6 +63,24 @@ class ProfileViewModel @Inject constructor(
 
     enum class ProfileState { LOADING, NOT_LOGIN, CHILD_LOGIN, PARENT_LOGIN, NOT_LOADING }
 
+    /**
+     * favourites
+     */
+    private val _favouritesState =
+        MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
+    val favouritesState: StateFlow<UiState<List<StoryModel>>> =
+        _favouritesState.asStateFlow()
+
+
+    /**
+     * downloads
+     */
+    private val _downloadsState =
+        MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
+    val downloadsState: StateFlow<UiState<List<StoryModel>>> =
+        _downloadsState.asStateFlow()
+    var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
+
 
     val pageState: MutableLiveData<ProfileState> = MutableLiveData()
     private fun setPageState(profileState: ProfileState) {
@@ -66,6 +94,7 @@ class ProfileViewModel @Inject constructor(
         emptyNameError.value = false
 
         getFirebaseToken()
+
     }
 
     fun getUserPhoneNumber() = profile?.phoneNumber
@@ -76,6 +105,7 @@ class ProfileViewModel @Inject constructor(
                 is Result.Success -> {
                     profile = result.data.toPresentation()
                     handlePageStateBaseOnProfileData(result.data.toPresentation())
+                    getStoriesOfUser()
                 }
 
                 is Result.Error -> {
@@ -141,7 +171,6 @@ class ProfileViewModel @Inject constructor(
 
         childrenIsLoading.value = true
         viewModelScope.launch {
-            delay(5000)
             when (val result =
                 authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)
                     .also { childrenIsLoading.value = false }) {
@@ -197,6 +226,107 @@ class ProfileViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * user data
+     */
+
+    fun getStoriesOfUser() {
+        getFavouriteStories()
+        getDownloadedStories()
+    }
+
+    /**
+     * favourites
+     */
+
+    fun getFavouriteStories() {
+
+        _favouritesState.value = UiState.Loading
+        viewModelScope.launch {
+            when (val response = favouriteRepositoryUseCases.getFavourites()
+                .also { _favouritesState.value = UiState.NotLoading }) {
+                is Result.Success -> {
+                    _favouritesState.value =
+                        UiState.Data(response.data.map { it.toPresentation() }.toMutableList())
+                }
+
+                is Result.Error -> {
+                    _favouritesState.value = UiState.Error(response.error)
+                }
+            }
+        }
+    }
+
+
+    /**
+     * downloads
+     */
+    private fun getDownloadedStories() {
+
+        _downloadsState.value = UiState.Loading
+        storyRepositoryUseCase.invoke().onEach { list ->
+            _downloadsState.value = UiState.Data(list.map {
+                it.toPresentation()
+            }.toMutableList())
+        }.launchIn(viewModelScope)
+    }
+
+    suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
+        if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
+            MainViewModel.isDownloadTableChanged = true
+            story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
+            resetDownloadedData()
+            return true
+        }
+        return false
+    }
+
+    fun resetDownloadedData() {
+        getDownloadedStories()
+    }
+
+    fun registerStory(entityId: Long) {
+        viewModelScope.launch {
+
+            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+                is Result.Success -> {
+
+                    result.data.let { streamItem ->
+                        if (TextUtils.isEmpty(streamItem.link)) {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
+                            return@launch
+                        }
+                        downloadLinkLiveData.value = streamItem.link
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        Error.NotFound -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
+                        }
+
+                        Error.AccessDenied -> {
+                        }
+
+                        Error.Internet -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
+                        }
+
+                        else -> {
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
+        eventManager.deleteDownloadedStoryEvent(entityId, title)
+    }
+
 
     /**
      * Log out
