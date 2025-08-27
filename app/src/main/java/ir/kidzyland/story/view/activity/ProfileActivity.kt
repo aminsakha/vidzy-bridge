@@ -5,11 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.children
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.core.view.children
-import androidx.lifecycle.asLiveData
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -20,12 +20,13 @@ import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
-import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
-import ir.kidzyland.story.view.adapter.GridFavListAdapter
+import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
+import ir.kidzyland.story.view.adapter.ProfileGridFavListAdapter
 import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.UiState
+import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
@@ -57,6 +58,8 @@ class ProfileActivity : BaseActivity() {
     private var downloadingStoryModel: StoryModel? = null
 
     private val rowItemCount = 6
+
+    private var authorizedChildrenHolderIsClosed: Boolean = true
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,37 +93,22 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
-        listOf(binding.moreFavouritesIcon, binding.moreFavouritesTextView).forEach { view ->
+        listOf(moreFavouritesIcon, moreFavouritesTextView).forEach { view ->
             view.setStoryClickListener {
                 showFavouritesActivity()
             }
         }
 
-        listOf(binding.moreDownloadsIcon, binding.moreDownloadsTextView).forEach { view ->
+        listOf(moreDownloadsIcon, moreDownloadsTextView).forEach { view ->
             view.setStoryClickListener {
                 showDownloadsActivity()
             }
         }
-    }
 
-
-    private fun handleMoreChildrenViewState() = with(binding) {
-        if (childrenListRecyclerview.isShown) {
-            childrenListRecyclerview.animate()
-                .alpha(0f)
-                .setDuration(500)
-                .withEndAction {
-                    childrenListRecyclerview.children.forEach { item -> item.gone() }
-                    childrenListRecyclerview.gone()
-                }
-
-            emptyChildrenTextView.gone()
-            moreChildrenIcon.rotation = 0f
-        } else {
-            childrenListRecyclerview.show()
-            childrenListRecyclerview.children.forEach { item -> item.show() }
-            moreChildrenIcon.rotation = 180f
-            viewModel.getAuthorizedChildren()
+        listOf(tryAgainTextView, tryAgainButton).forEach { view ->
+            view.setStoryClickListener {
+                viewModel.getFavouriteStories()
+            }
         }
     }
 
@@ -264,6 +252,8 @@ class ProfileActivity : BaseActivity() {
                 }
 
                 is UiState.Error -> {
+                    hideLoadingDialog()
+                    handleFavouritesErrorView()
                     state.getErrorEventOrNull()?.showToast(this)
                 }
 
@@ -275,6 +265,10 @@ class ProfileActivity : BaseActivity() {
                     hideLoadingDialog()
                 }
             }
+        }
+
+        viewModel.storyModelUnFaved.observe(this) {
+            handleUnFavOneStoryModel(it)
         }
 
         viewModel.downloadsState.asLiveData().observe(this) { state ->
@@ -304,26 +298,42 @@ class ProfileActivity : BaseActivity() {
         }
     }
 
-    private fun handleFavouritesData(stories: MutableList<StoryModel>) {
-        if (stories.size < rowItemCount) {
-            binding.moreFavouritesIcon.gone()
-            binding.moreFavouritesTextView.gone()
-        }
-        if (stories.isNotEmpty()) {
-            binding.favouritesRecyclerView.adapter?.let { (it as GridFavListAdapter).addAll(stories) }
-        } else {
-            binding.moreFavouritesIcon.gone()
-            binding.moreFavouritesTextView.gone()
-            binding.noFavouritesImageView.show()
-
-        }
-    }
-
-
     override fun onResume() {
         super.onResume()
 
         viewModel.sendScreenViewEvent(activityName())
+    }
+
+    /**
+     * children info
+     */
+
+    private fun handleMoreChildrenViewState() = with(binding) {
+        if (!authorizedChildrenHolderIsClosed) {
+            authorizedChildrenHolderIsClosed = true
+            emptyChildrenTextView.animate()
+                .alpha(0f)
+                .setDuration(500)
+                .withEndAction {
+                    emptyChildrenTextView.text = ""
+                    emptyChildrenTextView.gone()
+                    moreChildrenIcon.rotation = 0f
+                }
+
+            childrenListRecyclerview.animate()
+                .alpha(0f)
+                .setDuration(500)
+                .withEndAction {
+                    childrenListRecyclerview.children.forEach { item -> item.gone() }
+                    childrenListRecyclerview.gone()
+                    moreChildrenIcon.rotation = 0f
+                }
+        } else {
+            authorizedChildrenHolderIsClosed = false
+            childrenListRecyclerview.children.forEach { item -> item.show() }
+            moreChildrenIcon.rotation = 180f
+            viewModel.getAuthorizedChildren()
+        }
     }
 
     private fun initChildrenData() = with(binding) {
@@ -359,9 +369,14 @@ class ProfileActivity : BaseActivity() {
 
     private fun initAuthorizedChildrenList(authorizedChildren: List<UserModel>) =
         with(binding) {
-            if (authorizedChildren.isEmpty())
-                binding.emptyChildrenTextView.show()
-            else {
+            if (authorizedChildren.isEmpty()) {
+                emptyChildrenTextView.show()
+                emptyChildrenTextView.text =
+                    getString(R.string.activity_profile_no_other_authorized_children)
+                childrenListRecyclerview.gone()
+            } else {
+                emptyChildrenTextView.gone()
+                childrenListRecyclerview.show()
                 childrenListRecyclerview.layoutManager =
                     RtlGridLayoutManager(this@ProfileActivity, 2)
                 val dependentUsersAdapter =
@@ -391,6 +406,7 @@ class ProfileActivity : BaseActivity() {
         moreChildrenIcon.rotation = 0f
         (childrenListRecyclerview.adapter as SwitchChildrenAdapter).clear()
     }
+
 
     /**
      * Error in ui
@@ -434,24 +450,66 @@ class ProfileActivity : BaseActivity() {
         favouritesRecyclerView.layoutManager = layoutManager
         favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
         favouritesRecyclerView.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowItemCount * 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_small
-            ) - 2 * resources.getDimensionPixelOffset(
-                R.dimen.margin_padding_xxxLarge
-            )) / rowItemCount
-        favouritesRecyclerView.adapter =
-            GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                StoryDetailsActivity.showStory(
-                    this@ProfileActivity,
-                    story.entityId,
-                    EventManager.StoryStationType.FROM_FAV_ACTIVITY
+        favouritesRecyclerView.post {
+            val itemWidth =
+                (binding.favouritesRecyclerView.width - rowItemCount * 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_small
+                )) / rowItemCount
+            favouritesRecyclerView.adapter =
+                ProfileGridFavListAdapter(
+                    itemWidth,
+                    arrayListOf(),
+                    onClick = { story ->
+                        StoryDetailsActivity.showStory(
+                            this@ProfileActivity,
+                            story.entityId,
+                            EventManager.StoryStationType.FROM_FAV_ACTIVITY
+                        )
+                    },
+                    totalSlots = rowItemCount,
+                    onUnFavClick = {
+                        viewModel.unFaveStory(it)
+                    }
                 )
-            })
+        }
     }
 
     private fun showFavouritesActivity() {
         FavouritesActivity.showFaves(this)
+    }
+
+    private fun handleFavouritesData(stories: MutableList<StoryModel>) = with(binding) {
+        if (stories.size < rowItemCount) {
+            moreFavouritesIcon.gone()
+            moreFavouritesTextView.gone()
+        }
+        favouritesTryAgainGroup.gone()
+        if (stories.isNotEmpty()) {
+            favouritesRecyclerView.adapter?.let {
+                (it as ProfileGridFavListAdapter).clear()
+                (it as ProfileGridFavListAdapter).addAll(
+                    stories
+                )
+            }
+        } else {
+            moreFavouritesIcon.gone()
+            moreFavouritesTextView.gone()
+            favouritesRecyclerView.fade()
+            noFavouritesImageView.show()
+
+        }
+    }
+
+    private fun handleFavouritesErrorView() = with(binding) {
+        noFavouritesImageView.gone()
+        favouritesRecyclerView.fade()
+        favouritesTryAgainGroup.show()
+    }
+
+    private fun handleUnFavOneStoryModel(storyModel: StoryModel) {
+        (binding.favouritesRecyclerView.adapter as ProfileGridFavListAdapter).remove(storyModel)
+        if ((binding.favouritesRecyclerView.adapter as ProfileGridFavListAdapter).allItems.isEmpty())
+            handleFavouritesData(arrayListOf())
     }
 
 
@@ -464,46 +522,47 @@ class ProfileActivity : BaseActivity() {
         downloadsRecyclerView.layoutManager = layoutManager
         downloadsRecyclerView.itemAnimator = DefaultItemAnimator()
         downloadsRecyclerView.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowItemCount * 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_small
-            ) - 2 * resources.getDimensionPixelOffset(
-                R.dimen.margin_padding_xxxLarge
-            )) / rowItemCount
-        downloadsRecyclerView.adapter =
-            GridDownloadedStoriesAdapter(
-                itemWidth, onClick = { story ->
-                    StoryDetailsActivity.showStory(
-                        this@ProfileActivity,
-                        story,
-                        storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
-                        submitted = story.submitted
-                    )
-                }, onDeleteClicked = { story ->
-                    DialogManager.showConfirmationDialogNewDesign(
-                        this@ProfileActivity,
-                        resources.getString(R.string.delete_story),
-                        onPositive = {
-                            viewModel.viewModelScope.launch {
-                                viewModel.deleteDownloadedStory(story)
-                            }
-                        },
-                        onNegative = {},
-                        true,
-                        nightMode = isNightMode()
-                    )
-                },
-                onPauseDownloadClicked = { story ->
-                    if (isMyServiceRunning(DownloadForegroundService::class.java))
-                        pauseStoryDownloading(storyModel = story)
-                    else {
+
+        downloadsRecyclerView.post {
+            val itemWidth =
+                (binding.downloadsRecyclerView.width - rowItemCount * 2 * resources.getDimensionPixelOffset(
+                    R.dimen.margin_padding_small
+                )) / rowItemCount
+            downloadsRecyclerView.adapter =
+                ProfileDownloadedStoriesAdapter(
+                    itemWidth, objects = arrayListOf(), onClick = { story ->
+                        StoryDetailsActivity.showStory(
+                            this@ProfileActivity,
+                            story,
+                            storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
+                            submitted = story.submitted
+                        )
+                    }, onDeleteClicked = { story ->
+                        DialogManager.showConfirmationDialogNewDesign(
+                            this@ProfileActivity,
+                            resources.getString(R.string.delete_story),
+                            onPositive = {
+                                viewModel.viewModelScope.launch {
+                                    viewModel.deleteDownloadedStory(story)
+                                }
+                            },
+                            onNegative = {},
+                            true,
+                            nightMode = isNightMode()
+                        )
+                    },
+                    onPauseDownloadClicked = { story ->
+                        if (isMyServiceRunning(DownloadForegroundService::class.java))
+                            pauseStoryDownloading(storyModel = story)
+                        else {
+                            updateLinkAndGetReadyToResume(story)
+                        }
+                    },
+                    onResumeDownloadClicked = { story ->
                         updateLinkAndGetReadyToResume(story)
-                    }
-                },
-                onResumeDownloadClicked = { story ->
-                    updateLinkAndGetReadyToResume(story)
-                }
-            )
+                    }, totalSlots = rowItemCount
+                )
+        }
     }
 
     private fun pauseStoryDownloading(storyModel: StoryModel) {
@@ -528,13 +587,15 @@ class ProfileActivity : BaseActivity() {
     private fun handleDownloadsData(stories: MutableList<StoryModel>) {
         if (stories.isNotEmpty()) {
             binding.downloadsRecyclerView.adapter?.let {
-                (it as GridDownloadedStoriesAdapter).submitList(
+                (it as ProfileDownloadedStoriesAdapter).clear()
+                (it as ProfileDownloadedStoriesAdapter).addAll(
                     stories
                 )
             }
         } else {
             binding.moreDownloadsIcon.gone()
             binding.moreDownloadsTextView.gone()
+            binding.downloadsRecyclerView.fade()
             binding.noDownloadsImageView.show()
         }
         if (stories.size < rowItemCount) {

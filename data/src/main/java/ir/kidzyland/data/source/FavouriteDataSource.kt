@@ -71,10 +71,9 @@ class FavouriteDataSource @Inject constructor(
         return when (val response = storyApiService.getMyFavoriteStories()) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    if (it.isNotEmpty())
-                        return Result.Success(it.map { item -> item.toDomain() })
+                    return Result.Success(it.map { item -> item.toDomain() })
                 }
-                Result.Error(Error.NotFound)
+                Result.Success(emptyList<SingleStory>())
             }
 
             is NetworkResponse.ApiError -> {

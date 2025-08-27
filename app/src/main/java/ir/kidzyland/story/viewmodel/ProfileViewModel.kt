@@ -19,6 +19,7 @@ import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +71,7 @@ class ProfileViewModel @Inject constructor(
         MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
     val favouritesState: StateFlow<UiState<List<StoryModel>>> =
         _favouritesState.asStateFlow()
+    val storyModelUnFaved: MutableLiveData<StoryModel> = MutableLiveData()
 
 
     /**
@@ -258,6 +260,36 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    fun unFaveStory(story: StoryModel) {
+        if (_favouritesState.value.isLoading()) {
+            messageEvent.value = MessageEvent(textRes = R.string.be_patient)
+            return
+        }
+
+        _favouritesState.value = UiState.Loading
+        viewModelScope.launch {
+            when (
+                val result =
+                    favouriteRepositoryUseCases.unFavPost(story.id)
+                        .also { _favouritesState.value = UiState.NotLoading }) {
+                is Result.Success -> {
+                    storyModelUnFaved.value = story
+                    messageEvent.value =
+                        MessageEvent(
+                            textRes = R.string.story_details_remove_from_favourites,
+                            iconRes = R.drawable.ic_fav
+                        )
+                    favouriteRepositoryUseCases.deleteFav(story.id)
+                    sendRemoveFavoriteEvent(story.entityId, story.persianName)
+                }
+
+                is Result.Error -> {
+                    errorEvent.value = result.error.toEvent()
+                }
+            }
+        }
+    }
+
 
     /**
      * downloads
@@ -357,6 +389,14 @@ class ProfileViewModel @Inject constructor(
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
+        eventManager.removeFavoriteStory(
+            entityId,
+            title,
+            EventManager.DetailsPlace.DETAILS_ACTIVITY
+        )
     }
 
     private fun resetNightMode() {
