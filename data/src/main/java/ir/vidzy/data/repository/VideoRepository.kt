@@ -64,18 +64,6 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getAllowedEpisodeNumber()
     }
 
-
-    override suspend fun changeVideoForStream(
-        videoId: Long,
-        produceLink: String
-    ): Result<Stream> {
-        return videoDataSource.changeVideoForStream(produceLink, videoId)
-    }
-
-    override suspend fun getVideoStreamState(videoHash: String): Result<StreamState> {
-        return videoDataSource.getVideoStreamState(videoHash)
-    }
-
     override suspend fun downloadRequest(
         entityId: Long,
         marketType: String

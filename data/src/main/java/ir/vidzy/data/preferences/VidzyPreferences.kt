@@ -13,7 +13,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_ID_TOKEN = "Pref_id_token"
         private const val PREF_PARENT_REFRESH_TOKEN = "Pref_parent_refresh_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
-        private const val PREF_GUEST_TOKEN = "Pref_guest_token"
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
 
         // token expiration interval time
@@ -138,13 +137,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     fun isTokenExpired(): Boolean {
         return tokenExpireTimeStamp < System.currentTimeMillis()
     }
-
-    // for play free videos without login
-    var guestToken: String?
-        get() = sharedPreferences.getString(PREF_GUEST_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_GUEST_TOKEN, value)
-        }
 
 
     fun isUserLoggedIn(): Boolean {

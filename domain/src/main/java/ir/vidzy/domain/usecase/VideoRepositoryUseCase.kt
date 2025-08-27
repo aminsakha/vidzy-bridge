@@ -57,12 +57,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun registerVideoForStream(videoId: Long, flavor: String) =
         iVideoRepository.registerVideoForStream(videoId, flavor)
 
-    suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
-        iVideoRepository.changeVideoForStream(videoId, produceLink)
-
-    suspend fun getVideoStreamState(videoHash: String) =
-        iVideoRepository.getVideoStreamState(videoHash)
-
     /**
      * Download
      */

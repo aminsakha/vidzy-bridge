@@ -262,7 +262,7 @@ class VideoDataSource @Inject constructor(
             videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
+                    val userToken = vidzyPreferences.userToken
                     userToken?.let {
                         Result.Success(
                             item.toDomain(
@@ -273,8 +273,7 @@ class VideoDataSource @Inject constructor(
                     } ?: kotlin.run {
                         Result.Error(Error.Unknown)
                     }
-                }
-                Result.Error(Error.Unknown)
+                } ?: run { Result.Error(Error.Unknown) }
             }
 
             is NetworkResponse.ApiError -> {
@@ -292,39 +291,6 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun changeVideoForStream(produceLink: String, videoId: Long): Result<Stream> {
-        return when (val response =
-            videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
-
-                    userToken?.let {
-                        return Result.Success(
-                            item.toDomain(
-                                it,
-                                vidzyPreferences.defaultVideoQuality
-                            )
-                        )
-                    } ?: kotlin.run {
-                        return Result.Error(Error.Unknown)
-                    }
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
 
     private fun calculateOffsetFromPageNum(page: Int, pageSize: Int = 50): Int {
         return if (page - 1 == 0) {
@@ -362,45 +328,6 @@ class VideoDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
 
-        }
-    }
-
-    suspend fun getVideoStreamState(videoHash: String): Result<StreamState> {
-        return when (val response = videoApiService.getVideoStreamState(videoHash)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    if (it.isNotEmpty()) {
-                        val newList = it.map { item -> item.toDomain() }
-                        val hlsStreamState =
-                            newList.find { item -> item.streamType == StreamType.HLS && item.segmentStatus == "DONE" }
-                        val mpegStreamState =
-                            newList.find { item -> item.streamType == StreamType.MPEG_DASH && item.segmentStatus == "DONE" }
-
-                        hlsStreamState?.let { streamState ->
-                            return Result.Success(streamState)
-                        } ?: kotlin.run {
-                            mpegStreamState?.let {
-                                return Result.Success(mpegStreamState)
-                            } ?: kotlin.run {
-                                Result.Error(Error.NotFound)
-                            }
-                        }
-                    }
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
         }
     }
 
