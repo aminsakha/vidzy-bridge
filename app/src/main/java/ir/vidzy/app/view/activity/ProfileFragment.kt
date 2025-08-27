@@ -230,11 +230,11 @@ class ProfileFragment : BaseFragment() {
                 binding.withSubscriptionLayout.root.gone()
                 binding.withoutSubscriptionLayout.root.show()
                 binding.zypodCollaborationSubscription.root.gone()
-                binding.withoutSubscriptionLayout.root.topToBottomOf(
+                binding.profileScrollViewHolder.topToBottomOf(
                     binding.userFavouritesHolder,
                     binding.withoutSubscriptionLayout.root
                 )
-                binding.withoutSubscriptionLayout.root.topToBottomOf(
+                binding.profileScrollViewHolder.topToBottomOf(
                     binding.noFavouritesHolder,
                     binding.withoutSubscriptionLayout.root
                 )

@@ -103,7 +103,7 @@ class UpdateDataSource @Inject constructor(
 
         // set default video quality
         vidzyPreferences.defaultVideoQuality =
-            updateInfo.defaultQuality ?: run { vidzyPreferences.guestToken!! }
+            updateInfo.defaultQuality ?: ""
         val info = updateInfo.toDomain(currentVersionCode, isForceUpdate, needForceLogout)
         cacher.saveUpdateResponse(info)
 

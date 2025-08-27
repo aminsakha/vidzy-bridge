@@ -49,9 +49,6 @@ interface IVideoRepository {
      */
     suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream>
 
-    suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
-
-    suspend fun getVideoStreamState(videoHash: String): Result<StreamState>
 
     /**
      * Download
