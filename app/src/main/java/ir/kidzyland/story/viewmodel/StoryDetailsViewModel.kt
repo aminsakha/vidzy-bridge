@@ -144,7 +144,7 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun getIsStoryDownloaded(entityId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (storyRepositoryUseCase.isStoryExist(entityId)) {
+            when (storyRepositoryUseCase.isDownloadedStory(entityId)) {
                 true -> {
                     isDownloaded.postValue(true)
                 }

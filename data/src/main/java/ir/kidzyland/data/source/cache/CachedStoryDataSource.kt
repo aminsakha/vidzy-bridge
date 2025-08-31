@@ -105,6 +105,10 @@ class CachedStoryDataSource @Inject constructor(
         return downloadedStoryDAO.isStoryExist(entityId)
     }
 
+    fun isDownloadedStory(entityId: Long): Boolean {
+        return downloadedStoryDAO.isDownloadedStory(entityId)
+    }
+
     suspend fun getDownloadedStory(entityId: Long): DownloadStoryEntity {
         return downloadedStoryDAO.getStory(entityId)
     }

@@ -257,39 +257,9 @@ class HomeActivity : BaseActivity() {
                 viewModel.toggleMainIntro()
             }
 
-            btnNotification.setStoryClickListener {
-                NewsActivity.showNews(this@HomeActivity)
-            }
-
             btnSearch.setStoryClickListener {
                 viewModel.sendSearchFromHomePageEvent()
                 SearchActivity.showSearch(this@HomeActivity)
-            }
-
-            btnDownload.setStoryClickListener {
-                if (viewModel.isLoggedIn()) {
-                    viewModel.openDownloadPageEvent()
-                    startActivity(Intent(this@HomeActivity, DownloadActivity::class.java))
-                } else {
-                    viewModel.sendOpenLoginFromClickOnFavePagePage()
-                    showLoginActivity(
-                        true,
-                        notLoginText = getString(R.string.error_not_login_downloaded_list_story)
-                    )
-                }
-            }
-
-            btnFavList.setStoryClickListener {
-                if (viewModel.isLoggedIn()) {
-                    viewModel.openFavePage()
-                    FavouritesActivity.showFaves(this@HomeActivity)
-                } else {
-                    viewModel.sendOpenLoginFromClickOnFavePagePage()
-                    showLoginActivity(
-                        true,
-                        notLoginText = getString(R.string.error_not_login_fav_list_story)
-                    )
-                }
             }
 
             btnProfileParent.setStoryClickListener {
