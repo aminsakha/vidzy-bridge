@@ -8,59 +8,39 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:22059968523:android:b45e0328654e244ca17f0e",
+        "mobilesdk_app_id": "1:461575510916:android:1b866639e5eef148f91bd1",
         "android_client_info": {
           "package_name": "ir.vidzy.app"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "22059968523-p8h9m8s4kp3b0jgnujoh2pmsf54jp438.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD6S8dZWW5rYp2WrPEfU2PrYd5SIgMIlx8"
+          "current_key": "AIzaSyBIZgATzsr3ra3kNKi3qaVmqS6xBilEbgA"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "22059968523-p8h9m8s4kp3b0jgnujoh2pmsf54jp438.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:22059968523:android:8b9334a0e7533a57a17f0e",
+        "mobilesdk_app_id": "1:461575510916:android:0a3aa0839a67962ef91bd1",
         "android_client_info": {
           "package_name": "ir.vidzy.app.tv"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "22059968523-p8h9m8s4kp3b0jgnujoh2pmsf54jp438.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD6S8dZWW5rYp2WrPEfU2PrYd5SIgMIlx8"
+          "current_key": "AIzaSyBIZgATzsr3ra3kNKi3qaVmqS6xBilEbgA"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "22059968523-p8h9m8s4kp3b0jgnujoh2pmsf54jp438.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
