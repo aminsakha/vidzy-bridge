@@ -1,7 +1,9 @@
 package ir.vidzy.app.view.activity
 
 import android.app.Activity
+import android.content.Context
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
@@ -13,7 +15,6 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityLoginBinding
 import ir.vidzy.app.helper.SMSReceiver
-import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -167,7 +168,18 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             smsReceiver?.setOTPListener(this)
             val intentFilter = IntentFilter()
             intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
-            this.registerReceiver(smsReceiver, intentFilter)
+
+            // Fix for Android 14+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                registerReceiver(
+                    smsReceiver,
+                    intentFilter,
+                    Context.RECEIVER_EXPORTED
+                )
+            } else {
+                registerReceiver(smsReceiver, intentFilter)
+            }
+
             val client = SmsRetriever.getClient(this)
             val task: Task<Void> = client.startSmsRetriever()
             task.addOnSuccessListener(OnSuccessListener<Void?> {
