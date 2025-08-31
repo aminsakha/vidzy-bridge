@@ -3,8 +3,8 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -33,8 +33,6 @@ import ir.kidzyland.story.view.fragment.LoginValidateCodeFragment
 import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.htmlToString
-import ir.kidzyland.story.view.utils.extension.message
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.showFragment
@@ -274,7 +272,18 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             smsReceiver?.setOTPListener(this)
             val intentFilter = IntentFilter()
             intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
-            this.registerReceiver(smsReceiver, intentFilter)
+
+            // Fix for Android 14+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                registerReceiver(
+                    smsReceiver,
+                    intentFilter,
+                    Context.RECEIVER_EXPORTED
+                )
+            } else {
+                registerReceiver(smsReceiver, intentFilter)
+            }
+
             val client = SmsRetriever.getClient(this)
             val task: Task<Void> = client.startSmsRetriever()
             task.addOnSuccessListener(
