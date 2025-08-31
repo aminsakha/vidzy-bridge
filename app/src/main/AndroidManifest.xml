@@ -51,11 +51,6 @@
             android:screenOrientation="landscape"
             />
         <activity
-            android:name=".view.activity.EditProfileActivity"
-            android:exported="false"
-            android:theme="@style/Vidzy.Activity"
-            />
-        <activity
             android:name=".view.activity.VidzyInformationActivity"
             android:exported="false"
             android:theme="@style/Vidzy.Activity"
