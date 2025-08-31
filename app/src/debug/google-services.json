@@ -7,30 +7,20 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:743881815040:android:16bdf7db5391e4417754e5",
+        "mobilesdk_app_id": "1:244306852143:android:fd841054611f52550e89da",
         "android_client_info": {
           "package_name": "ir.kidzyland.story.debug"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "743881815040-10744036q1hpihsm46dhvk3esrg8ricf.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAaoZ9ReLS16P6CNrBN3dH80w2T0zLgGDg"
+          "current_key": "AIzaSyByCF3Zn2kwuYAJV7wOnkxpievlgTmpQ1o"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "743881815040-10744036q1hpihsm46dhvk3esrg8ricf.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
