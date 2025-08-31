@@ -367,7 +367,7 @@ class StoryDetailsActivity : BaseActivity() {
             } else {
                 getString(
                     rating_title
-                ) + "  $rate"
+                ) + "  ${String.format("%.1f", rate)}"
             }
         binding.rateTitle.text = title
     }

@@ -509,7 +509,7 @@
         <item name="android:inputType">numberDecimal</item>
         <item name="android:gravity">center</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/text_size_large</item>
         <item name="OtpItemCount">@integer/otp_code_length</item>

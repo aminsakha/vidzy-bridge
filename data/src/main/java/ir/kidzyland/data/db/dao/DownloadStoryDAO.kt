@@ -39,6 +39,12 @@ interface DownloadStoryDAO {
     @Query("SELECT EXISTS(SELECT * FROM DownloadStoryEntity WHERE entityId = :entityId)")
     fun isStoryExist(entityId: Long): Boolean
 
+    @Query("SELECT EXISTS(SELECT * FROM DownloadStoryEntity WHERE entityId = :entityId AND downloadState = :downloadState)")
+    fun isDownloadedStory(
+        entityId: Long,
+        downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED
+    ): Boolean
+
     @Query("UPDATE DownloadStoryEntity SET downloadState = :downloadState , downloadedBytes = :downloadedBytes WHERE entityId = :entityId")
     fun updateDownloadStoryAsDownloaded(
         entityId: Long,

@@ -332,6 +332,10 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.isStoryExist(entityId)
     }
 
+    fun isDownloadedStory(entityId: Long): Boolean {
+        return cachedStoryDataSource.isDownloadedStory(entityId)
+    }
+
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {
         return cachedStoryDataSource.deleteDownloadedStory(singleStory)
     }

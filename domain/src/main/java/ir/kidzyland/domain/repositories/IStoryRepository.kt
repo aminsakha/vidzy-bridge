@@ -97,6 +97,8 @@ interface IStoryRepository {
 
     fun isStoryExist(entityId: Long): Boolean
 
+    fun isDownloadedStory(entityId: Long): Boolean
+
     suspend fun saveDownloadingStory(singleStory: SingleStory)
 
     suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean
