@@ -115,13 +115,13 @@ class HomeActivity : BaseActivity() {
 
         // check for payment or deep link data
         intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
+            handleDeepLink(this)
         }
     }
 
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
+    private fun handleDeepLink(dataUri: Uri) {
         when {
-            link.contains(ACTION_OPEN_CAMPAIGN, ignoreCase = true) -> {
+            dataUri.toString().contains(ACTION_OPEN_CAMPAIGN, ignoreCase = true) -> {
                 try {
                     CampaignActivity.showCampaign(this)
                 } catch (e: NumberFormatException) {
@@ -129,31 +129,32 @@ class HomeActivity : BaseActivity() {
                 }
             }
 
-            link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
-                dataUri?.lastPathSegment?.let {
+            dataUri.toString().contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
+                dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
-                        SingleStoryActivity.playStory(this, it.toLong())
+                        SingleStoryActivity.playStory(this, productId.toLong())
                     } catch (e: NumberFormatException) {
-                        finish()
                     }
                 }
             }
 
-            link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
-                dataUri?.lastPathSegment?.let {
-                    try {
-                        StoryDetailsActivity.showStory(
-                            this,
-                            it.toLong(),
-                            storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
-                        )
-                    } catch (e: NumberFormatException) {
-                        finish()
+            dataUri.toString().contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
+                dataUri.let {
+                    dataUri.getQueryParameter("productId")?.let { productId ->
+                        try {
+                            StoryDetailsActivity.showStory(
+                                this,
+                                productId.toLong(),
+                                storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                            )
+                        } catch (e: NumberFormatException) {
+
+                        }
                     }
                 }
             }
 
-            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
+            dataUri.toString().contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
                 if (viewModel.isLoggedIn())
                     ProfileActivity.showProfile(this)
                 else
@@ -163,11 +164,11 @@ class HomeActivity : BaseActivity() {
                     )
             }
 
-            link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+            dataUri.toString().contains(ACTION_STORY_LIST, ignoreCase = true) -> {
                 //Do nothing
             }
 
-            link.contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
+            dataUri.toString().contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
 
                 dataUri?.lastPathSegment?.let {
                     try {
@@ -184,13 +185,10 @@ class HomeActivity : BaseActivity() {
                 }
             }
 
-            link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
+            dataUri.toString().contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
 
-            link.contains(ACTION_OPEN_NEWS, ignoreCase = true) -> {
-                NewsActivity.showNews(this)
-            }
         }
     }
 
@@ -310,18 +308,16 @@ class HomeActivity : BaseActivity() {
         val banner = viewModel.getSelectedSlider(index)
         viewModel.sendBannerClickedEvent(banner?.link ?: "")
 
+//        val link = "parandeh://kidzy.land/191806?schema=parandeh&redirectUrl=/details/&productId=191806"
+//        val link = "parandeh://kidzy.land/redirectUrl=/details?productId=191806"
+//        val link = "parandeh://kidzy.land/redirectUrl=/details/191806?productId=191806"
+//        val link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign"
 
-//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
-//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
-//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
-//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
-//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign"
-
-        if (!banner?.link.isNullOrEmpty()) {
-            if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
-                handleDeepLink(banner.link, banner.link.toUri())
+        banner?.link?.let {
+            if (it.startsWith("http")) {
+                openUrlInBrowser(it)
             } else {
-                banner?.link?.let { openUrlInBrowser(it) }
+                handleDeepLink(banner.link.toUri())
             }
         }
     }
