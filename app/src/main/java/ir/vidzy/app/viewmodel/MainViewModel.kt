@@ -129,7 +129,7 @@ class MainViewModel @Inject constructor(
 
 
     fun getProfile() {
-        profileRepositoryUseCase.getChildProfile(true).flowOn(Dispatchers.IO).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(true).flowOn(Dispatchers.IO).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false

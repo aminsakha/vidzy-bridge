@@ -86,7 +86,7 @@ class ProfileViewModel @Inject constructor(
 
     fun getChildProfile() {
         // no need to update from remote because updated in home page
-        profileRepositoryUseCase.getChildProfile(false).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     loggedInChildProfile.value = result.data.toPresentation()

@@ -2,7 +2,6 @@ package ir.vidzy.data.source.remote
 
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.body.UpdateMetaDataBody
 import ir.vidzy.data.model.response.AvatarItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -21,7 +20,7 @@ class RemoteProfileDataSource @Inject constructor(
 ) {
 
 
-    suspend fun getChildProfile(): Result<User> {
+    suspend fun getUserProfile(): Result<User> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
@@ -29,7 +28,8 @@ class RemoteProfileDataSource @Inject constructor(
                         it.name,
                         it.age,
                         it.image,
-                        it.authorized
+                        it.authorized,
+                        it.isChild
                     )
                 }
                 Result.Error(Error.Unknown)
