@@ -27,12 +27,12 @@ class ProfileRepository @Inject constructor(
     }
 
 
-    override fun getChildProfile(needUpdated: Boolean): Flow<Result<User>> = flow {
+    override fun getUserProfile(needUpdated: Boolean): Flow<Result<User>> = flow {
         val cachedData = cachedProfileDataSource.getChildProfile()
         emit(cachedData)
         if (needUpdated) {
             if (isLoggedIn()) {
-                val remoteData = remoteProfileDataSource.getChildProfile()
+                val remoteData = remoteProfileDataSource.getUserProfile()
                 emit(remoteData)
             } else {
                 emit(Result.Error(Error.NotLoggedIn))
