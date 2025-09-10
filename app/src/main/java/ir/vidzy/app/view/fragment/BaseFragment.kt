@@ -6,7 +6,7 @@ import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.messageHandler.PopupEvent
 import ir.vidzy.app.view.activity.LoginActivity
@@ -24,6 +24,12 @@ abstract class BaseFragment : Fragment() {
     fun isVisibleToUser(): Boolean = isUp && isSelected
     private var isUp: Boolean = true
     private var isSelected: Boolean = true
+
+
+    /**
+     * tv device flag
+     */
+    fun isTvDevice() = BuildConfig.FLAVOR == "tv"
 
 
     /**

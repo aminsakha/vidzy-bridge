@@ -1,6 +1,5 @@
 package ir.vidzy.data.source
 
-import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
@@ -12,6 +11,7 @@ import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.*
 import ir.vidzy.data.model.entity.UserEntity
+import ir.vidzy.data.model.response.ConfirmOtpForParentResponse
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SubscriptionRepository
@@ -19,7 +19,7 @@ import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ConfirmOtpForParent
-import ir.vidzy.domain.model.DependentUser
+import ir.vidzy.domain.model.User
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
@@ -28,225 +28,84 @@ class AuthDataSource @Inject constructor(
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
-    private val vidzyPref: VidzyPreferences,
+    private val vidzyPreferences: VidzyPreferences,
     private val cacher: Cacher,
     private val eventManager: EventManager,
     private val subscriptionRepository: SubscriptionRepository
 ) {
 
-    companion object {
-        const val NEW_LOGIN_FLOW_CODE = 426
-        const val NEW_LOGIN_CREATE_CHILD_ERROR = 418
-    }
+    private var confirmOtpForParentResponse: ConfirmOtpForParentResponse? = null
 
-    suspend fun getSavedMobileNumber(): String? = vidzyPref.loggedInMobileNumber
+    fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
 
-    suspend fun getSavedUserName(): String? = vidzyPref.loggedInUsername
+    fun getSavedUserName(): String? = vidzyPreferences.loggedInUsername
 
-    suspend fun isUserExists(mobileNumber: String, childName: String): Boolean {
-        return when (val response = authApiService.userExists(mobileNumber, childName)) {
-            is NetworkResponse.Success -> response.body.singleResult!!
-            else -> false
+    suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>> {
+        val parentAccessToken = if (isLoginProcess) {
+            confirmOtpForParentResponse?.accessToken
+        } else {
+            vidzyPreferences.userToken
         }
-    }
 
-    suspend fun getDependentUsers(mobileNumber: String): Result<List<DependentUser>> {
-        // Check for tester mobile number
-        if (mobileNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
-            // get user access token
-            when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
+        val phoneNumber = getSavedMobileNumber()
+
+        return parentAccessToken?.let {
+            when (val response = authApiService.getAuthorizedChildren(
+                accessToken = it
+            )) {
                 is NetworkResponse.Success -> {
-                    response.body.singleResult?.let { tokenResponse ->
-                        saveUserAccessToken(
-                            tokenResponse.accessToken,
-                            BuildConfig.TESTER_REFRESH_TOKEN
-                        )
-                        val userEntity = UserEntity(
-                            BuildConfig.TESTER_USER_ID.toLong(),
-                            tokenResponse.accessToken,
-                            BuildConfig.TESTER_USERNAME,
-                            null,
-                            null,
-                            null,
-                            null,
-                            0
-                        )
-                        getProfile(userEntity)
-                        return Result.Error(Error.TestUser)
+                    response.body.result?.let { children ->
+                        if (children.isEmpty()) {
+
+                            //execute only in login process
+                            if (isLoginProcess) {
+                                confirmOtpForParentResponse?.let {
+                                    saveUserInDatabase(it.toEntity(phoneNumber))
+                                    saveUserTokens(
+                                        it.accessToken,
+                                        it.refreshToken
+                                    )
+
+                                }
+                            }
+                        }
+
+                        // return children to choose one of them
+                        Result.Success(children.map { item -> item.toDomain(isCached = false) })
+                    } ?: run {
+                        Result.Error(Error.EmptyResult)
                     }
                 }
-            }
-            Result.Error(Error.Unknown)
-        }
 
-
-        return when (val response = authApiService.getDependentUsers(mobileNumber = mobileNumber)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { dependentUsers ->
-                    return Result.Success(dependentUsers.map { item -> item.toDomain() })
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                if (response.code == NEW_LOGIN_FLOW_CODE) {
-                    Result.Error(Error.UpgradeNeed)
-                } else {
+                is NetworkResponse.ApiError -> {
                     Result.Error(Error.ServerError(response.body?.getErrorMessage()))
                 }
-            }
 
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun getDependentUsersMetaData(
-        ssoId: Long,
-        username: String,
-        active: Boolean
-    ): Result<DependentUser> {
-        return when (val response = authApiService.getUserInfoBySSOId(ssoId = ssoId)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { metaData ->
-                    return Result.Success(
-                        DependentUser(
-                            ssoId = ssoId,
-                            username = username,
-                            active = active,
-                            avatar = metaData.avatar,
-                            nickname = metaData.nickname,
-                            privateInfo = metaData.privateInfo,
-                            userId = metaData.userId
-                        )
-                    )
+                is NetworkResponse.AuthenticationError -> {
+                    Result.Error(Error.TokenExpired)
                 }
-                Result.Error(Error.Unknown)
-            }
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun getParentChildren(parentAccessToken: String): Result<List<DependentUser>> {
-        return when (val response = authApiService.getParentChildren(parentAccessToken)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { dependentUsers ->
-                    return Result.Success(dependentUsers.map { item -> item.toDomain() })
+                is NetworkResponse.NetworkError -> {
+                    Result.Error(Error.Internet)
                 }
-                Result.Error(Error.Unknown)
-            }
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    /**
-     * Request to send a code to user's mobile number
-     *
-     * @param mobileNumber User's mobile number
-     *
-     */
-    suspend fun requestOTPForChild(mobileNumber: String, childName: String): Result<Unit> {
-        return when (val response = authApiService.requestOTP(
-            RequestOTPBody(
-                mobileNumber = mobileNumber,
-                userName = childName,
-                keyId = vidzyPref.keyId
-            )
-        )) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    vidzyPref.keyId = it.keyId
-                    return Result.Success(Unit)
+                else -> {
+                    Result.Error(Error.Unknown)
                 }
-                Result.Error(Error.Unknown)
             }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        } ?: Result.Error(Error.NotLoggedIn)
     }
 
     suspend fun requestOTPForParent(parentPhoneNumber: String): Result<Unit> {
 
         if (parentPhoneNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
-            // get user access token
-            when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
-                is NetworkResponse.Success -> {
-                    response.body.singleResult?.let { tokenResponse ->
-                        saveUserAccessToken(
-                            tokenResponse.accessToken,
-                            BuildConfig.TESTER_REFRESH_TOKEN
-                        )
-                        val userEntity = UserEntity(
-                            BuildConfig.TESTER_USER_ID.toLong(),
-                            tokenResponse.accessToken,
-                            BuildConfig.TESTER_USERNAME,
-                            null,
-                            null,
-                            null,
-                            null,
-                            0
-                        )
-                        getProfile(userEntity)
-                        return Result.Error(Error.TestUser)
-                    }
-                }
-            }
-            Result.Error(Error.Unknown)
+            loginWithTestNumber()
         }
 
         return when (val response =
             authApiService.requestOTPForParent(RequestOTPParenBody(mobileNumber = parentPhoneNumber))) {
             is NetworkResponse.Success -> {
-                vidzyPref.keyId = response.body.singleResult?.keyId
+                vidzyPreferences.keyId = response.body.singleResult?.keyId
                 Result.Success(Unit)
             }
 
@@ -264,61 +123,41 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    /**
-     * Confirm OTP code and Login user
-     *
-     * @param code OTP code that sent to user mobile number
-     * @param mobileNumber User's mobile number
-     *
-     */
-    suspend fun confirmChildOTP(
-        code: String,
-        mobileNumber: String,
-        name: String,
-        age: Int,
-        avatar: String?,
-        isNewUser: Boolean,
-        deviceID: String?
-    ): Result<Boolean> {
-        // get key id from preferences
-        val keyId = vidzyPref.keyId!!
-        return when (val response =
-            authApiService.confirmOTP(ConfirmOTPBody(code, keyId, mobileNumber, deviceID))) {
+    private suspend fun loginWithTestNumber(): Result<Unit> {
+        // get user access token
+        when (val response = authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
             is NetworkResponse.Success -> {
-                vidzyPref.loggedInMobileNumber = mobileNumber
-                //save user in database
-                response.body.singleResult?.let {
-                    saveUserAccessToken(it.accessToken, it.refreshToken)
-                    val userEntity = it.toDomain().toEntity()
-                    return if (!isNewUser) {
-                        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                        getProfile(userEntity)
-                    } else {
-                        updateProfile(userEntity, name, age, avatar)
-                    }
+                response.body.singleResult?.let { tokenResponse ->
+                    saveUserTokens(
+                        tokenResponse.accessToken,
+                        BuildConfig.TESTER_REFRESH_TOKEN
+                    )
+                    val userEntity = UserEntity(
+                        BuildConfig.TESTER_USER_ID.toLong(),
+                        tokenResponse.accessToken,
+                        BuildConfig.TESTER_USERNAME,
+                        null,
+                        0,
+                        0,
+                        false,
+                        true,
+                        phoneNumber = ""
+                    )
+                    getProfile(userEntity)
+                    return Result.Error(Error.TestUser)
                 }
-                Result.Error(Error.Unknown)
             }
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+            else -> {}
         }
+        return Result.Error(Error.Unknown)
     }
 
     suspend fun confirmParentOtpCode(
         otpCode: String,
         phoneNumber: String
     ): Result<ConfirmOtpForParent> {
-        val keyId: String = vidzyPref.keyId!!
+        val keyId: String = vidzyPreferences.keyId!!
         return when (val response = authApiService.confirmParentOtpCode(
             ConformOtpForParentBody(
                 code = otpCode,
@@ -327,9 +166,11 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
-                vidzyPref.loggedInMobileNumber = phoneNumber
-                vidzyPref.userPhoneNumber = phoneNumber
+                vidzyPreferences.userPhoneNumber = phoneNumber
                 response.body.singleResult?.let {
+                    confirmOtpForParentResponse = it
+                    vidzyPreferences.parentRefreshToken = it.refreshToken
+                    vidzyPreferences.parentIdToken = it.idToken
                     return Result.Success(it.toDomain())
                 }
                 Result.Error(Error.Unknown)
@@ -337,6 +178,10 @@ class AuthDataSource @Inject constructor(
 
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.ServerError("کد وارد شده اشتباه است یا دیگر منقضی شده است"))
             }
 
             is NetworkResponse.NetworkError -> {
@@ -353,16 +198,17 @@ class AuthDataSource @Inject constructor(
      * New Login Flow
      */
 
-    suspend fun childLogin(
-        mobile: String,
-        parentIdToken: String,
+    suspend fun loginAuthorizedChild(
         childSSOId: Long,
         deviceId: String?
     ): Result<Boolean> {
-        val keyId = vidzyPref.keyId!!
-        return when (val response = authApiService.childLogin(
+        val keyId = vidzyPreferences.keyId!!
+        val parentIdToken = vidzyPreferences.parentIdToken!!
+        val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
+
+        return when (val response = authApiService.loginAuthorizedChild(
             ChildLoginBody(
-                mobile = mobile,
+                mobile = phoneNumber,
                 parentIdToken = parentIdToken,
                 keyId = keyId,
                 childSSOId = childSSOId,
@@ -370,12 +216,12 @@ class AuthDataSource @Inject constructor(
             )
         )) {
             is NetworkResponse.Success -> {
-                response.body.singleResult.let {
-                    vidzyPref.userSsoId = childSSOId
-                    saveUserAccessToken(it!!.accessToken, it.refreshToken)
+                response.body.singleResult?.let {
+                    vidzyPreferences.userSsoId = childSSOId
+                    saveUserTokens(it.accessToken, it.refreshToken)
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                    getProfile(it.toDomain().toEntity())
-                }
+                    saveProfileDataAndUpdateSubscription(it.toDomain(phoneNumber).toEntity())
+                } ?: Result.Error(Error.Unknown)
             }
 
             is NetworkResponse.ApiError -> {
@@ -397,52 +243,54 @@ class AuthDataSource @Inject constructor(
     }
 
 
-    suspend fun createChild(
-        mobile: String,
-        deviceId: String?,
-        parentAccessToken: String,
-        parentIdToken: String,
-        nickname: String,
-        avatar: String,
-        age: Int,
-        gender: Int
-    ): Result<Boolean> {
-        return when (val response =
-            authApiService.createChild(
-                parentAccessToken,
-                CreateChildBody(
-                    mobile,
-                    parentIdToken,
-                    vidzyPref.keyId!!,
-                    deviceId,
-                    nickname,
-                    avatar,
-                    age,
-                    gender
-                )
-            )) {
+    suspend fun switchAuthorizedChild(
+        childSSOId: Long,
+        deviceId: String?
+    ): Result<String> {
+        val keyId = vidzyPreferences.keyId!!
+        val parentRefreshToken = vidzyPreferences.parentRefreshToken!!
+
+        // get idToken from  server , if it faced network error , return it to user
+        val parentIdToken = when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
+            is Result.Success -> {
+                idTokenResult.data
+            }
+
+            is Result.Error -> {
+                return idTokenResult
+            }
+        }
+        val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
+
+        return when (val response = authApiService.loginAuthorizedChild(
+            ChildLoginBody(
+                mobile = phoneNumber,
+                parentIdToken = parentIdToken,
+                keyId = keyId,
+                childSSOId = childSSOId,
+                deviceId = deviceId
+            )
+        )) {
             is NetworkResponse.Success -> {
-                response.body.singleResult.let {
-                    saveUserAccessToken(it!!.accessToken, it.refreshToken)
-                    val userEntity = it.toDomain().toEntity()
-                    saveProfileDataAndActivateFreeSubscription(userEntity)
-                }
+                response.body.singleResult?.let {
+                    vidzyPreferences.userSsoId = childSSOId
+                    saveUserTokens(it.accessToken, it.refreshToken)
+                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                    saveProfileDataAndUpdateSubscription(it.toDomain(phoneNumber).toEntity())
+                    Result.Success("")
+                } ?: Result.Error(Error.Unknown)
             }
 
             is NetworkResponse.ApiError -> {
-                if (response.code == NEW_LOGIN_CREATE_CHILD_ERROR) {
-                    Result.Error(Error.CreateChild)
-                } else {
-                    Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
 
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
             }
 
             else -> {
@@ -451,39 +299,10 @@ class AuthDataSource @Inject constructor(
         }
     }
 
+
     /**
      * Get and Update profile
      */
-
-    private suspend fun updateProfile(
-        userEntity: UserEntity,
-        newName: String,
-        newAge: Int,
-        newAvatar: String?
-    ): Result<Boolean> {
-        return when (val response = profileApiService.updateUserMetaData(
-            UpdateMetaDataBody(
-                newAge,
-                newName,
-                newAvatar
-            )
-        )) {
-            is NetworkResponse.Success -> {
-                eventManager.signupAsDependentUser()
-                //override user data with meta data values
-                userEntity.nickName = newName
-                userEntity.age = newAge
-                userEntity.avatar = newAvatar
-                saveUserInDatabase(userEntity)
-                return getSubscriptionStatus()
-            }
-
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
 
     private suspend fun getProfile(userEntity: UserEntity): Result<Boolean> {
         return when (val response = profileApiService.getUserMetaData()) {
@@ -491,11 +310,11 @@ class AuthDataSource @Inject constructor(
                 eventManager.loginAsDependentUser()
                 //override user data with meta data values
                 response.body.singleResult?.let { metaData ->
-                    userEntity.nickName = metaData.nickname
+                    userEntity.name = metaData.name
                     userEntity.age = metaData.age
-                    userEntity.avatar = metaData.avatar
+                    userEntity.image = metaData.image
                 }
-                return saveProfileDataAndActivateFreeSubscription(userEntity)
+                return saveProfileDataAndUpdateSubscription(userEntity)
             }
 
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
@@ -505,7 +324,7 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    private suspend fun saveProfileDataAndActivateFreeSubscription(userEntity: UserEntity): Result<Boolean> {
+    private suspend fun saveProfileDataAndUpdateSubscription(userEntity: UserEntity): Result<Boolean> {
         saveUserInDatabase(userEntity)
         return getSubscriptionStatus()
     }
@@ -525,17 +344,17 @@ class AuthDataSource @Inject constructor(
      */
 
     suspend fun revokeToken(): Result<Unit> {
-        if (!vidzyPref.isUserLoggedIn())
+        if (!vidzyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         // DO NOT REVOKE TESTER REFRESH TOKEN
-        if (vidzyPref.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
+        if (vidzyPreferences.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
             afterLogOutWorks()
             return Result.Success(Unit)
         }
 
         return when (val response =
-            authApiService.revokeToken(vidzyPref.refreshToken!!)) {
+            authApiService.revokeToken(vidzyPreferences.refreshToken!!)) {
             is NetworkResponse.Success -> {
                 afterLogOutWorks()
                 return Result.Success(Unit)
@@ -562,7 +381,7 @@ class AuthDataSource @Inject constructor(
     private suspend fun afterLogOutWorks() {
         userDAO.removeTable()
         favDAO.removeAll()
-        vidzyPref.clearAll()
+        vidzyPreferences.clearAll()
         cacher.clearDiskCache()
     }
 
@@ -579,9 +398,35 @@ class AuthDataSource @Inject constructor(
     /**
      * save user accessToken and refreshToken in preferences
      */
-    private fun saveUserAccessToken(accessToken: String, refreshToken: String) {
-        vidzyPref.userToken = accessToken
-        vidzyPref.refreshToken = refreshToken
-        vidzyPref.updateTokenTime()
+    private fun saveUserTokens(accessToken: String, refreshToken: String) {
+        vidzyPreferences.userToken = accessToken
+        vidzyPreferences.refreshToken = refreshToken
+        vidzyPreferences.updateTokenTime()
+    }
+
+
+    /**
+     * refresh token
+     */
+
+    private suspend fun getParentIdToken(parentRefreshToken: String): Result<String> {
+        return when (val response = authApiService.refreshToken(parentRefreshToken)) {
+            is NetworkResponse.Success -> {
+                Result.Success(response.body.singleResult!!.idToken)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+
+        }
     }
 }

@@ -1,36 +1,20 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
-import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.AvatarsModel
-import ir.vidzy.app.model.UserModel
-import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.containForbiddenNames
-import ir.vidzy.app.util.extension.containPhoneNumber
-import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toEvent
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
@@ -43,7 +27,6 @@ class FavouritesViewModel @Inject constructor(
 
     // favourites
     val favouritesVideos: MutableLiveData<List<Video>> = MutableLiveData()
-
 
 
     // favourites
@@ -86,7 +69,10 @@ class FavouritesViewModel @Inject constructor(
                 )
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCase.deleteFav(postId)
+                    withContext(Dispatchers.IO) {
+                        favouriteRepositoryUseCase.deleteFav(postId)
+                    }
+
                     // delete
                     messageEvent.value =
                         MessageEvent(textRes = R.string.video_remove_from_favourite)

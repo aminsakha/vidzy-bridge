@@ -242,4 +242,40 @@ interface VideoApiService {
         @Query("marketType") marketType: String,
     ): GenericResponse<Boolean>
 
+
+    /**
+     * activity info
+     */
+
+    @NeedAuthentication
+    @GET("api/product/user/activityInfo")
+    suspend fun getUserActivityInfo(
+        @Query("entityId") entityId: Long,
+    ): GenericResponse<ActivityInfoResponse>
+
+    @NeedAuthentication
+    @POST("api/product/user/like/{postId}")
+    suspend fun likeProduct(
+        @Path("postId") postId: Long
+    ): GenericResponse<String>
+
+    @NeedAuthentication
+    @DELETE("api/product/user/like/{postId}")
+    suspend fun removeLikeProduct(
+        @Path("postId") postId: Long
+    ): GenericResponse<String>
+
+    @NeedAuthentication
+    @POST("api/product/user/dislike/{postId}")
+    suspend fun dislikeProduct(
+        @Path("postId") postId: Long
+    ): GenericResponse<String>
+
+
+    @NeedAuthentication
+    @DELETE("api/product/user/dislike/{postId}")
+    suspend fun removeDislikeProduct(
+        @Path("postId") postId: Long
+    ): GenericResponse<String>
+
 }

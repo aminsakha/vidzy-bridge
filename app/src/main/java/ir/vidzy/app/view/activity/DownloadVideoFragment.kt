@@ -26,6 +26,7 @@ import ir.vidzy.app.util.downloader.DownloadConstants
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusDownloadModel
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
@@ -51,29 +52,6 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
     lateinit var binding: FragmentDownloadVideoBinding
 
     private var fetch: Fetch? = null
-
-
-    enum class State {
-        NORMAL_MODE, OFFLINE_MODE
-    }
-
-
-    private var activityMode: State? = null
-
-    companion object {
-
-        private const val ACTIVITY_TYPE = "activity_type"
-
-        fun showDownloadActivity(context: Context, activityMode: State) {
-            val intent = Intent(context, DownloadVideoFragment::class.java)
-            intent.putExtra(ACTIVITY_TYPE, activityMode)
-            context.startActivity(intent)
-        }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -140,9 +118,9 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
         fetch = Fetch.getInstance(fetchConfiguration)
 
-
+        val rowCount = if (requireActivity().isLandscapeDevice()) 2 else 1
         binding.downloadsList.layoutManager =
-            RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
+            RtlGridLayoutManager(requireContext(), rowCount, LinearLayoutManager.VERTICAL, false)
         binding.downloadsList.itemAnimator = DefaultItemAnimator()
         binding.downloadsList.setHasFixedSize(true)
 
@@ -192,7 +170,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
                             }
                             sendClickOnPlayDownloadedVideo(video.name, mode)
                         }
-                        SingleVideoActivity.showDownloadedVideo(
+                        PlayVideoActivity.showOfflineVideo(
                             requireActivity(),
                             video.toPresentation()
                         )
@@ -279,24 +257,26 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
 
     fun initObservers() {
 
-        viewModel.videos.observe(this) { videos ->
+        viewModel.videos.observe(viewLifecycleOwner) { videos ->
             if (videos.isNotEmpty()) {
                 binding.downloadsList.adapter?.let {
                     binding.noVideoImageView.gone()
                     binding.noVideosTextView.gone()
-                    binding.noVideosHolder.gone()
                     (it as DownloadVideoAdapter).updateDownloadListItems(videos)
                 }
             } else {
                 binding.noVideoImageView.show()
                 binding.noVideosTextView.show()
-                binding.noVideosHolder.show()
+                binding.downloadsList.gone()
             }
         }
 
-        viewModel.isInternetConnected.observe(this) {
+        viewModel.isInternetConnected.observe(viewLifecycleOwner) {
             if (it)
-                Toaster.message(requireContext(), getString(R.string.service_download_internet_is_connected))
+                Toaster.message(
+                    requireContext(),
+                    getString(R.string.service_download_internet_is_connected)
+                )
         }
     }
 
@@ -376,7 +356,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
     ) {
 
         var position: Int? = null
-        val entityId = download.extras.getString("entityId", "").toLong()
+        val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
         for (i in 0 until downloadAdapter.getRecyclerviewList().size) {
             if (downloadAdapter.getRecyclerviewList()[i].entityId == entityId) {
                 position = i

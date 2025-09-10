@@ -9,7 +9,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
@@ -83,6 +82,8 @@ class DownloadVideoAdapter(
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                     binding.playVideoIcon.gone()
                 }
+
+                else -> {}
             }
 
             /*            binding.videoImage.layoutParams.width = itemWidth
@@ -95,8 +96,10 @@ class DownloadVideoAdapter(
             val downloaded = video.downloadedBytes!! / (1024 * 1024)
             val total = video.size!! / (1024 * 1024)
 
-            binding.percentTextView.text =
-                "${(percent * 100).roundToInt()} %  "
+            if (percent in 0.0..1.0) {
+                binding.percentTextView.text =
+                    "${(percent * 100).roundToInt()} %  "
+            }
 
             if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
                 binding.sizeTextView.text = "(${downloaded}/${total}) MB"
@@ -106,22 +109,18 @@ class DownloadVideoAdapter(
                 binding.sizeTextView.text = "$total MB"
             }
 
-            binding.startDownload.setTvFocusableChange()
             binding.startDownload.setVidzyClickListener {
                 onStartClick(video, position)
             }
 
-            binding.deleteVideo.setTvFocusableChange()
             binding.deleteVideo.setVidzyClickListener {
                 onRemoveClick(video, position)
             }
 
-            binding.videoImageView.setTvFocusableChange()
             binding.videoImageView.setVidzyClickListener {
                 onStartClick(video, position)
             }
 
-            binding.downloadItemHolder.setTvFocusableChange()
             binding.downloadItemHolder.setVidzyClickListener {
                 onStartClick(video, position)
             }

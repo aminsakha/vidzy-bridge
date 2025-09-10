@@ -14,7 +14,7 @@ import ir.vidzy.data.model.entity.convertoers.Converter
 
 @Database(
     entities = [UserEntity::class, FavEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(Converter::class)
@@ -42,6 +42,48 @@ abstract class AppDatabase : RoomDatabase() {
                 database.execSQL("DROP TABLE VideoEntity")
             }
         }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                // 1. Rename old table
+                database.execSQL("ALTER TABLE UserEntity RENAME TO UserEntity_old")
+
+                // 2. Create new table with updated schema
+                database.execSQL("""
+            CREATE TABLE UserEntity (
+                id INTEGER PRIMARY KEY NOT NULL,
+                username TEXT NOT NULL,
+                name TEXT,
+                image TEXT,
+                age INTEGER NOT NULL DEFAULT 0,
+                gender INTEGER NOT NULL DEFAULT 0,
+                isAuthorized INTEGER,
+                isChild INTEGER,
+                phoneNumber TEXT
+            )
+        """.trimIndent())
+
+                // 3. Copy data from old table to new table
+                database.execSQL("""
+            INSERT INTO UserEntity (id, username, name, image, age)
+            SELECT id, username, 
+                   -- combine firstName + lastName as "name", fallback to nickName if needed
+                   CASE 
+                       WHEN first_name IS NOT NULL AND last_name IS NOT NULL THEN first_name || ' ' || last_name
+                       WHEN nick_name IS NOT NULL THEN nick_name
+                       ELSE username
+                   END AS name,
+                   picture AS image,
+                   age
+            FROM UserEntity_old
+        """.trimIndent())
+
+                // 4. Drop old table
+                database.execSQL("DROP TABLE UserEntity_old")
+            }
+        }
+
+
     }
 
 }

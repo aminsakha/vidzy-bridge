@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:alpha="0"
-    android:background="@color/dialog_back_color"
     tools:alpha="1">
 
     <androidx.constraintlayout.widget.Guideline
@@ -30,52 +29,67 @@
             android:id="@+id/promotionContent"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_dialog_white"
             android:padding="@dimen/dialog_stroke_width"
             app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
             app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-            app:layout_constraintStart_toStartOf="@+id/leftGuideline">
+            app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+            app:layout_constraintTop_toTopOf="@id/topGuideline">
 
+            <include
+                layout="@layout/bg_dialog_layout"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
+            <ir.vidzy.app.view.widget.ImageButton
+                android:id="@+id/btnClose"
+                style="@style/ImageButton.Small"
+                app:ib_icon="@drawable/ic_close_purple"
+                android:layout_margin="@dimen/margin_padding_small"
+                app:layout_constraintLeft_toLeftOf="@id/promotionContent"
+                app:layout_constraintTop_toTopOf="@id/promotionContent" />
 
 
             <TextView
                 android:id="@+id/dialogDescription"
-                style="@style/Text.Purple"
+                style="@style/Text.Purple.Bold"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:gravity="center|center_vertical"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 android:layout_marginLeft="@dimen/margin_padding_normal"
-                android:layout_marginTop="@dimen/margin_padding_dialog"
-                android:layout_marginBottom="@dimen/margin_padding_dialog"
+                android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:orientation="vertical"
-                android:text="برای مشاهده کارتون لطفا وارد شو"
+                android:text="@string/must_login_description"
                 android:padding="@dimen/margin_padding_small"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/btnClose"
-                app:layout_constraintBottom_toTopOf="@+id/btnAction"/>
+                />
 
 
             <TextView
                 android:id="@+id/btnAction"
                 style="@style/Button.Primary"
                 android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/margin_padding_tiny"
-                android:layout_marginBottom="@dimen/margin_padding_small"
-                android:text="ورود / ثبت نام"
+                android:layout_marginTop="@dimen/margin_padding_dialog"
+                android:elevation="5dp"
+                android:text="@string/must_login_dialog_action"
                 android:textSize="@dimen/text_size_dialog_txt"
-                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent" />
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/dialogDescription"/>
 
-            <ir.vidzy.app.view.widget.ImageButton
-                android:id="@+id/btnClose"
-                style="@style/ImageButton.Small"
-                app:ib_icon="@drawable/ic_close_purple"
-                app:layout_constraintLeft_toLeftOf="@id/promotionContent"
-                app:layout_constraintTop_toTopOf="@id/promotionContent" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/margin_padding_xxxNormal"
+                app:layout_constraintTop_toBottomOf="@id/btnAction"/>
+
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 

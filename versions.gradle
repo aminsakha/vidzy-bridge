@@ -6,37 +6,37 @@ ext.deps = [:]
 ext.versions = [:]
 
 def versions = [:]
-versions.android_gradle_plugin = '7.1.3'
-versions.annotations = "1.2.0"
+versions.android_gradle_plugin = '8.11.0'
+versions.annotations = "1.9.1"
 //kotlin
-versions.kotlin = "1.6.10"
+versions.kotlin = "2.2.0"
 versions.core_ktx = "1.7.0"
-versions.activity_ktx = "1.4.0"
-versions.fragment_ktx = "1.4.0"
+versions.activity_ktx = "1.10.0"
+versions.fragment_ktx = "1.8.8"
 //Google & Firebase
-versions.playservice_gradle_plugin = '4.3.10'
-versions.playservice_auth = "17.0.0"
-versions.playservice_ads = "17.0.0"
-versions.firebase = "30.0.1"
+versions.playservice_gradle_plugin = '4.4.3'
+versions.playservice_auth = "21.3.0"
+versions.playservice_ads = "18.0.2"
+versions.firebase = "33.16.0"
 // SonarQube
 versions.sonar = "3.3"
 
 //UI
-versions.appcompat = "1.4.1"
-versions.material = "1.5.0"
+versions.appcompat = "1.7.1"
+versions.material = "1.12.0"
 versions.vector = "1.1.0"
-versions.browser = "1.3.0"
+versions.browser = "1.8.0"
 versions.cardview = "1.0.0"
-versions.recyclerview = "1.2.1"
+versions.recyclerview = "1.4.0"
 versions.swipeToRefresh = "1.1.0"
-versions.viewpager = "1.0.0"
-versions.constraint_layout = "2.1.2"
+versions.viewpager = "1.1.0"
+versions.constraint_layout = "2.2.1"
 versions.otp_view = "2.1.2"
 versions.material_dialog = "3.3.0"
 versions.material_rey = "1.3.1"
 versions.shaped_layout = "1.4.7"
 versions.ratingbar = "1.4.0"
-versions.lottie = "4.2.2"
+versions.lottie = "6.6.7"
 versions.emptyState = "1.2.0"
 versions.slider = "2.1.0"
 versions.indicator = "2.1.6"
@@ -45,17 +45,15 @@ versions.indicator = "2.1.6"
 versions.exo_player = "2.15.1"
 versions.video_layout = "1.3"
 
-//blur view
-versions.blur_view = "version-2.0.0"
 
 //Animation
 versions.yoyo = "2.4"
 versions.additive_animation = "1.9.1"
 //DI
-versions.hilt = "2.38.1"
-versions.hilt_androidx = "1.0.0"
+versions.hilt = "2.56.2"
+versions.hilt_androidx = "1.2.0"
 //Architecture Component
-versions.lifecycle = "2.4.0"
+versions.lifecycle = "2.9.1"
 versions.combine_livedata = "2.0.0"
 //HTTP Requests
 versions.retrofit = "2.9.0"
@@ -64,14 +62,14 @@ versions.gson = "2.8.6"
 //Network connectivity
 versions.network_connection = "1.0"
 //Database
-versions.room = "2.4.1"
+versions.room = "2.7.2"
 //Cache
 versions.cache = "0.0.18-SNAPSHOT"
 //Async
-versions.coroutines = "1.6.0"
+versions.coroutines = "1.10.2"
 versions.eventbus = "3.3.1"
 //Image Loading
-versions.glide = "4.12.0"
+versions.glide = "4.16.0"
 
 //event bus
 versions.event_bus = "3.3.1"
@@ -93,13 +91,23 @@ versions.install_referrer ="1.1.2"
 //market
 versions.bazaar ="2.1.0"
 versions.bazaar_auth ="1.0.2"
-versions.myket = "1.4"
+versions.myket = "1.7"
 versions.play_store_review = "2.0.1"
 
 //downloader
-versions.fetch = "3.1.6"
+versions.fetch = "3.4.1"
+
+versions.qr_generator = "1.6.2"
+
 
 versions.multidex = "2.0.1"
+
+versions.persian_date = "1.7.1"
+
+
+//skeleton
+versions.skeleton = "1.0.0-beta01"
+versions.shimmer = "0.5.0"
 
 //UNIT TEST
 versions.junit = "4.12"
@@ -114,8 +122,8 @@ versions.hamcrest = "2.2.0"
 
 def build_versions = [:]
 build_versions.min_sdk = 21
-build_versions.compile_sdk = 33
-build_versions.target_sdk = 33
+build_versions.compile_sdk = 36
+build_versions.target_sdk = 36
 ext.build_versions = build_versions
 
 
@@ -163,7 +171,6 @@ deps.emptyState = "com.github.farzadfarazmand:EmptyStateLibrary:$versions.emptyS
 deps.yoyo = "com.daimajia.androidanimations:library:${versions.yoyo}@aar"
 deps.yoyo_easing = "com.daimajia.easing:library:${versions.yoyo}@aar"
 
-deps.blur_view = "com.github.Dimezis:BlurView:${versions.blur_view}"
 
 deps.additive_animation = "at.wirecube:additive_animations:${versions.additive_animation}"
 
@@ -244,11 +251,20 @@ deps.crash_reporter = "com.balsikandar.android:crashreporter:$versions.crash_rep
 deps.logger = "com.orhanobut:logger:$versions.logger"
 
 //downloader
-deps.fetch = "androidx.tonyodev.fetch2rx:xfetch2rx:$versions.fetch"
+deps.fetch = "com.github.tonyofrancis.Fetch:fetch2:$versions.fetch"
 
 //slider
 deps.slider = "org.imaginativeworld.whynotimagecarousel:whynotimagecarousel:$versions.slider"
 deps.indicator = "me.relex:circleindicator:$versions.indicator"
+
+deps.qr_generator = "com.github.alexzhirkevich:custom-qr-generator:$versions.qr_generator"
+
+
+deps.persian_date = "com.github.samanzamani:PersianDate:$versions.persian_date"
+
+//skeleton
+deps.skeleton = "com.ericktijerou.koleton:koleton:$versions.skeleton"
+deps.shimmer = "com.facebook.shimmer:shimmer:$versions.shimmer"
 
 //test
 def test = [:]
@@ -268,10 +284,15 @@ ext.versions = versions
 
 //Repositories
 static def addRepos(RepositoryHandler handler) {
-    handler.maven { url "https://maven.google.com" }
+    handler.maven { url 'https://maven.myket.ir' }
     handler.google()
     handler.jcenter()
+    handler.maven {
+        url 'https://maven.myket.ir'
+    }
+    handler.maven { url "https://maven.google.com" }
     handler.mavenCentral()
+    handler.maven { url "https://maven.google.com" }
     handler.maven { url "https://jitpack.io" }
     // cache manager
     handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }

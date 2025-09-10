@@ -3,7 +3,7 @@ package ir.vidzy.app.model
 import android.os.Parcelable
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 /**
  * Could be a season's episode or a film
@@ -25,7 +25,7 @@ data class HomeModel(
     val order: Long,
     val ageRange: Int?,
     val publishYear: Long?,
-    val description:String?
+    val description: String?
 ) : Parcelable {
 
 
@@ -39,6 +39,7 @@ data class HomeModel(
 
 data class HomeGroupModel(
     val title: String,
+    val categoryImageHash: String?,
     val items: MutableList<HomeModel>,
     val type: HomeProductType
 ) {

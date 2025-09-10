@@ -12,10 +12,9 @@ import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import fr.tvbarthel.lib.blurdialogfragment.BlurDialogEngine
-import ir.vidzy.app.util.removeSystemUi
+import ir.kidzy.logger.Logger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.logging.Logger
 
 open class BaseDialog : DialogFragment() {
 
@@ -53,14 +52,14 @@ open class BaseDialog : DialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-/*        mBlurEngine = BlurDialogEngine(activity)
+        mBlurEngine = BlurDialogEngine(activity)
         mBlurEngine?.apply {
             setBlurRadius(3)
             setDownScaleFactor(3f)
             debug(false)
             setBlurActionBar(true)
             setUseRenderScript(true)
-        }*/
+        }
     }
 
     override fun onAttach(context: Context) {
@@ -93,7 +92,7 @@ open class BaseDialog : DialogFragment() {
             dialog?.let {
                 it.window?.setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
+                    (resources.displayMetrics.heightPixels * 0.99).toInt()
                 )
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                 it.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -129,10 +128,6 @@ open class BaseDialog : DialogFragment() {
             e.printStackTrace()
         }
         mBlurEngine?.onDetach();
-
-        myWindow?.let {
-            removeSystemUi(it)
-        }
         super.onDestroy()
     }
 
@@ -141,5 +136,16 @@ open class BaseDialog : DialogFragment() {
         super.onDismiss(dialog)
 
         mBlurEngine?.onDismiss()
+    }
+
+    fun showDialog(parent: View, duration: Long = 500) {
+        lifecycleScope.launch {
+            try {
+                delay(300)
+                YoYo.with(Techniques.BounceInUp).duration(duration).playOn(parent)
+            } catch (e: Exception) {
+                Logger.e(e)
+            }
+        }
     }
 }

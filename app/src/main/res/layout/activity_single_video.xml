@@ -3,15 +3,22 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/imageViewBackground"
+
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_background" />
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="gone" />
 
 
     <ScrollView
@@ -22,16 +29,26 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:animateLayoutChanges="true">
+            android:paddingBottom="@dimen/margin_padding_normal"
+            android:animateLayoutChanges="false">
+
+            <include
+                layout="@layout/bg_page_layout"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <!--top buttons-->
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/btnBack"
-                style="@style/ImageButton"
+                style="@style/ImageButton.Small"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_small"
-                android:focusable="true"
                 android:elevation="3dp"
+                android:focusable="true"
                 app:ib_icon="@drawable/ic_back_button"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -41,8 +58,6 @@
                 android:id="@+id/downloadLoading"
                 android:layout_width="0dp"
                 android:layout_height="0dp"
-                android:layout_margin="@dimen/margin_padding_very_tiny"
-                android:padding="@dimen/margin_padding_very_tiny"
                 android:scaleType="centerInside"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/downloadBtn"
@@ -136,24 +151,14 @@
                 app:layout_constraintTop_toBottomOf="@id/btnFav"
                 tools:text="اشتراک گذاری" />
 
-
-            <ir.vidzy.app.view.widget.NoData
-                android:id="@+id/relativeNoData"
-                style="@style/NoData"
-                android:layout_marginBottom="@dimen/margin_padding_normal"
-                android:alpha="1"
-                app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
-                app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
-                app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
-                app:layout_constraintTop_toTopOf="@+id/relativeVideoList" />
-
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/relativeVideosLoading"
                 style="@style/LottieLoadingView"
-                app:layout_constraintBottom_toBottomOf="@+id/relativeVideoList"
+                android:elevation="@dimen/margin_padding_very_tiny"
+                android:layout_marginTop="@dimen/margin_padding_normal"
                 app:layout_constraintEnd_toEndOf="@+id/relativeVideoList"
                 app:layout_constraintStart_toStartOf="@+id/relativeVideoList"
-                app:layout_constraintTop_toTopOf="@+id/relativeVideoList"
+                app:layout_constraintTop_toBottomOf="@id/downloadTextView"
                 app:lottie_rawRes="@raw/loading_related" />
 
 
@@ -163,14 +168,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:scaleType="fitXY"
-                app:layout_constraintHeight_percent="0.35"
+                app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <View
                 android:layout_width="0dp"
-                android:layout_height="60dp"
+                android:layout_height="70dp"
                 android:background="@drawable/bg_text_row_video"
                 android:visibility="visible"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
@@ -197,8 +202,7 @@
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/videoImage" />
+                app:layout_constraintRight_toRightOf="parent" />
 
             <TextView
                 android:id="@+id/buySubscriptionButton"
@@ -211,8 +215,7 @@
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/videoImage" />
+                app:layout_constraintRight_toRightOf="parent" />
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/playVideoImageView"
@@ -226,14 +229,62 @@
                 app:layout_constraintTop_toTopOf="@+id/playVideoButton"
                 app:srcCompat="@drawable/ic_play_purple" />
 
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/tryAgainImageView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:elevation="3dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/playVideoButton"
+                app:layout_constraintLeft_toLeftOf="@+id/playVideoButton"
+                app:layout_constraintRight_toRightOf="@+id/playVideoButton"
+                app:layout_constraintTop_toTopOf="@+id/playVideoButton"
+                app:srcCompat="@drawable/ic_try_again_purple" />
+
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/videoTitle"
                 style="@style/Text.White.Bold"
                 android:layout_marginTop="@dimen/margin_padding_xxNormal"
-                android:layout_marginRight="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_xNormal"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/playVideoButton"
                 tools:text="نام فیلم نوشته می شود" />
+
+            <include
+                android:id="@+id/activityInfoDislike"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
+                layout="@layout/activity_info_layout"
+                app:layout_constraintTop_toBottomOf="@id/videoTitle"
+                app:layout_constraintRight_toRightOf="@id/videoTitle"/>
+
+            <include
+                android:id="@+id/activityInfoLike"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:layout_marginRight="@dimen/margin_padding_xTiny"
+                layout="@layout/activity_info_layout"
+                app:layout_constraintTop_toTopOf="@id/activityInfoDislike"
+                app:layout_constraintRight_toLeftOf="@id/activityInfoDislike"
+                />
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/likeCelebrationLottie"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:scaleType="centerInside"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="@id/activityInfoLike"
+                app:layout_constraintLeft_toLeftOf="@id/activityInfoLike"
+                app:layout_constraintRight_toRightOf="@id/activityInfoDislike"
+                app:layout_constraintTop_toBottomOf="@+id/videoImage"
+                android:elevation="10dp"
+                app:lottie_autoPlay="true"
+                app:lottie_repeatCount="2"
+                app:lottie_loop="false"
+                app:lottie_rawRes="@raw/like_celebration" />
+
 
             <TextView
                 android:id="@+id/videoDescriptionTextView"
@@ -241,14 +292,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_small"
-                android:layout_marginTop="@dimen/margin_padding_small"
+                android:layout_marginTop="@dimen/margin_padding_xSmall"
                 android:ellipsize="end"
                 android:gravity="right"
                 android:justificationMode="inter_word"
                 android:maxLines="5"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
-                app:layout_constraintTop_toBottomOf="@id/videoTitle"
+                app:layout_constraintTop_toBottomOf="@id/activityInfoDislike"
                 tools:text="لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی دستاوردهای اصلی، و جوابگوی سوالات پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد." />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -257,10 +308,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_normal"
-                android:visibility="gone"
                 android:background="@drawable/bg_age_rage_text_view_yellow"
                 android:padding="@dimen/margin_padding_tiny"
                 android:text="+ 12 "
+                android:visibility="gone"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
                 app:layout_constraintTop_toBottomOf="@id/videoDescriptionTextView" />
 
@@ -277,24 +328,24 @@
                 tools:text="این محتوا برای سنین بالای 12 سال مناسب است" />
 
             <TextView
-                android:id="@+id/playTrailerButton"
-                style="@style/Button.Primary"
-                android:layout_width="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_normal"
-                android:layout_marginTop="@dimen/margin_padding_xNormal"
-                android:layout_marginRight="@dimen/margin_padding_normal"
+                android:id="@+id/playTeaserButton"
+                style="@style/Button.PrimaryLittleLight"
+                android:layout_width="0dp"
+                android:layout_marginLeft="@dimen/margin_padding_xNormal"
+                android:layout_marginTop="@dimen/margin_padding_xTiny"
+                android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:layout_marginBottom="@dimen/margin_padding_small"
-                android:visibility="gone"
                 android:elevation="5dp"
                 android:paddingLeft="@dimen/margin_padding_small"
                 android:paddingTop="@dimen/margin_padding_xTiny"
                 android:paddingRight="@dimen/margin_padding_small"
                 android:paddingBottom="@dimen/margin_padding_xTiny"
                 android:text="@string/single_play_trailer"
-                android:textSize="@dimen/text_size_xNormal"
+                android:textSize="@dimen/text_size_normal"
+                android:visibility="gone"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/favouriteTextView" />
+                app:layout_constraintTop_toBottomOf="@id/videoImage" />
 
 
             <!--Relative videos-->
@@ -303,31 +354,25 @@
                 style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_xNormal"
                 android:text="@string/single_related_video"
+                android:visibility="gone"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
-                app:layout_constraintTop_toBottomOf="@id/playTrailerButton"
+                app:layout_constraintTop_toBottomOf="@id/shareTextView"
                 tools:text="  کارتون های مرتبط : " />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/relativeVideoList"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/single_video_relative_list_height"
-                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/margin_padding_small"
+                android:layout_marginRight="@dimen/margin_padding_normal"
                 android:fadingEdge="horizontal"
                 android:fadingEdgeLength="@dimen/margin_padding_small"
                 android:requiresFadingEdge="horizontal"
+                android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/txtRelativeVideosHeader" />
 
-
-            <!--timer locker-->
-            <include
-                android:id="@+id/usageTimerLockView"
-                layout="@layout/activity_base_timer_is_finished"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:elevation="@dimen/margin_padding_tiny"
-                android:visibility="gone" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

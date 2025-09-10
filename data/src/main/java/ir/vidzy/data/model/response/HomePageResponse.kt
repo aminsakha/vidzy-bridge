@@ -24,5 +24,7 @@ data class HomePageItem(
     @SerializedName("englishListName")
     val englishTitle: String,
     @SerializedName("entities")
-    val homeItems: MutableList<HomeItem>?
+    val homeItems: MutableList<HomeItem>?,
+    @SerializedName("imageHash")
+    val categoryImageHash:String?
 )

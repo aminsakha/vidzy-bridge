@@ -35,6 +35,7 @@ class SerialAdapter(objects: MutableList<SeasonModel>, val onClick: (SeasonModel
             val serialName = season.getSerialName()
             val seasonName = season.getSeasonName()
             binding.serialNameTextView.text = serialName
+            binding.serialNameTextView.setSelected(true)
             binding.seasonNameTextView.text = seasonName
 
             binding.root.setVidzyClickListener {

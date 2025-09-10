@@ -82,8 +82,8 @@
 
 
     <!--Image button-->
-    <dimen name="image_button_small_size">50dp</dimen>
-    <dimen name="image_button_size">65dp</dimen>
+    <dimen name="image_button_small_size">40dp</dimen>
+    <dimen name="image_button_size">55dp</dimen>
     <dimen name="image_button_big_size">80dp</dimen>
     <dimen name="image_button_main_menu_size">55dp</dimen>
     <dimen name="button_stroke_width">3dp</dimen>
@@ -180,7 +180,7 @@
     <dimen name="home_banner_item_padding">6dp</dimen>
 
     <!--    MainMenu-->
-    <dimen name="home_main_menu_size">90dp</dimen>
+    <dimen name="home_main_menu_size">36dp</dimen>
     <dimen name="home_main_menu_grid_left_margin">-45dp</dimen>
     <dimen name="home_main_menu_grid_width">500dp</dimen>
     <dimen name="home_main_menu_grid_translate_x">460dp</dimen>
@@ -275,6 +275,12 @@
 
 
     <!--timer-->
-    <dimen name="single_bg_timer_width">35dp</dimen>
+    <dimen name="single_bg_timer_width">45dp</dimen>
+
+
+    <!--count down timer-->
+    <dimen name="layout_count_down_timer_width">28dp</dimen>
+    <dimen name="layout_count_down_timer_height_half">22dp</dimen>
+
 
 </resources>

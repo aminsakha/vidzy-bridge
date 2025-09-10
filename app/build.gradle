@@ -1,19 +1,23 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
-    id 'kotlin-android-extensions'
     id 'kotlin-kapt'
     id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
     id 'org.sonarqube'
+    id 'kotlin-parcelize'
 }
 
 //app versioning
-def versionMajor = 4
-def versionMinor = 0
+def versionMajor = 5
+def versionMinor = 3
 def versionPatch = 0
-def versionDebug = 0
-
+def versionDebug = 10
+tv versioning
+//def versionMajor = 1
+//def versionMinor = 9
+//def versionPatch = 0
+//def versionDebug = 3
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -62,10 +66,10 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-/*            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL*/
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
              buildConfigField "String", "BASE_URL", BASE_URL
@@ -126,12 +130,19 @@ android {
             versionNameSuffix ".direct"
             buildConfigField "String", "MARKET_PAGE", '"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N"'
         }
+        tv {
+            dimension "version"
+            applicationIdSuffix ".tv"
+            versionNameSuffix ".tv"
+            buildConfigField "String", "MARKET_PAGE", '"bazaar://details?id=ir.vidzy.app.tv"'
+        }
     }
 
 
     buildFeatures {
         dataBinding = true
         viewBinding = true
+        aidl true
     }
 
     viewBinding {
@@ -139,23 +150,27 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
-    // Add for using latest experimental build of Android Extensions
-    androidExtensions {
-        experimental = true
-    }
 
     testOptions.unitTests {
         includeAndroidResources = true
     }
+    namespace 'ir.vidzy.app'
+}
+
+kapt {
+    correctErrorTypes = true
 }
 
 dependencies {
     implementation project(path: ':data')
+    implementation project(path: ':blurDialog')
     implementation project(path: ':shadowLayout')
+    implementation project(path: ':fetch2')
+
 
     //kotlin
     implementation deps.kotlin
@@ -228,9 +243,6 @@ dependencies {
     implementation deps.eventbus
 
 
-    //blur view
-    implementation deps.blur_view
-
     // bazaar in app billing
     bazaarImplementation deps.bazaar
     implementation deps.bazaar_auth
@@ -248,12 +260,9 @@ dependencies {
     implementation deps.play_store_review
     implementation deps.play_store_review_ktx
 
-    //downloader
-    implementation deps.fetch
 
-    implementation "jp.wasabeef:blurry:4.0.1"
+    implementation deps.persian_date
 
-    implementation "fr.tvbarthel.blurdialogfragment:lib:2.2.0"
 
 //    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
 
@@ -262,6 +271,13 @@ dependencies {
     implementation deps.indicator
     implementation deps.slider
 
+    implementation deps.qr_generator
+
+
+    // Skeleton
+    implementation deps.skeleton
+
+    implementation deps.shimmer
 }
 
 

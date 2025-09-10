@@ -7,14 +7,15 @@ import android.content.Intent
 import android.net.Uri
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.util.TypedValue
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -28,10 +29,6 @@ import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 /**
@@ -142,14 +139,10 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
 
 fun Activity.openUrlInBrowser(url: String) {
     try {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         startActivity(intent)
     } catch (e: Exception) {
-        Toaster.message(this, R.string.need_to_install_browser, Toast.LENGTH_LONG)
-        CoroutineScope(Dispatchers.IO).launch {
-            delay(1000)
-            openAppPageInMarket()
-        }
+        Logger.e(exception = e)
     }
 }
 
@@ -179,7 +172,7 @@ fun Activity.hideKeyboard(view: View?) {
 
 fun Activity.askSpeechInput() {
     if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-        Toaster.message(this, "تشخیص صدا فعال نیست")
+        Toaster.message(this, getString(R.string.voice_detection_not_active))
     } else {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         i.putExtra(
@@ -187,9 +180,9 @@ fun Activity.askSpeechInput() {
             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
         )
         i.putExtra(
-            RecognizerIntent.EXTRA_LANGUAGE, "fa"
+            RecognizerIntent.EXTRA_LANGUAGE, "fa-IR"
         )
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "اسم ویدیو رو بگو")
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_detection_video_name))
 
         startActivityForResult(i, RQ_SPEECH_REC)
     }
@@ -219,7 +212,7 @@ fun Activity.getListsGridSize(): Int {
  * soft key
  */
 
-fun Activity.closeSoftKey(){
+fun Activity.closeSoftKey() {
     this.currentFocus?.let { view ->
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(view.windowToken, 0)
@@ -245,13 +238,11 @@ fun Activity.initializeUsageTimerLocker(
     onExitClick: () -> Unit
 ) {
 
-    renewalView.setTvFocusableChange()
     renewalView.setVidzyClickListener {
         onRenewalClick()
         SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
     }
 
-    exitView.setTvFocusableChange()
     exitView.setVidzyClickListener {
         onExitClick()
         finishAffinity()
@@ -353,3 +344,18 @@ fun Activity.handleDeepLink(
         }
     }
 }
+
+
+/**
+ * px
+ */
+
+
+fun Activity.dpToPx(dp: Float): Float {
+    return TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        dp,
+        this.resources.displayMetrics
+    )
+}
+

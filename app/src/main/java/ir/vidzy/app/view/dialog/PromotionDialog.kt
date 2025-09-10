@@ -10,10 +10,7 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
-import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.Player.Listener
 import com.google.android.exoplayer2.Player.STATE_ENDED
@@ -30,16 +27,16 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
-import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.PromotionType
-import kotlin.math.roundToInt
 
 
 class PromotionDialog : BaseDialog() {
 
     private var promotionModel: PromotionModel? = null
     private lateinit var onDismiss: () -> Unit
+    private lateinit var onEndPromotionBanner: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
 
     private var exoPlayer: SimpleExoPlayer? = null
@@ -54,11 +51,13 @@ class PromotionDialog : BaseDialog() {
     fun setValues(
         promotionModel: PromotionModel,
         onOpenLink: (String?) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        onEndPromotionBanner: () -> Unit,
     ): PromotionDialog {
         this.promotionModel = promotionModel
         this.onOpenLink = onOpenLink
         this.onDismiss = onDismiss
+        this.onEndPromotionBanner = onEndPromotionBanner
         return this
     }
 
@@ -85,50 +84,33 @@ class PromotionDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        showDialog(binding.dialogParent)
+
         //set values
         initViews()
 
-        try {
-            binding.dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }, 500)
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
     }
 
     private fun initViews() {
 
-        binding.promotionContent.setTvFocusableChange()
-        binding.promotionContent.setOnClickListener {
+        binding.promotionContent.setVidzyClickListener {
             if (::onOpenLink.isInitialized) {
                 onOpenLink(promotionModel?.link)
             }
             dismiss()
         }
 
-        binding.btnClose.setTvFocusableChange()
-        binding.btnClose.setOnClickListener { dismiss() }
+        binding.promotionTitle.text = promotionModel?.title
+
+        binding.btnClose.setVidzyClickListener { dismiss() }
 
         when (promotionModel?.type) {
             PromotionType.IMAGE -> addImageViewAndLoadImage()
             PromotionType.GIF -> addGifImageViewAndLoadGif()
             PromotionType.VIDEO -> addExoPlayerAndLoadVideo()
             PromotionType.LOTTIE -> addLottieViewAndLoadAnimation()
+            else -> {}
         }
-
-
-        // create responsive dialog
-        val width =
-            resources.displayMetrics.widthPixels - 2 * resources.getDimension(R.dimen.margin_padding_promotion)
-        val params = binding.promotionContent.layoutParams
-        params.width = width.roundToInt()
-        params.height = width.roundToInt() / 2
-        binding.promotionContent.layoutParams = params
     }
 
     private fun addImageViewAndLoadImage() {
@@ -137,7 +119,7 @@ class PromotionDialog : BaseDialog() {
         binding.promotionContent.addView(imageView)
         imageView.loadImageWithRoundedCorners(
             promotionModel?.hash,
-            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
+            0
         )
     }
 
@@ -157,17 +139,17 @@ class PromotionDialog : BaseDialog() {
         binding.dataLoading.show()
         playerView.layoutParams = params
         playerView.resizeMode = RESIZE_MODE_FILL
-        playerView.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(
-                    0,
-                    0,
-                    view.width,
-                    view.height,
-                    resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat()
-                )
-            }
-        }
+        /*        playerView.outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: Outline) {
+                        outline.setRoundRect(
+                            0,
+                            0,
+                            view.width,
+                            view.height,
+                            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat()
+                        )
+                    }
+                }*/
         playerView.clipToOutline = true
         binding.promotionContent.addView(playerView)
         val mediaItem: MediaItem =
@@ -179,6 +161,15 @@ class PromotionDialog : BaseDialog() {
                 if (playbackState == STATE_READY) {
                     Logger.d("promotion", "state is : STATE_READY")
                     binding.dataLoading.gone()
+                }
+                if (playbackState == STATE_ENDED) {
+                    if (::onEndPromotionBanner.isInitialized)
+                        onEndPromotionBanner()
+                    try {
+                        dismiss()
+                    } catch (e: Exception) {
+                        Logger.d(e.message.toString())
+                    }
                 }
             }
         })

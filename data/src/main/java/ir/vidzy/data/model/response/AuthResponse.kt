@@ -7,26 +7,10 @@ data class RequestOTPResponse(
     val keyId: String
 )
 
-data class ConfirmOTPResponse(
-    val userId: Long,
-    val username: String,
-    val accessToken: String,
-    val refreshToken: String,
-)
-
-data class RequestSSOTokenResponse(
-    @SerializedName("accessToken")
-    var accessToken: String,
-    @SerializedName("refreshToken")
-    val refreshToken: String,
-    @SerializedName("expiresIn")
-    val expiresIn: Int,
-)
-
-
 data class RefreshTokenResponse(
     var accessToken: String,
     val refreshToken: String,
+    val idToken: String
 )
 
 data class ConfirmOtpForParentResponse(
@@ -36,7 +20,10 @@ data class ConfirmOtpForParentResponse(
     val idToken: String,
     val ssoId: String,
     val userId: Long,
-    val username: String
+    val username: String,
+    val firstname: String,
+    val lastname: String,
+    val picture: String,
 )
 
 data class ChildLoginResponse(
@@ -44,10 +31,11 @@ data class ChildLoginResponse(
     val refreshToken: String,
     val expiresIn: Int,
     val age: Int,
-    val avatar: String,
-    val nickname: String,
+    val gender: Int,
+    val image: String,
+    val name: String,
     val ssoId: String,
-    val userId: Long,
+    val userId: String,
     val username: String
 )
 

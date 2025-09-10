@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/dialogParent"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:alpha="1">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/leftGuideline"
+        style="@style/GuideLine"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent=".25"/>
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/rightGuideline"
+        style="@style/GuideLine"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent=".75"/>
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/topGuideline"
+        style="@style/GuideLine"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent=".25"/>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:srcCompat="@color/black_transparent_20"/>
+
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/promotionContent"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/margin_padding_normal"
+        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline">
+
+        <include
+            layout="@layout/bg_dialog_layout"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnClose"
+            style="@style/ImageButton.Small"
+            android:padding="@dimen/margin_padding_tiny"
+            app:ib_icon="@drawable/ic_close_purple"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+
+        <TextView
+            android:id="@+id/dialogDescription"
+            style="@style/Text.Purple"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_dialog"
+            android:layout_marginLeft="@dimen/margin_padding_dialog"
+            android:layout_marginRight="@dimen/margin_padding_dialog"
+            android:fontFamily="@font/pelak"
+            android:gravity="center|center_vertical"
+            android:orientation="vertical"
+            android:text="@string/activity_favourites_un_fav_description"
+            android:textSize="@dimen/text_size_dialog"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/videoImage"
+            />
+
+
+        <!--action button -->
+        <View
+            android:id="@+id/btnAction"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/nodata_button_height"
+            app:layout_constraintWidth_percent=".5"
+            android:background="@drawable/bg_button_purple"
+            android:layout_marginBottom="@dimen/margin_padding_xSmall"
+            android:layout_marginRight="@dimen/margin_padding_xSmall"
+            android:layout_marginLeft="@dimen/margin_padding_xSmall"
+            android:layout_marginTop="@dimen/margin_padding_xxNormal"
+            android:elevation="5dp"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/dialogDescription"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <TextView
+            android:id="@+id/downloadTextView"
+            style="@style/Text.White.Bold"
+            android:text="@string/activity_favourites_confirm_remove"
+            android:textSize="@dimen/text_size_dialog"
+            android:elevation="6dp"
+            app:layout_constraintRight_toRightOf="@id/btnAction"
+            app:layout_constraintTop_toTopOf="@id/btnAction"
+            app:layout_constraintBottom_toBottomOf="@id/btnAction"
+            app:layout_constraintLeft_toLeftOf="@id/btnAction"/>
+
+
+        <FrameLayout
+            android:id="@+id/videoImage"
+            android:layout_width="@dimen/download_item_width"
+            android:layout_height="@dimen/download_item_height"
+            android:layout_margin="@dimen/margin_padding_xTiny"
+            app:layout_constraintTop_toBottomOf="@id/btnClose"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/videoImageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+

@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowCollectionVideoBinding
 import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.util.extension.GlideApp
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class CollectionListAdapter(
@@ -50,8 +49,8 @@ class CollectionListAdapter(
             binding.executePendingBindings()
             binding.pictureHolder.layoutParams.width = itemWidth
             binding.pictureHolder.layoutParams.height = ((itemWidth * 4F) / 5F).toInt()
-            binding.pictureHolder.setTvFocusableChange()
             binding.pictureHolder.setVidzyClickListener { onClick(serial) }
+            binding.root.setVidzyClickListener { onClick(serial) }
         }
     }
 

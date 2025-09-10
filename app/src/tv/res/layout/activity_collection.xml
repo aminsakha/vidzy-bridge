@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#4E1F9A"
+    tools:context=".view.activity.CollectionActivity">
+
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <ir.vidzy.app.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Small"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        app:ib_icon="@drawable/ic_back_button"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/vidzyIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_vidzy_white" />
+
+    <View
+        android:id="@+id/moviesHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_selected_home_bav_bar"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintLeft_toLeftOf="@id/serialsTitle"
+        app:layout_constraintRight_toRightOf="@id/serialsIcon"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/serialsIcon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_xxxNormal"
+        android:paddingRight="@dimen/margin_padding_small"
+        app:layout_constraintBottom_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintRight_toLeftOf="@id/vidzyIcon"
+        app:layout_constraintTop_toTopOf="@id/vidzyIcon"
+        app:srcCompat="@drawable/ic_collection_main_menu" />
+
+    <TextView
+        android:id="@+id/serialsTitle"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginRight="@dimen/margin_padding_tiny"
+        android:paddingLeft="@dimen/margin_padding_small"
+        android:text="@string/collection_page_title"
+        app:layout_constraintBottom_toBottomOf="@id/serialsIcon"
+        app:layout_constraintRight_toLeftOf="@id/serialsIcon"
+        app:layout_constraintTop_toTopOf="@id/serialsIcon" />
+
+
+    <!--search box-->
+    <include
+        android:id="@+id/searchBox"
+        layout="@layout/search_video_layout"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/search_box_height"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/vidzyIcon"
+        app:layout_constraintWidth_percent=".7" />
+
+
+    <ir.vidzy.app.util.DPadGridRecyclerView
+        android:id="@+id/collectionList"
+        style="@style/collection_scrollbar_style"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:layout_marginBottom="@dimen/margin_padding_xNormal"
+        android:paddingRight="@dimen/margin_padding_small"
+        android:requiresFadingEdge="vertical"
+        android:scrollbarStyle="outsideOverlay"
+        android:verticalScrollbarPosition="right"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/searchBox" />
+
+    <include
+        android:id="@+id/searchNotFoundLayout"
+        layout="@layout/not_found_search_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:visibility="gone"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/searchBox" />
+
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/collectionLoading"
+        style="@style/LottieLoadingView"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="@dimen/margin_padding_tiny"
+        android:visibility="gone" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

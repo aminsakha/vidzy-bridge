@@ -1,29 +1,33 @@
 package ir.vidzy.app.view.activity
 
+import android.animation.Animator
+import android.animation.Animator.AnimatorListener
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySerialBinding
+import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.*
-import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.adapter.SerialAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SerialViewModel
+import koleton.api.hideSkeleton
+import koleton.api.loadSkeleton
 
 
 @AndroidEntryPoint
 class SerialActivity : BaseActivity() {
 
     companion object {
+
         private const val EXTRA_SERIAL_ID = "serial_id_extra"
         private const val EXTRA_SERIAL_MODEL = "serial_model_extra"
         private const val EXTRA_SERIAL_NAME = "serial_name_extra"
@@ -49,15 +53,16 @@ class SerialActivity : BaseActivity() {
 
     }
 
+
     private val viewModel: SerialViewModel by viewModels()
 
     private lateinit var binding: ActivitySerialBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivitySerialBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         handleIntent()
         initViews()
@@ -92,6 +97,10 @@ class SerialActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
+        binding.activityInfoLike.root.loadSkeleton()
+        binding.activityInfoDislike.root.loadSkeleton()
+
+
         // noData
         binding.seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
         if (!viewModel.serial.value?.title.isNullOrBlank()) {
@@ -99,31 +108,29 @@ class SerialActivity : BaseActivity() {
         }
         initSeasonList()
 
+        //initCommentList()
+
         binding.btnBack.setVidzyClickListener { onBackPressed() }
+
+        binding.activityInfoLike?.root?.setVidzyClickListener {
+            viewModel.likeOrRemoveProduct()
+        }
+
+        binding.activityInfoDislike?.root?.setVidzyClickListener {
+            viewModel.dislikeOrRemoveProduct()
+        }
+
     }
 
     private fun initSeasonList() {
-        val layoutManager = LinearLayoutManager(this)
+        val rowCount = if (isLandscapeDevice()) 2 else 1
+        val layoutManager = RtlGridLayoutManager(this, rowCount)
         layoutManager.isAutoMeasureEnabled = true
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
         binding.seasonList.adapter = SerialAdapter(arrayListOf(), onClick = { video ->
-//            viewModel.sendClickOnVideo(video.title, video.type)
+            viewModel.clickOnSeasonDetail(video.title)
             GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
-        })
-    }
-
-    private fun initEpisodesList(episodes: MutableList<VideoModel>) {
-        val rowCount = getListsGridSize()
-        val layoutManager = RtlGridLayoutManager(this, rowCount)
-        binding.seasonList.layoutManager = layoutManager
-        binding.seasonList.itemAnimator = DefaultItemAnimator()
-        binding.seasonList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) / rowCount
-        binding.seasonList.adapter = GridVideoListAdapter(itemWidth, episodes, onClick = { video ->
-            viewModel.sendClickOnVideo(video.title, video.type)
-            SingleVideoActivity.showVideo(this, video)
         })
     }
 
@@ -132,8 +139,27 @@ class SerialActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
+            }
+        }
+
+
+        viewModel.isActivityInfoIsLoading.observe(this) {
+            if (it) {
+                binding.activityInfoLike.root.loadSkeleton()
+                binding.activityInfoDislike.root.loadSkeleton()
+            } else {
+                if (viewModel.isUserActivityDataLoaded()) {
+                    binding.activityInfoLike.root.hideSkeleton()
+                    binding.activityInfoDislike.root.hideSkeleton()
+                    binding.activityInfoLike.root.show()
+                    binding.activityInfoDislike.root.show()
+                } else {
+                    binding.activityInfoLike.root.gone()
+                    binding.activityInfoDislike.root.gone()
+                }
             }
         }
 
@@ -145,13 +171,13 @@ class SerialActivity : BaseActivity() {
             }
         }
 
-
         viewModel.seasons.observe(this) { seasons ->
             binding.seasonList.adapter?.let {
                 (it as SerialAdapter).addAll(seasons)
                 binding.serialCountTextView.text =
                     resources.getString(R.string.serial_page_season_count) + seasons.size
             }
+
         }
 
         viewModel.videosEmptyState.observe(this) { state ->
@@ -182,6 +208,13 @@ class SerialActivity : BaseActivity() {
             }
             binding.ageRangeDescriptionTextView.text =
                 getString(R.string.serial_age_rage_description, it?.ageRange.toString())
+
+            //comment feature is deleted
+            //commentViewmodel.getAllComments(it.entityId)
+        }
+
+        viewModel.activityInfoModel.observe(this) {
+            initializeActivityInfo(it)
         }
 
     }
@@ -230,5 +263,46 @@ class SerialActivity : BaseActivity() {
 
     override fun onBackPressed() {
         showMainActivity()
+    }
+
+    private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
+
+        binding.activityInfoLike?.root?.show()
+        binding.activityInfoDislike?.root?.show()
+
+        binding.activityInfoLike?.countTextView?.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoDislike?.countTextView?.text =
+            activityInfoModel.numOfDisLikes.toString()
+
+        binding.activityInfoLike?.iconImageView?.setImageResource(
+            if (activityInfoModel.liked) R.drawable.ic_like_white
+            else R.drawable.ic_like_purple
+        )
+
+        binding.activityInfoDislike?.iconImageView?.setImageResource(
+            if (activityInfoModel.disliked) R.drawable.ic_dislike_white
+            else R.drawable.ic_dislike_purple
+        )
+
+        binding.likeCelebrationLottie.show()
+        binding.likeCelebrationLottie.start()
+        binding.likeCelebrationLottie.addAnimatorListener(object : AnimatorListener {
+            override fun onAnimationStart(p0: Animator) {
+
+            }
+
+            override fun onAnimationEnd(p0: Animator) {
+                binding.likeCelebrationLottie.gone()
+            }
+
+            override fun onAnimationCancel(p0: Animator) {
+
+            }
+
+            override fun onAnimationRepeat(p0: Animator) {
+
+            }
+
+        })
     }
 }

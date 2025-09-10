@@ -13,7 +13,7 @@ import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
-//playstore
+//direct
 class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : IBuySubscription {
@@ -70,6 +70,8 @@ class BuySubscription @Inject constructor(
     override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
         return MutableLiveData(null)
     }
+
+    override fun dispose() {}
 
 
 }

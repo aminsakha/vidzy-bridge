@@ -2,15 +2,14 @@ package ir.vidzy.app.view.activity
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.net.Uri
 import android.os.Bundle
-import android.transition.ChangeBounds
-import android.transition.Transition
-import android.transition.TransitionManager
 import android.util.Log
+import android.view.KeyEvent
 import android.view.View
+import android.widget.LinearLayout
 import androidx.activity.viewModels
-import androidx.constraintlayout.widget.ConstraintSet
 import androidx.lifecycle.viewModelScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -24,6 +23,7 @@ import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector
 import com.google.android.exoplayer2.trackselection.TrackSelector
+import com.google.android.exoplayer2.ui.DefaultTimeBar
 import com.google.android.exoplayer2.ui.TrackSelectionDialogBuilder
 import com.google.android.exoplayer2.upstream.DataSource
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,6 +34,7 @@ import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
@@ -41,19 +42,13 @@ import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
+import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
+import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
-import kotlinx.android.synthetic.main.player_control_view.view.exo_ffwd
-import kotlinx.android.synthetic.main.player_control_view.view.exo_pause
-import kotlinx.android.synthetic.main.player_control_view.view.exo_play
-import kotlinx.android.synthetic.main.player_control_view.view.exo_progress
-import kotlinx.android.synthetic.main.player_control_view.view.exo_repeat_toggle
-import kotlinx.android.synthetic.main.player_control_view.view.exo_rew
-import kotlinx.android.synthetic.main.player_control_view.view.exo_shuffle
-import kotlinx.android.synthetic.main.player_control_view.view.playerHolder
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -68,6 +63,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         private const val EXTRA_VIDEO = "video_extra"
         private const val EXTRA_VIDEO_ID = "video_extra_id"
+        private const val EXTRA_IS_OFFLINE_PLAYER_TYPE = "extra_is_offline_player_type"
 
 
         fun showVideo(context: Context, video: VideoModel) {
@@ -81,17 +77,22 @@ class PlayVideoActivity : BaseActivity(), Listener {
             intent.putExtra(EXTRA_VIDEO_ID, videoId)
             context.startActivity(intent)
         }
+
+        fun showOfflineVideo(context: Context, video: VideoModel) {
+            val intent = Intent(context, PlayVideoActivity::class.java)
+            intent.putExtra(EXTRA_VIDEO, video)
+            intent.putExtra(EXTRA_IS_OFFLINE_PLAYER_TYPE, true)
+            context.startActivity(intent)
+        }
     }
 
 
     lateinit var binding: ActivityPlayVideoBinding
-
     private val viewModel: PlayVideoViewModel by viewModels()
 
     private var videoViewCornerSize = 35
 
-    private var isFullScreen = false
-    private var isFullScreenForFirstTime = false
+    private var currentPosition: Long? = null
 
     //player
     private var trackSelector: TrackSelector? = null
@@ -101,8 +102,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         binding = ActivityPlayVideoBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         handleIntentData()
         initViews()
@@ -114,9 +118,33 @@ class PlayVideoActivity : BaseActivity(), Listener {
         removeSystemUi(window)
         MusicManager.getInstance().pauseMusic()
         viewModel.resumeVideo()
+        usageTimerViewModel.checkAppUsageTimer()
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onPause() {
+        super.onPause()
+
+        videoPlayer?.pause()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        usageTimerViewModel.stopCheckingAppUsageTimer()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        val showController = (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                keyCode == KeyEvent.KEYCODE_DPAD_CENTER)
+        if (showController)
+            binding.exoPlayerView.showController()
+
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // check for payment or deep link data
         intent?.data?.apply {
@@ -125,6 +153,16 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     private fun initObservers() {
+
+        viewModel.isUsingIranianIp.observe(this) { isUsingIranianIp ->
+            if (isUsingIranianIp) {
+                binding.internetStateTextView.text = getString(R.string.activity_play_half_price)
+            } else {
+                binding.internetStateTextView.text = getString(R.string.activity_play_full_pirce)
+            }
+            binding.internetStateTextView.background =
+                resources.getDrawable(R.drawable.bg_text_view_yellow)
+        }
 
         viewModel.adsActionLink.observe(this) { link ->
             link?.let {
@@ -156,61 +194,61 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.hlsControllerIsVisible.observe(this) {
-/*            if (it) {
-                binding.btnFullScreenToggle.show()
-                if (!viewModel.isAdVideo)
-                    binding.videoTitle.unFade()
-                binding.btnFullScreenToggle.unFade()
-                if (viewModel.isMyketType) {
-                    binding.btnInnerDownload.show()
-                    binding.btnInnerDownload.unFade()
-                }
-            } else {
-                binding.videoTitle.fade()
-                binding.btnFullScreenToggle.fade()
-                binding.btnInnerDownload.fade()
-            }*/
-        }
-
-        viewModel.videoIsLoading.observe(this) {
-/*            binding.videoLoading.changeState(it)
             if (it) {
-                binding.btnVideoAction.hide()
-                binding.registerView.gone()
-                binding.transparentHolder.gone()
-                binding.playVideoButton.gone()
-            }*/
-        }
-
-
-        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
-            if (isFinished) {
-                videoPlayer?.pause()
+                binding.headerGroupIds.show()
+            } else {
+                binding.headerGroupIds.gone()
             }
         }
 
-        viewModel.dpadIsSelected.observe(this) { dpadIsSelected ->
+        viewModel.videoIsLoading.observe(this)
+        {
+            /*            binding.videoLoading.changeState(it)
+                        if (it) {
+                            binding.btnVideoAction.hide()
+                            binding.registerView.gone()
+                            binding.transparentHolder.gone()
+                            binding.playVideoButton.gone()
+                        }*/
+        }
+
+
+        usageTimerViewModel.usageTimerIsFinished.observe(this)
+        { isFinished ->
+            if (isFinished) {
+                videoPlayer?.pause()
+                binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
+            } else {
+                binding.usageTimerLockView.root.gone()
+            }
+
+        }
+
+        viewModel.dpadIsSelected.observe(this)
+        { dpadIsSelected ->
             if (!binding.exoPlayerView.isControllerVisible)
                 binding.exoPlayerView.showController()
         }
 
-        viewModel.activeSkippAdsButton.observe(this) { isActive ->
+        viewModel.activeSkippAdsButton.observe(this)
+        { isActive ->
             if (isActive) {
                 changeAdsState(true, showActionLinkButton = true, isSkippable = true)
             }
         }
 
-        viewModel.remainedSkippTime.observe(this) { remainedSkippTime ->
+        viewModel.remainedSkippTime.observe(this)
+        { remainedSkippTime ->
             Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
             if (remainedSkippTime < 1) {
-                // todo active skippable icon and change its text
                 binding.apply {
                     changeAdsClickableState(true)
-                    skipTextView.text = "رد کردن تبلیغ"
+                    skipTextView.text = getString(R.string.activity_play_skip_ads)
                 }
             } else {
                 binding.apply {
-                    skipTextView.text = "$remainedSkippTime ثانیه "
+                    skipTextView.text = getString(R.string.play_activity_seconds, remainedSkippTime)
                     changeAdsClickableState(false)
 
                 }
@@ -218,7 +256,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        viewModel.newVideoIsReady.observe(this) { newVideoIsReady ->
+        viewModel.newVideoIsReady.observe(this)
+        { newVideoIsReady ->
             if (newVideoIsReady) {
                 binding.actionLinkTextView.text = resources.getString(R.string.single_ads_text)
 
@@ -235,6 +274,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
             )
             exoQuality?.gone()
 
+            binding.internetStateTextView.background =
+                resources.getDrawable(R.drawable.bg_text_view_yellow)
+            binding.internetStateTextView.text = getString(R.string.play_activity_offline)
 
             val file = File(this.filesDir.path)
 
@@ -258,41 +300,48 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         }
 
-        viewModel.needWatchingPremiumService.observe(this) {
+        viewModel.needWatchingPremiumService.observe(this)
+        {
             if (it) {
                 videoPlayer?.release()
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     },
                     onCloseClicked = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             }
         }
 
-        viewModel.needRegisterPremiumService.observe(this) {
+        viewModel.needRegisterPremiumService.observe(this)
+        {
             if (it) {
                 videoPlayer?.release()
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
+                        viewModel.sendClickOnYesPremiumTimeDialog()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL
                         )
                     },
                     onCloseClicked = {
+                        viewModel.sendClickOnNoPremiumTimeDialog()
                         finish()
                     })
             }
         }
 
-        viewModel.hlsStream.observe(this) { stream ->
+        viewModel.hlsStream.observe(this)
+        { stream ->
 
             stream?.link?.let { link ->
 
@@ -324,11 +373,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 // Create a player instance.
                 Logger.d("hlsPlayerTest", "trackSelector is initialized ")
                 trackSelector = DefaultTrackSelector(this)
-                if (!viewModel.isAdVideo) {
-                    (trackSelector as DefaultTrackSelector).parameters =
-                        (trackSelector as DefaultTrackSelector).buildUponParameters()
-                            .setForceLowestBitrate(true).build()
-                }
 
                 videoPlayer = SimpleExoPlayer.Builder(this)
                     .setTrackSelector(trackSelector as DefaultTrackSelector).build()
@@ -350,25 +394,19 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 viewModel.stopLoading()
 
 
-                /*                currentPosition?.let {
-                                    videoPlayer?.seekTo(it)
-                                }
-                                currentPosition = null*/
+                currentPosition?.let {
+                    videoPlayer?.seekTo(it)
+                }
+                currentPosition = null
 
 
             }
 
         }
 
-        viewModel.video.observe(this) {
+        viewModel.video.observe(this)
+        {
             setVideo(it)
-        }
-
-        viewModel.fullscreenStateChanged.observe(this) {
-            if (it) {
-                animateVideoToFullscreenAndBack()
-            }
-
         }
 
     }
@@ -379,12 +417,25 @@ class PlayVideoActivity : BaseActivity(), Listener {
         initializeControllerViewsForTv()
 
 
+        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+            binding.usageTimerLockView.exitButton,
+            onRenewalClick = {
+                usageTimerViewModel.clickOnRenewalTimerDialog()
+            },
+            onExitClick = {
+                usageTimerViewModel.clickOnExitTimerDialog()
+            })
+
         binding.exoPlayerView.controllerAutoShow = false
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
         binding.exoPlayerView.clipToOutline = true
         binding.exoPlayerView.useController = true
 
         videoPlayer?.addListener(this)
+
+        binding.backButton.setVidzyClickListener {
+            finish()
+        }
 
         binding.exoPlayerView.setControllerVisibilityListener { visibility ->
             viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
@@ -452,6 +503,24 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
+        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { view, i, keyEvent ->
+            Logger.d("DefaultTimeBar", "keyEvent is : $keyEvent")
+            if (keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                videoPlayer?.let { player ->
+                    if (player.isCurrentWindowSeekable && player.duration >= 0) {
+                        val seekAmount = 30_000L
+                        val currentPosition = player.currentPosition
+                        if (keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)
+                            player.seekTo(currentPosition + seekAmount)
+                        else
+                            player.seekTo(currentPosition - seekAmount)
+                        return@setOnKeyListener true
+                    }
+                } ?: false
+            }
+            false
+        }
+
     }
 
 
@@ -461,8 +530,16 @@ class PlayVideoActivity : BaseActivity(), Listener {
         intent?.extras?.apply {
 
             if (containsKey(EXTRA_VIDEO)) {
+                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(
+                        EXTRA_IS_OFFLINE_PLAYER_TYPE
+                    )
+                )
+                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
+                else
+                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
                 setVideo(getParcelable(EXTRA_VIDEO))
             } else if (containsKey(EXTRA_VIDEO_ID)) {
+                viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
                 viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
             }
 
@@ -477,6 +554,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
     private fun setVideo(video: VideoModel?) {
         video?.let {
             viewModel.videoModel = video
+            binding.videoNameTextView.text = video.title
             viewModel.getVideoImage()?.let { image ->
                 binding.videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
                 binding.videoImage.show()
@@ -486,9 +564,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 Log.d("javad", "videoHash is null   :  ")
 
 
-//            binding.playerViewHolder.gone()
-            isFullScreenForFirstTime = false
-//            binding.videoTitle.unFade()
             viewModel.apply { setVideo(videoModel) }
 
         }
@@ -497,12 +572,12 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     private fun initializeControllerViewsForTv() {
         exoQuality = findViewById(R.id.exo_quality)
-        binding.exoPlayerView.exo_rew.setTvFocusableChange()
-        binding.exoPlayerView.exo_shuffle.setTvFocusableChange()
-        binding.exoPlayerView.exo_repeat_toggle.setTvFocusableChange()
-        binding.exoPlayerView.exo_play.setTvFocusableChange()
-        binding.exoPlayerView.exo_pause.setTvFocusableChange()
-        binding.exoPlayerView.exo_ffwd.setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_rew).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_shuffle).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_repeat_toggle).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_play).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_pause).setTvFocusableChange()
+        findViewById<ImageButton>(R.id.exo_ffwd).setTvFocusableChange()
 
         if (exoQuality != null) {
             exoQuality?.setTvFocusableChange()
@@ -513,7 +588,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     private fun changeAdsClickableState(isClickable: Boolean) {
         binding.skippButton.isEnabled = isClickable
-        binding.skippButton.isFocusable = isClickable
+        if (isTvFlavor()) {
+            binding.skippButton.isFocusable = isClickable
+            binding.skippButton.isFocusableInTouchMode = isClickable
+        }
     }
 
     private fun initPopupQuality() {
@@ -575,9 +653,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     RoundedCornersTransformations.CornerType.RIGHT
                 )
 
-            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.yellow_500))
-            binding.exoPlayerView.playerHolder.gone()
-            binding.exoPlayerView.exo_progress.hideScrubber(false)
+            val progressBar = (findViewById<View>(R.id.exo_progress) as DefaultTimeBar)
+            progressBar.setPlayedColor(
+                resources.getColor(
+                    R.color.yellow_500
+                )
+            )
+            findViewById<LinearLayout>(R.id.playerHolder).gone()
+            progressBar.hideScrubber(false)
 //            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             binding.lockController.show()
             binding.skippButton.show()
@@ -607,15 +690,31 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     }
                 }
             }
+
+            //disable focusable progressbar in tv flavor
+            progressBar.isFocusable = false
+            progressBar.isFocusableInTouchMode = false
+            if (isTvFlavor())
+                binding.actionLinkButton.requestFocus()
+
         } else {
             binding.exoPlayerView.controllerHideOnTouch = true
             binding.exoPlayerView.controllerShowTimeoutMs = 2000
-            binding.exoPlayerView.exo_progress.setPlayedColor(resources.getColor(R.color.player_played_seek_bar))
-            binding.exoPlayerView.exo_progress.showScrubber()
+            val progressBar = (findViewById<View>(R.id.exo_progress) as DefaultTimeBar)
+            progressBar.setPlayedColor(
+                resources.getColor(
+                    R.color.player_played_seek_bar
+                )
+            )
+            progressBar.showScrubber()
             binding.actionLinkButton.gone()
             binding.skippButton.gone()
-            binding.exoPlayerView.playerHolder.show()
+            findViewById<LinearLayout>(R.id.playerHolder).show()
             binding.lockController.gone()
+
+            //active focusable progressbar in tv flavor
+            progressBar.isFocusable = true
+            progressBar.isFocusableInTouchMode = true
         }
     }
 
@@ -630,56 +729,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
         val trackType = mappedTrackInfo.getRendererType(rendererIndex)
         return C.TRACK_TYPE_VIDEO == trackType
-    }
-
-    private fun animateVideoToFullscreenAndBack() {
-        val constraint1 = ConstraintSet()
-        constraint1.clone(this, R.layout.activity_play_video)
-        val constraint2 = ConstraintSet()
-        constraint2.clone(this, R.layout.activity_play_video_full)
-
-        val transition: Transition = ChangeBounds()
-        transition.addListener(object : Transition.TransitionListener {
-            override fun onTransitionStart(transition: Transition?) {
-                removeSystemUi(window)
-            }
-
-            override fun onTransitionEnd(transition: Transition?) {
-                if (isFullScreen) {
-                    isFullScreenForFirstTime = true
-
-                } else {
-
-                }
-            }
-
-            override fun onTransitionCancel(transition: Transition?) {
-                // it is not used
-            }
-
-            override fun onTransitionPause(transition: Transition?) {
-                // it is not used
-            }
-
-            override fun onTransitionResume(transition: Transition?) {
-                // it is not used
-            }
-        })
-        TransitionManager.beginDelayedTransition(binding.root, transition)
-        val constraint = if (isFullScreen) constraint1 else constraint2
-        constraint.applyTo(binding.root)
-        isFullScreen = !isFullScreen
-    }
-
-    override fun onBackPressed() {
-
-        if (isFullScreen) {
-            animateVideoToFullscreenAndBack()
-        } else {
-            super.onBackPressed()
-        }
-
-
     }
 
 
@@ -699,15 +748,21 @@ class PlayVideoActivity : BaseActivity(), Listener {
             "onPlayerError",
             "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}"
         )
-        error.message?.let {
-            Toaster.error(this, message = it, isFullScreen = false)
-        }
 
-        if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS) {
-            Log.d("onPlayerError", "onPlayerError  : ${videoPlayer?.currentPosition}")
-//            currentPosition = videoPlayer?.currentPosition
-            viewModel.apply {
-                viewModel.registerVideo(videoModel.entityId, true)
+        when (error.errorCode) {
+            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> {
+                currentPosition = videoPlayer?.currentPosition
+                viewModel.apply {
+                    viewModel.registerVideo(videoModel.entityId, true)
+                }
+            }
+
+            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED -> {
+                Toaster.error(
+                    this,
+                    message = resources.getString(R.string.error_no_network),
+                    isFullScreen = false
+                )
             }
         }
     }

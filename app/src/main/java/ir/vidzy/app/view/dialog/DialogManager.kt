@@ -6,7 +6,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.SubscriptionModel
-import ir.vidzy.app.viewmodel.PlayVideoViewModel
 
 
 object DialogManager {
@@ -57,25 +56,6 @@ object DialogManager {
         }
     }
 
-    fun showAvatarsDialog(
-        context: Context?,
-        currentAvatar: String? = null,
-        onNewAvatar: (String?) -> Unit
-    ): DialogFragment? {
-        context?.let {
-            val dialog =
-                AvatarsDialog().setValues(currentAvatar, onNewAvatar)
-            showDialogFragment(
-                context,
-                dialog,
-                "EditProfileDialogFragment"
-            )
-            return dialog
-        }
-
-        return null
-    }
-
     fun showUpdateAppDialog(
         context: Context?,
         title: String?,
@@ -97,12 +77,18 @@ object DialogManager {
         context: Context?,
         promotionModel: PromotionModel,
         onOpenLink: (String?) -> Unit,
-        onDismiss: () -> Unit
+        onDismiss: () -> Unit,
+        onEndPromotionBanner: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                PromotionDialog().setValues(promotionModel, onOpenLink, onDismiss),
+                PromotionDialog().setValues(
+                    promotionModel,
+                    onOpenLink,
+                    onDismiss,
+                    onEndPromotionBanner
+                ),
                 "PromotionDialogFragment"
             )
         }
@@ -173,6 +159,15 @@ object DialogManager {
         )
     }
 
+    fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionModel) {
+        showDialogFragment(
+            context,
+            PaymentQrCodeDialog().setValues(
+                url, plan
+            ), ""
+        )
+    }
+
     fun showSupportDialog(
         context: Context,
         onAction: () -> Unit,
@@ -201,7 +196,7 @@ object DialogManager {
         )
     }
 
-    fun showFactorDialog(
+    fun showInvoiceDialog(
         context: Context,
         subscriptionModel: SubscriptionModel,
         onActionClick: () -> Unit,
@@ -209,8 +204,8 @@ object DialogManager {
     ) {
         showDialogFragment(
             context,
-            FactorDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
-            "showFactorDialog"
+            InvoiceDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
+            "showInvoiceDialog"
         )
     }
 
@@ -259,15 +254,28 @@ object DialogManager {
         )
     }
 
+    fun showHasSubDialog(
+        context: Context,
+        onDismissClicked: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            HasSubscriptionDialog().setValues(onDismissClicked),
+            "HasSubscriptionDialog"
+        )
+    }
+
 
     fun showMustLoginDialog(
         context: Context,
         onLoginAction: () -> Unit,
-        onCloseAction: () -> Unit
+        onCloseAction: () -> Unit,
+        description: String,
     ) {
         showDialogFragment(
             context,
-            NeedLoginDialog().setValues("", "", onCloseAction, onLoginAction), ""
+            NeedLoginDialog().setValues(description, onCloseAction, onLoginAction),
+            "NeedLoginDialog"
 
         )
 
@@ -284,6 +292,35 @@ object DialogManager {
                 onBuyingSubscriptionClicked,
                 onCloseClicked
             ), "EndEpisodeOrMovieFreemiumDialog"
+
+        )
+    }
+
+    fun showActivatedZypodSubscriptionDialog(
+        context: Context,
+        onCloseClicked: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            ActivatedZypodSubscriptionDialog().setValues(
+                onCloseClicked
+            ), "EndEpisodeOrMovieFreemiumDialog"
+
+        )
+    }
+
+
+    fun showMustLogOutDialog(
+        context: Context,
+        message: String,
+        onLogoutClicked: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        showDialogFragment(
+            context,
+            MustLogOutDialog().setValues(
+                message, onLogoutClicked, onDismiss
+            ), "MustLogOutDialog"
 
         )
     }

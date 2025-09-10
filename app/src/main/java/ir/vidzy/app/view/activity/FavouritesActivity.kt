@@ -12,10 +12,9 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFavouritesBinding
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.orientationInitialization
+import ir.vidzy.app.util.extension.isTVDevice
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.adapter.FavouritesVideoAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -24,7 +23,7 @@ import ir.vidzy.app.viewmodel.FavouritesViewModel
 
 
 @AndroidEntryPoint
-class FavouritesActivity : AppCompatActivity() {
+class FavouritesActivity : BaseActivity() {
 
     companion object {
 
@@ -41,9 +40,9 @@ class FavouritesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityFavouritesBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initViews()
         initObservers()
@@ -85,7 +84,6 @@ class FavouritesActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.getFavourites()
-        removeSystemUi(window)
     }
 
     private fun initViews() {
@@ -103,7 +101,7 @@ class FavouritesActivity : AppCompatActivity() {
             DialogManager.showUnFavDialog(this, video.thumbnail, onRemoveClick = {
                 viewModel.removeFromFavourites(video.entityId, video.postId)
             })
-        })
+        }, isTvDevice = isTVDevice())
         binding.favouritesRecyclerView.adapter = adapter
 
         binding.toolBar.backButton.setVidzyClickListener {

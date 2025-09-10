@@ -63,6 +63,7 @@ class HomeViewModel @Inject constructor(
         CLEAR_READY
     }
 
+    fun isSearchedState() = this.pageState.value == PageState.SEARCHED
     enum class PageState {
         SEARCHED, VIDEOS
     }
@@ -133,6 +134,7 @@ class HomeViewModel @Inject constructor(
                                         3,
                                         HomeGroupModel(
                                             "کاراکترها",
+                                            categoryImageHash = null,
                                             characterList.map { item -> item.toHome() }
                                                 .toMutableList(),
                                             HomeProductType.Characters
@@ -185,10 +187,12 @@ class HomeViewModel @Inject constructor(
 
         when (searchType) {
             "keyboard" -> {
+                clickOnSearchBoxHomePage(keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
+                voiceSearchHomePage(keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
@@ -245,11 +249,13 @@ class HomeViewModel @Inject constructor(
      * update subscription status each time main opens
      */
 
-    private fun updateActiveSubscriptionStatus() {
+    fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {
-                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    result.data?.let {
+                        hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    }
                 }
 
                 is Result.Error -> {
@@ -258,12 +264,6 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
-
-    fun sendBannerClickedEvent() {
-        eventManager.clickOnBannerEvent()
-    }
-
-    fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
 
     /**
@@ -278,10 +278,6 @@ class HomeViewModel @Inject constructor(
         eventManager.clickOnPremiumIconHomePage()
     }
 
-    fun clickOnDownloadIconHomePage() {
-        eventManager.clickOnDownloadIconHomePage()
-    }
-
     fun sendClickOnFilmIconHomePage() {
         eventManager.clickOnFilmIconHomePage()
     }
@@ -290,47 +286,22 @@ class HomeViewModel @Inject constructor(
         eventManager.clickOnCollectionIconHomePage()
     }
 
-    fun sendClickOnSearchIconHomePage() {
-        eventManager.clickOnSearchIconHomePage()
+    fun clickOnSerialSearchedHomeEvent(name: String) {
+        eventManager.clickOnSerialSearchedHomeEvent(name)
     }
 
-    fun sendClickOnNoUpdateDialog() {
-        eventManager.clickOnNoUpdateDialog()
+    fun clickOnMovieSearchedHomeEvent(name: String) {
+        eventManager.clickOnMovieSearchedHomeEvent(name)
     }
 
-    fun sendClickOnYesUpdateDialog() {
-        eventManager.clickOnYesUpdateDialog()
+    fun clickOnSerialHomeEvent(name: String) {
+        eventManager.clickOnSerialHomeEvent(name)
     }
 
-
-    /**
-     * Media player initialization
-     */
-    private fun initializeMediaPlayer(context: Context) {
-        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+    fun clickOnMovieHomeEvent(name: String) {
+        eventManager.clickOnMovieHomeEvent(name)
     }
 
-    /**
-     * Background music initialization
-     */
-
-
-    fun isUserLoggedIn(): Boolean {
-        return preferences.isUserLoggedIn()
-    }
-
-    private fun sendIsBoughtSubscription() {
-        eventManager.sendIsBoughtSubscription()
-    }
-
-    private fun sendPaymentIsNotSuccessful() {
-        eventManager.paymentIsNotSuccessful()
-    }
-
-
-    /**
-     * Firebase send events methods
-     */
     fun sendHomeScreenEndListEvent() {
         if (canSendHomeListEvent) {
             eventManager.homeScreenEndList()
@@ -338,16 +309,18 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Firebase send events methods
-     */
     fun sendClickOnHomeBanner(parameter: String) {
         eventManager.clickOnHomeBannerEvent(parameter)
     }
 
-    /**
-     * Firebase send events methods
-     */
+    fun clickOnSearchBoxHomePage(name: String) {
+        eventManager.clickOnSearchBoxHomePage(name)
+    }
+
+    fun voiceSearchHomePage(name: String) {
+        eventManager.voiceSearchHomePage(name)
+    }
+
     fun sendHomeBannerEndList() {
         if (canSendBannerListEvent) {
             eventManager.scrolledToEndHomeEndList()

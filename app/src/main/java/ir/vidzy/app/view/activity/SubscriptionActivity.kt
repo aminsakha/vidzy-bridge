@@ -4,7 +4,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.os.IBinder
@@ -13,11 +12,6 @@ import android.text.TextWatcher
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.renderscript.Allocation
-import androidx.renderscript.Element
-import androidx.renderscript.RenderScript
-import androidx.renderscript.ScriptIntrinsicBlur
 import com.farsitel.bazaar.BazaarClientProxy
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,13 +22,14 @@ import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isBazaarVersion
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 
@@ -52,6 +47,8 @@ class SubscriptionActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySubscriptionBinding
 
+    val isTelevisionVersion = BuildConfig.FLAVOR == TV_VERSION
+
 
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
@@ -60,6 +57,7 @@ class SubscriptionActivity : BaseActivity() {
         const val PLAYSTORE_VERSION = "playstore"
         const val BAZAAR_VERSION = "bazaar"
         const val MYKET_VERSION = "myket"
+        const val TV_VERSION = "tv"
 
         const val isIranianMarket =
             BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
@@ -96,9 +94,9 @@ class SubscriptionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivitySubscriptionBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initView()
         handleIntentData()
@@ -108,61 +106,60 @@ class SubscriptionActivity : BaseActivity() {
     private val BITMAP_SCALE = 0.4f
     private val BLUR_RADIUS = 7.5f
 
-    fun blur(context: Context?, image: Bitmap): Bitmap? {
-        val width = Math.round(image.width * BITMAP_SCALE).toInt()
-        val height = Math.round(image.height * BITMAP_SCALE).toInt()
-        val inputBitmap = Bitmap.createScaledBitmap(image, width, height, false)
-        val outputBitmap = Bitmap.createBitmap(inputBitmap)
-        val rs = RenderScript.create(context)
-        val theIntrinsic = ScriptIntrinsicBlur.create(rs, Element.U8_4(rs))
-        val tmpIn = Allocation.createFromBitmap(rs, inputBitmap)
-        val tmpOut = Allocation.createFromBitmap(rs, outputBitmap)
-        theIntrinsic.setRadius(BLUR_RADIUS)
-        theIntrinsic.setInput(tmpIn)
-        theIntrinsic.forEach(tmpOut)
-        tmpOut.copyTo(outputBitmap)
-        return outputBitmap
-    }
 
-
-    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) {
-        binding.subscriptionsList.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-        binding.subscriptionsList.itemAnimator = null
+    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) = with(binding) {
+        val rowCount = if (isLandscapeDevice()) 3 else 1
+        subscriptionsList.layoutManager =
+            RtlGridLayoutManager(this@SubscriptionActivity, rowCount)
+        subscriptionsList.itemAnimator = null
         val adapter = SubscriptionsAdapter(
             items,
             viewModel.initialSelectedSubscription,
             onItemSelected = { plan ->
-                if (!viewModel.isUserLogIn()) {
-                    showLoginActivity(showToast = true, finishLastActivity = false)
-                    return@SubscriptionsAdapter
-                }
+                clickOnSubscriptionItem(plan)
 
-                viewModel.apply {
-                    viewModel.sendClickOnSubscriptionPlan(plan.name)
-                    setSelectedPlan(plan)
-                    showSetVoucherState(
-                        getProductId(),
-                        this@SubscriptionActivity,
-                        activityResultRegistry
-                    )
-                }
+            }, onItemSelectedBackground = {
+                viewModel.selectedBackgroundColor = it
+            })
+        subscriptionsList.adapter = adapter
+        subscriptionsLoading.gone()
+    }
 
-                DialogManager.showFactorDialog(this, plan, onActionClick = {
-                    viewModel.payThePrice(
-                        false,
-                        "",
-                        this,
-                        activityResultRegistry,
-                        viewModel.getSelectedPlan()?.voucher
-                    )
-                }, onCloseClick = {})
-
-            }) {
-            viewModel.selectedBackgroundColor = it
-
+    private fun clickOnSubscriptionItem(plan: SubscriptionModel) {
+        if (!viewModel.isUserLogIn()) {
+            showLoginActivity(
+                showToast = true,
+                activity = this@SubscriptionActivity,
+                finishLastActivity = true
+            )
+            return
         }
-        binding.subscriptionsList.adapter = adapter
+
+        viewModel.apply {
+            viewModel.sendClickOnSubscriptionPlan(plan.name)
+            setSelectedPlan(plan)
+            showSetVoucherState(
+                getProductId(),
+                this@SubscriptionActivity,
+                activityResultRegistry
+            )
+        }
+
+        showInvoiceDialog(plan)
+    }
+
+    private fun showInvoiceDialog(plan: SubscriptionModel) {
+        DialogManager.showInvoiceDialog(
+            this@SubscriptionActivity, plan,
+            onActionClick = {
+                viewModel.payThePrice(
+                    false,
+                    "",
+                    this@SubscriptionActivity,
+                    activityResultRegistry,
+                    viewModel.getSelectedPlan()?.voucher
+                )
+            }, onCloseClick = {})
     }
 
     private fun changeVoucherButtonsState(isSet: Boolean) {
@@ -176,6 +173,14 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun initView() {
+
+        if (viewModel.hasSubscription()) {
+            DialogManager.showHasSubDialog(this, onDismissClicked = {
+                finish()
+            })
+            viewModel.getLastActiveSubscriptionOfUserRemainedTime()
+        }
+
 
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
@@ -328,9 +333,10 @@ class SubscriptionActivity : BaseActivity() {
                 }
 
                 MarketPurchaseState.NOT_LOADING -> {
-//                    viewModel.loadSubscriptionsPlans(true)
+                    viewModel.stopLoading()
                 }
 
+                else -> {}
             }
         }
 
@@ -383,8 +389,28 @@ class SubscriptionActivity : BaseActivity() {
         viewModel.paymentUrl.observe(this) { url ->
             url?.let {
                 if (!isBazaarVersion || viewModel.paidByWallet) {
-                    openUrlInBrowser(url)
-                    finish()
+                    if (!isTelevisionVersion) {
+                        openUrlInBrowser(url)
+                        finish()
+                    } else {
+                        viewModel.getSelectedPlan()?.let { plan ->
+                            viewModel.stopLoading()
+                            if (plan.price > 0)
+                                DialogManager.showPaymentLinkQrCodeDialog(
+                                    this,
+                                    url,
+                                    plan
+                                )
+                            else {
+                                Toaster.message(
+                                    this,
+                                    R.string.subscription_plan_activated,
+                                    Toast.LENGTH_LONG
+                                )
+                                finish()
+                            }
+                        }
+                    }
                 } else
                     viewModel.payThePrice(
                         true,

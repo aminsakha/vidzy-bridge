@@ -1,27 +1,18 @@
 package ir.vidzy.app.model
 
-import android.content.Context
-import android.text.TextUtils
-import ir.vidzy.app.R
+import ir.vidzy.domain.model.UserType
 
 data class UserModel(
-    val userId: Long,
-    var fullName: String?,
+    val ssoId: Long,
+    var name: String?,
     var avatar: String?,
-    var age: Int = 1
+    var age: Int?,
+    val userType: UserType,
+    val isAuthorized: Boolean,
+    val phoneNumber: String?,
 ) {
-    fun isGuest(): Boolean = userId == 0L
 
-    fun getDisplayName(context: Context): String {
-        return if (!TextUtils.isEmpty(fullName))
-            fullName!!
-        else
-            context.getString(R.string.default_username)
-    }
+    fun isParentLoggedIn() = userType == UserType.PARENT
 
-    override fun equals(other: Any?): Boolean {
-        return if (other is UserModel) {
-            other.userId == this.userId && other.age == this.age && other.avatar == this.avatar && other.fullName == this.fullName
-        } else false
-    }
+    fun isChildLoggedIn() = userType == UserType.CHILD
 }

@@ -6,16 +6,18 @@ import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -24,8 +26,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
-open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
+abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
+//    abstract fun initializeUsageTimerLocker(): Unit
 
     // Deep Link Actions
     companion object {
@@ -63,8 +66,20 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         loadingDialog?.dismiss()
     }
 
+    /**
+     * tv device flag
+     */
+    fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (BuildConfig.FLAVOR == "tv") {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        } else
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
+
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
 //        if (!BuildConfig.DEBUG)
@@ -109,16 +124,19 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         lifecycleScope.launch {
             MusicManager.getInstance().resumeMusic()
         }
-        removeSystemUi(window)
         usageTimerViewModel.checkAppUsagePermission()
         Logger.d("tst", "onResume base")
         usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000
+
+        if (isTvFlavor())
+            removeSystemUi(window)
     }
 
     override fun onPause() {
         super.onPause()
         MusicManager.getInstance().pauseMusic()
-        usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime)
+        if (usageTimerViewModel.usageTimerIsFinished.value == false)
+            usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime)
         Logger.d("tst", "onPause base")
 
     }
@@ -262,13 +280,13 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-//                        SerialActivity.showSeason(this, seasonId = it.toLong())
+                        SerialActivity.showSerial(context = this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-//                        SerialActivity.showSeason(this, seasonId = it.toLong())
+                        SerialActivity.showSerial(context = this, serialId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
@@ -297,5 +315,14 @@ open class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeLi
         }
     }
 
+
+    /** Handle edge to edge */
+    protected fun handleEdgeToEdge(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+    }
 
 }

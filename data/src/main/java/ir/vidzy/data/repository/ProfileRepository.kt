@@ -20,16 +20,19 @@ class ProfileRepository @Inject constructor(
     private val cachedProfileDataSource: CachedProfileDataSource
 ) :
     IProfileRepository {
+
+
     override fun isLoggedIn(): Boolean {
         return cachedProfileDataSource.isLoggedIn()
     }
 
-    override fun getProfile(needUpdated: Boolean): Flow<Result<User>> = flow {
-        val cachedData = cachedProfileDataSource.getUserProfile()
+
+    override fun getChildProfile(needUpdated: Boolean): Flow<Result<User>> = flow {
+        val cachedData = cachedProfileDataSource.getChildProfile()
         emit(cachedData)
         if (needUpdated) {
             if (isLoggedIn()) {
-                val remoteData = remoteProfileDataSource.getUserProfile()
+                val remoteData = remoteProfileDataSource.getChildProfile()
                 emit(remoteData)
             } else {
                 emit(Result.Error(Error.NotLoggedIn))
@@ -38,13 +41,6 @@ class ProfileRepository @Inject constructor(
     }
 
 
-    override suspend fun updateProfile(
-        newName: String,
-        newAge: Int,
-        newAvatar: String?
-    ): Result<Unit> {
-        return remoteProfileDataSource.updateProfile(newName, newAge, newAvatar)
-    }
 
     override suspend fun getAvatars(): Result<List<AvatarCategory>> {
         return when (val cacheResult = cachedProfileDataSource.getAvatars()) {
@@ -66,6 +62,7 @@ class ProfileRepository @Inject constructor(
     }
 
     override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
+
     override fun getSupportNumber(): String = cachedProfileDataSource.getSupportNumber()
 
     /**

@@ -22,10 +22,12 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PeriodType
+import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -48,7 +50,6 @@ class SubscriptionViewModel @Inject constructor(
     val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
 
-
     var marketState: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
     var redirectUrl: String? = null
@@ -57,6 +58,8 @@ class SubscriptionViewModel @Inject constructor(
     var needObservePlans: Boolean = true
 
 
+    val remainTimer: MutableLiveData<TimerModel> = MutableLiveData()
+    val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
 
 
     val voucherIsSet: MutableLiveData<Boolean> = MutableLiveData()
@@ -79,11 +82,6 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-
-
-
-
-
     fun showSetVoucherState(
         productId: String?,
         context: Context?,
@@ -98,8 +96,42 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
+
+    /**
+     * Timer calculator
+     */
+    private fun calculateLeagueTimer(seconds: Long) {
+        val day = TimeUnit.SECONDS.toDays(seconds).toInt()
+        val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
+        val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
+        val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
+        remainTimer.value = TimerModel(day, hours, minute, second)
+    }
+
+    fun decreaseRemainingTimer() {
+        val decreasedRemainingTimeSeconds = remainTimer.value?.getTimeSec()?.minus(1)
+        decreasedRemainingTimeSeconds?.let {
+            calculateLeagueTimer(decreasedRemainingTimeSeconds)
+        }
+
+    }
+
+    fun getLastActiveSubscriptionOfUserRemainedTime() {
+        viewModelScope.launch {
+            when (val result = subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo()) {
+                is Result.Success -> {
+                    val purchasedSubscription = result.data
+                    calculateLeagueTimer(purchasedSubscription.remained / 1000)
+                    purchasedSubscriptionName.value = purchasedSubscription.name
+                }
+
+                else -> {
+
+                }
+            }
+        }
+    }
 
     private fun getSubscriptionTimeEnds() {
         subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
@@ -361,14 +393,14 @@ class SubscriptionViewModel @Inject constructor(
                 if (BuildConfig.FLAVOR == SubscriptionActivity.BAZAAR_VERSION) {
                     subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
                         selectedPlan!!.id,
-                        selectedPlan!!.cafeBazarProductId,
+                        selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(selectedPlan!!)
                     )
                 } else {
                     subscriptionRepositoryUseCase.validateMyketPaymentAndActivatePodSubscription(
                         selectedPlan!!.id,
-                        selectedPlan!!.myketProductId,
+                        selectedPlan?.myketProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(selectedPlan!!)
                     )
@@ -537,5 +569,9 @@ class SubscriptionViewModel @Inject constructor(
         eventManager.buyingSubscriptionIsNotSuccessful(name, flavor)
     }
 
+    override fun onCleared() {
+        buySubscription.dispose()
+        super.onCleared()
+    }
 
 }

@@ -49,9 +49,6 @@ interface IVideoRepository {
      */
     suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream>
 
-    suspend fun changeVideoForStream(videoId: Long, produceLink: String): Result<Stream>
-
-    suspend fun getVideoStreamState(videoHash: String): Result<StreamState>
 
     /**
      * Download
@@ -77,5 +74,23 @@ interface IVideoRepository {
         watchTime: Long,
         marketType: String
     ): Result<Boolean>
+
+    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo>
+
+    suspend fun dislikeProduct(
+        postId: Long
+    ): Result<Unit>
+
+    suspend fun likeProduct(
+        postId: Long
+    ): Result<Unit>
+
+    suspend fun removeLikeProduct(
+        postId: Long
+    ): Result<Unit>
+
+    suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit>
 
 }

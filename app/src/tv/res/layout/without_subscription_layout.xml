@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/subscriptionHolder"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:cardCornerRadius="@dimen/button_corner_radius"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/centerVerticalGuideLine">
+
+        <include
+            layout="@layout/bg_dialog_layout"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+    </com.google.android.material.card.MaterialCardView>
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/purchaseHistoryTextView"
+        style="@style/Text.Purple.Bold"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:elevation="2dp"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:gravity="center"
+        android:text="@string/activity_purchase_history_title"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/moreSubscriptionItemsButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:elevation="2dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="@id/moreSubscriptionTextView"
+        app:layout_constraintBottom_toBottomOf="@+id/moreSubscriptionTextView"
+        app:srcCompat="@drawable/ic_more_items_purple" />
+
+    <TextView
+        android:id="@+id/moreSubscriptionTextView"
+        style="@style/Text.Purple.Bold"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_small"
+        android:elevation="2dp"
+        android:text="@string/activity_profile_more_item"
+        app:layout_constraintBottom_toBottomOf="@id/purchaseHistoryTextView"
+        app:layout_constraintLeft_toRightOf="@id/moreSubscriptionItemsButton"
+        app:layout_constraintTop_toTopOf="@id/purchaseHistoryTextView" />
+
+
+    <View
+        android:id="@+id/historySeparator"
+        android:layout_width="0dp"
+        android:layout_height="2dp"
+        android:elevation="1dp"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:background="@color/primary_color_purple_500"
+        app:layout_constraintTop_toBottomOf="@id/purchaseHistoryTextView"
+        app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
+        app:layout_constraintRight_toRightOf="@id/purchaseHistoryTextView"/>
+
+    <TextView
+        android:id="@+id/subscriptionStatus"
+        style="@style/Text"
+        android:paddingLeft="@dimen/margin_padding_xNormal"
+        android:paddingRight="@dimen/margin_padding_small"
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:text="@string/dialog_update_profile_no_subscription"
+        android:textSize="@dimen/text_size_xNormal"
+        android:elevation="2dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/historySeparator" />
+
+    <TextView
+        android:id="@+id/btnBuySubscription"
+        style="@style/Button.Secondary"
+        android:layout_width="0dp"
+        app:layout_constraintWidth_percent=".7"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:paddingLeft="@dimen/margin_padding_small"
+        android:paddingTop="@dimen/margin_padding_xTiny"
+        android:paddingRight="@dimen/margin_padding_small"
+        android:paddingBottom="@dimen/margin_padding_xTiny"
+        android:text="@string/dialog_update_buy_subscription"
+        android:textSize="@dimen/text_size_xNormal"
+        android:elevation="5dp"
+        android:visibility="visible"
+        app:layout_constraintLeft_toLeftOf="@id/subscriptionHolder"
+        app:layout_constraintRight_toRightOf="@id/subscriptionHolder"
+        app:layout_constraintTop_toBottomOf="@id/subscriptionStatus"/>
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:srcCompat="@drawable/ic_premium"
+        android:elevation="5dp"
+        android:padding="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintRight_toRightOf="@id/btnBuySubscription"
+        app:layout_constraintTop_toTopOf="@id/btnBuySubscription"
+        app:layout_constraintBottom_toBottomOf="@id/btnBuySubscription"/>
+
+
+
+
+    <View
+        android:id="@+id/centerVerticalGuideLine"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        app:layout_constraintTop_toBottomOf="@id/btnBuySubscription"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

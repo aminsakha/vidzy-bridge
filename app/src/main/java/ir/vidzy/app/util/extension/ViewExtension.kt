@@ -13,12 +13,12 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
-import androidx.annotation.RequiresApi
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
-import com.google.android.exoplayer2.ui.PlayerView
-import com.google.android.exoplayer2.ui.StyledPlayerView
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
 
 fun View.show() {
@@ -92,15 +92,20 @@ fun TextView.changeTextColor(@ColorRes color: Int) {
 }
 
 fun View.setTvFocusableChange() {
-    @RequiresApi(Build.VERSION_CODES.O)
     this.isFocusable = true
     this.setOnFocusChangeListener { view, hasFocus ->
         if (hasFocus) {
             scaleX = 1.08F
             scaleY = 1.08F
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                foreground = view.context.getDrawable(R.color.secondary_transparent_50)
+            }
         } else {
             scaleX = 1.0F
             scaleY = 1.0F
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                foreground = view.context.getDrawable(R.color.transparent)
+            }
         }
 
     }
@@ -111,7 +116,9 @@ fun View.setTvFocusableChange() {
  **/
 
 fun View.setVidzyClickListener(onClick: () -> Unit) {
-    setTvFocusableChange()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        setTvFocusableChange()
+    }
     setOnClickListener {
         MusicManager.getInstance().playClickSound(context)
         val scaleDown = AnimatorSet()
@@ -136,15 +143,46 @@ fun View.setMargins(
     rightMarginPx: Int? = null,
     bottomMarginPx: Int? = null
 ) {
-    if (layoutParams is ViewGroup.MarginLayoutParams) {
-        val params = layoutParams as ViewGroup.MarginLayoutParams
-        leftMarginPx?.run { params.leftMargin = leftMarginPx }
-        topMarginPx?.run { params.topMargin = topMarginPx }
-        rightMarginPx?.run { params.rightMargin = rightMarginPx }
-        bottomMarginPx?.run { params.bottomMargin = bottomMarginPx }
-        requestLayout()
+    (layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
+        leftMarginPx?.let { params.leftMargin = it }
+        topMarginPx?.let { params.topMargin = it }
+        rightMarginPx?.let { params.rightMargin = it }
+        bottomMarginPx?.let { params.bottomMargin = it }
+
+        try {
+            post {
+                requestLayout()
+            }
+        } catch (e: Exception) {
+            // Handle case where view is not attached to hierarchy
+            Logger.e(exception = e)
+        }
+    } ?: run {
+        Logger.d("ViewExtensions", "View does not have MarginLayoutParams")
     }
 }
+
+
+fun ConstraintLayout.topToBottomOf(sourceView: View, targetView: View) {
+
+    try {
+        // Ensure both views have valid IDs
+        if (sourceView.id == View.NO_ID) sourceView.id = View.generateViewId()
+        if (targetView.id == View.NO_ID) targetView.id = View.generateViewId()
+
+        ConstraintSet().apply {
+            clone(this@topToBottomOf)
+            connect(
+                sourceView.id, ConstraintSet.TOP,
+                targetView.id, ConstraintSet.BOTTOM
+            )
+            applyTo(this@topToBottomOf)
+        }
+    } catch (e: Exception) {
+        Logger.e(e)
+    }
+}
+
 
 @BindingAdapter("selectable")
 fun TextView.bindSelectable(selectable: Boolean) {

@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.ActivityInfo
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.repository.IVideoRepository
@@ -56,12 +57,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun registerVideoForStream(videoId: Long, flavor: String) =
         iVideoRepository.registerVideoForStream(videoId, flavor)
 
-    suspend fun changeVideoForStream(videoId: Long, produceLink: String) =
-        iVideoRepository.changeVideoForStream(videoId, produceLink)
-
-    suspend fun getVideoStreamState(videoHash: String) =
-        iVideoRepository.getVideoStreamState(videoHash)
-
     /**
      * Download
      */
@@ -88,4 +83,25 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String) =
         iVideoRepository.saveWatchTime(entityId, watchTime, marketType)
+
+
+    /**
+     * activity info
+     */
+    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> =
+        iVideoRepository.getUserActivityInfo(entityId)
+
+    suspend fun dislikeProduct(postId: Long): Result<Unit> =
+        iVideoRepository.dislikeProduct(postId)
+
+    suspend fun likeProduct(postId: Long): Result<Unit> =
+        iVideoRepository.likeProduct(postId)
+
+    suspend fun removeLikeProduct(postId: Long): Result<Unit> =
+        iVideoRepository.removeLikeProduct(postId)
+
+    suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit> =
+        iVideoRepository.removeDislikeProduct(postId)
 }

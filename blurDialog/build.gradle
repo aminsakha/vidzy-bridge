@@ -1,0 +1,38 @@
+apply plugin: 'com.android.library'
+group='com.github.amanzan'
+
+
+android {
+    compileSdkVersion build_versions.compile_sdk
+
+    defaultConfig {
+        minSdkVersion build_versions.min_sdk
+        targetSdkVersion build_versions.target_sdk
+        renderscriptTargetApi build_versions.target_sdk
+        renderscriptSupportModeEnabled true
+    }
+    buildTypes {
+        debug{
+
+        }
+
+        release {
+        }
+
+        uitest{
+
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    namespace 'fr.tvbarthel.lib.blurdialogfragment'
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar'])
+    implementation deps.app_compat
+}

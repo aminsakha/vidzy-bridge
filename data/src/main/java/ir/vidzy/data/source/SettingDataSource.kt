@@ -129,10 +129,13 @@ class SettingDataSource @Inject constructor(
         }
     }
 
-    fun usageTimerIsActive(): Boolean = vidzyPreferences.usageTimerIsActive
+    fun usageTimerIsActive(): Boolean = /*vidzyPreferences.usageTimerIsActive*/false
 
     private fun setUsageTimerStatus(isActive: Boolean) {
         vidzyPreferences.usageTimerIsActive = isActive
+        if (!isActive) {
+            vidzyPreferences.usedUsageTime = 0
+        }
     }
 
     private fun setWholeUsageTime(time: Long) {
@@ -160,6 +163,7 @@ class SettingDataSource @Inject constructor(
         val lastSavedTime = getLastSaveUsageTimeDate()
         val currentTime = System.currentTimeMillis() / 1000
         val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.SECONDS)
+        Logger.d("timerLog", "currentTime is :  $currentTime" + "lastSavedTime is : $lastSavedTime")
         Logger.d("timerLog", "days is :  $days")
         if (days > 0) {
             vidzyPreferences.usedUsageTime = 0

@@ -15,7 +15,7 @@
 
     <ir.vidzy.app.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton"
+        style="@style/ImageButton.Small"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/margin_padding_xSmall"
         app:ib_icon="@drawable/ic_back_button"
@@ -176,6 +176,15 @@
                 app:layout_constraintTop_toBottomOf="@id/subscriptionList"
                 />
 
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/subscriptionsLoading"
+                style="@style/LottieLoadingView.White"
+                android:visibility="visible"
+                android:layout_marginTop="@dimen/margin_padding_xNormal"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/subscriptionList" />
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
@@ -187,7 +196,7 @@
         app:layout_constraintWidth_percent="0.46"
         android:layout_gravity="center_horizontal"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:layout_marginBottom="@dimen/margin_padding_large"
         android:text="@string/subscription_voucher_button"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
@@ -200,10 +209,10 @@
         app:layout_constraintWidth_percent="0.46"
         android:layout_gravity="center_horizontal"
         android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
-        android:visibility="visible"
+        android:layout_marginBottom="@dimen/margin_padding_large"
+        android:visibility="gone"
         android:elevation="1dp"
-        android:text="حذف کد "
+        android:text="@string/subscription_voucher_button_delete"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         />
@@ -215,7 +224,7 @@
         app:layout_constraintWidth_percent="0.46"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
+        android:layout_marginBottom="@dimen/margin_padding_large"
         android:hint="@string/subscription_voucher_title"
         android:singleLine="true"
         app:layout_constraintBottom_toBottomOf="parent"

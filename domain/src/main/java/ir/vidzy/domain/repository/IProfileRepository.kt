@@ -11,9 +11,7 @@ interface IProfileRepository {
 
     fun isLoggedIn(): Boolean
 
-    fun getProfile(needUpdated: Boolean): Flow<Result<User>>
-
-    suspend fun updateProfile(newName: String, newAge: Int, newAvatar: String?): Result<Unit>
+    fun getChildProfile(needUpdated: Boolean): Flow<Result<User>>
 
     suspend fun getAvatars(): Result<List<AvatarCategory>>
 

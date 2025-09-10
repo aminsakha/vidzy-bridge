@@ -1,12 +1,15 @@
 package ir.vidzy.app.view.adapter
 
+import android.os.Build
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.databinding.RowFavouriteVideoBinding
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.widget.FavouritesDiffCallBack
@@ -17,7 +20,8 @@ class FavouritesVideoAdapter(
     val objects: MutableList<Video>,
     val onItemClick: (Video, Int) -> Unit,
     val onRemoveClick: (Video, Int) -> Unit,
-    val isActionNeed: Boolean = true
+    val isActionNeed: Boolean = true,
+    val isTvDevice: Boolean
 ) :
     BaseRecyclerAdapter<Video, FavouritesVideoAdapter.DownloadViewHolder>(objects) {
 
@@ -56,24 +60,29 @@ class FavouritesVideoAdapter(
         fun bind(video: Video, position: Int) {
             binding.video = video
 
+            //disable touch state for non tv flavors
+            if (!isTvDevice) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    binding.deleteVideo.focusable = View.NOT_FOCUSABLE
+                    binding.deleteVideo.isFocusableInTouchMode = false
+                }
+            }
+
             if (!isActionNeed)
                 binding.deleteVideo.gone()
             else
                 binding.deleteVideo.show()
 
 
-            binding.deleteVideo.setTvFocusableChange()
             binding.deleteVideo.setVidzyClickListener {
                 onRemoveClick(video, position)
             }
 
-            binding.videoImageView.setTvFocusableChange()
             binding.videoImageView.setVidzyClickListener {
                 onItemClick(video, position)
             }
 
-            binding.downloadItemHolder.setTvFocusableChange()
-            binding.downloadItemHolder.setVidzyClickListener {
+            binding.tvFocusableItem.setVidzyClickListener {
                 onItemClick(video, position)
             }
 

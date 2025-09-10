@@ -11,10 +11,27 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 30300,
-      "versionName": "Vidzy_3.3.0.direct",
-      "outputFile": "Vidzy_3.3.0.direct_30300.apk"
+      "versionCode": 50200,
+      "versionName": "Vidzy_5.2.0.direct",
+      "outputFile": "Vidzy_5.2.0.direct_50200.apk"
     }
   ],
-  "elementType": "File"
+  "elementType": "File",
+  "baselineProfiles": [
+    {
+      "minApi": 28,
+      "maxApi": 30,
+      "baselineProfiles": [
+        "baselineProfiles/1/Vidzy_5.2.0.direct_50200.dm"
+      ]
+    },
+    {
+      "minApi": 31,
+      "maxApi": 2147483647,
+      "baselineProfiles": [
+        "baselineProfiles/0/Vidzy_5.2.0.direct_50200.dm"
+      ]
+    }
+  ],
+  "minSdkVersionForDexing": 21
 }

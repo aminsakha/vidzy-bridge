@@ -57,11 +57,11 @@ class CollectionViewModel @Inject constructor(
         SEARCHED, SERIALS
     }
 
+    fun isSearchedMode() = this.pageState.value == PageState.SEARCHED
     val pageState: MutableLiveData<PageState> = MutableLiveData()
     val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
     private val searchedSerials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val updatedSearchedSerials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
-
 
 
     init {
@@ -91,6 +91,9 @@ class CollectionViewModel @Inject constructor(
 
     }
 
+    fun firstPageIsLoaded() = serialPageNum == 1
+
+
     fun getAllSerials() {
         loading.value?.let {
             if (it)
@@ -118,6 +121,7 @@ class CollectionViewModel @Inject constructor(
                         serialPageNum += 1
                     }
                 }
+
                 is Result.Error -> handleNoSerials(response.error)
             }
         }
@@ -145,12 +149,12 @@ class CollectionViewModel @Inject constructor(
 
         when (searchType) {
             "keyboard" -> {
-//                sendClickOnSearchBoxSearchPage(keyword)
+                clickOnSearchBoxSerialsPage(keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-//                sendVoiceSearchKeyWord(keyword)
+                voiceSearchSerialsPageEvent(keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
@@ -216,11 +220,11 @@ class CollectionViewModel @Inject constructor(
         eventManager.enterCollectionActivityNotBanner()
     }
 
-    fun clickCollectionAgeRangeBannerEvent(ageRange:String){
+    fun clickCollectionAgeRangeBannerEvent(ageRange: String) {
         eventManager.clickCollectionAgeRangeBannerEvent(ageRange)
     }
 
-    fun clickCollectionAgeRangeNotBannerEvent(ageRange:String){
+    fun clickCollectionAgeRangeNotBannerEvent(ageRange: String) {
         eventManager.clickCollectionAgeRangeNotBannerEvent(ageRange)
     }
 
@@ -230,6 +234,24 @@ class CollectionViewModel @Inject constructor(
             canSendCollectionListEvent = false
         }
     }
+
+
+    fun clickOnSerialSearchedSerialsEvent(name: String) {
+        eventManager.clickOnSerialSearchedSerialPageEvent(name)
+    }
+
+    fun clickOnSerialSerialsPageEvent(name: String) {
+        eventManager.clickOnSerialSerialsPageEvent(name)
+    }
+
+    fun clickOnSearchBoxSerialsPage(keyword: String) {
+        eventManager.clickOnSearchBoxSerialsPage(keyword)
+    }
+
+    fun voiceSearchSerialsPageEvent(keyword: String) {
+        eventManager.voiceSearchSerialsPage(keyword)
+    }
+
     /**
      * Rate
      */
@@ -249,11 +271,11 @@ class CollectionViewModel @Inject constructor(
         }
     }
 
-    fun setDontShowDate(){
+    fun setDontShowDate() {
         rateRepositoryUseCase.setDontShowDate(Calendar.getInstance().time)
     }
 
-    fun setRememberMeDate(){
+    fun setRememberMeDate() {
         rateRepositoryUseCase.setRememberMeDate(Calendar.getInstance().time)
     }
 }

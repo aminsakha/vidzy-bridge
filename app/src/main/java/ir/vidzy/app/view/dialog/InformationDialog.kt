@@ -4,22 +4,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.gone
-import kotlinx.android.synthetic.main.dialog_base.*
-import kotlinx.android.synthetic.main.dialog_confirmation.*
-import kotlinx.android.synthetic.main.dialog_confirmation.dialogParent
-import kotlinx.android.synthetic.main.dialog_promotion.*
+
 
 class InformationDialog : BaseDialog() {
 
     private var message: String? = null
     private lateinit var onPositive: () -> Unit
 
-    fun setValues(message: String, onPositive: () -> Unit) : InformationDialog {
+    private lateinit var binding: DialogConfirmationBinding
+
+    fun setValues(message: String, onPositive: () -> Unit): InformationDialog {
         this.message = message
         this.onPositive = onPositive
         return this
@@ -30,31 +26,22 @@ class InformationDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_confirmation, container)
+        binding = DialogConfirmationBinding.inflate(inflater)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         //set values
-        dialogDescription.text = message
+        binding.dialogDescription.text = message
 
-        btnNegative.gone()
+        binding.baseDialog.btnNegative.gone()
 
-        try {
-            dialogParent.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
-                } catch (e: Exception) {
-                    Logger.e(e)
-                }
-            }, 500)
-        } catch (e: Exception) {
-            Logger.e(e)
-        }
+        showDialog(binding.dialogParent)
 
         //click listeners
-        btnPositive.setOnClickListener {
+        binding.baseDialog.btnPositive.setOnClickListener {
             onPositive()
             dismiss()
         }

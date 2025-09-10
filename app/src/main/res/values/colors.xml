@@ -16,7 +16,8 @@
 
 
     <!--toaster-->
-    <color name="toaster_background_color">#EB45A4</color>
+
+    <color name="toaster_background_color">#F04438</color>
     <color name="toaster_border_color">#ffffff</color>
 
     <!--    dialogs-->
@@ -232,6 +233,7 @@
     <!--design language-->
     <color name="primary_color_purple_500">#6126C1</color>
     <color name="primary_color_purple_600">#491D91</color>
+    <color name="primary_color_purple_800">#180930</color>
     <color name="primary_color_purple_700">#311361</color>
     <color name="primary_color_purple_400">#7437D8</color>
     <color name="primary_color_purple_300">#8B58DE</color>
@@ -242,9 +244,11 @@
     <color name="secondary_color_yellow_500">#FFC738</color>
     <color name="warning_color_yellow">#D8EB00</color>
     <color name="secondary_color_yellow_50">#FBF5D8</color>
+    <color name="color_orange_50">#FFEDD7</color>
     <color name="color_white_25_percent">#E8DEF8</color>
-    <color name="primary_color_purple_800">#180930</color>
     <color name="color_error_red">#F04438</color>
+    <color name="secondary_transparent_50">#80FFC738</color>
+
 
 
 

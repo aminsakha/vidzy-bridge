@@ -1,6 +1,5 @@
 package ir.vidzy.app.viewmodel
 
-import android.graphics.pdf.PdfDocument.Page
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -69,6 +68,8 @@ class FilmsViewModel @Inject constructor(
         changePageState(PageState.FILMS)
         changeSearchButtonState(SearchButtonMode.SEARCH_READY)
     }
+
+    fun firstPageIsLoaded() =filmPageNum == 2
 
     fun changePageState(pageState: PageState) {
         this.pageState.value = pageState
@@ -172,12 +173,12 @@ class FilmsViewModel @Inject constructor(
 
         when (searchType) {
             "keyboard" -> {
-//                sendClickOnSearchBoxSearchPage(keyword)
+                clickOnSearchBoxMovies(keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-//                sendVoiceSearchKeyWord(keyword)
+                voiceSearchMoviesPage(keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
@@ -237,6 +238,22 @@ class FilmsViewModel @Inject constructor(
 
     fun sendClickOnFilmBanner() {
         eventManager.clickOnFilmBanner()
+    }
+
+    fun clickOnSearchBoxMovies(name: String) {
+        eventManager.clickOnSearchBoxMoviesPage(name)
+    }
+
+    fun voiceSearchMoviesPage(name: String) {
+        eventManager.voiceSearchMoviesPage(name)
+    }
+
+    fun clickOnMovieMoviesPage(name: String) {
+        eventManager.clickOnMovieMoviesPage(name)
+    }
+
+    fun clickMovieAgeRangeEvent(ageRange: String) {
+        eventManager.clickMovieAgeRangeEvent(ageRange)
     }
 
     /**

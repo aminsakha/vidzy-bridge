@@ -1,17 +1,15 @@
 package ir.vidzy.app.view.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
+import ir.vidzy.app.databinding.RowHorizontalAvatarBinding
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadCircleImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import kotlinx.android.synthetic.main.row_avatar_item.view.*
 
-class HorizontalAvatarsAdapter (objects: MutableList<String>, val onClick: (String) -> Unit) :
+class HorizontalAvatarsAdapter(objects: MutableList<String>, val onClick: (String) -> Unit) :
     BaseRecyclerAdapter<String, HorizontalAvatarsAdapter.HorizontalAvatarViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
@@ -23,26 +21,32 @@ class HorizontalAvatarsAdapter (objects: MutableList<String>, val onClick: (Stri
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return HorizontalAvatarViewHolder(inflater.inflate(R.layout.row_horizontal_avatar, parent, false))
+        return HorizontalAvatarViewHolder(
+            RowHorizontalAvatarBinding.inflate(
+                inflater,
+                parent,
+                false
+            )
+        )
     }
 
     override fun onBindViewHolder(holder: HorizontalAvatarViewHolder, position: Int) {
         holder.bind(getItem(position), position)
     }
 
-    inner class HorizontalAvatarViewHolder(private val view: View) :
-        RecyclerView.ViewHolder(view) {
+    inner class HorizontalAvatarViewHolder(private val binding: RowHorizontalAvatarBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
         fun bind(avatar: String, position: Int) {
 
-            view.avatar.loadCircleImage(avatar)
+            binding.avatar.loadCircleImage(avatar)
 
             if (position == selectedAvatarListPosition)
-                view.selectedAvatar.show()
+                binding.selectedAvatar.show()
             else
-                view.selectedAvatar.gone()
+                binding.selectedAvatar.gone()
 
-            view.avatarParent.setVidzyClickListener {
+            binding.avatarParent.setVidzyClickListener {
                 changeSelectedPosition(position)
                 onClick(avatar)
             }

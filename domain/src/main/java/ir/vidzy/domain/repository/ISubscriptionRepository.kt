@@ -59,4 +59,10 @@ interface ISubscriptionRepository {
 
     suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
 
+    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>>
+
+    suspend fun checkAndActiveZypodCollaborationSubscription() : Result<Boolean>
+
+    fun isZypodCollaborationSubscription() : Boolean
+
 }

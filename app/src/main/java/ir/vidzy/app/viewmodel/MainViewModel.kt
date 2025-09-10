@@ -1,7 +1,6 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
@@ -14,46 +13,34 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
-import ir.vidzy.app.util.extension.deleteFile
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Film
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
-    private val preferences: VidzyPreferences,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val settingRepositoryUseCase: SettingRepositoryUseCase
+    private val settingRepositoryUseCase: SettingRepositoryUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
-
-    //videos
-    private var videosPageNumber = 1
-    private var hasMoreVideos = true
-    val homeVideos: MutableLiveData<MutableList<HomeGroupModel>> = MutableLiveData()
-    val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
-    val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     // update
     val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
@@ -64,6 +51,14 @@ class MainViewModel @Inject constructor(
     //subscription
     val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
+    val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+
+    // It is false by default. It will be set to true when the app starts from the splash screen,
+    // and then it will be set back to false after checking for authorized children on the home page.
+    var needToCheckAuthorizedChildren: Boolean = false
+    val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
+
+
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -71,8 +66,6 @@ class MainViewModel @Inject constructor(
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
-    private var canSendHomeListEvent = true
-    private var canSendBannerListEvent = true
 
     val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
 
@@ -93,6 +86,7 @@ class MainViewModel @Inject constructor(
 //        getUsageSubscriptionStatus()
     }
 
+
     /**
      * page state
      */
@@ -106,7 +100,7 @@ class MainViewModel @Inject constructor(
 
 
     fun checkProgressiveDownloaderFiles(context: Context) {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             if (!updateRepositoryUseCases.isDeletedProgressiveDownloaderFiles()) {
                 //todo find and delete files
                 context.filesDir.listFiles()?.let { files ->
@@ -135,66 +129,56 @@ class MainViewModel @Inject constructor(
 
 
     fun getProfile() {
-        profileRepositoryUseCase.getProfile(true).onEach { result ->
+        profileRepositoryUseCase.getChildProfile(true).flowOn(Dispatchers.IO).onEach { result ->
             when (result) {
                 is Result.Success -> {
                     notLoggedIn.value = false
                     profileUpdated.value = result.data.toPresentation()
+
+                    // check children authorization
+                    if (!result.data.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
+                        getAuthorizedChildren()
+                    }
+
                 }
 
                 is Result.Error -> {
                     if (result.error is Error.NotLoggedIn)
                         notLoggedIn.value = true
                 }
+
+                else -> {}
             }
         }.launchIn(viewModelScope)
     }
 
-    /**
-     * Get home page lists
-     */
-
-    fun loadHomeData() {
+    private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            if (homeVideos.value.isNullOrEmpty()) {
-                hasMoreVideos = true
-                videosPageNumber = 1
-                getHomeData()
-            }
-        }
-    }
-
-    fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
-
-    private fun getHomeData() {
-
-        if (!hasMoreVideos)
-            return
-
-        videosLoading.value = true
-        videoEmptyState.postValue(EmptyStateCause.None)
-
-        viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getHomeData(1)) {
+            when (val response = authRepositoryUseCase.getAuthorizedChildren(false).also {
+                needToCheckAuthorizedChildren = false
+            }) {
                 is Result.Success -> {
-                    if (!response.data.isNullOrEmpty()) {
-                        homeVideos.value = response.data.map { it.toPresentation() }.toMutableList()
-                        videosPageNumber += 1
-                    } else {
-                        handleNoVideo()
+                    if (response.data.isNotEmpty()) {
+                        needForceLogout.value = true
                     }
                 }
 
-                is Result.Error -> {
-                    handleNoVideo(response.error)
+                else -> {
+                    //do nothing
                 }
             }
-            videosLoading.value = false
+
+
         }
     }
 
+    fun mustCheckAuthorizedChildren() {
+        needToCheckAuthorizedChildren = true
+    }
+
+
     fun checkFirstTimeGettingPatentSetting() {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             settingRepositoryUseCase.checkFirstTimeGettingPatentSetting()
         }
     }
@@ -210,23 +194,9 @@ class MainViewModel @Inject constructor(
                 is Result.Error -> {
                     Logger.d("Error , getting user usage subscription status ")
                 }
+
+                else -> {}
             }
-        }
-    }
-
-    private fun handleNoVideo(error: Error? = null) {
-        if (videosPageNumber == 1) {
-            when (error) {
-                is Error.Internet -> {
-                    setNoInternet()
-                }
-
-                else -> videoEmptyState.postValue(EmptyStateCause.Server)
-            }
-
-        } else {
-            error?.let { handleError(it) }
-            hasMoreVideos = false
         }
     }
 
@@ -255,16 +225,20 @@ class MainViewModel @Inject constructor(
      * update subscription status each time main opens
      */
 
-    private fun updateActiveSubscriptionStatus() {
+    fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
             when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    if (!hasPremiumService.value!!)
+                        checkAndActiveZypodCollaborationSubscription()
                 }
 
                 is Result.Error -> {
                     hasPremiumService.value = false
                 }
+
+                else -> {}
             }
         }
     }
@@ -273,24 +247,25 @@ class MainViewModel @Inject constructor(
      * Check For Update
      */
 
-    fun checkForUpdate(context: Context) {
-        viewModelScope.launch {
+    fun checkForSubscriptionAndAppUpdate(context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
             when (val result = updateRepositoryUseCases.checkForUpdate(
                 BuildConfig.VERSION_CODE,
                 BuildConfig.FLAVOR
             )) {
                 is Result.Success -> {
                     if (result.data.needForceLogout && isUserLoggedIn()) {
-                        userLoggedOut.value = true
+                        userLoggedOut.postValue(true)
                     }
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
-                        updateReady.value = updateInfoModel
+                        updateReady.postValue(updateInfoModel)
                     } else {
                         if (updateInfoModel.isForceUpdate) {
                             // if update not ready, but forceUpdate is true, means user data cleared
                             dataCleared.postValue(true)
                         } else {
+                            delay(3000)
                             getPromotionBanner(context)
                         }
                     }
@@ -299,8 +274,9 @@ class MainViewModel @Inject constructor(
                 is Result.Error -> {
                     Logger.d("Error in checking for update ")
                 }
+
+                else -> {}
             }
-            updateActiveSubscriptionStatus()
         }
     }
 
@@ -319,6 +295,14 @@ class MainViewModel @Inject constructor(
 
     fun sendBannerClickedEvent() {
         eventManager.clickOnBannerEvent()
+    }
+
+    fun showPromotionBannerEvent() {
+        eventManager.showPromotionBannerEvent()
+    }
+
+    fun endPromotionVideoBannerEvent() {
+        eventManager.endPromotionVideoBannerEvent()
     }
 
     fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
@@ -358,32 +342,16 @@ class MainViewModel @Inject constructor(
      * Firebase send events methods
      */
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
-    fun clickOnPremiumIconHomePage() {
-        eventManager.clickOnPremiumIconHomePage()
-    }
-
     fun clickOnDownloadIconHomePage() {
         eventManager.clickOnDownloadIconHomePage()
     }
 
-    fun clickOnProfileIconHomePage(){
+    fun clickOnHomeIconNavigation() {
+        eventManager.clickOnHomeIconNavigation()
+    }
+
+    fun clickOnProfileIconHomePage() {
         eventManager.clickOnProfileIconHomePage()
-    }
-
-    fun sendClickOnFilmIconHomePage() {
-        eventManager.clickOnFilmIconHomePage()
-    }
-
-    fun sendClickOnCollectionIconHomePage() {
-        eventManager.clickOnCollectionIconHomePage()
-    }
-
-    fun sendClickOnSearchIconHomePage() {
-        eventManager.clickOnSearchIconHomePage()
     }
 
     fun sendClickOnNoUpdateDialog() {
@@ -431,13 +399,8 @@ class MainViewModel @Inject constructor(
         MusicManager.getInstance().unMuteMusic()
     }
 
-    fun isUserLoggedIn(): Boolean {
-        return preferences.isUserLoggedIn()
-    }
-
-    fun showSubscriptionActivity(context: Context) {
-        val intent = Intent(context, SubscriptionActivity::class.java)
-        context.startActivity(intent)
+    private fun isUserLoggedIn(): Boolean {
+        return profileRepositoryUseCase.isLoggedIn()
     }
 
     fun isVpnConnected(context: Context) {
@@ -456,33 +419,48 @@ class MainViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
-
     /**
-     * Firebase send events methods
+     * zypod collaboration
      */
-    fun sendHomeScreenEndListEvent() {
-        if (canSendHomeListEvent) {
-            eventManager.homeScreenEndList()
-            canSendHomeListEvent = false
+
+    private fun checkAndActiveZypodCollaborationSubscription() {
+        viewModelScope.launch {
+            when (val result =
+                subscriptionRepositoryUseCase.checkAndActiveZypodCollaborationSubscription()) {
+                is Result.Success -> {
+                    zypodCollaborationSubscriptionActivated.value = result.data
+                }
+
+                else -> {
+                    zypodCollaborationSubscriptionActivated.value = false
+                }
+            }
         }
     }
 
     /**
-     * Firebase send events methods
+     * Log out
      */
-    fun sendClickOnHomeBanner(parameter: String) {
-        eventManager.clickOnHomeBannerEvent(parameter)
-    }
+    fun logout() {
+        if (isLoading())
+            return
 
-    /**
-     * Firebase send events methods
-     */
-    fun sendHomeBannerEndList() {
-        if (canSendBannerListEvent) {
-            eventManager.scrolledToEndHomeEndList()
-            canSendBannerListEvent = false
+        loading.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            when (val result = authRepositoryUseCase.revokeToken().also {
+                withContext(Dispatchers.Main) {
+                    loading.value = false
+                }
+            }) {
+                is Result.Success -> {
+                    withContext(Dispatchers.Main) {
+                        userLoggedOut.value = true
+                    }
+                }
+
+                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
+            }
         }
     }
-
-
 }
+

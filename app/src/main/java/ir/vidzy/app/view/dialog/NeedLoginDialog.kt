@@ -4,9 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.databinding.DialogNeedLoginBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
@@ -14,7 +11,6 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 class NeedLoginDialog : BaseDialog() {
 
     private var message: String? = null
-    private var tittle: String? = null
     private lateinit var onCancelDialog: () -> Unit
     private lateinit var onAction: () -> Unit
 
@@ -22,14 +18,12 @@ class NeedLoginDialog : BaseDialog() {
 
     fun setValues(
         message: String,
-        tittle: String,
         onCancel: () -> Unit,
         onAction: () -> Unit,
     ): NeedLoginDialog {
         this.message = message
         this.onCancelDialog = onCancel
         this.onAction = onAction
-        this.tittle = tittle
         return this
     }
 
@@ -46,14 +40,11 @@ class NeedLoginDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
 
+        message?.let {
+            binding.dialogDescription.text = this.message
+        }
 
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-                Logger.e(e)
-            }
-        }, 500)
+        showDialog(binding.dialogParent)
 
         //click listeners
         binding.btnAction.setVidzyClickListener {

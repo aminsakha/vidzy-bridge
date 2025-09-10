@@ -2,16 +2,27 @@ package ir.vidzy.app.view.widget
 
 import android.app.Activity
 import android.content.Context
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Toast
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.dpToPx
-import kotlinx.android.synthetic.main.widget_toaster.view.*
+import ir.vidzy.app.databinding.WidgetToasterBinding
+import ir.vidzy.app.util.extension.show
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 object Toaster {
 
@@ -20,7 +31,7 @@ object Toaster {
 
     private var lastDuration: Long = 0
     private var lastTimeStamp: Long = 0
-    private var toast: Toast? =null
+    private var toast: Toast? = null
 
 
     private fun show(
@@ -28,12 +39,12 @@ object Toaster {
         message: String,
         @DrawableRes iconRes: Int = R.drawable.ic_toast_info,
         @DrawableRes toasterBg: Int = R.drawable.bg_toaster,
+        @ColorRes textColor: Int = R.color.white,
         duration: Int = Toast.LENGTH_SHORT,
-        isFullScreen : Boolean = false
+        isFullScreen: Boolean = false
     ) {
 
         val now = System.currentTimeMillis()
-        var xOffset = 0
         if (now < lastTimeStamp + lastDuration) {
             toast?.cancel()
         }
@@ -43,51 +54,106 @@ object Toaster {
             Toast.LENGTH_SHORT -> lastDuration = SHORT_DELAY.toLong()
             Toast.LENGTH_LONG -> lastDuration = LONG_DELAY.toLong()
         }
-        val view: View = LayoutInflater.from(context).inflate(R.layout.widget_toaster, null)
-        view.toasterParent.setBackgroundResource(toasterBg)
-        view.toastMessage.text = message
-        view.toasterIcon.setImageResource(iconRes)
+        val binding: WidgetToasterBinding =
+            WidgetToasterBinding.inflate(LayoutInflater.from(context))
+        if (context is Activity)
+            handleToastEdgeToEdge(binding.root, context)
+        binding.toasterParent.setBackgroundResource(toasterBg)
+        binding.toastMessage.text = message
+        binding.toastMessage.setTextColor(context.resources.getColor(textColor))
+        binding.toasterIcon.setImageResource(iconRes)
 
-        // add x offset to left of toast because os can't detect full screen flag and
-        // show toast in center of screen
-        xOffset = if(isFullScreen){
-            context.resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)
-        }else{
-            0
-        }
-
-        toast = Toast(context).apply {
-            this.view = view
-            setGravity(
-                Gravity.TOP,
-                xOffset,
-                context.resources.getDimensionPixelSize(R.dimen.margin_padding_large)
+        if (context is Activity)
+            context.window.addContentView(
+                binding.root,
+                ViewGroup.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
             )
-            this.duration = duration
-            show()
+
+        YoYo.with(Techniques.BounceInDown)
+            .duration(500)
+            .onStart {
+                try {
+                    binding.root.show()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+            .playOn(binding.root)
+
+
+        CoroutineScope(Dispatchers.Main + SupervisorJob()).launch {
+            delay(lastDuration)
+            runCatching {
+                YoYo.with(Techniques.FadeOutUp)
+                    .duration(300)
+                    .onEnd {
+                        runCatching {
+                            (binding.root.parent as? ViewGroup)?.removeView(binding.root)
+                        }.onFailure {
+                            it.printStackTrace()
+                        }
+                    }
+                    .playOn(binding.root)
+            }.onFailure {
+                it.printStackTrace()
+            }
         }
     }
 
-    fun message(context: Context, @StringRes messageRes: Int, duration: Int = Toast.LENGTH_SHORT, isFullScreen : Boolean = false) {
-        show(context, context.getString(messageRes), duration = duration, isFullScreen = isFullScreen)
+    fun message(
+        context: Context,
+        @StringRes messageRes: Int,
+        duration: Int = Toast.LENGTH_SHORT,
+        isFullScreen: Boolean = false
+    ) {
+        show(
+            context,
+            context.getString(messageRes),
+            duration = duration,
+            isFullScreen = isFullScreen,
+            textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
+        )
     }
 
-    fun message(context: Context, message: String, duration: Int = Toast.LENGTH_SHORT, isFullScreen : Boolean = false) {
-        show(context, message, duration = duration, isFullScreen = isFullScreen)
+    fun message(
+        context: Context,
+        message: String,
+        duration: Int = Toast.LENGTH_SHORT,
+        isFullScreen: Boolean = false
+    ) {
+        show(
+            context, message, duration = duration, isFullScreen = isFullScreen,
+            textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
+        )
     }
 
-    fun error(context: Context, @StringRes messageRes: Int, duration: Int = Toast.LENGTH_LONG, isFullScreen : Boolean = false) {
+    fun error(
+        context: Context,
+        @StringRes messageRes: Int,
+        duration: Int = Toast.LENGTH_LONG,
+        isFullScreen: Boolean = false
+    ) {
         show(
             context,
             context.getString(messageRes),
             iconRes = R.drawable.ic_toast_error,
-            duration = duration
-            , isFullScreen = isFullScreen
+            duration = duration, isFullScreen = isFullScreen
         )
     }
 
-    fun error(context: Context, message: String, duration: Int = Toast.LENGTH_LONG, isFullScreen : Boolean = false) {
-        show(context, message, iconRes = R.drawable.ic_toast_error, duration = duration, isFullScreen = isFullScreen)
+    fun error(
+        context: Context,
+        message: String,
+        duration: Int = Toast.LENGTH_LONG,
+        isFullScreen: Boolean = false
+    ) {
+        show(
+            context,
+            message,
+            iconRes = R.drawable.ic_toast_error,
+            duration = duration,
+            isFullScreen = isFullScreen
+        )
     }
 
 
@@ -96,7 +162,11 @@ object Toaster {
      */
 
     fun exitMessage(context: Context) {
-        show(context, context.getString(R.string.exit_description), iconRes = R.drawable.ic_toast_exit)
+        show(
+            context,
+            context.getString(R.string.exit_description),
+            iconRes = R.drawable.ic_toast_exit
+        )
     }
 
     fun mustLoginMessage(
@@ -107,6 +177,20 @@ object Toaster {
             notLoginTxt,
             iconRes = R.drawable.ic_toast_login
         )
+    }
+
+
+    private fun handleToastEdgeToEdge(view: View, activity: Activity) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                activity.resources.getDimension(R.dimen.margin_padding_large).toInt(),
+                systemBars.top,
+                activity.resources.getDimension(R.dimen.margin_padding_large).toInt(),
+                systemBars.bottom
+            )
+            insets
+        }
     }
 
 }

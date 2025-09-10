@@ -28,16 +28,13 @@ import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.giveMarketRate
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.hideKeyboard
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isTablet
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.unFade
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -51,7 +48,6 @@ import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 @AndroidEntryPoint
 class FilmsActivity : BaseActivity() {
-
 
     companion object {
 
@@ -81,11 +77,12 @@ class FilmsActivity : BaseActivity() {
     private var filmsAdapter: FilmsAdapter? = null
     private var searchedAdapter: FilmsAdapter? = null
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityFilmsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initViews()
         initObservers()
@@ -93,8 +90,12 @@ class FilmsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi(window)
         closeSoftKey()
+    }
+
+    override fun onBackPressed() {
+
+        super.onBackPressed()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -108,12 +109,8 @@ class FilmsActivity : BaseActivity() {
 
     private fun initViews() {
 
-        //calculate movie banner height
-        val bannerWidth =
-            windowManager.defaultDisplay.width
-        val bannerHeight = bannerWidth / 2.2
+        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
 
-        binding.bannersList.layoutParams.height = bannerHeight.toInt()
 
         initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
@@ -124,10 +121,11 @@ class FilmsActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        val rowCount = if (isTablet(this)) 4 else 2
+        val rowCount = if (isLandscapeDevice()) 4 else 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
+        val screenWith = windowManager.defaultDisplay.width
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
+            (screenWith - rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) - resources.getDimensionPixelSize(
                 R.dimen.margin_padding_xxNormal
             )) / rowCount
 
@@ -138,6 +136,7 @@ class FilmsActivity : BaseActivity() {
 
 
         filmsAdapter = FilmsAdapter(itemWidth, mutableListOf(), onClick = { film ->
+            viewModel.clickOnMovieMoviesPage(film.title)
             SingleVideoActivity.showVideo(this@FilmsActivity, film)
         }, this@FilmsActivity)
         binding.filmsList.apply {
@@ -165,8 +164,10 @@ class FilmsActivity : BaseActivity() {
         }
 
         binding.searchBox?.clearTextIcon?.setVidzyClickListener {
-            binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+            binding.searchBox?.searchVideoEditText?.hint =
+                getString(R.string.film_page_edit_text_hint)
             binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.searchNotFoundLayout.root.gone()
             binding.filmsList.adapter = filmsAdapter
             binding.filmsList.layoutManager = RtlGridLayoutManager(this, rowCount)
             binding.filmsList.show()
@@ -174,7 +175,7 @@ class FilmsActivity : BaseActivity() {
             viewModel.changePageState(FilmsViewModel.PageState.FILMS)
         }
 
-        binding.searchBox?.searchVideoEditText?.addTextChangedListener(object : TextWatcher {
+        binding.searchBox.searchVideoEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
             }
@@ -202,7 +203,8 @@ class FilmsActivity : BaseActivity() {
                     }
 
                     FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint = "جست  و جو کن"
+                        binding.searchBox?.searchVideoEditText?.hint =
+                            getString(R.string.film_page_edit_text_hint)
                         binding.searchBox?.searchVideoEditText?.text?.clear()
                         binding.filmsList.adapter = filmsAdapter
                         binding.filmsList.show()
@@ -262,13 +264,17 @@ class FilmsActivity : BaseActivity() {
 
     private fun initObservers() {
 
-
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
+        }
+
+        viewModel.errorEvent.observe(this) { error ->
+            error.showToast(this)
         }
 
         viewModel.showRateDialog.observe(this) { isAllowed ->
@@ -306,12 +312,15 @@ class FilmsActivity : BaseActivity() {
         viewModel.updatedSearchedFilms.observe(this) { films ->
             if (films.isNotEmpty()) {
                 binding.filmsList.adapter = searchedAdapter
+                binding.filmsList.show()
+                binding.searchNotFoundLayout.root.gone()
                 binding.filmsList.adapter.let {
                     (it as FilmsAdapter).addAll(films)
                 }
             } else {
                 binding.filmsList.gone()
                 Toaster.error(this, "نتیجه ای یافت نشد. ")
+                binding.searchNotFoundLayout.root.show()
             }
         }
 
@@ -343,8 +352,25 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.films.observe(this) { films ->
-            if (films.isNotEmpty())
+            if (films.isNotEmpty()) {
+                binding.searchNotFoundLayout.root.gone()
                 binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+
+                //focus on first item of list in tv flavor
+                if (isTvFlavor() && viewModel.firstPageIsLoaded()) {
+                    binding.filmsList.post {
+                        (binding.filmsList.layoutManager as RtlGridLayoutManager).scrollToPositionWithOffset(
+                            0,
+                            0
+                        )
+                        (binding.filmsList.layoutManager as RtlGridLayoutManager).findViewByPosition(
+                            0
+                        )
+                            ?.requestFocus()
+                    }
+                }
+
+            }
         }
 
         viewModel.filmEmptyState.observe(this) { state ->
@@ -361,11 +387,9 @@ class FilmsActivity : BaseActivity() {
 
         viewModel.noVideosFound.observe(this) {
             if (it) {
-                binding.filmsNoData.unFade()
                 binding.bannersList.unFade()
 
             } else {
-                binding.filmsNoData.fade()
                 binding.bannersList.fade()
             }
         }
@@ -376,7 +400,6 @@ class FilmsActivity : BaseActivity() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
             searchedAdapter?.clear()
-            removeSystemUi(window)
             closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
@@ -475,35 +498,14 @@ class FilmsActivity : BaseActivity() {
 
 
     private fun showNoInternetEmptyState() {
-        binding.filmsNoData.setData(
-            R.drawable.bg_connection_error_fullscreen,
-            R.string.error_no_network,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllFilms("")
-            }
-        )
-        binding.filmsNoData.show()
+
     }
 
     private fun hideEmptyState() {
-        binding.filmsNoData.hide()
     }
 
     private fun showServerEmptyState() {
-        binding.filmsNoData.setData(
-            R.drawable.bg_server_error_fullscreen,
-            R.string.error_server_timeout,
-            R.string.retry, backClickListener = {
-                finish()
-            }, buttonClickListener = {
-                hideEmptyState()
-                viewModel.getAllFilms("")
-            })
 
-        binding.filmsNoData.show()
     }
 
 

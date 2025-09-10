@@ -2,25 +2,19 @@ package ir.vidzy.data.source.remote
 
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.SeasonItem
-import ir.vidzy.data.model.response.VideoItem
 import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.source.cache.CachedSerialDataSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Video
-import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 class RemoteSerialDataSource @Inject constructor(
     private val serialApiService: SerialApiService,
-    private val cachedSerialDataSource: CachedSerialDataSource
 ) {
 
     suspend fun getAllSerials(
-        hasSubscription: Boolean,
         page: Int,
         pageSize: Int
     ): Result<List<Serial>> {
@@ -28,7 +22,7 @@ class RemoteSerialDataSource @Inject constructor(
             serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
-                    return Result.Success(it.map { it.toDomain(hasSubscription) })
+                    return Result.Success(it.map { it.toDomain() })
                 }
                 Result.Error(Error.Unknown)
             }
@@ -53,7 +47,7 @@ class RemoteSerialDataSource @Inject constructor(
             is NetworkResponse.Success -> {
                 response.body.result?.let { item ->
                     if (item.isNotEmpty())
-                        return Result.Success(item.map { it.toDomain(false) })
+                        return Result.Success(item.map { it.toDomain() })
                 }
                 Result.Error(Error.NotFound)
             }

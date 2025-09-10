@@ -10,20 +10,22 @@ data class SubscriptionItem(
     val name: String,
     val price: Int,
     val taxRate: Float,
-    val cafeBazarProductId: String,
-    val myketProductId: String,
+    val cafeBazarProductId: String = "",
+    val myketProductId: String = "",
     val imageHash: String?,
-    val description: String
+    val description: String?
 ) {
     fun getPriceInToman(): Int = price / 10
 
     fun getBeforeDiscountPrice(priceInToman: Int): Int {
-        return try {
-            if (description.toInt() / 10 < priceInToman) priceInToman
-            else description.toInt() / 10
-        } catch (e: Exception) {
-            priceInToman
-        }
+        description?.let {
+            return try {
+                if (description.toInt() / 10 < priceInToman) priceInToman
+                else description.toInt() / 10
+            } catch (e: Exception) {
+                priceInToman
+            }
+        } ?: run { return priceInToman }
     }
 }
 
@@ -67,4 +69,41 @@ data class VoucherUsageItem(
     val voucherHash: String,
     val voucherName: String,
     val voucherDiscountPercentage: Int
+)
+
+data class PurchaseHistoryResponse(
+    val id: Long,
+    val plan: PurchaseItem,
+    val status: String,
+    val fromDate: Long,
+    val toDate: Long,
+    val invoiceInfo: List<InvoiceInfoResponse>?,
+    val parentSsoId: Long
+)
+
+data class PurchaseItem(
+    val id: Long,
+    val productId: Long,
+    val periodTypeCode: String,
+    val periodCount: Int,
+    val name: String,
+    val price: Int,
+    val taxRate: Float,
+    val cafeBazarProductId: String?,
+    val myketProductId: String?,
+    val imageHash: String?,
+    val description: String?
+)
+
+data class InvoiceInfoResponse(
+    val invoiceId: Long,
+    val paymentBillNumber: String,
+    val paymentDate: Long,
+    val totalAmount: Long,
+    val payableAmount: Long,
+    val totalAmountWithoutDiscount: Long,
+    val payed: Boolean,
+    val canceled: Boolean,
+    val voucherHash: String?,
+    val canceledDate: Long?
 )

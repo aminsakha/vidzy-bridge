@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowCharacterItemBinding
 import ir.vidzy.app.model.CharacterModel
 import ir.vidzy.app.util.extension.loadCircleImage
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class CharactersAdapter (objects: MutableList<CharacterModel>, val onClick: (CharacterModel) -> Unit) :
@@ -33,7 +32,6 @@ class CharactersAdapter (objects: MutableList<CharacterModel>, val onClick: (Cha
         fun bind(character: CharacterModel) {
             binding.executePendingBindings()
             binding.characterImage.loadCircleImage(character.image)
-            binding.root.setTvFocusableChange()
             binding.root.setVidzyClickListener { onClick(character) }
         }
     }

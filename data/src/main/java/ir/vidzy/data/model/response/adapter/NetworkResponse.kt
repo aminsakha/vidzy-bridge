@@ -18,7 +18,8 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
     /**
      * Failure response with body, non 2xx response
      */
-    data class AuthenticationError<U : Any>(val body: U?, val code: Int) : NetworkResponse<Nothing, U>()
+    data class AuthenticationError<U : Any>(val body: U?, val code: Int) :
+        NetworkResponse<Nothing, U>()
 
     /**
      * Network error, such no internet connection
@@ -32,9 +33,10 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
 }
 
 
-data class Response<T: Any>(
-    val result: MutableList<T>?,
-    val singleResult: T?
+data class Response<T : Any>(
+    val result: List<T>?,
+    val singleResult: T?,
+    val message: String?
 )
 
 typealias GenericResponse<S> = NetworkResponse<Response<S>, ResponseError>

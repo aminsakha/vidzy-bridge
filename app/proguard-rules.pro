@@ -86,9 +86,9 @@
 }
 
 -keepclasseswithmembers class ir.vidzy.app.model.** { *; }
--keepclasseswithmembers class ir.vidzy.data.models.** { *; }
+-keepclasseswithmembers class ir.vidzy.data.model.** { *; }
 -keepclasseswithmembers class ir.vidzy.domain.base.** { *; }
--keepclasseswithmembers class ir.vidzy.domain.models.** { *; }
+-keepclasseswithmembers class ir.vidzy.domain.model.** { *; }
 -dontwarn ir.vidzy.**
 
 # -- Android Annotations --
@@ -242,3 +242,9 @@ long consumerIndex;
     boolean isLimitAdTrackingEnabled();
 }
 -keep public class com.android.installreferrer.** { *; }
+
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
+ -keep class com.google.gson.reflect.TypeToken { *; }

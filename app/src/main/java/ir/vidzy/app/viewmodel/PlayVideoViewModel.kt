@@ -20,6 +20,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
+import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -32,9 +33,9 @@ import javax.inject.Inject
 @HiltViewModel
 class PlayVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val ipAddressRepositoryUseCase: IpAddressRepositoryUseCase,
     private val eventManager: EventManager,
     val tokenRefresher: TokenRefresher
 ) : BaseViewModel() {
@@ -59,11 +60,14 @@ class PlayVideoViewModel @Inject constructor(
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
 
+    val isUsingIranianIp: MutableLiveData<Boolean> = MutableLiveData()
+
+
     val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
     var hlsVideoPlayer: ExoPlayer? = null
 
 
-    var hlsStream: MutableLiveData<Stream> = MutableLiveData()
+    var hlsStream: MutableLiveData<Stream?> = MutableLiveData()
     var adsActionLink: MutableLiveData<String?> = MutableLiveData()
     var activeSkippAdsButton: MutableLiveData<Boolean> = MutableLiveData()
     var halfDurationOfVideo: Long? = null
@@ -102,9 +106,42 @@ class PlayVideoViewModel @Inject constructor(
     val isMyketType = BuildConfig.FLAVOR == "myket"
 
 
+    val playerType: MutableLiveData<PlayerType> = MutableLiveData()
+
+    enum class PlayerType {
+        ONLINE, OFFLINE
+    }
+
+
     init {
         videoIsDownloading.value = false
         needRegisterAgain.value = false
+    }
+
+
+    /**
+     * player type
+     */
+    fun setPlayerType(playerType: PlayerType) {
+        this.playerType.value = playerType
+    }
+
+    fun isOnlinePlayer(): Boolean =
+        this.playerType.value?.let { it == PlayerType.ONLINE } ?: run { true }
+
+    private fun isUsingIranianIp() {
+        if (isOnlinePlayer())
+            viewModelScope.launch {
+                when (val result = ipAddressRepositoryUseCase.isUsingIranianIp()) {
+                    is Result.Success -> {
+                        isUsingIranianIp.value = result.data
+                    }
+
+                    is Result.Error -> {
+
+                    }
+                }
+            }
     }
 
     fun setSingleActivityType(activityType: String) {
@@ -144,8 +181,12 @@ class PlayVideoViewModel @Inject constructor(
         this.videoModel = videoModel
 
         videoTitleChanged.value = videoModel.title
-
-        registerVideo(videoModel.entityId)
+        if (isOnlinePlayer())
+            registerVideo(videoModel.entityId)
+        else {
+            //play offline video
+            offlineVideo.value = videoModel
+        }
 
 
     }
@@ -168,7 +209,8 @@ class PlayVideoViewModel @Inject constructor(
     private fun getNextVideoData(videoId: Long) {
         startLoading()
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
+            when (val result =
+                videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
                 is Result.Success -> {
 //                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
@@ -270,6 +312,7 @@ class PlayVideoViewModel @Inject constructor(
                 stopLoading()
             }) {
                 is Result.Success -> {
+                    isUsingIranianIp()
                     if (secondRegister) {
                         isAdVideo = false
                         hlsStream.value = result.data
@@ -372,6 +415,24 @@ class PlayVideoViewModel @Inject constructor(
                                         activeSkippAdsButton.value = true
                                 }
 
+                                if (!isAdVideo) {
+                                    Logger.d(
+                                        "durationEvents",
+                                        "currentPosition is : ${currentPosition / 1000} and halfDurationOfVideo is : $halfDurationOfVideo"
+                                    )
+                                    if (halfDurationOfVideo / 2 == currentPosition / 1000) {
+                                        send25PercentIsWatched(videoModel.title)
+                                    }
+
+                                    if (halfDurationOfVideo == currentPosition / 1000) {
+                                        send50PercentIsWatched(videoModel.title)
+                                    }
+
+                                    if ((halfDurationOfVideo * 1.5).toLong() == currentPosition / 1000) {
+                                        send75PercentIsWatched(videoModel.title)
+                                    }
+                                }
+
                             }
 
                         }
@@ -423,26 +484,12 @@ class PlayVideoViewModel @Inject constructor(
      * send events
      */
 
-    fun sendStartDownloadVideo() {
-        if (::videoModel.isInitialized) {
-            eventManager.sendDownloadStart(videoModel.title)
-        }
-    }
 
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
         viewModelScope.launch {
             videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
         }
-    }
-
-    fun sendOpenSubscriptionFromSinglePage() {
-        eventManager.openSubscriptionFromSinglePage()
-
-    }
-
-    private fun sendClickOnFave(title: String) {
-        eventManager.clickOnFave(title)
     }
 
     fun sendEndVideoEvent() {
@@ -453,28 +500,12 @@ class PlayVideoViewModel @Inject constructor(
         eventManager.endAdsSinglePage(videoHash)
     }
 
-    fun sendClickOnShare() {
-        eventManager.clickOnShare(getVideoTitle())
-    }
-
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
     private fun sendIsBoughtSubscription() {
         eventManager.sendIsBoughtSubscription()
     }
 
     private fun sendPaymentIsNotSuccessful() {
         eventManager.paymentIsNotSuccessful()
-    }
-
-    fun sendClickOnDownloadIcon(name: String) {
-        eventManager.clickOnDownloadIconSinglePage(name)
-    }
-
-    fun sendClickOnInternalDownloadIcon(name: String) {
-        eventManager.clickOnInternalDownloadIconSinglePage(name)
     }
 
     fun sendClickOnSkippIcon(videoHash: String) {
@@ -493,20 +524,16 @@ class PlayVideoViewModel @Inject constructor(
         eventManager.clickOnNoPremiumTimeDialog()
     }
 
-    fun sendClickOnYesPremiumDownloadDialog() {
-        eventManager.clickOnYesPremiumDownloadDialog()
+    fun send25PercentIsWatched(title: String) {
+        eventManager.percent25IsWatched(title)
     }
 
-    fun sendClickOnNoPremiumDownloadDialog() {
-        eventManager.clickOnNoPremiumDownloadDialog()
+    fun send50PercentIsWatched(title: String) {
+        eventManager.percent50IsWatched(title)
     }
 
-    fun sendClickOnRelatedVideo() {
-        eventManager.clickOnRelatedVideo()
-    }
-
-    fun sendClickOnPlayButtonEvent() {
-        eventManager.clickOnPlayButtonEvent(videoModel.title)
+    fun send75PercentIsWatched(title: String) {
+        eventManager.percent75IsWatched(title)
     }
 
 

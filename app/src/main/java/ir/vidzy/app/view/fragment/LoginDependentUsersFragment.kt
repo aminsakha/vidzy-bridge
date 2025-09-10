@@ -6,13 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginDependentUsersBinding
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.message
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.view.adapter.DependentUsersAdapter
+import ir.vidzy.app.view.adapter.LoginUsersAdapter
 import ir.vidzy.app.viewmodel.LoginViewModel
 
 class LoginDependentUsersFragment : BaseFragment() {
@@ -45,33 +40,19 @@ class LoginDependentUsersFragment : BaseFragment() {
 
     private fun initView() {
         initDependentUserList()
-
-        binding.confirmMobileNumberButton.setVidzyClickListener {
-            if (viewModel.canCreateNewUser()) {
-                viewModel.showEnterUserData()
-            } else
-                requireActivity().message(message = R.string.max_dependent_user_count)
-        }
     }
 
     private fun initDependentUserList() {
         binding.dependentUsersList.layoutManager =
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         binding.dependentUsersList.itemAnimator = null
-        viewModel.dependentUsers.value?.let {
-            if (it.size > 1)
-                binding.confirmMobileNumberButton.gone()
-            else
-                binding.confirmMobileNumberButton.show()
-        }
-        val dependentUsersAdapter = viewModel.dependentUsers.value?.let {
-            DependentUsersAdapter(it) { dependentUser ->
-                viewModel.username = dependentUser.username
+        val loginUsersAdapter = viewModel.dependentUsers.value?.let {
+            LoginUsersAdapter(it) { dependentUser ->
                 viewModel.selectUserFromList()
-                viewModel.loginTheChild(dependentUser)
+                viewModel.loginAuthorizedChild(dependentUser.ssoId)
             }
         }
-        binding.dependentUsersList.adapter = dependentUsersAdapter
+        binding.dependentUsersList.adapter = loginUsersAdapter
     }
 
 

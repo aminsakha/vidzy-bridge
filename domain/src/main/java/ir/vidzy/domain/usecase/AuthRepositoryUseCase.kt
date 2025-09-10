@@ -10,28 +10,7 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
 
     suspend fun getSavesUserName() = iAuthRepository.getSavesUserName()
 
-    suspend fun isUserExists(mobileNumber: String, childName: String) =
-        iAuthRepository.isUserExists(mobileNumber, childName)
-
-    suspend fun requestOTP(mobileNumber: String, childName: String) =
-        iAuthRepository.requestOTP(mobileNumber, childName)
-
-    suspend fun confirmOTP(
-        code: String,
-        mobileNumber: String,
-        name: String,
-        age: Int,
-        avatar: String?,
-        isNewUser: Boolean,
-        deviceID: String?
-    ) =
-        iAuthRepository.confirmOTP(code, mobileNumber, name, age, avatar, isNewUser, deviceID)
-
     suspend fun revokeToken() = iAuthRepository.revokeToken()
-
-
-    suspend fun getDependentUsers(mobileNumber: String) =
-        iAuthRepository.getDependentUsers(mobileNumber = mobileNumber)
 
 
     /**
@@ -43,25 +22,18 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
     suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String) =
         iAuthRepository.confirmParentOtpCode(otpCode, phoneNumber)
 
-    suspend fun getParentChildren(parentAccessToken: String) =
-        iAuthRepository.getParentChildren(parentAccessToken)
+    suspend fun getAuthorizedChildren(isLoginProcess: Boolean) =
+        iAuthRepository.getAuthorizedChildren(isLoginProcess)
 
-    suspend fun childLogin(
-        mobile: String,
-        parentIdToken: String,
+    suspend fun loginAuthorizedChild(
         childSSOId: Long,
         deviceId: String?
     ): Result<Boolean> =
-        iAuthRepository.childLogin(mobile, parentIdToken, childSSOId, deviceId)
+        iAuthRepository.loginAuthorizedChild(childSSOId, deviceId)
 
-    suspend fun createChild(
-        mobile: String,
-        deviceId: String?,
-        parentAccessToken :String,
-        parentIdToken: String,
-        nickname: String,
-        avatar: String,
-        age: Int,
-        gender : Int = 0
-    ): Result<Boolean> = iAuthRepository.createChild(mobile, deviceId, parentAccessToken, parentIdToken, nickname, avatar, age, gender)
+    suspend fun switchAuthorizedChild(
+        childSSOId: Long,
+        deviceId: String?
+    ): Result<String> =
+        iAuthRepository.switchAuthorizedChild(childSSOId, deviceId)
 }

@@ -48,6 +48,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchForVideo(page, videoName)
     }
+
     override suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchFilm(page, videoName)
     }
@@ -59,27 +60,15 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
         videoDataSource.getHomePageData(page)
 
-    override fun getAllowedEpisodeNumber() : String? {
+    override fun getAllowedEpisodeNumber(): String? {
         return videoDataSource.getAllowedEpisodeNumber()
-    }
-
-
-    override suspend fun changeVideoForStream(
-        videoId: Long,
-        produceLink: String
-    ): Result<Stream> {
-        return videoDataSource.changeVideoForStream(produceLink, videoId)
-    }
-
-    override suspend fun getVideoStreamState(videoHash: String): Result<StreamState> {
-        return videoDataSource.getVideoStreamState(videoHash)
     }
 
     override suspend fun downloadRequest(
         entityId: Long,
         marketType: String
     ): Result<Boolean> {
-        return videoDataSource.downloadRequest(entityId,marketType)
+        return videoDataSource.downloadRequest(entityId, marketType)
     }
 
     override suspend fun publishDownloadEvent(entityId: Long) {
@@ -108,7 +97,8 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
 
     override suspend fun registerVideoForStream(
         videoId: Long,
-        flavor: String): Result<Stream> {
+        flavor: String
+    ): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId, flavor)
     }
 
@@ -118,7 +108,36 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         watchTime: Long,
         marketType: String
     ): Result<Boolean> {
-        return videoDataSource.saveWatchTime(entityId,watchTime, marketType)
+        return videoDataSource.saveWatchTime(entityId, watchTime, marketType)
+    }
+
+
+    override suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> {
+        return videoDataSource.getUserActivityInfo(entityId)
+    }
+
+    override suspend fun dislikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.dislikeProduct(postId)
+    }
+
+    override suspend fun likeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.likeProduct(postId)
+    }
+
+    override suspend fun removeLikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.removeLikeProduct(postId)
+    }
+
+    override suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        return videoDataSource.removeDislikeProduct(postId)
     }
 
 

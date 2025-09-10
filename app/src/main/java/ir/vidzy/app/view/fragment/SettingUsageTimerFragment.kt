@@ -15,8 +15,7 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.viewmodel.SettingViewModel
-import java.math.RoundingMode
-import java.text.DecimalFormat
+import kotlin.math.roundToInt
 
 
 class SettingUsageTimerFragment : BaseFragment() {
@@ -35,7 +34,7 @@ class SettingUsageTimerFragment : BaseFragment() {
     override fun onAttach(context: Context) {
         super.onAttach(context)
         Log.d("fragmentState", "onAttach : UsageTimerFragment , context is : ${getContext()}")
-        this.context = getContext()!!
+        this.context = requireContext()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -135,7 +134,7 @@ class SettingUsageTimerFragment : BaseFragment() {
     private fun initObservers() {
 
         viewModel.newUserSetting.observe(viewLifecycleOwner) {
-            handleTimerUIs(it.inAppPresenceLimitationHourPerDay)
+            handleTimerUIs(it?.inAppPresenceLimitationHourPerDay)
         }
 
     }
@@ -147,15 +146,11 @@ class SettingUsageTimerFragment : BaseFragment() {
             binding.timerProgressBar.progress - viewModel.getUsedUsageTime().toFloat().div(
                 3600
             )
-        val df = DecimalFormat("#.#")
-        df.roundingMode = RoundingMode.CEILING
-        remainTime = df.format(remainTime).toFloat()
-        if (remainTime < 0)
-            remainTime = 0F
+
+        val remainText = toHoursAndMinutes(remainTime)
 
         if (::context.isInitialized) {
-            binding.remainUsageTimerTextView.text =
-                context.getString(R.string.setting_usage_timer_remain_time, remainTime.toString())
+            binding.remainUsageTimerTextView.text = remainText
 
         }
         if (timerIsOff) {
@@ -174,6 +169,18 @@ class SettingUsageTimerFragment : BaseFragment() {
                     inAppPresenceLimitationHourPerDay!!.toString()
                 )
 
+        }
+    }
+
+    fun toHoursAndMinutes(number: Float): String {
+        val hours = number.toInt()
+        val minutes = ((number - hours) * 60).roundToInt()
+
+        return when {
+            number < 0 -> "0  دقیقه"
+            hours == 0 && minutes == 0 -> "0  دقیقه"
+            hours == 0 -> "${minutes} دقیقه "
+            else -> "${hours} ساعت و  ${minutes} دقیقه "
         }
     }
 

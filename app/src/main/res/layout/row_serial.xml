@@ -15,8 +15,10 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_text_view_light_primary"
-        android:layout_marginTop="@dimen/margin_padding_normal">
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginRight="@dimen/margin_padding_very_tiny"
+        android:layout_marginLeft="@dimen/margin_padding_very_tiny"
+        android:background="@drawable/bg_text_view_light_primary">
 
         <TextView
             android:id="@+id/seasonNameTextView"
@@ -33,12 +35,19 @@
         <TextView
             android:id="@+id/serialNameTextView"
             style="@style/Text.Purple.Bold"
+            android:layout_width="0dp"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:gravity="right"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:scrollHorizontally="true"
+            android:singleLine="true"
             android:text="@{season.title}"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintLeft_toRightOf="@+id/seasonNameTextView"
             app:layout_constraintRight_toLeftOf="@id/arrowImageView"
+            app:layout_constraintTop_toTopOf="parent"
             tools:text="فصل اول" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -48,9 +57,9 @@
             android:layout_marginLeft="@dimen/margin_padding_tiny"
             android:layout_marginRight="@dimen/margin_padding_normal"
             android:rotation="180"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:srcCompat="@drawable/ic_edit_profile_arrow" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

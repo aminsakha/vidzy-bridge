@@ -4,12 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.PersistableBundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -19,18 +17,17 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.util.extension.dpToPx
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.orientationInitialization
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.fragment.HomeFragment
@@ -61,6 +58,9 @@ class MainActivity : BaseActivity() {
         const val PAGE_STATE_KEY = "page_state_key"
 
 
+        const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
+
+
         fun showDownloadPage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
@@ -81,7 +81,6 @@ class MainActivity : BaseActivity() {
 
 
     private var backedOnce = false
-    private var allowToShowPromotionDialog = true
 
     private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
 
@@ -91,30 +90,35 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
-        handleIntentData(intent)
+        // Handle intent only if not restoring
+        if (savedInstanceState == null) {
+            handleIntentData(intent)
+        }
+
         initView()
         initObservers()
     }
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }
 
     private fun initView() {
 
-        homeIconViewList.add(0, binding.btnShowProfile)
-        homeIconBackgroundViewList.add(0, binding.profileSelectedBackground)
-        homeIconViewList.add(1, binding.btnShowHome)
-        homeIconBackgroundViewList.add(1, binding.homeSelectedBackground)
-        homeIconViewList.add(2, binding.btnShowDownloads)
-        homeIconBackgroundViewList.add(2, binding.downloadsSelectedBackground)
+        homeIconViewList.add(0, binding.btnShowHome)
+        homeIconBackgroundViewList.add(0, binding.homeSelectedBackground)
+        homeIconViewList.add(1, binding.btnShowDownloads)
+        homeIconBackgroundViewList.add(1, binding.downloadsSelectedBackground)
+        homeIconViewList.add(2, binding.btnShowProfile)
+        homeIconBackgroundViewList.add(2, binding.profileSelectedBackground)
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
+            binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
             onRenewalClick = {
                 usageTimerViewModel.clickOnRenewalTimerDialog()
@@ -123,63 +127,29 @@ class MainActivity : BaseActivity() {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
-        viewModel.checkProgressiveDownloaderFiles(this)
-
-        binding.btnShowProfile.setTvFocusableChange()
-
-        /*        // searchBox
-                btnShowSearchBox.setTvFocusableChange()
-                btnShowSearchBox.setVidzyClickListener {
-                    viewModel.sendClickOnSearchIconHomePage()
-                    SearchActivity.showSearch(this)
-                }*/
-
-        // collection
-        /*        btnShowCollection.setTvFocusableChange()
-                btnShowCollection.setVidzyClickListener {
-                    viewModel.sendClickOnCollectionIconHomePage()
-                    showCollectionActivity()
-                }*/
-
-        //film products
-        /*        btnShowFilms.setTvFocusableChange()
-                btnShowFilms.setVidzyClickListener {
-                    viewModel.sendClickOnFilmIconHomePage()
-                    FilmsActivity.showMoviesActivity(this)
-                }*/
 
         //downloads
-        binding.btnShowDownloads.setTvFocusableChange()
         binding.btnShowDownloads.setVidzyClickListener {
-            viewModel.clickOnDownloadIconHomePage()
-            if (!viewModel.isDownloadsPageState())
+            if (!viewModel.isDownloadsPageState()) {
+                viewModel.clickOnDownloadIconHomePage()
                 viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+            }
+
         }
 
         binding.btnShowProfile.setVidzyClickListener {
-            if (!viewModel.isProfilePageState())
+            if (!viewModel.isProfilePageState()) {
+                viewModel.clickOnProfileIconHomePage()
                 viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
+            }
         }
 
         binding.btnShowHome.setVidzyClickListener {
-            if (!viewModel.isHomePageState())
+            if (!viewModel.isHomePageState()) {
+                viewModel.clickOnHomeIconNavigation()
                 viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+            }
         }
-
-        //home lists
-        initHomeList()
-
-        // check subscription
-        subscriptionViewModel.loadSubscriptionsPlans(false)
-
-    }
-
-    private fun showCollectionActivity() {
-        startActivity(Intent(this, CollectionActivity::class.java))
-    }
-
-    private fun initHomeList() {
-
 
     }
 
@@ -198,7 +168,7 @@ class MainActivity : BaseActivity() {
 
         subscriptionViewModel.getMarketPurchaseToken().observe(this) {
             it?.let { token ->
-                if (token.isNotEmpty()) {
+                if (token.isNotEmpty() && viewModel.hasPremiumService.value == false) {
                     subscriptionViewModel.getMarketSelectedModel()
                     subscriptionViewModel.handleMarketPurchaseVerification(this, it)
                 }
@@ -216,6 +186,8 @@ class MainActivity : BaseActivity() {
                         false
                     )
                 }
+
+                else -> {}
             }
         }
 
@@ -223,12 +195,18 @@ class MainActivity : BaseActivity() {
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {
                     animateSelectedNavIcon(binding.btnShowHome)
-                    showFragment(HomeFragment())
+                    showFragment(HomeFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated))
                 }
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(ProfileFragment())
+                    showFragment(
+                        ProfileFragment().setValues(
+                            viewModel.zypodCollaborationSubscriptionActivated,
+                            userSwitched = {
+                                viewModel.getProfile()
+                            })
+                    )
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
@@ -242,6 +220,7 @@ class MainActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.renewalButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -258,17 +237,15 @@ class MainActivity : BaseActivity() {
         }
 
 
-        /*        viewModel.hasPremiumService.observe(this) {
-                    if (it)
-                        btnShowPremium.gone()
-                    else
-                        btnShowPremium.show()
-                }*/
-
-
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
                 resetApp()
+            }
+        }
+
+        viewModel.needForceLogout.observe(this) { loggedOut ->
+            if (loggedOut) {
+                showMustLogOutDialog()
             }
         }
 
@@ -284,28 +261,18 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.profileUpdated.observe(this) { user ->
-            binding.btnShowProfile.layoutParams.width = binding.btnShowHome.width
-            binding.btnShowProfile.layoutParams.height = binding.btnShowHome.height
+            binding.btnShowProfile.setPadding(
+                resources.getDimension(R.dimen.margin_padding_very_tiny).toInt()
+            )
             binding.btnShowProfile.loadAvatar(user.avatar)
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-            Handler(Looper.getMainLooper()).postDelayed({
-                messageEvent.showToast(this)
-            }, TOAST_DELAY_TIME)
-        }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-/*            if (notLoggedIn) {
-//                setDefaultIconToAvatar()
-                btnShowProfile.setVidzyClickListener {
-                    showLoginActivity(true)
-                }
-            } else {
-                btnShowProfile.setVidzyClickListener {
-                    ProfileActivity.showProfile(this)
-                }
-            }*/
+            lifecycleScope.launch {
+                delay(TOAST_DELAY_TIME)
+                messageEvent.showToast(this@MainActivity)
+            }
         }
 
         // show update app dialog
@@ -337,7 +304,9 @@ class MainActivity : BaseActivity() {
 
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
-            if (allowToShowPromotionDialog) {
+            Logger.d("promotionReady", " promotion is :${promotionModel.title}")
+            viewModel.showPromotionBannerEvent()
+            if (!isLandscapeDevice())
                 DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
                     if (!link.isNullOrEmpty()) {
                         if (link.contains(DEEPLINK_DOMAIN)) {
@@ -357,9 +326,17 @@ class MainActivity : BaseActivity() {
                 }, onDismiss = {
                     // do nothing
                     viewModel.resumeBackgroundMusicState()
+                }, onEndPromotionBanner = {
+                    viewModel.endPromotionVideoBannerEvent()
                 })
-            }
 
+        }
+
+        // zypod collaboration
+        viewModel.zypodCollaborationSubscriptionActivated.observe(this) { active ->
+            if (active) {
+                DialogManager.showActivatedZypodSubscriptionDialog(this, onCloseClicked = {})
+            }
         }
 
     }
@@ -394,6 +371,11 @@ class MainActivity : BaseActivity() {
                     }
                 }
             }
+
+            with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
+                if (this)
+                    viewModel.mustCheckAuthorizedChildren()
+            }
         }
 
 
@@ -406,13 +388,12 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showFragment(fragment: BaseFragment) {
-        removeSystemUi(window)
         showFragment(fragment, R.id.homeContentFrame, false)
     }
 
     private fun animateSelectedNavIcon(selectedView: View) {
 
-        var selectedViewPosition = 0
+        var selectedViewPosition: Int? = null
 
         homeIconViewList.forEachIndexed { index, view ->
             if (view.id != selectedView.id) {
@@ -427,10 +408,12 @@ class MainActivity : BaseActivity() {
         }
 
         try {
-            YoYo.with(Techniques.ZoomIn).duration(400).playOn(selectedView)
-            homeIconBackgroundViewList[selectedViewPosition].show()
-            YoYo.with(Techniques.ZoomIn).duration(400)
-                .playOn(homeIconBackgroundViewList[selectedViewPosition])
+            selectedViewPosition?.let {
+                YoYo.with(Techniques.ZoomIn).duration(400).playOn(selectedView)
+                homeIconBackgroundViewList[it].show()
+                YoYo.with(Techniques.ZoomIn).duration(400)
+                    .playOn(homeIconBackgroundViewList[it])
+            }
             //todo , yoyo for background
         } catch (e: Exception) {
             Logger.d("${e.message}")
@@ -439,18 +422,25 @@ class MainActivity : BaseActivity() {
 
     }
 
+    private fun showMustLogOutDialog() {
+        DialogManager.showMustLogOutDialog(
+            this,
+            getString(R.string.activity_main_must_logout_authorized_children),
+            onLogoutClicked = {},
+            onDismiss = {
+                viewModel.logout()
+            })
+    }
+
 
     override fun onResume() {
         super.onResume()
 
-        Logger.d("javad", "onResume")
-
-        allowToShowPromotionDialog = true
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.loadHomeData()
-        viewModel.checkForUpdate(this)
+        viewModel.checkForSubscriptionAndAppUpdate(this)
         viewModel.checkFirstTimeGettingPatentSetting()
+        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onStart() {
@@ -459,18 +449,15 @@ class MainActivity : BaseActivity() {
 
     override fun onStop() {
         super.onStop()
-        allowToShowPromotionDialog = false
     }
 
     override fun onPause() {
         super.onPause()
-        allowToShowPromotionDialog = false
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         viewModel.stopMainInto()
-        allowToShowPromotionDialog = false
+        super.onDestroy()
     }
 
     override fun onBackPressed() {
@@ -487,14 +474,6 @@ class MainActivity : BaseActivity() {
         }
 
 
-    }
-
-    private fun setDefaultIconToAvatar() {
-//        userAvatar.setIcon(R.mipmap.ic_default_avatar)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle, outPersistentState: PersistableBundle) {
-//        super.onSaveInstanceState(outState, outPersistentState)
     }
 
 

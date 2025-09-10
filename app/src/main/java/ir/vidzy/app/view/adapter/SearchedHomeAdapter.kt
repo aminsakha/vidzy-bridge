@@ -4,12 +4,9 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.databinding.RowFilmItemBinding
 import ir.vidzy.app.databinding.RowSearchedVideoItemBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.GlideApp
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class SearchedHomeAdapter(
@@ -53,7 +50,6 @@ class SearchedHomeAdapter(
                 binding.tittleTextView.text = "سینمایی :"
 
             binding.executePendingBindings()
-            binding.root.setTvFocusableChange()
             binding.root.setVidzyClickListener { onClick(video) }
         }
     }

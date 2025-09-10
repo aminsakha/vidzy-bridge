@@ -13,12 +13,9 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySettingBinding
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.orientationInitialization
-import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
-import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.fragment.SettingBaseFragment
 import ir.vidzy.app.view.fragment.SettingChangePasswordFragment
 import ir.vidzy.app.view.fragment.SettingEnterPasswordFragment
@@ -27,7 +24,7 @@ import ir.vidzy.app.view.fragment.SettingUsageTimerFragment
 import ir.vidzy.app.viewmodel.SettingViewModel
 
 @AndroidEntryPoint
-class SettingActivity : AppCompatActivity() {
+class SettingActivity : BaseActivity() {
 
 
     private var currentActivityType = SETTING_TYPE_WITHOUT_PASS
@@ -66,9 +63,10 @@ class SettingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
         binding = ActivitySettingBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
 
         handleIntentData()
         initViews()
@@ -119,9 +117,10 @@ class SettingActivity : AppCompatActivity() {
                 SettingViewModel.SettingDialogState.FINISH -> {
                     binding.promotionContent.gone()
                     binding.transparentView.gone()
-                    removeSystemUi(window)
                     settingViewModel.getUserSettings()
                 }
+
+                else -> {}
             }
         }
 
@@ -180,7 +179,6 @@ class SettingActivity : AppCompatActivity() {
 
 
 
-        binding.btnSetPassword.setTvFocusableChange()
         binding.btnSetPassword.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnSetPassword)) {
                 settingViewModel.clickOnSetPasswordIcon()
@@ -190,12 +188,10 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnClose.setTvFocusableChange()
         binding.btnClose.setVidzyClickListener {
             finish()
         }
 
-        binding.btnShowReposts.setTvFocusableChange()
         binding.btnShowReposts.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnShowReposts)) {
                 settingViewModel.clickOnReportIcon()
@@ -206,7 +202,6 @@ class SettingActivity : AppCompatActivity() {
 
         }
 
-        binding.btnUsageTimer.setTvFocusableChange()
         binding.btnUsageTimer.setVidzyClickListener {
             if (isAlreadyNotSelected(binding.btnUsageTimer)) {
                 settingViewModel.clickOnTimerIcon()
@@ -216,7 +211,6 @@ class SettingActivity : AppCompatActivity() {
             }
         }
 
-        binding.toolBar.backButton.setTvFocusableChange()
         binding.toolBar.backButton.setVidzyClickListener {
             onBackPressed()
         }
@@ -301,6 +295,5 @@ class SettingActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        removeSystemUi(window)
     }
 }

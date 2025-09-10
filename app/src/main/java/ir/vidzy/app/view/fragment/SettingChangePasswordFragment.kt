@@ -59,7 +59,7 @@ class SettingChangePasswordFragment : BaseFragment() {
             if (event != null && event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
                 // hide virtual keyboard
                 val imm =
-                    context!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.hideSoftInputFromWindow(binding.passwordEditText.getWindowToken(), 0)
                 return@OnEditorActionListener true
             }
@@ -70,7 +70,7 @@ class SettingChangePasswordFragment : BaseFragment() {
             if (event != null && event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
                 // hide virtual keyboard
                 val imm =
-                    context!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.hideSoftInputFromWindow(binding.previousPasswordEditText.getWindowToken(), 0)
                 return@OnEditorActionListener true
             }
@@ -81,7 +81,7 @@ class SettingChangePasswordFragment : BaseFragment() {
             if (event != null && event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_ENTER) {
                 // hide virtual keyboard
                 val imm =
-                    context!!.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.hideSoftInputFromWindow(binding.confirmPasswordEditText.getWindowToken(), 0)
                 return@OnEditorActionListener true
             }

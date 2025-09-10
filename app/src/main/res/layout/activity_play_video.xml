@@ -21,11 +21,11 @@
         android:id="@+id/videoImage"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintDimensionRatio="16:9"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintDimensionRatio="16:9" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 
     <com.google.android.exoplayer2.ui.PlayerView
@@ -34,15 +34,71 @@
         android:layout_height="0dp"
         android:background="@color/black_transparent_10"
         app:auto_show="true"
+        android:keepScreenOn="true"
         app:controller_layout_id="@layout/player_control_view"
-        app:use_controller="true"
-        app:resize_mode="fill"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:resize_mode="fill"
+        app:use_controller="true" />
+
+    <View
+        android:id="@+id/playerHeaderShadow"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_player_header"
+        android:visibility="visible"
+        app:layout_constraintHeight_percent=".3"
+        app:layout_constraintLeft_toLeftOf="@id/exoPlayerView"
+        app:layout_constraintRight_toRightOf="@id/exoPlayerView"
+        app:layout_constraintTop_toTopOf="@id/exoPlayerView" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/videoNameTextView"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:layout_marginRight="@dimen/margin_padding_xSmall"
+        app:layout_constraintRight_toRightOf="@id/exoPlayerView"
+        app:layout_constraintTop_toTopOf="@id/exoPlayerView" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/backButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xSmall"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/ic_back_transparent" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/internetStateTextView"
+        style="@style/Text.Purple"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:paddingLeft="@dimen/margin_padding_tiny"
+        android:paddingRight="@dimen/margin_padding_tiny"
+        android:paddingTop="@dimen/margin_padding_very_tiny"
+        android:paddingBottom="@dimen/margin_padding_very_tiny"
+        android:visibility="visible"
+        app:layout_constraintBottom_toBottomOf="@id/backButton"
+        app:layout_constraintLeft_toRightOf="@id/backButton"
+        app:layout_constraintTop_toTopOf="@id/backButton" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/headerGroupIds"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:constraint_referenced_ids="playerHeaderShadow,videoNameTextView,internetStateTextView,backButton" />
 
 
+
+    <!--Ads Action-->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/actionLinkButton"
         android:layout_width="wrap_content"
@@ -51,7 +107,9 @@
         android:layout_marginBottom="@dimen/margin_padding_xTiny"
         android:background="@drawable/bg_skipp_icon"
         android:elevation="@dimen/margin_padding_huge"
-        android:visibility="visible"
+        android:visibility="gone"
+        android:focusableInTouchMode="false"
+        android:focusable="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent">
 
@@ -61,6 +119,8 @@
             android:layout_height="@dimen/single_ads_height"
             android:layout_marginRight="@dimen/margin_padding_tiny"
             android:clickable="false"
+            android:focusableInTouchMode="false"
+            android:focusable="false"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent"
@@ -72,6 +132,8 @@
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:focusableInTouchMode="false"
+            android:focusable="false"
             android:elevation="@dimen/margin_padding_huge"
             android:text="@string/single_action_link"
             android:textColor="@color/white"
@@ -84,6 +146,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
+    <!--Ads Action-->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/skippButton"
         android:layout_width="wrap_content"
@@ -94,7 +157,7 @@
         android:clickable="false"
         android:elevation="@dimen/margin_padding_huge"
         android:focusableInTouchMode="false"
-        android:visibility="visible"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent">
 
@@ -102,6 +165,8 @@
             android:id="@+id/imageViewSkip"
             android:layout_width="@dimen/single_skipp_ads_width"
             android:layout_height="@dimen/single_skipp_ads_height"
+            android:focusableInTouchMode="false"
+            android:focusable="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -113,6 +178,8 @@
             android:layout_marginLeft="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
             android:clickable="false"
+            android:focusableInTouchMode="false"
+            android:focusable="false"
             android:elevation="@dimen/margin_padding_huge"
             android:text="@string/single_ads_text"
             android:textColor="@color/white"
@@ -129,12 +196,12 @@
         android:id="@+id/registerAgainButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:srcCompat="@drawable/ic_register_retry"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:srcCompat="@drawable/ic_register_retry" />
 
 
     <View
@@ -143,8 +210,9 @@
         android:layout_height="@dimen/margin_padding_huge"
         android:clickable="true"
         android:elevation="@dimen/margin_padding_xLarge"
-        android:focusable="true"
-        android:visibility="gone"
+        android:focusable="false"
+        android:focusableInTouchMode="false"
+        android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent" />
 
     <com.airbnb.lottie.LottieAnimationView
@@ -156,6 +224,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:lottie_rawRes="@raw/loading_white" />
+
+    <!--timer locker-->
+    <include
+        android:id="@+id/usageTimerLockView"
+        layout="@layout/activity_base_timer_is_finished"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:elevation="@dimen/margin_padding_xxxNormal"
+        android:visibility="visible" />
 
 
 

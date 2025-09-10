@@ -11,7 +11,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySplashBinding
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.orientationInitialization
+import ir.vidzy.app.util.extension.getUserDeviceType
 import ir.vidzy.app.viewmodel.SplashViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -25,17 +25,31 @@ class SplashActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = orientationInitialization()
+
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
 
         initViews()
+        initObservers()
+    }
+
+    private fun initObservers() {
+        viewModel.finishActivity.observe(this) { finish ->
+            if (finish)
+                startMainActivityFromSplash()
+        }
     }
 
     override fun onStart() {
         super.onStart()
 
         viewModel.resetUpdateCheckFlag()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.sendScreenViewEvent(this::class.simpleName)
     }
 
     override fun onStop() {
@@ -45,21 +59,32 @@ class SplashActivity : BaseActivity() {
     private fun initViews() {
         binding.txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
+        viewModel.sendDeviceTypeEvent(getUserDeviceType().name)
+
         lifecycleScope.launch {
             MusicManager.getInstance().playSplashSound(this@SplashActivity)
 
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.txtVersions)
 
+            viewModel.startFinishTimer()
             delay(6000)
             MusicManager.getInstance().stopSplashSound()
-            startMainActivity()
+            startMainActivityFromSplash()
         }
     }
 
-    private fun startMainActivity() {
-        startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+    private fun startMainActivityFromSplash() {
+        viewModel.finishTimerJob?.cancel()
+        val intent = Intent(this@SplashActivity, MainActivity::class.java)
+        intent.putExtra(MainActivity.IS_FROM_SPLASH_SCREEN, true)
+        startActivity(intent)
         finish()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        viewModel.finishTimerJob?.cancel()
     }
 
 }

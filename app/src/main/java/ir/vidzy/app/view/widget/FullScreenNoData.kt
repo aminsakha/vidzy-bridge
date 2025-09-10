@@ -9,9 +9,6 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import kotlinx.android.synthetic.main.widget_no_data.view.btnNoDataAction
-import kotlinx.android.synthetic.main.widget_no_data.view.txtTitle
-import kotlinx.android.synthetic.main.widget_no_data_fullscreen.view.*
 
 class FullScreenNoData : FrameLayout {
 
@@ -40,13 +37,13 @@ class FullScreenNoData : FrameLayout {
     }
 
     private fun initialView() {
-        btnNoDataAction.setVidzyClickListener {
+/*        btnNoDataAction.setVidzyClickListener {
             buttonClickListener?.onClick(btnNoDataAction)
         }
 
         btnBack.setVidzyClickListener {
             backClickListener?.onClick(btnBack)
-        }
+        }*/
     }
 
     /**
@@ -65,7 +62,7 @@ class FullScreenNoData : FrameLayout {
         backClickListener: OnClickListener?,
         actionVisibility: Boolean = true
     ) {
-        imgBackground.visibility = VISIBLE
+/*        imgBackground.visibility = VISIBLE
         imgBackground.setImageResource(icon)
         txtTitle.text = context.getString(title)
         txtTitle.visibility = VISIBLE
@@ -75,7 +72,7 @@ class FullScreenNoData : FrameLayout {
         if (actionVisibility)
             btnNoDataAction.visibility = VISIBLE
         else
-            btnNoDataAction.visibility = INVISIBLE
+            btnNoDataAction.visibility = INVISIBLE*/
 
 
     }

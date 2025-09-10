@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="ir.vidzy.app">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <queries>
         <intent>
@@ -24,6 +23,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <application
         android:name=".VidzyApp"
@@ -41,33 +41,44 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
+            android:name=".view.activity.PurchaseHistoryActivity"
+            android:exported="false"
+            android:theme="@style/Vidzy.Activity"
+            />
+        <activity
             android:name=".view.activity.PlayVideoActivity"
             android:exported="false"
-            android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.EditProfileActivity"
-            android:exported="false" />
+            android:screenOrientation="landscape"
+            />
         <activity
             android:name=".view.activity.VidzyInformationActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Vidzy.Activity"
+            />
         <activity
             android:name=".view.activity.FavouritesActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Vidzy.Activity"
+            />
         <activity
             android:name=".view.activity.FilmsActivity"
-            android:exported="false">
+            android:configChanges="orientation|screenSize"
+            android:theme="@style/Vidzy.Activity"
+            android:exported="true">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
             android:name=".view.activity.SettingActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Vidzy.Activity"
+            />
         <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:theme="@style/Vidzy.Splash">
+            android:theme="@style/Vidzy.FullScreen.Splash"
+            >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -77,7 +88,9 @@
         </activity>
         <activity
             android:name=".view.activity.MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Vidzy.Activity"
+            android:launchMode="singleTask">
             <intent-filter
                 android:autoVerify="true"
                 android:label="@string/app_name">
@@ -99,16 +112,24 @@
             android:theme="@style/Vidzy" />
         <activity
             android:name=".view.activity.SubscriptionActivity"
-            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateHidden" />
-        <activity android:name=".view.activity.GridVideoListActivity" />
-        <activity android:name=".view.activity.SerialActivity" />
+        <activity android:name=".view.activity.GridVideoListActivity"
+            android:theme="@style/Vidzy.Activity"
+            />
+        <activity
+            android:name=".view.activity.SerialActivity"
+            android:windowSoftInputMode="adjustPan"
+            android:theme="@style/Vidzy.Activity"
+            android:exported="true"/>
         <activity
             android:name=".view.activity.LoginActivity"
             android:launchMode="singleTop"
+            android:theme="@style/Vidzy.Activity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity
             android:name=".view.activity.SingleVideoActivity"
+            android:windowSoftInputMode="adjustPan"
+            android:theme="@style/Vidzy.Activity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:usesCleartextTraffic="true">
@@ -128,7 +149,7 @@
         <activity
             android:name=".view.activity.CollectionActivity"
             android:exported="false"
-            android:screenOrientation="portrait" /> <!-- file provider -->
+            android:windowSoftInputMode="stateAlwaysHidden" /> <!-- file provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"
@@ -146,7 +167,10 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
-        <service android:name=".util.downloader.DownloadForegroundService" />
+        <service
+            android:name=".util.downloader.DownloadForegroundService"
+            android:foregroundServiceType="specialUse"
+            android:label="Service" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

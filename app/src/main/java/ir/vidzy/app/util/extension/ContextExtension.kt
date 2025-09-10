@@ -3,8 +3,6 @@ package ir.vidzy.app.util.extension
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -48,24 +46,23 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
 
 
-
 /**
  * Screen Orientation
  */
 
-fun Context.isTablet(context: Context): Boolean {
+/*fun Context.isTablet(context: Context): Boolean {
     return ((context.resources.configuration.screenLayout
             and Configuration.SCREENLAYOUT_SIZE_MASK)
             >= Configuration.SCREENLAYOUT_SIZE_LARGE)
-}
+}*/
 
-fun Context.orientationInitialization(): Int {
+/*fun Context.orientationInitialization(): Int {
     return if (isTablet(this)) {
         ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
     } else {
         ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     }
-}
+}*/
 
 
 /**
@@ -114,9 +111,27 @@ fun Activity.getDeviceSizeCategory(): DeviceSize {
         DeviceSize.PHONE_SMALL
 }
 
-fun Activity.isTablet(): Boolean = this.getDeviceSizeCategory() == DeviceSize.TABLET
+enum class UserDeviceType { TV, TABLET, PHONE }
 
-fun Activity.isSmallPhone(): Boolean = this.getDeviceSizeCategory() == DeviceSize.PHONE_SMALL
+fun Activity.getUserDeviceType(): UserDeviceType {
+    val configuration = resources.configuration
+    val screenWidthDp = configuration.screenWidthDp
+    return when {
+        screenWidthDp < 600 -> UserDeviceType.PHONE
+        screenWidthDp in 600..699 -> UserDeviceType.TABLET
+        else -> {
+            UserDeviceType.TV
+        }
+    }
+}
+
+fun Activity.isLandscapeDevice(): Boolean = isTVDevice()
+
+fun Activity.isPhoneDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.PHONE
+
+fun Activity.isTVDevice(): Boolean = BuildConfig.FLAVOR == "tv"
+
+fun Activity.isTabletDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.TABLET
 
 
 /**

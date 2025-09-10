@@ -9,7 +9,6 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
-import okhttp3.internal.wait
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -20,6 +19,8 @@ class VideoDataSource @Inject constructor(
 ) {
 
     fun getToken(): String? = vidzyPreferences.userToken
+
+    fun isUserLogin() = vidzyPreferences.isUserLoggedIn()
 
     suspend fun refreshToken(): Result<String> {
         if (vidzyPreferences.refreshToken.isNullOrEmpty())
@@ -253,23 +254,26 @@ class VideoDataSource @Inject constructor(
         videoId: Long,
         flavor: String,
     ): Result<Stream> {
+
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         return when (val response =
             videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
+                    val userToken = vidzyPreferences.userToken
                     userToken?.let {
-                        return Result.Success(
+                        Result.Success(
                             item.toDomain(
                                 it,
                                 vidzyPreferences.defaultVideoQuality
                             )
                         )
                     } ?: kotlin.run {
-                        return Result.Error(Error.Unknown)
+                        Result.Error(Error.Unknown)
                     }
-                }
-                Result.Error(Error.Unknown)
+                } ?: run { Result.Error(Error.Unknown) }
             }
 
             is NetworkResponse.ApiError -> {
@@ -287,39 +291,6 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun changeVideoForStream(produceLink: String, videoId: Long): Result<Stream> {
-        return when (val response =
-            videoApiService.changeVideo(produceLink, videoId, getDefaultQuality())) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken ?: vidzyPreferences.guestToken
-
-                    userToken?.let {
-                        return Result.Success(
-                            item.toDomain(
-                                it,
-                                vidzyPreferences.defaultVideoQuality
-                            )
-                        )
-                    } ?: kotlin.run {
-                        return Result.Error(Error.Unknown)
-                    }
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
-    }
 
     private fun calculateOffsetFromPageNum(page: Int, pageSize: Int = 50): Int {
         return if (page - 1 == 0) {
@@ -357,45 +328,6 @@ class VideoDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
 
-        }
-    }
-
-    suspend fun getVideoStreamState(videoHash: String): Result<StreamState> {
-        return when (val response = videoApiService.getVideoStreamState(videoHash)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    if (it.isNotEmpty()) {
-                        val newList = it.map { item -> item.toDomain() }
-                        val hlsStreamState =
-                            newList.find { item -> item.streamType == StreamType.HLS && item.segmentStatus == "DONE" }
-                        val mpegStreamState =
-                            newList.find { item -> item.streamType == StreamType.MPEG_DASH && item.segmentStatus == "DONE" }
-
-                        hlsStreamState?.let { streamState ->
-                            return Result.Success(streamState)
-                        } ?: kotlin.run {
-                            mpegStreamState?.let {
-                                return Result.Success(mpegStreamState)
-                            } ?: kotlin.run {
-                                Result.Error(Error.NotFound)
-                            }
-                        }
-                    }
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
         }
     }
 
@@ -536,6 +468,124 @@ class VideoDataSource @Inject constructor(
 
             else -> {
                 Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    /**
+     * activity info
+     */
+
+    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> {
+        return when (val response = videoApiService.getUserActivityInfo(entityId)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(it.toDomain())
+                } ?: kotlin.run {
+                    Result.Error(Error.NotFound)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun likeProduct(postId: Long): Result<Unit> {
+        when (val response = videoApiService.likeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return Result.Success(Unit)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun removeLikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        when (val response = videoApiService.removeLikeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return Result.Success(Unit)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun dislikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        when (val response = videoApiService.dislikeProduct(postId)) {
+            is NetworkResponse.Success -> {
+
+                return Result.Success(Unit)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    suspend fun removeDislikeProduct(
+        postId: Long
+    ): Result<Unit> {
+        when (val response = videoApiService.removeDislikeProduct(postId)) {
+            is NetworkResponse.Success -> {
+                return Result.Success(Unit)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
             }
         }
     }

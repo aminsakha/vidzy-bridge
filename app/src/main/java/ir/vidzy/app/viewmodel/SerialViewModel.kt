@@ -4,15 +4,19 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
+import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.SeasonModel
 import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.delay
@@ -23,6 +27,7 @@ import javax.inject.Inject
 class SerialViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -31,9 +36,18 @@ class SerialViewModel @Inject constructor(
     val videosEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     val serial: MutableLiveData<VideoModel> = MutableLiveData()
 
+    val activityInfoModel: MutableLiveData<ActivityInfoModel> = MutableLiveData()
+    val isActivityInfoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
 
 
     fun isDataLoaded() = !seasons.value.isNullOrEmpty()
+
+    fun getSerialId() = this.serialId
+
+    fun isUserActivityDataLoaded() = this.activityInfoModel.value != null
+
+
+    fun getEntityId() = serial.value?.entityId
 
     init {
         seasons.value = arrayListOf()
@@ -45,10 +59,11 @@ class SerialViewModel @Inject constructor(
     }
 
 
-
     fun reloadData() {
-            getAllSeasonsAndEpisodes()
+        getAllSeasonsAndEpisodes()
     }
+
+    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
 
 
     private fun getAllSeasonsAndEpisodes() {
@@ -65,6 +80,8 @@ class SerialViewModel @Inject constructor(
                     is Result.Success -> {
                         seasons.value =
                             response.data.map { it.toPresentation() }.toMutableList()
+
+                        getActivityInfo()
                     }
 
                     is Result.Error -> {
@@ -96,6 +113,7 @@ class SerialViewModel @Inject constructor(
         }
     }
 
+
     /**
      * send firebase events
      */
@@ -107,9 +125,99 @@ class SerialViewModel @Inject constructor(
         eventManager.openCollectionEvent(title)
     }
 
-    private fun sendOpenSeasonEpisodesEvent(title: String) {
-        eventManager.openSeasonEvent(title)
+    fun clickOnSeasonDetail(name: String) {
+        eventManager.clickOnSeasonDetail(name)
     }
 
+    fun autoPlayTeaser(name: String) {
+        eventManager.autoPlayTeaser(name)
+    }
+
+
+    /**
+     * activity info
+     */
+
+    fun getActivityInfo() {
+        isActivityInfoIsLoading.value = true
+        serial.value?.let {
+            viewModelScope.launch {
+                when (val result = videoRepositoryUseCase.getUserActivityInfo(it.entityId)) {
+                    is Result.Success -> {
+                        activityInfoModel.value = result.data.toPresentation()
+                        isActivityInfoIsLoading.value = false
+                    }
+
+                    else -> {
+                        isActivityInfoIsLoading.value = false
+                    }
+                }
+            }
+
+        }
+    }
+
+
+    fun likeOrRemoveProduct() {
+        if (isLoggedIn()) {
+            activityInfoModel.value?.let { activityInfoModel ->
+                viewModelScope.launch {
+                    when (val result =
+                        if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
+                            activityInfoModel.postId
+                        ) else videoRepositoryUseCase.likeProduct(
+                            activityInfoModel.postId
+                        ).also { isActivityInfoIsLoading.value = false }) {
+                        is Result.Success -> {
+                            if (activityInfoModel.liked)
+                                activityInfoModel.removeLike()
+                            else
+                                activityInfoModel.like()
+
+                            this@SerialViewModel.activityInfoModel.value = activityInfoModel
+                        }
+
+                        is Result.Error -> {
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
+                }
+            }
+        } else {
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
+        }
+    }
+
+
+    fun dislikeOrRemoveProduct() {
+        if (isLoggedIn()) {
+            activityInfoModel.value?.let { activityInfoModel ->
+                viewModelScope.launch {
+                    when (val result =
+                        if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
+                            activityInfoModel.postId
+                        ) else videoRepositoryUseCase.dislikeProduct(
+                            activityInfoModel.postId
+                        )
+                            .also { isActivityInfoIsLoading.value = false }) {
+                        is Result.Success -> {
+                            if (activityInfoModel.disliked)
+                                activityInfoModel.removeDisLike()
+                            else
+                                activityInfoModel.disLike()
+
+                            this@SerialViewModel.activityInfoModel.value = activityInfoModel
+                        }
+
+                        is Result.Error -> {
+                            errorEvent.value = result.error.toEvent()
+                        }
+                    }
+                }
+            }
+        } else {
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
+        }
+    }
 
 }

@@ -7,55 +7,33 @@ import ir.vidzy.domain.model.*
  * Profile
  */
 
-internal fun ConfirmOTPResponse.toDomain(): User {
+internal fun ChildLoginResponse.toDomain(phoneNumber: String): User {
     return User(
-        userId = userId,
-        token = accessToken,
+        ssoId = ssoId.toLong(),
         username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        avatar = null,
-        age = 1
+        name = name,
+        avatar = image,
+        age = age,
+        gender = gender,
+        userType = UserType.CHILD,
+        isAuthorized = true,
+        phoneNumber = phoneNumber,
+        isCached = false
     )
 }
 
-internal fun CreateChildResponse.toDomain(): User {
+internal fun UserResponse.toDomain(isCached: Boolean): User {
     return User(
-        userId = userId,
-        token = accessToken,
-        username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        avatar = null,
-        age = 1
-    )
-}
-
-
-internal fun ChildLoginResponse.toDomain(): User {
-    return User(
-        userId = userId,
-        token = accessToken,
-        username = username,
-        nickName = null,
-        firstName = null,
-        lastName = null,
-        avatar = null,
-        age = 1
-    )
-}
-
-internal fun DependentUsersResponse.toDomain(): DependentUser {
-    return DependentUser(
         ssoId = ssoId,
         username = username,
-        active = active,
-        avatar = avatar,
-        nickname = nickname,
-        privateInfo = privateInfo,
-        userId = userId
+        age = age,
+        name = name,
+        avatar = image,
+        gender = gender,
+        userType = UserType.CHILD,
+        isAuthorized = authorized,
+        isCached = isCached,
+        phoneNumber = null
     )
 }
 
@@ -87,7 +65,7 @@ internal fun AvatarItem.toDomain(): Avatar {
  * Serial, Season, Episode
  */
 
-internal fun SerialItem.toDomain(hasSubscription: Boolean): Serial {
+internal fun SerialItem.toDomain(): Serial {
     return Serial(
         postId = postId,
         entityId = entityId,
@@ -142,6 +120,7 @@ internal fun HomePageListItem.toDomain(): VideoGroup {
 internal fun HomePageItem.toDomain(): HomeGroup {
     return HomeGroup(
         title,
+        categoryImageHash = categoryImageHash,
         items = homeItems?.map { it.toDomain() } ?: kotlin.run { arrayListOf() },
         type = when (englishTitle) {
             "mainPageBanners" -> HomeProductType.Banners
@@ -311,7 +290,7 @@ internal fun VoucherItem.toDomain(): Voucher {
         hash,
         name,
         discountPercentage,
-        ignoreSubscriptionPlans?.map { item -> item.planProductId }.toMutableList()
+        ignoreSubscriptionPlans.map { item -> item.planProductId }.toMutableList()
     )
 }
 
@@ -319,6 +298,50 @@ internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boole
     return UsageSubscriptionStatus(
         isCandidForPurchase && !isEndDialogShowedBefore,
         isCandidForReserve
+    )
+}
+
+internal fun PurchaseHistoryResponse.toDomain(): PurchaseHistory {
+    return PurchaseHistory(
+        id = id,
+        status = status,
+        plan = plan.toDomain(),
+        fromDate = fromDate,
+        toDate = toDate,
+        invoiceInfo = invoiceInfo?.get(0)?.toDomain(), parentSsoId = parentSsoId
+    )
+}
+
+
+internal fun PurchaseItem.toDomain(): Purchase {
+    return Purchase(
+        id,
+        productId,
+        periodTypeCode,
+        periodCount,
+        name,
+        price,
+        taxRate,
+        cafeBazarProductId,
+        myketProductId,
+        imageHash,
+        description
+    )
+}
+
+
+internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
+    return InvoiceInfo(
+        invoiceId,
+        paymentBillNumber,
+        paymentDate,
+        totalAmount,
+        payableAmount,
+        totalAmountWithoutDiscount,
+        payed,
+        canceled,
+        voucherHash,
+        canceledDate
     )
 }
 
@@ -400,4 +423,12 @@ internal fun UserSetting.toData(): SettingItem {
         periodTypeSendingSMS,
         password
     )
+}
+
+/**
+ * Activity info
+ */
+
+internal fun ActivityInfoResponse.toDomain(): ActivityInfo {
+    return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }

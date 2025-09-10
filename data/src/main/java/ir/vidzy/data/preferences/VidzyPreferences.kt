@@ -11,8 +11,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_KEY_ID = "Pref_key_id"
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_ID_TOKEN = "Pref_id_token"
+        private const val PREF_PARENT_REFRESH_TOKEN = "Pref_parent_refresh_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
-        private const val PREF_GUEST_TOKEN = "Pref_guest_token"
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
 
         // token expiration interval time
@@ -20,10 +20,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         //save logged in user data
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
-        private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
         private const val PREF_USER_MOBILE_NUMBER = "Pref_user_mobile_number"
         private const val PREF_USER_SSO_ID = "Pref_user_sso_id"
-
         private const val PREF_LAST_SEEN_VIDEO = "Pref_last_seen_video"
         private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
@@ -35,6 +33,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_SUBSCRIPTION_PERCENTAGE = "Pref_subscription_percentage"
 
         private const val PREF_SUBSCRIPTION_STATUS = "Pref_subscription_status"
+
+        private const val PREF_SUBSCRIPTION_NAME = "Pref_subscription_name"
 
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
 
@@ -61,6 +61,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
         private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
         private const val PREF_CLICK_ON_SETTING_ICON = "Pref_click_on_setting_icon"
+
+        //zypod collaboration
+        private const val PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION =
+            "Pref_need_family_check_zypod_collaboration"
+        private const val PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION =
+            "Pref_last_time_family_check_zypod_collaboration"
 
 
         // subscription
@@ -93,10 +99,16 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putString(PREF_KEY_ID, value)
         }
 
-    var parentAccessToken: String?
+    var parentIdToken: String?
         get() = sharedPreferences.getString(PREF_ID_TOKEN, null)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_ID_TOKEN, value)
+        }
+
+    var parentRefreshToken: String?
+        get() = sharedPreferences.getString(PREF_PARENT_REFRESH_TOKEN, null)
+        set(value) = sharedPreferences.edit {
+            it.putString(PREF_PARENT_REFRESH_TOKEN, value)
         }
 
     var userToken: String?
@@ -126,13 +138,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         return tokenExpireTimeStamp < System.currentTimeMillis()
     }
 
-    // for play free videos without login
-    var guestToken: String?
-        get() = sharedPreferences.getString(PREF_GUEST_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_GUEST_TOKEN, value)
-        }
-
 
     fun isUserLoggedIn(): Boolean {
         return !TextUtils.isEmpty(userToken)
@@ -147,12 +152,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
         set(value) = sharedPreferences.edit {
             it.putString(PREF_LOGGED_IN_USERNAME, value)
-        }
-
-    var loggedInMobileNumber: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
         }
 
     var userPhoneNumber: String?
@@ -200,6 +199,15 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putString(
                 PREF_SUBSCRIPTION_STATUS,
+                value
+            )
+        }
+
+    var subscriptionName: String
+        get() = sharedPreferences.getString(PREF_SUBSCRIPTION_NAME, "") ?: kotlin.run { "" }
+        set(value) = sharedPreferences.edit {
+            it.putString(
+                PREF_SUBSCRIPTION_NAME,
                 value
             )
         }
@@ -369,7 +377,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
 
-
     /**
      * setting
      */
@@ -417,6 +424,24 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, value)
         }
 
+    /**
+     * zypod collaboration
+     */
+
+    var needFamilyCheckedForZypodCollaboration: Boolean
+        get() = sharedPreferences.getBoolean(PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION, true)
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION, value)
+        }
+
+    var lastFamilyCheckTimeForZypodCollaboration: Long
+        get() = sharedPreferences.getLong(
+            PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION,
+            System.currentTimeMillis()
+        )
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION, value)
+        }
 
 
     /**
@@ -432,7 +457,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_SUBSCRIPTION_TIME_ENDS)
             remove(PREF_SUBSCRIPTION_PERCENTAGE)
             remove(PREF_LAST_SEEN_PROMOTION)
-            remove(PREF_LOGGED_IN_MOBILE_NUMBER)
             remove(PREF_USER_MOBILE_NUMBER)
             remove(PREF_USER_SSO_ID)
             remove(PREF_WATCH_TIME_FILM_INTERVAL)
@@ -440,6 +464,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_USAGE_TIMER_STATE)
             remove(PREF_USAGE_TIMER_LAST_SAVE_DATE)
             remove(PREF_FIRST_TIME_GET_PARENT_SETTING)
+            remove(PREF_PARENT_REFRESH_TOKEN)
+            remove(PREF_ID_TOKEN)
         }.apply()
     }
 
