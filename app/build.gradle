@@ -10,12 +10,12 @@ plugins {
 
 //app versioning
 def versionMajor = 5
-def versionMinor = 2
+def versionMinor = 3
 def versionPatch = 0
-def versionDebug = 4
-//tv versioning
+def versionDebug = 10
+tv versioning
 //def versionMajor = 1
-//def versionMinor = 8
+//def versionMinor = 9
 //def versionPatch = 0
 //def versionDebug = 3
 
@@ -66,10 +66,10 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-/*            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL*/
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
              buildConfigField "String", "BASE_URL", BASE_URL

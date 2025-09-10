@@ -34,7 +34,7 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
 
 
 data class Response<T : Any>(
-    val result: MutableList<T>?,
+    val result: List<T>?,
     val singleResult: T?,
     val message: String?
 )
