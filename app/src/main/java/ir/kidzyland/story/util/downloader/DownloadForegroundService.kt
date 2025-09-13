@@ -2,7 +2,9 @@ package ir.kidzyland.story.util.downloader
 
 import android.app.Service
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
@@ -19,30 +21,29 @@ import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.notification.NotificationManager.Companion.DOWNLOAD_NOTIFICATION_ID
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_RANGE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES
+import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
-import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_download_Link
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_TRY_AGAIN_MAX_COUNTER
 import ir.kidzyland.story.view.utils.extension.saveFile
-import ir.kidzyland.story.viewmodel.MainViewModel
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class DownloadForegroundService : Service() {
+class DownloadForegroundService : Service(),
+    CoroutineScope {
 
     @Inject
     lateinit var notificationManager: NotificationManager
@@ -55,6 +56,11 @@ class DownloadForegroundService : Service() {
 
     private var downloadingStory: SingleStory? = null
 
+    private val downloadJob = Job()
+    override val coroutineContext = Dispatchers.IO + downloadJob
+
+    private var command = DOWNLOAD_COMMAND_START
+
     override fun onCreate() {
         super.onCreate()
         Logger.d("DOWNLOAD", "onCreate is called ")
@@ -66,10 +72,10 @@ class DownloadForegroundService : Service() {
 
         intent?.let {
 
-            val command = it.getStringExtra(DOWNLOAD_COMMAND_KEY)
+            command = it.getStringExtra(DOWNLOAD_COMMAND_KEY) ?: DOWNLOAD_COMMAND_START
             val tempStoryModel = it.getParcelableExtra(DOWNLOAD_STORY_MODEL_KEY) as StoryModel?
             val size = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE, 0)
-            val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_download_Link)
+            val link = it.getStringExtra(DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK)
             val bytes = it.getLongExtra(DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES, 0L)
             val state = DownloadState.IS_DOWNLOADING
 
@@ -111,6 +117,7 @@ class DownloadForegroundService : Service() {
                     text,
                     type,
                     isFaved,
+                    isRated,
                     durationTime,
                     size,
                     link,
@@ -123,13 +130,18 @@ class DownloadForegroundService : Service() {
                     editor,
                     translator,
                     illustrator,
-                    soundDesigner
+                    soundDesigner,
+                    submitted
                 )
             }
 
-            if (command == DOWNLOAD_COMMAND_START || command == DOWNLOAD_COMMAND_RESUME) {
+            if (command == DOWNLOAD_COMMAND_PAUSE) {
+                onPauseDownloadClicked(tempSingleStory!!)
 
-                if (downloadingStory != null) {
+            } else if (command == DOWNLOAD_COMMAND_START || command == DOWNLOAD_COMMAND_RESUME) {
+
+
+                if (downloadingStory != null && command != DOWNLOAD_COMMAND_RESUME) {
                     updateAsIsDownloadingStory(tempSingleStory!!)
 
                 } else {
@@ -149,80 +161,13 @@ class DownloadForegroundService : Service() {
                     val notification = notificationManager.buildNotification(notificationModel)
                     startForeground(DOWNLOAD_NOTIFICATION_ID, notification)
 
-                    CoroutineScope(Dispatchers.IO).launch {
-                        storyRepositoryUseCase.downloadStoryFile(
-                            downloadingStory!!,
-                            DOWNLOAD_RANGE,
-                            DOWNLOAD_TRY_AGAIN_MAX_COUNTER
-                        ).onStart {
-                            Logger.d("DOWNLOAD", "DownloadFlowStarted")
-                        }.onEach { result ->
-                            when (result) {
-                                is Result.Success -> {
+                    launch {
 
-                                    Logger.d(
-                                        "DOWNLOAD",
-                                        "byte array size is : ${result.data.resultArray.size}"
-                                    )
+                        Logger.d("DOWNLOAD", "downloadJob initialized $downloadJob")
 
-                                    val file =
-                                        File("${applicationContext.filesDir.path}/${downloadingStory!!.audioFile}")
-                                    val allByteArrays = try {
-                                        file.readBytes()
-                                    } catch (e: java.lang.Exception) {
-                                        byteArrayOf()
-                                    }
-
-                                    val lastResultArrays =
-                                        allByteArrays.plus(result.data.resultArray)
-                                    Logger.d(
-                                        "DOWNLOAD",
-                                        "All Byte Array Size is: ${lastResultArrays.size}"
-                                    )
-
-                                    Logger.d(
-                                        "DOWNLOAD",
-                                        "Downloaded Byte Array Size is:  ${result.data.resultArray.size}"
-                                    )
-
-
-                                    if (applicationContext.saveFile(lastResultArrays, file)) {
-
-                                        if (result.data.downloadingStory.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
-                                            onDownloadCompleted(result.data.downloadingStory)
-
-                                        } else {
-                                            showProgress(
-                                                result.data.downloadingStory,
-                                                (lastResultArrays.size.toFloat()
-                                                    .div(size.toFloat()) * 100).toInt()
-                                            )
-                                        }
-
-                                        Logger.d(
-                                            "DOWNLOAD",
-                                            "Downloaded Percent is:  ${
-                                                (lastResultArrays.size.toFloat()
-                                                    .div(size.toFloat()) * 100).toInt()
-                                            }"
-                                        )
-
-                                        Logger.d(
-                                            "DOWNLOAD",
-                                            "Downloaded State is:  ${result.data.downloadingStory.downloadState}"
-                                        )
-                                    } else {
-                                        handleError()
-                                    }
-                                }
-
-                                else -> {
-                                    Logger.d("DOWNLOAD", "UnSuccess result")
-                                    handleError()
-                                }
-                            }
-                        }.onCompletion {
-                        }.launchIn(CoroutineScope(Dispatchers.IO))
+                        startDownload(
+                            downloadingStory!!
+                        )
                     }
                 }
             }
@@ -231,24 +176,100 @@ class DownloadForegroundService : Service() {
         return START_NOT_STICKY
     }
 
+
     override fun onBind(intent: Intent?): IBinder? {
         Logger.d("onBind is called ")
         return null
     }
 
     private fun handleError() {
-        Logger.d("DOWNLOAD", "onError ,  دانلود قصه با خطا مواجه شد ")
+
+        Handler(Looper.getMainLooper()).post {
+            Toaster.message(this,  getString(R.string.download_story_error))
+        }
+
         downloadingStory?.let {
             sendDownloadStoryErrorEvent(it)
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
-
-            storyRepositoryUseCase.cleanDownloadData()
-
+        launch {
             delay(100)
             stopSelf()
         }
+    }
+
+    private fun startDownload(story: SingleStory) {
+        val size = story.size!!
+        story.downloadedBytes = getAllByteArrays(getFile(downloadingStory!!.audioFile)).size.toLong()
+
+        launch {
+            val flow = storyRepositoryUseCase.downloadStoryFile(
+                story,
+                DOWNLOAD_RANGE,
+                DOWNLOAD_TRY_AGAIN_MAX_COUNTER,
+            )
+
+            flow.collect { result ->
+                when (result) {
+                    is Result.Success -> {
+
+                        val file = getFile(downloadingStory!!.audioFile)
+                        val lastResultArrays = getAllByteArrays(file).plus(result.data.resultArray)
+
+                        if (applicationContext.saveFile(lastResultArrays, file)) {
+
+                            if (result.data.downloadingStory.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
+                                onDownloadCompleted(result.data.downloadingStory)
+
+                            } else {
+                                showProgress(
+                                    result.data.downloadingStory,
+                                    (lastResultArrays.size.toFloat()
+                                        .div(size.toFloat()) * 100).toInt()
+                                )
+                            }
+
+                            Logger.d(
+                                "DOWNLOAD",
+                                "Downloaded Percent is:  ${
+                                    (lastResultArrays.size.toFloat()
+                                        .div(size.toFloat()) * 100).toInt()
+                                }"
+                            )
+
+                            Logger.d(
+                                "DOWNLOAD",
+                                "Downloaded State is:  ${result.data.downloadingStory.downloadState}"
+                            )
+                        } else {
+                            handleError()
+                        }
+                    }
+
+                    else -> {
+                        Logger.d("DOWNLOAD", "UnSuccess result")
+                        handleError()
+                    }
+                }
+            }
+        }
+    }
+
+
+    private fun getAllByteArrays(file: File): ByteArray {
+        return try {
+            file.readBytes()
+        } catch (e: java.lang.Exception) {
+            byteArrayOf()
+        }
+    }
+
+    private fun getFile(audioFile: String?): File {
+        return File("${applicationContext.filesDir.path}/$audioFile")
+    }
+
+    private fun cancelDownload() {
+        downloadJob.cancel() // This cancels the download operation
     }
 
     private fun onDownloadCompleted(story: SingleStory) {
@@ -256,10 +277,18 @@ class DownloadForegroundService : Service() {
         sendDownloadStoryDoneEvent(story)
         sendStoryDownloadDurationEvent()
 
-        CoroutineScope(Dispatchers.IO).launch {
+        launch {
             delay(100)
             stopSelf()
         }
+    }
+
+    private fun onPauseDownloadClicked(story: SingleStory) {
+        Logger.d("DOWNLOAD", "onPauseDownloadClicked , story model is :   ${story.persianName}")
+
+        // Cancel the notification here
+        notificationManager.cancelNotification(DOWNLOAD_NOTIFICATION_ID)
+        updateAsPausedStory(story)
     }
 
 
@@ -278,18 +307,26 @@ class DownloadForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        CoroutineScope(Dispatchers.IO).launch {
-            storyRepositoryUseCase.cleanDownloadData()
-        }.also {
-            MainViewModel.isDownloadTableChanged = true
-            super.onDestroy()
-            Logger.d("DOWNLOAD", "onDestroy is called ")
-        }
+        Logger.d("DOWNLOAD", "onDestroy is called ")
+        super.onDestroy()
     }
 
     private fun updateAsIsDownloadingStory(singleStory: SingleStory) {
-        CoroutineScope(Dispatchers.IO).launch {
+        launch {
             storyRepositoryUseCase.updateAsIsDownloadingStory(singleStory)
+        }
+    }
+
+    private fun updateAsPausedStory(singleStory: SingleStory) {
+        Logger.d("DOWNLOAD", "updateAsPausedStory is called in DownloadForegroundService ")
+
+        launch {
+            cancelDownload()
+
+            val isPaused = storyRepositoryUseCase.updateAsPausedStory(singleStory)
+            Logger.d("DOWNLOAD", "updateAsPausedStory $isPaused ")
+        }.also {
+            stopSelf()
         }
     }
 

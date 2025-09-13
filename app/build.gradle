@@ -10,7 +10,7 @@ plugins {
 
 //app versioning
 def versionMajor = 3
-def versionMinor = 2
+def versionMinor = 7
 def versionPatch = 0
 def versionDebug = 1
 
@@ -66,6 +66,7 @@ android {
 //            buildConfigField "String", "LIST_TAG_NEW_CAT_ID", LIST_SANDBOX_TAG_NEW_CAT_ID
 //            buildConfigField "String", "LIST_TAG_FAV_CAT_ID", LIST_SANDBOX_TAG_FAV_CAT_ID
 //            buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_SANDBOX_ALL_CAT_ID
+//            buildConfigField "String", "LIST_TAG_SUBMISSION_CAT_ID", LIST_SANDBOX_TAG_SUBMISSION_CAT_ID
 
 
             buildConfigField "String", "BASE_URL", BASE_URL
@@ -77,6 +78,7 @@ android {
             buildConfigField "String", "LIST_TAG_NEW_CAT_ID", LIST_PRODUCTION_NEW_CAT_ID
             buildConfigField "String", "LIST_TAG_FAV_CAT_ID", LIST_PRODUCTION_FAV_CAT_ID
             buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_PRODUCTION_ALL_CAT_ID
+            buildConfigField "String", "LIST_TAG_SUBMISSION_CAT_ID", LIST_PRODUCTION_SUBMISSION_CAT_ID
 
             minifyEnabled false
             debuggable true
@@ -93,6 +95,7 @@ android {
             buildConfigField "String", "LIST_TAG_NEW_CAT_ID", LIST_PRODUCTION_NEW_CAT_ID
             buildConfigField "String", "LIST_TAG_FAV_CAT_ID", LIST_PRODUCTION_FAV_CAT_ID
             buildConfigField "String", "LIST_TAG_ALL_CAT_ID", LIST_PRODUCTION_ALL_CAT_ID
+            buildConfigField "String", "LIST_TAG_SUBMISSION_CAT_ID", LIST_PRODUCTION_SUBMISSION_CAT_ID
 
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -248,6 +251,8 @@ dependencies {
 
     // blur view
     implementation deps.blur_view
+
+    implementation 'com.google.android.gms:play-services-ads-identifier:18.0.1'
 
 }
 

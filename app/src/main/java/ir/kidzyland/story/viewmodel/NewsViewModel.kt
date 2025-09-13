@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.BannerModel
@@ -16,29 +17,34 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NewsViewModel @Inject constructor(
-        private val storyRepositoryUseCase: StoryRepositoryUseCase,
-        private val eventManager: EventManager
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val eventManager: EventManager,
 
-) : BaseViewModel() {
+    ) : BaseViewModel() {
     val newsListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
+    val banners: MutableLiveData<List<BannerModel>> = MutableLiveData()
     var noDataIsNotVisible = true
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    fun isSlidersLoaded() = !sliders.value.isNullOrEmpty()
+    fun isBannersLoaded() = !banners.value.isNullOrEmpty()
 
     init {
         isMute.value = MusicManager.getInstance().isMute
         sendOpenNewsPageEvent()
     }
 
-    fun getSliders() {
+    fun getBanners() {
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getSliders().also { stopLoading() }) {
+
+            when (val result = storyRepositoryUseCase.getBanners(BannerType.SLIDER_NEWS).also { stopLoading() }) {
                 is Result.Success -> {
-                    if (result.data.isNotEmpty())
-                        sliders.value = result.data.map { it.toPresentation() }
+                    if (result.data.isEmpty()) {
+                        newsListEmptyStateCause.postValue(EmptyStateCause.Data)
+
+                    } else {
+                        banners.value = result.data.map { it.toPresentation() }
+                    }
                 }
 
                 is Result.Error -> {
@@ -48,15 +54,12 @@ class NewsViewModel @Inject constructor(
                         else -> newsListEmptyStateCause.postValue(EmptyStateCause.Server)
                     }
                 }
-                else -> {
-                    newsListEmptyStateCause.postValue(EmptyStateCause.Server)
-                }
             }
         }
     }
 
     fun getSelectedSlider(position: Int): BannerModel? {
-        sliders.value?.let {
+        banners.value?.let {
             return it[position]
         }
         return null
@@ -81,6 +84,10 @@ class NewsViewModel @Inject constructor(
 
     private fun sendOpenNewsPageEvent() {
         eventManager.openNewsPageEvent()
+    }
+
+    fun sendBannerClickedEvent() {
+        eventManager.bannerClickedEvent()
     }
 
     fun sendSearchFromNewsPage() {

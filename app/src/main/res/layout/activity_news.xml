@@ -6,11 +6,12 @@
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_news"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_page_new" />
+        app:srcCompat="@drawable/bg_list_page_liberary_day" />
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/listPageBlurView"
@@ -35,6 +36,7 @@
                 android:visibility="visible"
                 app:hideIndicators="true"
                 app:intervalSecond="10"
+                app:layOutType = "square"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

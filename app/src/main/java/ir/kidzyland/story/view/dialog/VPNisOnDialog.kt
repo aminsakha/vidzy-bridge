@@ -6,8 +6,10 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogVpnIsOnBinding
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
@@ -18,6 +20,7 @@ class VPNisOnDialog : BaseDialog() {
     private lateinit var onPositive: () -> Unit
     private lateinit var onDismiss: () -> Unit
     private var closeDialogWhenClickOutside = false
+    private var nightMode: Boolean = false
     private lateinit var binding: DialogVpnIsOnBinding
 
 
@@ -26,7 +29,8 @@ class VPNisOnDialog : BaseDialog() {
         description: String?,
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean = false
     ): VPNisOnDialog {
 
         this.title = title
@@ -34,6 +38,7 @@ class VPNisOnDialog : BaseDialog() {
         this.onPositive = onPositive
         this.onDismiss = onDismiss
         this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
+        this.nightMode = nightMode
         return this
     }
 
@@ -78,9 +83,26 @@ class VPNisOnDialog : BaseDialog() {
                 dismiss()
         }
 
-        binding.bgDialogUpdate.setOnClickListener {
+        binding.bgDialogUpdate.setOnClickListener { }
 
-        }
+        binding.bgDialogUpdate.setImageResource(
+            if (nightMode)
+                R.drawable.bg_dialog_night
+            else
+                R.drawable.bg_dialog_day
+
+        )
+
+        binding.updateTitle.setTextColor(
+            ContextCompat.getColor(
+                binding.updateTitle.context,
+
+                if (nightMode)
+                    R.color.white
+                else
+                    R.color.primaryText
+            )
+        )
     }
 
     override fun onDismiss(dialog: DialogInterface) {

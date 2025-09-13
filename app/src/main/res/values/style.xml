@@ -4,79 +4,72 @@
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/yekan_bakh</item>
         <item name="android:textSize">@dimen/text_size_normal</item>
         <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textStyle">normal</item>
         <item name="android:gravity">center</item>
     </style>
 
-    <style name="Text.tiny">
-        <item name="android:textSize">@dimen/text_size_small</item>
+    <!--    Light-->
+    <style name="Text.Light">
+        <item name="android:fontFamily">@font/pelak_light</item>
     </style>
 
+
+    <!--    Regular-->
+    <style name="Text.Regular">
+        <item name="android:fontFamily">@font/pelak_regular</item>
+    </style>
+
+
+    <!-- Medium-->
     <style name="Text.Medium">
-        <item name="android:fontFamily">@font/yekan_bakh_medium</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
     </style>
 
-    <style name="Text.Bold">
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="Text.Blue">
-        <item name="android:textColor">#302FED</item>
-    </style>
-
-    <style name="Text.Blue.Bold">
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="Text.Secondary">
+    <style name="Text.Medium.Secondary">
         <item name="android:textColor">@color/secondaryText</item>
     </style>
 
-    <style name="Text.Secondary.Bold">
-        <item name="android:textStyle">bold</item>
+    <style name="Text.Medium.Tertiary">
+        <item name="android:textColor">@color/tertiaryText</item>
     </style>
 
-    <style name="Text.White">
+    <style name="Text.Medium.White">
         <item name="android:textColor">@color/white</item>
     </style>
 
-    <style name="Text.DarkBlue">
-        <item name="android:textColor">@color/sub_cat_bg_color</item>
+    <style name="Text.Medium.Dark">
+        <item name="android:textColor">@color/primary_color_900</item>
     </style>
 
-    <style name="Text.Orange">
-        <item name="android:textColor">@color/primary_color</item>
-    </style>
-
-    <style name="Text.White.Bold">
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <style name="Text.DarkBlue.Bold">
-        <item name="android:textStyle">bold</item>
+    <style name="Text.Medium.small">
+        <item name="android:textSize">@dimen/text_size_small</item>
     </style>
 
 
-    <style name="Text.Title">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/yekan_bakh</item>
-        <item name="android:textSize">@dimen/text_size_xHeader</item>
-        <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textStyle">bold</item>
+    <!-- Bold -->
+    <style name="Text.Bold">
+        <item name="android:fontFamily">@font/pelak_bold</item>
     </style>
 
-    <style name="Text.Title.White">
+    <style name="Text.Bold.White">
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="Text.Bold.Secondary">
+        <item name="android:textColor">@color/secondaryText</item>
+    </style>
 
-    <style name="ToolbarIcon">
-        <item name="android:layout_width">@dimen/toolbar_icon_size</item>
-        <item name="android:layout_height">@dimen/toolbar_icon_size</item>
+    <style name="Text.Bold.tertiary">
+        <item name="android:textColor">@color/tertiaryText</item>
+    </style>
+
+    <style name="Text.Bold.White.xNormal">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.Bold.White.xxNormal">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
     </style>
 
 
@@ -87,11 +80,10 @@
         <item name="android:maxLines">1</item>
         <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
-        <item name="android:fontFamily">@font/yekan_bakh</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textVisiblePassword</item>
-        <item name="android:textColor">@color/primaryText</item>
+        <item name="android:textColor">@color/secondaryText</item>
         <item name="android:textSize">@dimen/text_size_xxNormal</item>
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
@@ -108,13 +100,22 @@
     <!--Search-->
     <style name="EditText.Search">
         <item name="android:inputType">textPersonName</item>
+        <item name="android:fontFamily">@font/pelak_light</item>
         <item name="android:background">@color/transparent</item>
         <item name="android:gravity">right|center_vertical</item>
         <item name="android:padding">@dimen/margin_padding_xTiny</item>
         <item name="android:hint">@string/search_text_hint</item>
         <item name="android:textColor">@color/search_box_blue</item>
-        <item name="android:textColorHint">@color/gray300</item>
+        <item name="android:textColorHint">@color/primary_color_200</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
+    </style>
+
+
+
+    <!--    Icon-->
+    <style name="ToolbarIcon">
+        <item name="android:layout_width">@dimen/toolbar_icon_size</item>
+        <item name="android:layout_height">@dimen/toolbar_icon_size</item>
     </style>
 
 
@@ -232,6 +233,10 @@
         <item name="ib_size">NORMAL</item>
     </style>
 
+    <style name="ImageButton.Tiny">
+        <item name="ib_size">TINY</item>
+    </style>
+
     <style name="ImageButton.Small">
         <item name="ib_size">SMALL</item>
     </style>
@@ -256,7 +261,7 @@
         <item name="android:ellipsize">marquee</item>
         <item name="android:marqueeRepeatLimit">marquee_forever</item>
         <item name="android:textSize">@dimen/text_size_header</item>
-        <item name="android:fontFamily">@font/yekan_bakh</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
@@ -273,8 +278,8 @@
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:ellipsize">marquee</item>
         <item name="android:marqueeRepeatLimit">marquee_forever</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
-        <item name="android:fontFamily">@font/yekan_bakh</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
@@ -292,12 +297,9 @@
 
     <style name="Button.Primary.NoData">
         <item name="android:layout_height">@dimen/nodata_button_height</item>
-        <item name="android:minWidth">0dp</item>
+        <item name="android:minWidth">200dp</item>
     </style>
 
-    <style name="Button.Secondary">
-        <item name="android:background">@drawable/bg_button_secondary</item>
-    </style>
 
     <style name="Button.White">
         <item name="android:background">@drawable/bg_button_white</item>
@@ -324,7 +326,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">match_parent</item>
         <item name="sl_shadowed">true</item>
-        <item name="sl_shadow_color">@color/shadow</item>
+        <item name="sl_shadow_color">@color/black_transparent_27</item>
         <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
         <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
     </style>
@@ -341,6 +343,10 @@
         <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
         <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
         <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
+    </style>
+
+    <style name="ShadowLayout.Bottom.ZeroMargin">
+        <item name="sl_shadow_angle">90</item>
     </style>
 
     <style name="ShadowLayout.Bottom.Wrap">
@@ -472,13 +478,10 @@
     </style>
 
     <style name="LoginFieldEditText">
-        <!--        <item name="android:layout_height">@dimen/login_field_height</item>-->
-        <!--        <item name="android:layout_width">@dimen/login_field_width</item>-->
-        <!--        <item name="android:background">@drawable/bg_login_edit_text</item>-->
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:singleLine">true</item>
-        <item name="android:fontFamily">@font/yekan_bakh</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/black</item>
         <item name="android:imeOptions">actionDone</item>
@@ -501,14 +504,11 @@
         <item name="android:inputType">numberDecimal</item>
         <item name="android:gravity">center</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
-
-        <item name="android:fontFamily">@font/yekan_bakh</item>
+        <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textStyle">bold</item>
-        <!--        <item name="android:textColor">@color/login_otp_code_color</item>-->
         <item name="android:textSize">@dimen/text_size_large</item>
         <item name="OtpItemCount">@integer/otp_code_length</item>
         <item name="OtpItemSpacing">@dimen/otp_view_item_spacing</item>
-        <!--        <item name="OtpItemWidth">@dimen/login_otp_view_width</item>-->
         <item name="OtpLineColor">@color/white</item>
         <item name="OtpState_filled">true</item>
         <item name="itemFillColor">@color/primary_color_dark</item>

@@ -72,7 +72,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/storyTitle"
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             android:layout_marginTop="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_xNormal"
             android:shadowColor="@color/black_transparent_25"

@@ -24,9 +24,10 @@ data class SingleStory(
     override val text: String?,
     override val type: ProductType = ProductType.SingleStory,
     val isFaved: Boolean,
+    val isRated: Boolean,
     val durationTime: String?,
     val size: Long? = 0,
-    val downloadLink: String? = null,
+    var downloadLink: String? = null,
     var downloadedBytes: Long = 0,
     var downloadState: DownloadState?,
     val category: String? = null,
@@ -36,7 +37,8 @@ data class SingleStory(
     val editor: String? = null,
     val translator: String? = null,
     val illustrator: String? = null,
-    val soundDesigner: String? = null
+    val soundDesigner: String? = null,
+    val submitted: Boolean?
 ) : Product()
 
 enum class DownloadState(val value: Int) {

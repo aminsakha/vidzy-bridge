@@ -1,8 +1,31 @@
 package ir.kidzyland.story.mappers
 
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.Avatar
+import ir.kidzyland.domain.models.AvatarCategory
+import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.CampaignGuid
+import ir.kidzyland.domain.models.Child
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.story.model.*
+import ir.kidzyland.domain.models.DependentUser
+import ir.kidzyland.domain.models.GuestCredit
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.Tag
+import ir.kidzyland.domain.models.TagTree
+import ir.kidzyland.domain.models.UpdateInfo
+import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.UserStoryStatics
+import ir.kidzyland.story.model.AvatarsModel
+import ir.kidzyland.story.model.BannerModel
+import ir.kidzyland.story.model.CampaignGuidModel
+import ir.kidzyland.story.model.CollectionModel
+import ir.kidzyland.story.model.DependentUserModel
+import ir.kidzyland.story.model.GuestCreditModel
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.TagModel
+import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.UpdateInfoModel
+import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.UserStoryStaticsModel
 
 
 /**
@@ -14,6 +37,17 @@ fun User.toPresentation(): UserModel {
         fullName = getFullName(),
         avatar = picture,
         age = age
+    )
+}
+
+/**
+ * Guest can play
+ */
+
+internal fun GuestCredit.toPresentation(): GuestCreditModel {
+    return GuestCreditModel(
+        canPlay = canPlay,
+        listenedCount = listenedCount
     )
 }
 
@@ -70,6 +104,8 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         link,
         newFeatures,
         podBoxLink,
+        startDay,
+        endDay,
         adminMobileNumber,
         freeDownloadLimitCount,
         storyLimitCountForGuestUser,
@@ -87,8 +123,8 @@ internal fun SingleStory.toPresentation(): StoryModel {
         imagesGalleryTimes = mutableListOf()
 
         for (model in imagesGalleryModels!!) {
-                (imagesGallery as MutableList<String>).add(model.hash)
-                (imagesGalleryTimes as MutableList<String>).add(model.displayTime?:"")
+            (imagesGallery as MutableList<String>).add(model.hash)
+            (imagesGalleryTimes as MutableList<String>).add(model.displayTime ?: "")
         }
     }
 
@@ -126,8 +162,11 @@ internal fun SingleStory.toPresentation(): StoryModel {
         category = category,
         episode = episode,
         size = size,
+        downloadLink = downloadLink,
         downloadedBytes = downloadedBytes,
-        downloadState = downloadState
+        downloadState = downloadState,
+        isRated = isRated,
+        submitted = submitted
     )
 }
 
@@ -178,5 +217,31 @@ internal fun Banner.toPresentation(): BannerModel {
         title,
         productIds,
         timelineId
+    )
+}
+
+/**
+ * Guid
+ */
+internal fun CampaignGuid.toPresentation(): CampaignGuidModel {
+    return CampaignGuidModel(
+        title,
+        guidDescription,
+        tagTreeId,
+        tagTreeName,
+        buttonTitle,
+        link,
+        isActive,
+        goalCount,
+    )
+}
+
+/**
+ * UserStoryStatics
+ */
+internal fun UserStoryStatics.toPresentation(): UserStoryStaticsModel {
+    return UserStoryStaticsModel(
+        storyIds = storyIds,
+        totalReadCount = totalReadCount
     )
 }

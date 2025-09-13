@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.utils.extension
 
 import android.os.Build
+import android.text.Editable
 import android.text.Html
 import android.text.Spanned
 
@@ -47,3 +48,5 @@ fun Long.millisToTimeString(): String {
     val seconds = totalSeconds % 60
     return String.format("%02d:%02d", minutes, seconds)
 }
+
+fun String.toEditable(): Editable =  Editable.Factory.getInstance().newEditable(this)

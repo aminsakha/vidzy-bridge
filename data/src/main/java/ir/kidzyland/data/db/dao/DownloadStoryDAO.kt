@@ -1,6 +1,10 @@
 package ir.kidzyland.data.db.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.domain.models.DownloadState
 import kotlinx.coroutines.flow.Flow
@@ -58,6 +62,12 @@ interface DownloadStoryDAO {
     fun updateAsPausedStory(
         entityId: Long,
         downloadedBytes: Long,
+        downloadState: DownloadState = DownloadState.IS_PAUSED
+    ): Int
+
+    @Query("UPDATE DownloadStoryEntity SET downloadState = :downloadState WHERE entityId = :entityId")
+    fun updateAsPausedStory2(
+        entityId: Long,
         downloadState: DownloadState = DownloadState.IS_PAUSED
     ): Int
 

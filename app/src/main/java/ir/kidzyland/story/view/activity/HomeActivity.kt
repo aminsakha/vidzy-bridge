@@ -5,34 +5,49 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CAMPAIGN
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_NEWS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.fadeIn
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -56,6 +71,8 @@ class HomeActivity : BaseActivity() {
 
     private val viewModel: HomeViewModel by viewModels()
 
+    private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityHomeBinding.inflate(layoutInflater)
@@ -77,11 +94,13 @@ class HomeActivity : BaseActivity() {
 
         intent?.getStringExtra(SHOW_PLAYER)?.let {
             if (it == "showPlayer") {
-                viewModel.sendOpenPlayerByNotificationEvent(
-                    MainViewModel.selectedStoryModel!!.persianName
-                        ?: ""
-                )
-                SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+                MainViewModel.selectedStoryModel?.let {
+                    viewModel.sendOpenPlayerByNotificationEvent(
+                        MainViewModel.selectedStoryModel!!.persianName
+                            ?: ""
+                    )
+                    SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
+                }
             }
         }
         // check for payment or deep link data
@@ -92,6 +111,14 @@ class HomeActivity : BaseActivity() {
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {
+            link.contains(ACTION_OPEN_CAMPAIGN, ignoreCase = true) -> {
+                try {
+                    CampaignActivity.showCampaign(this)
+                } catch (e: NumberFormatException) {
+                    finish()
+                }
+            }
+
             link.contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri?.lastPathSegment?.let {
                     try {
@@ -127,11 +154,32 @@ class HomeActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
-//                StoryListActivity.showList(this)
+                //Do nothing
+            }
+
+            link.contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
+
+                dataUri?.lastPathSegment?.let {
+                    try {
+                        StoryListActivity.showList(
+                            this@HomeActivity,
+                            it,
+                            null,
+                            null
+                        )
+
+                    } catch (e: NumberFormatException) {
+//                        finish()
+                    }
+                }
             }
 
             link.contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
+            }
+
+            link.contains(ACTION_OPEN_NEWS, ignoreCase = true) -> {
+                NewsActivity.showNews(this)
             }
         }
     }
@@ -145,7 +193,7 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
-
+//        nightModeViewModel.checkNightModeForSwitch()
 
         if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             viewModel.updateMusicSettingWithPlayer()
@@ -158,7 +206,9 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        if (!viewModel.isCategoriesLoaded()) {
+        if (!viewModel.isSlidersLoaded())
+            viewModel.getSliders()
+        else if (!viewModel.isCategoriesLoaded()) {
             viewModel.getCategories()
         }
     }
@@ -180,6 +230,20 @@ class HomeActivity : BaseActivity() {
         binding.apply {
             // toggle bg song
 
+            binding.slider.setSlidePadding(0)
+            binding.slider.setOnPageChanged {
+
+            }
+
+            binding.slider.setItemClickListener { _, _, index, _ ->
+                viewModel.sendBannerClickedEvent()
+                handleSliderAction(index)
+            }
+
+            binding.slider.setOnViewPagerClicked {
+                // nothing
+            }
+
             playMute.setStoryClickListener {
                 viewModel.toggleMainIntro()
             }
@@ -189,6 +253,7 @@ class HomeActivity : BaseActivity() {
             }
 
             btnSearch.setStoryClickListener {
+                viewModel.sendSearchFromHomePageEvent()
                 SearchActivity.showSearch(this@HomeActivity)
             }
 
@@ -227,7 +292,7 @@ class HomeActivity : BaseActivity() {
             }
 
             // category list
-            val rowCount = getListsGridSize()
+            val rowCount = getCatGridSize()
             val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
             categoryList.layoutManager = layoutManager
             categoryList.itemAnimator = DefaultItemAnimator()
@@ -242,11 +307,109 @@ class HomeActivity : BaseActivity() {
             categoryList.adapter =
                 GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
                     StoryListActivity.showList(this@HomeActivity, category)
+                    category.name?.let {
+                        viewModel.sendSelectCategoryEvent(category.name)
+                    }
                 })
         }
     }
 
+    private fun handleSliderAction(index: Int) {
+        val banner = viewModel.getSelectedSlider(index)
+
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign"
+
+        if (!banner?.link.isNullOrEmpty()) {
+            if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
+                handleDeepLink(banner.link!!, banner.link!!.toUri())
+            } else {
+                banner?.link?.let { openUrlInBrowser(it) }
+            }
+        } else if (!banner?.productIds.isNullOrEmpty()) {
+            viewModel.startLoading()
+            banner?.productIds?.first()?.toLong()?.let {
+                StoryDetailsActivity.showStory(
+                    this@HomeActivity,
+                    it,
+                    storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                )
+            }.also {
+                viewModel.stopLoading()
+            }
+        }
+    }
+
+    private fun setUpNightModeButton(nightMode: String) {
+        when (nightMode) {
+            NightMode.NIGHT.name -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_moon)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.DAY)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_day,
+                            iconRes = R.drawable.ic_sun_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
+                    }
+                }
+            }
+
+            NightMode.DAY.name -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_sun)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.AUTO)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_auto,
+                            iconRes = R.drawable.ic_auto_night_mode_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
+                    }
+                }
+            }
+
+            else -> {
+                binding.btnNightMode.apply {
+                    setIcon(R.drawable.ic_nm_sun_moon)
+                    setStoryClickListener {
+                        changeNighMode(NightMode.NIGHT)
+                        Toaster.message(
+                            context = this@HomeActivity,
+                            messageRes = R.string.night_mode_night,
+                            iconRes = R.drawable.ic_moon_selected,
+                            duration = Toast.LENGTH_SHORT
+                        )
+                    }
+                }
+            }
+
+        }
+    }
+
     private fun initObservers() {
+
+        viewModel.sliders.observe(this) { sliders ->
+            if (sliders.isEmpty()) {
+                binding.slider.gone()
+            } else {
+                binding.slider.show()
+                binding.slider.removeAllViews()
+                binding.slider.addSlides(sliders.map { bannerModel ->
+                    Slide(createImageUrlFromHash(bannerModel.image))
+                })
+                binding.slider.setAutoSlide(true)
+                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                    .playOn(binding.slider)
+                binding.slider.unFade()
+            }
+        }
 
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()
@@ -256,7 +419,6 @@ class HomeActivity : BaseActivity() {
             else
                 hideLoadingDialog()
         }
-
 
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
@@ -303,6 +465,16 @@ class HomeActivity : BaseActivity() {
 
         viewModel.updateReady.observe(this) { updateModel ->
 
+            //update nightMode times
+            updateModel.startDay?.let {
+                viewModel.setStartDay(updateModel.startDay)
+            }
+
+            updateModel.endDay?.let {
+                viewModel.setEndDay(updateModel.endDay)
+            }
+
+
             viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
             updateModel.storyLimitCountForGuestUser?.let {
                 viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
@@ -326,7 +498,8 @@ class HomeActivity : BaseActivity() {
                         if (updateModel.isForceUpdate)
                             finish()
                     },
-                    !updateModel.isForceUpdate
+                    !updateModel.isForceUpdate,
+                    isNightMode()
                 )
             } else {
                 checkVPN()
@@ -337,35 +510,70 @@ class HomeActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                // Sunset effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_day)
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_night)
+                binding.parandeh.animateSun(rising = false)
+            } else {
+                // Sunrise effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_day)
+                binding.parandeh.animateSun(rising = true)
+            }
+
+            updateListNightMode()
+        }
+
+        nightModeViewModel.nightModeSwitch.observe(this) { nightMode ->
+            setUpNightModeButton(nightMode)
+        }
+
         viewModel.categories.observe(this) { categories ->
-            if (!categories.isNullOrEmpty()) {
+            organizeCategoriesAndAddToAdapter(categories)
+        }
+    }
 
-                //remove news
-                val filteredCategories = categories.filterNot { category ->
-                    category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
-                }.toMutableList()
+    private fun updateListNightMode() {
+        // apply nightMode on every categories to change title color
+        if (filteredCategories.isNotEmpty()) {
+            filteredCategories.forEach { it.nightMode = isNightMode() }
+            binding.categoryList.adapter?.notifyDataSetChanged()
+        }
+    }
 
-                // Creating a TagTreeModel instance for All Stories
-                val tagTreeModelInstance = TagTreeModel(
-                    id = 1,
-                    name = "همه قصه\u200Cها",
-                    displayName = "همه قصه\u200Cها",
-                    image = "",
-                    iconSquare = "",
-                    children = listOf(),
-                    code = BuildConfig.LIST_TAG_ALL_CAT_ID,
-                    level = 1,
-                    order = "0",
-                    selected = false
+    private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeModel>?) {
+        if (!categories.isNullOrEmpty()) {
+            //remove news
+            filteredCategories = categories.filterNot { category ->
+                category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
+            }.toMutableList()
+
+            // Creating a TagTreeModel instance for All Stories
+            val tagTreeModelInstance = TagTreeModel(
+                id = 1,
+                name = "همه قصه\u200Cها",
+                displayName = "همه قصه\u200Cها",
+                image = "",
+                iconSquare = "",
+                children = listOf(),
+                code = BuildConfig.LIST_TAG_ALL_CAT_ID,
+                level = 1,
+                order = "0",
+                selected = false,
+            )
+
+            filteredCategories.add(0, tagTreeModelInstance)
+            filteredCategories.forEach { it.nightMode = isNightMode() }
+            binding.categoryList.adapter?.let {
+                (it as GridCategoriesAdapter).addAll(
+                    filteredCategories
                 )
-
-                filteredCategories.add(0, tagTreeModelInstance)
-
-                binding.categoryList.adapter?.let {
-                    (it as GridCategoriesAdapter).addAll(
-                        filteredCategories
-                    )
-                }
             }
         }
     }
@@ -375,7 +583,7 @@ class HomeActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -390,7 +598,7 @@ class HomeActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.homeNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -406,7 +614,7 @@ class HomeActivity : BaseActivity() {
     private fun showNoDataView() {
         binding.homeNoData.setData(
             R.drawable.bg_transparent,
-            R.string.error_no_story_found,
+            R.string.error_no_collection_found_for_this_category,
             R.string.retry
         ) {
             binding.homeNoData.gone()
@@ -460,7 +668,8 @@ class HomeActivity : BaseActivity() {
                 },
                 onDismiss = {
                 },
-                true
+                true,
+                isNightMode()
             )
     }
 

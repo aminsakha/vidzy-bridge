@@ -2,10 +2,13 @@ package ir.kidzyland.story.view.widget;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.DrawableRes;
@@ -22,6 +25,7 @@ public class NoData extends FrameLayout {
 
     private AppCompatImageView background;
     private AppCompatImageView iconImage;
+    private RelativeLayout iconContainer;
 
     private LottieAnimationView noInternetAnimationView;
     private LottieAnimationView serverErrorAnimationView;
@@ -58,6 +62,7 @@ public class NoData extends FrameLayout {
         View rootLayout = inflate(getContext(), R.layout.widget_no_data, null);
         background = rootLayout.findViewById(R.id.bg_no_data);
         iconImage = rootLayout.findViewById(R.id.icon);
+        iconContainer = rootLayout.findViewById(R.id.iconContainer);
         noInternetAnimationView = rootLayout.findViewById(R.id.noInternetError);
         serverErrorAnimationView = rootLayout.findViewById(R.id.serverError);
         txtTitle = rootLayout.findViewById(R.id.title);
@@ -115,8 +120,24 @@ public class NoData extends FrameLayout {
         txtTitle.setText(getContext().getString(title));
         txtTitle.setVisibility(VISIBLE);
 
+        updateVerticalBias(txtTitle, 0.3f);
+        updateVerticalBias(iconContainer, 0.8f);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            txtTitle.setTextAppearance(R.style.Text_Medium_White);
+        }
+
         buttonsParent.setVisibility(GONE);
         this.buttonClickListener = null;
+    }
+
+    public void updateVerticalBias(View view, float bias) {
+
+        if (view != null) {
+            ConstraintLayout.LayoutParams params = (ConstraintLayout.LayoutParams) view.getLayoutParams();
+            params.verticalBias = bias;
+            view.setLayoutParams(params);
+        }
     }
 
     public void setIconParentSize(int width, int height) {

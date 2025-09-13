@@ -1,11 +1,13 @@
 package ir.kidzyland.story.view.dialog
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.removeSystemUi
@@ -20,7 +22,6 @@ open class BaseDialog : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         try {
-
             dialog?.let {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                 it.window?.requestFeature(Window.FEATURE_NO_TITLE)
@@ -52,7 +53,6 @@ open class BaseDialog : DialogFragment() {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
 //                it.window?.getAttributes().windowAnimations = R.style.DialogAnimation
             }
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -91,5 +91,9 @@ open class BaseDialog : DialogFragment() {
             removeSystemUi(it)
         }
         super.onDestroy()
+    }
+
+    fun cancelDialog() {
+        dialog?.dismiss()
     }
 }

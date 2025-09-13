@@ -41,12 +41,14 @@ data class StoryModel(
     val category: String?,
     val episode: String?,
     var size: Long? = 0,
-    var downloadedBytes: Long? = 0,
+    var downloadLink: String? = null,
+    var downloadedBytes: Long = 0,
     var downloadState: DownloadState?,
+    var nightMode: Boolean = false,
+    var isRated: Boolean = false,
+    var submitted: Boolean? = false,
+    var isDoneInCampaign: Boolean = false
 ) : Parcelable {
-
-    //fun isLocked(): Boolean = storyInfo.price!!.toLong() > 0 && storyInfo.audioFile.isNullOrEmpty() && !hasSubscription
-
     fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED
 }
 

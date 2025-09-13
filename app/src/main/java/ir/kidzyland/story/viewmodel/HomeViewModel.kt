@@ -7,14 +7,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.BannerModel
 import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
@@ -27,15 +28,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-        private val storyRepositoryUseCase: StoryRepositoryUseCase,
-        private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-        private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-        private val eventManager: EventManager
+    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val eventManager: EventManager,
 ) :
-        BaseViewModel() {
+    BaseViewModel() {
 
     companion object {
-        const val NEW_TAG = "New"
         var appStartTime: Long = 0
     }
 
@@ -45,14 +45,12 @@ class HomeViewModel @Inject constructor(
     val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
     private val _categories: MutableList<TagTreeModel> = mutableListOf()
 
-
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
-//    val showPopUp: MutableLiveData<Boolean> = MutableLiveData()
-//    var selectedStory: StoryModel? = null
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
 
-
+    fun isSlidersLoaded() = sliders.value != null
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
@@ -60,23 +58,24 @@ class HomeViewModel @Inject constructor(
 
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
-//        showPopUp.value = false
-
         appStartTime = System.currentTimeMillis()
     }
 
-    fun getCategories() {
+    fun getSliders() {
         startLoading()
         viewModelScope.launch {
-            when (val result = storyRepositoryUseCase.getAllStoryDynamicTagTree().also {
-                stopLoading()
-            }) {
+            when (
+                val result =
+                    storyRepositoryUseCase.getBanners(BannerType.BANNER_HOME).also { stopLoading() }
+            ) {
                 is Result.Success -> {
-                    if (result.data.isNotEmpty()) {
-                        val items = result.data.map { it.toPresentation() }
-                        _categories.addAll(items)
-                        categories.value = _categories
+                    if (result.data.isEmpty()) {
+                        sliders.value = mutableListOf()
+                    } else {
+                        sliders.value = result.data.map { it.toPresentation() }
                     }
+
+                    getCategories()
                 }
 
                 is Result.Error -> {
@@ -84,6 +83,54 @@ class HomeViewModel @Inject constructor(
                         is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
                         is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
                         else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                    }
+                }
+            }
+        }
+    }
+
+    fun getSelectedSlider(position: Int): BannerModel? {
+        sliders.value?.let {
+            return it[position]
+        }
+        return null
+    }
+
+    fun getCategories() {
+        startLoading()
+        viewModelScope.launch {
+            when (
+                val result = storyRepositoryUseCase.getAllStoryDynamicTagTree(
+                    // remove submitted story category bu commenting this line
+//                    listOf(BuildConfig.LIST_TAG_SUBMISSION_CAT_ID)
+                ).also {
+                    stopLoading()
+                }
+            ) {
+                is Result.Success -> {
+                    if (result.data.isNotEmpty()) {
+                        val items = result.data.map { it.toPresentation() }
+                        _categories.clear()
+                        _categories.addAll(items)
+                        categories.value = _categories
+                    }
+                }
+
+                is Result.Error -> {
+                    when (result.error) {
+                        is Error.NotFound -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
+                            sendOpenHomePageErrorEvent()
+                        }
+
+                        is Error.Internet -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
+                        }
+
+                        else -> {
+                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                            sendOpenHomePageErrorEvent()
+                        }
                     }
                 }
             }
@@ -99,13 +146,16 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
+                    if (result.error is Error.NotLoggedIn) {
                         notLoggedIn.value = true
+                    }
                 }
             }
         }.launchIn(viewModelScope)
     }
 
+    fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
+    fun setEndDay(timeString: String) = profileRepositoryUseCase.setEndDay(timeString)
 
     /**
      * start playing song
@@ -184,8 +234,9 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.CheckedOnce)
+                    if (result.error is Error.CheckedOnce) {
                         return@launch
+                    }
                 }
             }
         }
@@ -203,8 +254,8 @@ class HomeViewModel @Inject constructor(
         profileRepositoryUseCase.setGuestPlayLimitCount(playLimitCount)
     }
 
-    fun sendOpenStoryAsGuestEvent(entityId: Long, title: String) {
-        eventManager.openStoryAsGuestEvent(entityId, title)
+    fun sendSearchFromHomePageEvent() {
+        eventManager.searchFromHomePage()
     }
 
     fun sendOpenPlayerByNotificationEvent(storyName: String) {
@@ -217,9 +268,17 @@ class HomeViewModel @Inject constructor(
     }
 
     fun isMusicMute(): Boolean =
-            profileRepositoryUseCase.isMusicMute()
+        profileRepositoryUseCase.isMusicMute()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    fun sendSelectCategoryEvent(category: String) {
+        eventManager.selectCategoryEvent(category)
+    }
+
+    fun sendBannerClickedEvent() {
+        eventManager.bannerClickedEvent()
     }
 }

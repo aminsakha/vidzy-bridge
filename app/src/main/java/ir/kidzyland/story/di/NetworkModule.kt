@@ -4,7 +4,17 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.data.api.*
+import ir.kidzyland.data.api.AuthApiService
+import ir.kidzyland.data.api.BannerApiService
+import ir.kidzyland.data.api.BaseApiService
+import ir.kidzyland.data.api.CampaignApiService
+import ir.kidzyland.data.api.CrashApiService
+import ir.kidzyland.data.api.PostApiService
+import ir.kidzyland.data.api.ProfileApiService
+import ir.kidzyland.data.api.RefreshTokenApiService
+import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.api.UpdateApiService
 import ir.kidzyland.data.api.middleware.HeaderInterceptor
 import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
@@ -16,7 +26,24 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class CommonOkHttp
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthOkHttp
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class CommonRetrofit
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthRetrofit
 
 
 @Module
@@ -33,7 +60,7 @@ object NetworkModule {
     @Singleton
     fun provideTokenRefresher(
         refreshTokenApiService: RefreshTokenApiService,
-        storyPreferences: StoryPreferences
+        storyPreferences: StoryPreferences,
     ): TokenRefresher {
         return TokenRefresher(refreshTokenApiService, storyPreferences)
     }
@@ -46,9 +73,10 @@ object NetworkModule {
 
     @Provides
     @Singleton
+    @CommonOkHttp
     fun provideOkHttpClient(
         headerInterceptor: HeaderInterceptor,
-        tokenAuthenticator: TokenAuthenticator
+        tokenAuthenticator: TokenAuthenticator,
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
@@ -61,7 +89,35 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
+    @AuthOkHttp
+    fun provideAuthOkHttpClient(
+        headerInterceptor: HeaderInterceptor,
+        tokenAuthenticator: TokenAuthenticator,
+    ): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor(headerInterceptor)
+            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(25, TimeUnit.SECONDS)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    @CommonRetrofit
+    fun provideRetrofit(@CommonOkHttp okHttpClient: OkHttpClient): Retrofit {
+        return Retrofit.Builder()
+            .addCallAdapterFactory(NetworkResponseAdapterFactory())
+            .addConverterFactory(MoshiConverterFactory.create())
+            .baseUrl(BuildConfig.BASE_URL)
+            .client(okHttpClient)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    @AuthRetrofit
+    fun provideAuthRetrofit(@AuthOkHttp okHttpClient: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(MoshiConverterFactory.create())
@@ -73,7 +129,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideAuthApiService(retrofit: Retrofit): AuthApiService {
+    fun provideAuthApiService(@AuthRetrofit retrofit: Retrofit): AuthApiService {
         return retrofit.create(AuthApiService::class.java)
     }
 
@@ -97,51 +153,57 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideBaseApiService(retrofit: Retrofit): BaseApiService {
+    fun provideBaseApiService(@CommonRetrofit retrofit: Retrofit): BaseApiService {
         return retrofit.create(BaseApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideProfileApiService(retrofit: Retrofit): ProfileApiService {
+    fun provideProfileApiService(@CommonRetrofit retrofit: Retrofit): ProfileApiService {
         return retrofit.create(ProfileApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideStoryApiService(retrofit: Retrofit): StoryApiService {
+    fun provideStoryApiService(@CommonRetrofit retrofit: Retrofit): StoryApiService {
         return retrofit.create(StoryApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideUpdateApiService(retrofit: Retrofit): UpdateApiService {
+    fun provideUpdateApiService(@CommonRetrofit retrofit: Retrofit): UpdateApiService {
         return retrofit.create(UpdateApiService::class.java)
     }
 
 
     @Provides
     @Singleton
-    fun provideCrashApiService(retrofit: Retrofit): CrashApiService {
+    fun provideCrashApiService(@CommonRetrofit retrofit: Retrofit): CrashApiService {
         return retrofit.create(CrashApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun providePostApiService(retrofit: Retrofit): PostApiService {
+    fun providePostApiService(@CommonRetrofit retrofit: Retrofit): PostApiService {
         return retrofit.create(PostApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCampaignApiService(@CommonRetrofit retrofit: Retrofit): CampaignApiService {
+        return retrofit.create(CampaignApiService::class.java)
     }
 
 
     @Provides
     @Singleton
-    fun provideTagTreeApiService(retrofit: Retrofit): TagTreeApiService {
+    fun provideTagTreeApiService(@CommonRetrofit retrofit: Retrofit): TagTreeApiService {
         return retrofit.create(TagTreeApiService::class.java)
     }
 
     @Provides
     @Singleton
-    fun provideBannerApiService(retrofit: Retrofit): BannerApiService {
+    fun provideBannerApiService(@CommonRetrofit retrofit: Retrofit): BannerApiService {
         return retrofit.create(BannerApiService::class.java)
     }
 

@@ -14,6 +14,7 @@ data class TagTreeModel(
     val code: String?,
     val level: Int?,
     val order: String?,
+    var nightMode : Boolean = false,
     var selected : Boolean = false
 ) : Parcelable
 

@@ -51,6 +51,7 @@
                 android:alpha="0"
                 android:clickable="true"
                 android:visibility="visible"
+                app:layOutType = "square"
                 app:animateIndicators="false"
                 app:hideIndicators="true"
                 app:intervalSecond="10"
@@ -80,11 +81,11 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_play_button" />
+            app:srcCompat="@drawable/ic_play" />
 
         <TextView
             android:id="@id/exo_position"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_width="60dp"
             android:includeFontPadding="true"
             android:text="00:00"
@@ -100,7 +101,7 @@
             android:layout_gravity="center_vertical"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginEnd="@dimen/single_story_progress_end_margin"
-            app:buffered_color="@color/gray400"
+            app:buffered_color="@color/single_story_page_player_buffer"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/exo_position"
@@ -108,11 +109,11 @@
             app:played_color="@color/single_story_page_player_played"
             app:scrubber_color="#ff75e6"
             app:scrubber_enabled_size="20dp"
-            app:unplayed_color="@color/single_story_page_player_buffer" />
+            app:unplayed_color="@color/single_story_page_player_un_played" />
 
         <TextView
             android:id="@id/exo_duration"
-            style="@style/Text.White"
+            style="@style/Text.Medium.White"
             android:layout_marginStart="@dimen/margin_padding_xSmall"
             android:includeFontPadding="false"
             android:text="00:00"
@@ -170,17 +171,6 @@
     </FrameLayout>
 
     <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:elevation="@dimen/cardview_default_elevation"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnDownload"
         style="@style/ImageButton.Home"
         android:layout_marginLeft="@dimen/margin_padding_small"
@@ -194,7 +184,7 @@
 
     <TextView
         android:id="@+id/storyTitle"
-        style="@style/Text.White.Bold"
+        style="@style/Text.Bold.White"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/margin_padding_large"
         android:layout_marginRight="@dimen/margin_padding_large"
@@ -248,6 +238,18 @@
             android:layout_height="@dimen/single_story_retry_width"
             app:srcCompat="@drawable/ic_retry" />
     </eightbitlab.com.blurview.BlurView>
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loading"

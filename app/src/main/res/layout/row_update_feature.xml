@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="0dp"
             android:layout_weight="1"
-            style="@style/Text.tiny"
+            style="@style/Text.Medium.small"
             android:id="@+id/txt_new_features"
             android:gravity="right"
             android:text="@{feature}"

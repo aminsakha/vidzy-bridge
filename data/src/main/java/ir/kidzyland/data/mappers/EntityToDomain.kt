@@ -3,7 +3,12 @@ package ir.kidzyland.data.mappers
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.ImageGalleryModel
+import ir.kidzyland.domain.models.ProductType
+import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.toDownloadState
 
 internal fun UserEntity.toDomain(): User {
     return User(
@@ -53,7 +58,9 @@ internal fun StoryEntity.toDomain(): SingleStory {
         isFaved = isFaved ?: false,
         durationTime = null,
         category = category,
-        downloadState = DownloadState.IS_DOWNLOADING
+        downloadState = DownloadState.IS_DOWNLOADING,
+        isRated = false,
+        submitted = false
     )
 }
 
@@ -100,8 +107,11 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         isFaved = isFaved ?: false,
         durationTime = null,
         category = category,
+        downloadLink = downloadLink,
         downloadState = downloadState.toDownloadState<DownloadState>(),
         downloadedBytes = downloadedBytes,
         size = size,
+        isRated = false,
+        submitted = submitted
     )
 }
