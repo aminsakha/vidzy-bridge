@@ -22,7 +22,7 @@
         android:layout_gravity="center_vertical"
         android:layout_marginRight="@dimen/margin_padding_normal"
         android:layout_weight="1"
-        android:fontFamily="@font/yekan_bakh"
+        android:fontFamily="@font/pelak"
         android:gravity="center"
         android:textColor="@color/white"
         android:textSize="@dimen/text_size_normal"

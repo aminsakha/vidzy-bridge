@@ -2,11 +2,14 @@ package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.HLSItem
+import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.TagTree
 import kotlinx.coroutines.flow.Flow
@@ -28,7 +31,7 @@ interface IStoryRepository {
         storyDurationTime: Long
     ): Result<Unit>
 
-     fun getAllAudioStories(
+    fun getAllAudioStories(
         page: Int,
         pageSize: Int,
         query: String?,
@@ -52,7 +55,7 @@ interface IStoryRepository {
     suspend fun getSuggestedStories(storyId: Int, isLoggedIn: Boolean): Result<List<SingleStory>>
     suspend fun getSuggestedStoriesForSearch(code: String?): Result<List<SingleStory>>
 
-    suspend fun getAllStoryDynamicTagTree(): Result<List<TagTree>>
+    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<TagTree>>
 
     fun getAllProducts(
         name: String?,
@@ -62,7 +65,7 @@ interface IStoryRepository {
         tagTrees: List<String>?
     ): Flow<Result<List<SingleStory>>>
 
-    suspend fun getSliders(): Result<List<Banner>>
+    suspend fun getBanners(type: BannerType): Result<List<Banner>>
 
     fun getQueryStories(
         code: String, category: String
@@ -76,6 +79,8 @@ interface IStoryRepository {
     ): Flow<Result<List<Collection>>>
 
     fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean
+
+    fun updateAsPausedStory(singleStory: SingleStory): Boolean
 
     fun getAllDownloadedStories(): Flow<List<SingleStory>>
 
@@ -101,8 +106,14 @@ interface IStoryRepository {
 
     fun getUserChangedSliderTimerCount(): Int
 
+    suspend fun rateStory(storyBody: RateStory) : Result<Boolean>
+
+    suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport>
+
     suspend fun downloadStoryFile(
         singleStory: SingleStory, downloadRange: Int,
         tryAgainCount: Int,
     ): Flow<Result<DownloadResponse>>
+
+    fun getAllSubmittedStories(page: Int, pageSize: Int): Flow<Result<List<SingleStory>>>
 }

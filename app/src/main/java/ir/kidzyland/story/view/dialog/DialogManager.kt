@@ -23,7 +23,8 @@ object DialogManager {
         message: String,
         onPositive: () -> Unit,
         onNegative: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -32,7 +33,8 @@ object DialogManager {
                     message,
                     onPositive,
                     onNegative,
-                    closeDialogWhenClickOutside
+                    closeDialogWhenClickOutside,
+                    nightMode
                 ),
                 "ConfirmationDialogFragment"
             )
@@ -44,7 +46,8 @@ object DialogManager {
         message: String,
         onPositive: () -> Unit,
         onNegative: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -53,7 +56,8 @@ object DialogManager {
                     message,
                     onPositive,
                     onNegative,
-                    closeDialogWhenClickOutside
+                    closeDialogWhenClickOutside,
+                    nightMode
                 ),
                 "ConfirmationDialogFragment"
             )
@@ -67,7 +71,8 @@ object DialogManager {
         features: MutableList<String>,
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -78,7 +83,8 @@ object DialogManager {
                     features,
                     onPositive,
                     onDismiss,
-                    closeDialogWhenClickOutside
+                    closeDialogWhenClickOutside,
+                    nightMode
                 ),
                 "UpdateAppDialogFragment"
             )
@@ -91,7 +97,8 @@ object DialogManager {
         description: String?,
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -101,9 +108,52 @@ object DialogManager {
                     description,
                     onPositive,
                     onDismiss,
+                    closeDialogWhenClickOutside,
+                    nightMode
+                ),
+                "VPNisOnDialogFragment",
+            )
+        }
+    }
+
+    fun showCampaignDoubleWarningDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                CampaignDoubleWarningDialog().setValues(
+                    title,
+                    description,
+                    onDismiss,
                     closeDialogWhenClickOutside
                 ),
-                "VPNisOnDialogFragment"
+                "CampaignDoubleWarningDialogFragment",
+            )
+        }
+    }
+
+    fun showCampaignDoneDialog(
+        context: Context?,
+        title: String?,
+        description: String?,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                CampaignDoneDialog().setValues(
+                    title,
+                    description,
+                    onDismiss,
+                    closeDialogWhenClickOutside
+                ),
+                "CampaignDoneDialogFragment",
             )
         }
     }
@@ -114,7 +164,8 @@ object DialogManager {
         hint: String?,
         onPositive: (age: Int) -> Unit,
         onDismiss: () -> Unit,
-        closeDialogWhenClickOutside: Boolean
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
     ) {
         context?.let {
             showDialogFragment(
@@ -124,9 +175,33 @@ object DialogManager {
                     hint,
                     onPositive,
                     onDismiss,
-                    closeDialogWhenClickOutside
+                    closeDialogWhenClickOutside,
+                    nightMode
                 ),
-                "UpdateAppDialogFragment"
+                "EnterAgeDialogFragment"
+            )
+        }
+    }
+
+    fun showRateStoryDialog(
+        context: Context?,
+        title: String?,
+        onPositive: (age: Int) -> Unit,
+        onDismiss: () -> Unit,
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                RateStoryDialog().setValues(
+                    title,
+                    onPositive,
+                    onDismiss,
+                    closeDialogWhenClickOutside,
+                    nightMode
+                ),
+                "RateStoryDialogFragment"
             )
         }
     }
@@ -180,5 +255,14 @@ object DialogManager {
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
+    }
+
+    fun cancelRatingDialog(context: Context) {
+        val fm = (context as AppCompatActivity).supportFragmentManager
+
+        val ratingDialog = fm.findFragmentByTag("RateStoryDialogFragment") as? DialogFragment
+        if (ratingDialog != null && ratingDialog.isAdded()) {
+            ratingDialog.dismiss()
+        }
     }
 }

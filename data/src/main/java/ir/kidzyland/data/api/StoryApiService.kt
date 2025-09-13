@@ -4,7 +4,15 @@ import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.api.middleware.Version11
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
-import ir.kidzyland.data.models.response.*
+import ir.kidzyland.data.models.body.RateStoryBody
+import ir.kidzyland.data.models.response.CollectionListResponse
+import ir.kidzyland.data.models.response.HLSItemResponse
+import ir.kidzyland.data.models.response.RateReportResponse
+import ir.kidzyland.data.models.response.RateStoryResponse
+import ir.kidzyland.data.models.response.SingleStoryItem
+import ir.kidzyland.data.models.response.StoryListResponse
+import ir.kidzyland.data.models.response.StreamItemResponse
+import ir.kidzyland.data.models.response.UserStoryStaticsResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import okhttp3.ResponseBody
 import retrofit2.http.Body
@@ -25,7 +33,6 @@ interface StoryApiService {
         @Query("tags") tags: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
-
     /**
      * Add user story playing time
      * @return Unit
@@ -44,24 +51,26 @@ interface StoryApiService {
         @Query("tags") tags: List<String>? = null
     ): GenericResponse<StoryListResponse>
 
-
     @NeedAuthentication
     @GET("/api/Story/GetSingleStory")
     suspend fun getSingleStory(
         @Query("id") entityId: Long
     ): GenericResponse<SingleStoryItem>
 
-
     @GET("/api/Story/GetSingleStoryForGuest")
     suspend fun getSingleStoryForGuest(
         @Query("id") entityId: Long
     ): GenericResponse<SingleStoryItem>
 
-
     @NeedAuthentication
     @GET("/api/Story/GetMyFavoriteStories")
-    suspend fun getMyFavoriteStories(
-    ): GenericResponse<StoryListResponse>
+    suspend fun getMyFavoriteStories(): GenericResponse<StoryListResponse>
+
+    @NeedAuthentication
+    @GET("/api/Story/GetUserStoryStatics")
+    suspend fun getUserStoryStatics(
+        @Query("tagTreeId") tagTreeId: String? = null,
+    ): GenericResponse<UserStoryStaticsResponse>
 
     @NeedAuthentication
     @GET("/api/Stream/RegisterFile")
@@ -137,12 +146,37 @@ interface StoryApiService {
         @Query("collectionId") collectionId: Long? = null
     ): GenericResponse<StoryListResponse>
 
+    @NeedAuthentication
+    @GET("/api/Story/GetAllSubmittedStories")
+    suspend fun getAllSubmittedStories(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20
+    ): GenericResponse<StoryListResponse>
+
+    @GET("/api/Story/GetAllSubmittedStoriesForGuest")
+    suspend fun getAllSubmittedStoriesForGuest(
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20
+    ): GenericResponse<StoryListResponse>
+
     @GET("/api/Story/GetAllCollectionAudioStoriesForGuest")
     suspend fun getAllCollectionAudioStoriesForGuest(
         @Query("page") page: Int = 1,
         @Query("pageSize") pageSize: Int = 100,
         @Query("collectionId") collectionId: Long? = null
     ): GenericResponse<StoryListResponse>
+
+    @NeedAuthentication
+    @POST("/api/Story/RateStory")
+    suspend fun rateStory(
+        @Body rateStoryBody: RateStoryBody
+    ): GenericResponse<RateStoryResponse>
+
+    @NeedAuthentication
+    @GET("/api/Story/GetRatingReportByStoryId")
+    suspend fun getRatingReportByStoryId(
+        @Query("storyId") storyId: Long,
+    ): GenericResponse<RateReportResponse>
 
     @GET
     suspend fun progressive(

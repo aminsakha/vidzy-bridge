@@ -1,5 +1,6 @@
 package ir.kidzyland.story.util.services
 
+import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.PendingIntent
@@ -17,7 +18,6 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.text.TextUtils
 import android.util.Log
-import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.media.MediaBrowserServiceCompat
@@ -27,6 +27,7 @@ import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector
+import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
 import com.google.android.exoplayer2.util.Util
@@ -51,15 +52,20 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_COVER_IMAGE_URL
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_HASH
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_MODEL_SUBMITTED
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NAME
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_STORY_NARRATOR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYER_WENT_BACKGROUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_FALSE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_ERROR_TRUE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_FALSE
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.REGISTER_NO_LINK_TRUE
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_ENDED
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_INTERNET_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_SOURCE_ERROR_NOT_FOUND
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.STORY_PLAY_UNKNOWN_ERROR
+import ir.kidzyland.story.view.utils.extension.millisToTimeString
 import ir.kidzyland.story.viewmodel.MainViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -102,6 +108,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
     private var countDownTimer: CountDownTimer? = null
 
+    private var submitted = false
+    private var storyTypeTemp = ""
     private var storyName = ""
     private var entityId = 0L
     private var duration = 0L
@@ -110,12 +118,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     private var lastHash = ""
     private var iconUri: Uri? = null
     private var isForegroundService = false
-    private var refreshTokenCounter = 0
     private val metadataBuilder = MediaMetadataCompat.Builder()
 
+
+    private var lastKnownPosition: Long = 0L
+
+
     companion object {
-        private const val REFRESH_TOKEN_MAX_COUNTER = 3
-        private const val TAG = "MediaPlaybackService"
+        private const val TAG = "PLAY_BACK"
     }
 
     private fun createPlaceholderNotification(): Notification {
@@ -144,17 +154,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onCreate() {
         super.onCreate()
-        Logger.d("BACK_PLAY", "onCreate is called ")
+        Logger.d(TAG, "onCreate is called ")
 
         // Initialize your ExoPlayer and other components here
         initialPlayer(applicationContext)
 
-        // Create a placeholder notification
-        val placeholderNotification = createPlaceholderNotification()
-
         // Start the service in the foreground with the placeholder notification
-        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, placeholderNotification)
-
+        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, createPlaceholderNotification())
 
         // Build a PendingIntent that can be used to launch the UI.
         //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
@@ -197,7 +203,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 player: Player,
                 command: String,
                 extras: Bundle?,
-                cb: ResultReceiver?
+                cb: ResultReceiver?,
             ): Boolean {
                 TODO("Not yet implemented")
                 Logger.d("BACK_PLAY", "onCommand is called ")
@@ -215,7 +221,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             override fun onPrepareFromMediaId(
                 mediaId: String,
                 playWhenReady: Boolean,
-                extras: Bundle?
+                extras: Bundle?,
             ) {
                 // Implement the logic to prepare the player from a media ID
                 serviceScope.launch {
@@ -248,6 +254,10 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             )
 
                             duration = storyPlayer.duration
+                            Log.d(
+                                "DURATION_S",
+                                "DURATION is set  onPrepareFromMediaId  ${storyPlayer.duration.millisToTimeString()}"
+                            )
                             mediaSession.setMetadata(metadataBuilder.build())
                         }
                     }
@@ -257,7 +267,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             override fun onPrepareFromSearch(
                 query: String,
                 playWhenReady: Boolean,
-                extras: Bundle?
+                extras: Bundle?,
             ) {
                 // This method is not used in this example
             }
@@ -271,41 +281,46 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     }
 
     // Other methods for ExoPlayer setup, playback control, etc.
-
     // Inner class for handling media session actions
     private inner class MediaSessionCallback : MediaSessionCompat.Callback() {
         // Override methods to handle play, pause, stop, skip, etc.
 
         override fun onPlay() {
             // Handle play action here
-            storyPlayer?.playWhenReady = true
-            Log.d("PLAYS_TATE", "onPlay()")
+
+            if (lastKnownPosition > 0) {
+                preparePlayer()
+            } else {
+                storyPlayer?.playWhenReady = true
+            }
+
+            Log.d(TAG, "MediaSessionCallback onPlay()")
         }
 
         override fun onPause() {
             // Handle pause action here
             storyPlayer?.playWhenReady = false
-            Log.d("PLAYS_TATE", "onPause()")
+            Log.d(TAG, "MediaSessionCallback onPause()")
         }
 
         override fun onSeekTo(pos: Long) {
             // Seek your media player to the specified position
             storyPlayer?.seekTo(pos)
-            Log.d("PLAYS_TATE", "onSeekTo()")
+            Log.d(TAG, "MediaSessionCallback onSeekTo()")
         }
 
         override fun onStop() {
             super.onStop()
             // Seek your media player to the specified position
             storyPlayer?.stop(true)
-            Log.d("PLAYS_TATE", "onSeekTo()")
+            Log.d(TAG, "MediaSessionCallback onStop()")
         }
     }
 
     override fun onGetRoot(
         clientPackageName: String,
         clientUid: Int,
-        rootHints: Bundle?
+        rootHints: Bundle?,
     ): BrowserRoot {
         Logger.d("BACK_PLAY", "onGetRoot is called ")
 
@@ -314,7 +329,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onLoadChildren(
         parentId: String,
-        result: Result<MutableList<MediaBrowserCompat.MediaItem>>
+        result: Result<MutableList<MediaBrowserCompat.MediaItem>>,
     ) {
         Logger.d("BACK_PLAY", "onLoadChildren is called ")
         result.sendResult(null)
@@ -325,7 +340,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         override fun onNotificationPosted(
             notificationId: Int,
             notification: Notification,
-            ongoing: Boolean
+            ongoing: Boolean,
         ) {
             if (ongoing && !isForegroundService) {
                 ContextCompat.startForegroundService(
@@ -352,8 +367,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
             Logger.d(TAG, "playbackState:  $playbackState")
             when (playbackState) {
                 Player.STATE_BUFFERING,
-                Player.STATE_READY -> {
-                    Log.d("PLAYS_TATE", "STATE_READY STATE_BUFFERING")
+                Player.STATE_READY,
+                -> {
+                    Log.d(TAG, "STATE_READY STATE_BUFFERING")
                     buildCustomMetadata(IS_LOADING_TRUE)
 
                     serviceScope.launch {
@@ -383,6 +399,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                                 )
 
                                 mediaSession.setMetadata(metadataBuilder.build())
+                                Log.d(
+                                    "DURATION_S",
+                                    "DURATION is set  onPlayerStateChanged  ${storyPlayer.duration.millisToTimeString()}"
+                                )
+
                                 sendStoryPreparationDurationEvent()
                             }
                         }
@@ -398,24 +419,35 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                         createUserStoryInfo()
                         Logger.d(TAG, "playbackState:  Player.STATE_ENDED ")
 
-                        MainViewModel.nextStoryModel?.let {
-                            registerStoryHLS(MainViewModel.nextStoryModel!!.entityId)
-                        }
-
                         eventManager.storyEndedEvent(entityId, storyName)
 
-                        buildCustomMetadata(STORY_ENDED)
+                        if (storyTypeTemp == PLAYBACK_COMMAND_KEY_ONLINE_STORY) {
+
+                            MainViewModel.nextStoryModel?.let {
+                                buildCustomMetadata(STORY_ENDED)
+                                registerStoryHLS(MainViewModel.nextStoryModel!!.entityId)
+                                isForegroundService = false
+                                notificationManager.hideNotification()
+                            } ?: run {
+                                MainViewModel.nextStoryModel = null
+                                storyPlayer?.pause()
+                                storyPlayer?.seekTo(0)
+                            }
+
+                        } else {
+                            MainViewModel.nextStoryModel = null
+                            storyPlayer?.pause()
+                            storyPlayer?.seekTo(0)
+                        }
                     }
 
-                    isForegroundService = false
-                    notificationManager.hideNotification()
                 }
             }
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
 
-            //we check this to recognize Player.STATE_ENDED
+            // we check this to recognize Player.STATE_ENDED
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)
                 && events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
                 && !events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
@@ -441,21 +473,35 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
 
         override fun onPlayerError(error: PlaybackException) {
-            var message = "R.string.generic_error;"
-            Log.e("TAG", "Player error: " + error.errorCodeName + " (" + error.errorCode + ")")
+
+            Log.e(
+                "PLAY_BACK",
+                "Service - onPlayerError : " + error.errorCodeName + " (" + error.errorCode + ")"
+            )
+
             if (error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
                 || error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
             ) {
-                message = "story not found"
+                buildCustomMetadata(STORY_PLAY_SOURCE_ERROR)
+
+            } else if (error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED) {
+                buildCustomMetadata(STORY_PLAY_INTERNET_ERROR)
+//                storyPlayer?.stop()
+//                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+//                    stopForeground(STOP_FOREGROUND_REMOVE)
+//                } else {
+//                    stopForeground(true)
+//                }
+
+                // ذخیره موقعیت فعلی و pause کردن
+                lastKnownPosition = storyPlayer?.currentPosition ?: 0L
+                storyPlayer?.pause()
+                buildCustomMetadata(STORY_PLAY_INTERNET_ERROR)
+
             }
 
             sendPlayStoryErrorEvent(entityId, storyName)
 
-            Toast.makeText(
-                applicationContext,
-                message,
-                Toast.LENGTH_LONG
-            ).show()
         }
     }
 
@@ -476,39 +522,25 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         eventManager.playStoryScreenTimeEvent(entityId, storyName, timeEnd - startPlayingTime)
     }
 
-    private fun updateTokenAndResume(userToken: String) {
-        buildCustomMetadata(IS_LOADING_TRUE)
-
-        //TODO add token to exo header
-
-    }
-
-    private fun refreshTokenAndSetMediaSource() {
-        serviceScope.launch {
-            buildCustomMetadata(IS_LOADING_TRUE)
-            when (val result = storyRepositoryUseCase.refreshToken()) {
-                is ir.kidzyland.domain.base.Result.Success -> {
-                    refreshTokenCounter = 0
-                    storyRepositoryUseCase.getToken()?.let {
-                        Logger.d("BACK_PLAY", "refreshToken() NewToken = $it")
-                        updateTokenAndResume(it)
-                    }
-                }
-
-                is ir.kidzyland.domain.base.Result.Error -> {
-                    Logger.d("BACK_PLAY", "refreshToken() Error = ${result.error}")
-                    refreshTokenCounter++
-                    if (refreshTokenCounter <= REFRESH_TOKEN_MAX_COUNTER) {
-                        refreshTokenAndSetMediaSource()
-                    } else {
-//                        handleError(result.error)
-                    }
-                }
+    private fun isServiceRunning(): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        for (service in manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (MediaPlaybackService::class.java.name.equals(service.service.className)) {
+                return true
             }
         }
+        return false
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+
+        // Start the service in the foreground with the placeholder notification
+        if (!isServiceRunning()) {
+            startForeground(
+                NotificationManager.DAILY_NOTIFICATION_ID,
+                createPlaceholderNotification()
+            )
+        }
 
         intent?.let {
             if (it.getBooleanExtra(PLAYER_WENT_BACKGROUND, false)) {
@@ -525,9 +557,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
 
         intent?.let {
+            submitted = it.getBooleanExtra(PLAYBACK_STORY_MODEL_SUBMITTED, false)
             val storyType = it.getStringExtra(PLAYBACK_COMMAND_KEY)
             val audioFile = it.getStringExtra(PLAYBACK_STORY_MODEL_HASH)
-
+            storyType?.let {
+                storyTypeTemp = storyType
+            }
             if (storyType == PLAYBACK_COMMAND_KEY_ONLINE_STORY)
                 registerStoryHLS(entityId)
             else
@@ -539,7 +574,26 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
         }
 
-        return START_NOT_STICKY
+        intent?.getLongExtra(MediaPlaybackConstants.PLAYBACK_LAST_POSITION, 0L)?.let { pos ->
+            Logger.d(TAG, "onStartCommand() -> getLongExtra() = $pos ")
+            if (pos > 0) {
+                lastKnownPosition = pos
+                preparePlayer()
+            }
+        }
+        return START_STICKY
+    }
+
+    private fun preparePlayer(mediaSource: MediaSource? = null) {
+        storyPlayer?.apply {
+            mediaSource?.let {
+                setMediaSource(mediaSource)
+            }
+            prepare()
+            playWhenReady = true
+            seekTo(lastKnownPosition)
+            lastKnownPosition = 0 // todo
+        }
     }
 
 
@@ -587,7 +641,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             headersMap["Authorization"] =
                                 "Bearer ${storyRepositoryUseCase.getToken()}"
 
-                            val defaultHttpDataSourceFactory = CustomHttpDataSource.Factory(tokenRefresher)
+                            val defaultHttpDataSourceFactory =
+                                CustomHttpDataSource.Factory(tokenRefresher)
                             defaultHttpDataSourceFactory.setDefaultRequestProperties(headersMap)
                             val mediaItem =
                                 MediaItem.fromUri(linkHLS)
@@ -595,17 +650,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                                 HlsMediaSource.Factory(defaultHttpDataSourceFactory)
                                     .createMediaSource(mediaItem)
 
-                            setMediaSource(mediaSource)
-
-                            prepare()
-                            playWhenReady = true
+                            preparePlayer(mediaSource)
                             mediaSessionConnector?.setPlayer(storyPlayer)
+                            addOneToGuestPlayedStoryCount()
                         }
                     }
                     mediaSession.setCallback(MediaSessionCallback())
                 }
             }
-            addOneToGuestPlayedStory()
 
         } else if (storyType == PLAYBACK_COMMAND_KEY_DOWNLOADED_STORY) {
             hash?.let {
@@ -653,23 +705,37 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     }
 
     fun registerStoryHLS(entityId: Long) {
+        Log.d(TAG, "registerStoryHLS -> $entityId")
+
         serviceScope.launch {
             buildCustomMetadata(IS_LOADING_TRUE)
             buildCustomMetadata(REGISTER_ERROR_FALSE)
+            buildCustomMetadata(REGISTER_NO_LINK_FALSE)
 
             storyRegisterStartTime = System.currentTimeMillis()
 
 
             when (val result = storyRepositoryUseCase.registerStoryHLS(entityId)) {
                 is ir.kidzyland.domain.base.Result.Success -> {
-                    getSuggestedStories(entityId.toInt())
+                    if (profileRepositoryUseCase.isLoggedIn() && !submitted) {
+                        getSuggestedStories(entityId.toInt())
+                    } else {
+                        MainViewModel.nextStoryModel = null
+                    }
+
                     sendStoryRegisterDurationEvent()
-//                    storyIsLoading.value = false
                     Log.d("HLS", result.data.toString())
 
                     result.data.let { hlsItem ->
+                        Log.d("NEW_TEST", "registerStoryHLS -> $hlsItem")
+
                         if (TextUtils.isEmpty(hlsItem.m3U8Link)) {
-                            buildCustomMetadata(STORY_PLAY_UNKNOWN_ERROR)
+                            buildCustomMetadata(REGISTER_NO_LINK_TRUE)
+                            buildCustomMetadata(REGISTER_NO_LINK_TRUE)
+                            Log.d(
+                                "NEW_TEST",
+                                "registerStoryHLS -> buildCustomMetadata(REGISTER_NO_LINK_TRUE)"
+                            )
                             return@launch
                         }
 
@@ -684,7 +750,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-//                    storyIsLoading.value = false
                     registerStoryErrorEvent(entityId, storyName)
 
                     Log.d("HLS", result.error.toString())
@@ -722,14 +787,17 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 is ir.kidzyland.domain.base.Result.Success -> {
                     if (result.data.isNotEmpty()) {
                         MainViewModel.nextStoryModel = result.data.first().toPresentation()
-                        Log.d("NEXTSTORY", "${MainViewModel.nextStoryModel!!.persianName}")
+                        Log.d(
+                            "NEXTSTORY",
+                            " set Next Story === ${MainViewModel.nextStoryModel!!.persianName}"
+                        )
                         getNextStoryCounter = 3
                     }
                 }
 
                 is ir.kidzyland.domain.base.Result.Error -> {
-                    if (getNextStoryCounter>0){
-                    getSuggestedStories(storyId)
+                    if (getNextStoryCounter > 0) {
+                        getSuggestedStories(storyId)
                         getNextStoryCounter--
                     }
                 }
@@ -737,8 +805,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         }
     }
 
-    private fun addOneToGuestPlayedStory() {
-        profileRepositoryUseCase.addOneToGuestPlayedStory()
+    private fun addOneToGuestPlayedStoryCount() {
+        val advertisingId = profileRepositoryUseCase.getAdvertisingId()
+        advertisingId?.let {
+            serviceScope.launch {
+                profileRepositoryUseCase.addGuestPlayedStory(advertisingId)
+            }
+        }
     }
 
     private fun buildCustomMetadata(event: Long) {
@@ -757,16 +830,29 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
-        mediaSession.release()
-        storyPlayer?.stop(true)
-        storyPlayer?.release()
-        countDownTimer?.cancel()
+        Log.e(TAG, "Service - onDestroy called")
 
+        cleanUpResources()
         CoroutineScope(Dispatchers.IO).launch {
             delay(100)
             stopSelf()
         }
     }
+
+    private fun cleanUpResources() {
+        Log.e(TAG, "Service - cleanUpResources called")
+
+        mediaSession.release()
+        storyPlayer?.stop(true)
+        storyPlayer?.release()
+        countDownTimer?.cancel()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            stopForeground(true)
+        }
+    }
+
 
     private fun registerStoryErrorEvent(entityId: Long, persianName: String) {
         storyRegisterStartTime = 0

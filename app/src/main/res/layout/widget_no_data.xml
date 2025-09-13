@@ -14,11 +14,11 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_error" />
+        app:srcCompat="@drawable/bg_error_day" />
 
     <TextView
         android:id="@+id/title"
-        style="@style/Text.White.Bold"
+        style="@style/Text.Bold.White"
         android:layout_height="wrap_content"
         android:shadowColor="@color/black_transparent_80"
         android:shadowDy="5"
@@ -85,8 +85,6 @@
                 android:id="@+id/btnDownload"
                 style="@style/Button.Primary.NoData"
                 android:layout_gravity="center"
-                android:paddingLeft="@dimen/margin_padding_large"
-                android:paddingRight="@dimen/margin_padding_large"
                 android:text="برو به دانلودها" />
 
         </com.gigamole.library.ShadowLayout>

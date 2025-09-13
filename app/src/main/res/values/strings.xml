@@ -15,6 +15,7 @@
     <string name="error_no_network">اینترنت رو چک کن</string>
     <string name="error_no_story_found">یه قسمتی از اسم قصه رو وارد کن</string>
     <string name="error_no_story_found_for_this_category">قصه‌ای پیدا نشد</string>
+    <string name="error_no_news_found_for_this_category">خبری پیدا نشد</string>
     <string name="error_no_collection_found_for_this_category">مجموعه‌ای پیدا نشد</string>
     <string name="error_no_network_try_again">اتصال به اینترنت را بررسی و دوباره تلاش کنید</string>
     <string name="error_server_timeout">انگار پرنده تو دردسر افتاده! ولی ما زودی درستش میکنیم</string>
@@ -49,6 +50,18 @@
     <string name="dialog_vpn_is_on_title">وی‌پی‌ان روشنه!</string>
     <string name="dialog_vpn_is_on_comment">وقتی فیلترشکن روشن باشه، پرنده نمی‌تونه خوب پرواز کنه! لطفاً وی‌پی‌ان رو خاموش کن تا پرنده با بهترین کیفیت برات باز بشه.</string>
 
+    <!--dialog campaign-->
+    <string name="dialog_campaign_warning_title">این قصه رو قبلا گوش دادی!</string>
+    <string name="dialog_campaign_warning_description">میتونی دوباره گوش بدی اما، قبلا برات ثبت شده</string>
+    <string name="dialog_campaign_done_title">7 تا قصه رو گوش دادی</string>
+    <string name="dialog_campaign_done_description">منتظر قرعه کشی باش</string>
+    <string name="dialog_campaign_login"> برای شرکت در کمپین، اول باید وارد بشی</string>
+
+
+    <!--night Mode-->
+    <string name="night_mode_auto">حالت خودکار فعال شد</string>
+    <string name="night_mode_day">حالت روز فعال شد</string>
+    <string name="night_mode_night">حالت شب فعال شد</string>
 
     <!--Date-->
     <string name="some_minutes_ago" formatted="false">%s دقیقه قبل</string>
@@ -102,8 +115,11 @@
     <string name="dialog_update_profile_number_error">از حروف فارسی یا انگلیسی استفاده کنید</string>
     <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
     <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
-    <string name="profile_updated_successfully">چه عکس قشنگی انتخاب کردی!</string>
+    <string name="dialog_age_less_than_two_error">نمی تونی کمتر از 2 وارد کنی</string>
+    <string name="profile_updated_successfully">پروفایلت بروز شد!</string>
     <string name="profile_page_update_avatar">انتخاب</string>
+    <string name="profile_page_save">ذخیره</string>
+    <string name="profile_kid_age_title">سن کودک شما :     </string>
 
 
     <!--Login-->
@@ -112,6 +128,7 @@
     <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
     <string name="login_enter_name_hint">اسم---------------</string>
     <string name="login_enter_age_hint">سن خود را وارد کنید</string>
+    <string name="login_write_your_age">سنت را بنویس</string>
     <string name="login_mobile_number_hint">۰۹-----------</string>
     <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">ورود به پرنده</string>
@@ -130,7 +147,7 @@
     <string name="login_choose_dependent_user">حساب‌های کاربری قبلی</string>
     <string name="login_are_you_new_user">ایجاد حساب کاربری جدید</string>
     <string name="default_username">کاربر جدید</string>
-    <string name="login_im_new_user">ثبت نام</string>
+    <string name="login_im_new_user">ورود / ثبت نام</string>
     <string name="max_dependent_user_count">با هر شماره حداکثر می توان دو حساب کاربری ایجاد کرد</string>
     <string name="login_enter_mobile_title">شماره همراه خود را وارد کنید</string>
     <string name="login_username_field_title">اسم و سن کودک را وارد کنید</string>
@@ -164,7 +181,7 @@
     <string name="story_play_access_denied_error">باید اول بلیت بخری</string>
     <string name="story_related_not_found">مشکلی در دریافت قصه‌های مرتبط بوجود آمد، مجدد تلاش کنید</string>
     <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details/</string>
-    <string name="story_deep_link_url_debug" formatted="false">https://sandbox.kidzy.land/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details/</string>
+    <string name="story_deep_link_url_debug" formatted="false">https://kidzy-land.sandpod.ir/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details/</string>
 
 
     <!--favourites-->
@@ -177,19 +194,38 @@
     <string name="play_story_exit_description">"یه بار دیگه بازگشت رو بزن تا بری بیرون"</string>
 
     <!-- Search-->
-    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد</string>
+    <string name="search_text_empty_error">متاسفانه قصه‌ای پیدا نشد!</string>
     <string name="suggested_Stories">قصه‌های پیشنهادی</string>
     <string name="voice_search_hint">اسم قصه رو بگو</string>
-    <string name="search_text_hint">اسم قصه رو بگو ----------------------------------------------------</string>
+    <string name="search_text_hint">اسم قصه رو بگو: ----------------------------------------------------</string>
+
+    <!-- Details-->
+    <string name="details_narrator">گوینده: </string>
+
+    <!-- Campaign-->
+    <string name="campaign_details_info"> تا قصه عیدانه گوش دادی</string>
+    <string name="campaign_details_info_one">یک قصه عیدانه گوش دادی</string>
+    <string name="campaign_details_info_zero"> هنوز قصه‌ای گوش ندادی!</string>
+
+    <!-- rating-->
+    <string name="rating_dialog_text">این داستان رو چقدر دوست داشتی؟</string>
+    <string name="rating_button_text">ثبت کردن امتیاز</string>
+    <string name="empty_rating_dialog_text">امتیاز انتخاب نشده است</string>
+    <string name="rating_title">امتیاز کاربران به این قصه:  </string>
+    <string name="rating_user_count">  کاربر امتیاز داده</string>
+    <string name="rating_user_count_zero">هنوز کسی به این قصه امتیاز نداده!</string>
+
 
     <!--download-->
+    <string name="download_page_title">قصه‌های دانلود شده</string>
     <string name="THIS_STORY_IS_DOWNLOADING">این قصه در حال دانلود شدنه! </string>
     <string name="THIS_STORY_IS_DOWNLOADED_BEFORE">این قصه رو قبلا دانلود کردی! </string>
-    <string name="OTHER_STORY_IS_DOWNLOADING">یه قصه دیگه در حال دانلود شدنه! </string>
+    <string name="OTHER_STORY_IS_DOWNLOADING">یه قصه در حال دانلود شدنه! </string>
     <string name="more_than_allowed_download_count" formatted="false">نمی‌تونی بیشتر از %s تا قصه دانلود کنی!</string>
     <string name="downloaded_stories_not_found_error">با انتخاب این دکمه می‌تونی قصه‌ها رو دانلود کنی! </string>
     <string name="delete_story">می‌خوای حذف بشه؟</string>
     <string name="story_is_downloading">در حال دانلود! </string>
     <string name="want_to_download_story">می‌خوای این قصه رو دانلود کنی؟</string>
+    <string name="download_story_error">دانلود قصه با خطا مواجه شد!</string>
 
 </resources>

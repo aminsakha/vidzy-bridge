@@ -7,124 +7,199 @@
     android:layout_height="match_parent">
 
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/dialogContent"
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_details"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_centerInParent="true"
-        android:fadingEdge="vertical"
-        android:fadingEdgeLength="@dimen/margin_padding_normal"
-        android:requiresFadingEdge="vertical"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:scaleType="centerCrop"
+        app:srcCompat="@drawable/bg_story_details_day" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            app:srcCompat="@drawable/bg_story_details" />
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/storyImage"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:background="@drawable/bg_story_details_image"
+        android:padding="2dp"
+        app:layout_constraintDimensionRatio="H,1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="@+id/btnPlayStory"
+        app:layout_constraintStart_toEndOf="@+id/btnPlayStory"
+        tools:src="@mipmap/test_image" />
 
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/tagDownloaded"
+        android:layout_width="@dimen/iconSize_xxLarge"
+        android:layout_height="@dimen/iconSize_xxLarge"
+        android:visibility="invisible"
+        app:layout_constraintRight_toRightOf="@+id/storyImage"
+        app:layout_constraintTop_toTopOf="@+id/storyImage"
+        app:srcCompat="@drawable/download_badge" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/storyImage"
-            android:layout_width="@dimen/story_details_image_size"
-            android:layout_height="@dimen/story_details_image_size"
-            android:layout_marginRight="@dimen/margin_padding_xxLarge"
-            android:background="@drawable/bg_story_details_image"
-            android:padding="2dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:src="@mipmap/test_image" />
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/storyTitle"
+        style="@style/Text.Bold.White"
+        android:layout_marginRight="@dimen/margin_padding_xNormal"
+        android:shadowColor="@color/black_transparent_25"
+        android:layout_marginBottom="@dimen/margin_padding_xTiny"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        android:textSize="@dimen/text_size_large"
+        app:layout_constraintEnd_toStartOf="@+id/storyImage"
+        app:layout_constraintBottom_toTopOf="@+id/narratorParent"
+        tools:text="قصه مردی که لب نداشت" />
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/tagDownloaded"
-            android:layout_width="@dimen/iconSize_xLarge"
-            android:layout_height="@dimen/iconSize_xLarge"
-            android:paddingRight="6dp"
-            android:paddingTop="6dp"
-            app:layout_constraintTop_toTopOf="@+id/storyImage"
-            app:layout_constraintBottom_toTopOf="@+id/storyImage"
-            app:layout_constraintLeft_toRightOf="@+id/storyImage"
-            app:layout_constraintRight_toRightOf="@+id/storyImage"
-            android:visibility="invisible"
-            app:srcCompat="@drawable/ic_download_tag" />
+    <RelativeLayout
+        android:id="@+id/narratorParent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@+id/storyTitle"
+        app:layout_constraintBottom_toTopOf="@+id/rateTitle">
 
         <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/storyTitle"
-            style="@style/Text.White.Bold"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
-            android:layout_marginRight="@dimen/margin_padding_xNormal"
-            android:shadowColor="@color/black_transparent_25"
+            android:id="@+id/narrator"
+            style="@style/Text.Bold.White"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:textSize="@dimen/text_size_xNormal"
             android:shadowDy="5"
             android:shadowRadius="2"
-            android:textSize="@dimen/text_size_large"
-            app:layout_constraintEnd_toStartOf="@+id/storyImage"
-            app:layout_constraintTop_toTopOf="@+id/storyImage"
-            tools:text="قصه مردی که لب نداشت" />
+            android:layout_centerVertical="true"
+            android:layout_toLeftOf="@+id/narratorTitle"
+            android:layout_marginRight="@dimen/text_size_xNormal"
+            tools:text="بهروز پهلوان" />
 
-        <!-- Fav Story-->
-        <ir.kidzyland.story.view.widget.ImageButton
-            android:id="@+id/btnFavStory"
-            style="@style/ImageButton.Home"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginEnd="@dimen/margin_padding_small"
-            android:padding="0dp"
-            app:ib_icon="@drawable/ic_fav"
-            app:layout_constraintEnd_toEndOf="@+id/storyTitle"
-            app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/narratorTitle"
+            style="@style/Text.Bold.White"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:textSize="@dimen/text_size_normal"
+            android:shadowDy="5"
+            android:shadowRadius="2"
+            android:layout_centerVertical="true"
+            android:layout_alignParentRight="true"
+            android:text="@string/details_narrator" />
+
+    </RelativeLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/rateTitle"
+        style="@style/Text.Bold.White"
+        android:layout_marginBottom="@dimen/margin_padding_tiny"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        android:textSize="@dimen/text_size_normal"
+        app:layout_constraintEnd_toEndOf="@+id/storyTitle"
+        app:layout_constraintBottom_toTopOf="@+id/rateUserCount"
+        tools:text="@string/rating_title" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/rateUserCount"
+        style="@style/Text.Bold.White"
+        android:layout_marginBottom="@dimen/margin_padding_tiny"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        android:textSize="@dimen/text_size_normal"
+        app:layout_constraintEnd_toEndOf="@+id/storyTitle"
+        app:layout_constraintBottom_toTopOf="@+id/ratingbar"
+        tools:text="@string/rating_user_count" />
 
 
-        <!-- Share-->
-        <ir.kidzyland.story.view.widget.ImageButton
-            android:id="@+id/btnShareStory"
-            style="@style/ImageButton.Home"
-            android:layout_marginTop="@dimen/margin_padding_normal"
-            android:layout_marginEnd="@dimen/margin_padding_small"
-            android:padding="0dp"
-            app:ib_icon="@drawable/ic_share"
-            app:layout_constraintEnd_toStartOf="@+id/btnFavStory"
-            app:layout_constraintTop_toBottomOf="@+id/storyTitle" />
+    <androidx.appcompat.widget.AppCompatRatingBar
+        android:id="@+id/ratingbar"
+        style="?android:attr/ratingBarStyleIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/text_size_normal"
+        android:numStars="5"
+        android:stepSize="0.5"
+        android:rating="0"
+        android:progressTint="@color/rating_progress_color"
+        app:layout_constraintEnd_toEndOf="@id/rateTitle"
+        app:layout_constraintBottom_toTopOf="@+id/btnFavStory"/>
+
+    <!-- Fav Story-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnFavStory"
+        style="@style/ImageButton.Big"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_fav"
+        app:layout_constraintEnd_toEndOf="@+id/storyTitle"
+        app:layout_constraintBottom_toTopOf="@+id/btnPlayStory" />
 
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Share-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnShareStory"
+        style="@style/ImageButton.Big"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:layout_marginEnd="@dimen/margin_padding_small"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_share"
+        app:layout_constraintEnd_toStartOf="@+id/btnFavStory"
+        app:layout_constraintBottom_toTopOf="@+id/btnPlayStory"/>
 
     <!-- open story button-->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/bgPlayStory"
-        android:layout_width="@dimen/story_details_dialog_open_story"
-        android:layout_height="@dimen/story_details_dialog_open_story"
+    <com.gigamole.library.ShadowLayout
+        android:id="@+id/btnPlayStory"
+        style="@style/ShadowLayout.Bottom.Wrap"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintWidth_percent="0.35"
+        android:elevation="@dimen/cardview_default_elevation"
+        app:layout_constraintDimensionRatio="H,200:53"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_marginBottom="@dimen/margin_padding_large"
-        app:srcCompat="@drawable/bg_open_story_button_white" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.8">
 
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnPlayStory"
-        style="@style/ImageButton.Big"
-        android:padding="0dp"
-        android:layout_marginTop="4dp"
-        app:ib_icon="@drawable/ic_play_story"
-        app:layout_constraintBottom_toBottomOf="@+id/bgPlayStory"
-        app:layout_constraintEnd_toEndOf="@+id/bgPlayStory"
-        app:layout_constraintStart_toStartOf="@+id/bgPlayStory"
-        app:layout_constraintTop_toTopOf="@+id/bgPlayStory" />
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true"
+                android:scaleType="fitXY"
+                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/buttonImage"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:layout_marginBottom="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:paddingVertical="@dimen/text_size_xTiny"
+                app:srcCompat="@drawable/ic_play_story" />
+
+        </RelativeLayout>
+
+    </com.gigamole.library.ShadowLayout>
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loading"
         style="@style/LottieLoadingView"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.499"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.495" />
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/storyDetailsNoData"
         style="@style/NoData"
         android:alpha="1"
         android:visibility="gone"
+        android:elevation="2dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -133,7 +208,7 @@
     <!--close button-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Big"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:elevation="@dimen/cardview_default_elevation"

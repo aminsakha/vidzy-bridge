@@ -20,6 +20,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
+import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
@@ -42,7 +43,6 @@ class NewsActivity : BaseActivity() {
 
     companion object {
 
-        private const val DEEPLINK_DOMAIN = "kidzy.land"
         fun showNews(context: Context) {
             context.startActivity(Intent(context, NewsActivity::class.java))
         }
@@ -69,7 +69,6 @@ class NewsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = MusicManager.getInstance().isMute
-        // viewModel.getProfile()
 
         if (applicationContext.isMyServiceRunning(
                 MediaPlaybackService::class.java
@@ -81,8 +80,8 @@ class NewsActivity : BaseActivity() {
     }
 
     private fun loadData() {
-        if (!viewModel.isSlidersLoaded())
-            viewModel.getSliders()
+        if (!viewModel.isBannersLoaded())
+            viewModel.getBanners()
     }
 
     private fun initViews() {
@@ -104,10 +103,11 @@ class NewsActivity : BaseActivity() {
         }
 
         binding.slider.setItemClickListener { _, _, index, _ ->
+            viewModel.sendBannerClickedEvent()
             handleSliderAction(index)
         }
         binding.slider.setOnViewPagerClicked {
-            //nothing
+            // nothing
         }
 
         binding.btnBack.setStoryClickListener {
@@ -131,10 +131,19 @@ class NewsActivity : BaseActivity() {
                 hideLoading()
         }
 
-        viewModel.sliders.observe(this) { sliders ->
+        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgNews.setImageResource(R.drawable.bg_list_page_liberary_night)
+            } else {
+                binding.bgNews.setImageResource(R.drawable.bg_list_page_liberary_day)
+            }
+        }
+
+        viewModel.banners.observe(this) { sliders ->
             binding.slider.show()
             binding.slider.removeAllViews()
-            binding.slider.addSlides(sliders.map { bannerModel ->
+            binding.slider.addSlides(
+                sliders.map { bannerModel ->
                 Slide(createImageUrlFromHash(bannerModel.image))
             })
             binding.slider.setAutoSlide(true)
@@ -143,14 +152,13 @@ class NewsActivity : BaseActivity() {
             binding.slider.unFade()
         }
 
-
         viewModel.newsListEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isSlidersLoaded())
+            if (!viewModel.isBannersLoaded())
                 when (state) {
                     EmptyStateCause.Internet -> showInternetError()
                     EmptyStateCause.Data -> Toaster.error(
                         this,
-                        getString(R.string.error_no_story_found_for_this_category)
+                        getString(R.string.error_no_news_found_for_this_category)
                     )
 
                     EmptyStateCause.None -> hideNoData()
@@ -186,15 +194,17 @@ class NewsActivity : BaseActivity() {
             }
 
             link.contains(ACTION_OPEN_STORY_DETAILS, ignoreCase = true) -> {
-                dataUri?.lastPathSegment?.let {
-                    try {
-                        StoryDetailsActivity.showStory(
-                            this,
-                            it.toLong(),
-                            storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
-                        )
-                    } catch (e: NumberFormatException) {
-                        finish()
+                dataUri?.let {
+                    dataUri.getQueryParameter("productId")?.let { productId ->
+                        try {
+                            StoryDetailsActivity.showStory(
+                                this,
+                                productId.toLong(),
+                                storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
+                            )
+                        } catch (e: NumberFormatException) {
+                            finish()
+                        }
                     }
                 }
             }
@@ -214,14 +224,17 @@ class NewsActivity : BaseActivity() {
             }
 
             link.contains(ACTION_STORY_LIST, ignoreCase = true) -> {
+                finish()
+            }
 
+            link.contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
                 dataUri?.let {
                     dataUri.getQueryParameter("tagTreeCode")?.let { tagTreeCode ->
                         StoryListActivity.showList(
                             this@NewsActivity,
                             tagTreeCode,
                             dataUri.getQueryParameter("tagModelName"),
-                            dataUri.getQueryParameter("collectionId")
+                            dataUri.getQueryParameter("selectedCollectionId")
                         )
                     }
                 }
@@ -230,27 +243,12 @@ class NewsActivity : BaseActivity() {
     }
 
     private fun handleSliderAction(index: Int) {
-        var banner = viewModel.getSelectedSlider(binding.slider.getCurrentPosition())
+        val banner = viewModel.getSelectedSlider(index)
 
-//        banner?.link =
-
-//            دنباله دار ها با کالکشن آیدی
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId=98654"
-
-//           دنباله دار ها بدون کالکشن آیدی
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7a4125367&tagModelName=&collectionId="
-
-
-        //قصه گو ها با اسم قصه گو
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=آرش&collectionId="
-
-        //قصه گو ها بدون اسم قصه گو
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=639d6eddeda05&tagModelName=&collectionId="
-
-
-        // بدون سابتگ
-//            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list/&tagTreeCode=63cb7aa45030f&tagModelName=&collectionId="
-
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccd2c8e7d3&tagModelName=&selectedCollectionId=7519671"
+//        banner?.link =  "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/category/&tagTreeCode=63cccdd46d41a&tagModelName=&selectedCollectionId="
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details/&productId=46093678"
+//        banner?.link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/list"
 
         if (!banner?.link.isNullOrEmpty()) {
             if (banner?.link?.contains(DEEPLINK_DOMAIN) == true) {
@@ -264,7 +262,7 @@ class NewsActivity : BaseActivity() {
                 StoryDetailsActivity.showStory(
                     this,
                     it,
-                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+                    storyStationType = EventManager.StoryStationType.FROM_NEWS_ACTIVITY
                 )
             }.also {
                 hideLoading()
@@ -279,7 +277,7 @@ class NewsActivity : BaseActivity() {
     private fun showInternetError() {
 
         binding.storyListNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
             R.string.retry
@@ -293,7 +291,7 @@ class NewsActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-            R.drawable.bg_error,
+            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

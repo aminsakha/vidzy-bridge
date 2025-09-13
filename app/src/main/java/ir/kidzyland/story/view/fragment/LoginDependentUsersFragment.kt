@@ -55,12 +55,10 @@ class LoginDependentUsersFragment : BaseFragment() {
                 viewModel.setUserData(dependentUser.ssoId, dependentUser.username)
                 viewModel.nickname.value = dependentUser.nickname
                 viewModel.selectChildToLogin()
-                viewModel.requestOtpOrLoginChild()
+                viewModel.childLogin()
             }
         }
         binding.dependentUsersList.adapter = dependentUsersAdapter
 
     }
-
-
 }

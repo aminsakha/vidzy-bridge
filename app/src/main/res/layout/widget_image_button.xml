@@ -9,14 +9,13 @@
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:srcCompat="@drawable/bg_icon"
-        />
+        app:srcCompat="@drawable/bg_icon"/>
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/buttonImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="@dimen/home_icons_margin"
+        android:padding="@dimen/image_button_padding_normal"
         android:background="?attr/selectableItemBackgroundBorderless" />
 
 </com.gigamole.library.ShadowLayout>

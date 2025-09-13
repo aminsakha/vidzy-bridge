@@ -37,7 +37,7 @@
             app:layout_constraintTop_toBottomOf="@id/storyImage" />
 
         <androidx.appcompat.widget.AppCompatTextView
-            style="@style/Text.White.Bold"
+            style="@style/Text.Bold.White"
             selectable="@{true}"
             android:text="@{story.persianName}"
             android:textSize="@dimen/text_size_xNormal"

@@ -3,16 +3,19 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.NightModeViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
@@ -22,6 +25,12 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     abstract fun activityName(): String
 
     private var loadingDialog: DialogFragment? = null
+
+    companion object {
+        const val DEEPLINK_DOMAIN = "kidzy.land"
+    }
+
+    val nightModeViewModel: NightModeViewModel by viewModels()
 
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
@@ -35,7 +44,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     fun showLoginActivity(
         showToast: Boolean = true,
         finish: Boolean = false,
-        notLoginText: String = this.getString(R.string.error_not_login)
+        notLoginText: String = this.getString(R.string.error_not_login),
     ) {
         lifecycleScope.launch {
             if (showToast) {
@@ -89,6 +98,8 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         if (this.javaClass.simpleName != "SingleStoryActivity") {
             removeSystemUi(window)
         }
+
+        nightModeViewModel.updateNightMode()
     }
 
     override fun onPause() {
@@ -105,6 +116,14 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             startActivity(Intent(this, HomeActivity::class.java))
         }
         finish()
+    }
+
+    fun isNightMode(): Boolean {
+        return nightModeViewModel.isNightMode.value == true
+    }
+
+    fun changeNighMode(nightMode: NightMode) {
+        nightModeViewModel.changeNighMode(nightMode)
     }
 
     /**

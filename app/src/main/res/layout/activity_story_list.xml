@@ -7,11 +7,12 @@
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bg_list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_page_new" />
+        app:srcCompat="@drawable/bg_list_page_liberary_day" />
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/listPageBlurView"
@@ -53,14 +54,13 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/title"
-                style="@style/Text.White.Bold"
+                style="@style/Text.Bold.White"
                 android:layout_width="0dp"
                 android:layout_marginRight="@dimen/margin_padding_xTiny"
                 android:ellipsize="marquee"
                 android:gravity="center"
                 android:marqueeRepeatLimit="marquee_forever"
                 android:singleLine="true"
-                android:text="@{story.persianName}"
                 android:textSize="@dimen/text_size_xNormal"
                 app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
                 app:layout_constraintRight_toLeftOf="@+id/categoryImage"

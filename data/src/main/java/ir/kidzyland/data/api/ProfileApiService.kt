@@ -1,9 +1,13 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.models.body.GuestPlayBody
+import ir.kidzyland.data.models.body.RevokeTokenBody
 import ir.kidzyland.data.models.body.UpdateMetaDataBody
 import ir.kidzyland.data.models.response.AnotherUserMetadata
 import ir.kidzyland.data.models.response.AvatarResponse
+import ir.kidzyland.data.models.response.CreateGuestResponse
+import ir.kidzyland.data.models.response.GuestCreditResponse
 import ir.kidzyland.data.models.response.MetaDataResponse
 import ir.kidzyland.data.models.response.ProfileResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -69,5 +73,21 @@ interface ProfileApiService {
         @Body updateMetaDataBody: UpdateMetaDataBody
     ): GenericResponse<Unit>
 
+    @POST("/api/Story/CreateGustUserStory")
+    suspend fun addGuestPlayedStory(
+        @Body guestPlayBody: GuestPlayBody
+    ): GenericResponse<CreateGuestResponse>
 
+    @GET("/api/Story/CanListen")
+    suspend fun askForGuestCredit(
+        @Query("deviceId") deviceId: String
+    ): GenericResponse<GuestCreditResponse>
+
+    /**
+     * Revoke user refresh token, AKA logout
+     * @param revokeTokenBody must contain refresh token
+     */
+    @NeedAuthentication
+    @POST("/api/Account/RevokeToken")
+    suspend fun revokeToken(@Body revokeTokenBody: RevokeTokenBody): GenericResponse<Unit>
 }

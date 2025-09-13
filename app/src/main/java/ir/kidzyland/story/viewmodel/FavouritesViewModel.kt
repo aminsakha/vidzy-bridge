@@ -7,18 +7,15 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCases,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -26,15 +23,12 @@ class FavouritesViewModel @Inject constructor(
     private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
     private var storiesPageNum = 1
-    val isMute: MutableLiveData<Boolean> = MutableLiveData()
-
-     val favesListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val favesListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     fun isFavStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
 
 
     init {
-        isMute.value = isMusicMute()
         resetData()
     }
 
@@ -76,33 +70,6 @@ class FavouritesViewModel @Inject constructor(
             }
         }
     }
-
-    /**
-     * toggle music mute-unMute
-     */
-    fun toggleMainIntro() {
-        clickOnMuteUnMuteButtonEvent()
-        if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
-            setMusicMute(true)
-        } else {
-            MusicManager.getInstance().unMuteMusic()
-            setMusicMute(false)
-        }
-    }
-
-
-    private fun clickOnMuteUnMuteButtonEvent (){
-        eventManager.clickOnMuteUnMuteButtonEvent()
-    }
-
-    private fun setMusicMute(mute: Boolean) {
-        isMute.value = mute
-        profileRepositoryUseCase.setMusicMute(mute)
-    }
-
-    private fun isMusicMute(): Boolean =
-        profileRepositoryUseCase.isMusicMute()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)

@@ -14,7 +14,9 @@ data class StoryItem(
     val tags: List<String>?,
     val timelineId: Long?,
     val userPostInfo: UserPostInfoItem?,
-    val isFaved: Boolean
+    val isFaved: Boolean,
+    val isRated: Boolean,
+    val submitted: Boolean?,
 )
 
 data class Fields(

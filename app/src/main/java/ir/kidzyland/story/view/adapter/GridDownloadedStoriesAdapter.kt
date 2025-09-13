@@ -19,6 +19,8 @@ class GridDownloadedStoriesAdapter(
     val itemWidth: Int,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
+    val onPauseDownloadClicked: (StoryModel) -> Unit,
+    val onResumeDownloadClicked: (StoryModel) -> Unit
 ) : ListAdapter<StoryModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(DiffCallback()) {
 
     private class DiffCallback : DiffUtil.ItemCallback<StoryModel>() {
@@ -29,7 +31,7 @@ class GridDownloadedStoriesAdapter(
             oldItem: StoryModel,
             newItem: StoryModel
         ): Boolean {
-            return oldItem.entityId == newItem.entityId && oldItem.downloadedBytes == newItem.downloadedBytes
+            return oldItem.entityId == newItem.entityId && oldItem.downloadedBytes == newItem.downloadedBytes && oldItem.downloadState == newItem.downloadState
         }
     }
 
@@ -66,28 +68,48 @@ class GridDownloadedStoriesAdapter(
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
 
+            //delete
+            if (story.downloadState == DownloadState.IS_DOWNLOADING) {
+                binding.btnDeleteStory.hide()
+            } else {
+                binding.btnDeleteStory.show()
+                binding.btnDeleteStory.setStoryClickListener {
+                    onDeleteClicked(story)
+                }
+            }
+
+            //complete
             if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
                 binding.parentCard.setStoryClickListener {
                     onClick(story)
                 }
 
-                binding.btnDeleteStory.setStoryClickListener {
-                    onDeleteClicked(story)
-                }
-
                 binding.btnOpenStory.show()
-                binding.btnDeleteStory.show()
                 binding.downloadProgress.gone()
+                binding.btnPauseDownload.gone()
 
             } else {
                 binding.btnOpenStory.gone()
-                binding.btnDeleteStory.hide()
                 binding.downloadProgress.show()
-                story.downloadedBytes?.let {
+                binding.btnPauseDownload.show()
+
+                if (story.downloadState == DownloadState.IS_PAUSED) {
+                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
+                    binding.btnPauseDownload.setStoryClickListener {
+                        onResumeDownloadClicked(story)
+                    }
+                } else {
+                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
+                    binding.btnPauseDownload.setStoryClickListener {
+                        onPauseDownloadClicked(story)
+                    }
+                }
+
+                story.downloadedBytes.let {
                     story.size?.let {
                         if (story.size!!.toInt() != 0)
                             binding.downloadProgress.progress =
-                                ((story.downloadedBytes!! * 100) / story.size!!).toInt()
+                                ((story.downloadedBytes * 100) / story.size!!).toInt()
                     }
                 }
             }
