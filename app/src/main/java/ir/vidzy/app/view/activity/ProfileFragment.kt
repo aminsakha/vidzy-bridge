@@ -54,7 +54,6 @@ class ProfileFragment : BaseFragment() {
     private lateinit var userSwitched: () -> Unit
 
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -72,7 +71,10 @@ class ProfileFragment : BaseFragment() {
         initObservers()
     }
 
-    fun setValues(zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> , userSwitched: () -> Unit): ProfileFragment {
+    fun setValues(
+        zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>,
+        userSwitched: () -> Unit
+    ): ProfileFragment {
         this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
         this.userSwitched = userSwitched
         return this
@@ -338,10 +340,11 @@ class ProfileFragment : BaseFragment() {
         userNameTextView.text = viewModel.getUserName()
 
         userAvatar.loadAvatar(viewModel.getUserAvatar())
-
         if (viewModel.getUserAge() > 0) {
             userAgeTextView.text = viewModel.getUserAge().toString() + " ساله "
             userAgeTextView.show()
+        } else {
+            userAgeTextView.gone()
         }
 
         moreChildrenGroup.show()
