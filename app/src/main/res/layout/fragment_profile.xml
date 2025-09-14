@@ -98,7 +98,6 @@
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 android:elevation="2dp"
-                android:paddingBottom="@dimen/margin_padding_normal"
                 app:layout_constraintRight_toRightOf="@id/userAvatarParent"
                 app:layout_constraintTop_toBottomOf="@id/userAvatarParent"
                 tools:text="جواد شیرخانی" />
@@ -108,7 +107,6 @@
                 style="@style/Text.Purple"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 android:elevation="2dp"
-                android:paddingBottom="@dimen/margin_padding_normal"
                 app:layout_constraintBottom_toBottomOf="@id/userNameTextView"
                 app:layout_constraintRight_toLeftOf="@id/userNameTextView"
                 tools:text="12 ساله" />
@@ -121,6 +119,7 @@
                 android:elevation="2dp"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintTop_toTopOf="@id/userNameTextView"
+                app:layout_constraintBottom_toBottomOf="@id/userNameTextView"
                 app:srcCompat="@drawable/ic_arrow_white" />
 
             <TextView
@@ -149,6 +148,12 @@
                 app:barrierDirection="bottom"
                 app:constraint_referenced_ids="childrenListRecyclerview,noChildrenTextView" />
 
+            <Space
+                android:id="@+id/userInfoSpacer"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/margin_padding_normal"
+                app:layout_constraintTop_toBottomOf="@id/userNameTextView"/>
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/childrenListRecyclerview"
                 android:layout_width="match_parent"
@@ -157,7 +162,7 @@
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:elevation="2dp"
                 android:visibility="gone"
-                app:layout_constraintTop_toBottomOf="@id/userNameTextView" />
+                app:layout_constraintTop_toBottomOf="@id/userInfoSpacer" />
 
             <TextView
                 android:id="@+id/noChildrenTextView"
@@ -170,7 +175,7 @@
                 android:paddingBottom="@dimen/margin_padding_normal"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/userNameTextView"
+                app:layout_constraintTop_toBottomOf="@id/userInfoSpacer"
                 android:text="@string/activity_profile_no_other_authorized_children" />
 
             <com.airbnb.lottie.LottieAnimationView

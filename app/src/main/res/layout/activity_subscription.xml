@@ -96,8 +96,7 @@
 
             <TextView
                 android:id="@+id/adsFreeText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:text="@string/subscription_premium_service_no_ads"
                 app:layout_constraintLeft_toLeftOf="@id/adsFreeIcon"
@@ -117,8 +116,7 @@
 
             <TextView
                 android:id="@+id/unlimitedWatchingText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:text="@string/subscription_premium_service_watch_unlimited"
                 app:layout_constraintLeft_toLeftOf="@id/unlimitedWatchingIcon"
@@ -137,8 +135,7 @@
 
             <TextView
                 android:id="@+id/offlineWatchingText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:text="@string/subscription_premium_service_download_and_watch"
                 app:layout_constraintLeft_toLeftOf="@id/offlineWatchingIcon"
