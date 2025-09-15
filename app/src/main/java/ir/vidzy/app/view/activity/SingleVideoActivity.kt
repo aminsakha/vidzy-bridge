@@ -15,13 +15,12 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchConfiguration
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -31,9 +30,6 @@ import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
-import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_VIDEO_MODEL_KEY
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.fade
@@ -44,7 +40,6 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.sharePost
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.start
-import ir.vidzy.app.util.extension.startDownloadService
 import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -58,6 +53,7 @@ import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
+import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -88,8 +84,6 @@ class SingleVideoActivity : BaseActivity() {
     private val viewModel: SingleVideoViewModel by viewModels()
 
 
-    var fetch: Fetch? = null
-
     lateinit var binding: ActivitySingleVideoBinding
 
 
@@ -107,11 +101,7 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onRestart() {
         super.onRestart()
-
-        viewModel.apply {
-            if (isVideoModelInitialized())
-                userCanWatch(videoModel.entityId)
-        }
+        viewModel.userCanWatch()
     }
 
     override fun onStart() {
@@ -252,6 +242,31 @@ class SingleVideoActivity : BaseActivity() {
                 binding.playVideoLoading.gone()
         }
 
+        viewModel.downloadRequestLoading.observe(this) {
+            if (it)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+        viewModel.playMode.observe(this) { playMode ->
+            when (playMode) {
+                is SingleVideoViewModel.PlayMode.PlayOffline -> {
+                    PlayVideoActivity.showOfflineVideo(
+                        this,
+                        playMode.data
+                    )
+                }
+
+                is SingleVideoViewModel.PlayMode.PlayOnline -> {
+                    PlayVideoActivity.showVideo(
+                        this,
+                        playMode.data
+                    )
+                }
+            }
+        }
+
         viewModel.isActivityInfoIsLoading.observe(this) {
             handleActivityInfoViews(it)
         }
@@ -265,49 +280,20 @@ class SingleVideoActivity : BaseActivity() {
             }
         }
 
-        viewModel.isDownloadedVideo.observe(this) { isDownloaded ->
-            handleDownloadedVideo(isDownloaded)
-        }
-
-        viewModel.isVideoExitInDownloadList.observe(this) {
-            if (it)
-                Toaster.message(this, R.string.single_video_video_is_exist, Toast.LENGTH_LONG)
-            else {
-                showDownloadConfirmationDialog()
-            }
+        viewModel.videoDownloadState.observe(this) { downloadState ->
+            handleDownloadState(downloadState.isDownloaded())
         }
 
         viewModel.isPermitToDownload.observe(this) { isPermitToDownload ->
 
             if (isPermitToDownload) {
-
-                viewModel.sendStartDownloadVideo()
-
-                Logger.d("download link is :  $isPermitToDownload")
-                binding.downloadLoading.gone()
-                binding.downloadBtn.unFade()
-
-
-                val downloadIntent =
-                    Intent(this, DownloadForegroundService::class.java)
-
-                downloadIntent.putExtra(
-                    DOWNLOAD_COMMAND_KEY,
-                    DOWNLOAD_COMMAND_START
-                )
-
-                downloadIntent.putExtra(
-                    DOWNLOAD_VIDEO_MODEL_KEY,
-                    viewModel.videoModel.toDomain(
-                        downloadState = DownloadState.IS_DOWNLOADING,
-                        downloadedBytes = 0,
-                        size = 0,
-                        ""
-                    )
-                )
-
-                applicationContext.startDownloadService(downloadIntent)
+                handlePermittedToDownload()
             }
+        }
+
+        viewModel.needDownloadConformation.observe(this) {
+            if (it)
+                showDownloadConfirmationDialog()
         }
 
         viewModel.needDownloadPremiumService.observe(this) {
@@ -406,14 +392,9 @@ class SingleVideoActivity : BaseActivity() {
 
     private fun handleClickOnDownloadButton() {
 
-        viewModel.apply {
-            sendClickOnDownloadIcon(videoModel.title)
-        }
-        if (viewModel.isNotUserLoggedIn()) {
-            return
-        }
+        viewModel.sendClickOnDownloadIcon()
 
-        //check android 13 notification
+        //check android 13+ notification
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(
                     this,
@@ -421,50 +402,24 @@ class SingleVideoActivity : BaseActivity() {
                 ) !=
                 PackageManager.PERMISSION_GRANTED
             ) {
-                Logger.d("DownloadVideoActivity", "PERMISSION_GRANTED")
-                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 return
             }
         }
 
-        //check there is in download list or not !
-        var isExist = false
-        fetch?.getDownloads() { downloads ->
-            for (download in downloads) {
-                if (download.extras.getString(
-                        DownloadForegroundService.VIDEO_HASH,
-                        ""
-                    ) == viewModel.videoModel.videoHash
-                ) {
-                    isExist = true
-                    break
-                }
-            }
-            viewModel.isVideoExitInDownloadList.value = isExist
-        }
+        viewModel.handleClickOnDownloadButton()
+
     }
 
     private fun handleClickOnPlayVideoButton() {
-
-        if (viewModel.isNotUserLoggedIn())
-            return
-
-        if (viewModel.needTryAgainToWatch.value == false) {
-            viewModel.sendClickOnPlayButtonEvent()
-            if (viewModel.isDownloadedVideo.value?.let { it } ?: run { false })
-                PlayVideoActivity.showOfflineVideo(this, viewModel.videoModel)
-            else
-                PlayVideoActivity.showVideo(this, viewModel.videoModel)
-        } else {
-            viewModel.checkWatchingAndGetRelativeVideos()
-        }
+        viewModel.handleNextStepAfterClickingOnPlayButton()
     }
 
     /**
      * handle views
      */
 
-    private fun handleDownloadedVideo(isDownloaded: Boolean) {
+    private fun handleDownloadState(isDownloaded: Boolean) {
         binding.downloadLoading.gone()
         if (isDownloaded) {
             binding.downloadBtn.show()
@@ -525,11 +480,10 @@ class SingleVideoActivity : BaseActivity() {
     }
 
     private fun shareUrl() =
-        BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.videoModel.entityId
+        BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
 
     private fun setVideoDetail(video: VideoModel?) {
         video?.let {
-            viewModel.videoModel = video
             viewModel.setVideo(video)
             viewModel.getVideoImage()?.let { image ->
                 binding.videoImage.loadImage(image)
@@ -544,41 +498,32 @@ class SingleVideoActivity : BaseActivity() {
                 binding.videoDescriptionTextView.gone()
             }
 
-            video.ageRange?.let {
-                if (it > 0) {
-                    binding.ageRangeDescriptionTextView.show()
-                    binding.ageRangeTextView.show()
-                    binding.ageRangeDescriptionTextView.text =
-                        getString(R.string.serial_age_rage_description, it.toString())
-                    binding.ageRangeTextView.text = " +" + "$it "
-                } else {
-                    binding.ageRangeDescriptionTextView.gone()
-                    binding.ageRangeTextView.gone()
-                }
-            } ?: run {
-                binding.ageRangeDescriptionTextView.gone()
-                binding.ageRangeTextView.gone()
-            }
+            initAgeRangeView(video.ageRange)
 
-            val fetchConfiguration: FetchConfiguration =
-                FetchConfiguration.Builder(applicationContext)
-                    .enableLogging(BuildConfig.DEBUG)
-                    .build()
-
-            fetch = Fetch.getInstance(fetchConfiguration)
-
-            viewModel.apply { isDownloaded(videoModel.videoHash!!, fetch) }
-
+            viewModel.checkVideoModelDownloadState()
 
             // check fav state
             setFavState()
             binding.videoTitle.unFade()
 
+        }
+    }
 
+    private fun initAgeRangeView(ageRange: Int?) = with(binding) {
+        if (ageRange == null || ageRange <= 0) {
+            ageRangeDescriptionTextView.gone()
+            ageRangeTextView.gone()
+            return
         }
 
+        ageRangeDescriptionTextView.show()
+        ageRangeTextView.show()
 
+        ageRangeDescriptionTextView.text =
+            getString(R.string.serial_age_rage_description, ageRange.toString())
+        ageRangeTextView.text = "+$ageRange"
     }
+
 
     private fun setFavState() {
         binding.btnFav.show()
@@ -632,19 +577,19 @@ class SingleVideoActivity : BaseActivity() {
      */
     private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
 
-        binding.activityInfoLike?.root?.show()
-        binding.activityInfoDislike?.root?.show()
+        binding.activityInfoLike.root.show()
+        binding.activityInfoDislike.root.show()
 
-        binding.activityInfoLike?.countTextView?.text = activityInfoModel.numOfLikes.toString()
-        binding.activityInfoDislike?.countTextView?.text =
+        binding.activityInfoLike.countTextView.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoDislike.countTextView.text =
             activityInfoModel.numOfDisLikes.toString()
 
-        binding.activityInfoLike?.iconImageView?.setImageResource(
+        binding.activityInfoLike.iconImageView.setImageResource(
             if (activityInfoModel.liked) R.drawable.ic_like_white
             else R.drawable.ic_like_purple
         )
 
-        binding.activityInfoDislike?.iconImageView?.setImageResource(
+        binding.activityInfoDislike.iconImageView.setImageResource(
             if (activityInfoModel.disliked) R.drawable.ic_dislike_white
             else R.drawable.ic_dislike_purple
         )
@@ -716,54 +661,87 @@ class SingleVideoActivity : BaseActivity() {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            setVideoDetail(viewModel.videoModel)
+            setVideoDetail(viewModel.getVideoModel())
         }
     }
 
+    /**
+     * downloading video state
+     */
     //updating download icon item using service
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onMessageEvent(event: EventBusVideoModel?) {
-        event?.let {
-            if (viewModel.videoModel.videoHash == event.videoHash && !event.isFinished) {
-                binding.downloadLoading.show()
-                binding.downloadTextView.text = "در حال دانلود"
-                binding.downloadBtn.fade()
-            } else {
-                binding.downloadBtn.unFade()
-                binding.downloadLoading.gone()
-            }
-        } ?: kotlin.run {
-            binding.downloadBtn.unFade()
-            binding.downloadLoading.gone()
+        initIsDownloadingView(event)
+    }
+
+    private fun initIsDownloadingView(event: EventBusVideoModel?) = with(binding) {
+        // If event is null → reset UI
+        if (event == null) {
+            resetDownloadUI()
+            return@with
+        }
+
+        val isSameVideo = viewModel.getVideoModel()?.videoHash == event.videoHash
+        val isDownloading = !event.isFinished
+
+        if (isSameVideo && isDownloading) {
+            showDownloadingUI()
+        } else {
+            resetDownloadUI()
         }
     }
 
+    private fun showDownloadingUI() = with(binding) {
+        downloadLoading.show()
+        downloadTextView.text = getString(R.string.single_activity_is_downloading)
+        downloadBtn.fade()
+    }
 
-    private val requestPermissionLauncher = registerForActivityResult(
+    private fun resetDownloadUI() = with(binding) {
+        downloadBtn.unFade()
+        downloadLoading.gone()
+    }
+
+
+    private fun handlePermittedToDownload() {
+        viewModel.sendStartDownloadVideo()
+        binding.downloadLoading.gone()
+        binding.downloadBtn.unFade()
+        DownloadForegroundService.startDownloadVideo(
+            this, video = viewModel.getVideoModel()?.toDomain(
+                downloadState = DownloadState.IS_DOWNLOADING,
+                downloadedBytes = 0,
+                size = 0,
+                ""
+            )
+        )
+    }
+
+
+    /**
+     * notification
+     */
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
-            var isExist = false
-            fetch?.getDownloads() { downloads ->
-                for (download in downloads) {
-                    if (download.extras.getString(
-                            DownloadForegroundService.VIDEO_HASH,
-                            ""
-                        ) == viewModel.videoModel.videoHash
-                    ) {
-                        isExist = true
-                        break
-                    }
-                }
-                viewModel.isVideoExitInDownloadList.value = isExist
-            }
-        } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                startActivity(settingsIntent)
-            }
+            // User granted the permission
+            showDownloadConfirmationDialog()
+            return@registerForActivityResult
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            openNotificationSettings()
         }
     }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun openNotificationSettings() {
+        val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        startActivity(settingsIntent)
+    }
+
+
 }

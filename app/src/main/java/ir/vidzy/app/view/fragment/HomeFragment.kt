@@ -152,13 +152,15 @@ class HomeFragment : BaseFragment() {
 
 
         //home list
-        val layoutManager = LinearLayoutManager(requireActivity())
-        homeLists.layoutManager = layoutManager
-        homeLists.itemAnimator = DefaultItemAnimator()
-        homeLists.setHasFixedSize(true)
-        homeLists.itemAnimator = null
-        homeLists.itemAnimator?.changeDuration = 0
-        homeLists.setItemViewCacheSize(20)
+        homeLists.apply {
+            val layoutManager = LinearLayoutManager(context)
+            this.layoutManager = layoutManager
+            itemAnimator = DefaultItemAnimator()
+            setHasFixedSize(true)
+            itemAnimator = null
+            itemAnimator?.changeDuration = 0
+            setItemViewCacheSize(20)
+        }
         homeLists.addOnScrollListener(object : RecyclerView.OnScrollListener() {
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -175,7 +177,7 @@ class HomeFragment : BaseFragment() {
             }
         })
 
-        serverErrorLayout?.tryAgainButton?.setVidzyClickListener {
+        serverErrorLayout.tryAgainButton.setVidzyClickListener {
             viewModel.loadHomeData()
         }
 
@@ -188,13 +190,15 @@ class HomeFragment : BaseFragment() {
         }
 
         searchBox.clearTextIcon.setVidzyClickListener {
-            searchBox?.searchVideoEditText?.hint =
+            searchBox.searchVideoEditText.hint =
                 getString(R.string.home_page_edit_text_hint)
-            searchBox?.searchVideoEditText?.text?.clear()
-            searchNotFoundLayout?.root?.gone()
-            homeLists.adapter = homeAdapter
-            homeLists.layoutManager = LinearLayoutManager(requireContext())
-            homeLists.show()
+            searchBox.searchVideoEditText.text?.clear()
+            searchNotFoundLayout.root.gone()
+            homeLists.apply {
+                adapter = homeAdapter
+                layoutManager = LinearLayoutManager(context)
+                show()
+            }
             viewModel.changeSearchButtonState(HomeViewModel.SearchButtonMode.SEARCH_READY)
             viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
         }
@@ -283,35 +287,38 @@ class HomeFragment : BaseFragment() {
             )) / rowCount
 
         } ?: run { 100 }
-        searchedAdapter = SearchedHomeAdapter(itemWidth, mutableListOf(), onClick = { video ->
-            when {
-                video.isVideo() -> {
-                    context?.let {
-                        SingleVideoActivity.showVideo(it, video)
+        searchedAdapter = SearchedHomeAdapter(
+            itemWidth, mutableListOf(),
+            onClick = { video ->
+                when {
+                    video.isVideo() -> {
+                        context?.let {
+                            SingleVideoActivity.showVideo(it, video)
+                        }
                     }
-                }
 
-                video.isSeason() -> {
-                    context?.let {
-                        GridVideoListActivity.showSeasonActivity(
-                            it,
-                            video.entityId,
-                            video.title
-                        )
+                    video.isSeason() -> {
+                        context?.let {
+                            GridVideoListActivity.showSeasonActivity(
+                                it,
+                                video.entityId,
+                                video.title
+                            )
+                        }
                     }
-                }
 
-                video.isSerial() -> {
-                    context?.let {
-                        SerialActivity.showSerial(
-                            it,
-                            video
-                        )
+                    video.isSerial() -> {
+                        context?.let {
+                            SerialActivity.showSerial(
+                                it,
+                                video
+                            )
+                        }
                     }
-                }
 
+                }
             }
-        }, requireContext())
+        )
 
         homeLists.adapter = homeAdapter
 
@@ -363,9 +370,11 @@ class HomeFragment : BaseFragment() {
                         binding.searchBox?.searchVideoEditText?.hint =
                             getString(R.string.home_page_edit_text_hint)
                         searchBox?.searchVideoEditText?.text?.clear()
-                        homeLists.adapter = homeAdapter
-                        homeLists.layoutManager = LinearLayoutManager(requireContext())
-                        homeLists.show()
+                        homeLists.apply {
+                            adapter = homeAdapter
+                            layoutManager = LinearLayoutManager(context)
+                            show()
+                        }
                         viewModel.changeSearchButtonState(HomeViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
                     }
@@ -499,15 +508,17 @@ class HomeFragment : BaseFragment() {
     private fun handleSearchVideosData(videos: MutableList<VideoModel>) = with(binding) {
         if (videos.isNotEmpty()) {
             serverErrorLayout.root.gone()
-            val rowCount =
-                if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
-            val filmLayoutManager = RtlGridLayoutManager(requireContext(), rowCount)
-            homeLists.layoutManager = filmLayoutManager
-            homeLists.show()
             searchNotFoundLayout.root.gone()
-            homeLists.adapter = searchedAdapter
-            homeLists.adapter.let {
-                (it as? SearchedHomeAdapter)?.addAll(videos)
+            homeLists.apply {
+                val rowCount =
+                    if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
+                val filmLayoutManager = RtlGridLayoutManager(context, rowCount)
+                layoutManager = filmLayoutManager
+                show()
+                adapter = searchedAdapter
+                adapter.let {
+                    (it as? SearchedHomeAdapter)?.addAll(videos)
+                }
             }
         } else {
             homeLists.gone()

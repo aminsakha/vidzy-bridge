@@ -103,75 +103,20 @@ class SubscriptionActivity : BaseActivity() {
         initObserver()
     }
 
-    private val BITMAP_SCALE = 0.4f
-    private val BLUR_RADIUS = 7.5f
-
-
-    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) = with(binding) {
-        val rowCount = if (isLandscapeDevice()) 3 else 1
-        subscriptionsList.layoutManager =
-            RtlGridLayoutManager(this@SubscriptionActivity, rowCount)
-        subscriptionsList.itemAnimator = null
-        val adapter = SubscriptionsAdapter(
-            items,
-            viewModel.initialSelectedSubscription,
-            onItemSelected = { plan ->
-                clickOnSubscriptionItem(plan)
-
-            }, onItemSelectedBackground = {
-                viewModel.selectedBackgroundColor = it
-            })
-        subscriptionsList.adapter = adapter
-        subscriptionsLoading.gone()
+    override fun onPause() {
+        super.onPause()
+        releaseService()
     }
 
-    private fun clickOnSubscriptionItem(plan: SubscriptionModel) {
-        if (!viewModel.isUserLogIn()) {
-            showLoginActivity(
-                showToast = true,
-                activity = this@SubscriptionActivity,
-                finishLastActivity = true
-            )
-            return
-        }
+    override fun onDestroy() {
+        super.onDestroy()
 
-        viewModel.apply {
-            viewModel.sendClickOnSubscriptionPlan(plan.name)
-            setSelectedPlan(plan)
-            showSetVoucherState(
-                getProductId(),
-                this@SubscriptionActivity,
-                activityResultRegistry
-            )
-        }
-
-        showInvoiceDialog(plan)
+        viewModel.resetVoucherPref()
     }
 
-    private fun showInvoiceDialog(plan: SubscriptionModel) {
-        DialogManager.showInvoiceDialog(
-            this@SubscriptionActivity, plan,
-            onActionClick = {
-                viewModel.payThePrice(
-                    false,
-                    "",
-                    this@SubscriptionActivity,
-                    activityResultRegistry,
-                    viewModel.getSelectedPlan()?.voucher
-                )
-            }, onCloseClick = {})
-    }
-
-    private fun changeVoucherButtonsState(isSet: Boolean) {
-        if (isSet) {
-            binding.btnSetVoucher.gone()
-            binding.btnDeleteVoucher.show()
-        } else {
-            binding.btnDeleteVoucher.gone()
-            binding.btnSetVoucher.show()
-        }
-    }
-
+    /**
+     * init views
+     */
     private fun initView() {
 
         if (viewModel.hasSubscription()) {
@@ -197,7 +142,10 @@ class SubscriptionActivity : BaseActivity() {
                 changeSubscriptionStatus(it)
             } else {
                 binding.subTitle.text =
-                    "در غیر این صورت می تونی روزانه به صورت رایگان   ${viewModel.getAllowedWatchTimeFilm()} دقیقه کارتون ببینی"
+                    getString(
+                        R.string.activity_subscription_sub_title,
+                        viewModel.getAllowedWatchTimeFilm()
+                    )
             }
         }
 
@@ -233,29 +181,6 @@ class SubscriptionActivity : BaseActivity() {
         }
     }
 
-
-    private fun changeSubscriptionStatus(timeEnd: Long) {
-        if (timeEnd - System.currentTimeMillis() > 0) {
-            binding.title.text =
-                getString(R.string.subscription_premium_service_has_subscription_title)
-
-            binding.subTitle.text = timeLeft(
-                (timeEnd - System.currentTimeMillis()) / 1000
-            )
-        } else {
-            binding.subTitle.text = getString(R.string.profile_you_have_subscription)
-        }
-    }
-
-    private fun timeLeft(secondsLeft: Long): String =
-        getString(
-            R.string.subscription_time_left, this.relativeDateSubscription(secondsLeft)
-        )
-
-    fun setActionButtonText(title: String) {
-//        btnSubscriptionAction.text = title
-    }
-
     private fun initObserver() {
 
         viewModel.voucherIsSet.observe(this) { pricesChanged ->
@@ -264,26 +189,15 @@ class SubscriptionActivity : BaseActivity() {
 
 
         viewModel.subscriptionPlansAfterVoucher.observe(this) { plans ->
-            if (plans.isNotEmpty())
+            if (plans?.isNotEmpty() == true)
                 initSubscriptionList(plans.toMutableList())
         }
 
         viewModel.subscriptionPlans.observe(this) { plans ->
-            if (plans.isNotEmpty()) {
-//                    binding.voucherParent.show()
+            if (plans?.isNotEmpty() == true) {
                 initSubscriptionList(plans.toMutableList())
                 changeVoucherButtonsState(false)
-
-                if (BuildConfig.FLAVOR == BAZAAR_VERSION)
-                    if (BazaarClientProxy.isBazaarInstalledOnDevice(this)) {
-                        initService()
-                    } else {
-                        showMustInstallBazaarDialog()
-                    }
-                if (BuildConfig.FLAVOR == MYKET_VERSION) {
-                    viewModel.checkMarketPurchase(this@SubscriptionActivity)
-                    listIsLoadedInMyket = true
-                }
+                initMarketFlowBasedOnSubscriptionPlans()
             }
 
         }
@@ -341,12 +255,7 @@ class SubscriptionActivity : BaseActivity() {
         }
 
         viewModel.getMarketPurchaseToken().observe(this) {
-            it?.let { token ->
-                if (token.isNotEmpty()) {
-                    viewModel.getMarketSelectedModel()
-                    viewModel.handleMarketPurchaseVerification(this, it)
-                }
-            }
+            handleMarketPurchaseToken(it)
         }
 
         viewModel.getPurchaseErrorMassage().observe(this) {
@@ -381,45 +290,12 @@ class SubscriptionActivity : BaseActivity() {
         viewModel.notLoggedIn.observe(this) { notLoggin ->
             if (notLoggin) {
                 viewModel.setSelectedPlan(null)
-                setActionButtonText(getString(R.string.subscription_plan_button_title))
                 showLoginActivity(true)
             }
         }
 
         viewModel.paymentUrl.observe(this) { url ->
-            url?.let {
-                if (!isBazaarVersion || viewModel.paidByWallet) {
-                    if (!isTelevisionVersion) {
-                        openUrlInBrowser(url)
-                        finish()
-                    } else {
-                        viewModel.getSelectedPlan()?.let { plan ->
-                            viewModel.stopLoading()
-                            if (plan.price > 0)
-                                DialogManager.showPaymentLinkQrCodeDialog(
-                                    this,
-                                    url,
-                                    plan
-                                )
-                            else {
-                                Toaster.message(
-                                    this,
-                                    R.string.subscription_plan_activated,
-                                    Toast.LENGTH_LONG
-                                )
-                                finish()
-                            }
-                        }
-                    }
-                } else
-                    viewModel.payThePrice(
-                        true,
-                        "",
-                        this,
-                        activityResultRegistry,
-                        viewModel.getSelectedPlan()?.voucher
-                    ) // send payment link to the parent's phone
-            }
+            handleNextStepBasedOnPaymentUrl(url)
         }
 
         viewModel.paymentIsSuccessful.observe(this) { isSuccessful ->
@@ -436,30 +312,144 @@ class SubscriptionActivity : BaseActivity() {
 
     }
 
+    private fun handleMarketPurchaseToken(token: String?) {
+        val token = token ?: return
+        if (token.isEmpty()) return
 
-    override fun onResume() {
-        super.onResume()
-
-        /*        if (BuildConfig.FLAVOR == BAZAAR_VERSION)
-                    if (BazaarClientProxy.isBazaarInstalledOnDevice(this)) {
-                        initService()
-                    } else {
-                        showMustInstallBazaarDialog()
-                    }*/
+        viewModel.getMarketSelectedModel()
+        viewModel.handleMarketPurchaseVerification(this, token)
 
     }
 
-    override fun onPause() {
-        super.onPause()
-        releaseService()
+    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) = with(binding) {
+        val rowCount = if (isLandscapeDevice()) 3 else 1
+        subscriptionsList.layoutManager =
+            RtlGridLayoutManager(this@SubscriptionActivity, rowCount)
+        subscriptionsList.itemAnimator = null
+        val adapter = SubscriptionsAdapter(
+            items,
+            viewModel.initialSelectedSubscription,
+            onItemSelected = { plan ->
+                clickOnSubscriptionItem(plan)
+
+            }, onItemSelectedBackground = {
+                viewModel.selectedBackgroundColor = it
+            })
+        subscriptionsList.adapter = adapter
+        subscriptionsLoading.gone()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    private fun clickOnSubscriptionItem(plan: SubscriptionModel) {
+        if (!viewModel.isUserLogIn()) {
+            showLoginActivity(
+                showToast = true,
+                activity = this@SubscriptionActivity,
+                finishLastActivity = true
+            )
+            return
+        }
 
-        viewModel.resetVoucherPref()
+        viewModel.apply {
+            viewModel.sendClickOnSubscriptionPlan(plan.name)
+            setSelectedPlan(plan)
+            showSetVoucherState(
+                getProductId(),
+                this@SubscriptionActivity,
+                activityResultRegistry
+            )
+        }
+
+        showInvoiceDialog(plan)
     }
 
+    private fun changeVoucherButtonsState(isSet: Boolean) {
+        if (isSet) {
+            binding.btnSetVoucher.gone()
+            binding.btnDeleteVoucher.show()
+        } else {
+            binding.btnDeleteVoucher.gone()
+            binding.btnSetVoucher.show()
+        }
+    }
+
+    private fun changeSubscriptionStatus(timeEnd: Long) {
+        if (timeEnd - System.currentTimeMillis() > 0) {
+            binding.title.text =
+                getString(R.string.subscription_premium_service_has_subscription_title)
+
+            binding.subTitle.text = timeLeft(
+                (timeEnd - System.currentTimeMillis()) / 1000
+            )
+        } else {
+            binding.subTitle.text = getString(R.string.profile_you_have_subscription)
+        }
+    }
+
+    private fun timeLeft(secondsLeft: Long): String =
+        getString(
+            R.string.subscription_time_left, this.relativeDateSubscription(secondsLeft)
+        )
+
+    private fun handleNextStepBasedOnPaymentUrl(url: String?) {
+        if (url == null) return
+
+        // TV version
+        if (isTelevisionVersion) {
+            handleTelevisionPayment(url)
+            return
+        }
+
+        // Bazaar version
+        if (isBazaarVersion) {
+            viewModel.payThePrice(
+                true,
+                "",
+                this,
+                activityResultRegistry
+            )
+            return
+        }
+
+        openUrlInBrowser(url)
+        finish()
+
+    }
+
+    private fun handleTelevisionPayment(url: String) {
+        val plan = viewModel.getSelectedPlan() ?: return
+
+        if (plan.price > 0) {
+            DialogManager.showPaymentLinkQrCodeDialog(this, url, plan)
+        } else {
+            Toaster.message(this, R.string.subscription_plan_activated, Toast.LENGTH_LONG)
+            finish()
+        }
+    }
+
+    private fun initMarketFlowBasedOnSubscriptionPlans() {
+        when (BuildConfig.FLAVOR) {
+            BAZAAR_VERSION -> handleBazaarFlow()
+            MYKET_VERSION -> handleMyketFlow()
+        }
+    }
+
+    private fun handleBazaarFlow() {
+        if (BazaarClientProxy.isBazaarInstalledOnDevice(this)) {
+            initService()
+        } else {
+            showMustInstallBazaarDialog()
+        }
+    }
+
+    private fun handleMyketFlow() {
+        viewModel.checkMarketPurchase(this@SubscriptionActivity)
+        listIsLoadedInMyket = true
+    }
+
+
+    /**
+     * payment service
+     */
     private fun initService() {
 
         if (connection == null) {
@@ -470,9 +460,11 @@ class SubscriptionActivity : BaseActivity() {
             )
             intent.setPackage("com.farsitel.bazaar")
             bindService(intent, connection!!, BIND_AUTO_CREATE)
-        } else {
-            checkBazaarLoginState()
+            return
         }
+
+        checkBazaarLoginState()
+
     }
 
     private fun releaseService() {
@@ -504,6 +496,9 @@ class SubscriptionActivity : BaseActivity() {
         }
     }
 
+    /**
+     * dialog and activities
+     */
     private fun openBazaarLoginPage() {
         val intent = Intent(Intent.ACTION_VIEW)
         intent.data = Uri.parse("bazaar://login")
@@ -547,6 +542,19 @@ class SubscriptionActivity : BaseActivity() {
     private fun goToBazaarInstallationPage() {
         val url = "https://cafebazaar.ir/install"
         this.openUrlInBrowser(url)
+    }
+
+    private fun showInvoiceDialog(plan: SubscriptionModel) {
+        DialogManager.showInvoiceDialog(
+            this@SubscriptionActivity, plan,
+            onActionClick = {
+                viewModel.payThePrice(
+                    false,
+                    "",
+                    this@SubscriptionActivity,
+                    activityResultRegistry
+                )
+            }, onCloseClick = {})
     }
 
 

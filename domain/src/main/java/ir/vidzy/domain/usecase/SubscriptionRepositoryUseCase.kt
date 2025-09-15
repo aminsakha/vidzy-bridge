@@ -17,7 +17,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     fun getSubscriptionPlanPercentage(): Int =
         iSubscriptionRepository.getSubscriptionPlanPercentage()
 
-    fun hasSubscription(): Boolean = iSubscriptionRepository.hasSubscription()
+    fun subscriptionStatusIsConfirm(): Boolean = iSubscriptionRepository.subscriptionStatusIsConfirm()
 
     suspend fun updateSubscriptionStatus(): Result<Long> =
         iSubscriptionRepository.updateSubscriptionStatus()

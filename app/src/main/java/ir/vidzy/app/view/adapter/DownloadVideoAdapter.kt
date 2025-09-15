@@ -18,7 +18,6 @@ import kotlin.math.roundToInt
 
 
 class DownloadVideoAdapter(
-    val itemWidth: Int,
     val objects: MutableList<Video>,
     val onStartClick: (Video, Int) -> Unit,
     val onRemoveClick: (Video, Int) -> Unit
@@ -85,9 +84,6 @@ class DownloadVideoAdapter(
 
                 else -> {}
             }
-
-            /*            binding.videoImage.layoutParams.width = itemWidth
-                        binding.videoImage.layoutParams.height = (itemWidth / 1.63).roundToInt()*/
 
 
             val percent = (video.downloadedBytes?.toDouble()!! / video.size?.toDouble()!!)

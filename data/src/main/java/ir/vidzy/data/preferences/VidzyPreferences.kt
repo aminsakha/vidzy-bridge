@@ -222,12 +222,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
 
-    private fun subscriptionStatusIsConfirm(): Boolean {
+    fun subscriptionIsConfirm(): Boolean {
         return subscriptionStatus == "SUBSCRIPTION_CONFIRM"
     }
-
-    fun hasSubscription(): Boolean =
-        isUserLoggedIn() && subscriptionStatusIsConfirm()
 
 
     var voucherHash: String?

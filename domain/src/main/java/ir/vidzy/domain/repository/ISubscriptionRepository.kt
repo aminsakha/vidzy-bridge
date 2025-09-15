@@ -10,7 +10,7 @@ interface ISubscriptionRepository {
     fun getSubscriptionTimeEnds(): Long
     fun getSubscriptionPlanPercentage(): Int
 
-    fun hasSubscription(): Boolean
+    fun subscriptionStatusIsConfirm(): Boolean
 
     suspend fun updateSubscriptionStatus(): Result<Long>
 

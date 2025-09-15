@@ -225,22 +225,10 @@ class ProfileFragment : BaseFragment() {
         }
 
         viewModel.subscriptionTimeEnds.observe(viewLifecycleOwner) { timeEnd ->
-            if (viewModel.hasSubscription()) {
-                Logger.d("profile sub", "has sub")
-                changeSubscriptionStatus(timeEnd)
+            if (viewModel.userHasSubscription(timeEnd)) {
+                handleWithSubscriptionUserStatus()
             } else {
-                Logger.d("profile sub", "has not sub")
-                binding.withSubscriptionLayout.root.gone()
-                binding.withoutSubscriptionLayout.root.show()
-                binding.zypodCollaborationSubscription.root.gone()
-                binding.profileScrollViewHolder.topToBottomOf(
-                    binding.userFavouritesHolder,
-                    binding.withoutSubscriptionLayout.root
-                )
-                binding.profileScrollViewHolder.topToBottomOf(
-                    binding.noFavouritesHolder,
-                    binding.withoutSubscriptionLayout.root
-                )
+                handleWithOutSubscriptionStatus()
             }
         }
 
@@ -525,14 +513,6 @@ class ProfileFragment : BaseFragment() {
     /**
      * subscription status
      */
-
-    private fun changeSubscriptionStatus(timeEnd: Long) {
-        if (timeEnd - System.currentTimeMillis() > 0) {
-            handleWithSubscriptionUserStatus()
-        } else {
-            handleWithOutSubscriptionStatus()
-        }
-    }
 
     private fun handleWithOutSubscriptionStatus() = with(binding) {
         withSubscriptionLayout.root.gone()

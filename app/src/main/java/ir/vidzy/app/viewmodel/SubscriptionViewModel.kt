@@ -96,7 +96,7 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
+    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.subscriptionStatusIsConfirm()
 
     /**
      * Timer calculator
@@ -306,8 +306,7 @@ class SubscriptionViewModel @Inject constructor(
         sendLikToParent: Boolean,
         productId: String?,
         context: Context?,
-        activityResultRegistry: ActivityResultRegistry?,
-        voucher: String? = ""
+        activityResultRegistry: ActivityResultRegistry?
     ) {
         if (isLoading())
             return
@@ -317,9 +316,7 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             sendClickOnBuySubscriptionButton()
-            val voucherCode = voucher?.let {
-                it
-            } ?: kotlin.run {
+            val voucherCode = getSelectedPlan()?.voucher ?: kotlin.run {
                 ""
             }
             when (val response = buySubscription.activeSubscriptionPlan(
@@ -350,6 +347,7 @@ class SubscriptionViewModel @Inject constructor(
 
                             else -> {
                                 paymentUrl.value = this.paymentURL
+                                stopLoading()
                             }
                         }
                     }

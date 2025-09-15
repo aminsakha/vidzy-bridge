@@ -21,14 +21,6 @@ interface IFavouriteRepository {
      * Room database
      */
 
-    suspend fun insertFav(postId: Long)
-
-    suspend fun deleteFav(postId: Long)
-
-    suspend fun insertAllFav(postIds: List<Long>)
-
-    suspend fun getAllFavFromDb(): List<Long>?
-
     suspend fun isFav (postId: Long) : Boolean
 
     suspend fun deleteAllFav()

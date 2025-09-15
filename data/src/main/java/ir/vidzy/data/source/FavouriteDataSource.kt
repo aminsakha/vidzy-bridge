@@ -37,12 +37,15 @@ class FavouriteDataSource @Inject constructor(
                 }
                 Result.Error(Error.EmptyResult)
             }
+
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
+
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
             }
+
             else -> {
                 Result.Error(Error.Unknown)
             }
@@ -54,7 +57,11 @@ class FavouriteDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         return when (videoApiService.addToFavourites(entityId, postId)) {
-            is NetworkResponse.Success -> Result.Success(Unit)
+            is NetworkResponse.Success -> {
+                insertFav(postId)
+                Result.Success(Unit)
+            }
+
             else -> Result.Error(Error.Unknown)
         }
     }
@@ -64,7 +71,11 @@ class FavouriteDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         return when (videoApiService.removeFromFavourites(entityId, postId)) {
-            is NetworkResponse.Success -> Result.Success(Unit)
+            is NetworkResponse.Success -> {
+                deleteFav(postId)
+                Result.Success(Unit)
+            }
+
             else -> Result.Error(Error.Unknown)
         }
     }
@@ -87,6 +98,7 @@ class FavouriteDataSource @Inject constructor(
                     }
                     insertAllFav(faves)
                 }
+
                 is Result.Error -> Result.Error(Error.Unknown)
             }
         }

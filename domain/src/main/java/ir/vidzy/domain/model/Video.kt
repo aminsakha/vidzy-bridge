@@ -21,7 +21,11 @@ data class Video(
     var downloadLink: String? = null,
     val phoneNumber: String? = null,
     val downloadId: Int = 0
-) : Product(), java.io.Serializable
+) : Product(), java.io.Serializable {
+
+
+    fun isDownloaded() = downloadState == DownloadState.DOWNLOAD_COMPLETED
+}
 
 enum class DownloadState(val value: Int) {
     DOWNLOAD_COMPLETED(0),

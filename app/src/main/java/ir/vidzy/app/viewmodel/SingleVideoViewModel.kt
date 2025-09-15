@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import android.net.Uri
 import android.util.Log
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -25,10 +26,8 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -41,9 +40,9 @@ class SingleVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    private var lastRegisterJob: Job? = null
+    private var registerVideoJob: Job? = null
 
-    lateinit var videoModel: VideoModel
+    private var videoModel: VideoModel? = null
     val video: MutableLiveData<VideoModel> = MutableLiveData()
 
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
@@ -75,39 +74,53 @@ class SingleVideoViewModel @Inject constructor(
     val favedStateSwitched: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsDownloading: MutableLiveData<Boolean> = MutableLiveData()
 
-
-    val isVideoExitInDownloadList: MutableLiveData<Boolean> = MutableLiveData()
-    val isDownloadedVideo: MutableLiveData<Boolean> = MutableLiveData()
-
-
-    var isPermitToDownload: MutableLiveData<Boolean> = MutableLiveData()
-
-
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
 
     val dpadIsSelected: MutableLiveData<Boolean> = MutableLiveData()
+
+    private val _playMode = MutableLiveData<PlayMode<VideoModel>>()
+    val playMode: LiveData<PlayMode<VideoModel>> = _playMode
+
+    sealed class PlayMode<out T> {
+        data class PlayOffline<out T>(val data: T) : PlayMode<T>()
+        data class PlayOnline<out T>(val data: T) : PlayMode<T>()
+    }
+
+    @Inject
+    lateinit var fetch: Fetch
+    var isPermitToDownload: MutableLiveData<Boolean> = MutableLiveData()
+    var downloadRequestLoading: MutableLiveData<Boolean> = MutableLiveData()
+    val needDownloadConformation: MutableLiveData<Boolean> = MutableLiveData()
+    val videoDownloadState: MutableLiveData<VideoDownloadState> =
+        MutableLiveData(VideoDownloadState.NotExist)
+
+    sealed class VideoDownloadState {
+        object Completed : VideoDownloadState()
+        object NotCompleted : VideoDownloadState()
+        object NotExist : VideoDownloadState()
+
+        fun isDownloaded(): Boolean =
+            this is Completed
+
+        fun isExistInDownloadList(): Boolean =
+            this is NotCompleted || this is Completed
+    }
 
 
     init {
         videoIsDownloading.value = false
     }
 
-    fun isVideoModelInitialized() = ::videoModel.isInitialized
+    fun getVideoModel() = this.videoModel
 
-    fun getVideoEntityId(): Long = videoModel.entityId
+    fun getVideoTitle(): String? = videoModel?.title
 
-    fun getVideoPostId(): Long = videoModel.postId
+    fun getVideoImage(): String? = videoModel?.image
 
-    fun getVideoTitle(): String = videoModel.title
+    fun getVideoHash() = videoModel?.videoHash
 
-    fun getVideoImage(): String? = videoModel.image
-
-    fun isMovie(): Boolean = videoModel.isFilm()
-
-    fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
-
-    fun isVideoFaved(): Boolean = videoModel.isFaved
+    fun isVideoFaved(): Boolean = videoModel?.isFaved ?: false
 
 
     fun isNotUserLoggedIn(): Boolean {
@@ -121,7 +134,7 @@ class SingleVideoViewModel @Inject constructor(
      * Video Detail
      */
     fun setVideo(videoModel: VideoModel) {
-        lastRegisterJob?.cancel()
+        registerVideoJob?.cancel()
         stopLoading()
 
 
@@ -156,23 +169,23 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-
     fun pauseVideo() {
-        lastRegisterJob?.cancel()
+        registerVideoJob?.cancel()
     }
 
     fun resumeVideo() {
         updateActiveSubscriptionStatus()
-        val needSubscribe = needPremiumSubscriptionToWatch.value?.let {
-            it
-        } ?: kotlin.run {
-            false
+
+        val userNeedsSubscribe = needPremiumSubscriptionToWatch.value ?: false
+        val job = registerVideoJob
+        val videoIsMissing = videoModel == null
+        val jobIsInvalid = job == null || job.isCancelled
+
+        if (videoIsMissing || jobIsInvalid || userNeedsSubscribe) {
+            return
         }
-        lastRegisterJob?.let {
-            if (::videoModel.isInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
-                userCanWatch(videoModel.entityId)
-            }
-        }
+
+        userCanWatch()
 
     }
 
@@ -183,7 +196,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun checkWatchingAndGetRelativeVideos() {
         viewModelScope.launch {
-            userCanWatch(videoModel.entityId)
+            userCanWatch()
             getRelativeVideos()
             getActivityInfo()
         }
@@ -202,68 +215,94 @@ class SingleVideoViewModel @Inject constructor(
                 return
         }
 
-        relativeVideosLoading.value = true
+        videoModel?.let {
+            relativeVideosLoading.value = true
 
-        when (val result = videoRepositoryUseCase.getRelatedVideos(
-            videoModel.entityId,
-            relativeVideosPageNumber
-        ).also {
-            relativeVideosLoading.value = false
-        }) {
-            is Result.Success ->
-                if (result.data.isNotEmpty()) {
-                    relativeVideos.value =
-                        result.data.map { it.toPresentation() }.toMutableList()
-                    relativeVideosPageNumber++
-                } else {
-//                    handleNoRelatedVideo()
+            when (val result = videoRepositoryUseCase.getRelatedVideos(
+                it.entityId,
+                relativeVideosPageNumber
+            ).also {
+                relativeVideosLoading.value = false
+            }) {
+                is Result.Success ->
+                    if (result.data.isNotEmpty()) {
+                        relativeVideos.value =
+                            result.data.map { it.toPresentation() }.toMutableList()
+                        relativeVideosPageNumber++
+                    }
+
+                is Result.Error -> {
+                    relativeVideos.value = arrayListOf()
                 }
-
-            is Result.Error -> {
-                relativeVideos.value = arrayListOf()
             }
         }
     }
 
-    fun userCanWatch(entityId: Long) {
+    /**
+     * play
+     */
+    fun userCanWatch() {
 
         startLoading()
-        lastRegisterJob = viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.registerVideoForStream(
-                entityId,
-                BuildConfig.FLAVOR
-            ).also { stopLoading() }) {
-                is Result.Success -> {
-                    needPremiumSubscriptionToWatch.postValue(false)
-                    needTryAgainToWatch.postValue(false)
-                }
+        videoModel?.let { videoModel ->
+            registerVideoJob = viewModelScope.launch {
+                when (val result = videoRepositoryUseCase.registerVideoForStream(
+                    videoModel.entityId,
+                    BuildConfig.FLAVOR
+                ).also { stopLoading() }) {
+                    is Result.Success -> {
+                        needPremiumSubscriptionToWatch.postValue(false)
+                        needTryAgainToWatch.postValue(false)
+                    }
 
-                is Result.Error -> {
-                    when (result.error) {
-                        Error.NotLoggedIn -> {
-                            needTryAgainToWatch.value = false
-                            needPremiumSubscriptionToWatch.value = false
-                            stopLoading()
-                        }
+                    is Result.Error -> {
+                        when (result.error) {
+                            Error.NotLoggedIn -> {
+                                needTryAgainToWatch.value = false
+                                needPremiumSubscriptionToWatch.value = false
+                                stopLoading()
+                            }
 
-                        Error.NotFound -> {
-                            needTryAgainToWatch.value = true
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-                        }
+                            Error.NotFound -> {
+                                needTryAgainToWatch.value = true
+                                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
+                            }
 
-                        Error.AccessDenied -> {
-                            needPremiumSubscriptionToWatch.value = true
-                        }
+                            Error.AccessDenied -> {
+                                needPremiumSubscriptionToWatch.value = true
+                            }
 
-                        else -> {
-                            eventManager.videoErrorEvent()
-                            needTryAgainToWatch.value = true
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                            else -> {
+                                eventManager.videoErrorEvent()
+                                needTryAgainToWatch.value = true
+                                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    fun handleNextStepAfterClickingOnPlayButton() {
+        if (isNotUserLoggedIn()) return
+
+        val shouldRetry = needTryAgainToWatch.value == true
+        if (shouldRetry) {
+            checkWatchingAndGetRelativeVideos()
+            return
+        }
+
+        sendClickOnPlayButtonEvent()
+
+        val video = videoModel ?: return
+
+        _playMode.value = if (isDownloadedVideo()) {
+            PlayMode.PlayOffline(video)
+        } else {
+            PlayMode.PlayOnline(video)
+        }
+
     }
 
     /**
@@ -281,11 +320,10 @@ class SingleVideoViewModel @Inject constructor(
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
-            if (::videoModel.isInitialized) {
-                setVideo(videoModel)
-                setVideo(videoModel)
-            } else {
-                entityId?.let {
+            videoModel?.let {
+                setVideo(it)
+            } ?: run {
+                entityId?.let { entityId ->
                     getVideoData(entityId.toLong())
                 }
             }
@@ -296,6 +334,84 @@ class SingleVideoViewModel @Inject constructor(
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
         }
 
+    }
+
+    /**
+     * download
+     */
+
+
+    fun isDownloadedVideo() = videoDownloadState.value?.isDownloaded() ?: false
+
+    fun isExistInDownloadList() = videoDownloadState.value?.isExistInDownloadList() ?: false
+
+    fun getDownloadDetail() {
+        downloadRequestLoading.value = true
+        viewModelScope.launch {
+            videoModel?.let { videoModel ->
+                when (val result =
+                    videoRepositoryUseCase.downloadRequest(
+                        videoModel.entityId,
+                        BuildConfig.FLAVOR
+                    ).also { downloadRequestLoading.value = false }) {
+                    is Result.Success -> {
+                        result.data.let {
+                            isPermitToDownload.postValue(it)
+                            videoDownloadState.value = VideoDownloadState.NotCompleted
+                        }
+                    }
+
+                    is Result.Error -> {
+                        Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
+                        isPermitToDownload.postValue(false)
+                        when (result.error) {
+                            Error.AccessDenied -> {
+                                needDownloadPremiumService.postValue(true)
+                            }
+
+                            else -> {
+                                errorEvent.postValue(result.error.toEvent())
+                            }
+                        }
+
+                    }
+                }
+
+            }
+        }
+    }
+
+    fun checkVideoModelDownloadState() {
+        fetch.getDownloads { downloads ->
+            val currentVideoHash = videoModel?.videoHash ?: return@getDownloads
+
+            downloads.forEach { download ->
+                val downloadHash = download.extras.getString(
+                    DownloadForegroundService.VIDEO_HASH, ""
+                )
+
+                if (downloadHash == currentVideoHash) {
+                    videoDownloadState.value = when (download.status) {
+                        Status.COMPLETED -> VideoDownloadState.Completed
+                        else -> VideoDownloadState.NotCompleted
+                    }
+                    return@forEach
+                }
+            }
+        }
+    }
+
+    fun handleClickOnDownloadButton() {
+        if (isNotUserLoggedIn()) {
+            return
+        }
+
+        if (isExistInDownloadList()) {
+            errorEvent.value = ErrorEvent(textRes = R.string.single_video_video_is_exist)
+            return
+        }
+
+        needDownloadConformation.value = true
     }
 
     /**
@@ -312,80 +428,76 @@ class SingleVideoViewModel @Inject constructor(
             return
         }
 
-        if (::videoModel.isInitialized) {
-            if (isVideoFaved())
-                removeFromFavourites()
-            else
-                addToFavourites()
-        }
+        if (isVideoFaved())
+            removeFromFavourites()
+        else
+            addToFavourites()
+
     }
 
     private fun addToFavourites() {
         viewModelScope.launch {
-            startLoading()
-            when (val result =
-                favouriteRepositoryUseCase.addToFavourites(
-                    videoModel.entityId,
-                    videoModel.postId
-                )
-                    .also { stopLoading() }) {
-                is Result.Success -> {
-                    withContext(Dispatchers.IO) {
-                        favouriteRepositoryUseCase.insertFav(videoModel.postId)
+            videoModel?.let { videoModel ->
+                startLoading()
+                when (val result =
+                    favouriteRepositoryUseCase.addToFavourites(
+                        videoModel.entityId,
+                        videoModel.postId
+                    )
+                        .also { stopLoading() }) {
+                    is Result.Success -> {
+                        sendClickOnFave(title = getVideoTitle() ?: "")
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.video_added_to_favourite)
+                        videoModel.isFaved = true
+                        favedStateSwitched.value = true
                     }
-                    sendClickOnFave(title = getVideoTitle())
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.video_added_to_favourite)
-                    videoModel.isFaved = true
-                    favedStateSwitched.value = true
-                }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
             }
         }
     }
 
     private fun getFavFromDb() {
-        viewModelScope.launch(Dispatchers.IO) {
-            when (favouriteRepositoryUseCase.isFav(videoModel.postId)) {
-                true -> {
-                    withContext(Dispatchers.Main) {
+        viewModelScope.launch {
+            videoModel?.let { videoModel ->
+                when (favouriteRepositoryUseCase.isFav(videoModel.postId)) {
+                    true -> {
                         favedStateSwitched.value = true
                         videoModel.isFaved = true
-                    }
-                }
 
-                false -> {
-                    withContext(Dispatchers.Main) {
+                    }
+
+                    false -> {
                         favedStateSwitched.value = false
                         videoModel.isFaved = false
-                    }
 
+                    }
                 }
             }
         }
     }
 
     private fun removeFromFavourites() {
-        viewModelScope.launch {
-            startLoading()
-            when (val result =
-                favouriteRepositoryUseCase.removeFromFavourites(
-                    videoModel.entityId,
-                    videoModel.postId
-                )
-                    .also { stopLoading() }) {
-                is Result.Success -> {
-                    withContext(Dispatchers.IO) {
-                        favouriteRepositoryUseCase.deleteFav(videoModel.postId)
+        videoModel?.let { videoModel ->
+            viewModelScope.launch {
+                startLoading()
+                when (val result =
+                    favouriteRepositoryUseCase.removeFromFavourites(
+                        videoModel.entityId,
+                        videoModel.postId
+                    )
+                        .also { stopLoading() }) {
+                    is Result.Success -> {
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.video_remove_from_favourite)
+                        videoModel.isFaved = false
+                        favedStateSwitched.value = false
                     }
-                    messageEvent.value =
-                        MessageEvent(textRes = R.string.video_remove_from_favourite)
-                    videoModel.isFaved = false
-                    favedStateSwitched.value = false
-                }
 
-                is Result.Error -> handleError(result.error)
+                    is Result.Error -> handleError(result.error)
+                }
             }
         }
     }
@@ -393,23 +505,24 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * activity info
      */
-
     fun getActivityInfo() {
-        isActivityInfoIsLoading.value = true
-        viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getUserActivityInfo(videoModel.entityId)) {
-                is Result.Success -> {
-                    activityInfoModel.value = result.data.toPresentation()
-                    isActivityInfoIsLoading.value = false
-                }
+        videoModel?.let { videoModel ->
+            isActivityInfoIsLoading.value = true
+            viewModelScope.launch {
+                when (val result =
+                    videoRepositoryUseCase.getUserActivityInfo(videoModel.entityId)) {
+                    is Result.Success -> {
+                        activityInfoModel.value = result.data.toPresentation()
+                        isActivityInfoIsLoading.value = false
+                    }
 
-                else -> {
-                    isActivityInfoIsLoading.value = false
+                    else -> {
+                        isActivityInfoIsLoading.value = false
+                    }
                 }
             }
         }
     }
-
 
     fun likeOrRemoveProduct() {
 
@@ -440,7 +553,6 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
     }
-
 
     fun dislikeOrRemoveProduct() {
 
@@ -476,11 +588,8 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * send events
      */
-
     fun sendStartDownloadVideo() {
-        if (::videoModel.isInitialized) {
-            eventManager.sendDownloadStart(videoModel.title)
-        }
+        eventManager.sendDownloadStart(videoModel?.title ?: "")
     }
 
     fun sendOpenSubscriptionFromSinglePage() {
@@ -492,7 +601,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun sendClickOnShare() {
-        eventManager.clickOnShare(getVideoTitle())
+        eventManager.clickOnShare(getVideoTitle() ?: "")
     }
 
     private fun sendIsBoughtSubscription() {
@@ -503,8 +612,8 @@ class SingleVideoViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
-    fun sendClickOnDownloadIcon(name: String) {
-        eventManager.clickOnDownloadIconSinglePage(name)
+    fun sendClickOnDownloadIcon() {
+        eventManager.clickOnDownloadIconSinglePage(videoModel?.title ?: "")
     }
 
     fun sendClickOnYesPremiumDownloadDialog() {
@@ -520,7 +629,7 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun sendClickOnPlayButtonEvent() {
-        eventManager.clickOnPlayButtonEvent(videoModel.title)
+        eventManager.clickOnPlayButtonEvent(videoModel?.title ?: "")
     }
 
     fun enterSinglePage(name: String?) {
@@ -529,53 +638,6 @@ class SingleVideoViewModel @Inject constructor(
 
     fun clickOnTeaserSinglePage(name: String) {
         eventManager.clickOnTeaserSinglePage(name)
-    }
-
-
-    fun getDownloadDetail() {
-        viewModelScope.launch(Dispatchers.IO) {
-
-            when (val result =
-                videoRepositoryUseCase.downloadRequest(videoModel.entityId, BuildConfig.FLAVOR)) {
-                is Result.Success -> {
-                    result.data.let {
-                        isPermitToDownload.postValue(it)
-                    }
-                }
-
-                is Result.Error -> {
-                    Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
-                    isPermitToDownload.postValue(false)
-                    when (result.error) {
-                        Error.AccessDenied -> {
-                            needDownloadPremiumService.postValue(true)
-                        }
-
-                        else -> {
-                            errorEvent.postValue(result.error.toEvent())
-                        }
-                    }
-
-                }
-            }
-        }
-    }
-
-
-    fun isDownloaded(videoHash: String, fetch: Fetch?) {
-        var isDownloaded = false
-        fetch?.getDownloadsWithStatus(Status.COMPLETED) { downloads ->
-            for (download in downloads) {
-                if (download.extras.getString(
-                        DownloadForegroundService.VIDEO_HASH,
-                        ""
-                    ) == videoHash
-                ) {
-                    isDownloaded = true
-                }
-            }
-            isDownloadedVideo.postValue(isDownloaded)
-        }
     }
 
 
@@ -595,10 +657,6 @@ class SingleVideoViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
     }
 
 }

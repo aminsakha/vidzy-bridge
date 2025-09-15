@@ -1,25 +1,14 @@
 package ir.vidzy.app.viewmodel
 
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.example.checkconnectivity.CheckConnectivityModule
 import com.tonyodev.fetch2.Fetch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
@@ -36,33 +25,31 @@ class DownloadVideoViewModel @Inject constructor(
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
 
-
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
-    fun updateActiveSubscriptionStatus() {
-        hasPremiumService.value =
-            subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
-    }
-
-
     /**
      * firebase events
      */
-
-    fun sendClickOnPlayDownloadedVideo(name: String, mode: String) {
-        eventManager.clickOnPlayDownloadedVideo(name, mode)
+    fun getPageConnectionMode(): String {
+        return isInternetConnected.value?.let {
+            if (it) "online" else "offline"
+        } ?: kotlin.run {
+            "online"
+        }
     }
 
-    fun sendClickOnRemoveDownloadedVideo(name: String, mode: String) {
-        eventManager.clickOnRemoveDownloadedVideo(name, mode)
+    fun sendClickOnPlayDownloadedVideo(name: String) {
+        eventManager.clickOnPlayDownloadedVideo(name, getPageConnectionMode())
     }
 
-    fun sendClickOnResumeDownloadingVideo(name: String, mode: String) {
-        eventManager.clickOnResumeDownloadedVideo(name, mode)
+    fun sendClickOnRemoveDownloadedVideo(name: String) {
+        eventManager.clickOnRemoveDownloadedVideo(name, getPageConnectionMode())
     }
 
-    fun sendClickOnPauseDownloadingVideo(name: String, mode: String) {
-        eventManager.clickOnPauseDownloadedVideo(name, mode)
+    fun sendClickOnResumeDownloadingVideo(name: String) {
+        eventManager.clickOnResumeDownloadedVideo(name, getPageConnectionMode())
+    }
+
+    fun sendClickOnPauseDownloadingVideo(name: String) {
+        eventManager.clickOnPauseDownloadedVideo(name, getPageConnectionMode())
     }
 
     /**
@@ -74,5 +61,19 @@ class DownloadVideoViewModel @Inject constructor(
             videos.value = downloads.map { item -> item.toDomain() }
         }
     }
+
+    fun canDoDownloadActions(): Boolean {
+        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
+        if (notLoggedIn.value == true) return false
+        if (userHasPremium() == false) return false
+        return true
+    }
+
+    fun userHasPremium(): Boolean? {
+        hasPremiumService.value =
+            subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
+        return hasPremiumService.value
+    }
+
 
 }
