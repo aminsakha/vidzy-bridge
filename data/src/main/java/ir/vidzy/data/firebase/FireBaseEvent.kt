@@ -49,6 +49,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "enter_purchase_history_page"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
+        private const val FIREBASE_LOGIN_AS_ADULT = "login_as_adult"
+        private const val FIREBASE_LOGIN_AS_ONLY_CHILD = "login_as_only_child"
+        private const val FIREBASE_SELECT_FROM_CHILDREN = "select_from_children"
+        private const val FIREBASE_CLICK_ON_SWITCH_ACCOUNT = "click_on_switch_account"
+        private const val FIREBASE_CHILD_SWITCHED_SUCCESSFUL = "child_switch_successful"
         private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
@@ -967,6 +972,31 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_SELECT_USER_FROM_LIST)
     }
 
+    fun loginAsAdult() {
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_LOGIN_AS_ADULT)
+        sendFirebaseEvent(FIREBASE_LOGIN_AS_ADULT)
+    }
+
+    fun loginAsOnlyChild() {
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_LOGIN_AS_ONLY_CHILD)
+        sendFirebaseEvent(FIREBASE_LOGIN_AS_ONLY_CHILD)
+    }
+
+    fun selectFromChildren() {
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_SELECT_FROM_CHILDREN)
+        sendFirebaseEvent(FIREBASE_SELECT_FROM_CHILDREN)
+    }
+
+    fun clickOnSwitchAccount() {
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_CLICK_ON_SWITCH_ACCOUNT)
+        sendFirebaseEvent(FIREBASE_CLICK_ON_SWITCH_ACCOUNT)
+    }
+
+    fun childSwitchedSuccessful() {
+        Logger.d(ANALYTICS_EVENTS, FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
+        sendFirebaseEvent(FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
+    }
+
     fun sendUserInfo() {
         sendFirebaseEvent(FIREBASE_SEND_USER_INFO)
         sendAdTraceEvent(ADTRACE_SEND_USER_INFO)
@@ -1011,7 +1041,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_WATCHED_75_PERCENT)
     }
 
-    fun enterPurchaseHistoryPage(){
+    fun enterPurchaseHistoryPage() {
         Logger.d(ANALYTICS_EVENTS, FIREBASE_ENTER_PURCHASE_HISTORY)
         sendFirebaseEvent(FIREBASE_ENTER_PURCHASE_HISTORY)
     }

@@ -356,6 +356,7 @@ class LoginViewModel @Inject constructor(
             //there is no children , login as parent
             childrenList.isEmpty() -> {
                 stopLoading()
+                loginAsAdultEvent()
                 showSuccessLogin()
             }
 
@@ -365,11 +366,11 @@ class LoginViewModel @Inject constructor(
                 dependentUsers.value = childrenList.map { dependentUser ->
                     dependentUser.toPresentation()
                 }.toMutableList()
-                showDependentUsersLogin()
             }
 
             // there is only one child, login with that child
             else -> {
+                loginAsOnlyChildEvent()
                 val child = childrenList[0]
                 loginAuthorizedChild(child.ssoId)
             }
@@ -549,11 +550,9 @@ class LoginViewModel @Inject constructor(
         eventManager.sendOtpCode()
     }
 
-
     private fun sendUserInfoEvent() {
         eventManager.sendUserInfo()
     }
-
 
     fun calculatePreviousState() {
         changeLoginState(LoginState.ENTER_PHONE_NUM)
@@ -573,5 +572,17 @@ class LoginViewModel @Inject constructor(
 
     private fun sendGetChildrenEvent() {
         eventManager.sendGetChildren()
+    }
+
+    private fun loginAsAdultEvent() {
+        eventManager.loginAsAdult()
+    }
+
+    private fun loginAsOnlyChildEvent() {
+        eventManager.loginAsOnlyChild()
+    }
+
+    fun selectFromChildrenEvent() {
+        eventManager.selectFromChildren()
     }
 }

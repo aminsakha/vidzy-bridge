@@ -160,6 +160,7 @@ class ProfileFragment : BaseFragment() {
         }
 
         listOf(moreChildrenIcon, moreChildrenTextView).forEach { view ->
+            viewModel.clickOnSwitchAccountEvent()
             view.setVidzyClickListener { handleClickOnShowingMoreChildren(binding.childrenListRecyclerview.isShown) }
         }
 

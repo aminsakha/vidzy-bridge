@@ -215,14 +215,14 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-
     fun switchAuthorizedChild(ssoId: Long) {
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.switchAuthorizedChild( ssoId, deviceId)
+            when (val result = authRepositoryUseCase.switchAuthorizedChild(ssoId, deviceId)
                 .also { setPageState(ProfileState.NOT_LOADING) }) {
                 is Result.Success -> {
                     getChildProfile()
+                    childSwitchedSuccessfulEvent()
                     userSwitched.value = true
                 }
 
@@ -233,7 +233,6 @@ class ProfileViewModel @Inject constructor(
 
         }
     }
-
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
@@ -329,7 +328,6 @@ class ProfileViewModel @Inject constructor(
     fun isZypodCollaborationSubscription() =
         subscriptionRepositoryUseCase.isZypodCollaborationSubscription()
 
-
     fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
     fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
@@ -375,9 +373,16 @@ class ProfileViewModel @Inject constructor(
         eventManager.clickOnParentSettingIconProfilePage()
     }
 
-
     fun clickOnMenuProfileEvent() {
         eventManager.clickOnMenuProfileEvent()
+    }
+
+    fun clickOnSwitchAccountEvent() {
+        eventManager.clickOnSwitchAccount()
+    }
+
+    fun childSwitchedSuccessfulEvent() {
+        eventManager.childSwitchedSuccessful()
     }
 
 
