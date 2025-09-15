@@ -1,9 +1,9 @@
 package ir.vidzy.app.view.adapter
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowSearchedVideoItemBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.GlideApp
@@ -13,7 +13,6 @@ class SearchedHomeAdapter(
     val itemWidth: Int,
     objects: MutableList<VideoModel>,
     val onClick: (VideoModel) -> Unit,
-    val context: Context
 ) :
     BaseRecyclerAdapter<VideoModel, SearchedHomeAdapter.FilmViewHolder>(objects) {
 
@@ -42,12 +41,16 @@ class SearchedHomeAdapter(
             binding.videoPicture.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 54F) / 100F).toInt()
 
+            val context = binding.root.context
+
             binding.nameTextView.setSelected(true)
 
             if (video.isCollection())
-                binding.tittleTextView.text = "مجموعه : "
+                binding.tittleTextView.text =
+                    context.getString(R.string.fragment_home_serial_searched_prefix)
             else
-                binding.tittleTextView.text = "سینمایی :"
+                binding.tittleTextView.text =
+                    context.getString(R.string.fragment_home_movie_searched_prefix)
 
             binding.executePendingBindings()
             binding.root.setVidzyClickListener { onClick(video) }
@@ -58,7 +61,7 @@ class SearchedHomeAdapter(
         super.onViewRecycled(holder)
 
         if (::binding.isInitialized)
-            GlideApp.with(context).clear(binding.videoPicture)
+            GlideApp.with(binding.root.context).clear(binding.videoPicture)
 
     }
 

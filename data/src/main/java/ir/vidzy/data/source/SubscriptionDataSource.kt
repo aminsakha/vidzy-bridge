@@ -50,10 +50,10 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    fun hasSubscription(): Boolean {
+    fun subscriptionStatusIsConfirm(): Boolean {
         if (!vidzyPreferences.isUserLoggedIn())
             return false
-        return vidzyPreferences.hasSubscription()
+        return vidzyPreferences.subscriptionIsConfirm()
     }
 
     fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds

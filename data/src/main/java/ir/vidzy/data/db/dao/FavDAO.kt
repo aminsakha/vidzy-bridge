@@ -11,7 +11,7 @@ import ir.vidzy.data.model.entity.FavEntity
 interface FavDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(fav: FavEntity)
+    suspend fun insert(fav: FavEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(favList: List<FavEntity>)
@@ -20,10 +20,10 @@ interface FavDAO {
     fun getAll(): List<FavEntity>?
 
     @Query("SELECT count(*)!=0 FROM FavEntity WHERE postId = :postId ")
-    fun isFav(postId: Long): Boolean
+    suspend fun isFav(postId: Long): Boolean
 
     @Query("DELETE FROM FavEntity WHERE postId = :postId")
-    fun remove(postId: Long)
+    suspend fun remove(postId: Long)
 
     @Query("DELETE FROM FavEntity")
     fun removeAll()

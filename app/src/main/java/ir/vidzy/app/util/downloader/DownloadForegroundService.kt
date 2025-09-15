@@ -3,6 +3,7 @@ package ir.vidzy.app.util.downloader
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
@@ -16,7 +17,6 @@ import androidx.core.app.NotificationCompat.PRIORITY_MAX
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Error
 import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchConfiguration
 import com.tonyodev.fetch2.FetchListener
 import com.tonyodev.fetch2.Request
 import com.tonyodev.fetch2.Status
@@ -62,6 +62,54 @@ class DownloadForegroundService : Service(), FetchListener {
         const val ENTITY_ID = "entityId"
         const val THUMBNAIL = "thumbnail"
         const val DOWNLOAD_ID = "downloadId"
+
+
+        fun pauseDownloadingService(context: Context, video: Video) {
+            val downloadIntent =
+                Intent(context, DownloadForegroundService::class.java)
+            downloadIntent.putExtra(
+                DOWNLOAD_COMMAND_KEY,
+                DOWNLOAD_COMMAND_PAUSE
+            )
+            downloadIntent.putExtra(
+                DOWNLOAD_VIDEO_MODEL_KEY,
+                video
+            )
+
+            context.startDownloadService(downloadIntent)
+        }
+
+        fun resumePausedVideo(context: Context, video: Video) {
+            val downloadIntent =
+                Intent(context, DownloadForegroundService::class.java)
+            downloadIntent.putExtra(
+                DOWNLOAD_COMMAND_KEY,
+                DOWNLOAD_COMMAND_RESUME
+            )
+            downloadIntent.putExtra(
+                DOWNLOAD_VIDEO_MODEL_KEY,
+                video
+            )
+
+            context.startDownloadService(downloadIntent)
+        }
+
+        fun startDownloadVideo(context: Context, video: Video?) {
+            val downloadIntent =
+                Intent(context, DownloadForegroundService::class.java)
+
+            downloadIntent.putExtra(
+                DOWNLOAD_COMMAND_KEY,
+                DOWNLOAD_COMMAND_START
+            )
+
+            downloadIntent.putExtra(
+                DOWNLOAD_VIDEO_MODEL_KEY,
+                video
+            )
+
+            context.startDownloadService(downloadIntent)
+        }
     }
 
     var downloadingVideo: Video? = null
@@ -81,23 +129,19 @@ class DownloadForegroundService : Service(), FetchListener {
     @Inject
     lateinit var eventManager: EventManager
 
-    private var fetch: Fetch? = null
+    @Inject
+    lateinit var fetch: Fetch
 
 
     override fun onCreate() {
         super.onCreate()
 
-        val fetchConfiguration: FetchConfiguration =
-            FetchConfiguration.Builder(applicationContext)
-                .enableLogging(BuildConfig.DEBUG)
-                .build()
 
-        fetch = Fetch.getInstance(fetchConfiguration)
-        fetch!!.addListener(this)
+        fetch.addListener(this)
 
 
         notificationBuilder =
-            ir.vidzy.app.notification.NotificationManager.getDownloadNotification(
+            NotificationManager.getDownloadNotification(
                 applicationContext, NotificationModel(
                     NotificationType.ALERT,
                     12,

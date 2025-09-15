@@ -115,6 +115,8 @@
     <!--Home-->
     <string name="home_page_edit_text_hint">نام کارتون</string>
     <string name="fragment_home_not_found_search">"نتیجه ای یافت نشد. "</string>
+    <string name="fragment_home_serial_searched_prefix">"مجموعه : "</string>
+    <string name="fragment_home_movie_searched_prefix">سینمایی :</string>
 
 
     <!-- profile-->
@@ -197,6 +199,8 @@
     <string name="single_is_download_video">دانلود شده</string>
     <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
     <string name="single_related_video"> کارتون های پیشنهادی :</string>
+    <string name="single_activity_is_downloading">در حال دانلود</string>
+
 
 
     <!--play activity-->
@@ -253,6 +257,8 @@
     <string name="subscription_activity_toman">"  تومان "</string>
     <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
     <string name="subscription_activity_scan_code">برای پرداخت کد زیر را اسکن کن! </string>
+    <string name="activity_subscription_sub_title">در غیر این صورت می تونی روزانه به صورت رایگان   %1$s دقیقه کارتون ببینی</string>
+
 
 
     <!--grid video list activity -->

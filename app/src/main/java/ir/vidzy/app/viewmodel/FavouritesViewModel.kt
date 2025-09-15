@@ -69,9 +69,6 @@ class FavouritesViewModel @Inject constructor(
                 )
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    withContext(Dispatchers.IO) {
-                        favouriteRepositoryUseCase.deleteFav(postId)
-                    }
 
                     // delete
                     messageEvent.value =

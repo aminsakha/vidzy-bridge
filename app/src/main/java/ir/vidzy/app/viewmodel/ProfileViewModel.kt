@@ -144,23 +144,22 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun removeFromFavourites(entityId: Long, postId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            withContext(Dispatchers.Main) { startLoading() }
+        viewModelScope.launch {
+            startLoading()
             when (val result =
                 favouriteRepositoryUseCase.removeFromFavourites(
                     entityId,
                     postId
                 )
-                    .also { withContext(Dispatchers.Main) { stopLoading() } }) {
+                    .also { stopLoading() }) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCase.deleteFav(postId)
-                    // delete
                     messageEvent.postValue(MessageEvent(textRes = R.string.video_remove_from_favourite))
-
                     getFavourites()
                 }
 
-                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
             }
         }
     }
@@ -328,7 +327,13 @@ class ProfileViewModel @Inject constructor(
     fun isZypodCollaborationSubscription() =
         subscriptionRepositoryUseCase.isZypodCollaborationSubscription()
 
-    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
+
+    fun subscriptionStatusIsConfirm(): Boolean =
+        subscriptionRepositoryUseCase.subscriptionStatusIsConfirm()
+
+    fun userHasSubscription(timeEnd: Long): Boolean {
+        return (subscriptionStatusIsConfirm() && (timeEnd - System.currentTimeMillis() > 0))
+    }
 
     fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
 

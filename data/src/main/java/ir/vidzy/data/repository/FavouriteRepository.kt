@@ -25,22 +25,6 @@ class FavouriteRepository @Inject constructor(private val favouriteDataSource: F
         return favouriteDataSource.getFavouritesFromServerAndSaveInDb()
     }
 
-    override suspend fun insertFav(postId: Long) {
-        favouriteDataSource.insertFav(postId)
-    }
-
-    override suspend fun insertAllFav(postIds: List<Long>) {
-        favouriteDataSource.insertAllFav(postIds)
-    }
-
-    override suspend fun deleteFav(postId: Long) {
-        favouriteDataSource.deleteFav(postId)
-    }
-
-    override suspend fun getAllFavFromDb(): List<Long>? {
-        return favouriteDataSource.getAllFavFromDb()
-    }
-
     override suspend fun isFav(postId: Long): Boolean {
         return favouriteDataSource.isFav(postId)
     }
