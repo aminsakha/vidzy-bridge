@@ -89,6 +89,7 @@ class ProfileActivity : BaseActivity() {
 
         listOf(moreChildrenIcon, moreChildrenTextView).forEach { item ->
             item.setStoryClickListener {
+                viewModel.clickOnSwitchAccountEvent()
                 handleMoreChildrenViewState()
             }
         }
