@@ -56,6 +56,7 @@ class LoginDependentUsersFragment : BaseFragment() {
                 viewModel.nickname.value = dependentUser.name
                 viewModel.selectChildToLogin()
                 viewModel.childLogin()
+                viewModel.selectFromChildrenEvent()
             }
         }
         binding.dependentUsersList.adapter = loginUsersAdapter

@@ -43,6 +43,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_LOGIN_ERROR = "login_error"
         private const val FIREBASE_SIGN_UP_ERROR = "sign_up_error"
         private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
+        private const val FIREBASE_LOGIN_AS_ADULT = "login_as_adult"
+        private const val FIREBASE_LOGIN_AS_ONLY_CHILD = "login_as_only_child"
+        private const val FIREBASE_SELECT_FROM_CHILDREN = "select_from_children"
+        private const val FIREBASE_CLICK_ON_SWITCH_ACCOUNT = "click_on_switch_account"
+        private const val FIREBASE_CHILD_SWITCHED_SUCCESSFUL = "child_switch_successful"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_ABOUT_US = "click_on_about_us_button"
         private const val FIREBASE_CLICK_ON_PRIVACY = "click_on_privacy_policy_button"
@@ -233,6 +238,46 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_LOGIN_DEPENDENT_USER)
     }
 
+    fun loginAsAdult() {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            FIREBASE_LOGIN_AS_ADULT
+        )
+        sendFirebaseEvent(FIREBASE_LOGIN_AS_ADULT)
+    }
+
+    fun loginAsOnlyChild() {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            FIREBASE_LOGIN_AS_ONLY_CHILD
+        )
+        sendFirebaseEvent(FIREBASE_LOGIN_AS_ONLY_CHILD)
+    }
+
+    fun selectFromChildren() {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            FIREBASE_SELECT_FROM_CHILDREN
+        )
+        sendFirebaseEvent(FIREBASE_SELECT_FROM_CHILDREN)
+    }
+
+    fun clickOnSwitchAccount() {
+        Logger.d(
+            ANALYTICS_EVENTS,
+            FIREBASE_CLICK_ON_SWITCH_ACCOUNT
+        )
+        sendFirebaseEvent(Companion.FIREBASE_CLICK_ON_SWITCH_ACCOUNT)
+    }
+
+    fun childSwitchedSuccessful() {
+        Logger.d(
+            Companion.ANALYTICS_EVENTS,
+            Companion.FIREBASE_CHILD_SWITCHED_SUCCESSFUL
+        )
+        sendFirebaseEvent(FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
+    }
+
     fun loginReasonDismissed(remainingFreeStory: Int, entityId: Long, title: String) {
         Logger.d(
             ANALYTICS_EVENTS,
@@ -276,11 +321,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, errorType)
         }
-        sendFirebaseEvent(FIREBASE_MOBILE_NUMBER_ERROR,bundle)
+        sendFirebaseEvent(FIREBASE_MOBILE_NUMBER_ERROR, bundle)
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = errorType
-        sendAdTraceEvent(AD_TRACE_MOBILE_NUMBER_ERROR,hashMap)
+        sendAdTraceEvent(AD_TRACE_MOBILE_NUMBER_ERROR, hashMap)
     }
 
     fun backPressedOnMobileEntryPage() {

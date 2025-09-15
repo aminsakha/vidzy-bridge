@@ -314,6 +314,7 @@ class LoginViewModel @Inject constructor(
                         result.data.isEmpty() -> {
                             // show successful login
                             stopLoading()
+                            loginAsAdultEvent()
                             showSuccessLogin()
                         }
 
@@ -328,6 +329,7 @@ class LoginViewModel @Inject constructor(
                                 dependentUser.toPresentation()
                             }.toMutableList()
                             showDependentUsersLogin()
+                            loginAsOnlyChildEvent()
                             stopLoading()
                         }
                     }
@@ -693,5 +695,17 @@ class LoginViewModel @Inject constructor(
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    private fun loginAsAdultEvent() {
+        eventManager.loginAsAdult()
+    }
+
+    private fun loginAsOnlyChildEvent() {
+        eventManager.loginAsOnlyChild()
+    }
+
+    fun selectFromChildrenEvent() {
+        eventManager.selectFromChildren()
     }
 }

@@ -214,12 +214,11 @@ class ProfileViewModel @Inject constructor(
                     setPageState(ProfileState.NOT_LOADING)
                 }) {
                 is Result.Success -> {
-                    withContext(Dispatchers.Main) {
-                        setPageState(ProfileState.CHILD_LOGIN)
-                        delay(100)
-                        getChildProfile()
-                        userSwitched.value = true
-                    }
+                    setPageState(ProfileState.CHILD_LOGIN)
+                    delay(100)
+                    getChildProfile()
+                    childSwitchedSuccessfulEvent()
+                    userSwitched.value = true
                 }
 
                 is Result.Error -> {
@@ -381,6 +380,14 @@ class ProfileViewModel @Inject constructor(
             }
             loading.value = false
         }
+    }
+
+    fun clickOnSwitchAccountEvent() {
+        eventManager.clickOnSwitchAccount()
+    }
+
+    fun childSwitchedSuccessfulEvent() {
+        eventManager.childSwitchedSuccessful()
     }
 
     private fun sendLogOutEvent() {
