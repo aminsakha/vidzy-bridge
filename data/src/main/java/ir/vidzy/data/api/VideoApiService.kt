@@ -235,7 +235,7 @@ interface VideoApiService {
      */
 
     @NeedAuthentication
-    @POST("api/product/save-film-watchtime-and-check-is-user-allowed-to-continue-watching")
+    @POST("api/product/save-film-and-episode-watchtime-and-check-is-user-allowed-to-continue-watching")
     suspend fun saveWatchTime(
         @Query("entityId") entityId: Long,
         @Query("watchTime") watchTime: Long,
