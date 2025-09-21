@@ -183,7 +183,7 @@
     <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
     <string name="single_video_is_downloaded">کارتونی که میخواستی دانلود شد.</string>
-    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n برای دیدن جزئیات به صفحه دانلودها برو. </string>
+    <string name="single_video_video_is_exist">این ویدیو قبلا به لیست دانلود ها اضافه شده! \n برای دیدن جزئیات به صفحه دانلودها برو. </string>
     <string name="video_premium_yes">بله</string>
     <string name="video_premium_no">خیر</string>
     <string name="video_downloaded_is_playing">چون این کارتون رو دانلود کردی، بدون مصرف اینترنت میتونی تماشا کنی</string>
@@ -200,6 +200,11 @@
     <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
     <string name="single_related_video"> کارتون های پیشنهادی :</string>
     <string name="single_activity_is_downloading">در حال دانلود</string>
+    <string name="activity_single_already_download">این ویدیو رو قبلا دانلود کردی!</string>
+    <string name="single_activity_is_downloading_description">این ویدیو در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
+    <string name="single_activity_is_paused_description">این ویدیو در حال دانلوده \n  میخوای دانلود رو متوقف کنی؟</string>
+
+
 
 
 
@@ -284,7 +289,7 @@
 
     <!--download activity-->
     <string name="dialog_download_try_again">تلاش مجدد</string>
-    <string name="dialog_download_downloads"> دانلودها</string>
+    <string name="dialog_download_downloads"> صفحه دانلودها</string>
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
     <string name="activity_download_remove_video">"میخوای این ویدیو رو پاک کنی ؟ "</string>
     <string name="service_download_internet_is_connected">به نظر میرسه اینترنتت وصل شده</string>

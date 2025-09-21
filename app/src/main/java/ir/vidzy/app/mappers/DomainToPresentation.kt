@@ -67,42 +67,15 @@ fun Video.toPresentation(): VideoModel {
         title = name,
         image = thumbnail,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
         ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
-        offlineUrl = downloadLink,
-        description = description
-    )
-}
-
-fun VideoModel.toDomain(
-    downloadState: DownloadState,
-    downloadedBytes: Long,
-    size: Long,
-    link: String
-): Video {
-    return Video(
-        postId = postId,
-        entityId = entityId,
-        type = type,
-        name = title,
         description = description,
-        price = price,
-        thumbnail = image,
-        isFaved = isFaved,
-        videoHash = videoHash,
-        ageRange = ageRange,
-        publishYear = publishYear,
-        order = order,
-        duration = duration,
-        downloadState = downloadState,
-        downloadedBytes = downloadedBytes,
-        size = size,
-        downloadLink = link
+        downloadId = null,
+        size = null, downloadedBytes = null, downloadState = null, downloadLink = null
     )
 }
 
-fun Download.toDomain(): Video {
+fun Download.toPresentation(): VideoModel {
     val extras = this.extras
     val state = when (this.status) {
         Status.DOWNLOADING -> {
@@ -129,25 +102,24 @@ fun Download.toDomain(): Video {
             DownloadState.IS_PAUSED
         }
     }
-    return Video(
-        1,
-        extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
-        ProductType.Film,
-        tag!!,
-        null,
-        0,
-        extras.getString(DownloadForegroundService.THUMBNAIL, ""),
-        true,
-        extras.getString(DownloadForegroundService.VIDEO_HASH, ""),
-        0,
-        0,
-        0,
-        0,
-        state,
+    return VideoModel(
+        postId = 0,
+        entityId = extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
+        type = ProductType.Film,
+        image = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
+        videoHash = extras.getString(DownloadForegroundService.VIDEO_HASH, ""),
+        title = tag ?: "",
+        isFaved = false,
+        ageRange = null,
+        publishYear = null,
+        order = 0,
+        duration = null,
+        description = null,
+        downloadState = state,
         downloadedBytes = downloaded,
         size = total,
         downloadLink = url,
-        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt()
+        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt(),
     )
 }
 
@@ -177,10 +149,17 @@ fun HomeModel.toVideoModel(): VideoModel {
         title = title,
         image = image,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
-        ageRange, publishYear, order, null,
-        offlineUrl = null, description = null
+        ageRange,
+        publishYear,
+        order,
+        null,
+        downloadLink = null,
+        description = null,
+        downloadState = null,
+        downloadedBytes = null,
+        size = null,
+        downloadId = null,
     )
 }
 

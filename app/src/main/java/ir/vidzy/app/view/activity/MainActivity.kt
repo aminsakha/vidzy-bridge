@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
@@ -102,7 +103,12 @@ class MainActivity : BaseActivity() {
 
         initView()
         initObservers()
+
+        onBackPressedDispatcher.addCallback(this) {
+            onMainBackPressed()
+        }
     }
+
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -119,7 +125,7 @@ class MainActivity : BaseActivity() {
                     }
 
                     MainViewModel.MainPageState.PROFILE -> {
-                        viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+                        viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                     }
 
                     else -> {
@@ -170,8 +176,7 @@ class MainActivity : BaseActivity() {
         super.onDestroy()
     }
 
-    override fun onBackPressed() {
-
+    private fun onMainBackPressed() {
         if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
             backedOnce = true
@@ -182,8 +187,6 @@ class MainActivity : BaseActivity() {
         } else {
             finish()
         }
-
-
     }
 
     /**

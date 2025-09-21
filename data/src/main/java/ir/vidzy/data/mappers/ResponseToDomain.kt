@@ -106,8 +106,6 @@ internal fun VideoItem.toDomain(): Video {
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash, ageRange, publishYear, order, duration,
-        downloadState = null,
-        null, null,
     )
 }
 

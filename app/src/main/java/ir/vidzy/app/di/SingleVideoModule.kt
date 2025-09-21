@@ -15,6 +15,7 @@ import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.repository.IFavouriteRepository
 import ir.vidzy.domain.repository.IVideoRepository
+import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
@@ -50,6 +51,10 @@ class SingleVideoModule {
     @Provides
     fun provideFavouriteRepositoryUseCase(favouriteRepository: FavouriteRepository) =
         FavouriteRepositoryUseCase(favouriteRepository)
+
+    @Provides
+    fun provideDownloadVideoRepositoryUseCase(videoRepository: VideoRepository) =
+        DownloadVideoRepositoryUseCase(videoRepository)
 
 
     @Provides

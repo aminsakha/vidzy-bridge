@@ -7,27 +7,27 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
+import ir.vidzy.app.model.DownloadState
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
-import ir.vidzy.domain.model.DownloadState
-import ir.vidzy.domain.model.Video
 import kotlin.math.roundToInt
 
 
 class DownloadVideoAdapter(
-    val objects: MutableList<Video>,
-    val onStartClick: (Video, Int) -> Unit,
-    val onRemoveClick: (Video, Int) -> Unit
+    val objects: MutableList<VideoModel>,
+    val onStartClick: (VideoModel, Int) -> Unit,
+    val onRemoveClick: (VideoModel, Int) -> Unit
 ) :
-    BaseRecyclerAdapter<Video, DownloadVideoAdapter.DownloadViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoModel, DownloadVideoAdapter.DownloadViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
 
-    fun updateDownloadListItems(employees: List<Video>) {
+    fun updateDownloadListItems(employees: List<VideoModel>) {
         val diffCallback = DownloadDiffCallBack(this.objects, employees)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         this.objects.clear()
@@ -36,7 +36,7 @@ class DownloadVideoAdapter(
     }
 
 
-    fun getRecyclerviewList(): List<Video> {
+    fun getRecyclerviewList(): List<VideoModel> {
         return objects.toList()
     }
 
@@ -56,7 +56,7 @@ class DownloadVideoAdapter(
     inner class DownloadViewHolder(private val binding: RowDownloadVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: Video, position: Int) {
+        fun bind(video: VideoModel, position: Int) {
             binding.video = video
 
             when (video.downloadState) {

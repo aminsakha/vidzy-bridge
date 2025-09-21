@@ -2,8 +2,6 @@ package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ActivityInfo
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.StreamType
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -12,7 +10,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     /**
      * Token
      */
-    fun getToken(): String? = iVideoRepository.getToken()
 
     suspend fun refreshToken(): Result<String> = iVideoRepository.refreshToken()
 
@@ -57,15 +54,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun registerVideoForStream(videoId: Long, flavor: String) =
         iVideoRepository.registerVideoForStream(videoId, flavor)
 
-    /**
-     * Download
-     */
-
-    suspend fun downloadRequest(entityId: Long, marketType: String) =
-        iVideoRepository.downloadRequest(entityId, marketType)
-
-    suspend fun publishDownloadEvent(entityId: Long) =
-        iVideoRepository.publishDownloadEvent(entityId)
 
     /**
      * Films

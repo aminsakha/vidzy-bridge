@@ -22,8 +22,9 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margin_padding_normal"
         android:layout_marginBottom="@dimen/margin_padding_small"
-        android:paddingBottom="@dimen/margin_padding_large"
-        android:padding="@dimen/margin_padding_tiny"
+        android:paddingBottom="@dimen/margin_padding_xxLarge"
+        android:paddingLeft="@dimen/margin_padding_tiny"
+        android:paddingRight="@dimen/margin_padding_tiny"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 

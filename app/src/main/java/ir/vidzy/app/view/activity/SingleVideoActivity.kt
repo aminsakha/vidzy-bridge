@@ -26,12 +26,10 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
-import ir.vidzy.app.mappers.toDomain
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadForegroundService
-import ir.vidzy.app.util.downloader.EventBusVideoModel
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
@@ -45,15 +43,10 @@ import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
-import ir.vidzy.domain.model.DownloadState
 import koleton.api.hideSkeleton
 import koleton.api.loadSkeleton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
-import org.greenrobot.eventbus.ThreadMode
-import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -107,8 +100,6 @@ class SingleVideoActivity : BaseActivity() {
     override fun onStart() {
         super.onStart()
 
-        if (!EventBus.getDefault().isRegistered(this))
-            EventBus.getDefault().register(this);
     }
 
     //its overrided for tv dpad
@@ -281,7 +272,11 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         viewModel.videoDownloadState.observe(this) { downloadState ->
-            handleDownloadState(downloadState.isDownloaded())
+            when (downloadState) {
+                SingleVideoViewModel.VideoDownloadState.Completed -> showDownloadedUI()
+                SingleVideoViewModel.VideoDownloadState.IsDownloading -> showDownloadingUI()
+                else -> resetDownloadUI()
+            }
         }
 
         viewModel.isPermitToDownload.observe(this) { isPermitToDownload ->
@@ -294,6 +289,15 @@ class SingleVideoActivity : BaseActivity() {
         viewModel.needDownloadConformation.observe(this) {
             if (it)
                 showDownloadConfirmationDialog()
+        }
+
+        viewModel.isExistInPausedDownloadList.observe(this) { isExist ->
+            if (isExist)
+                showContinueDownloadConfirmationDialog()
+        }
+        viewModel.isExistInDownloadingDownloadList.observe(this) { isExist ->
+            if (isExist)
+                showStopDownloadConfirmationDialog()
         }
 
         viewModel.needDownloadPremiumService.observe(this) {
@@ -419,22 +423,6 @@ class SingleVideoActivity : BaseActivity() {
      * handle views
      */
 
-    private fun handleDownloadState(isDownloaded: Boolean) {
-        binding.downloadLoading.gone()
-        if (isDownloaded) {
-            binding.downloadBtn.show()
-            binding.downloadTextView.show()
-            binding.downloadTextView.text = getString(R.string.single_is_download_video)
-            binding.downloadBtn.setIcon(R.drawable.ic_downloaded)
-            Toaster.message(
-                this,
-                R.string.video_downloaded_is_playing,
-                Toast.LENGTH_LONG,
-                false
-            )
-        }
-    }
-
     private fun handleUserCanWatchViews(
         needTryAgainToWatch: Boolean?,
         needPremiumSubscriptionToWatch: Boolean?
@@ -478,6 +466,33 @@ class SingleVideoActivity : BaseActivity() {
             },
             onNegative = {})
     }
+
+    private fun showContinueDownloadConfirmationDialog() {
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.single_activity_is_downloading_description),
+            onPositive = {
+                viewModel.getVideoModel()
+                    ?.let { DownloadForegroundService.resumePausedVideo(this, it) }
+            },
+            onNegative = {
+
+            })
+    }
+
+    private fun showStopDownloadConfirmationDialog() {
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.single_activity_is_paused_description),
+            onPositive = {
+                viewModel.getVideoModel()
+                    ?.let { DownloadForegroundService.pauseDownloadingVideo(this, it) }
+            },
+            onNegative = {
+
+            })
+    }
+
 
     private fun shareUrl() =
         BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
@@ -523,7 +538,6 @@ class SingleVideoActivity : BaseActivity() {
             getString(R.string.serial_age_rage_description, ageRange.toString())
         ageRangeTextView.text = "+$ageRange"
     }
-
 
     private fun setFavState() {
         binding.btnFav.show()
@@ -633,19 +647,16 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
-
     override fun onResume() {
         super.onResume()
         MusicManager.getInstance().pauseMusic()
+        viewModel.resumeVideo()
         viewModel.resumeVideo()
     }
 
     override fun onStop() {
         super.onStop()
         viewModel.pauseVideo()
-
-        if (EventBus.getDefault().isRegistered(this))
-            EventBus.getDefault().unregister(this)
     }
 
     override fun onBackPressed() {
@@ -668,27 +679,20 @@ class SingleVideoActivity : BaseActivity() {
     /**
      * downloading video state
      */
-    //updating download icon item using service
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onMessageEvent(event: EventBusVideoModel?) {
-        initIsDownloadingView(event)
-    }
+    private fun showDownloadedUI() {
+        binding.downloadLoading.gone()
+        binding.downloadTextView.show()
+        binding.downloadTextView.text = getString(R.string.single_is_download_video)
+        binding.downloadBtn.setIcon(R.drawable.ic_downloaded)
+        binding.downloadBtn.show()
+        binding.downloadBtn.unFade()
+        Toaster.message(
+            this,
+            R.string.video_downloaded_is_playing,
+            Toast.LENGTH_LONG,
+            false
+        )
 
-    private fun initIsDownloadingView(event: EventBusVideoModel?) = with(binding) {
-        // If event is null → reset UI
-        if (event == null) {
-            resetDownloadUI()
-            return@with
-        }
-
-        val isSameVideo = viewModel.getVideoModel()?.videoHash == event.videoHash
-        val isDownloading = !event.isFinished
-
-        if (isSameVideo && isDownloading) {
-            showDownloadingUI()
-        } else {
-            resetDownloadUI()
-        }
     }
 
     private fun showDownloadingUI() = with(binding) {
@@ -700,20 +704,17 @@ class SingleVideoActivity : BaseActivity() {
     private fun resetDownloadUI() = with(binding) {
         downloadBtn.unFade()
         downloadLoading.gone()
+        downloadTextView.text = getString(R.string.single_download_video)
     }
 
 
     private fun handlePermittedToDownload() {
+        val videoModel = viewModel.getVideoModel() ?: return
         viewModel.sendStartDownloadVideo()
         binding.downloadLoading.gone()
         binding.downloadBtn.unFade()
         DownloadForegroundService.startDownloadVideo(
-            this, video = viewModel.getVideoModel()?.toDomain(
-                downloadState = DownloadState.IS_DOWNLOADING,
-                downloadedBytes = 0,
-                size = 0,
-                ""
-            )
+            this, video = videoModel
         )
     }
 
