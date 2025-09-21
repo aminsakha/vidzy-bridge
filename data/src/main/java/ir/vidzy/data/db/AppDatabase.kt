@@ -2,14 +2,12 @@ package ir.vidzy.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.entity.convertoers.Converter
 
 
 @Database(
@@ -17,7 +15,6 @@ import ir.vidzy.data.model.entity.convertoers.Converter
     version = 4,
     exportSchema = false
 )
-@TypeConverters(Converter::class)
 abstract class AppDatabase : RoomDatabase() {
 
 

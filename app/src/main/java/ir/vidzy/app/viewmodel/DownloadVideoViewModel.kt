@@ -4,9 +4,9 @@ import androidx.lifecycle.MutableLiveData
 import com.tonyodev.fetch2.Fetch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.mappers.toDomain
+import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
@@ -19,7 +19,7 @@ class DownloadVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val videos: MutableLiveData<List<Video>> = MutableLiveData()
+    val videos: MutableLiveData<List<VideoModel>> = MutableLiveData()
 
     val isInternetConnected: MutableLiveData<Boolean> = MutableLiveData()
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
@@ -57,8 +57,8 @@ class DownloadVideoViewModel @Inject constructor(
      */
     fun getAllDownloadsVideos(fetch: Fetch?) {
         fetch?.getDownloads { downloads ->
-            Logger.d("newD", "rx list is updated ")
-            videos.value = downloads.map { item -> item.toDomain() }
+            Logger.d("newD", "download list is updated ")
+            videos.value = downloads.map { item -> item.toPresentation() }
         }
     }
 

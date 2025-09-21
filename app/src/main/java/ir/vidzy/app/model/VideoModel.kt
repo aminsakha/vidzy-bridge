@@ -9,6 +9,13 @@ import kotlinx.parcelize.Parcelize
  * Could be a season's episode or a film
  */
 
+enum class DownloadState(val value: Int) {
+    DOWNLOAD_COMPLETED(0),
+    IS_DOWNLOADING(1),
+    IS_PAUSED(2),
+    HAS_ERROR(3)
+}
+
 @Parcelize
 data class VideoModel(
     val entityId: Long,
@@ -17,17 +24,20 @@ data class VideoModel(
     val title: String,
     val image: String?,
     var videoHash: String?,
-    val price: Int,
     var isFaved: Boolean,
     val ageRange: Int?,
     val publishYear: Long?,
     val order: Long,
     val duration: Int?,
-    var offlineUrl: String?,
-    val description:String?
+    val description:String?,
+    var downloadLink: String?,
+    val downloadState: DownloadState?,
+    var downloadedBytes: Long? = 0,
+    val size: Long? = 0,
+    var downloadId: Int? = 0
 ) : Parcelable {
 
-    fun isPremium(): Boolean = price > 0
+    fun isDownloaded() = downloadState == DownloadState.DOWNLOAD_COMPLETED
 
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film

@@ -242,8 +242,6 @@ dependencies {
     implementation deps.exo_player
     implementation deps.exo_player_hls
 
-    implementation deps.eventbus
-
 
     // bazaar in app billing
     bazaarImplementation deps.bazaar
@@ -255,8 +253,6 @@ dependencies {
     //rx java adapter
     implementation deps.rxjava_adapter
 
-    // event bus
-    implementation deps.event_bus
 
     //play store review
     implementation deps.play_store_review

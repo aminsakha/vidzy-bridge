@@ -18,7 +18,8 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentDownloadVideoBinding
-import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.DownloadState
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
@@ -28,8 +29,6 @@ import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
-import ir.vidzy.domain.model.DownloadState
-import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
 
@@ -129,7 +128,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         }
     }
 
-    private fun handleDownloadVideoList(videos: List<Video>) = with(binding) {
+    private fun handleDownloadVideoList(videos: List<VideoModel>) = with(binding) {
         if (videos.isNotEmpty()) {
             noVideoImageView.gone()
             noVideosTextView.gone()
@@ -147,54 +146,54 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
      * download actions
      */
 
-    private fun handleClickOnStart(video: Video) {
-        if (!video.isDownloaded()) {
+    private fun handleClickOnStart(videoModel: VideoModel) {
+        if (!videoModel.isDownloaded()) {
             if (!viewModel.canDoDownloadActions())
                 return
         }
 
-        when (video.downloadState) {
+        when (videoModel.downloadState) {
             DownloadState.DOWNLOAD_COMPLETED -> {
-                playOfflineVideo(video)
+                playOfflineVideo(videoModel)
             }
 
 
             DownloadState.IS_DOWNLOADING -> {
-                pauseDownloadingVideo(video)
+                pauseDownloadingVideo(videoModel)
             }
 
             else -> {
-                resumePausedVideo(video)
+                resumePausedVideo(videoModel)
             }
         }
     }
 
-    private fun resumePausedVideo(video: Video) {
-        viewModel.sendClickOnResumeDownloadingVideo(video.name)
+    private fun resumePausedVideo(video: VideoModel) {
+        viewModel.sendClickOnResumeDownloadingVideo(video.title)
         context?.let {
             DownloadForegroundService.resumePausedVideo(it, video)
         }
     }
 
-    private fun pauseDownloadingVideo(video: Video) {
-        viewModel.sendClickOnPauseDownloadingVideo(video.name)
+    private fun pauseDownloadingVideo(video: VideoModel) {
+        viewModel.sendClickOnPauseDownloadingVideo(video.title)
         context?.let {
-            DownloadForegroundService.pauseDownloadingService(it, video)
+            DownloadForegroundService.pauseDownloadingVideo(it, video)
         }
     }
 
-    private fun playOfflineVideo(video: Video) {
-        viewModel.sendClickOnPlayDownloadedVideo(video.name)
+    private fun playOfflineVideo(video: VideoModel) {
+        viewModel.sendClickOnPlayDownloadedVideo(video.title)
         context?.let {
             PlayVideoActivity.showOfflineVideo(
                 it,
-                video.toPresentation()
+                video
             )
         }
     }
 
-    private fun clickOnRemoveDownloadVideo(video: Video) {
-        viewModel.sendClickOnRemoveDownloadedVideo(video.name)
+    private fun clickOnRemoveDownloadVideo(video: VideoModel) {
+        viewModel.sendClickOnRemoveDownloadedVideo(video.title)
         if (video.downloadState == DownloadState.IS_DOWNLOADING) {
             context?.let {
                 Toaster.message(
@@ -217,9 +216,10 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         }
     }
 
-    private fun removeDownloadVideo(video: Video) {
-        fetch.remove(video.downloadId)
-        fetch.delete(video.downloadId)
+    private fun removeDownloadVideo(video: VideoModel) {
+        val downloadId = video.downloadId?:return
+        fetch.remove(downloadId)
+        fetch.delete(downloadId)
         context?.deleteFile(video.videoHash)
         viewModel.getAllDownloadsVideos(fetch)
     }
