@@ -136,7 +136,16 @@ class MainViewModel @Inject constructor(
                     profileUpdated.value = result.data.toPresentation()
 
                     // check children authorization
-                    if (!result.data.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
+                    val isNotCached = !result.data.isCached
+                    val isUnauthorized = profileUpdated.value?.isAuthorized == false
+                    val isChild = profileUpdated.value?.isChildLoggedIn() == true
+
+                    if (isNotCached && isUnauthorized && isChild) {
+                        logout()
+                        return@onEach
+                    }
+
+                    if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
                         getAuthorizedChildren()
                     }
 
