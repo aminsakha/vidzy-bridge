@@ -54,6 +54,7 @@ open class BaseDialog : DialogFragment() {
             setDownScaleFactor(3f)
             debug(false)
             setBlurActionBar(true)
+            setHiddenStatusBar(true)
             setUseRenderScript(true)
         }
     }
