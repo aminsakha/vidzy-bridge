@@ -265,11 +265,10 @@ internal fun StreamItemResponse.toDomain(userToken: String): StreamItem {
     return StreamItem(userToken = userToken, link = progressiveLink, size = size)
 }
 
-internal fun HLSItemResponse.toDomain(userToken: String): HLSItem {
+internal fun HLSItemResponse.toDomain(): HLSItem {
     return HLSItem(
-        userToken = userToken,
         audioHash = audioHash,
-        m3U8Link = m3u8Link
+        m3U8Link = m3u8Link!!
     )
 }
 

@@ -19,21 +19,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun refreshToken() = iStoryRepository.refreshToken()
 
-    suspend fun createUserStoryInfo(
-        entityId: Long,
-        storyName: String,
-        startTimeSeconds: Long,
-        endTimeSeconds: Long,
-        storyDurationTime: Long,
-    ) =
-        iStoryRepository.createUserStoryInfo(
-            entityId,
-            storyName,
-            startTimeSeconds,
-            endTimeSeconds,
-            storyDurationTime
-        )
-
     fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
         iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
 
@@ -47,11 +32,11 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
-    suspend fun registerStory(entityId: Long) = iStoryRepository.registerStory(entityId)
+    suspend fun getDownloadLink(entityId: Long) = iStoryRepository.registerStory(entityId)
 
     suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
 
-    suspend fun getSuggestedStories(storyId: Int) =
+    suspend fun getSuggestedStories(storyId: Long) =
         iStoryRepository.getSuggestedStories(storyId)
 
     suspend fun getSuggestedStoriesForSearch() =
@@ -103,7 +88,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     operator fun invoke(): Flow<List<SingleStory>> =
         iStoryRepository.getAllDownloadedStories()
 
-    fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
+    suspend fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
 
     fun isDownloadedStory(entityId: Long): Boolean = iStoryRepository.isDownloadedStory(entityId)
 

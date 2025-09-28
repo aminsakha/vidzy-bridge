@@ -99,10 +99,10 @@ class DownloadViewModel @Inject constructor(
         eventManager.sendScreenViewEvent(activityName)
     }
 
-    fun registerStory(entityId: Long) {
+    fun getDownloadLink(entityId: Long) {
         viewModelScope.launch {
 
-            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+            when (val result = storyRepositoryUseCase.getDownloadLink(entityId)) {
                 is Result.Success -> {
 
                     result.data.let { streamItem ->

@@ -9,8 +9,6 @@ import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
-import ir.kidzyland.data.models.body.RateStoryBody
-import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.Timestamp
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -176,10 +174,12 @@ class RemoteStoryDataSource @Inject constructor(
     ): Result<SingleStory> {
         return when (val response = getSingleStoryResponseByAuthStatus(entityId)) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    return Result.Success(it.toDomain())
-                }
-                Result.Error(Error.NotFound)
+
+                val storyItem = response.body.singleResult ?: return Result.Error(Error.NotFound)
+                if (storyItem.customFields?.audioFile == null) return Result.Error(Error.NotFound)
+
+                return Result.Success(storyItem.toDomain())
+
             }
 
             is NetworkResponse.ApiError -> {
@@ -225,7 +225,6 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    //todo , will fix in future
     suspend fun registerStoryHLS(
         entityId: Long,
     ): Result<HLSItem> {
@@ -234,22 +233,14 @@ class RemoteStoryDataSource @Inject constructor(
 
         ) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    val userToken =
-                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
-                    return Result.Success(it.toDomain(userToken))
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
+
+                val singleResult = response.body.singleResult ?: return Result.Error(Error.EmptyResult)
+                if (singleResult.m3u8Link == null) return Result.Error(Error.EmptyResult)
+
+                return Result.Success(singleResult.toDomain())
             }
 
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-                }
-            }
+            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
 
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
@@ -257,7 +248,7 @@ class RemoteStoryDataSource @Inject constructor(
     }
 
     suspend fun getSuggestedStories(
-        storyId: Int,
+        storyId: Long,
     ): Result<List<SingleStory>> {
         return when (
             val response = storyApiService.getSuggestedStories(storyId)

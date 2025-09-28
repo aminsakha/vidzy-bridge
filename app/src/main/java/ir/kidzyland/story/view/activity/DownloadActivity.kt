@@ -5,8 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
-import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
@@ -17,9 +15,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
-import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
@@ -30,8 +26,6 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.DownloadViewModel
-import kotlinx.coroutines.launch
-import toDomain
 
 @AndroidEntryPoint
 class DownloadActivity : BaseActivity() {
@@ -242,7 +236,7 @@ class DownloadActivity : BaseActivity() {
 
     private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
         downloadingStoryModel = storyModel
-        viewModel.registerStory(storyModel.entityId)
+        viewModel.getDownloadLink(storyModel.entityId)
     }
 
     private fun resumeDownloadingStory(storyModel: StoryModel) {

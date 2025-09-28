@@ -37,7 +37,7 @@ interface DownloadStoryDAO {
     suspend fun removeAll()
 
     @Query("SELECT EXISTS(SELECT * FROM DownloadStoryEntity WHERE entityId = :entityId)")
-    fun isStoryExist(entityId: Long): Boolean
+    suspend fun isStoryExist(entityId: Long): Boolean
 
     @Query("SELECT EXISTS(SELECT * FROM DownloadStoryEntity WHERE entityId = :entityId AND downloadState = :downloadState)")
     fun isDownloadedStory(

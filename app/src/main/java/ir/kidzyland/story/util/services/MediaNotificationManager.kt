@@ -3,7 +3,6 @@ package ir.kidzyland.story.util.services
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
@@ -16,22 +15,21 @@ import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.activity.HomeActivity
-import ir.kidzyland.story.view.activity.HomeActivity.Companion.SHOW_PLAYER
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 
-const val NOW_PLAYING_CHANNEL_ID = "com.example.android.uamp.media.NOW_PLAYING"
-const val NOW_PLAYING_NOTIFICATION_ID = 0xb339 // Arbitrary number used to identify our notification
+const val NOW_PLAYING_CHANNEL_ID = "ir.kidzyland.story.parandeh.media.NOW_PLAYING"
+const val NOW_PLAYING_NOTIFICATION_ID = 1001
+
 
 /**
  * A wrapper class for ExoPlayer's PlayerNotificationManager. It sets up the notification shown to
  * the user during audio playback and provides track metadata, such as track title and icon image.
  */
-internal class UampNotificationManager(
+internal class MediaNotificationManager(
     private val context: Context,
     sessionToken: MediaSessionCompat.Token,
     notificationListener: PlayerNotificationManager.NotificationListener
@@ -87,11 +85,7 @@ internal class UampNotificationManager(
             PendingIntent.FLAG_UPDATE_CURRENT
 
         override fun createCurrentContentIntent(player: Player): PendingIntent? {
-            val intent = Intent(
-                context,
-                HomeActivity::class.java
-            )
-            intent.putExtra(SHOW_PLAYER, "showPlayer")
+            val intent = HomeActivity.createPlayerIntent(context)
             return PendingIntent.getActivity(context, 0, intent, pendingIntentFlag)
         }
 //          =  controller.sessionActivity
@@ -108,14 +102,9 @@ internal class UampNotificationManager(
         ): Bitmap? {
             val iconUri = controller.metadata.description.iconUri
             return if (currentIconUri != iconUri || currentBitmap == null) {
-
-                // Cache the bitmap for the current song so that successive calls to
-                // `getCurrentLargeIcon` don't cause the bitmap to be recreated.
                 currentIconUri = iconUri
-                serviceScope.launch {
-                    currentBitmap = iconUri?.let {
-                        resolveUriAsBitmap(it)
-                    }
+                serviceScope.launch(Dispatchers.IO) {
+                    currentBitmap = iconUri?.let { resolveUriAsBitmap(it) }
                     currentBitmap?.let { callback.onBitmap(it) }
                 }
                 null
@@ -124,21 +113,27 @@ internal class UampNotificationManager(
             }
         }
 
+
         private suspend fun resolveUriAsBitmap(uri: Uri): Bitmap? {
-            return withContext(Dispatchers.IO) {
-                try {
-                    // Block on downloading artwork.
-                    Glide.with(context).applyDefaultRequestOptions(glideOptions)
-                        .asBitmap()
-                        .load(uri)
-                        .submit(NOTIFICATION_LARGE_ICON_SIZE, NOTIFICATION_LARGE_ICON_SIZE)
-                        .get()
-                } catch (e: Exception) {
-                    null
-                }
+            return try {
+                Glide.with(context).applyDefaultRequestOptions(glideOptions)
+                    .asBitmap()
+                    .load(uri)
+                    .submit(NOTIFICATION_LARGE_ICON_SIZE, NOTIFICATION_LARGE_ICON_SIZE)
+                    .get()
+            } catch (e: Exception) {
+                null
             }
         }
+
     }
+
+    fun release() {
+        serviceJob.cancel()
+        hideNotification()
+        player = null
+    }
+
 }
 
 const val NOTIFICATION_LARGE_ICON_SIZE = 144 // px

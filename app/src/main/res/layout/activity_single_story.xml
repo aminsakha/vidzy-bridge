@@ -9,45 +9,55 @@
     android:background="@color/white">
 
     <!--Player Image-->
-    <RelativeLayout
-        android:id="@+id/playerParent"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintDimensionRatio="16:9"
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/storyImage"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:visibility="visible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <View
+        android:id="@+id/backGroundBottom"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/bg_single_shadow_bottom_height"
+        android:background="@drawable/bg_text_single_story"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:id="@+id/backGroundTop"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/bg_single_shadow_bottom_height"
+        android:background="@drawable/bg_text_single_story"
+        android:rotation="180"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/blurView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:blurOverlayColor="@color/black_transparent_40"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/storyImage"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="centerCrop"
-            android:visibility="visible" />
-
-        <View
-            android:id="@+id/backGroundBottom"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/bg_single_shadow_bottom_height"
-            android:layout_alignParentBottom="true"
-            android:background="@drawable/bg_text_single_story" />
-
-        <View
-            android:id="@+id/backGroundTop"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/bg_single_shadow_bottom_height"
-            android:background="@drawable/bg_text_single_story"
-            android:rotation="180" />
-
-        <eightbitlab.com.blurview.BlurView
-            android:id="@+id/blurView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:blurOverlayColor="@color/black_transparent_40">
+            android:layout_height="match_parent">
 
             <ir.kidzygame.slider.ui.Slider
                 android:id="@+id/storiesSlider"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                app:layout_constraintHeight_percent=".6"
                 android:alpha="0"
                 android:clickable="true"
                 android:visibility="visible"
@@ -55,94 +65,91 @@
                 app:hideIndicators="true"
                 app:intervalSecond="10"
                 app:layOutType="square"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
                 app:loopSlides="true" />
-        </eightbitlab.com.blurview.BlurView>
-    </RelativeLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    </eightbitlab.com.blurview.BlurView>
+
 
     <!--Player-->
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.constraintlayout.widget.Group
         android:id="@+id/controlLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@color/transparent"
         android:elevation="2dp"
-        app:auto_show="true"
-        app:hide_on_touch="true"
+        app:constraint_referenced_ids="exo_duration,exo_progress,exoBackwardButton,exo_play,exoForwardButton,exo_position" />
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@id/exo_play"
+        style="@style/ExoMediaButton"
+        android:padding="5dp"
+        android:scaleType="centerInside"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toEndOf="@id/exoBackwardButton"
+        app:srcCompat="@drawable/ic_play" />
 
-        <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@id/exo_play"
-            style="@style/ExoMediaButton"
-            android:padding="5dp"
-            android:scaleType="centerInside"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/exoBackwardButton"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_play" />
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/exoBackwardButton"
+        style="@style/ExoMediaButton"
+        android:padding="5dp"
+        android:scaleType="centerInside"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/exo_play"
+        app:layout_constraintStart_toStartOf="parent"
+        app:srcCompat="@drawable/ic_backward_white" />
 
-        <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@+id/exoBackwardButton"
-            style="@style/ExoMediaButton"
-            android:padding="5dp"
-            android:scaleType="centerInside"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/exo_play"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_backward_white" />
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/exoForwardButton"
+        style="@style/ExoMediaButton"
+        android:padding="5dp"
+        android:scaleType="centerInside"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_play"
+        app:srcCompat="@drawable/ic_forward_white" />
 
-        <androidx.appcompat.widget.AppCompatImageButton
-            android:id="@+id/exoForwardButton"
-            style="@style/ExoMediaButton"
-            android:padding="5dp"
-            android:scaleType="centerInside"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/exo_play"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_forward_white" />
+    <TextView
+        android:id="@id/exo_position"
+        style="@style/Text.Medium.White"
+        android:layout_width="60dp"
+        android:includeFontPadding="true"
+        android:text="@string/activity_single_zero_position"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exoForwardButton"
+        app:layout_constraintTop_toTopOf="@id/exoBackwardButton" />
 
-        <TextView
-            android:id="@id/exo_position"
-            style="@style/Text.Medium.White"
-            android:layout_width="60dp"
-            android:includeFontPadding="true"
-            android:text="00:00"
-            android:textSize="@dimen/text_size_xNormal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/exoForwardButton"
-            app:layout_constraintTop_toTopOf="parent" />
+    <com.google.android.exoplayer2.ui.DefaultTimeBar
+        android:id="@id/exo_progress"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginEnd="@dimen/single_story_progress_end_margin"
+        app:buffered_color="@color/single_story_page_player_buffer"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_position"
+        app:layout_constraintTop_toTopOf="@id/exoBackwardButton"
+        app:played_color="@color/single_story_page_player_played"
+        app:scrubber_color="#ff75e6"
+        app:scrubber_enabled_size="20dp"
+        app:unplayed_color="@color/single_story_page_player_un_played" />
 
-        <com.google.android.exoplayer2.ui.DefaultTimeBar
-            android:id="@id/exo_progress"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            android:layout_marginEnd="@dimen/single_story_progress_end_margin"
-            app:buffered_color="@color/single_story_page_player_buffer"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/exo_position"
-            app:layout_constraintTop_toTopOf="parent"
-            app:played_color="@color/single_story_page_player_played"
-            app:scrubber_color="#ff75e6"
-            app:scrubber_enabled_size="20dp"
-            app:unplayed_color="@color/single_story_page_player_un_played" />
-
-        <TextView
-            android:id="@id/exo_duration"
-            style="@style/Text.Medium.White"
-            android:layout_marginStart="@dimen/margin_padding_xSmall"
-            android:includeFontPadding="false"
-            android:text="00:00"
-            android:textSize="@dimen/text_size_xNormal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toEndOf="@id/exo_progress"
-            app:layout_constraintTop_toTopOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+    <TextView
+        android:id="@id/exo_duration"
+        style="@style/Text.Medium.White"
+        android:layout_marginStart="@dimen/margin_padding_xSmall"
+        android:includeFontPadding="false"
+        android:text="@string/activity_single_zero_position"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_progress"
+        app:layout_constraintTop_toTopOf="@id/exoBackwardButton" />
 
 
     <!--suggested story-->
@@ -181,13 +188,13 @@
         android:id="@+id/repeatBackground"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintWidth_percent=".25"
         android:background="@drawable/bg_accept_confirm_dialog"
         android:elevation="5dp"
         app:layout_constraintBottom_toBottomOf="@id/repeatButton"
         app:layout_constraintLeft_toLeftOf="@id/repeatButton"
         app:layout_constraintRight_toRightOf="@id/repeatTextView"
-        app:layout_constraintTop_toTopOf="@id/repeatButton" />
+        app:layout_constraintTop_toTopOf="@id/repeatButton"
+        app:layout_constraintWidth_percent=".25" />
 
 
     <androidx.appcompat.widget.AppCompatImageView
@@ -262,37 +269,28 @@
 
 
     <!-- Story Text Parent-->
-    <FrameLayout
-        android:id="@+id/storyTextParent"
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/storyText"
+        style="@style/Text.Bold"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0"
+        android:visibility="gone"
         android:background="@color/white_transparent_60"
-        android:clipToPadding="false"
         android:elevation="@dimen/cardview_default_elevation"
-        android:paddingTop="@dimen/margin_padding_xxNormal"
+        android:ellipsize="none"
+        android:fadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_huge"
+        android:paddingLeft="@dimen/margin_padding_xxNormal"
+        android:paddingTop="@dimen/margin_padding_xxLarge"
+        android:paddingRight="@dimen/margin_padding_xxNormal"
         android:paddingBottom="@dimen/margin_padding_xLarge"
-        android:visibility="gone">
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/storyText"
-            style="@style/Text.Bold"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:ellipsize="none"
-            android:fadingEdge="vertical"
-            android:fadingEdgeLength="@dimen/margin_padding_huge"
-            android:gravity="right"
-            android:paddingLeft="@dimen/margin_padding_xxNormal"
-            android:paddingTop="@dimen/margin_padding_xxLarge"
-            android:paddingRight="@dimen/margin_padding_xxNormal"
-            android:requiresFadingEdge="vertical"
-            android:scrollbars="vertical"
-            android:text="dfldsjfdshfdslfkjh"
-            android:textColor="@color/single_story_page_story_text_color"
-            android:textSize="@dimen/text_size_large"
-            tools:text="@string/text_story_text" />
-    </FrameLayout>
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="vertical"
+        android:textColor="@color/single_story_page_story_text_color"
+        android:textSize="@dimen/text_size_large"
+        tools:text="@string/text_story_text" />
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnDownload"

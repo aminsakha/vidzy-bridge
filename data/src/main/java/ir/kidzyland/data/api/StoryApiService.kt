@@ -83,7 +83,7 @@ interface StoryApiService {
 
     @GET("api/product/suggested-stories")
     suspend fun getSuggestedStories(
-        @Query("storyId") storyId: Int
+        @Query("storyId") storyId: Long
     ): GenericResponse<StoryItem>
 
     @NeedAuthentication
