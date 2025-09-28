@@ -142,7 +142,7 @@ class StoryDataSource @Inject constructor(
         remoteStoryDataSource.registerStoryHLS(entityId)
 
     suspend fun getSuggestedStories(
-        storyId: Int,
+        storyId: Long,
     ): Result<List<SingleStory>> =
         remoteStoryDataSource.getSuggestedStories(storyId)
 
@@ -328,7 +328,7 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.updateStoryDownloadedBytes(entityId, downloadedBytes)
     }
 
-    fun isStoryExist(entityId: Long): Boolean {
+    suspend fun isStoryExist(entityId: Long): Boolean {
         return cachedStoryDataSource.isStoryExist(entityId)
     }
 

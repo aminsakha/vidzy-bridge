@@ -51,7 +51,10 @@ data class StoryModel(
     val rate: Float,
     val rateCount: Int
 ) : Parcelable {
+
     fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED
+
+    fun isSubmitted() = submitted?:false
 }
 
 data class UserPostInfo(

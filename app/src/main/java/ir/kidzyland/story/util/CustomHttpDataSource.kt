@@ -20,11 +20,13 @@ import com.google.android.exoplayer2.util.Util
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.kidzy.logger.Logger
-import ir.kidzyland.data.util.TokenRefresher
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -48,7 +50,7 @@ import java.util.zip.GZIPInputStream
  * be passed to [HttpDataSource.Factory.setDefaultRequestProperties].
  */
 class CustomHttpDataSource private constructor(
-    val tokenRefresher: TokenRefresher?,
+    private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase?,
     private val userAgent: String?,
     private val connectTimeoutMillis: Int,
     private val readTimeoutMillis: Int,
@@ -59,8 +61,9 @@ class CustomHttpDataSource private constructor(
 ) : BaseDataSource( /* isNetwork= */true),
     HttpDataSource {
 
-    class Factory(tokenRefresher: TokenRefresher?) : HttpDataSource.Factory {
-        private var tokenRefresher: TokenRefresher? = null
+    class Factory(mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase) :
+        HttpDataSource.Factory {
+        private var mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase? = null
         private val defaultRequestProperties: RequestProperties
         private var transferListener: TransferListener? = null
         private var contentTypePredicate: Predicate<String>? = null
@@ -72,7 +75,7 @@ class CustomHttpDataSource private constructor(
 
         /** Creates an instance.  */
         init {
-            this.tokenRefresher = tokenRefresher
+            this.mediaPlayBackRepositoryUseCase = mediaPlayBackRepositoryUseCase
             defaultRequestProperties = RequestProperties()
             connectTimeoutMs = DEFAULT_CONNECT_TIMEOUT_MILLIS
             readTimeoutMs = DEFAULT_READ_TIMEOUT_MILLIS
@@ -190,7 +193,7 @@ class CustomHttpDataSource private constructor(
 
         override fun createDataSource(): CustomHttpDataSource {
             val dataSource = CustomHttpDataSource(
-                tokenRefresher,
+                mediaPlayBackRepositoryUseCase,
                 userAgent,
                 connectTimeoutMs,
                 readTimeoutMs,
@@ -219,8 +222,8 @@ class CustomHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher
-    ) : this( /* userAgent= */tokenRefresher, null,
+        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase
+    ) : this( /* userAgent= */mediaPlayBackRepositoryUseCase, null,
         DEFAULT_CONNECT_TIMEOUT_MILLIS,
         DEFAULT_READ_TIMEOUT_MILLIS
     )
@@ -228,10 +231,10 @@ class CustomHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher,
+        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
         userAgent: String?
     ) : this(
-        tokenRefresher,
+        mediaPlayBackRepositoryUseCase,
         userAgent,
         DEFAULT_CONNECT_TIMEOUT_MILLIS,
         DEFAULT_READ_TIMEOUT_MILLIS
@@ -240,10 +243,10 @@ class CustomHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher,
+        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
         userAgent: String?, connectTimeoutMillis: Int, readTimeoutMillis: Int
     ) : this(
-        tokenRefresher,
+        mediaPlayBackRepositoryUseCase,
         userAgent,
         connectTimeoutMillis,
         readTimeoutMillis,  /* allowCrossProtocolRedirects= */
@@ -253,14 +256,14 @@ class CustomHttpDataSource private constructor(
 
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher,
+        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
         userAgent: String?,
         connectTimeoutMillis: Int,
         readTimeoutMillis: Int,
         allowCrossProtocolRedirects: Boolean,
         defaultRequestProperties: RequestProperties?
     ) : this(
-        tokenRefresher,
+        mediaPlayBackRepositoryUseCase,
         userAgent,
         connectTimeoutMillis,
         readTimeoutMillis,
@@ -347,18 +350,20 @@ class CustomHttpDataSource private constructor(
             )
 
 
-            if (responseCode == 401) {
+            if (responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) {
+                // Refresh token synchronously in a safe coroutine context
                 runBlocking {
-                    tokenRefresher?.let {
-                        val token =
-                            CoroutineScope(Dispatchers.IO).async { tokenRefresher.refreshToken() }
-                                .await()
-                        Logger.d("onPlayerError", "is $token")
-                        defaultRequestProperties?.set("Authorization", "Bearer $token")
+                    val refreshResult = withContext(Dispatchers.Main) {
+                        mediaPlayBackRepositoryUseCase?.refreshToken()
+                    }
 
+                    if (refreshResult is Result.Success) {
+                        Logger.d("onPlayerError", "New token: ${refreshResult.data}")
+                        defaultRequestProperties?.set("Authorization", "Bearer ${refreshResult.data}")
                     }
                 }
             }
+
 
             val errorStream = connection.errorStream
             var errorResponseBody: ByteArray
@@ -565,7 +570,7 @@ class CustomHttpDataSource private constructor(
     @Throws(IOException::class)
     private fun makeConnection(
         url: URL,
-        httpMethod : Int,
+        httpMethod: Int,
         httpBody: ByteArray?,
         position: Long,
         length: Long,

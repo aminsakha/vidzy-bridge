@@ -4,17 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.databinding.RowSuggestedStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class SuggestedStoryAdapter(
-    val itemWidth: Int,
     objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
-    private var isSubsActivated: Boolean = false
 ) :
     BaseRecyclerAdapter<StoryModel, SuggestedStoryAdapter.ListStoryViewHolder>(objects) {
 
@@ -40,9 +37,6 @@ class SuggestedStoryAdapter(
             binding.story = story
             binding.executePendingBindings()
 
-            binding.storyImage.layoutParams.width = itemWidth
-            binding.storyImage.layoutParams.height = itemWidth
-
             binding.storyImage.loadImageWithRoundedCornersLargeForList(
                 story.previewImage,
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
@@ -53,10 +47,5 @@ class SuggestedStoryAdapter(
 
 
         }
-    }
-
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
     }
 }

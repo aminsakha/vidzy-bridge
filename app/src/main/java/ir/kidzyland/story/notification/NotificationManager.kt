@@ -180,4 +180,34 @@ class NotificationManager @Inject constructor(
         val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
         notificationCompatBuilder.setContentTitle(" $show    $newTitle")
     }
+
+    /**
+     * Build a simple loading notification for player
+     */
+    fun buildLoadingNotification(): Notification {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val existingChannel = notificationManagerCompat.getNotificationChannel(CHANNEL_ID)
+            if (existingChannel == null) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    CHANNEL_NAME,
+                    android.app.NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = CHANNEL_DESCRIPTION
+                }
+
+                val systemNotificationManager =
+                    context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                systemNotificationManager.createNotificationChannel(channel)
+            }
+        }
+
+        return NotificationCompat.Builder(context, CHANNEL_ID)
+            .setContentTitle("Loading...")
+            .setSmallIcon(R.mipmap.ic_launcher_notification)
+            .setOngoing(true)
+            .setProgress(0, 0, true)
+            .build()
+    }
+
 }

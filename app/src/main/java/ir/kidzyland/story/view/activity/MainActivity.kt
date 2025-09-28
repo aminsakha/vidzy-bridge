@@ -122,14 +122,6 @@ class MainActivity : BaseActivity() {
 
     private fun handleIntentData(intent: Intent?) {
 
-        intent?.getStringExtra(SHOW_PLAYER)?.let {
-            if (it == "showPlayer") {
-                viewModel.sendOpenPlayerByNotificationEvent(
-                    MainViewModel.selectedStoryModel!!.persianName ?: ""
-                )
-                SingleStoryActivity.playStory(this, MainViewModel.selectedStoryModel!!)
-            }
-        }
         // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(this.toString(), this)

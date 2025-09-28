@@ -320,7 +320,7 @@ class ProfileViewModel @Inject constructor(
     fun registerStory(entityId: Long) {
         viewModelScope.launch {
 
-            when (val result = storyRepositoryUseCase.registerStory(entityId)) {
+            when (val result = storyRepositoryUseCase.getDownloadLink(entityId)) {
                 is Result.Success -> {
 
                     result.data.let { streamItem ->

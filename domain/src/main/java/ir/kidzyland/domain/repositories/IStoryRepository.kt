@@ -55,7 +55,7 @@ interface IStoryRepository {
 
     suspend fun registerStoryHLS(entityId: Long): Result<HLSItem>
 
-    suspend fun getSuggestedStories(storyId: Int): Result<List<SingleStory>>
+    suspend fun getSuggestedStories(storyId: Long): Result<List<SingleStory>>
 
     suspend fun getSuggestedStoriesForSearch(): Result<List<SingleStory>>
 
@@ -95,7 +95,7 @@ interface IStoryRepository {
 
     fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean
 
-    fun isStoryExist(entityId: Long): Boolean
+    suspend fun isStoryExist(entityId: Long): Boolean
 
     fun isDownloadedStory(entityId: Long): Boolean
 

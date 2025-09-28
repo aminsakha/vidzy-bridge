@@ -12,6 +12,10 @@
     <integer name="fastforward_increment">15000</integer>
     <integer name="show_timeout">60000</integer>
 
+    <!--suggested story -->
+    <integer name="suggested_story_row_count">5</integer>
+
+
     <integer-array name="ages">
         <item>2</item>
         <item>3</item>

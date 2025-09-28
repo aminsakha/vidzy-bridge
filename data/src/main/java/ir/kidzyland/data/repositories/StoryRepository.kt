@@ -77,7 +77,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         storyDataSource.registerStoryHLS(entityId)
 
     override suspend fun getSuggestedStories(
-        storyId: Int,
+        storyId: Long,
     ): Result<List<SingleStory>> {
         return storyDataSource.getSuggestedStories(storyId)
     }
@@ -146,7 +146,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.updateStoryDownloadedBytes(entityId, downloadedBytes)
     }
 
-    override fun isStoryExist(entityId: Long): Boolean {
+    override suspend fun isStoryExist(entityId: Long): Boolean {
         return storyDataSource.isStoryExist(entityId)
     }
 

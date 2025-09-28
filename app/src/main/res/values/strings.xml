@@ -205,6 +205,15 @@
     <string name="story_deep_link_url_debug" formatted="false">https://kidzy-land.sandpod.ir/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details?productId=</string>
     <string name="activity_single_repeat">پخش مجدد</string>
     <string name="activity_single_suggested">قصه های پیشنهادی</string>
+    <string name="activity_single_zero_position">00:00</string>
+    <string name="single_activity_author_name">"نویسنده: "</string>
+    <string name="single_activity_editor_name">"ویراستار: "</string>
+    <string name="single_activity_translator_name">"مترجم: "</string>
+    <string name="single_activity_illustrator">"تصویرگر: "</string>
+    <string name="single_activity_soundDesigner">"طراح صدا و تدوین‌گر: "</string>
+    <string name="single_activity_narrators">"گویندگان: "</string>
+    <string name="single_activity_about_story">\nدرباره قصه:\n</string>
+
 
 
     <!--favourites-->
@@ -250,6 +259,10 @@
     <string name="story_is_downloading">در حال دانلود! </string>
     <string name="want_to_download_story">می‌خوای این قصه رو دانلود کنی؟</string>
     <string name="download_story_error">دانلود قصه با خطا مواجه شد!</string>
+
+    <!--media playback-->
+    <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>
+
 
 
 </resources>
