@@ -2,7 +2,6 @@ package ir.kidzyland.data.source
 
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.BuildConfig
-import ir.kidzyland.data.mappers.toBody
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedStoryDataSource
@@ -15,11 +14,11 @@ import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
 import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.RateStory
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
 import ir.kidzyland.domain.models.HomeTagTree
+import ir.kidzyland.domain.models.toDownloadState
 import ir.kidzyland.domain.models.toInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -113,8 +112,8 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-    suspend fun getDownloadedStory(entityId: Long): SingleStory {
-        return cachedStoryDataSource.getDownloadedStory(entityId).toDomain()
+    suspend fun getDownloadedStory(entityId: Long): SingleStory? {
+        return cachedStoryDataSource.getDownloadedStory(entityId)?.toDomain()
     }
 
     suspend fun getStory(entityId: Long): Result<SingleStory> {
@@ -332,7 +331,7 @@ class StoryDataSource @Inject constructor(
         return cachedStoryDataSource.isStoryExist(entityId)
     }
 
-    fun isDownloadedStory(entityId: Long): Boolean {
+    suspend fun isDownloadedStory(entityId: Long): Boolean {
         return cachedStoryDataSource.isDownloadedStory(entityId)
     }
 
@@ -511,5 +510,16 @@ class StoryDataSource @Inject constructor(
 
     suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport> {
         return remoteStoryDataSource.getRatingReportByStoryId(storyId)
+    }
+
+    suspend fun getStoryDownloadState(entityId: Long): Result<DownloadState> {
+
+        val downloadedStoryEntity = cachedStoryDataSource.getDownloadedStory(entityId)
+            ?: return Result.Error(Error.EmptyResult)
+
+        val downloadState = downloadedStoryEntity.downloadState.toDownloadState<DownloadState>()
+            ?: return Result.Error(Error.EmptyResult)
+
+        return Result.Success(downloadState)
     }
 }

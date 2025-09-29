@@ -4,6 +4,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -90,11 +91,13 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
 
-    fun isDownloadedStory(entityId: Long): Boolean = iStoryRepository.isDownloadedStory(entityId)
+    suspend fun isDownloadedStory(entityId: Long): Boolean = iStoryRepository.isDownloadedStory(entityId)
 
     suspend fun checkStoryAllowedToDownload(): DownloadLicense {
         return iStoryRepository.checkStoryAllowedToDownload()
     }
+
+    suspend fun getStoryDownloadState(entityId: Long) : Result<DownloadState> = iStoryRepository.getStoryDownloadState(entityId)
 
     suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
         return iStoryRepository.deleteDownloadedStory(story)
@@ -124,7 +127,7 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         return iStoryRepository.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
     }
 
-    suspend fun getDownloadedStory(entityId: Long): SingleStory {
+    suspend fun getDownloadedStory(entityId: Long): SingleStory? {
         return iStoryRepository.getDownloadedStory(entityId)
     }
 

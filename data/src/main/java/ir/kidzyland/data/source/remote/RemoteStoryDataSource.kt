@@ -203,13 +203,12 @@ class RemoteStoryDataSource @Inject constructor(
             val response = storyApiService.registerStory(entityId)
         ) {
             is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    val userToken =
-                        if (storyPreferences.isUserLoggedIn()) storyPreferences.userToken!! else if (BuildConfig.FLAVOR == "playstore") BuildConfig.GUEST_TOKEN else ""
-                    return Result.Success(it.toDomain(userToken))
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
+
+                val singleResult =
+                    response.body.singleResult ?: return Result.Error(Error.EmptyResult)
+                if (singleResult.progressiveLink == null) return Result.Error(Error.EmptyResult)
+
+                return Result.Success(singleResult.toDomain())
             }
 
             is NetworkResponse.ApiError -> {
@@ -234,7 +233,8 @@ class RemoteStoryDataSource @Inject constructor(
         ) {
             is NetworkResponse.Success -> {
 
-                val singleResult = response.body.singleResult ?: return Result.Error(Error.EmptyResult)
+                val singleResult =
+                    response.body.singleResult ?: return Result.Error(Error.EmptyResult)
                 if (singleResult.m3u8Link == null) return Result.Error(Error.EmptyResult)
 
                 return Result.Success(singleResult.toDomain())

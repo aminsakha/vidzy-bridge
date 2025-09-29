@@ -25,7 +25,7 @@ interface DownloadStoryDAO {
     suspend fun getAll(): List<DownloadStoryEntity>
 
     @Query("SELECT * FROM DownloadStoryEntity WHERE entityId = :id")
-    suspend fun getStory(id: Long): DownloadStoryEntity
+    suspend fun getStory(id: Long): DownloadStoryEntity?
 
     @Query("SELECT * FROM DownloadStoryEntity")
     fun getAllDownloadedStories(): Flow<List<DownloadStoryEntity>?>
@@ -40,7 +40,7 @@ interface DownloadStoryDAO {
     suspend fun isStoryExist(entityId: Long): Boolean
 
     @Query("SELECT EXISTS(SELECT * FROM DownloadStoryEntity WHERE entityId = :entityId AND downloadState = :downloadState)")
-    fun isDownloadedStory(
+    suspend fun isDownloadedStory(
         entityId: Long,
         downloadState: DownloadState = DownloadState.DOWNLOAD_COMPLETED
     ): Boolean

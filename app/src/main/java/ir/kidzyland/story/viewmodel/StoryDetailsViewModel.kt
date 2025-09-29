@@ -26,7 +26,7 @@ class StoryDetailsViewModel @Inject constructor(
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val eventManager: EventManager,
 
-) : BaseViewModel() {
+    ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false
@@ -63,6 +63,7 @@ class StoryDetailsViewModel @Inject constructor(
             ) {
                 is Result.Success -> {
                     story.value = result.data.toPresentation()
+                    getIsStoryDownloaded()
                 }
 
                 is Result.Error -> {
@@ -142,17 +143,12 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    fun getIsStoryDownloaded(entityId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            when (storyRepositoryUseCase.isDownloadedStory(entityId)) {
-                true -> {
-                    isDownloaded.postValue(true)
-                }
+    private fun getIsStoryDownloaded() {
 
-                false -> {
-                    isDownloaded.postValue(false)
-                }
-            }
+        val entityId = story.value?.entityId ?: return
+
+        viewModelScope.launch {
+            isDownloaded.value = storyRepositoryUseCase.isDownloadedStory(entityId)
         }
     }
 

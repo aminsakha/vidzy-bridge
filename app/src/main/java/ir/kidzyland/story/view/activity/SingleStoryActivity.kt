@@ -14,7 +14,6 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.text.method.ScrollingMovementMethod
 import android.util.Log
-import android.view.Gravity
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
@@ -34,14 +33,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
-import ir.kidzyland.story.util.downloader.TitleDownloadManager
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.META_DATA_KEY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
@@ -80,7 +77,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import java.io.File
 
 @AndroidEntryPoint
 class SingleStoryActivity : BaseActivity() {
@@ -402,6 +398,53 @@ class SingleStoryActivity : BaseActivity() {
             storyHasInfo = showInfoIcon
             if (showInfoIcon) binding.btnStoryInfo.show() else binding.btnStoryInfo.gone()
         }
+
+        viewModel.isDownloading.observe(this) {
+            if (it)
+                showConfirmationDialogForPausing()
+        }
+
+        viewModel.isPausedDownload.observe(this) {
+            if (it)
+                showConfirmationDialogForDownloading()
+        }
+    }
+
+    private fun handleClickOnDownloadStory() {
+        viewModel.startDownloadEvent()
+        downloadStartTime = System.currentTimeMillis()
+
+        downloadAndSaveStory()
+
+    }
+
+
+    private fun showConfirmationDialogForDownloading() {
+        DialogManager.showConfirmationDialogNewDesign(
+            this,
+            getString(R.string.single_activity_is_downloading_description),
+            onPositive = {
+                downloadAndSaveStory()
+            },
+            onNegative = {},
+            true,
+            nightMode = isNightMode()
+        )
+    }
+
+    private fun showConfirmationDialogForPausing() {
+        DialogManager.showConfirmationDialogNewDesign(
+            this,
+            getString(R.string.single_activity_is_paused_description),
+            onPositive = {
+                viewModel.storyModel.let {
+                    DownloadForegroundService.pauseStoryDownloading(this, it)
+                }
+            },
+            onNegative = {},
+            true,
+            nightMode = isNightMode()
+        )
     }
 
     private fun setDataToSuggestedView() {
@@ -1009,29 +1052,7 @@ class SingleStoryActivity : BaseActivity() {
         viewModel.startDownloadEvent()
         downloadStartTime = System.currentTimeMillis()
 
-        if (viewModel.getStoryAudioTitle().isEmpty()) {
-            downloadAndSaveStory()
-        } else {
-            // TODO: can remove downloading tittle voice
-            val titleDownloadManager =
-                TitleDownloadManager(this@SingleStoryActivity)
-            val audioUrl: String =
-                BuildConfig.STORY_BASE_URL + viewModel.getStoryAudioTitle()
-            titleDownloadManager.downloadTitle(
-                audioUrl,
-                viewModel.getStoryAudioTitle(),
-                object : TitleDownloadManager.DownloadListener {
-                    override fun onDownloadComplete(file: File) {
-                        Log.d("DOWNLOAD", "Title download completed")
-                        downloadAndSaveStory()
-                    }
-
-                    override fun onDownloadFailed(errorMessage: String?) {
-                        Log.d("DOWNLOAD", "File download failed")
-                    }
-                }
-            )
-        }
+        downloadAndSaveStory()
     }
 
     private fun downloadAndSaveStory() {
@@ -1213,7 +1234,6 @@ class SingleStoryActivity : BaseActivity() {
             storyText.gone()
         }
     }
-
 
 
     /**

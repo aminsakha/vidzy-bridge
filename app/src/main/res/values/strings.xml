@@ -198,7 +198,8 @@
     <string name="story_play_source_error">اینترنت قطع شد؟! دوباره امتحان کن</string>
     <string name="story_play_source_error_not_found">قصه پیدا نشد !</string>
     <string name="story_play_source_error_forbidden">شما دسترسی به این قصه ندارید!</string>
-    <string name="story_play_unknown_error">مشکلی در پخش قصه بوجود آمد</string>
+    <string name="story_play_unknown_error">مشکلی در پخش قصه به‌وجود آمد</string>
+    <string name="story_download_unknown_error">مشکلی در دانلود قصه به‌وجود آمد</string>
     <string name="story_play_access_denied_error">باید اول بلیت بخری</string>
     <string name="story_related_not_found">مشکلی در دریافت قصه‌های مرتبط بوجود آمد، مجدد تلاش کنید</string>
     <string name="story_deep_link_url" formatted="false">https://kidzy.land/deeplink?schema=parandeh&amp;forceOpenApp=true&amp;market=%s&amp;redirectUrl=/details?productId=</string>
@@ -213,6 +214,9 @@
     <string name="single_activity_soundDesigner">"طراح صدا و تدوین‌گر: "</string>
     <string name="single_activity_narrators">"گویندگان: "</string>
     <string name="single_activity_about_story">\nدرباره قصه:\n</string>
+    <string name="activity_single_already_downloaded">"این قصه قبلا دانلود شده است! "</string>
+    <string name="single_activity_is_downloading_description">این قصه در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
+    <string name="single_activity_is_paused_description">این قصه در حال دانلوده \n  میخوای دانلود رو متوقف کنی؟</string>
 
 
 

@@ -80,6 +80,8 @@ class SingleStoryViewModel @Inject constructor(
     val registerError: MutableLiveData<Boolean> = MutableLiveData()
     val emptyHLSLinkError: MutableLiveData<Boolean> = MutableLiveData()
     val getStoryError: MutableLiveData<Boolean> = MutableLiveData()
+    val isDownloading: MutableLiveData<Boolean> = MutableLiveData()
+    val isPausedDownload: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
@@ -130,7 +132,7 @@ class SingleStoryViewModel @Inject constructor(
     private fun isStoryDownloaded() {
         viewModelScope.launch {
             if (profileRepositoryUseCase.isLoggedIn()) {
-                showDownloadIcon.postValue(!storyRepositoryUseCase.isStoryExist(storyModel.entityId))
+                showDownloadIcon.postValue(!storyRepositoryUseCase.isDownloadedStory(storyModel.entityId))
             }
         }
     }
@@ -252,9 +254,9 @@ class SingleStoryViewModel @Inject constructor(
     private fun loadDownloadedStory() {
         viewModelScope.launch {
             if (storyModel.text.isNullOrEmpty()) {
-                storyModel = storyRepositoryUseCase
+                storyRepositoryUseCase
                     .getDownloadedStory(storyModel.entityId)
-                    .toPresentation()
+                    ?.let { storyModel = it.toPresentation() }
             }
 
             story.value = storyModel
@@ -292,7 +294,7 @@ class SingleStoryViewModel @Inject constructor(
      * Register story and get progressiveLink and size
      */
 
-    private fun requestDownloadStory(entityId: Long) {
+    private fun getDownloadDetail(entityId: Long, isNewDownload: Boolean) {
         viewModelScope.launch {
             registerError.value = false
 
@@ -303,19 +305,17 @@ class SingleStoryViewModel @Inject constructor(
                     getSuggestedStories()
                     sendStoryRegisterDurationEvent()
 
-                    val streamModel = result.data
-                    if (streamModel.link.isNullOrEmpty()) {
-                        errorEvent.value =
-                            ErrorEvent(textRes = R.string.story_play_unknown_error)
-                        return@launch
-                    }
+                    val downloadModel = result.data
 
-                    downloadLinkLiveData = streamModel.link
-                    showDownloadDialog.value = true
-                    downloadSizeLiveData = streamModel.size
-                    storyModel.size = streamModel.size
+                    downloadLinkLiveData = downloadModel.link
+                    downloadSizeLiveData = downloadModel.size
 
+                    storyModel.downloadLink = downloadModel.link
+                    storyModel.size = downloadModel.size
+                    storyModel.downloadedBytes = 0
 
+                    showDownloadDialog.value = isNewDownload
+                    isPausedDownload.value = !isNewDownload
                 }
 
                 is Result.Error -> {
@@ -335,7 +335,7 @@ class SingleStoryViewModel @Inject constructor(
                         }
 
                         else -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_unknown_error))
+                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_download_unknown_error))
                             registerError.value = true
                         }
                     }
@@ -412,16 +412,42 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private suspend fun checkLicenseAndShowDialog() {
-        val job = viewModelScope.async { storyRepositoryUseCase.checkStoryAllowedToDownload() }
-        val downloadLicense = job.await()
+        val downloadLicense = viewModelScope.async {
+            storyRepositoryUseCase.checkStoryAllowedToDownload()
+        }.await()
+
         stopLoading()
 
-        if (downloadLicense.isAllowed) {
-            requestDownloadStory(storyModel.entityId)
-
-        } else {
+        // License not allowed → show toast and event, then return
+        if (!downloadLicense.isAllowed) {
             showDownloadLimitToast.postValue(storyRepositoryUseCase.getFreeDownloadLimitCount())
             sendFreeDownloadLimitReachedEvent(downloadLicense.allowedCount)
+            return
+        }
+
+        // License allowed → check current download state
+        when (val result = storyRepositoryUseCase.getStoryDownloadState(storyModel.entityId)) {
+            is Result.Success -> handleDownloadState(result.data)
+            is Result.Error -> {
+                // Story not in database → register it
+                if (result.error is Error.EmptyResult) {
+                    getDownloadDetail(storyModel.entityId, isNewDownload = true)
+                }
+            }
+        }
+    }
+
+    private fun handleDownloadState(state: DownloadState) {
+        when (state) {
+            DownloadState.IS_DOWNLOADING -> isDownloading.value = true
+            DownloadState.DOWNLOAD_COMPLETED -> {
+                errorEvent.value = ErrorEvent(
+                    textRes = R.string.activity_single_already_downloaded
+                )
+            }
+
+            DownloadState.IS_PAUSED,
+            DownloadState.HAS_ERROR -> getDownloadDetail(storyModel.entityId, isNewDownload = false)
         }
     }
 

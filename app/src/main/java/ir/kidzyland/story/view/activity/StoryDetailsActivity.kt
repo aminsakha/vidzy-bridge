@@ -155,11 +155,10 @@ class StoryDetailsActivity : BaseActivity() {
             story?.let {
                 initView()
 
-                CoroutineScope(Dispatchers.IO).launch {
-                    viewModel.getIsStoryDownloaded(story.entityId)
+                lifecycleScope.launch(Dispatchers.IO) {
                     delay(500)
                     MusicManager.getInstance()
-                        .playStoryTitle(baseContext, story.audioTitle, story.isStoryDownloaded())
+                        .playStoryTitle(story.audioTitle)
                 }
 
                 if (viewModel.storyId != null) {
