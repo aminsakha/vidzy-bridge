@@ -6,6 +6,7 @@ import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
@@ -49,7 +50,7 @@ interface IStoryRepository {
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
 
-    suspend fun getDownloadedStory(entityId: Long): SingleStory
+    suspend fun getDownloadedStory(entityId: Long): SingleStory?
 
     suspend fun registerStory(entityId: Long): Result<StreamItem>
 
@@ -97,7 +98,7 @@ interface IStoryRepository {
 
     suspend fun isStoryExist(entityId: Long): Boolean
 
-    fun isDownloadedStory(entityId: Long): Boolean
+    suspend fun isDownloadedStory(entityId: Long): Boolean
 
     suspend fun saveDownloadingStory(singleStory: SingleStory)
 
@@ -127,4 +128,6 @@ interface IStoryRepository {
     ): Flow<Result<DownloadResponse>>
 
     fun getAllSubmittedStories(page: Int, pageSize: Int): Flow<Result<List<SingleStory>>>
+
+    suspend fun getStoryDownloadState(entityId: Long): Result<DownloadState>
 }

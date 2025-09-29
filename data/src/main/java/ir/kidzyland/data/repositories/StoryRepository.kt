@@ -7,6 +7,7 @@ import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
 import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.models.StreamItem
@@ -126,6 +127,10 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllSubmittedStories(page, pageSize)
     }
 
+    override suspend fun getStoryDownloadState(entityId: Long): Result<DownloadState> {
+        return storyDataSource.getStoryDownloadState(entityId)
+    }
+
     override fun getAllCollections(): Flow<Result<List<Collection>>> {
         return storyDataSource.getAllCollection()
     }
@@ -150,7 +155,7 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.isStoryExist(entityId)
     }
 
-    override fun isDownloadedStory(entityId: Long): Boolean {
+    override suspend fun isDownloadedStory(entityId: Long): Boolean {
         return storyDataSource.isDownloadedStory(entityId)
     }
 

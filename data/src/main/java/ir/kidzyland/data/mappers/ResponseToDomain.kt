@@ -261,8 +261,8 @@ internal fun CollectionItem.toDomain(): Collection {
     )
 }
 
-internal fun StreamItemResponse.toDomain(userToken: String): StreamItem {
-    return StreamItem(userToken = userToken, link = progressiveLink, size = size)
+internal fun StreamItemResponse.toDomain(): StreamItem {
+    return StreamItem( link = progressiveLink, size = size)
 }
 
 internal fun HLSItemResponse.toDomain(): HLSItem {

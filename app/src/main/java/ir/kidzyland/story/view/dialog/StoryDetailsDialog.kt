@@ -85,10 +85,10 @@ class StoryDetailsDialog : BaseDialog() {
 
         if (!playTitleOnce) {
             playTitleOnce = true
-            CoroutineScope(Dispatchers.IO).launch {
+            lifecycleScope.launch {
                 delay(500)
                 MusicManager.getInstance().playStoryTitle(
-                    context, storyModel?.audioTitle, isDownloaded
+                    storyModel?.audioTitle
                 )
             }
         }
