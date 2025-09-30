@@ -85,7 +85,6 @@ class DownloadViewModel @Inject constructor(
     fun deleteDownloadedStory(story: StoryModel) {
         viewModelScope.launch {
             if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
-                MainViewModel.isDownloadTableChanged = true
                 story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
                 resetData()
             }
