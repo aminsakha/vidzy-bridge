@@ -502,7 +502,7 @@ class SingleStoryActivity : BaseActivity() {
         if (binding.storyText.isVisible()) {
             animateStoryTextParent()
         } else {
-            showMainActivity()
+            showHomeActivity()
         }
     }
 

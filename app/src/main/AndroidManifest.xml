@@ -59,13 +59,6 @@
             android:value="2.1" />
 
         <activity
-            android:name=".view.activity.MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:screenOrientation="landscape">
-        </activity>
-
-        <activity
             android:name=".view.activity.HomeActivity"
             android:exported="true"
             android:launchMode="singleTask"

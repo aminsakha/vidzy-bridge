@@ -305,7 +305,6 @@ class ProfileViewModel @Inject constructor(
 
     suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
         if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
-            MainViewModel.isDownloadTableChanged = true
             story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
             resetDownloadedData()
             return true

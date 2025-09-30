@@ -61,7 +61,7 @@ class NewsActivity : BaseActivity() {
         loadData()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                showMainActivity()
+                showHomeActivity()
             }
         })
     }
@@ -111,7 +111,7 @@ class NewsActivity : BaseActivity() {
         }
 
         binding.btnBack.setStoryClickListener {
-            showMainActivity()
+            showHomeActivity()
         }
     }
 

@@ -58,7 +58,7 @@ class SearchActivity : BaseActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                showMainActivity()
+                showHomeActivity()
             }
         })
     }

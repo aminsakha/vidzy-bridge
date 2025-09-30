@@ -101,7 +101,7 @@ class StoryListActivity : BaseActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    showMainActivity()
+                    showHomeActivity()
                 }
             }
         )
@@ -134,7 +134,7 @@ class StoryListActivity : BaseActivity() {
         setupBlurView()
 
         binding.btnBack.setStoryClickListener {
-            showMainActivity()
+            showHomeActivity()
         }
 
         binding.btnSearch.setStoryClickListener {

@@ -212,7 +212,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
                     LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
                         Toaster.message(this, R.string.login_successful_page_description)
-                        showMainActivity()
+                        showHomeActivity()
                     }
                 }
             }
@@ -405,7 +405,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                         getGustStoryId(),
                         getGustStoryTitle()
                     )
-                    showMainActivity()
+                    showHomeActivity()
                 }
 
                 else -> {

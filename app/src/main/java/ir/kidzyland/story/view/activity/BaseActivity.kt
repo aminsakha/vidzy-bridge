@@ -111,7 +111,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     /**
      * Show activity
      */
-    fun showMainActivity() {
+    fun showHomeActivity() {
         if (isTaskRoot) {
             startActivity(Intent(this, HomeActivity::class.java))
         }
