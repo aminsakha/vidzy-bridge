@@ -35,7 +35,8 @@ class RemoteProfileDataSource @Inject constructor(
                     return cachedProfileDataSource.saveUserProfile(
                         it.age,
                         it.image,
-                        it.authorized
+                        it.authorized,
+                        it.isChild
                     )
                 }
                 Result.Error(Error.Unknown)

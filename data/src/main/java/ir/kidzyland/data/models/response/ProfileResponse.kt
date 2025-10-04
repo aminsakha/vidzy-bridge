@@ -25,8 +25,9 @@ data class ProfileMetaData(
     val image: String?,
     val name: String?,
     val gender: Int?,
-    val ssoId:String,
-    val authorized : Boolean
+    val ssoId: String,
+    val authorized: Boolean,
+    val isChild: Boolean
 )
 
 data class AnotherUserMetadata(
