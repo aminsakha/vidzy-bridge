@@ -53,7 +53,7 @@ interface ProfileApiService {
      * @return user profile data
      */
     @NeedAuthentication
-    @GET("api/account/child-profile")
+    @GET("api/account/user-profile")
     suspend fun getUserMetaData(): GenericResponse<ProfileMetaData>
 
     @NeedAuthentication

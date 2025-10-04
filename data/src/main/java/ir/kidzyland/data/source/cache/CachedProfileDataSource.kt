@@ -43,13 +43,15 @@ class CachedProfileDataSource @Inject constructor(
     suspend fun saveUserProfile(
         newAge: Int,
         newAvatar: String?,
-        isAuthorized: Boolean
+        isAuthorized: Boolean,
+        isChild: Boolean
     ): Result<User> {
         val user = userDAO.getUser()
         user?.let {
             it.age = newAge
             it.image = newAvatar
             it.isAuthorized = isAuthorized
+            it.isChild = isChild
             userDAO.saveUser(user)
             return Result.Success(user.toDomain(false))
         } ?: kotlin.run {
