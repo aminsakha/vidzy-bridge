@@ -1,5 +1,7 @@
 package ir.vidzy.app.viewmodel
 
+import UiState
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,12 +18,13 @@ import javax.inject.Inject
 class PurchaseHistoryViewmodel @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
-) :
-    BaseViewModel() {
+) : BaseViewModel() {
 
+    private val _purchasesHistoryState =
+        MutableLiveData<UiState<List<PurchaseHistoryModel>>>()
+    val purchasesHistoryState: LiveData<UiState<List<PurchaseHistoryModel>>> =
+        _purchasesHistoryState
 
-    val userPurchaseHistoryList: MutableLiveData<MutableList<PurchaseHistoryModel>> =
-        MutableLiveData()
 
     init {
         enterPurchaseHistoryPage()
@@ -29,18 +32,22 @@ class PurchaseHistoryViewmodel @Inject constructor(
     }
 
 
-    private fun getUserSubscriptionHistory() {
-        startLoading()
+    fun getUserSubscriptionHistory() {
+
+        if (_purchasesHistoryState.value?.isLoading() == true)
+            return
+
+        _purchasesHistoryState.value = UiState.Loading
         viewModelScope.launch {
             when (val result =
-                subscriptionRepositoryUseCase.getUserSubscriptionHistory().also { stopLoading() }) {
+                subscriptionRepositoryUseCase.getUserSubscriptionHistory()) {
                 is Result.Success -> {
-                    userPurchaseHistoryList.value =
-                        result.data.map { item -> item.toPresentation() }.toMutableList()
+                    _purchasesHistoryState.value =
+                        UiState.Data(result.data.map { item -> item.toPresentation() })
                 }
 
                 is Result.Error -> {
-                    userPurchaseHistoryList.value = arrayListOf()
+                    _purchasesHistoryState.value = UiState.Error(result.error)
                 }
             }
         }

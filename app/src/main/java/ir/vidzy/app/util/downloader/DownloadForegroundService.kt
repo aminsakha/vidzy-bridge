@@ -137,9 +137,17 @@ class DownloadForegroundService : Service(), FetchListener {
 
     override fun onCreate() {
         super.onCreate()
+        Logger.d(DOWNLOAD_TAG, "onCreate called")
 
         fetch.addListener(this)
 
+        createDownloadNotification()
+
+        startForeground(1, downloadNotification)
+
+    }
+
+    private fun createDownloadNotification() {
         notificationBuilder = NotificationManager.getDownloadNotification(
             applicationContext,
             NotificationModel(
@@ -156,6 +164,7 @@ class DownloadForegroundService : Service(), FetchListener {
             setOnlyAlertOnce(true)
             setOngoing(true)
             setContentIntent(createPendingIntent())
+            setProgress(100, 0, false)
         }
 
         downloadNotification = notificationBuilder.apply {
@@ -170,10 +179,6 @@ class DownloadForegroundService : Service(), FetchListener {
             setPriority(Notification.PRIORITY_MAX)
             setCategory(Notification.CATEGORY_SERVICE)
         }.build()
-
-        startForeground(1, downloadNotification)
-
-        Logger.d(DOWNLOAD_TAG, "onCreate called")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

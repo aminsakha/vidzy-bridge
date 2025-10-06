@@ -117,6 +117,8 @@
     <string name="fragment_home_not_found_search">"نتیجه ای یافت نشد. "</string>
     <string name="fragment_home_serial_searched_prefix">"مجموعه : "</string>
     <string name="fragment_home_movie_searched_prefix">سینمایی :</string>
+    <string name="home_activity_search_not_found">کارتونی پیدا نشد /:</string>
+
 
 
     <!-- profile-->
@@ -415,6 +417,8 @@
     <string name="activity_purchase_discount_code">"کد تخفیف : "</string>
     <string name="activity_purchase_payment_num">"شماره تراکنش : "</string>
     <string name="activity_purchase_family_id">"شناسه خانواده : "</string>
+    <string name="server_error_layout_description">مشکلی پیش اومده، دوباره تلاش کن</string>
+
 
 
     <!--count down timer -->

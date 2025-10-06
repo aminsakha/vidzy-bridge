@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
@@ -30,15 +29,16 @@ import ir.vidzy.app.util.extension.RQ_SPEECH_REC
 import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
+import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.hideKeyboard
+import ir.vidzy.app.util.extension.isFade
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.topToBottomOf
-import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
 import ir.vidzy.app.view.activity.FilmsActivity
@@ -120,6 +120,8 @@ class HomeFragment : BaseFragment() {
 
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
             binding.homeLoading.changeState(isLoading)
+            if (isLoading)
+                hideNoDataView()
         }
 
         viewModel.updatedSearchedVideos.observe(viewLifecycleOwner) { films ->
@@ -140,10 +142,6 @@ class HomeFragment : BaseFragment() {
 
         viewModel.homeVideos.observe(viewLifecycleOwner) { videoGroups ->
             handleHomeData(videoGroups)
-        }
-
-        viewModel.videosLoading.observe(viewLifecycleOwner) {
-            handleHomeLoading(it)
         }
     }
 
@@ -177,9 +175,6 @@ class HomeFragment : BaseFragment() {
             }
         })
 
-        serverErrorLayout.tryAgainButton.setVidzyClickListener {
-            viewModel.loadHomeData()
-        }
 
         searchBox.searchVideoEditText.setOnKeyListener { view, keyCode, keyEvent ->
             if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.action == KeyEvent.ACTION_UP) {
@@ -193,7 +188,7 @@ class HomeFragment : BaseFragment() {
             searchBox.searchVideoEditText.hint =
                 getString(R.string.home_page_edit_text_hint)
             searchBox.searchVideoEditText.text?.clear()
-            searchNotFoundLayout.root.gone()
+            homeNoData.gone()
             homeLists.apply {
                 adapter = homeAdapter
                 layoutManager = LinearLayoutManager(context)
@@ -421,13 +416,6 @@ class HomeFragment : BaseFragment() {
      * handle home views state
      */
 
-    private fun handleHomeLoading(isLoading: Boolean) {
-        binding.homeLoading.changeState(isLoading)
-        if (!isLoading) {
-            binding.homeLists.unFade()
-        }
-    }
-
     private fun handleHomeData(videoGroups: MutableList<HomeGroupModel>) {
 
         // set data for bannersList JUST for non tv flavors
@@ -436,12 +424,11 @@ class HomeFragment : BaseFragment() {
             handleBannersDataForNonTv(videoGroups[0].items)
         }
 
-        binding.searchNotFoundLayout.root.gone()
+        hideNoDataView()
 
         if (videoGroups.isNotEmpty())
             binding.homeLists.adapter?.let {
                 binding.homeLists.show()
-                binding.serverErrorLayout.root.gone()
                 binding.searchBox.searchVideoEditText.nextFocusDownId =
                     binding.homeLists.id
                 binding.searchBox.root.setMargins(
@@ -506,36 +493,38 @@ class HomeFragment : BaseFragment() {
     }
 
     private fun handleSearchVideosData(videos: MutableList<VideoModel>) = with(binding) {
-        if (videos.isNotEmpty()) {
-            serverErrorLayout.root.gone()
-            searchNotFoundLayout.root.gone()
-            homeLists.apply {
-                val rowCount =
-                    if (resources.configuration.orientation == ORIENTATION_LANDSCAPE) 4 else 2
-                val filmLayoutManager = RtlGridLayoutManager(context, rowCount)
-                layoutManager = filmLayoutManager
-                show()
-                adapter = searchedAdapter
-                adapter.let {
-                    (it as? SearchedHomeAdapter)?.addAll(videos)
-                }
-            }
-        } else {
+
+        if (videos.isEmpty()) {
             homeLists.gone()
-            serverErrorLayout.root.gone()
             context?.let {
                 Toaster.error(
                     it,
                     getString(R.string.fragment_home_not_found_search)
                 )
             }
-            searchNotFoundLayout.root.show()
+            showSearchedNotFoundView()
             if (!isTvDevice()) {
                 if (btnBuySubscription.isShown) {
-                    root.topToBottomOf(searchNotFoundLayout.root, btnBuySubscription)
+                    root.topToBottomOf(homeNoData, btnBuySubscription)
                 }
             }
+            return@with
         }
+
+        hideNoDataView()
+
+        val rowCount =
+            if (isTvDevice()) 4 else 2
+        homeLists.apply {
+            val searchedLayoutManager = RtlGridLayoutManager(context, rowCount)
+            layoutManager = searchedLayoutManager
+            show()
+            adapter = searchedAdapter
+            adapter.let {
+                (it as? SearchedHomeAdapter)?.addAll(videos)
+            }
+        }
+
     }
 
     private fun handleHomeEmptyState(state: EmptyStateCause) {
@@ -545,10 +534,9 @@ class HomeFragment : BaseFragment() {
             }
 
             EmptyStateCause.Data, EmptyStateCause.Server -> {
-                binding.serverErrorLayout.root.show()
+                showSeverErrorView()
                 binding.searchBox.searchVideoEditText.nextFocusDownId =
-                    binding.serverErrorLayout.tryAgainButton.id
-                binding.searchNotFoundLayout.root.gone()
+                    binding.homeNoData.id
                 binding.searchBox.root.setMargins(
                     topMarginPx = resources.getDimension(R.dimen.margin_padding_large).toInt()
                 )
@@ -609,6 +597,34 @@ class HomeFragment : BaseFragment() {
                 onDownloadsAction = { MainActivity.showDownloadPage(it) },
                 onTryAgainAction = { viewModel.loadHomeData() })
         }
+    }
+
+    private fun showSearchedNotFoundView() {
+        binding.homeNoData.setData(
+            R.drawable.bg_not_found_search,
+            R.string.home_activity_search_not_found
+        )
+
+        if (binding.homeNoData.isFade())
+            binding.homeNoData.showWithAnimation()
+    }
+
+    private fun showSeverErrorView() {
+        binding.homeNoData.setData(
+            R.drawable.bg_problem_purple,
+            R.string.server_error_layout_description,
+            R.string.dialog_download_try_again
+        ) {
+            viewModel.loadHomeData()
+        }
+
+        if (binding.homeNoData.isFade()) {
+            binding.homeNoData.showWithAnimation()
+        }
+    }
+
+    private fun hideNoDataView() {
+        binding.homeNoData.fade()
     }
 
 
