@@ -5,7 +5,6 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#4E1F9A"
     tools:context=".view.activity.PurchaseHistoryActivity">
 
 
@@ -45,15 +44,13 @@
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolBar" />
 
-    <include
-        android:id="@+id/purchaseHistoryNotFound"
-        layout="@layout/not_found_purchase_history_layout"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
+
+    <ir.vidzy.app.view.widget.NoData
+        android:id="@+id/historyNoData"
+        style="@style/NoData"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/toolBar" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

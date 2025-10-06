@@ -115,7 +115,7 @@ class HomeViewModel @Inject constructor(
         if (!hasMoreVideos)
             return
 
-        videosLoading.value = true
+        startLoading()
         videoEmptyState.postValue(EmptyStateCause.None)
 
         viewModelScope.launch {
@@ -159,7 +159,7 @@ class HomeViewModel @Inject constructor(
                     handleNoVideo(response.error)
                 }
             }
-            videosLoading.value = false
+            stopLoading()
         }
     }
 

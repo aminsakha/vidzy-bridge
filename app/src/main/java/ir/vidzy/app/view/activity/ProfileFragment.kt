@@ -478,6 +478,7 @@ class ProfileFragment : BaseFragment() {
         moreFavItemsButton.gone()
         moreItemTextView.gone()
         emptyFavoritesGroup.show()
+        favoritesGroup.gone()
     }
 
     private fun setFavoritesData(list: MutableList<Video>) = with(binding) {
