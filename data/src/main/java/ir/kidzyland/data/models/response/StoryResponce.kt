@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 
 data class StoryItem(
     val id: Int?,
-    val entityId: Int,
+    val entityId: Long,
     val postId: Int?,
     val name: String,
     val description: String?,

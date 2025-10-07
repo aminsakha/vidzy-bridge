@@ -3,22 +3,17 @@ package ir.kidzyland.data.api
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.UseGuestToken
 import ir.kidzyland.data.models.body.AddPlayingTimeBody
-import ir.kidzyland.data.models.body.RateStoryBody
 import ir.kidzyland.data.models.response.CollectionItem
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.RateStoryResponse
 import ir.kidzyland.data.models.response.StoryItem
-import ir.kidzyland.data.models.response.StreamItemResponse
 import ir.kidzyland.data.models.response.UserStoryStaticsResponse
 import ir.kidzyland.data.models.response.adapter.GenericResponse
-import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.GET
-import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Query
-import retrofit2.http.Url
 
 interface StoryApiService {
 
@@ -65,12 +60,6 @@ interface StoryApiService {
     suspend fun getUserStoryStatics(
         @Query("tagTreeId") tagTreeId: String? = null,
     ): GenericResponse<UserStoryStaticsResponse>
-
-    @NeedAuthentication
-    @GET("api/stream/download")
-    suspend fun registerStory(
-        @Query("entityId") entityId: Long
-    ): GenericResponse<StreamItemResponse>
 
 
     @NeedAuthentication
@@ -168,11 +157,4 @@ interface StoryApiService {
     suspend fun getRatingReportByStoryId(
         @Query("storyId") storyId: Long,
     ): GenericResponse<RateReportResponse>
-
-    @GET
-    suspend fun progressive(
-        @Url url: String?,
-        @Header("Range") range: String?,
-        @Header("_token_") token: String?
-    ): ResponseBody
 }

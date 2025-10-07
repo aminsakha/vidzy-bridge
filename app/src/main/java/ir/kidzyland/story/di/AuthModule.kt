@@ -5,7 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.db.dao.FavDAO
@@ -20,7 +20,7 @@ import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 
 @Module
-@InstallIn(ViewModelComponent::class)
+@InstallIn(SingletonComponent::class)
 abstract class AuthBindingModule {
     @Binds
     abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository

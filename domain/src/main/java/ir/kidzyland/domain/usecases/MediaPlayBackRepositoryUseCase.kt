@@ -5,12 +5,6 @@ import javax.inject.Inject
 
 class MediaPlayBackRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
 
-    /**
-     * Token
-     */
-    fun getToken(): String? = iStoryRepository.getToken()
-
-    suspend fun refreshToken() = iStoryRepository.refreshToken()
 
     /**
      * register hls story

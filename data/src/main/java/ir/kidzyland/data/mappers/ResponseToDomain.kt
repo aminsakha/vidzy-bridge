@@ -13,7 +13,7 @@ import ir.kidzyland.data.models.response.HomeTagTreeItem
 import ir.kidzyland.data.models.response.RateReportResponse
 import ir.kidzyland.data.models.response.StaticsFieldsItem
 import ir.kidzyland.data.models.response.StoryItem
-import ir.kidzyland.data.models.response.StreamItemResponse
+import ir.kidzyland.data.models.response.DownloadDetailItemResponse
 import ir.kidzyland.data.models.response.UpdateItem
 import ir.kidzyland.data.models.response.UserItem
 import ir.kidzyland.data.models.response.UserPostInfoItem
@@ -30,22 +30,12 @@ import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryInfo
 import ir.kidzyland.domain.models.StoryRateReport
-import ir.kidzyland.domain.models.StreamItem
+import ir.kidzyland.domain.models.DownloadDetailItem
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserStoryStatics
 import ir.kidzyland.domain.models.UserType
-
-
-/*internal fun VerifyOtpForParentResponse.toDomain(): User {
-    return User(
-        ssoId = ssoId.toLong(),
-        username = username,
-        name = null,
-        age = 0,
-        gender = 0,
-    )
-}*/
 
 
 /**
@@ -211,10 +201,10 @@ internal fun StaticsFieldsItem.toDomain(): UserStoryStatics {
     )
 }
 
-internal fun StoryItem.toDomain(): SingleStory {
+internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStory {
     return SingleStory(
         id = id?.toLong() ?: 0,
-        entityId = entityId.toLong(),
+        entityId = entityId,
         postId = postId?.toLong(),
         imagesGalleryModels = imageGalleryIds,
         tags = null,
@@ -242,7 +232,7 @@ internal fun StoryItem.toDomain(): SingleStory {
         isFaved = userPostInfo?.favorite ?: false,
         durationTime = customFields?.durationTime?.value,
         episode = null,
-        downloadState = null,
+        downloadState = downloadState,
         isRated = false,
         submitted = false,
         rate = rate?.rate ?: 0F,
@@ -261,8 +251,8 @@ internal fun CollectionItem.toDomain(): Collection {
     )
 }
 
-internal fun StreamItemResponse.toDomain(): StreamItem {
-    return StreamItem( link = progressiveLink, size = size)
+internal fun DownloadDetailItemResponse.toDomain(): DownloadDetailItem {
+    return DownloadDetailItem(link = progressiveLink, size = size)
 }
 
 internal fun HLSItemResponse.toDomain(): HLSItem {

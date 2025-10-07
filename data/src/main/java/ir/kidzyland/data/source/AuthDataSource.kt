@@ -137,6 +137,42 @@ class AuthDataSource @Inject constructor(
     }
 
     /**
+     * refresh token
+     */
+
+    fun getToken() = storyPreferences.userToken
+
+    suspend fun refreshToken(): Result<String> {
+        if (storyPreferences.refreshToken.isNullOrEmpty()) {
+            return Result.Error(Error.Unknown)
+        }
+
+        return when (
+            val response =
+                storyPreferences.refreshToken?.let { authApiService.refreshToken(it) }
+        ) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult.let {
+                    storyPreferences.apply {
+                        updateToken(it?.accessToken, it?.refreshToken)
+                    }
+                    return it?.let {
+                        Result.Success(it.accessToken)
+                    } ?: kotlin.run {
+                        Result.Error(Error.EmptyResult)
+                    }
+
+
+                }
+            }
+
+            else -> {
+                Result.Error(Error.NotLoggedIn)
+            }
+        }
+    }
+
+    /**
      * Request to send a code to user's mobile number
      *
      * @param mobileNumber User's mobile number

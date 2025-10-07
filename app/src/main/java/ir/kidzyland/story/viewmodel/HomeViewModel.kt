@@ -9,6 +9,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -36,13 +37,10 @@ class HomeViewModel @Inject constructor(
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager,
 ) :
     BaseViewModel() {
-
-    companion object {
-        var appStartTime: Long = 0
-    }
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
 
@@ -69,7 +67,7 @@ class HomeViewModel @Inject constructor(
         sendOpenHomePageScreenTimeEvent(getCurrentTime())
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
-        appStartTime = System.currentTimeMillis()
+        eventManager.sendFromEnterToFirstPlaySession()
 
         notLoggedIn.value = !isUserLoggedIn()
     }
@@ -320,7 +318,7 @@ class HomeViewModel @Inject constructor(
     }
 
     fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
-        storyRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
+        downloadRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
     }
 
     fun updateUserChangedSliderTimerCount(timerCount: Int?) {

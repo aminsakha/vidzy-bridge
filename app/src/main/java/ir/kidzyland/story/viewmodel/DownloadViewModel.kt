@@ -1,22 +1,17 @@
 package ir.kidzyland.story.viewmodel
 
-import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -25,13 +20,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class DownloadViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
     val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
     val downloadListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
     fun isDownloadStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
@@ -51,40 +45,35 @@ class DownloadViewModel @Inject constructor(
 
         startLoading()
 
-        storyRepositoryUseCase.invoke().onEach { list ->
+        downloadRepositoryUseCase.getAllDownloadStories().onEach { result ->
             stopLoading()
-            if (list.isNotEmpty()) {
-                downloadListEmptyStateCause.postValue(EmptyStateCause.None)
-                storiesUpdated.value = list.map {
-                    it.toPresentation()
-                }.toMutableList()
-            } else {
-                downloadListEmptyStateCause.postValue(EmptyStateCause.Data)
-            }
-        }.launchIn(viewModelScope)
-    }
 
-    fun updateAsIsDownloadingStory(singleStory: SingleStory) {
-        CoroutineScope(Dispatchers.IO).launch {
-            storyRepositoryUseCase.updateAsIsDownloadingStory(singleStory)
-        }
+            when (result) {
+                is Result.Success -> {
+                    downloadListEmptyStateCause.postValue(EmptyStateCause.None)
+                    storiesUpdated.value = result.data.map {
+                        it.toPresentation()
+                    }.toMutableList()
+                }
+
+                is Result.Error -> {
+                    if (result.error is Error.EmptyResult)
+                        downloadListEmptyStateCause.postValue(EmptyStateCause.Data)
+                    else
+                        errorEvent.value = result.error.toEvent()
+                }
+            }
+
+        }.launchIn(viewModelScope)
     }
 
     private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
         eventManager.deleteDownloadedStoryEvent(entityId, title)
     }
 
-    fun pauseDownloadedStoryEvent(entityId: Long, title: String) {
-        eventManager.pauseDownloadedStoryEvent(entityId, title)
-    }
-
-    fun resumeDownloadedStoryEvent(entityId: Long, title: String) {
-        eventManager.resumeDownloadedStoryEvent(entityId, title)
-    }
-
     fun deleteDownloadedStory(story: StoryModel) {
         viewModelScope.launch {
-            if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
+            if (downloadRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
                 story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
                 resetData()
             }
@@ -98,40 +87,4 @@ class DownloadViewModel @Inject constructor(
         eventManager.sendScreenViewEvent(activityName)
     }
 
-    fun getDownloadLink(entityId: Long) {
-        viewModelScope.launch {
-
-            when (val result = storyRepositoryUseCase.getDownloadLink(entityId)) {
-                is Result.Success -> {
-
-                    result.data.let { streamItem ->
-                        if (TextUtils.isEmpty(streamItem.link)) {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
-                            return@launch
-                        }
-                        downloadLinkLiveData.value = streamItem.link
-                    }
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        Error.NotFound -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-                        }
-
-                        Error.AccessDenied -> {
-                        }
-
-                        Error.Internet -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-                        }
-
-                        else -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
-                        }
-                    }
-                }
-            }
-        }
-    }
 }

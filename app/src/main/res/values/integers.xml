@@ -15,6 +15,9 @@
     <!--suggested story -->
     <integer name="suggested_story_row_count">5</integer>
 
+    <!--profile -->
+    <integer name="profile_row_item_count">6</integer>
+
 
     <integer-array name="ages">
         <item>2</item>

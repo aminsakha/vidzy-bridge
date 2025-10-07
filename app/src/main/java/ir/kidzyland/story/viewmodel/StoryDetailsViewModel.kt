@@ -4,8 +4,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -13,9 +13,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -24,6 +21,7 @@ class StoryDetailsViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager,
 
     ) : BaseViewModel() {
@@ -33,26 +31,14 @@ class StoryDetailsViewModel @Inject constructor(
     var isCampaign: Boolean = false
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
-    val isDownloaded: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
-
     var isGuestClicked = false
 
-    fun getProfile() {
-        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                }
+    val storyIsReadyForPlaying: MutableLiveData<Boolean> = MutableLiveData()
 
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn) {
-                        notLoggedIn.value = true
-                    }
-                }
-            }
-        }.launchIn(viewModelScope)
-    }
+    fun getStoryModel() = story.value
+
+    private fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
 
     fun getOneStory(entityId: Long) {
         startLoading()
@@ -62,8 +48,10 @@ class StoryDetailsViewModel @Inject constructor(
                     storyRepositoryUseCase.getSingleStory(entityId).also { stopLoading() }
             ) {
                 is Result.Success -> {
-                    story.value = result.data.toPresentation()
-                    getIsStoryDownloaded()
+                    val storyModel = result.data.toPresentation()
+                    story.value = storyModel
+
+                    sendNeededEvents()
                 }
 
                 is Result.Error -> {
@@ -73,9 +61,24 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
+    private fun sendNeededEvents() {
+        sendOpenStoryByStationEvent(
+            getStoryModel()?.persianName ?: "",
+            storyStation
+        )
 
-    fun toggleFavoriteState() {
-        story.value?.let { story ->
+        if (isGuestClicked) {
+            sendOpenStoryAsGuestEvent()
+        }
+
+        if (submitted) {
+            sendOpenSubmittedStoryEvent(getStoryModel()?.persianName ?: "")
+        }
+    }
+
+
+    private fun toggleFavoriteState() {
+        getStoryModel()?.let { story ->
             if (!story.isFaved)
                 favStory(story)
             else
@@ -143,15 +146,6 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun getIsStoryDownloaded() {
-
-        val entityId = story.value?.entityId ?: return
-
-        viewModelScope.launch {
-            isDownloaded.value = storyRepositoryUseCase.isDownloadedStory(entityId)
-        }
-    }
-
 
     /**
      * send events
@@ -161,16 +155,8 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
     }
 
-    fun isUserLoggedIn(): Boolean {
-        return profileRepositoryUseCase.isLoggedIn()
-    }
-
     fun sendGuestOpenLoginPageFromStoryEvent() {
         eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
-    }
-
-    fun prepareGuestClickEvent() {
-        isGuestClicked = true
     }
 
     fun sendOpenStoryAsGuestEvent() {
@@ -208,5 +194,35 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
+    }
+
+    fun handleClickOnPlayStory() {
+        if (isUserLoggedIn()) {
+            val story = story.value ?: return
+
+            story.submitted = submitted
+            sendPlayStoryByStationEvent(
+                story.persianName.toString(),
+                storyStation
+            )
+            storyIsReadyForPlaying.value = true
+        } else {
+            sendGuestOpenLoginPageFromStoryEvent()
+            notLoggedIn.value = true
+        }
+
+        if (submitted) {
+            sendOpenSubmittedStoryEvent(
+                story.value?.persianName ?: ""
+            )
+        }
+    }
+
+    fun handleClickOnFavStory() {
+        if (isUserLoggedIn()) {
+            toggleFavoriteState()
+        } else {
+            notLoggedIn.value = true
+        }
     }
 }

@@ -25,7 +25,6 @@ import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -80,32 +79,24 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-    private var btnPlayStoryClicked = false
-    private val TIME_CLICK_DELAY: Long = 500
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityStoryDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.btnBack.setStoryClickListener {
-            finish()
-        }
-        // make rating bar rtl
-        binding.ratingbar.scaleX = -1f
+
         handleIntent()
+        initView()
         initObservers()
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.getProfile()
         viewModel.sendScreenViewEvent(activityName())
     }
 
     override fun onPause() {
         super.onPause()
-        btnPlayStoryClicked = false
         lifecycleScope.launch {
             MusicManager.getInstance().stopStoryTitleSound(false)
         }
@@ -138,62 +129,25 @@ class StoryDetailsActivity : BaseActivity() {
             }
         }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-            initOpenStoryButton()
-            if (notLoggedIn) {
-                binding.btnFavStory.setStoryClickListener {
-                    showLoginActivity(true)
-                }
-            } else {
-                binding.btnFavStory.setStoryClickListener {
-                    viewModel.toggleFavoriteState()
-                }
-            }
+        viewModel.notLoggedIn.observe(this) {
+            if (it)
+                showLoginActivity(
+                    true,
+                    notLoginText = getString(R.string.error_not_login_open_story)
+                )
+        }
+
+        viewModel.storyIsReadyForPlaying.observe(this) { showPlayerActivity ->
+            if (showPlayerActivity)
+                showSingleStoryActivity()
         }
 
         viewModel.story.observe(this) { story ->
-            story?.let {
-                initView()
-
-                lifecycleScope.launch(Dispatchers.IO) {
-                    delay(500)
-                    MusicManager.getInstance()
-                        .playStoryTitle(story.audioTitle)
-                }
-
-                if (viewModel.storyId != null) {
-                    initView()
-                }
-
-                viewModel.sendOpenStoryByStationEvent(
-                    story.persianName ?: "",
-                    viewModel.storyStation
-                )
-
-                setRateView(story.rate, story.rateCount)
-
-                changeFavBtnUi(story.isFaved)
-
-                if (viewModel.isGuestClicked) {
-                    viewModel.sendOpenStoryAsGuestEvent()
-                }
-
-                if (viewModel.submitted) {
-                    viewModel.sendOpenSubmittedStoryEvent(story.persianName ?: "")
-                }
-            }
+            initStoryView(story)
         }
 
         viewModel.isFav.observe(this) { isFav ->
             changeFavBtnUi(isFav)
-        }
-
-        viewModel.isDownloaded.observe(this) { isDownloaded ->
-            if (isDownloaded) {
-                binding.tagDownloaded.show()
-            } else {
-                binding.tagDownloaded.hide()
-            }
         }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
@@ -225,6 +179,51 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
+    private fun showSingleStoryActivity() {
+        viewModel.getStoryModel()?.let {
+            SingleStoryActivity.playStory(
+                context = this@StoryDetailsActivity,
+                it
+            )
+        }
+    }
+
+    private fun initStoryView(story: StoryModel) = with(binding) {
+
+        //play story title
+        lifecycleScope.launch(Dispatchers.IO) {
+            delay(500)
+            MusicManager.getInstance()
+                .playStoryTitle(story.audioTitle)
+        }
+
+        storyTitle.text = viewModel.story.value?.persianName
+        storyImage.loadImageWithRoundedCornersLarge(
+            createImageUrlFromHash(viewModel.story.value?.previewImage),
+            resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
+        )
+
+        story.narrators?.let {
+            if (it.isBlank()) {
+                narratorParent.gone()
+            } else {
+                narrator.text = it
+                narratorParent.show()
+            }
+        }
+
+
+        setRateView(story.rate, story.rateCount)
+
+        changeFavBtnUi(story.isFaved)
+
+        if (story.isStoryDownloaded()) {
+            binding.tagDownloaded.show()
+        } else {
+            binding.tagDownloaded.hide()
+        }
+    }
+
     private fun changeFavBtnUi(isFav: Boolean) {
         if (isFav) {
             binding.btnFavStory.setIcon(R.drawable.ic_fav_star)
@@ -233,81 +232,35 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-    private fun initView() {
-        binding.apply {
-            storyTitle.text = viewModel.story.value?.persianName
-            storyImage.loadImageWithRoundedCornersLarge(
-                createImageUrlFromHash(viewModel.story.value?.previewImage),
-                resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
+    private fun initView() = with(binding) {
+
+        // make rating bar rtl
+        ratingbar.scaleX = -1f
+
+
+        btnBack.setStoryClickListener {
+            finish()
+        }
+
+        btnPlayStory.setStoryClickListener {
+            viewModel.handleClickOnPlayStory()
+            MusicManager.getInstance().stopStoryTitleSound(false)
+        }
+
+        btnFavStory.setStoryClickListener {
+            viewModel.handleClickOnFavStory()
+        }
+
+        btnShareStory.setStoryClickListener {
+            viewModel.sendClickOnShare()
+            sharePost(
+                getString(
+                    R.string.story_share_description,
+                    viewModel.story.value?.persianName
+                ) +
+                        "\r\n" +
+                        shareUrl()
             )
-
-            viewModel.story.value?.narrators?.let {
-                if (it.isBlank()) {
-                    narratorParent.gone()
-                } else {
-                    narrator.text = it
-                    narratorParent.show()
-                }
-            }
-
-            btnPlayStory.setStoryClickListener {
-                if (!btnPlayStoryClicked) {
-                    btnPlayStoryClicked = true
-
-                    if (viewModel.isUserLoggedIn()) {
-                        viewModel.story.value?.let { story ->
-                            story.submitted = viewModel.submitted
-                            viewModel.sendPlayStoryByStationEvent(
-                                story.persianName.toString(),
-                                viewModel.storyStation
-                            )
-                            SingleStoryActivity.playStory(
-                                context = this@StoryDetailsActivity,
-                                story
-                            )
-                        }
-                    } else {
-                        viewModel.sendGuestOpenLoginPageFromStoryEvent()
-                        if (viewModel.storyId != null) {
-                            LoginActivity.openActivityWithStoryInfo(
-                                this@StoryDetailsActivity,
-                                viewModel.story.value!!
-                            )
-                        } else {
-                            showLoginActivity(
-                                true,
-                                notLoginText = getString(R.string.error_not_login_open_story)
-                            )
-                        }
-                    }
-
-                    MusicManager.getInstance().stopStoryTitleSound(false)
-
-
-                    if (viewModel.submitted) {
-                        viewModel.sendOpenSubmittedStoryEvent(
-                            viewModel.story.value?.persianName ?: ""
-                        )
-                    }
-
-                    lifecycleScope.launch {
-                        delay(TIME_CLICK_DELAY)
-                        btnPlayStoryClicked = false
-                    }
-                }
-            }
-
-            btnShareStory.setStoryClickListener {
-                viewModel.sendClickOnShare()
-                sharePost(
-                    getString(
-                        R.string.story_share_description,
-                        viewModel.story.value?.persianName
-                    ) +
-                            "\r\n" +
-                            shareUrl()
-                )
-            }
         }
     }
 
@@ -338,9 +291,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initOpenStoryButton() {
-        if (!viewModel.isUserLoggedIn()) {
-            viewModel.prepareGuestClickEvent()
-        }
+
     }
 
     private fun setRateView(rate: Float, totalStoryRate: Int) {

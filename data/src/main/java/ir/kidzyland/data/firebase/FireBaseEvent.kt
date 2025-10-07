@@ -216,6 +216,22 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     }
 
+    private var sessions: Set<Pair<String, Long>> = setOf()
+
+    private fun startSession(eventKey: String) {
+        sessions = sessions.plus(eventKey to System.currentTimeMillis())
+    }
+
+    private fun getSession(eventKey: String): Long? {
+        return sessions.firstOrNull { it.first == eventKey }?.let {
+            sessions = sessions.minus(it)
+            it.second
+        } ?: kotlin.run {
+            Logger.d(ANALYTICS_EVENTS, "Event $eventKey is not started! Call startSession first.")
+            null
+        }
+    }
+
     fun loginReasonOpen() {
         Logger.d(ANALYTICS_EVENTS, " :loginReasonOpen()")
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_OPEN)
@@ -1089,15 +1105,22 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         }
     }
 
-    fun fromEnterToFirstPlayDurationEvent(duration: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :fromEnterToFirstPlayDurationEvent(), duration :$duration")
+    fun sendFromEnterToFirstPlaySession() {
+        startSession(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION)
+    }
+
+    fun fromEnterToFirstPlayDurationEvent() {
+        val startTime = getSession(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION) ?: return
+        val durationSec = (System.currentTimeMillis() - startTime)/1000
+
+        Logger.d(ANALYTICS_EVENTS, " :fromEnterToFirstPlayDurationEvent(), duration :$durationSec")
         val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
+            putString(FirebaseAnalytics.Param.ITEM_NAME, durationSec.toString())
         }
         sendFirebaseEvent(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION, bundle)
 
         val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = duration.toString()
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = durationSec.toString()
         sendAdTraceEvent(AD_TRACE_FROM_ENTER_TO_FIRST_PLAY_DURATION, hashMap)
     }
 

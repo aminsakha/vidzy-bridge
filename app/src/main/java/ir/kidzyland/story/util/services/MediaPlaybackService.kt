@@ -8,7 +8,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.CountDownTimer
 import android.os.IBinder
 import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
@@ -33,7 +32,9 @@ import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result.Success
 import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
+import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.StoryModel
@@ -64,7 +65,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
-import ir.kidzyland.domain.base.Result.Success
 
 
 /**
@@ -136,6 +136,9 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     @Inject
     lateinit var mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase
+
+    @Inject
+    lateinit var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
 
     @Inject
     lateinit var tokenRefresher: TokenRefresher
@@ -769,11 +772,11 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         linkHls: String
     ): MediaSource {
         val headers = mapOf(
-            "Authorization" to "Bearer ${mediaPlayBackRepositoryUseCase.getToken()}"
+            "Authorization" to "Bearer ${refreshUserTokenRepositoryUseCase.getToken()}"
         )
 
         val httpDataSourceFactory =
-            CustomHttpDataSource.Factory(mediaPlayBackRepositoryUseCase).apply {
+            CustomHttpDataSource.Factory(refreshUserTokenRepositoryUseCase).apply {
                 setDefaultRequestProperties(headers)
             }
 

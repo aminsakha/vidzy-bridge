@@ -21,10 +21,8 @@ import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.kidzy.logger.Logger
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
-import kotlinx.coroutines.CoroutineScope
+import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -50,7 +48,7 @@ import java.util.zip.GZIPInputStream
  * be passed to [HttpDataSource.Factory.setDefaultRequestProperties].
  */
 class CustomHttpDataSource private constructor(
-    private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase?,
+    private val refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase?,
     private val userAgent: String?,
     private val connectTimeoutMillis: Int,
     private val readTimeoutMillis: Int,
@@ -61,9 +59,9 @@ class CustomHttpDataSource private constructor(
 ) : BaseDataSource( /* isNetwork= */true),
     HttpDataSource {
 
-    class Factory(mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase) :
+    class Factory(refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase) :
         HttpDataSource.Factory {
-        private var mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase? = null
+        private var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase? = null
         private val defaultRequestProperties: RequestProperties
         private var transferListener: TransferListener? = null
         private var contentTypePredicate: Predicate<String>? = null
@@ -75,7 +73,7 @@ class CustomHttpDataSource private constructor(
 
         /** Creates an instance.  */
         init {
-            this.mediaPlayBackRepositoryUseCase = mediaPlayBackRepositoryUseCase
+            this.refreshUserTokenRepositoryUseCase = refreshUserTokenRepositoryUseCase
             defaultRequestProperties = RequestProperties()
             connectTimeoutMs = DEFAULT_CONNECT_TIMEOUT_MILLIS
             readTimeoutMs = DEFAULT_READ_TIMEOUT_MILLIS
@@ -193,7 +191,7 @@ class CustomHttpDataSource private constructor(
 
         override fun createDataSource(): CustomHttpDataSource {
             val dataSource = CustomHttpDataSource(
-                mediaPlayBackRepositoryUseCase,
+                refreshUserTokenRepositoryUseCase,
                 userAgent,
                 connectTimeoutMs,
                 readTimeoutMs,
@@ -222,8 +220,8 @@ class CustomHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase
-    ) : this( /* userAgent= */mediaPlayBackRepositoryUseCase, null,
+        refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
+    ) : this( /* userAgent= */refreshUserTokenRepositoryUseCase, null,
         DEFAULT_CONNECT_TIMEOUT_MILLIS,
         DEFAULT_READ_TIMEOUT_MILLIS
     )
@@ -231,10 +229,10 @@ class CustomHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
+        refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase,
         userAgent: String?
     ) : this(
-        mediaPlayBackRepositoryUseCase,
+        refreshUserTokenRepositoryUseCase,
         userAgent,
         DEFAULT_CONNECT_TIMEOUT_MILLIS,
         DEFAULT_READ_TIMEOUT_MILLIS
@@ -243,10 +241,10 @@ class CustomHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
+        refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase,
         userAgent: String?, connectTimeoutMillis: Int, readTimeoutMillis: Int
     ) : this(
-        mediaPlayBackRepositoryUseCase,
+        refreshUserTokenRepositoryUseCase,
         userAgent,
         connectTimeoutMillis,
         readTimeoutMillis,  /* allowCrossProtocolRedirects= */
@@ -256,14 +254,14 @@ class CustomHttpDataSource private constructor(
 
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
+        refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase,
         userAgent: String?,
         connectTimeoutMillis: Int,
         readTimeoutMillis: Int,
         allowCrossProtocolRedirects: Boolean,
         defaultRequestProperties: RequestProperties?
     ) : this(
-        mediaPlayBackRepositoryUseCase,
+        refreshUserTokenRepositoryUseCase,
         userAgent,
         connectTimeoutMillis,
         readTimeoutMillis,
@@ -354,7 +352,7 @@ class CustomHttpDataSource private constructor(
                 // Refresh token synchronously in a safe coroutine context
                 runBlocking {
                     val refreshResult = withContext(Dispatchers.Main) {
-                        mediaPlayBackRepositoryUseCase?.refreshToken()
+                        refreshUserTokenRepositoryUseCase?.refreshToken()
                     }
 
                     if (refreshResult is Result.Success) {

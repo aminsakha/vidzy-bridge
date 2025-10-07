@@ -20,7 +20,6 @@ import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -37,7 +36,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.downloader.DownloadConstants
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.META_DATA_KEY
@@ -68,7 +66,6 @@ import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
-import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.downloadStartTime
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.storyRegisterStartTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +86,6 @@ class SingleStoryActivity : BaseActivity() {
         private const val EXTRA_STORY = "story_extra"
         private const val EXTRA_STORY_ID = "story_extra_id"
 
-        var isFirstPlay = true
 
         fun playStory(context: Context?, story: StoryModel) {
             context?.let {
@@ -410,21 +406,13 @@ class SingleStoryActivity : BaseActivity() {
         }
     }
 
-    private fun handleClickOnDownloadStory() {
-        viewModel.startDownloadEvent()
-        downloadStartTime = System.currentTimeMillis()
-
-        downloadAndSaveStory()
-
-    }
-
 
     private fun showConfirmationDialogForDownloading() {
         DialogManager.showConfirmationDialogNewDesign(
             this,
             getString(R.string.single_activity_is_downloading_description),
             onPositive = {
-                downloadAndSaveStory()
+                handleClickOnStartDownload()
             },
             onNegative = {},
             true,
@@ -513,7 +501,7 @@ class SingleStoryActivity : BaseActivity() {
             if (containsKey(EXTRA_STORY)) {
                 viewModel.setStory(getParcelable(EXTRA_STORY)!!)
             } else if (containsKey(EXTRA_STORY_ID)) {
-                viewModel.getOneStory(getLong(EXTRA_STORY_ID))
+                viewModel.loadOnlineStory(getLong(EXTRA_STORY_ID))
             }
         }
     }
@@ -785,10 +773,9 @@ class SingleStoryActivity : BaseActivity() {
         resetPlayer(false)
 
         viewModel.sendPlayStoryEvent()
-        if (isFirstPlay) {
-            viewModel.sendFromEnterToFirstPlayDurationEvent()
-            isFirstPlay = false
-        }
+
+        viewModel.sendFromEnterToFirstPlayDurationEvent()
+
 
         MediaPlaybackService.playStoryInBackground(
             this,
@@ -1050,52 +1037,11 @@ class SingleStoryActivity : BaseActivity() {
      */
     private fun handleClickOnStartDownload() {
         viewModel.startDownloadEvent()
-        downloadStartTime = System.currentTimeMillis()
 
-        downloadAndSaveStory()
+        DownloadForegroundService.resumeDownloadingStory(this, storyModel = viewModel.storyModel)
+
     }
 
-    private fun downloadAndSaveStory() {
-        //todo , move download event to download service
-        viewModel.saveStoryModel()
-
-        //todo  , start download initialization as a static func in download service
-        val downloadIntent =
-            Intent(
-                this@SingleStoryActivity,
-                DownloadForegroundService::class.java
-            )
-
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_COMMAND_KEY,
-            DownloadConstants.DOWNLOAD_COMMAND_START
-        )
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_KEY,
-            viewModel.storyModel
-        )
-
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE,
-            viewModel.downloadSizeLiveData
-        )
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK,
-            viewModel.downloadLinkLiveData
-        )
-        downloadIntent.putExtra(
-            DownloadConstants.DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES,
-            0L
-        )
-
-        // Specify the service type for android 14
-        downloadIntent.putExtra("service_type", "generic")
-
-        ContextCompat.startForegroundService(
-            this@SingleStoryActivity,
-            downloadIntent
-        )
-    }
 
     private fun showConfirmationDialog() {
         DialogManager.showConfirmationDialogNewDesign(

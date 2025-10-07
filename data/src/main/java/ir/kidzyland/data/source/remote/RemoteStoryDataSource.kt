@@ -1,8 +1,6 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzy.logger.Logger
-import ir.kidzyland.data.BuildConfig
-import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
@@ -20,23 +18,22 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.BannerType
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.HLSItem
+import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
-import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.HomeTagTree
-import retrofit2.HttpException
-import java.net.HttpURLConnection
+import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
     private val tagTreeApiService: TagTreeApiService,
     private val bannerApiService: BannerApiService,
-    private val authApiService: AuthApiService,
     private val storyPreferences: StoryPreferences,
     private val cacher: Cacher,
     private val cachedStoryDataSource: CachedStoryDataSource,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase
 ) {
 
 
@@ -48,43 +45,6 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-
-    suspend fun refreshToken(storyPreferences: StoryPreferences): Result<String> {
-        if (!storyPreferences.isUserLoggedIn() && BuildConfig.FLAVOR == "playstore") {
-            return Result.Success(BuildConfig.GUEST_TOKEN)
-        }
-        if (storyPreferences.refreshToken.isNullOrEmpty()) {
-            return Result.Error(Error.Unknown)
-        }
-
-        if (!storyPreferences.isTokenExpired()) {
-            return Result.Success(storyPreferences.userToken.toString())
-        }
-
-        return when (
-            val response =
-                storyPreferences.refreshToken?.let { authApiService.refreshToken(it) }
-        ) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult.let {
-                    storyPreferences.apply {
-                        updateToken(it?.accessToken, it?.refreshToken)
-                    }
-                    return it?.let {
-                        Result.Success(it.accessToken)
-                    } ?: kotlin.run {
-                        Result.Error(Error.EmptyResult)
-                    }
-
-
-                }
-            }
-
-            else -> {
-                Result.Error(Error.NotLoggedIn)
-            }
-        }
-    }
 
     /**
      * Get stories list page by page
@@ -172,13 +132,16 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getStory(
         entityId: Long,
     ): Result<SingleStory> {
-        return when (val response = getSingleStoryResponseByAuthStatus(entityId)) {
+        return when (val response = getSingleStory(entityId)) {
             is NetworkResponse.Success -> {
 
                 val storyItem = response.body.singleResult ?: return Result.Error(Error.NotFound)
                 if (storyItem.customFields?.audioFile == null) return Result.Error(Error.NotFound)
 
-                return Result.Success(storyItem.toDomain())
+                val downloadState =
+                    downloadRepositoryUseCase.getDownloadedStory(storyItem.entityId)?.downloadState
+
+                return Result.Success(storyItem.toDomain(downloadState = downloadState))
 
             }
 
@@ -193,34 +156,6 @@ class RemoteStoryDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
-        }
-    }
-
-    suspend fun registerStory(
-        entityId: Long,
-    ): Result<StreamItem> {
-        return when (
-            val response = storyApiService.registerStory(entityId)
-        ) {
-            is NetworkResponse.Success -> {
-
-                val singleResult =
-                    response.body.singleResult ?: return Result.Error(Error.EmptyResult)
-                if (singleResult.progressiveLink == null) return Result.Error(Error.EmptyResult)
-
-                return Result.Success(singleResult.toDomain())
-            }
-
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
         }
     }
 
@@ -431,7 +366,7 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
-    private suspend fun getSingleStoryResponseByAuthStatus(
+    private suspend fun getSingleStory(
         entityId: Long,
     ): GenericResponse<StoryItem> {
         return storyApiService.getSingleStory(entityId)
@@ -697,13 +632,19 @@ class RemoteStoryDataSource @Inject constructor(
             )
         ) {
             is NetworkResponse.Success -> {
-                val stories = response.body.result
-                stories?.let { items ->
-                    val mappedItems = items.map { it.toDomain() }
-                    return Result.Success(mappedItems)
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
+                val stories = response.body.result ?: return Result.Error(Error.EmptyResult)
+                val downloadedEntityIds = downloadRepositoryUseCase.getAllDownloadedEntityIds()
+
+                val mappedItems = stories.map {
+                    it.toDomain(
+                        calculateDownloadState(
+                            it.entityId,
+                            downloadedEntityIds
+                        )
+                    )
                 }
+                return Result.Success(mappedItems)
+
             }
 
             is NetworkResponse.ApiError -> {
@@ -722,6 +663,13 @@ class RemoteStoryDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    private fun calculateDownloadState(
+        entityId: Long,
+        downloadedEntityIds: List<Long>
+    ): DownloadState? {
+        return if (downloadedEntityIds.contains(entityId)) DownloadState.DOWNLOAD_COMPLETED else null
     }
 
     suspend fun getAllCollectionByAuthStatus(
@@ -768,31 +716,6 @@ class RemoteStoryDataSource @Inject constructor(
             else -> {
                 Result.Error(Error.Unknown)
             }
-        }
-    }
-
-    suspend fun getNewChunk(url: String, range: String): Result<ByteArray> {
-        return try {
-            val response =
-                storyApiService.progressive(url, range, storyPreferences.userToken)
-                    .byteStream().readBytes()
-
-            if (response.isNotEmpty()) {
-                Result.Success(response)
-            } else {
-                Result.Error(Error.EmptyResult)
-            }
-        } catch (e: Exception) {
-            if (e is HttpException) {
-                when (e.code()) {
-                    410 -> Result.Error(Error.NotFound)
-                    401 -> Result.Error(Error.TokenExpired)
-                    else -> Result.Error(Error.Unknown)
-                }
-            }
-            Logger.d("DOWNLOAD", "Exception =$e , ${e.message} = ${e.cause}")
-
-            Result.Error(Error.Unknown)
         }
     }
 

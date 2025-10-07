@@ -14,6 +14,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -55,9 +56,9 @@ class ProfileActivity : BaseActivity() {
 
     private val viewModel: ProfileViewModel by viewModels()
 
-    private var downloadingStoryModel: StoryModel? = null
-
-    private val rowItemCount = 6
+    private val rowItemCount by lazy {
+        resources.getInteger(R.integer.profile_row_item_count)
+    }
 
     private var authorizedChildrenHolderIsClosed: Boolean = true
 
@@ -74,8 +75,6 @@ class ProfileActivity : BaseActivity() {
     private fun initViews() = with(binding) {
 
         initFavouritesViews()
-
-        initDownloadsViews()
 
         btnLogout.setStoryClickListener { showConfirmLogoutDialog() }
 
@@ -279,24 +278,16 @@ class ProfileActivity : BaseActivity() {
                 }
 
                 is UiState.Error -> {
-                    state.getErrorEventOrNull()?.showToast(this)
+                    if (state.error is Error.EmptyResult)
+                        showEmptyDownloadsState()
+                    else
+                        state.getErrorEventOrNull()?.showToast(this)
                 }
 
                 else -> {}
             }
         }
 
-        viewModel.downloadLinkLiveData.observe(this)
-        { downloadLink ->
-            downloadLink?.let {
-                downloadingStoryModel?.let {
-                    it.downloadLink = downloadLink
-                    downloadingStoryModel = it
-                    resumeDownloadingStory(downloadingStoryModel!!)
-                    downloadingStoryModel = null
-                }
-            }
-        }
     }
 
     override fun onResume() {
@@ -517,7 +508,46 @@ class ProfileActivity : BaseActivity() {
     /**
      * download
      */
-    private fun initDownloadsViews() = with(binding) {
+    private fun showDeleteConfirmationDialog(story: StoryModel) {
+        DialogManager.showConfirmationDialogNewDesign(
+            this@ProfileActivity,
+            resources.getString(R.string.delete_story),
+            onPositive = {
+                viewModel.viewModelScope.launch {
+                    viewModel.deleteDownloadedStory(story)
+                }
+            },
+            onNegative = {},
+            true,
+            nightMode = isNightMode()
+        )
+    }
+
+    private fun showDownloadsActivity() {
+        DownloadActivity.showDownloadStores(
+            this
+        )
+    }
+
+    private fun handleDownloadsData(stories: MutableList<StoryModel>) = with(binding) {
+        if (stories.isEmpty()) {
+            // Handle empty state
+            showEmptyDownloadsState()
+            return@with
+        }
+
+        // Show/hide "more downloads" indicator based on item count
+        if (stories.size < rowItemCount) {
+            moreDownloadsIcon.gone()
+            moreDownloadsTextView.gone()
+        }
+
+        //init download adapter
+        setupDownloadsRecyclerView(stories)
+
+    }
+
+    private fun setupDownloadsRecyclerView(stories: MutableList<StoryModel>) = with(binding) {
         val layoutManager =
             LinearLayoutManager(this@ProfileActivity, LinearLayoutManager.HORIZONTAL, true)
         downloadsRecyclerView.layoutManager = layoutManager
@@ -531,7 +561,7 @@ class ProfileActivity : BaseActivity() {
                 )) / rowItemCount
             downloadsRecyclerView.adapter =
                 ProfileDownloadedStoriesAdapter(
-                    itemWidth, objects = arrayListOf(), onClick = { story ->
+                    itemWidth, objects = stories, onClick = { story ->
                         StoryDetailsActivity.showStory(
                             this@ProfileActivity,
                             story,
@@ -539,70 +569,38 @@ class ProfileActivity : BaseActivity() {
                             submitted = story.submitted
                         )
                     }, onDeleteClicked = { story ->
-                        DialogManager.showConfirmationDialogNewDesign(
-                            this@ProfileActivity,
-                            resources.getString(R.string.delete_story),
-                            onPositive = {
-                                viewModel.viewModelScope.launch {
-                                    viewModel.deleteDownloadedStory(story)
-                                }
-                            },
-                            onNegative = {},
-                            true,
-                            nightMode = isNightMode()
-                        )
+                        showDeleteConfirmationDialog(story)
                     },
                     onPauseDownloadClicked = { story ->
-                        if (isMyServiceRunning(DownloadForegroundService::class.java))
-                            pauseStoryDownloading(storyModel = story)
-                        else {
-                            updateLinkAndGetReadyToResume(story)
-                        }
+                        handleClickForPausingDownload(story)
                     },
                     onResumeDownloadClicked = { story ->
-                        updateLinkAndGetReadyToResume(story)
+                        DownloadForegroundService.resumeDownloadingStory(
+                            this@ProfileActivity,
+                            story
+                        )
                     }, totalSlots = rowItemCount
                 )
         }
-    }
 
-    private fun pauseStoryDownloading(storyModel: StoryModel) {
-        DownloadForegroundService.pauseStoryDownloading(this, storyModel)
-    }
-
-    private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
-        downloadingStoryModel = storyModel
-        viewModel.registerStory(storyModel.entityId)
-    }
-
-    private fun resumeDownloadingStory(storyModel: StoryModel) {
-        DownloadForegroundService.resumeDownloadingStory(this, storyModel)
-    }
-
-    private fun showDownloadsActivity() {
-        DownloadActivity.showDownloadStores(
-            this
-        )
-    }
-
-    private fun handleDownloadsData(stories: MutableList<StoryModel>) {
-        if (stories.isNotEmpty()) {
-            binding.downloadsRecyclerView.adapter?.let {
-                (it as ProfileDownloadedStoriesAdapter).clear()
-                (it as ProfileDownloadedStoriesAdapter).addAll(
-                    stories
-                )
-            }
-        } else {
-            binding.moreDownloadsIcon.gone()
-            binding.moreDownloadsTextView.gone()
-            binding.downloadsRecyclerView.fade()
-            binding.noDownloadsImageView.show()
+        downloadsRecyclerView.adapter?.let {
+            (it as ProfileDownloadedStoriesAdapter).clear()
+            it.addAll(
+                stories
+            )
         }
-        if (stories.size < rowItemCount) {
-            binding.moreDownloadsIcon.gone()
-            binding.moreDownloadsTextView.gone()
-        }
+    }
+
+    private fun showEmptyDownloadsState() = with(binding) {
+        moreDownloadsIcon.gone()
+        moreDownloadsTextView.gone()
+        downloadsRecyclerView.fade()
+        noDownloadsImageView.show()
+    }
+
+    private fun handleClickForPausingDownload(story: StoryModel) {
+        if (isMyServiceRunning(DownloadForegroundService::class.java))
+            DownloadForegroundService.pauseStoryDownloading(this, story)
     }
 
 
