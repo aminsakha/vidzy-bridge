@@ -9,12 +9,6 @@ object DownloadConstants {
     const val DOWNLOAD_COMMAND_KEY = "download_command_key"
     const val DOWNLOAD_STORY_MODEL_KEY = "download_story_model"
 
-    /**fields **/
-
-    const val DOWNLOAD_STORY_MODEL_DOWNLOAD_SIZE = "downloadSize"
-    const val DOWNLOAD_STORY_MODEL_DOWNLOAD_LINK = "downloadLink"
-    const val DOWNLOAD_STORY_MODEL_DOWNLOADED_BYTES = "downloaded_bytes"
-    const val DOWNLOAD_STORY_MODEL_DOWNLOAD_STATE = "download_state"
 
 
     /**

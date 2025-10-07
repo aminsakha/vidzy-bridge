@@ -2,13 +2,8 @@ package ir.kidzyland.domain.usecases
 
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.BannerType
-import ir.kidzyland.domain.models.DownloadLicense
-import ir.kidzyland.domain.models.DownloadResponse
-import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
 import ir.kidzyland.domain.repositories.IStoryRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
@@ -16,9 +11,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
     /**
      * Token
      */
-    fun getToken(): String? = iStoryRepository.getToken()
-
-    suspend fun refreshToken() = iStoryRepository.refreshToken()
 
     fun getAllAudioStories(page: Int, pageSize: Int, query: String?, tags: List<String>?) =
         iStoryRepository.getAllAudioStories(page, pageSize, query, tags)
@@ -32,10 +24,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
         iStoryRepository.searchForStory(page, pageSize, storyName)
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
-
-    suspend fun getDownloadLink(entityId: Long) = iStoryRepository.registerStory(entityId)
-
-    suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
 
     suspend fun getSuggestedStories(storyId: Long) =
         iStoryRepository.getSuggestedStories(storyId)
@@ -76,59 +64,12 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getBanners(type: BannerType) = iStoryRepository.getBanners(type)
 
-    suspend fun saveDownloadingStory(singleStory: SingleStory) {
-        iStoryRepository.saveDownloadingStory(singleStory)
-    }
-
-    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean =
-        iStoryRepository.updateAsIsDownloadingStory(singleStory)
-
-    fun updateAsPausedStory(singleStory: SingleStory): Boolean =
-        iStoryRepository.updateAsPausedStory(singleStory)
-
-    operator fun invoke(): Flow<List<SingleStory>> =
-        iStoryRepository.getAllDownloadedStories()
-
-    suspend fun isStoryExist(entityId: Long): Boolean = iStoryRepository.isStoryExist(entityId)
-
-    suspend fun isDownloadedStory(entityId: Long): Boolean = iStoryRepository.isDownloadedStory(entityId)
-
-    suspend fun checkStoryAllowedToDownload(): DownloadLicense {
-        return iStoryRepository.checkStoryAllowedToDownload()
-    }
-
-    suspend fun getStoryDownloadState(entityId: Long) : Result<DownloadState> = iStoryRepository.getStoryDownloadState(entityId)
-
-    suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
-        return iStoryRepository.deleteDownloadedStory(story)
-    }
-
-    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
-        iStoryRepository.updateDownloadLimitCount(freeDownloadLimitCount)
-    }
-
-    fun getFreeDownloadLimitCount(): Int {
-        return iStoryRepository.getFreeDownloadLimitCount()
-    }
-
     fun updateUserChangedSliderTimerCount(timerCount: Int?) {
         iStoryRepository.updateUserChangedSliderTimerCount(timerCount)
     }
 
     fun getUserChangedSliderTimerCount(): Int {
         return iStoryRepository.getUserChangedSliderTimerCount()
-    }
-
-    suspend fun downloadStoryFile(
-        singleStory: SingleStory,
-        downloadRange: Int,
-        tryAgainCount: Int,
-    ): Flow<Result<DownloadResponse>> {
-        return iStoryRepository.downloadStoryFile(singleStory, downloadRange, tryAgainCount)
-    }
-
-    suspend fun getDownloadedStory(entityId: Long): SingleStory? {
-        return iStoryRepository.getDownloadedStory(entityId)
     }
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {

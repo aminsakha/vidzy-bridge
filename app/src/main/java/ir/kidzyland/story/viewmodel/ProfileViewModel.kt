@@ -9,20 +9,18 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import toDomain
 import javax.inject.Inject
 
@@ -39,7 +36,7 @@ class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -81,7 +78,6 @@ class ProfileViewModel @Inject constructor(
         MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
     val downloadsState: StateFlow<UiState<List<StoryModel>>> =
         _downloadsState.asStateFlow()
-    var downloadLinkLiveData: MutableLiveData<String?> = MutableLiveData()
 
 
     val pageState: MutableLiveData<ProfileState> = MutableLiveData()
@@ -296,15 +292,19 @@ class ProfileViewModel @Inject constructor(
     private fun getDownloadedStories() {
 
         _downloadsState.value = UiState.Loading
-        storyRepositoryUseCase.invoke().onEach { list ->
-            _downloadsState.value = UiState.Data(list.map {
-                it.toPresentation()
-            }.toMutableList())
+        downloadRepositoryUseCase.getAllDownloadStories().onEach { result ->
+            when (result) {
+                is Result.Success -> _downloadsState.value =
+                    UiState.Data(result.data.map { it.toPresentation() })
+
+                is Result.Error -> _downloadsState.value = UiState.Error(result.error)
+            }
+
         }.launchIn(viewModelScope)
     }
 
     suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
-        if (storyRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
+        if (downloadRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
             story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
             resetDownloadedData()
             return true
@@ -312,46 +312,10 @@ class ProfileViewModel @Inject constructor(
         return false
     }
 
-    fun resetDownloadedData() {
+    private fun resetDownloadedData() {
         getDownloadedStories()
     }
 
-    fun registerStory(entityId: Long) {
-        viewModelScope.launch {
-
-            when (val result = storyRepositoryUseCase.getDownloadLink(entityId)) {
-                is Result.Success -> {
-
-                    result.data.let { streamItem ->
-                        if (TextUtils.isEmpty(streamItem.link)) {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
-                            return@launch
-                        }
-                        downloadLinkLiveData.value = streamItem.link
-                    }
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        Error.NotFound -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error_not_found))
-                        }
-
-                        Error.AccessDenied -> {
-                        }
-
-                        Error.Internet -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.story_play_source_error))
-                        }
-
-                        else -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.download_story_error))
-                        }
-                    }
-                }
-            }
-        }
-    }
 
     private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
         eventManager.deleteDownloadedStoryEvent(entityId, title)

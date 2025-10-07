@@ -6,6 +6,15 @@ import ir.kidzyland.domain.models.User
 
 interface IAuthRepository {
 
+    /**
+     * token
+     */
+
+    fun getToken(): String?
+
+    suspend fun refreshToken(): Result<String>
+
+
     suspend fun getSavesMobileNumber(): String?
 
     suspend fun requestOTPForParent(mobileNumber: String): Result<Int>
@@ -23,4 +32,5 @@ interface IAuthRepository {
     ): Result<String>
 
     suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>>
+
 }

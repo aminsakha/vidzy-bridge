@@ -9,6 +9,7 @@ import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.api.CampaignApiService
 import ir.kidzyland.data.api.CrashApiService
+import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.api.PostApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.api.RefreshTokenApiService
@@ -208,6 +209,12 @@ object NetworkModule {
     @Singleton
     fun provideBannerApiService(@CommonRetrofit retrofit: Retrofit): BannerApiService {
         return retrofit.create(BannerApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideDownloadApiService(@CommonRetrofit retrofit: Retrofit): DownloadApiService {
+        return retrofit.create(DownloadApiService::class.java)
     }
 
 }

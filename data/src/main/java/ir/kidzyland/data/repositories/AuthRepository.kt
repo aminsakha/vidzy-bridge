@@ -48,4 +48,12 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     ): Result<List<User>> {
         return authDataSource.getAuthorizedChildren(isLoginProcess)
     }
+
+    override fun getToken(): String? {
+        return authDataSource.getToken()
+    }
+
+    override suspend fun refreshToken(): Result<String> {
+        return authDataSource.refreshToken()
+    }
 }

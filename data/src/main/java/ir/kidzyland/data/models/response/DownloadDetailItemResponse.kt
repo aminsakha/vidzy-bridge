@@ -1,6 +1,6 @@
 package ir.kidzyland.data.models.response
 
-data class StreamItemResponse(
+data class DownloadDetailItemResponse(
     val progressiveLink: String?,
     val size: Long,
 )

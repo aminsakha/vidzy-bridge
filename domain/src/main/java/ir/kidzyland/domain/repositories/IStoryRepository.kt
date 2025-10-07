@@ -4,24 +4,14 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.DownloadLicense
-import ir.kidzyland.domain.models.DownloadResponse
-import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.HLSItem
+import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.StoryRateReport
-import ir.kidzyland.domain.models.StreamItem
-import ir.kidzyland.domain.models.HomeTagTree
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
 
-    /**
-     * Token
-     */
-    fun getToken(): String?
-
-    suspend fun refreshToken(): Result<String>
 
     suspend fun createUserStoryInfo(
         entityId: Long,
@@ -49,10 +39,6 @@ interface IStoryRepository {
 
 
     suspend fun getSingleStory(entityId: Long): Result<SingleStory>
-
-    suspend fun getDownloadedStory(entityId: Long): SingleStory?
-
-    suspend fun registerStory(entityId: Long): Result<StreamItem>
 
     suspend fun registerStoryHLS(entityId: Long): Result<HLSItem>
 
@@ -88,32 +74,6 @@ interface IStoryRepository {
     fun getAllCollections(
     ): Flow<Result<List<Collection>>>
 
-    fun updateAsIsDownloadingStory(singleStory: SingleStory): Boolean
-
-    fun updateAsPausedStory(singleStory: SingleStory): Boolean
-
-    fun getAllDownloadedStories(): Flow<List<SingleStory>>
-
-    fun updateStoryDownloadedBytes(entityId: Long, downloadedBytes: Int): Boolean
-
-    suspend fun isStoryExist(entityId: Long): Boolean
-
-    suspend fun isDownloadedStory(entityId: Long): Boolean
-
-    suspend fun saveDownloadingStory(singleStory: SingleStory)
-
-    suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean
-
-    suspend fun isStoryAllowedToDownload(): Boolean
-
-    suspend fun checkStoryAllowedToDownload(): DownloadLicense
-
-    suspend fun cleanDownloadData()
-
-    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?)
-
-    fun getFreeDownloadLimitCount(): Int
-
     fun updateUserChangedSliderTimerCount(timerCount: Int?)
 
     fun getUserChangedSliderTimerCount(): Int
@@ -122,12 +82,6 @@ interface IStoryRepository {
 
     suspend fun getRatingReportByStoryId(storyId: Long): Result<StoryRateReport>
 
-    suspend fun downloadStoryFile(
-        singleStory: SingleStory, downloadRange: Int,
-        tryAgainCount: Int,
-    ): Flow<Result<DownloadResponse>>
-
     fun getAllSubmittedStories(page: Int, pageSize: Int): Flow<Result<List<SingleStory>>>
 
-    suspend fun getStoryDownloadState(entityId: Long): Result<DownloadState>
 }

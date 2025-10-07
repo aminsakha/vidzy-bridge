@@ -43,7 +43,6 @@ class DownloadActivity : BaseActivity() {
 
     private val viewModel: DownloadViewModel by viewModels()
     private lateinit var binding: ActivityDownloadBinding
-    private var downloadingStoryModel: StoryModel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,7 +80,10 @@ class DownloadActivity : BaseActivity() {
                         handleClickOnDownloadingStory(story)
                     },
                     onResumeDownloadClicked = { story ->
-                        updateLinkAndGetReadyToResume(story)
+                        DownloadForegroundService.resumeDownloadingStory(
+                            this@DownloadActivity,
+                            story
+                        )
                     }
                 )
 
@@ -149,17 +151,6 @@ class DownloadActivity : BaseActivity() {
             else
                 hideNoData()
         }
-
-        viewModel.downloadLinkLiveData.observe(this) { downloadLink ->
-            downloadLink?.let {
-                downloadingStoryModel?.let {
-                    it.downloadLink = downloadLink
-                    downloadingStoryModel = it
-                    resumeDownloadingStory(downloadingStoryModel!!)
-                    downloadingStoryModel = null
-                }
-            }
-        }
     }
 
     private fun showInternetError() {
@@ -202,9 +193,9 @@ class DownloadActivity : BaseActivity() {
 
     private fun handleClickOnDownloadingStory(story: StoryModel) {
         if (isMyServiceRunning(DownloadForegroundService::class.java))
-            pauseStoryDownloading(storyModel = story)
+            DownloadForegroundService.pauseStoryDownloading(this, story)
         else {
-            updateLinkAndGetReadyToResume(story)
+            DownloadForegroundService.resumeDownloadingStory(this, story)
         }
     }
 
@@ -228,19 +219,6 @@ class DownloadActivity : BaseActivity() {
             true,
             nightMode = isNightMode()
         )
-    }
-
-    private fun pauseStoryDownloading(storyModel: StoryModel) {
-        DownloadForegroundService.pauseStoryDownloading(this, storyModel)
-    }
-
-    private fun updateLinkAndGetReadyToResume(storyModel: StoryModel) {
-        downloadingStoryModel = storyModel
-        viewModel.getDownloadLink(storyModel.entityId)
-    }
-
-    private fun resumeDownloadingStory(storyModel: StoryModel) {
-        DownloadForegroundService.resumeDownloadingStory(this, storyModel)
     }
 
     override fun onResume() {
