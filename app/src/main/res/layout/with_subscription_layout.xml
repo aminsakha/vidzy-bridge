@@ -84,7 +84,7 @@
         android:elevation="2dp"
         android:visibility="visible"
         android:textColor="@color/green_500"
-        android:text="فعال"
+        android:text="@string/profile_activity_subscription_status_active"
         app:layout_constraintBottom_toBottomOf="@id/subscriptionName"
         app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
         app:layout_constraintTop_toTopOf="@id/subscriptionName" />

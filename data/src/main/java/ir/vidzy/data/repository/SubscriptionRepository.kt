@@ -1,5 +1,6 @@
 package ir.vidzy.data.repository
 
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
@@ -9,6 +10,9 @@ import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class SubscriptionRepository @Inject constructor(private val subscriptionDataSource: SubscriptionDataSource) :
@@ -128,6 +132,17 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
     override fun isZypodCollaborationSubscription(): Boolean {
         return subscriptionDataSource.isZypodCollaborationSubscription()
     }
+
+
+    override fun getActiveSubscriptionOfUser(needUpdate: Boolean): Flow<Result<PurchasedSubscription>> =
+        flow {
+            val cachedSubscription = subscriptionDataSource.getCachedSubscriptionStatus()
+            emit(cachedSubscription)
+            if (needUpdate) {
+                val updatedSubscription = subscriptionDataSource.getActiveSubscriptionOfUserInfo()
+                emit(updatedSubscription)
+            }
+        }
 
 
 }

@@ -16,7 +16,9 @@ import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -80,6 +82,41 @@ fun FragmentActivity.showFragment(
     )
     fragmentTransition.commit()
 }
+
+
+fun FragmentActivity.switchFragment(
+    fragment: Fragment,
+    @IdRes containerViewId: Int,
+    hasAnim: Boolean = true,
+    tag: String = fragment::class.java.simpleName
+) {
+    val transaction = supportFragmentManager.beginTransaction()
+
+    if (hasAnim) {
+        transaction.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+    }
+
+    // Hide all fragments in the container
+    supportFragmentManager.fragments.forEach { f ->
+        if (f.isAdded && f.id == containerViewId) {
+            transaction.setMaxLifecycle(f, Lifecycle.State.STARTED)
+            transaction.hide(f)
+        }
+    }
+
+    // Show or add the target fragment
+    val existingFragment = supportFragmentManager.findFragmentByTag(tag)
+    if (existingFragment == null) {
+        transaction.add(containerViewId, fragment, tag)
+    } else {
+        transaction.show(existingFragment)
+        transaction.setMaxLifecycle(existingFragment, Lifecycle.State.RESUMED)
+    }
+
+    transaction.commit()
+}
+
+
 
 
 /**

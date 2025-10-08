@@ -239,6 +239,10 @@ fun PurchaseHistory.toPresentation(): PurchaseHistoryModel {
     )
 }
 
+fun PurchasedSubscription.toPresentation(): PurchasedSubscriptionModel {
+    return PurchasedSubscriptionModel(isConfirm, remained, name)
+}
+
 
 /**
  * Update

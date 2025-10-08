@@ -1,5 +1,6 @@
 package ir.vidzy.app.view.activity
 
+import UiState
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,7 +10,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -18,6 +18,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
@@ -32,9 +33,8 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -82,6 +82,7 @@ class ProfileFragment : BaseFragment() {
 
     override fun onResume() {
         super.onResume()
+        Logger.d("profileState", "onresume called ")
         viewModel.getChildProfile()
         viewModel.updateActiveSubscriptionStatus()
         viewModel.initializeBackgroundMusicState(context)
@@ -224,33 +225,20 @@ class ProfileFragment : BaseFragment() {
             changeStateOfBgSongImage(isMute)
         }
 
-        viewModel.subscriptionTimeEnds.observe(viewLifecycleOwner) { timeEnd ->
-            if (viewModel.userHasSubscription(timeEnd)) {
-                handleWithSubscriptionUserStatus()
-            } else {
-                handleWithOutSubscriptionStatus()
-            }
-        }
-
-        viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
+        viewModel.remainTimerModel.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
                 binding.withSubscriptionLayout.timerWidget.timerProgramCountdown.startCountDown(
                     remainTimer.getTimeMilSec()
                 )
-
-                lifecycleScope.launch {
-                    delay(1000)
-                    viewModel.decreaseRemainingTimer()
-                }
             } else {
-                binding.withSubscriptionLayout.timerWidget.root.gone()
+                showWithOutSubscriptionStatus()
             }
         }
 
-        viewModel.purchasedSubscriptionName.observe(viewLifecycleOwner) {
-            binding.withSubscriptionLayout.subscriptionName.text = it
-            binding.withSubscriptionLayout.purchaseState.show()
+        viewModel.subscriptionState.observe(viewLifecycleOwner) {
+            handleSubscriptionState(it)
         }
+
 
         viewModel.messageEvent.observe(viewLifecycleOwner) { messageEvent ->
             activity?.let {
@@ -330,7 +318,10 @@ class ProfileFragment : BaseFragment() {
 
         userAvatar.loadAvatar(viewModel.getUserAvatar())
         if (viewModel.getUserAge() > 0) {
-            userAgeTextView.text = viewModel.getUserAge().toString() + " ساله "
+            userAgeTextView.text = buildString {
+                append(viewModel.getUserAge().toString())
+                append(getString(R.string.activity_profile_user_age_suffix))
+            }
             userAgeTextView.show()
         } else {
             userAgeTextView.gone()
@@ -515,7 +506,7 @@ class ProfileFragment : BaseFragment() {
      * subscription status
      */
 
-    private fun handleWithOutSubscriptionStatus() = with(binding) {
+    private fun showWithOutSubscriptionStatus() = with(binding) {
         withSubscriptionLayout.root.gone()
         withoutSubscriptionLayout.root.show()
         profileScrollViewHolder.topToBottomOf(
@@ -528,40 +519,75 @@ class ProfileFragment : BaseFragment() {
         )
     }
 
-    private fun handleWithSubscriptionUserStatus() = with(binding) {
-        val isZypodSubscription = viewModel.isZypodCollaborationSubscription()
-        withSubscriptionLayout.root.show()
-        withoutSubscriptionLayout.root.gone()
-        profileScrollViewHolder.topToBottomOf(
-            userFavouritesHolder,
-            withSubscriptionLayout.root
-        )
-        profileScrollViewHolder.topToBottomOf(
-            noFavouritesHolder,
-            withSubscriptionLayout.root
-        )
+    private fun showWithSubscriptionUserStatus(subscriptionModel: PurchasedSubscriptionModel) =
+        with(binding) {
+            val isZypodSubscription = subscriptionModel.isZypodGift()
+            withSubscriptionLayout.root.show()
+            withoutSubscriptionLayout.root.gone()
+            binding.withSubscriptionLayout.subscriptionName.text = subscriptionModel.name
+            profileScrollViewHolder.topToBottomOf(
+                userFavouritesHolder,
+                withSubscriptionLayout.root
+            )
+            profileScrollViewHolder.topToBottomOf(
+                noFavouritesHolder,
+                withSubscriptionLayout.root
+            )
 
-        if (isZypodSubscription) {
-            withSubscriptionLayout.timerWidget.root.gone()
-            zypodCollaborationSubscription.root.show()
-            profileScrollViewHolder.topToBottomOf(
-                withSubscriptionLayout.root,
-                zypodCollaborationSubscription.root
-            )
-            profileScrollViewHolder.topToBottomOf(
-                withSubscriptionLayout.root,
-                zypodCollaborationSubscription.root
-            )
-        } else {
-            profileScrollViewHolder.topToBottomOf(
-                withSubscriptionLayout.root,
-                userInformationHolder
-            )
-            profileScrollViewHolder.topToBottomOf(
-                withSubscriptionLayout.root,
-                userInformationHolder
-            )
-            zypodCollaborationSubscription.root.gone()
+            if (isZypodSubscription) {
+                showZypodSubscriptionView()
+            } else {
+                showNoneZypodSubscriptionView()
+            }
+        }
+
+    private fun showNoneZypodSubscriptionView() = with(binding) {
+        profileScrollViewHolder.topToBottomOf(
+            withSubscriptionLayout.root,
+            userInformationHolder
+        )
+        profileScrollViewHolder.topToBottomOf(
+            withSubscriptionLayout.root,
+            userInformationHolder
+        )
+        zypodCollaborationSubscription.root.gone()
+    }
+
+    private fun showZypodSubscriptionView() = with(binding) {
+        withSubscriptionLayout.timerWidget.root.gone()
+        zypodCollaborationSubscription.root.show()
+        profileScrollViewHolder.topToBottomOf(
+            withSubscriptionLayout.root,
+            zypodCollaborationSubscription.root
+        )
+        profileScrollViewHolder.topToBottomOf(
+            withSubscriptionLayout.root,
+            zypodCollaborationSubscription.root
+        )
+    }
+
+    private fun handleSubscriptionState(subscriptionState: UiState<PurchasedSubscriptionModel>) {
+        when (subscriptionState) {
+            is UiState.Data -> {
+                val subscriptionModel = subscriptionState.data
+                if (subscriptionModel.hasSubscription()) {
+                    showWithSubscriptionUserStatus(subscriptionModel)
+                } else {
+                    showWithOutSubscriptionStatus()
+                }
+            }
+
+            is UiState.Error -> {
+                if (subscriptionState.error is Error.EmptyResult) {
+                    showWithOutSubscriptionStatus()
+                } else {
+                    // show try again
+                }
+            }
+
+            else -> {
+                //do nothing
+            }
         }
     }
 

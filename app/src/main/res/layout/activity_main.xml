@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:animateLayoutChanges="true">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#4E1F9A"
-        android:scaleType="centerCrop" />
+    <include
+        layout="@layout/bg_page_layout"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <FrameLayout
         android:id="@+id/homeContentFrame"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:paddingBottom="@dimen/margin_padding_xLarge"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/menuShowItemsShadow"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -85,11 +86,12 @@
                 app:srcCompat="@drawable/ic_profile" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/btnShowProfileTextView"
                 style="@style/Text.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
-                android:text="پروفایل"
+                android:text="@string/activity_main_profile_tittle"
                 app:layout_constraintLeft_toLeftOf="@id/btnShowProfile"
                 app:layout_constraintRight_toRightOf="@id/btnShowProfile"
                 app:layout_constraintTop_toBottomOf="@id/btnShowProfile" />
@@ -104,11 +106,12 @@
                 app:srcCompat="@drawable/ic_home" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/btnShowHomeTextView"
                 style="@style/Text.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
-                android:text="خانه"
+                android:text="@string/activity_main_home_tittle"
                 app:layout_constraintLeft_toLeftOf="@id/btnShowHome"
                 app:layout_constraintRight_toRightOf="@id/btnShowHome"
                 app:layout_constraintTop_toBottomOf="@id/btnShowHome" />
@@ -124,11 +127,12 @@
                 app:srcCompat="@drawable/ic_download" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/btnShowDownloadsTextView"
                 style="@style/Text.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
-                android:text="دانلودها"
+                android:text="@string/activity_main_downloads_tittle"
                 app:layout_constraintLeft_toLeftOf="@id/btnShowDownloads"
                 app:layout_constraintRight_toRightOf="@id/btnShowDownloads"
                 app:layout_constraintTop_toBottomOf="@id/btnShowDownloads" />
