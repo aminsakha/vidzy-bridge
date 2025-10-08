@@ -54,8 +54,8 @@ class SingleVideoViewModel @Inject constructor(
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
 
 
-    val needTryAgainToWatch: MutableLiveData<Boolean> = MutableLiveData()
-    val needPremiumSubscriptionToWatch: MutableLiveData<Boolean> = MutableLiveData()
+    private val needTryAgainToWatch: MutableLiveData<Boolean> = MutableLiveData()
+    private val needPremiumSubscriptionToWatch: MutableLiveData<Boolean> = MutableLiveData()
 
     // MediatorLiveData to combine A and B
     val userCanWatch = MediatorLiveData<Pair<Boolean?, Boolean?>>().apply {
@@ -159,7 +159,7 @@ class SingleVideoViewModel @Inject constructor(
         relativeVideos.value?.clear()
 
 
-        checkWatchingAndGetRelativeVideos()
+        getRelativeVideosAndUserActivity()
         enterSinglePage(videoModel.title)
 
     }
@@ -205,9 +205,8 @@ class SingleVideoViewModel @Inject constructor(
      * Relative videos
      */
 
-    fun checkWatchingAndGetRelativeVideos() {
+    private fun getRelativeVideosAndUserActivity() {
         viewModelScope.launch {
-            userCanWatch()
             getRelativeVideos()
             getActivityInfo()
         }
@@ -252,33 +251,26 @@ class SingleVideoViewModel @Inject constructor(
     /**
      * play
      */
-    fun userCanWatch() {
+    private fun userCanWatch() {
 
         startLoading()
         videoModel?.let { videoModel ->
             registerVideoJob = viewModelScope.launch {
-                when (val result = videoRepositoryUseCase.registerVideoForStream(
+                when (val result = videoRepositoryUseCase.userCanWatch(
                     videoModel.entityId,
                     BuildConfig.FLAVOR
                 ).also { stopLoading() }) {
                     is Result.Success -> {
-                        needPremiumSubscriptionToWatch.postValue(false)
-                        needTryAgainToWatch.postValue(false)
+                        val userCanWatch = result.data
+                        if (userCanWatch)
+                            _playMode.value = PlayMode.PlayOnline(videoModel)
+                        else
+                            needPremiumSubscriptionToWatch.value = true
                     }
 
                     is Result.Error -> {
+                        errorEvent.value = result.error.toEvent()
                         when (result.error) {
-                            Error.NotLoggedIn -> {
-                                needTryAgainToWatch.value = false
-                                needPremiumSubscriptionToWatch.value = false
-                                stopLoading()
-                            }
-
-                            Error.NotFound -> {
-                                needTryAgainToWatch.value = true
-                                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-                            }
-
                             Error.AccessDenied -> {
                                 needPremiumSubscriptionToWatch.value = true
                             }
@@ -286,7 +278,6 @@ class SingleVideoViewModel @Inject constructor(
                             else -> {
                                 eventManager.videoErrorEvent()
                                 needTryAgainToWatch.value = true
-                                errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
                             }
                         }
                     }
@@ -300,7 +291,7 @@ class SingleVideoViewModel @Inject constructor(
 
         val shouldRetry = needTryAgainToWatch.value == true
         if (shouldRetry) {
-            checkWatchingAndGetRelativeVideos()
+            userCanWatch()
             return
         }
 
@@ -308,10 +299,10 @@ class SingleVideoViewModel @Inject constructor(
 
         val video = videoModel ?: return
 
-        _playMode.value = if (isDownloadedVideo()) {
-            PlayMode.PlayOffline(video)
+        if (isDownloadedVideo()) {
+            _playMode.value = PlayMode.PlayOffline(video)
         } else {
-            PlayMode.PlayOnline(video)
+            userCanWatch()
         }
 
     }

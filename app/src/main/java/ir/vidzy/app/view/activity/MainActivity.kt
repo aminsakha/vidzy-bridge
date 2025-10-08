@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.util.extension.switchFragment
 
 
 @AndroidEntryPoint
@@ -213,25 +214,32 @@ class MainActivity : BaseActivity() {
 
 
         //downloads
-        binding.btnShowDownloads.setVidzyClickListener {
-            if (!viewModel.isDownloadsPageState()) {
-                viewModel.clickOnDownloadIconHomePage()
-                viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
-            }
-
-        }
-
-        binding.btnShowProfile.setVidzyClickListener {
-            if (!viewModel.isProfilePageState()) {
-                viewModel.clickOnProfileIconHomePage()
-                viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
+        listOf(binding.btnShowDownloads, binding.btnShowDownloadsTextView).forEach { view ->
+            view.setVidzyClickListener {
+                if (!viewModel.isDownloadsPageState()) {
+                    viewModel.clickOnDownloadIconHomePage()
+                    viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
+                }
             }
         }
 
-        binding.btnShowHome.setVidzyClickListener {
-            if (!viewModel.isHomePageState()) {
-                viewModel.clickOnHomeIconNavigation()
-                viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+        //profile
+        listOf(binding.btnShowProfile, binding.btnShowProfileTextView).forEach { view ->
+            view.setVidzyClickListener {
+                if (!viewModel.isProfilePageState()) {
+                    viewModel.clickOnProfileIconHomePage()
+                    viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
+                }
+            }
+        }
+
+        //home
+        listOf(binding.btnShowHome, binding.btnShowHomeTextView).forEach { view ->
+            view.setVidzyClickListener {
+                if (!viewModel.isHomePageState()) {
+                    viewModel.clickOnHomeIconNavigation()
+                    viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+                }
             }
         }
 
@@ -460,7 +468,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun showFragment(fragment: BaseFragment) {
-        showFragment(fragment, R.id.homeContentFrame, false)
+        switchFragment(fragment, R.id.homeContentFrame, false)
     }
 
     /**

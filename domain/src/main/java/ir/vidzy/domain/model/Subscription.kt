@@ -46,7 +46,7 @@ data class UsageSubscriptionStatus(
 )
 
 data class PurchasedSubscription(
-    val status: String,
+    val isConfirm: Boolean,
     val remained: Long,
     val name: String
 )

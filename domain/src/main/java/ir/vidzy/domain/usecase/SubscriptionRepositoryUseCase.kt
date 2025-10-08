@@ -99,4 +99,7 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     fun isZypodCollaborationSubscription() =
         iSubscriptionRepository.isZypodCollaborationSubscription()
 
+    fun getActiveSubscriptionOfUser(needUpdate: Boolean) =
+        iSubscriptionRepository.getActiveSubscriptionOfUser(needUpdate)
+
 }

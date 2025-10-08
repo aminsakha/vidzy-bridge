@@ -2,6 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
+import kotlinx.coroutines.flow.Flow
 
 interface ISubscriptionRepository {
 
@@ -64,5 +65,8 @@ interface ISubscriptionRepository {
     suspend fun checkAndActiveZypodCollaborationSubscription() : Result<Boolean>
 
     fun isZypodCollaborationSubscription() : Boolean
+
+    fun getActiveSubscriptionOfUser(needUpdate: Boolean): Flow<Result<PurchasedSubscription>>
+
 
 }

@@ -17,7 +17,6 @@ interface IVideoRepository {
     /**
      * Video
      */
-    fun getDefaultQuality(): String
 
     suspend fun getVideo(videoId: Long): Result<Video>
 
@@ -27,17 +26,11 @@ interface IVideoRepository {
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 
-    suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>>
-
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
 
     suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>>
 
-    suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>>
-
     suspend fun getHomeData(page: Int): Result<List<HomeGroup>>
-
-    suspend fun publishMiddleViewEvent(entityId: Long)
 
     fun getAllowedEpisodeNumber(): String?
 
@@ -48,6 +41,11 @@ interface IVideoRepository {
      * Stream
      */
     suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream>
+
+    /**
+     * User can watch video?
+     */
+    suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean>
 
 
     /**

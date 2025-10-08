@@ -182,12 +182,6 @@ internal fun StreamAdsItem.toDomain(): StreamAds {
     )
 }
 
-internal fun StreamStateItem.toDomain(): StreamState {
-    val streamType: StreamType =
-        if (this.streamType == "HLS") StreamType.HLS else StreamType.MPEG_DASH
-    return StreamState(streamType, quality, segmentStatus)
-}
-
 internal fun DownloadItem.toDomain(token: String): DownloadStream {
     return DownloadStream(progressiveLink, videoHash, size, token)
 }
@@ -345,7 +339,7 @@ internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
 
 internal fun ActiveSubscriptionItem.toDomain(): PurchasedSubscription {
     return PurchasedSubscription(
-        status = status,
+        isConfirm = status == "SUBSCRIPTION_CONFIRM",
         remained = remained,
         name = plan.name
     )

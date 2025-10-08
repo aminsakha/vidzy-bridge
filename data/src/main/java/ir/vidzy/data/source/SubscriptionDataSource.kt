@@ -155,6 +155,12 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
+                    setSubscriptionParameters(
+                        it.remained,
+                        it.status,
+                        it.usedSubscriptionPercentage,
+                        it.plan.name
+                    )
                     Result.Success(it.toDomain())
                 } ?: kotlin.run {
                     Result.Error(Error.Unknown)
@@ -511,6 +517,21 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
+
+    fun getCachedSubscriptionStatus(): Result<PurchasedSubscription> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
+        // TODO: temporary , must be replace with room
+        val isConfirm = vidzyPreferences.subscriptionIsConfirm()
+        val name = vidzyPreferences.subscriptionName
+        val remainedTimeMillis = vidzyPreferences.subscriptionTimeEnds - System.currentTimeMillis()
+
+        if (!isConfirm || name.isEmpty() || remainedTimeMillis < 1)
+            return Result.Error(Error.EmptyResult)
+
+        return Result.Success(PurchasedSubscription(isConfirm, remainedTimeMillis, name))
+    }
 
 }
 

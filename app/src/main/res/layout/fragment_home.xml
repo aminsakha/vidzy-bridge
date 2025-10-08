@@ -131,7 +131,6 @@
                     android:clipToPadding="false"
                     android:descendantFocusability="blocksDescendants"
                     android:focusableInTouchMode="false"
-                    android:paddingBottom="@dimen/margin_padding_xxLarge"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="@id/searchBox"
                     app:layout_constraintStart_toStartOf="parent"

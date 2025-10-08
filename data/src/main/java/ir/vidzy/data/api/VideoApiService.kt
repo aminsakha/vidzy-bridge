@@ -1,7 +1,6 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.api.middleware.UseGuestToken
 import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.*
@@ -11,13 +10,6 @@ interface VideoApiService {
     /**
      * Get the home page's videos
      */
-    @NeedAuthentication
-    @GET("api/product/getAggregatedHomePageData")
-    suspend fun getHomePageVideos(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int = 50
-    ): GenericResponse<HomePageListItem>
-
 
     @NeedAuthentication
     @GET("api/product/getAggregatedHomePageData/v2")
@@ -25,18 +17,6 @@ interface VideoApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50
     ): GenericResponse<HomePageItem>
-
-    /**
-     * Get a videos of a 'query' that must be loaded in the main page
-     */
-    @NeedAuthentication
-    @GET("api/product/getAllProducts")
-    suspend fun getAllProductsByTagTree(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int = 50,
-        @Query("randomOrder") shuffle: Boolean = false,
-        @Query("tags", encoded = true) tagTree: String,
-    ): GenericResponse<VideoItem>
 
 
     /**
@@ -73,19 +53,11 @@ interface VideoApiService {
     /**
      * Create video played event
      */
-    @UseGuestToken
     @NeedAuthentication
     @POST("api/product/publishViewEvent")
     suspend fun createPlayEvent(
         @Query("entityId") entityId: Long,
         @Query("postId") postId: Long,
-    ): GenericResponse<Unit>
-
-    @UseGuestToken
-    @NeedAuthentication
-    @POST("api/product/publishMiddleViewEvent")
-    suspend fun publishMiddleViewEvent(
-        @Query("entityId") entityId: Long,
     ): GenericResponse<Unit>
 
 
@@ -106,17 +78,6 @@ interface VideoApiService {
         @Query("name") name: String,
     ): GenericResponse<VideoItem>
 
-
-    /**
-     * get free videos
-     */
-    @GET("api/product/getAllProducts")
-    suspend fun getFreeVideos(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int = 50,
-        @Query("priceFrom") priceFrom: Int,
-        @Query("priceTo") priceTo: Int
-    ): GenericResponse<VideoItem>
 
     /**
      * Fav & unFav
@@ -147,30 +108,6 @@ interface VideoApiService {
     /**
      * Stream
      */
-
-    @UseGuestToken
-    @NeedAuthentication
-    @GET("api/stream/register")
-    suspend fun registerMpegVideo(
-        @Query("entityId") entityId: Long,
-        @Query("videoQuality") quality: String,
-        @Query("marketType") flavor: String,
-        @Query("progressive") progressive: Boolean = false,
-        @Query("security") security: Boolean = false,
-    ): GenericResponse<StreamItem>
-
-    @UseGuestToken
-    @NeedAuthentication
-    @GET("api/stream/registerHLS/v2")
-    suspend fun registerHlsVideo(
-        @Query("entityId") entityId: Long,
-        @Query("videoQuality") quality: String,
-        @Query("marketType") marketType: String,
-        @Query("progressive") progressive: Boolean = false,
-        @Query("security") security: Boolean = false,
-    ): GenericResponse<StreamItem>
-
-    @UseGuestToken
     @NeedAuthentication
     @GET("api/stream/registerHLS/v5")
     suspend fun registerHlsVideoV5(
@@ -181,20 +118,6 @@ interface VideoApiService {
         @Query("security") security: Boolean = false,
     ): GenericResponse<StreamItem>
 
-
-    @UseGuestToken
-    @NeedAuthentication
-    @GET("api/stream/changeFile")
-    suspend fun changeVideo(
-        @Query("produceLink") produceLink: String,
-        @Query("entityId") entityId: Long,
-        @Query("videoQuality") quality: String,
-    ): GenericResponse<StreamItem>
-
-    @GET("api/stream/preparation-state")
-    suspend fun getVideoStreamState(
-        @Query("videoHash") videoHash: String
-    ): GenericResponse<StreamStateItem>
 
     /**
      * Download
@@ -277,5 +200,16 @@ interface VideoApiService {
     suspend fun removeDislikeProduct(
         @Path("postId") postId: Long
     ): GenericResponse<String>
+
+
+    /**
+     * user can watch
+     */
+    @NeedAuthentication
+    @GET("api/stream/user-can-watch")
+    suspend fun userCanWatch(
+        @Query("entityId") entityId: Long,
+        @Query("marketType") marketType: String
+    ): GenericResponse<Boolean>
 
 }

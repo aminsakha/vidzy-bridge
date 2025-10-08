@@ -17,8 +17,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      * Video
      */
 
-    fun getDefaultQuality() = iVideoRepository.getDefaultQuality()
-
     suspend fun getVideo(videoId: Long) = iVideoRepository.getVideo(videoId)
 
     suspend fun getNextVideo(videoId: Long) = iVideoRepository.getNextVideo(videoId)
@@ -26,13 +24,8 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun createPlayEvent(entityId: Long, postId: Long) =
         iVideoRepository.createPlayEvent(entityId, postId)
 
-    suspend fun publishMiddleViewEvent(entityId: Long) =
-        iVideoRepository.publishMiddleViewEvent(entityId)
-
     suspend fun getRelatedVideos(videoId: Long, page: Int) =
         iVideoRepository.getRelatedVideos(videoId, page)
-
-    suspend fun getHomePageVideos(page: Int) = iVideoRepository.getHomePageVideos(page)
 
     suspend fun getHomeData(page: Int) = iVideoRepository.getHomeData(page)
 
@@ -42,9 +35,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun searchFilm(page: Int, videoName: String) =
         iVideoRepository.searchFilm(page, videoName)
 
-    suspend fun getFreeVideos(page: Int, pageSize: Int = 50) =
-        iVideoRepository.getFreeVideos(page, pageSize)
-
     fun getAllowedEpisodeNumber() = iVideoRepository.getAllowedEpisodeNumber()
 
 
@@ -53,6 +43,12 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
      */
     suspend fun registerVideoForStream(videoId: Long, flavor: String) =
         iVideoRepository.registerVideoForStream(videoId, flavor)
+
+    /**
+     * user can watch
+     */
+    suspend fun userCanWatch(entityId: Long, flavor: String) =
+        iVideoRepository.userCanWatch(entityId, flavor)
 
 
     /**

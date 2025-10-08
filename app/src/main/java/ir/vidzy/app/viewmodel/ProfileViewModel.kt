@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import UiState
 import android.content.Context
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -9,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
@@ -24,6 +26,8 @@ import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,11 +55,11 @@ class ProfileViewModel @Inject constructor(
     val favouritesVideos: MutableLiveData<MutableList<Video>> = MutableLiveData()
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
-    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
-    val remainTimer: MutableLiveData<TimerModel> = MutableLiveData()
-
-    val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
+    val remainTimerModel: MutableLiveData<TimerModel> = MutableLiveData()
+    private val _subscriptionState =
+        MutableLiveData<UiState<PurchasedSubscriptionModel>>(UiState.NotLoading)
+    val subscriptionState: LiveData<UiState<PurchasedSubscriptionModel>> = _subscriptionState
 
 
     var authorizedChildrenList: List<UserModel> = emptyList()
@@ -75,6 +79,9 @@ class ProfileViewModel @Inject constructor(
     private fun setPageState(profileState: ProfileState) {
         pageState.value = profileState
     }
+
+    private var subscriptionTimerJob: Job? = null
+
 
 
     init {
@@ -295,44 +302,19 @@ class ProfileViewModel @Inject constructor(
      */
 
     fun updateActiveSubscriptionStatus() {
-        viewModelScope.launch {
-            getLastActiveSubscriptionOfUserRemainedTime()
-            getSubscriptionTimeEnds()
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
-            getSubscriptionTimeEnds()
-        }
-    }
+        subscriptionRepositoryUseCase.getActiveSubscriptionOfUser(needUpdate = true)
+            .onEach { result ->
+                when (result) {
+                    is Result.Success -> {
+                        _subscriptionState.value = UiState.Data(result.data.toPresentation())
+                        startSubscriptionTimer(result.data.remained / 1000)
+                    }
 
-    private fun getLastActiveSubscriptionOfUserRemainedTime() {
-        viewModelScope.launch {
-            when (val result =
-                subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo()) {
-                is Result.Success -> {
-                    val purchasedSubscription = result.data
-                    calculateSubscriptionTimer(purchasedSubscription.remained / 1000)
-                    purchasedSubscriptionName.value = purchasedSubscription.name
+                    is Result.Error -> {
+                        _subscriptionState.value = UiState.Error(result.error)
+                    }
                 }
-
-                else -> {
-
-                }
-            }
-        }
-    }
-
-    private fun getSubscriptionTimeEnds() {
-        subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
-    }
-
-    fun isZypodCollaborationSubscription() =
-        subscriptionRepositoryUseCase.isZypodCollaborationSubscription()
-
-
-    fun subscriptionStatusIsConfirm(): Boolean =
-        subscriptionRepositoryUseCase.subscriptionStatusIsConfirm()
-
-    fun userHasSubscription(timeEnd: Long): Boolean {
-        return (subscriptionStatusIsConfirm() && (timeEnd - System.currentTimeMillis() > 0))
+            }.launchIn(viewModelScope)
     }
 
     fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
@@ -340,23 +322,28 @@ class ProfileViewModel @Inject constructor(
     /**
      * Timer calculator
      */
-    private fun calculateSubscriptionTimer(seconds: Long) {
-        val day = TimeUnit.SECONDS.toDays(seconds).toInt()
-        val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
-        val minute =
-            TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
-        val second =
-            TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        remainTimer.value = TimerModel(day, hours, minute, second)
-    }
 
-    fun decreaseRemainingTimer() {
-        val decreasedRemainingTimeSeconds = remainTimer.value?.getTimeSec()?.minus(1)
-        decreasedRemainingTimeSeconds?.let {
-            calculateSubscriptionTimer(decreasedRemainingTimeSeconds)
+    private fun startSubscriptionTimer(seconds: Long) {
+        subscriptionTimerJob?.cancel()
+
+        subscriptionTimerJob =viewModelScope.launch {
+            var remaining = seconds
+            while (remaining >= 0) {
+                Logger.d("TimerModel", "TimerModel is : $remaining")
+                val day = TimeUnit.SECONDS.toDays(remaining).toInt()
+                val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
+                val minute =
+                    TimeUnit.SECONDS.toMinutes(remaining) - TimeUnit.SECONDS.toHours(remaining) * 60
+                val second =
+                    TimeUnit.SECONDS.toSeconds(remaining) - TimeUnit.SECONDS.toMinutes(remaining) * 60
+                remainTimerModel.value = TimerModel(day, hours, minute, second)
+
+                delay(1000)
+                remaining--
+            }
         }
-
     }
+
 
     /**
      * event

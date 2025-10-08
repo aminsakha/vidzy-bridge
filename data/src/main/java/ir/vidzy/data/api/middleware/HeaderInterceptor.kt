@@ -10,11 +10,6 @@ import retrofit2.Invocation
  */
 annotation class NeedAuthentication
 
-/**
- * some api need authentication but we want to use them in guest mode
- */
-annotation class UseGuestToken
-
 
 /**
  * Add user token in the request's header if needed

@@ -94,7 +94,6 @@ class SingleVideoActivity : BaseActivity() {
 
     override fun onRestart() {
         super.onRestart()
-        viewModel.userCanWatch()
     }
 
     override fun onStart() {
@@ -427,22 +426,21 @@ class SingleVideoActivity : BaseActivity() {
         needTryAgainToWatch: Boolean?,
         needPremiumSubscriptionToWatch: Boolean?
     ) {
-        if (needPremiumSubscriptionToWatch == true) {
-            binding.playVideoButton.gone()
-            binding.tryAgainImageView.gone()
-            binding.playVideoImageView.gone()
-            binding.buySubscriptionButton.show()
-        }
         if (needTryAgainToWatch == true) {
             binding.playVideoImageView.gone()
             binding.buySubscriptionButton.gone()
             binding.playVideoButton.show()
             binding.tryAgainImageView.show()
-        } else {
-            binding.playVideoButton.show()
+            return
+        }
+
+        if (needPremiumSubscriptionToWatch == true) {
+            Toaster.message(this, messageRes = R.string.single_activity_need_subscription)
+            binding.playVideoButton.gone()
             binding.tryAgainImageView.gone()
-            binding.playVideoImageView.show()
-            binding.buySubscriptionButton.gone()
+            binding.playVideoImageView.gone()
+            binding.buySubscriptionButton.show()
+            return
         }
     }
 
@@ -650,8 +648,6 @@ class SingleVideoActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         MusicManager.getInstance().pauseMusic()
-        viewModel.resumeVideo()
-        viewModel.resumeVideo()
     }
 
     override fun onStop() {
