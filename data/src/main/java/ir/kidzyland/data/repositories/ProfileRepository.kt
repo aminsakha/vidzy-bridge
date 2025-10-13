@@ -2,9 +2,6 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Avatar
-import ir.kidzyland.domain.models.AvatarCategory
-import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.repositories.IProfileRepository
 import kotlinx.coroutines.flow.Flow
@@ -18,38 +15,8 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.isLoggedIn()
     }
 
-
-    override fun getParentPhoneNumber(): String {
-        return profileDataSource.getParentPhoneNumber()
-    }
-
-
-    override suspend fun isMe(userId: Long): Boolean {
-        return profileDataSource.isMe(userId)
-    }
-
     override fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {
         return profileDataSource.getProfile(updateFromServer)
-    }
-
-    override suspend fun getAvatars(): Result<List<AvatarCategory>> {
-        return profileDataSource.getAvatars()
-    }
-
-    override suspend fun getAvatarsForLogin(): Result<List<Avatar>> {
-        return profileDataSource.getAvatarsListForGuest()
-    }
-
-    override suspend fun addGuestPlayedStory(
-        deviceId: String
-    ): Result<Boolean> {
-        return profileDataSource.addGuestPlayedStory(deviceId)
-    }
-
-    override suspend fun askForGuestCredit(
-        deviceId: String
-    ): Result<GuestCredit> {
-        return profileDataSource.askForGuestCredit(deviceId)
     }
 
     override suspend fun logout(): Result<Unit> {
@@ -67,26 +34,6 @@ class ProfileRepository @Inject constructor(
     override fun isMusicMute(): Boolean = profileDataSource.isMusicMute()
 
     override fun setMusicMute(mute: Boolean) = profileDataSource.setMusicMute(mute)
-
-    override fun getGuestPlayedStoryCount(): Int = profileDataSource.getGuestPlayedStoryCount()
-
-    override fun setGuestPlayedStoryCount(playedCount: Int) {
-        profileDataSource.setGuestPlayedStoryCount(playedCount)
-    }
-
-    override fun getGuestPlayLimitCount(): Int = profileDataSource.getGuestPlayLimitCount()
-
-    override fun setGuestPlayLimitCount(limitCount: Int) {
-        profileDataSource.setGuestPlayLimitCount(limitCount)
-    }
-
-    override fun getAdvertisingId(): String? = profileDataSource.getAdvertisingId()
-
-
-    override fun setAdvertisingId(advertingId: String?) {
-        profileDataSource.setAdvertisingId(advertingId)
-    }
-
 
     override fun setNightMode(mode: String) {
         profileDataSource.setNightMode(mode)

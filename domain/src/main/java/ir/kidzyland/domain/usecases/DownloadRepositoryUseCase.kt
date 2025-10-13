@@ -1,8 +1,7 @@
 package ir.kidzyland.domain.usecases
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.DownloadLicense
-import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadedItem
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IDownloadRepository
@@ -25,7 +24,7 @@ class DownloadRepositoryUseCase @Inject constructor(private val iDownloadReposit
         singleStory: SingleStory,
         downloadRange: Int,
         tryAgainCount: Int,
-    ): Flow<Result<DownloadResponse>> {
+    ): Flow<Result<DownloadedItem>> {
         return iDownloadRepository.downloadStoryProgressively(
             singleStory,
             downloadRange,
@@ -39,23 +38,11 @@ class DownloadRepositoryUseCase @Inject constructor(private val iDownloadReposit
     suspend fun isDownloadedStory(entityId: Long): Boolean =
         iDownloadRepository.isDownloadedStory(entityId)
 
-    suspend fun checkStoryAllowedToDownload(): DownloadLicense {
-        return iDownloadRepository.checkStoryAllowedToDownload()
-    }
-
     suspend fun getStoryDownloadState(entityId: Long): DownloadState? =
         iDownloadRepository.getStoryDownloadState(entityId)
 
     suspend fun deleteDownloadedStory(story: SingleStory): Boolean {
         return iDownloadRepository.deleteDownloadedStory(story)
-    }
-
-    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
-        iDownloadRepository.updateDownloadLimitCount(freeDownloadLimitCount)
-    }
-
-    fun getFreeDownloadLimitCount(): Int {
-        return iDownloadRepository.getFreeDownloadLimitCount()
     }
 
     suspend fun getDownloadedStory(entityId: Long): SingleStory? {

@@ -2,7 +2,6 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.AuthDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.ParentTokens
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
@@ -19,7 +18,7 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     override suspend fun verifyOtpForParent(
         code: String,
         mobileNumber: String
-    ): Result<ParentTokens> {
+    ): Result<Unit> {
         return authDataSource.verifyOtpForParent(code, mobileNumber)
     }
 
@@ -28,16 +27,6 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         deviceId: String
     ): Result<Unit> {
         return authDataSource.loginAuthorizedChild(
-            ssoId,
-            deviceId
-        )
-    }
-
-    override suspend fun switchAuthorizedChild(
-        ssoId: Long,
-        deviceId: String
-    ): Result<String> {
-        return authDataSource.switchAuthorizedChild(
             ssoId,
             deviceId
         )

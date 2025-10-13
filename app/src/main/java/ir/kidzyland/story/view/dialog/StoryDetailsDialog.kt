@@ -21,8 +21,6 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.sharePost
 import ir.kidzyland.story.view.widget.Toaster
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.URLEncoder
@@ -232,7 +230,7 @@ class StoryDetailsDialog : BaseDialog() {
                     Toaster.message(it, notLoginText)
                     delay(1500)
                 }
-                LoginActivity.openActivityWithStoryInfo(it, storyModel!!)
+                LoginActivity.showActivity(it)
                 if (finish)
                     dismiss()
             }

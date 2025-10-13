@@ -1,26 +1,15 @@
 package ir.kidzyland.story.mappers
 
-import ir.kidzyland.domain.models.Avatar
-import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.CampaignGuid
-import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.GuestCredit
 import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
-import ir.kidzyland.domain.models.UserStoryStatics
-import ir.kidzyland.story.model.AvatarsModel
 import ir.kidzyland.story.model.BannerModel
-import ir.kidzyland.story.model.CampaignGuidModel
-import ir.kidzyland.story.model.CollectionModel
-import ir.kidzyland.story.model.GuestCreditModel
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.model.UserStoryStaticsModel
 
 
 /**
@@ -36,46 +25,6 @@ fun User.toPresentation(): UserModel {
         isAuthorized = isAuthorized,
         phoneNumber = phoneNumber
     )
-}
-
-/**
- * Guest can play
- */
-
-internal fun GuestCredit.toPresentation(): GuestCreditModel {
-    return GuestCreditModel(
-        canPlay = canPlay,
-        listenedCount = listenedCount
-    )
-}
-
-/**
- * DependentUser
- */
-/*fun Child.toPresentation(): DependentUserModel {
-    return DependentUserModel(
-        ssoId = ssoId,
-        userId = userId?.toInt(),
-        username = username,
-        age = age,
-        name = nam
-    )
-}*/
-
-
-/**
- * Avatars
- */
-
-fun AvatarCategory.toPresentation(): AvatarsModel {
-    return AvatarsModel(
-        categoryIcon = imageHash,
-        categoryAvatars = avatars.map { it.toPresentation() }.toMutableList()
-    )
-}
-
-fun Avatar.toPresentation(): String {
-    return this.imageHash
 }
 
 
@@ -95,7 +44,6 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         endDay,
         adminMobileNumber,
         freeDownloadLimitCount,
-        storyLimitCountForGuestUser,
         userChangedSliderTimerCount
     )
 }
@@ -159,15 +107,6 @@ internal fun SingleStory.toPresentation(): StoryModel {
 }
 
 /**
- * Collection
- */
-internal fun Collection.toPresentation(): CollectionModel {
-    return CollectionModel(
-        id, entityId, price, previewImage, persianName, coverImage
-    )
-}
-
-/**
  * Tag Tree
  */
 internal fun HomeTagTree.toPresentation(): TagTreeModel {
@@ -178,7 +117,6 @@ internal fun HomeTagTree.toPresentation(): TagTreeModel {
         image,
         iconSquare,
         children?.map { it.toPresentation() },
-        code,
         level,
         order,
     )
@@ -191,7 +129,6 @@ internal fun Banner.toPresentation(): BannerModel {
     return BannerModel(
         postId,
         entityId,
-        bannerType,
         description,
         file,
         fileType,
@@ -199,31 +136,5 @@ internal fun Banner.toPresentation(): BannerModel {
         link,
         order,
         title
-    )
-}
-
-/**
- * Guid
- */
-internal fun CampaignGuid.toPresentation(): CampaignGuidModel {
-    return CampaignGuidModel(
-        title,
-        guidDescription,
-        tagTreeId,
-        tagTreeName,
-        buttonTitle,
-        link,
-        isActive,
-        goalCount,
-    )
-}
-
-/**
- * UserStoryStatics
- */
-internal fun UserStoryStatics.toPresentation(): UserStoryStaticsModel {
-    return UserStoryStaticsModel(
-        storyIds = storyIds,
-        totalReadCount = totalReadCount
     )
 }

@@ -61,14 +61,5 @@ class CachedDownloadDataSource @Inject constructor(
         return downloadedStoryDAO.getAllDownloadCompleted().map { it.entityId }
     }
 
-    suspend fun isStoryAllowedToDownload(): Boolean {
-        return preferences.freeDownloadLimitCount > downloadedStoryDAO.getAllDownloadCompleted().size
-    }
-
-    fun getFreeDownloadLimitCount(): Int = preferences.freeDownloadLimitCount
-
-    fun setFreeDownloadLimitCount(freeDownloadLimitCount: Int) {
-        preferences.freeDownloadLimitCount = freeDownloadLimitCount
-    }
 
 }

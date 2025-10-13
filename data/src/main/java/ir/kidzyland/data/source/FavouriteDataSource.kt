@@ -10,7 +10,6 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.StoryInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,16 +29,12 @@ class FavouriteDataSource @Inject constructor(
         favDAO.insert(FavEntity(postId))
     }
 
-    suspend fun insertAllFav(postIds: List<Long>) {
+    private suspend fun insertAllFav(postIds: List<Long>) {
         favDAO.insertAll(postIds.map { FavEntity(it) })
     }
 
     suspend fun deleteFav(postId: Long) {
         favDAO.remove(postId)
-    }
-
-    suspend fun getAllFavFromDb(): List<Long> {
-        return favDAO.getAll().map { it.postId }
     }
 
     suspend fun isFav(postId: Long): Boolean {

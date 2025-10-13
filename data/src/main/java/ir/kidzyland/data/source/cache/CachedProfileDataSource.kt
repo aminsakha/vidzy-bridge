@@ -1,30 +1,21 @@
 package ir.kidzyland.data.source.cache
 
+import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
 class CachedProfileDataSource @Inject constructor(
-    private val cacher: Cacher,
     private val storyPreferences: StoryPreferences,
-    private val userDAO: UserDAO
+    private val userDAO: UserDAO,
+    private val favDAO: FavDAO,
+    private val cacher: Cacher
 ) {
-
-    suspend fun getAvatars(): Result<List<AvatarCategory>> {
-        if (cacher.avatarsCacheExists()) {
-            val items = cacher.getAvatars()
-            items?.let {
-                return Result.Success(it)
-            }
-        }
-        return Result.Error(Error.NoCache)
-    }
 
     suspend fun getUserProfile(): Result<User> {
         if (!storyPreferences.isUserLoggedIn()) {
@@ -59,8 +50,13 @@ class CachedProfileDataSource @Inject constructor(
         }
     }
 
-    suspend fun saveAvatars(avatars: List<AvatarCategory>) {
-        cacher.saveAvatar(avatars)
+
+
+    suspend fun afterLogOutWorks() {
+        userDAO.removeTable()
+        favDAO.removeAll()
+        storyPreferences.clearAll()
+        cacher.clearDiskCache()
     }
 
 }

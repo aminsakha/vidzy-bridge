@@ -40,8 +40,6 @@ class AuthModule {
         profileApiService: ProfileApiService,
         favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
-        favDAO: FavDAO,
-        cacher: Cacher,
         storyPreferences: StoryPreferences,
         eventManager: EventManager
     ) = AuthDataSource(
@@ -49,8 +47,6 @@ class AuthModule {
         profileApiService,
         favouriteDataSource,
         userDAO,
-        favDAO,
-        cacher,
         storyPreferences,
         eventManager
     )

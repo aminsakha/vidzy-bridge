@@ -6,10 +6,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.ProfileApiService
+import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.ProfileRepository
-import ir.kidzyland.data.source.AuthDataSource
 import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
 import ir.kidzyland.data.source.remote.RemoteProfileDataSource
@@ -41,31 +41,32 @@ class ProfileModule {
         userDAO: UserDAO,
         remoteProfileDataSource: RemoteProfileDataSource,
         cachedProfileDataSource: CachedProfileDataSource,
-        authDataSource: AuthDataSource
     ): ProfileDataSource =
         ProfileDataSource(
             storyPreferences,
             userDAO,
             remoteProfileDataSource,
             cachedProfileDataSource,
-            authDataSource
         )
 
     @Provides
     fun provideRemoteProfileDataSource(
         cachedProfileDataSource: CachedProfileDataSource,
-        profileApiService: ProfileApiService
+        profileApiService: ProfileApiService,
+        preferences: StoryPreferences
     ): RemoteProfileDataSource =
         RemoteProfileDataSource(
             cachedProfileDataSource,
-            profileApiService
+            profileApiService,
+            preferences
         )
 
     @Provides
     fun provideCachedProfileDataSource(
-        cacher: Cacher,
         storyPreferences: StoryPreferences,
-        userDAO: UserDAO
+        userDAO: UserDAO,
+        favDAO: FavDAO,
+        cacher: Cacher
     ): CachedProfileDataSource =
-        CachedProfileDataSource(cacher, storyPreferences, userDAO)
+        CachedProfileDataSource(storyPreferences, userDAO, favDAO, cacher)
 }

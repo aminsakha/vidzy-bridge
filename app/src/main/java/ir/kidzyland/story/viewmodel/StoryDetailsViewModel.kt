@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -21,18 +20,15 @@ class StoryDetailsViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager,
 
     ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false
-    var isCampaign: Boolean = false
     val story: MutableLiveData<StoryModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
-    var isGuestClicked = false
 
     val storyIsReadyForPlaying: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -66,10 +62,6 @@ class StoryDetailsViewModel @Inject constructor(
             getStoryModel()?.persianName ?: "",
             storyStation
         )
-
-        if (isGuestClicked) {
-            sendOpenStoryAsGuestEvent()
-        }
 
         if (submitted) {
             sendOpenSubmittedStoryEvent(getStoryModel()?.persianName ?: "")
@@ -157,11 +149,6 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun sendGuestOpenLoginPageFromStoryEvent() {
         eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
-    }
-
-    fun sendOpenStoryAsGuestEvent() {
-        eventManager.openStoryAsGuestEvent(storyId ?: 0, story.value?.persianName ?: "")
-        isGuestClicked = false
     }
 
     private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {

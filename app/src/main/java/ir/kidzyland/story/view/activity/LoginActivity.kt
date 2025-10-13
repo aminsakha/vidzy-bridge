@@ -9,21 +9,15 @@ import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.lifecycle.lifecycleScope
-import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
-import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
-import ir.kidzyland.story.databinding.ActivityLoginReasonBinding
-import ir.kidzyland.story.helper.AppSignatureHashHelper
 import ir.kidzyland.story.helper.SMSReceiver
-import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.fragment.BaseFragment
 import ir.kidzyland.story.view.fragment.LoginAboutFragment
 import ir.kidzyland.story.view.fragment.LoginDependentUsersFragment
@@ -39,9 +33,6 @@ import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
@@ -51,33 +42,12 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     private var smsReceiver: SMSReceiver? = null
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var binding: ActivityLoginBinding
-    private lateinit var loginReasonBinding: ActivityLoginReasonBinding
 
     companion object {
-        private const val EXTRA_STORY = "story_extra"
-        private const val EXTRA_STORY_ID = "story_extra_id"
-        private const val EXTRA_HIDE_FREE_PLAY_BUTTON = "show_free_play_button"
 
-        fun openActivityWithStoryInfo(context: Context?, story: StoryModel) {
+        fun showActivity(context: Context?) {
             context?.let {
                 val intent = Intent(context, LoginActivity::class.java)
-                intent.putExtra(EXTRA_STORY, story)
-                it.startActivity(intent)
-            }
-        }
-
-        fun openActivityForCampaign(context: Context?, hideFreePlayButton: Boolean = false) {
-            context?.let {
-                val intent = Intent(context, LoginActivity::class.java)
-                intent.putExtra(EXTRA_HIDE_FREE_PLAY_BUTTON, hideFreePlayButton)
-                it.startActivity(intent)
-            }
-        }
-
-        fun openActivityWithStoryInfo(context: Context?, entityId: Long) {
-            context?.let {
-                val intent = Intent(context, LoginActivity::class.java)
-                intent.putExtra(EXTRA_STORY_ID, entityId)
                 it.startActivity(intent)
             }
         }
@@ -86,18 +56,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
-        loginReasonBinding = binding.loginReason
-
         setContentView(binding.root)
-        handleIntentData()
-        // viewModel.sendOpenAppLoginModeEvent()
+
         initView()
         initObserver()
-        saveAdvertisingId()
-
-        // just need to be called once!
-        val appSign = AppSignatureHashHelper(this)
-        Logger.e("App hash is : ${appSign.appSignatures[0]}")
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -109,27 +71,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         )
     }
 
-    private fun saveAdvertisingId() {
-        lifecycleScope.launch(Dispatchers.Main) {
-            val advertisingId = getAdvertisingId()
-            advertisingId?.let {
-                viewModel.setAdvertisingId(advertisingId)
-            } ?: run {
-                println("Failed to retrieve Advertising ID")
-            }
-        }
-    }
-
-
-    private suspend fun getAdvertisingId(): String? = withContext(Dispatchers.IO) {
-        try {
-            val adInfo = AdvertisingIdClient.getAdvertisingIdInfo(applicationContext)
-            adInfo.id
-        } catch (e: kotlin.Exception) {
-            e.printStackTrace()
-            null
-        }
-    }
 
     private fun initView() {
         binding.apply {
@@ -158,11 +99,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
 
             binding.loginReason.btnLoginReason.setStoryClickListener {
-                viewModel.sendLoginReasonRegisterClickedEvent(
-                    viewModel.guestPlayRemainCount,
-                    getGustStoryId(),
-                    getGustStoryTitle()
-                )
+                viewModel.sendLoginReasonRegisterClickedEvent()
 
                 binding.loginReason.loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
@@ -170,34 +107,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         }
     }
 
-    private fun sendPlayEvent() {
-        viewModel.sendPlayStoryByStationEvent(
-            getGustStoryTitle(),
-            EventManager.StoryStationType.FROM_LOGIN_ACTIVITY_AS_GUEST
-        )
-    }
-
-    private fun handleIntentData() {
-        // get story data from intent
-        intent?.extras?.apply {
-            if (containsKey(EXTRA_STORY)) {
-                viewModel.storyModel = getParcelable(EXTRA_STORY)!!
-            } else if (containsKey(EXTRA_STORY_ID)) {
-                viewModel.storyId = getLong(EXTRA_STORY_ID)
-            }
-
-
-        }
-    }
-
     private fun initObserver() {
         nightModeViewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgLogin.setImageResource(R.drawable.bg_login_night)
-                loginReasonBinding.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
+                binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
             } else {
                 binding.bgLogin.setImageResource(R.drawable.bg_login_day)
-                loginReasonBinding.bgLoginReason.setImageResource(R.drawable.bg_login_reason_day)
+                binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_day)
             }
         }
 
@@ -344,13 +261,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             loginReason.loginInfoParent.show()
             viewModel.sendLoginReasonOpenEvent()
         }
-
-        if (viewModel.advertingId.isNullOrEmpty()) {
-            saveAdvertisingId()
-
-        } else {
-            Logger.d("ADVERTISING", viewModel.advertingId!!)
-        }
     }
 
     private fun showEnterMobileFragment() {
@@ -398,13 +308,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         if (!viewModel.isBackPressedDisabled()) {
             when {
                 viewModel.isLoginInfoState() -> {
-                    // one of these events will be sent
-
-                    viewModel.sendLoginReasonDismissedEvent(
-                        viewModel.guestPlayRemainCount,
-                        getGustStoryId(),
-                        getGustStoryTitle()
-                    )
+                    viewModel.sendLoginReasonDismissedEvent()
                     showHomeActivity()
                 }
 
@@ -412,24 +316,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     viewModel.backToTheLastState()
                 }
             }
-        }
-    }
-
-    private fun getGustStoryId(): Long {
-        return if (viewModel.storyId != null) {
-            viewModel.storyId!!
-        } else if (viewModel.storyModel != null) {
-            viewModel.storyModel!!.entityId
-        } else {
-            0
-        }
-    }
-
-    private fun getGustStoryTitle(): String {
-        return if (viewModel.storyModel != null) {
-            viewModel.storyModel!!.persianName ?: ""
-        } else {
-            ""
         }
     }
 }

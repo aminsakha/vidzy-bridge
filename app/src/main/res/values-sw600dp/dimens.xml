@@ -183,9 +183,6 @@
     <!-- story Details dialog-->
     <dimen name="story_details_close_width">50dp</dimen>
 
-    <!-- campaign title height-->
-    <dimen name="campaign_title_height">50dp</dimen>
-
 
     <!-- Story Details-->
     <dimen name="story_details_corner_size">10dp</dimen>

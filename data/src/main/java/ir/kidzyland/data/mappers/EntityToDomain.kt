@@ -5,8 +5,6 @@ import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.ImageGalleryModel
-import ir.kidzyland.domain.models.ProductType
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserType
@@ -41,7 +39,6 @@ internal fun VerifyOtpForParentResponse.toEntity(mobileNumber: String?): UserEnt
     )
 }
 
-// TODO: must check later
 internal fun StoryEntity.toDomain(): SingleStory {
     return SingleStory(
         id = id,
@@ -72,7 +69,6 @@ internal fun StoryEntity.toDomain(): SingleStory {
         studio = null,
         summaryFile = null,
         text = null,
-        type = ProductType.SingleStory,
         isFaved = isFaved ?: false,
         durationTime = null,
         category = category,
@@ -85,21 +81,7 @@ internal fun StoryEntity.toDomain(): SingleStory {
 }
 
 
-// TODO: must check later
 internal fun DownloadStoryEntity.toDomain(): SingleStory {
-
-    var imagesGalleryModels: List<ImageGalleryModel>? = null
-    imagesGalleryTimes?.let {
-        imagesGalleryModels = mutableListOf()
-        imagesGalleryTimes.forEachIndexed { index, time ->
-            (imagesGalleryModels as MutableList<ImageGalleryModel>).add(
-                ImageGalleryModel(
-                    imagesGallery!![index],
-                    imagesGalleryTimes[index]
-                )
-            )
-        }
-    }
 
     return SingleStory(
         id = id,
@@ -130,7 +112,6 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         studio = null,
         summaryFile = null,
         text = text,
-        type = ProductType.SingleStory,
         isFaved = isFaved ?: false,
         durationTime = null,
         category = category,

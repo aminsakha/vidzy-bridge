@@ -7,8 +7,7 @@ import ir.kidzyland.data.source.remote.RemoteDownloadDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.DownloadDetailItem
-import ir.kidzyland.domain.models.DownloadLicense
-import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadedItem
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.toDownloadState
@@ -53,7 +52,7 @@ class DownloadDataSource @Inject constructor(
         story: SingleStory,
         chunkSize: Int,
         maxRetryCount: Int,
-    ): Flow<Result<DownloadResponse>> = flow {
+    ): Flow<Result<DownloadedItem>> = flow {
         Logger.d("downloadStoryProgressively", "Flow started")
 
         var downloadedBytes = story.downloadedBytes.toInt()
@@ -82,7 +81,7 @@ class DownloadDataSource @Inject constructor(
                         updateDownloadingStoryEntity(story)
                         Logger.d("downloadStoryProgressively", "Story download completed!")
 
-                        emit(Result.Success(DownloadResponse(story, result.data)))
+                        emit(Result.Success(DownloadedItem(story, result.data)))
                         break
                     }
 
@@ -94,7 +93,7 @@ class DownloadDataSource @Inject constructor(
                     updateDownloadingStoryEntity(story)
                     Logger.d("downloadStoryProgressively", "Story is still downloading...")
 
-                    emit(Result.Success(DownloadResponse(story, result.data)))
+                    emit(Result.Success(DownloadedItem(story, result.data)))
                 }
 
                 is Result.Error -> {
@@ -141,27 +140,6 @@ class DownloadDataSource @Inject constructor(
 
     suspend fun getStoryDownloadState(entityId: Long): DownloadState? {
         return cachedDownloadDataSource.getDownloadedStory(entityId)?.downloadState?.toDownloadState<DownloadState>()
-    }
-
-    suspend fun isStoryAllowedToDownload(): Boolean {
-        return cachedDownloadDataSource.isStoryAllowedToDownload()
-    }
-
-    suspend fun checkStoryAllowedToDownload(): DownloadLicense {
-        return DownloadLicense(
-            cachedDownloadDataSource.isStoryAllowedToDownload(),
-            cachedDownloadDataSource.getFreeDownloadLimitCount()
-        )
-    }
-
-    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
-        if (freeDownloadLimitCount == null) return
-
-        cachedDownloadDataSource.setFreeDownloadLimitCount(freeDownloadLimitCount)
-    }
-
-    fun getFreeDownloadLimitCount(): Int {
-        return cachedDownloadDataSource.getFreeDownloadLimitCount()
     }
 
     suspend fun isDownloadedStory(entityId: Long): Boolean {

@@ -51,9 +51,7 @@ class LoginDependentUsersFragment : BaseFragment() {
         binding.dependentUsersList.itemAnimator = null
         val loginUsersAdapter = viewModel.dependentUsers.value?.let {
             LoginUsersAdapter(it) { dependentUser ->
-                viewModel.isNewUser = false
                 viewModel.setUserData(dependentUser.ssoId)
-                viewModel.nickname.value = dependentUser.name
                 viewModel.selectChildToLogin()
                 viewModel.childLogin()
                 viewModel.selectFromChildrenEvent()

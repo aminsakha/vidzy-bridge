@@ -10,7 +10,6 @@ data class BannerItem(
     val title: String,
     val image: String,
     val order: String,
-    val bannerType: String,
     val fileType: String,
     val file: String,
     @SerializedName("android-link")

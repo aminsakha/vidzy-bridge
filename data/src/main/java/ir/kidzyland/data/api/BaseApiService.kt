@@ -1,6 +1,5 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.response.BaseInfoResponseSimple
 import ir.kidzyland.data.models.response.ContentItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
@@ -25,11 +24,5 @@ interface BaseApiService {
         @Query("offset") offset: Int = 0,
         @Query("size") size: Int = 10
     ): GenericResponse<ContentItem>
-
-    @GET("/api/LoginReason/GetLoginReason")
-    suspend fun getLoginReasonContent(
-        @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 1
-    ): GenericResponse<BaseInfoResponseSimple>
 
 }

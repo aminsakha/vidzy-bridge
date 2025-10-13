@@ -1,6 +1,5 @@
 package ir.kidzyland.story.viewmodel
 
-import android.os.Handler
 import android.text.TextUtils
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.MutableLiveData
@@ -16,13 +15,14 @@ import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
 import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.utils.extension.toEvent
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -36,8 +36,6 @@ class LoginViewModel @Inject constructor(
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
-        private const val USERNAME_MIN_LENGTH = 3
-        private const val MAX_DEPENDENT_USERS_COUNT = 2
         private const val OTP_CODE_LENGTH = 6
 
         private const val SEND_OTP_CODE_LIMIT = 120 // 2 minutes
@@ -55,33 +53,17 @@ class LoginViewModel @Inject constructor(
         PRIVACY_POLICY
     }
 
-    var storyModel: StoryModel? = null
-    var storyId: Long? = null
-    var guestPlayRemainCount: Int = 0
-
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
     private var lastStates: MutableList<LoginState> = mutableListOf()
 
-    private val handler = Handler()
+    private var sendOtpAgainTimerJob: Job? = null
 
     val dependentUsers: MutableLiveData<MutableList<UserModel>> = MutableLiveData()
-    var isNewUser: Boolean = true
-
-    private var parentToken = ""
-    private var idToken = ""
     var ssoId: Long = 0
         private set
-    var username = ""
-        private set
     var mobileNumber = ""
-    var nickname: MutableLiveData<String> = MutableLiveData("")
-    var freePlayRemainingCount: MutableLiveData<Int> = MutableLiveData(0)
-    var canPlay = false
-    var userAge = 0
-    var userAvatar = ""
     var otpCode = ""
 
-    private var isUserExists = false
     private var deviceId = ""
 
     fun setUserData(ssoId: Long) {
@@ -105,12 +87,8 @@ class LoginViewModel @Inject constructor(
 
     // errors
     val mobileError: MutableLiveData<Boolean> = MutableLiveData()
-    val usernameError: MutableLiveData<Boolean> = MutableLiveData()
-
-    var advertingId: String? = null
 
     init {
-        advertingId = profileRepositoryUseCase.getAdvertisingId()
         getFirebaseToken()
         showLoginInfo()
         dependentUsers.value = arrayListOf()
@@ -120,7 +98,6 @@ class LoginViewModel @Inject constructor(
         getPrivacyPolicyText()
 
         avatars.value = arrayListOf()
-        getAvatarsFromServer()
     }
 
     fun isNightMode(): Boolean {
@@ -134,18 +111,6 @@ class LoginViewModel @Inject constructor(
                 mobileNumber = it
             }
         }
-    }
-
-    fun resetLoginProcess() {
-        if (currentState.value == LoginState.SUCCESSFUL_LOGIN) {
-            return
-        }
-
-        mobileNumber = ""
-        userAvatar = ""
-        userAge = 0
-        lastStates = mutableListOf()
-        currentState.value = LoginState.ENTER_PHONE_NUM
     }
 
     // navigation through fragments
@@ -170,7 +135,6 @@ class LoginViewModel @Inject constructor(
 
 
     private fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
-    private fun isNameOk(name: String): Boolean = !TextUtils.isEmpty(name)
 
     private fun showValidateOtp() {
         otpCode = ""
@@ -207,7 +171,6 @@ class LoginViewModel @Inject constructor(
         if (currentState.value == LoginState.ENTER_PHONE_NUM) {
             sendBackPressedOnMobileEntryPageEvent()
         }
-        isUserExists = false
         currentState.value = lastStates.last()
         lastStates.removeAt(lastStates.lastIndex)
     }
@@ -249,43 +212,6 @@ class LoginViewModel @Inject constructor(
 
         mobileError.value = true
         return false
-    }
-
-    private fun isNicknameValid(): Boolean {
-        when {
-            TextUtils.isEmpty(nickname.value) -> {
-                errorEvent.value = R.string.login_username_error_empty.toErrorEvent()
-            }
-
-            nickname.value!!.length < USERNAME_MIN_LENGTH -> {
-                errorEvent.value = R.string.login_username_error_short.toErrorEvent()
-            }
-
-            else -> {
-                usernameError.value = false
-                return true
-            }
-        }
-
-        usernameError.value = true
-        return false
-    }
-
-    private fun isUserAgeValid(): Boolean {
-        if (userAge == 0) {
-            errorEvent.value = R.string.login_user_age_error.toErrorEvent()
-            sendEmptyAgeErrorEvent()
-            return false
-        }
-        return true
-    }
-
-    private fun isUserAvatarValid(): Boolean {
-        if (userAvatar.isNullOrBlank()) {
-            errorEvent.value = R.string.login_user_avatar_error.toErrorEvent()
-            return false
-        }
-        return true
     }
 
     fun clearFields() {
@@ -348,12 +274,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-
-    fun setAdvertisingId(advertingId: String?) {
-        profileRepositoryUseCase.setAdvertisingId(advertingId)
-        this.advertingId = advertingId
-    }
-
     fun requestOtpForParent() {
         if (!isMobileNumberValid() || !canSendCodeAgain()) {
             return
@@ -407,8 +327,6 @@ class LoginViewModel @Inject constructor(
             ) {
                 is Result.Success -> {
                     sendConfirmOTPCode()
-                    parentToken = result.data.parentToken ?: ""
-                    idToken = result.data.idToken ?: ""
                     getAuthorizedChildren()
                 }
 
@@ -463,14 +381,13 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun startSendAgainTimer() {
-        handler.postDelayed(updateSendAgainTimer, 1000)
-    }
-
-    private val updateSendAgainTimer = Runnable {
-        secondsToSendCodeAgain -= 1
-        timerUpdated.value = secondsToSendCodeAgain
-        if (secondsToSendCodeAgain > 0) {
-            startSendAgainTimer()
+        sendOtpAgainTimerJob?.cancel()
+        sendOtpAgainTimerJob = viewModelScope.launch {
+            while (secondsToSendCodeAgain > 0) {
+                delay(1000)
+                secondsToSendCodeAgain -= 1
+                timerUpdated.value = secondsToSendCodeAgain
+            }
         }
     }
 
@@ -532,42 +449,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Avatars
-     */
-
-    private var isAvatarsLoading: Boolean = false
-
-    fun getAvatars(): MutableList<String> {
-        return if (avatars.value.isNullOrEmpty()) {
-            getAvatarsFromServer()
-            mutableListOf()
-        } else {
-            avatars.value!!
-        }
-    }
-
-    private fun getAvatarsFromServer() {
-        if (isAvatarsLoading) {
-            return
-        }
-        viewModelScope.launch {
-            isAvatarsLoading = true
-            when (
-                val result =
-                    profileRepositoryUseCase.getAvatarsForLogin().also { isAvatarsLoading = false }
-            ) {
-                is Result.Success -> {
-                    val avatarList = result.data.map { it.toPresentation() }.toMutableList()
-                    avatars.value = avatarList
-                }
-
-                else -> {
-                    avatars.value = arrayListOf()
-                }
-            }
-        }
-    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
@@ -599,52 +480,17 @@ class LoginViewModel @Inject constructor(
         eventManager.getToken()
     }
 
-    private fun sendUserInfoEvent() {
-        eventManager.sendUserInfo()
-    }
-
     fun sendLoginReasonDismissedEvent(
-        remainingFreeStory: Int,
-        entityId: Long = 0,
-        title: String = "",
     ) {
-        eventManager.loginReasonDismissed(remainingFreeStory, entityId, title)
-    }
-
-    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
-        eventManager.playStoryByStationEvent(title, stationType)
+        eventManager.loginReasonDismissed()
     }
 
     fun sendLoginReasonOpenEvent() {
         eventManager.loginReasonOpen()
     }
 
-    fun sendLoginReasonRegisterClickedEvent(
-        remainingFreeStory: Int,
-        entityId: Long = 0,
-        title: String = "",
-    ) {
-        eventManager.loginReasonRegisterClicked(remainingFreeStory, entityId, title)
-    }
-
-    private fun sendRegisteredChildAgeEvent(age: String) {
-        eventManager.registeredChildAge(age)
-    }
-
-    fun sendGuestWantToPlayMoreFreeStoryEvent() {
-        eventManager.guestWantToPlayMoreFreeStoryEvent()
-    }
-
-    private fun sendEmptyNameErrorEvent() {
-        eventManager.emptyNameError()
-    }
-
-    private fun sendEmptyAgeErrorEvent() {
-        eventManager.emptyAgeError()
-    }
-
-    private fun sendMoreThanTwoChildrenLimitEvent() {
-        eventManager.moreThanTwoChildrenLimit()
+    fun sendLoginReasonRegisterClickedEvent() {
+        eventManager.loginReasonRegisterClicked()
     }
 
     private fun sendEmptyMobileNumberErrorEvent() {

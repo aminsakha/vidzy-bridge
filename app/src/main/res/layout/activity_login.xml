@@ -131,7 +131,7 @@
 
     <include
         android:id="@+id/login_reason"
-        layout="@layout/activity_login_reason"
+        layout="@layout/login_reason_layout"
         android:visibility="gone" />
 
     <ir.kidzyland.story.view.widget.ImageButton
