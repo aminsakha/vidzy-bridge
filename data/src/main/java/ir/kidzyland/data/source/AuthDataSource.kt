@@ -10,7 +10,6 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.body.ChildLoginBody
-import ir.kidzyland.data.models.body.RefreshTokenBody
 import ir.kidzyland.data.models.body.RequestOTPBodyForParent
 import ir.kidzyland.data.models.body.VerifyOtpForParentBody
 import ir.kidzyland.data.models.entity.UserEntity
@@ -20,7 +19,6 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.ParentTokens
 import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
@@ -29,8 +27,6 @@ class AuthDataSource @Inject constructor(
     private val profileApiService: ProfileApiService,
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
-    private val favDAO: FavDAO,
-    private val cacher: Cacher,
     private val storyPreferences: StoryPreferences,
     private val eventManager: EventManager
 ) {
@@ -212,7 +208,7 @@ class AuthDataSource @Inject constructor(
      * @param mobileNumber parent mobile number
      *
      */
-    suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<ParentTokens> {
+    suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<Unit> {
         // get key id from preferences
         val keyId = storyPreferences.keyId!!
         return when (val response =
@@ -230,12 +226,7 @@ class AuthDataSource @Inject constructor(
                     loggedInMobileNumber = mobileNumber
                     parentRefreshToken = verifyOtpForParentBody?.refreshToken
                 }
-                Result.Success(
-                    ParentTokens(
-                        response.body.singleResult?.accessToken,
-                        response.body.singleResult?.idToken
-                    )
-                )
+                Result.Success(Unit)
             }
 
             is NetworkResponse.ApiError -> {
@@ -261,59 +252,6 @@ class AuthDataSource @Inject constructor(
         ssoId: Long,
         deviceId: String,
     ): Result<Unit> {
-        // get key id from preferences
-        val keyId = storyPreferences.keyId!!
-        val parentIdToken = storyPreferences.parentIdToken!!
-        val phoneNumber = storyPreferences.loggedInMobileNumber ?: ""
-
-
-        return when (val response =
-            authApiService.loginAuthorizedChild(
-                ChildLoginBody(
-                    mobile = phoneNumber,
-                    keyId = keyId,
-                    childSSOId = ssoId,
-                    deviceId = deviceId,
-                    parentIdToken = parentIdToken
-                )
-            )) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult.let {
-                    storyPreferences.apply {
-                        updateToken(
-                            it?.accessToken,
-                            it?.refreshToken
-                        )
-                    }
-                    val userEntity = it?.toDomain(isAuthorized = true, phoneNumber)?.toEntity()
-                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                    userEntity?.let { saveUserInDatabase(it) }
-                    Result.Success(Unit)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun switchAuthorizedChild(
-        ssoId: Long,
-        deviceId: String,
-    ): Result<String> {
 
         // get key id from preferences
         val keyId = storyPreferences.keyId!!
@@ -354,7 +292,7 @@ class AuthDataSource @Inject constructor(
                     val userEntity = it?.toDomain(isAuthorized = true, phoneNumber)?.toEntity()
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     userEntity?.let { saveUserInDatabase(it) }
-                    Result.Success("")
+                    Result.Success(Unit)
                 }
             }
 
@@ -413,58 +351,6 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
-    }
-
-
-    /**
-     * Revoke user access token on logout
-     */
-    suspend fun revokeToken(): Result<Unit> {
-
-        // DO NOT REVOKE TESTER REFRESH TOKEN
-        if (storyPreferences.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
-            afterLogOutWorks()
-            return Result.Success(Unit)
-        }
-
-        val accessToken = storyPreferences.userToken
-        val refreshToken = storyPreferences.refreshToken
-
-        refreshToken?.let {
-            return when (val response =
-                profileApiService.revokeToken(accessToken ?: "", refreshToken)) {
-                is NetworkResponse.Success -> {
-                    afterLogOutWorks()
-                    return Result.Success(Unit)
-                }
-
-                is NetworkResponse.ApiError -> {
-                    Result.Error(Error.ServerError(response.body.getErrorMessage()))
-                }
-
-                is NetworkResponse.AuthenticationError -> {
-                    Result.Error(Error.TokenExpired)
-                }
-
-                is NetworkResponse.NetworkError -> {
-                    Result.Error(Error.Internet)
-                }
-
-                else -> {
-                    Result.Error(Error.Unknown)
-                }
-            }
-        } ?: run {
-            afterLogOutWorks()
-            return Result.Success(Unit)
-        }
-    }
-
-    private suspend fun afterLogOutWorks() {
-        userDAO.removeTable()
-        favDAO.removeAll()
-        storyPreferences.clearAll()
-        cacher.clearDiskCache()
     }
 
     /**

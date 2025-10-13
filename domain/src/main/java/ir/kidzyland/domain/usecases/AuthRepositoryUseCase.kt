@@ -21,14 +21,6 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
         deviceId,
     )
 
-    suspend fun switchAuthorizedChild(
-        ssoId: Long,
-        deviceId: String,
-    ) = authRepository.switchAuthorizedChild(
-        ssoId,
-        deviceId,
-    )
-
     suspend fun getAuthorizedChildren(isLoginProcess: Boolean) =
         authRepository.getAuthorizedChildren(isLoginProcess)
 }

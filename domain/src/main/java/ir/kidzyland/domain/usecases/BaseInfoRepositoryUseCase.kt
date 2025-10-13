@@ -10,6 +10,5 @@ class BaseInfoRepositoryUseCase @Inject constructor(private val iBaseInfoReposit
 
     suspend fun getPrivacyPolicyContent() = iBaseInfoRepository.getPrivacyPolicyContent()
 
-    suspend fun getLoginReasonContent() = iBaseInfoRepository.getLoginReasonContent()
 
 }

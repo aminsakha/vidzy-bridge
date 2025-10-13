@@ -3,7 +3,7 @@ package ir.kidzyland.data.models.response
 
 
 data class HomeTagTreeItem(
-    val id: Int,
+    val id: Long,
     val children: List<HomeTagTreeItem>?,
     val preview: String?,
     val icon: String?,

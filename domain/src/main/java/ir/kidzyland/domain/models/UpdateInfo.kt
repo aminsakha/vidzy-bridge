@@ -12,6 +12,5 @@ data class UpdateInfo(
     val endDay: String?,
     val adminMobileNumber : String?,
     val freeDownloadLimitCount : Int?,
-    val storyLimitCountForGuestUser: Int?,
     val userChangedSliderTimerCount: Int?
 )

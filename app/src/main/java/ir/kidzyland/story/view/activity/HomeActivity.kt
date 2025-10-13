@@ -32,11 +32,9 @@ import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
-import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CAMPAIGN
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
-import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_STORY_LIST
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.animateImageChange
 import ir.kidzyland.story.view.utils.extension.animateSun
@@ -131,13 +129,6 @@ class HomeActivity : BaseActivity() {
 
     private fun handleDeepLink(dataUri: Uri) {
         when {
-            dataUri.toString().contains(ACTION_OPEN_CAMPAIGN, ignoreCase = true) -> {
-                try {
-                    CampaignActivity.showCampaign(this)
-                } catch (e: NumberFormatException) {
-                    finish()
-                }
-            }
 
             dataUri.toString().contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri.getQueryParameter("productId")?.let { productId ->
@@ -174,23 +165,15 @@ class HomeActivity : BaseActivity() {
                     )
             }
 
-            dataUri.toString().contains(ACTION_STORY_LIST, ignoreCase = true) -> {
-                //Do nothing
-            }
-
             dataUri.toString().contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
 
                 dataUri?.lastPathSegment?.let {
                     try {
                         StoryListActivity.showList(
-                            this@HomeActivity,
-                            it,
-                            null,
-                            null
+                            this@HomeActivity, it,
                         )
-
                     } catch (e: NumberFormatException) {
-//                        finish()
+                        e.printStackTrace()
                     }
                 }
             }
@@ -321,7 +304,6 @@ class HomeActivity : BaseActivity() {
 //        val link = "parandeh://kidzy.land/191806?schema=parandeh&redirectUrl=/details/&productId=191806"
 //        val link = "parandeh://kidzy.land/redirectUrl=/details?productId=191806"
 //        val link = "parandeh://kidzy.land/redirectUrl=/details/191806?productId=191806"
-//        val link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/campaign"
 
         banner?.link?.let {
             if (it.startsWith("http")) {
@@ -440,15 +422,6 @@ class HomeActivity : BaseActivity() {
                 showMustLogoutDialog()
         }
 
-        viewModel.notLoggedIn.observe(this) { notLoggedIn ->
-/*            if (notLoggedIn) {
-                binding.userAvatarParent.visibility = View.INVISIBLE
-                binding.btnProfileParent.show()
-            } else {
-                binding.btnProfileParent.visibility = View.INVISIBLE
-                binding.userAvatarParent.show()
-            }*/
-        }
 
         viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
@@ -463,23 +436,6 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.updateReady.observe(this) { updateModel ->
-
-            //update nightMode times
-            updateModel.startDay?.let {
-                viewModel.setStartDay(updateModel.startDay)
-            }
-
-            updateModel.endDay?.let {
-                viewModel.setEndDay(updateModel.endDay)
-            }
-
-
-            viewModel.updateDownloadLimitCount(updateModel.freeDownloadLimitCount)
-            updateModel.storyLimitCountForGuestUser?.let {
-                viewModel.setStoryLimitCountForGuest(updateModel.storyLimitCountForGuestUser)
-            }
-
-            viewModel.updateUserChangedSliderTimerCount(updateModel.userChangedSliderTimerCount)
 
             if (updateModel.isUpdateReady) {
                 DialogManager.showUpdateAppDialog(
@@ -549,9 +505,7 @@ class HomeActivity : BaseActivity() {
     private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeModel>?) {
         if (!categories.isNullOrEmpty()) {
             //remove news
-            filteredCategories = categories.filterNot { category ->
-                category.code == BuildConfig.SLIDERS_TAG_UNIQUE_ID
-            }.toMutableList()
+            filteredCategories = categories.toMutableList()
 
             filteredCategories.forEach { it.nightMode = isNightMode() }
             binding.categoryList.adapter?.let {

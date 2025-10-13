@@ -9,7 +9,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadedItem
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
@@ -261,9 +261,9 @@ class DownloadForegroundService : Service(),
         }
     }
 
-    private fun handleDownloadSuccess(result: Result.Success<DownloadResponse>, totalSize: Long) {
+    private fun handleDownloadSuccess(result: Result.Success<DownloadedItem>, totalSize: Long) {
         val file = getFile(downloadingStory!!.audioFile)
-        val downloadedBytes = getAllDownloadedBytes(file) + result.data.resultArray
+        val downloadedBytes = getAllDownloadedBytes(file) + result.data.downloadedByteArray
 
         if (!applicationContext.saveFile(downloadedBytes, file)) {
             handleError()

@@ -1,6 +1,5 @@
 package ir.kidzyland.data.api.middleware
 
-import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -11,10 +10,7 @@ import retrofit2.Invocation
  */
 annotation class NeedAuthentication
 
-/**
- * some api need authentication but we want to use them in guest mode
- */
-annotation class UseGuestToken
+
 
 
 /**
@@ -38,26 +34,7 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
             ?.getAnnotation(NeedAuthentication::class.java)
 
 
-        val useGuestTokenAnnotation =
-            original.tag(Invocation::class.java)?.method()
-                ?.getAnnotation(UseGuestToken::class.java)
-
-
         val userToken = storyPreferences.userToken
-
-        // check expire time & refresh token if needed refresh it
-        // TODO: check it in future
-/*        if (needAuthAnnotation != null && userToken != null) {
-            if (storyPreferences.isTokenExpired()) {
-                return chain.proceed(requestBuilder.build())
-            }
-        }*/
-
-        if (useGuestTokenAnnotation != null)
-            requestBuilder.header(
-                "accessToken",
-                userToken
-                    ?: kotlin.run { BuildConfig.GUEST_TOKEN })
         if (needAuthAnnotation != null)
             userToken?.let {
                 requestBuilder.header("accessToken", it)

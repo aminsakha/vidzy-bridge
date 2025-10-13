@@ -2,7 +2,6 @@ package ir.kidzyland.story.model
 
 import android.os.Parcelable
 import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.ProductType
 import kotlinx.android.parcel.Parcelize
 
 @Parcelize
@@ -35,7 +34,6 @@ data class StoryModel(
     val studio: String?,
     val summaryFile: String?,
     val text: String?,
-    val type: ProductType = ProductType.SingleStory,
     var isFaved: Boolean = false,
     val durationTime: String?,
     val category: String?,
@@ -47,7 +45,6 @@ data class StoryModel(
     var nightMode: Boolean = false,
     var isRated: Boolean = false,
     var submitted: Boolean? = false,
-    var isDoneInCampaign: Boolean = false,
     val rate: Float,
     val rateCount: Int
 ) : Parcelable {
@@ -56,10 +53,3 @@ data class StoryModel(
 
     fun isSubmitted() = submitted?:false
 }
-
-data class UserPostInfo(
-    val disliked: Boolean,
-    val favorite: Boolean,
-    val liked: Boolean,
-    val postId: Int
-)

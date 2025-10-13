@@ -13,10 +13,6 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
 
-        // for play free videos without login
-        buildConfigField "String", "GUEST_TOKEN", GUEST_TOKEN
-//        buildConfigField "String", "GUEST_TOKEN_SAND_BOX", GUEST_TOKEN
-
         // default config
         buildConfigField "String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER
         buildConfigField "String", "TESTER_USER_ID", TESTER_USER_ID

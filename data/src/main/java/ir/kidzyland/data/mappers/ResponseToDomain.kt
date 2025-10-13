@@ -1,40 +1,21 @@
 package ir.kidzyland.data.mappers
 
-import ir.kidzyland.data.models.response.AvatarCat
-import ir.kidzyland.data.models.response.AvatarItem
 import ir.kidzyland.data.models.response.BannerItem
 import ir.kidzyland.data.models.response.ChildLoginResponse
-import ir.kidzyland.data.models.response.ChildrenItem
-import ir.kidzyland.data.models.response.CollectionItem
-import ir.kidzyland.data.models.response.GuestCreditResponse
-import ir.kidzyland.data.models.response.GuidItem
+import ir.kidzyland.data.models.response.DownloadDetailItemResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.HomeTagTreeItem
-import ir.kidzyland.data.models.response.RateReportResponse
-import ir.kidzyland.data.models.response.StaticsFieldsItem
 import ir.kidzyland.data.models.response.StoryItem
-import ir.kidzyland.data.models.response.DownloadDetailItemResponse
 import ir.kidzyland.data.models.response.UpdateItem
 import ir.kidzyland.data.models.response.UserItem
-import ir.kidzyland.data.models.response.UserPostInfoItem
-import ir.kidzyland.domain.models.Avatar
-import ir.kidzyland.domain.models.AvatarCategory
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.BannerType
-import ir.kidzyland.domain.models.CampaignGuid
-import ir.kidzyland.domain.models.Child
-import ir.kidzyland.domain.models.Collection
-import ir.kidzyland.domain.models.GuestCredit
+import ir.kidzyland.domain.models.DownloadDetailItem
+import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.StoryInfo
-import ir.kidzyland.domain.models.StoryRateReport
-import ir.kidzyland.domain.models.DownloadDetailItem
-import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
-import ir.kidzyland.domain.models.UserStoryStatics
 import ir.kidzyland.domain.models.UserType
 
 
@@ -56,20 +37,6 @@ internal fun ChildLoginResponse.toDomain(isAuthorized: Boolean, phoneNumber: Str
     )
 }
 
-/**
- * Child
- */
-internal fun ChildrenItem.toDomain(): Child {
-    return Child(
-        avatar = avatar,
-        nickname = nickname,
-        ssoId = ssoId,
-        userId = userId,
-        username = username,
-        age = age ?: -1,
-        gender = gender
-    )
-}
 
 internal fun UserItem.toDomain(isCached: Boolean): User {
     return User(
@@ -86,33 +53,6 @@ internal fun UserItem.toDomain(isCached: Boolean): User {
     )
 }
 
-
-/**
- * Guest can play
- */
-
-internal fun GuestCreditResponse.toDomain(): GuestCredit {
-    return GuestCredit(
-        canPlay = canPlay,
-        listenedCount = listenCount
-    )
-}
-
-
-/**
- * Avatar
- */
-
-internal fun AvatarCat.toDomain(): AvatarCategory {
-    return AvatarCategory(
-        name = packageName,
-        imageHash = avatars[0].picture,
-        avatars = avatars.map { it.toDomain() })
-}
-
-internal fun AvatarItem.toDomain(): Avatar {
-    return Avatar(imageHash = picture)
-}
 
 /**
  * Update App
@@ -152,52 +92,11 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
         } catch (e: Exception) {
             null
         },
-        storyLimitCountForGuestUser = try {
-            storyLimitCountForGuestUser.toInt()
-        } catch (e: Exception) {
-            null
-        },
         userChangedSliderTimerCount = try {
             userChangedSliderTimerCount.toInt()
         } catch (e: Exception) {
             null
         }
-    )
-}
-
-/**
- * Guid
- */
-
-internal fun GuidItem.toDomain(): CampaignGuid {
-
-    return CampaignGuid(
-        title.value,
-        guidDescription.value,
-        tagTreeId.value,
-        tagTree.value,
-        link?.value,
-        buttonTitle?.value,
-        isActive = try {
-            isActive?.value.toBoolean()
-        } catch (e: Exception) {
-            null
-        },
-        goalCount = try {
-            goalCount?.value?.toInt()
-        } catch (e: Exception) {
-            null
-        }
-    )
-}
-
-/**
- * UserStoryStatics
- */
-internal fun StaticsFieldsItem.toDomain(): UserStoryStatics {
-    return UserStoryStatics(
-        storyIds = storyIds.toMutableList(),
-        totalReadCount = totalReadCount
     )
 }
 
@@ -240,17 +139,6 @@ internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStor
     )
 }
 
-internal fun CollectionItem.toDomain(): Collection {
-    return Collection(
-        id = id,
-        entityId = entityId,
-        coverImage = fields.coverImage?.value,
-        persianName = fields.persianName?.value,
-        previewImage = fields.previewImage?.value,
-        price = fields.price?.value,
-    )
-}
-
 internal fun DownloadDetailItemResponse.toDomain(): DownloadDetailItem {
     return DownloadDetailItem(link = progressiveLink, size = size)
 }
@@ -262,11 +150,6 @@ internal fun HLSItemResponse.toDomain(): HLSItem {
     )
 }
 
-internal fun UserPostInfoItem.toDomain(): StoryInfo {
-    return StoryInfo(
-        favorite = favorite
-    )
-}
 
 /**
  * TagTree
@@ -281,7 +164,6 @@ internal fun HomeTagTreeItem.toDomain(): HomeTagTree {
         image = preview,
         iconSquare = icon,
         children = children?.map { it.toDomain() },
-        code = null,
         level = level,
         order = order,
     )
@@ -293,15 +175,9 @@ internal fun HomeTagTreeItem.toDomain(): HomeTagTree {
  */
 internal fun BannerItem.toDomain(): Banner {
 
-    val bannerType = when (bannerType) {
-        "slider" -> BannerType.SLIDER
-        "news" -> BannerType.NEWS
-        else -> BannerType.SLIDER
-    }
     return Banner(
         postId = postId,
         entityId = entityId,
-        bannerType = bannerType,
         description = description,
         file = file,
         fileType = fileType,
@@ -309,16 +185,5 @@ internal fun BannerItem.toDomain(): Banner {
         link = androidLink,
         order = order,
         title = title,
-    )
-}
-
-/**
- * RateStory
- */
-internal fun RateReportResponse.toDomain(): StoryRateReport {
-    return StoryRateReport(
-        storyId = entity.storyId,
-        averageRating = entity.averageRating,
-        totalRatings = entity.totalRatings
     )
 }

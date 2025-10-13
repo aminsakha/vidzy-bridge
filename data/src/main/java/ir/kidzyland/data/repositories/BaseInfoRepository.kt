@@ -18,8 +18,4 @@ class BaseInfoRepository @Inject constructor(private val baseInfoDataSource: Bas
         return baseInfoDataSource.getPrivacyPolicyContent()
     }
 
-    override suspend fun getLoginReasonContent(): Result<String> {
-        return baseInfoDataSource.getLoginReasonContent()
-    }
-
 }

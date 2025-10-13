@@ -7,7 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.BannerType
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
@@ -37,7 +36,6 @@ class HomeViewModel @Inject constructor(
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager,
 ) :
     BaseViewModel() {
@@ -80,7 +78,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    storyRepositoryUseCase.getBanners(BannerType.SLIDER).also { stopLoading() }
+                    storyRepositoryUseCase.getBanners().also { stopLoading() }
             ) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
@@ -118,12 +116,8 @@ class HomeViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (
-                val result = storyRepositoryUseCase.getAllStoryDynamicTagTree(
-                    // remove submitted story category bu commenting this line
-//                    listOf(BuildConfig.LIST_TAG_SUBMISSION_CAT_ID)
-                ).also {
-                    stopLoading()
-                }
+                val result =
+                    storyRepositoryUseCase.getAllStoryDynamicTagTree().also { stopLoading() }
             ) {
                 is Result.Success -> {
                     if (result.data.isNotEmpty()) {
@@ -284,17 +278,6 @@ class HomeViewModel @Inject constructor(
         eventManager.openHomePageScreenTimeEvent(screenTime)
     }
 
-    fun sendOpenLoginFromClickOnFavePagePage() {
-        eventManager.openLoginFromClickOnFavePagePage()
-    }
-
-    fun openFavePage() {
-        eventManager.openFavePage()
-    }
-
-    fun openDownloadPageEvent() {
-        eventManager.openDownloadPageEvent()
-    }
 
     private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
         val muteState = if (isMute == true) "unMute" else "mute"
@@ -306,6 +289,11 @@ class HomeViewModel @Inject constructor(
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     updateReady.value = result.data.toPresentation()
+
+                    //update nightMode times
+                    result.data.startDay?.let { setStartDay(it) }
+                    result.data.endDay?.let { setEndDay(it) }
+                    updateUserChangedSliderTimerCount(result.data.userChangedSliderTimerCount)
                 }
 
                 is Result.Error -> {
@@ -317,24 +305,12 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
-        downloadRepositoryUseCase.updateDownloadLimitCount(freeDownloadLimitCount)
-    }
-
-    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+    private fun updateUserChangedSliderTimerCount(timerCount: Int?) {
         storyRepositoryUseCase.updateUserChangedSliderTimerCount(timerCount)
-    }
-
-    fun setStoryLimitCountForGuest(playLimitCount: Int) {
-        profileRepositoryUseCase.setGuestPlayLimitCount(playLimitCount)
     }
 
     fun sendSearchFromHomePageEvent() {
         eventManager.searchFromHomePage()
-    }
-
-    fun sendOpenPlayerByNotificationEvent(storyName: String) {
-        eventManager.openPlayerByNotification(storyName)
     }
 
     private fun setMusicMute(mute: Boolean) {

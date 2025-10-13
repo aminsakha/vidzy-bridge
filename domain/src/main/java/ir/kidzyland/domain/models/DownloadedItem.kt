@@ -1,6 +1,6 @@
 package ir.kidzyland.domain.models
 
-data class DownloadResponse(
+data class DownloadedItem(
     val downloadingStory: SingleStory,
-    val resultArray: ByteArray
+    val downloadedByteArray: ByteArray
 )

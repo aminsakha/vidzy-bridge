@@ -17,41 +17,14 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun isLoggedIn() = profileRepository.isLoggedIn()
 
-
-    fun getParentPhoneNumber() = profileRepository.getParentPhoneNumber()
-
-    suspend fun isMe(userId: Long) = profileRepository.isMe(userId)
-
     fun getUserProfile(updateFromServer: Boolean = false) =
         profileRepository.getProfile(updateFromServer)
-
-
-    suspend fun getAvatarsForLogin() = profileRepository.getAvatarsForLogin()
 
     suspend fun logout() = profileRepository.logout()
 
     fun isMusicMute(): Boolean = profileRepository.isMusicMute()
 
     fun setMusicMute(mute: Boolean) = profileRepository.setMusicMute(mute)
-
-    fun getGuestPlayLimitCount(): Int = profileRepository.getGuestPlayLimitCount()
-
-    fun setGuestPlayLimitCount(limitCount: Int) {
-        profileRepository.setGuestPlayLimitCount(limitCount)
-    }
-
-     fun getAdvertisingId(): String? = profileRepository.getAdvertisingId()
-
-
-     fun setAdvertisingId(advertingId: String?) {
-         profileRepository.setAdvertisingId(advertingId)
-    }
-
-    suspend fun addGuestPlayedStory(deviceId: String) =
-        profileRepository.addGuestPlayedStory(deviceId)
-
-    suspend fun askForGuestCredit(deviceId: String) = profileRepository.askForGuestCredit(deviceId)
-
 
     fun setNightMode(mode: String) = profileRepository.setNightMode(mode)
 

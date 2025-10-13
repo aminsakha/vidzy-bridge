@@ -30,7 +30,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_PLAY_STORY_ERROR = "play_story_error"
         private const val FIREBASE_PLAY_STORY_SCREEN_TIME = "play_story_screen_time"
         private const val FIREBASE_OPEN_LIST_PAGE = "open_list_page"
-        private const val FIREBASE_OPEN_NEWS_PAGE = "open_news_page"
         private const val FIREBASE_BANNER_CLICKED = "banner_clicked"
         private const val FIREBASE_OPEN_LIST_PAGE_ERROR = "open_list_page_error"
         private const val FIREBASE_OPEN_HOME_PAGE_ERROR = "open_home_page_error"
@@ -53,14 +52,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_PRIVACY = "click_on_privacy_policy_button"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_SELECT_CHILD_TO_LOGIN = "select_child_to_login"
-        private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_GET_TOKEN = "get_token"
         private const val FIREBASE_LOG_OUT = "log_out"
-        private const val FIREBASE_EMPTY_NAME_ERROR = "empty_name_error"
-        private const val FIREBASE_EMPTY_AGE_ERROR = "empty_age_error"
-        private const val FIREBASE_REGISTERED_CHILD_AGE = "registered_child_age"
-        private const val FIREBASE_MORE_THAN_TWO_CHILDREN_LIMIT = "more_than_two_children_limit"
         private const val FIREBASE_EMPTY_OTP_CODE_ERROR = "empty_otp_code_error"
         private const val FIREBASE_ENTER_COMPLETE_OTP_CODE_ERROR = "enter_complete_otp_code_error"
         private const val FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR =
@@ -78,7 +72,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SEARCH_STORY = "search_story"
         private const val FIREBASE_SEARCH_FROM_CATEGORY = "search_from_category"
         private const val FIREBASE_SEARCH_FROM_HOME_PAGE = "search_from_home_page"
-        private const val FIREBASE_SEARCH_FROM_NEWS_PAGE = "search_from_news_page"
         private const val FIREBASE_SEARCH_STORY_ERROR = "search_story_error"
         private const val FIREBASE_SEARCH_STORY_RESULT = "search_story_result"
         private const val FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE =
@@ -94,8 +87,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "open_login_from_click_on_fave_page"
         private const val FIREBASE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY =
             "guest_open_login_page_from_story"
-        private const val FIREBASE_OPEN_STORY_AS_GUEST = "open_story_as_guest"
-        private const val FIREBASE_GUEST_WANT_MORE_FREE_STORY = "guest_want_more_free_story"
         private const val FIREBASE_SELECT_CATEGORY = "select_category"
         private const val FIREBASE_SELECT_SUB_CATEGORY = "select_sub_category"
         private const val FIREBASE_ARRIVE_END_OF_STORIES_LIST = "arrive_end_of_stories_list"
@@ -106,7 +97,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_RESUME_DOWNLOAD = "resume_download"
         private const val FIREBASE_DOWNLOAD_DONE = "download_done"
         private const val FIREBASE_DOWNLOAD_ERROR = "download_error"
-        private const val FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED = "free_download_limit_reached"
         private const val FIREBASE_STORY_SLIDER_CHANGED_BY_USER = "story_slider_changed_by_user"
 
         private const val FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION =
@@ -136,7 +126,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
         private const val AD_TRACE_REGISTER_STORY_ERROR = "y2qxfi"
         private const val AD_TRACE_OPEN_LIST_PAGE = "66qjgg"
-        private const val AD_TRACE_OPEN_NEWS_PAGE = "cq25cr"
         private const val AD_TRACE_FIREBASE_BANNER_CLICKED = "54bw32"
         private const val AD_TRACE_OPEN_LIST_PAGE_ERROR = "p1dovd"
         private const val AD_TRACE_OPEN_HOME_PAGE_ERROR = "htr93s"
@@ -153,13 +142,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_CLICK_ON_PRIVACY = "bedg0i"
         private const val AD_TRACE_SEND_MOBILE_NUMBER = "q8u54h"
         private const val AD_TRACE_SELECT_CHILD_TO_LOGIN = "lo1ytv"
-        private const val AD_TRACE_SEND_USER_INFO = "d1k0ev"
         private const val AD_TRACE_SEND_OTP_CODE = "2mcw10"
         private const val AD_TRACE_GET_TOKEN = "y7cy56"
-        private const val AD_TRACE_EMPTY_NAME_ERROR = "wqzy7s"
-        private const val AD_TRACE_EMPTY_AGE_ERROR = "meop6g"
-        private const val AD_TRACE_REGISTERED_CHILD_AGE = "mm7wwu"
-        private const val AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT = "mxh8hp"
         private const val AD_TRACE_LOG_OUT = "ipq26s"
         private const val AD_TRACE_EMPTY_OTP_CODE_ERROR = "jrns27"
         private const val AD_TRACE_ENTER_COMPLETE_OTP_CODE_ERROR = "jpiq72"
@@ -177,7 +161,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_SEARCH_STORY_RESULT_BY_ZERO_VALUE = "dg7rxj"
         private const val AD_TRACE_SEARCH_FROM_CATEGORY = "q6exj4"
         private const val AD_TRACE_SEARCH_FROM_HOME_PAGE = "99y85b"
-        private const val AD_TRACE_SEARCH_FROM_NEWS_PAGE = "258owi"
 
         private const val AD_TRACE_STORY_ENDED = "x3rwfm"
         private const val AD_TRACE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON = "sizoc3"
@@ -186,8 +169,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_FAVE_PAGE = "nr8ufd"
         private const val AD_TRACE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE = "qjd3ag"
         private const val AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY = "krb787"
-        private const val AD_TRACE_OPEN_STORY_AS_GUEST = "lt3rll"
-        private const val AD_TRACE_GUEST_WANT_MORE_FREE_STORY = "jmq1u3"
         private const val AD_TRACE_SELECT_CATEGORY = "bd01lq"
         private const val AD_TRACE_SELECT_SUB_CATEGORY = "x3m46s"
         private const val AD_TRACE_ARRIVE_END_OF_STORIES_LIST = "k7upm1"
@@ -199,7 +180,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_RESUME_DOWNLOADED_STORY = "95m0bz"
         private const val AD_TRACE_DOWNLOAD_DONE = "6tl0j2"
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
-        private const val AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED = "bkjw0u"
         private const val AD_TRACE_STORY_SLIDER_CHANGED_BY_USER = "nqlk0c"
 
 
@@ -294,42 +274,22 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
     }
 
-    fun loginReasonDismissed(remainingFreeStory: Int, entityId: Long, title: String) {
+    fun loginReasonDismissed() {
         Logger.d(
             ANALYTICS_EVENTS,
-            " :loginReasonDismissed(), remainingFreeStory :$remainingFreeStory , title :$title"
+            " :loginReasonDismissed()"
         )
-        val bundle = Bundle().apply {
-            putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED, hashMap)
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED)
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED)
     }
 
-    fun loginReasonRegisterClicked(remainingFreeStory: Int, entityId: Long, title: String) {
+    fun loginReasonRegisterClicked() {
         Logger.d(
             ANALYTICS_EVENTS,
-            " :loginButtonClicked(), remainingFreeStory :$remainingFreeStory, title :$title"
+            " :loginButtonClicked()"
         )
-        val bundle = Bundle().apply {
-            putInt(FirebaseAnalytics.Param.NUMBER_OF_ROOMS, remainingFreeStory)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_LOGIN_REASON_REGISTER_CLICKED, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.NUMBER_OF_ROOMS] = remainingFreeStory.toString()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED, hashMap)
+        sendFirebaseEvent(FIREBASE_LOGIN_REASON_REGISTER_CLICKED)
+        sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED)
     }
 
     fun mobileNumberError(errorType: String) {
@@ -402,12 +362,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :searchFromHomePage()")
         sendFirebaseEvent(FIREBASE_SEARCH_FROM_HOME_PAGE)
         sendAdTraceEvent(AD_TRACE_SEARCH_FROM_HOME_PAGE)
-    }
-
-    fun searchFromNewsPage() {
-        Logger.d(ANALYTICS_EVENTS, " :searchFromNewsPage()")
-        sendFirebaseEvent(FIREBASE_SEARCH_FROM_NEWS_PAGE)
-        sendAdTraceEvent(AD_TRACE_SEARCH_FROM_NEWS_PAGE)
     }
 
     fun signupAsDependentUser() {
@@ -578,12 +532,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
     }
 
-    fun openNewsPageEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :openNewsPageEvent()")
-        sendFirebaseEvent(FIREBASE_OPEN_NEWS_PAGE)
-        sendAdTraceEvent(AD_TRACE_OPEN_NEWS_PAGE)
-    }
-
 
     fun bannerClickedEvent(bannerLink: String) {
         Logger.d(ANALYTICS_EVENTS, " :bannerClickedEvent() , bannerLink is :$bannerLink")
@@ -640,46 +588,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_SHARE, hashMap)
     }
 
-    fun emptyNameError() {
-        Logger.d(ANALYTICS_EVENTS, " :emptyNameError()")
-        sendFirebaseEvent(FIREBASE_EMPTY_NAME_ERROR)
-        sendAdTraceEvent(AD_TRACE_EMPTY_NAME_ERROR)
-    }
-
     fun sendMobileNumber() {
         Logger.d(ANALYTICS_EVENTS, " :sendMobileNumber()")
         sendFirebaseEvent(FIREBASE_SEND_MOBILE_NUMBER)
         sendAdTraceEvent(AD_TRACE_SEND_MOBILE_NUMBER)
     }
 
-    fun emptyAgeError() {
-        Logger.d(ANALYTICS_EVENTS, " :emptyAgeError()")
-        sendFirebaseEvent(FIREBASE_EMPTY_AGE_ERROR)
-        sendAdTraceEvent(AD_TRACE_EMPTY_AGE_ERROR)
-    }
-
     fun selectChildToLoginEvent() {
         Logger.d(ANALYTICS_EVENTS, " :selectChildToLoginEvent()")
         sendFirebaseEvent(FIREBASE_SELECT_CHILD_TO_LOGIN)
         sendAdTraceEvent(AD_TRACE_SELECT_CHILD_TO_LOGIN)
-    }
-
-    fun registeredChildAge(age: String) {
-        Logger.d(ANALYTICS_EVENTS, " :registeredChildAge(), age : $age")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, age)
-        }
-        sendFirebaseEvent(FIREBASE_REGISTERED_CHILD_AGE, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = age
-        sendAdTraceEvent(AD_TRACE_REGISTERED_CHILD_AGE, hashMap)
-    }
-
-    fun sendUserInfo() {
-        Logger.d(ANALYTICS_EVENTS, " :sendUserInfo()")
-        sendFirebaseEvent(FIREBASE_SEND_USER_INFO)
-        sendAdTraceEvent(AD_TRACE_SEND_USER_INFO)
     }
 
     fun sendOtpCode() {
@@ -699,12 +617,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, " :logOut()")
         sendFirebaseEvent(FIREBASE_LOG_OUT)
         sendAdTraceEvent(AD_TRACE_LOG_OUT)
-    }
-
-    fun moreThanTwoChildrenLimit() {
-        Logger.d(ANALYTICS_EVENTS, " :moreThanTwoChildrenLimit()")
-        sendFirebaseEvent(FIREBASE_MORE_THAN_TWO_CHILDREN_LIMIT)
-        sendAdTraceEvent(AD_TRACE_MORE_THAN_TWO_CHILDREN_LIMIT)
     }
 
     fun openSearchPage() {
@@ -751,27 +663,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         sendAdTraceEvent(AD_TRACE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY, hashMap)
-    }
-
-    fun guestWantToPlayMoreFreeStoryEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :guestWantToPlayMoreFreeStoryEvent()")
-        sendFirebaseEvent(FIREBASE_GUEST_WANT_MORE_FREE_STORY)
-        sendAdTraceEvent(AD_TRACE_GUEST_WANT_MORE_FREE_STORY)
-    }
-
-    fun openStoryAsGuestEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :guestClickOnStory(), title :$title")
-
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
-        sendFirebaseEvent(FIREBASE_OPEN_STORY_AS_GUEST, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_OPEN_STORY_AS_GUEST, hashMap)
     }
 
     fun openFavePage() {
@@ -1056,25 +947,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_DOWNLOAD_ERROR, hashMap)
     }
 
-    fun freeDownloadLimitReachedEvent(entityId: Long, title: String, freeDownloadLimitCount: Int) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :freeDownloadLimitReachedEvent(), title :$title, freeDownloadLimitCount: $freeDownloadLimitCount"
-        )
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putInt(FirebaseAnalytics.Param.LEVEL, freeDownloadLimitCount)
-        }
-        sendFirebaseEvent(FIREBASE_FREE_DOWNLOAD_LIMIT_REACHED, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
-        hashMap[FirebaseAnalytics.Param.LEVEL] = entityId.toString()
-        sendAdTraceEvent(AD_TRACE_FREE_DOWNLOAD_LIMIT_REACHED, hashMap)
-    }
-
     fun downloadStoryDoneEvent(entityId: Long, title: String) {
         Logger.d(ANALYTICS_EVENTS, " :downloadStoryDoneEvent(), title :$title")
         val bundle = Bundle().apply {
@@ -1200,12 +1072,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         FROM_FAV_ACTIVITY("from favorite activity"),
         FROM_DOWNLOAD_ACTIVITY("from download activity"),
         FROM_LIST_ACTIVITY("from list activity"),
-        FROM_CAMPAIGN_ACTIVITY("from campaign activity"),
-        FROM_NEWS_ACTIVITY("from news activity"),
         FROM_SEARCH_ACTIVITY("from search activity"),
         FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),
         FROM_PLAYER_ACTIVITY_SUGGESTED_LIST("from player activity suggested list"),
-        FROM_LOGIN_ACTIVITY_AS_GUEST("from login activity as guest"),
         NOT_SET("station not set"),
     }
 }

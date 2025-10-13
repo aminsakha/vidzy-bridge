@@ -6,11 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
 import ir.kidzyland.story.model.TagTreeModel
-import ir.kidzyland.story.view.utils.extension.dpToPx
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
@@ -47,31 +45,6 @@ class GridCategoriesAdapter(
                 storyCategoryName.isSelected = true
                 root.setStoryClickListener {
                     onClick(tagTreeModel)
-                }
-
-                tagTreeModel.code?.let { code ->
-                    val layoutParams = imageBorder.layoutParams as ViewGroup.MarginLayoutParams
-
-                    if (code == BuildConfig.LIST_TAG_NEW_CAT_ID) {
-                        newBadge.visibility = View.VISIBLE
-                        storyNewCategoryBorder.visibility = View.VISIBLE
-
-                        var padding = 10
-                        binding.root.context?.let {
-                            padding = binding.root.context.dpToPx(4)
-                        }
-                        layoutParams.setMargins(
-                            padding,
-                            padding,
-                            padding,
-                            padding
-                        )
-
-                    } else {
-                        newBadge.visibility = View.INVISIBLE
-                        storyNewCategoryBorder.visibility = View.INVISIBLE
-                        layoutParams.setMargins(0, 0, 0, 0)
-                    }
                 }
 
                 storyCategoryName.setTextColor(

@@ -79,7 +79,6 @@ class SingleStoryViewModel @Inject constructor(
     val isDownloading: MutableLiveData<Boolean> = MutableLiveData()
     val isPausedDownload: MutableLiveData<Boolean> = MutableLiveData()
     val showDownloadDialog: MutableLiveData<Boolean> = MutableLiveData()
-    val showDownloadLimitToast: MutableLiveData<Int> = MutableLiveData()
     val storyDuration: MutableLiveData<Long> = MutableLiveData()
     val storyIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
     val showSuggestedView: MutableLiveData<Boolean> = MutableLiveData()
@@ -299,14 +298,6 @@ class SingleStoryViewModel @Inject constructor(
         }
     }
 
-    private fun sendFreeDownloadLimitReachedEvent(freeDownloadLimitCount: Int) {
-        storyModel.persianName?.let {
-            eventManager.freeDownloadLimitReachedEvent(
-                storyModel.entityId, it, freeDownloadLimitCount
-            )
-        }
-    }
-
     fun sendUserChangedStorySliderEvent() {
         story.value?.entityId?.let {
             eventManager.userChangedStorySliderEvent(
@@ -316,19 +307,13 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun downloadStory(isServiceRunning: Boolean) {
-        startLoading()
 
         if (isServiceRunning) {
             messageEvent.postValue(MessageEvent(textRes = R.string.OTHER_STORY_IS_DOWNLOADING))
-            stopLoading()
             return
         }
 
         viewModelScope.launch {
-            if (!userCanDownloadAccordingToLicense().also { stopLoading() })
-                return@launch
-
-            // License allowed → check current download state
             userCanDownloadAccordingToDownloadState()
         }
     }
@@ -350,17 +335,6 @@ class SingleStoryViewModel @Inject constructor(
 
             else -> showDownloadDialog.value = true
         }
-    }
-
-    private suspend fun userCanDownloadAccordingToLicense(): Boolean {
-        val downloadLicense = downloadRepositoryUseCase.checkStoryAllowedToDownload()
-
-        // License not allowed → show toast and event, then return
-        if (!downloadLicense.isAllowed) {
-            showDownloadLimitToast.postValue(downloadRepositoryUseCase.getFreeDownloadLimitCount())
-            sendFreeDownloadLimitReachedEvent(downloadLicense.allowedCount)
-        }
-        return downloadLicense.isAllowed
     }
 
     fun calculateNextSlideTime(playerCurrentTime: Int) {

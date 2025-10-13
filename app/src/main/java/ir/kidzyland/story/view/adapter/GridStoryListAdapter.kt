@@ -14,9 +14,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 class GridStoryListAdapter(
     val itemWidth: Int,
     objects: MutableList<StoryModel>,
-    val onClick: (StoryModel) -> Unit,
-    private var isSubsActivated: Boolean = false
-) :
+    val onClick: (StoryModel) -> Unit) :
     BaseRecyclerAdapter<StoryModel, GridStoryListAdapter.ListStoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
@@ -60,10 +58,5 @@ class GridStoryListAdapter(
             } else
                 binding.episode.visibility = GONE
         }
-    }
-
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
     }
 }

@@ -70,8 +70,7 @@ class StoryModule {
 
     @Provides
     fun provideCachedStoryDataSource(
-        cacher: Cacher,
         storyDAO: StoryDAO
     ): CachedStoryDataSource =
-        CachedStoryDataSource(cacher, storyDAO)
+        CachedStoryDataSource(storyDAO)
 }

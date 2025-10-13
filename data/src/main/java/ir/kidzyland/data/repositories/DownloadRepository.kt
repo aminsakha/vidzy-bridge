@@ -2,10 +2,9 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.source.DownloadDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.DownloadResponse
+import ir.kidzyland.domain.models.DownloadedItem
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.DownloadDetailItem
-import ir.kidzyland.domain.models.DownloadLicense
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.repositories.IDownloadRepository
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +31,7 @@ class DownloadRepository @Inject constructor(private val downloadDataSource: Dow
         singleStory: SingleStory,
         downloadRange: Int,
         tryAgainCount: Int
-    ): Flow<Result<DownloadResponse>> {
+    ): Flow<Result<DownloadedItem>> {
         return downloadDataSource.downloadStoryProgressively(
             singleStory,
             downloadRange,
@@ -50,22 +49,6 @@ class DownloadRepository @Inject constructor(private val downloadDataSource: Dow
 
     override suspend fun isDownloadedStory(entityId: Long): Boolean {
         return downloadDataSource.isDownloadedStory(entityId)
-    }
-
-    override suspend fun isStoryAllowedToDownload(): Boolean {
-        return downloadDataSource.isStoryAllowedToDownload()
-    }
-
-    override suspend fun checkStoryAllowedToDownload(): DownloadLicense {
-        return downloadDataSource.checkStoryAllowedToDownload()
-    }
-
-    override fun updateDownloadLimitCount(freeDownloadLimitCount: Int?) {
-        downloadDataSource.updateDownloadLimitCount(freeDownloadLimitCount)
-    }
-
-    override fun getFreeDownloadLimitCount(): Int {
-        return downloadDataSource.getFreeDownloadLimitCount()
     }
 
     override suspend fun deleteDownloadedStory(singleStory: SingleStory): Boolean {

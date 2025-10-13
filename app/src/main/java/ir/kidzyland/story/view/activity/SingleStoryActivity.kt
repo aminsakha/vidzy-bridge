@@ -305,15 +305,6 @@ class SingleStoryActivity : BaseActivity() {
             }
         }
 
-        viewModel.showDownloadLimitToast.observe(this) { freeDownloadLimitCount ->
-            Toaster.message(
-                this, message = getString(
-                    R.string.more_than_allowed_download_count,
-                    freeDownloadLimitCount.toString()
-                )
-            )
-        }
-
         viewModel.playMode.observe(this) { playMode ->
             handleStoryModelPlayMode(
                 playMode.data,
