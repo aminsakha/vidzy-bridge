@@ -5,14 +5,13 @@ plugins {
     id 'kotlin-parcelize'
     id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
-    id 'org.sonarqube'
 }
 
 //app versioning
 def versionMajor = 3
 def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 2
+def versionDebug = 5
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -264,21 +263,6 @@ dependencies {
 
     implementation 'com.google.android.gms:play-services-ads-identifier:18.0.1'
 
-}
-
-sonarqube {
-    properties {
-        def activeFlavor = "bazaar"
-        def libraries = project.android.sdkDirectory.getPath() + "/platforms/android-31/android.jar"
-
-        property "sonar.language", "kotlin"
-        property "sonar.sources", "src/main/java"
-        property "sonar.binaries", "build/intermediates/classes/$activeFlavor/debug"
-        property "sonar.libraries", libraries
-        property "sonar.java.libraries", libraries
-        property "sonar.log.level ", "DEBUG"
-        property "sonar.android.lint.report", "build/outputs/lint-results.xml"
-    }
 }
 
 // set apk name for different variants
