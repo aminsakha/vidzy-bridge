@@ -108,7 +108,7 @@ class DownloadActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) {nightMode ->
             if (nightMode) {
                 binding.bgDownload.setImageResource(R.drawable.bg_base_circle_night)
                 binding.bgDownloadTree.setImageResource(R.drawable.bg_base_tree_night)
@@ -155,7 +155,7 @@ class DownloadActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.downloadNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -168,7 +168,7 @@ class DownloadActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.downloadNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -217,7 +217,7 @@ class DownloadActivity : BaseActivity() {
             },
             onNegative = {},
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 
@@ -225,5 +225,7 @@ class DownloadActivity : BaseActivity() {
         super.onResume()
         viewModel.resetData()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 }

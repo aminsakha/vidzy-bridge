@@ -62,10 +62,6 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getAllProductsOfCategory(tagTreeCode, page, pageSize)
     }
 
-    override fun updateUserChangedSliderTimerCount(timerCount: Int?) {
-        storyDataSource.updateUserChangedSliderTimerCount(timerCount)
-    }
-
     override fun getUserChangedSliderTimerCount(): Int {
         return storyDataSource.getUserChangedSliderTimerCount()
     }

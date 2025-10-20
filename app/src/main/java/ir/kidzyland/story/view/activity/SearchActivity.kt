@@ -219,7 +219,7 @@ class SearchActivity : BaseActivity() {
                 binding.loading.stop()
         }
 
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_night)
                 binding.storyNotFound.setTextColor(resources.getColor(R.color.white))
@@ -287,6 +287,8 @@ class SearchActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     private fun showNoDataView() {

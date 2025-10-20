@@ -118,12 +118,6 @@ class StoryDataSource @Inject constructor(
         }
     }
 
-    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
-        if (timerCount != null) {
-            storyPreferences.userChangedSliderWaitingTimerCount = timerCount
-        }
-    }
-
     fun getUserChangedSliderTimerCount(): Int {
         return storyPreferences.userChangedSliderWaitingTimerCount
     }

@@ -20,9 +20,8 @@ class StoryDetailsViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
-    private val eventManager: EventManager,
-
-    ) : BaseViewModel() {
+    private val eventManager: EventManager
+) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false

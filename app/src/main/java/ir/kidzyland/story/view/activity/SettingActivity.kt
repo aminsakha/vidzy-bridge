@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.view.animation.AlphaAnimation
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.viewModels
@@ -40,24 +41,30 @@ class SettingActivity : BaseActivity() {
         initObservers()
     }
 
-    private fun initViews() {
-        binding.apply {
+    private fun initViews() = with(binding) {
 
-            btnBack.setStoryClickListener {
-                onBackPressed()
-            }
+        setNightModeSwitchSelected(viewModel.getNightModeState())
 
-            btnDayMode.setOnClick {
-                changeNighMode(NightMode.DAY)
-            }
+        btnBack.setStoryClickListener {
+            onBackPressed()
+        }
 
-            btnAutoMode.setOnClick {
-                changeNighMode(NightMode.AUTO)
-            }
+        btnDayMode.setOnClick {
+            viewModel.changeNighMode(NightMode.DAY)
+            sendUserChangedNightModeEvent(NightMode.DAY.name)
+            setNightModeSwitchSelected(NightMode.DAY.name)
+        }
 
-            btnNighMode.setOnClick {
-                changeNighMode(NightMode.NIGHT)
-            }
+        btnAutoMode.setOnClick {
+            viewModel.changeNighMode(NightMode.AUTO)
+            sendUserChangedNightModeEvent(NightMode.AUTO.name)
+            setNightModeSwitchSelected(NightMode.AUTO.name)
+        }
+
+        btnNighMode.setOnClick {
+            viewModel.changeNighMode(NightMode.NIGHT)
+            sendUserChangedNightModeEvent(NightMode.AUTO.name)
+            setNightModeSwitchSelected(NightMode.NIGHT.name)
         }
     }
 
@@ -77,7 +84,7 @@ class SettingActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        nightModeViewModel.isNightMode.observe(this) { isNightMode ->
+        viewModel.isNightMode.observe(this) { isNightMode ->
 
             val fadeIn = AlphaAnimation(0.5f, 1f).apply {
                 duration = 1000
@@ -95,57 +102,86 @@ class SettingActivity : BaseActivity() {
 
         }
 
-        nightModeViewModel.nightModeSwitch.observe(this) { nightMode ->
-            setNightModeSwitchSelected(nightMode)
-        }
     }
 
-    private fun setNightModeSwitchSelected(nightMode: String) {
+    private fun setNightModeSwitchSelected(nightMode: String) = with(binding) {
+        val nightSelected: Boolean
+        val daySelected: Boolean
+        val autoSelected: Boolean
+        val nightIcon: Int
+        val dayIcon: Int
+        val autoIcon: Int
+        val animateView: View
+
         when (nightMode) {
             NightMode.NIGHT.name -> {
-                binding.btnNighMode.selected(true)
-                binding.btnDayMode.selected(false)
-                binding.btnAutoMode.selected(false)
+                nightSelected = true
+                daySelected = false
+                autoSelected = false
 
-                binding.icNight.setImageResource(R.drawable.ic_moon_selected)
-                binding.icDay.setImageResource(R.drawable.ic_sun_unselected)
-                binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_unselected)
+                nightIcon = R.drawable.ic_moon_selected
+                dayIcon = R.drawable.ic_sun_unselected
+                autoIcon = R.drawable.ic_auto_night_mode_unselected
 
-                YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
-                    .playOn(binding.icNight)
+                animateView = icNight
             }
 
             NightMode.DAY.name -> {
-                binding.btnNighMode.selected(false)
-                binding.btnDayMode.selected(true)
-                binding.btnAutoMode.selected(false)
+                nightSelected = false
+                daySelected = true
+                autoSelected = false
 
-                binding.icNight.setImageResource(R.drawable.ic_moon_unselected)
-                binding.icDay.setImageResource(R.drawable.ic_sun_selected)
-                binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_unselected)
+                nightIcon = R.drawable.ic_moon_unselected
+                dayIcon = R.drawable.ic_sun_selected
+                autoIcon = R.drawable.ic_auto_night_mode_unselected
 
-                YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
-                    .playOn(binding.icDay)
+                animateView = icDay
             }
 
             else -> {
-                binding.btnNighMode.selected(false)
-                binding.btnDayMode.selected(false)
-                binding.btnAutoMode.selected(true)
+                nightSelected = false
+                daySelected = false
+                autoSelected = true
 
-                binding.icNight.setImageResource(R.drawable.ic_moon_unselected)
-                binding.icDay.setImageResource(R.drawable.ic_sun_unselected)
-                binding.icAuto.setImageResource(R.drawable.ic_auto_night_mode_selected)
+                nightIcon = R.drawable.ic_moon_unselected
+                dayIcon = R.drawable.ic_sun_unselected
+                autoIcon = R.drawable.ic_auto_night_mode_selected
 
-                YoYo.with(Techniques.SlideInUp).duration(500).delay(0)
-                    .playOn(binding.icAuto)
+                animateView = icAuto
             }
-
         }
+
+        btnNighMode.selected(nightSelected)
+        btnDayMode.selected(daySelected)
+        btnAutoMode.selected(autoSelected)
+
+        icNight.setImageResource(nightIcon)
+        icDay.setImageResource(dayIcon)
+        icAuto.setImageResource(autoIcon)
+
+        animateSlideInUp(animateView)
+    }
+
+    private fun animateSlideInUp(view: View, duration: Long = 500, delay: Long = 0) {
+        try {
+            YoYo.with(Techniques.SlideInUp)
+                .duration(duration)
+                .delay(delay)
+                .playOn(view)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+
+    private fun sendUserChangedNightModeEvent(mode: String) {
+        viewModel.sendUserChangedNightModeEvent(mode)
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 }

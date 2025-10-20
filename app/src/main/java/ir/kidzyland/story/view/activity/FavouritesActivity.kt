@@ -99,7 +99,7 @@ class FavouritesActivity : BaseActivity() {
                 hideLoadingDialog()
         }
 
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgFavorite.setImageResource(R.drawable.bg_base_circle_night)
                 binding.bgFavoriteTree.setImageResource(R.drawable.bg_base_tree_night)
@@ -148,7 +148,7 @@ class FavouritesActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.favouritesNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -161,7 +161,7 @@ class FavouritesActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.favouritesNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -199,12 +199,7 @@ class FavouritesActivity : BaseActivity() {
         }
         viewModel.resetData()
         viewModel.sendScreenViewEvent(activityName())
-    }
 
-//    private fun changeStateOfBgSongImage(isMute: Boolean) {
-//        if (isMute)
-//            binding.playMute.setIcon(R.drawable.ic_mute_music)
-//        else
-//            binding.playMute.setIcon(R.drawable.ic_play_music)
-//    }
+        viewModel.updateNightMode()
+    }
 }

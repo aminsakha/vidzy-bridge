@@ -31,9 +31,6 @@ class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: I
 
     suspend fun getBanners() = iStoryRepository.getBanners()
 
-    fun updateUserChangedSliderTimerCount(timerCount: Int?) {
-        iStoryRepository.updateUserChangedSliderTimerCount(timerCount)
-    }
 
     fun getUserChangedSliderTimerCount(): Int {
         return iStoryRepository.getUserChangedSliderTimerCount()

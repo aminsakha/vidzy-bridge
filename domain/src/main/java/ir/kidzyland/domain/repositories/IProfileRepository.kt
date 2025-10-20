@@ -28,12 +28,4 @@ interface IProfileRepository {
 
     fun getNightMode(): String
 
-    fun setStartDay(timeString: String)
-
-    fun getStartDay(): String
-
-    fun setEndDay(timeString: String)
-
-    fun getEndDay(): String
-
 }

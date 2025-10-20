@@ -108,7 +108,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initObserver() {
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgLogin.setImageResource(R.drawable.bg_login_night)
                 binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
@@ -221,6 +221,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onResume() {
         super.onResume()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     override fun onOTPReceived(otp: String?) {

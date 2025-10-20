@@ -26,8 +26,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
         //nightMode
         private const val PREF_NIGHT_MODE = "night_mode"
-        private const val PREF_START_DAY = "start_day"
-        private const val PREF_END_DAY = "end_day"
 
         //check for on boarding Page
         private const val ON_BOARDING_PAGE_HAS_SHOWN = "on_boarding_page_has_shown"
@@ -127,16 +125,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_NIGHT_MODE, "AUTO")
         set(value) = sharedPreferences.edit {
             it.putString(PREF_NIGHT_MODE, value)
-        }
-    var startDay: String?
-        get() = sharedPreferences.getString(PREF_START_DAY, "08:00")
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_START_DAY, value)
-        }
-    var endDay: String?
-        get() = sharedPreferences.getString(PREF_END_DAY, "20:00")
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_END_DAY, value)
         }
 
 
