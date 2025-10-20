@@ -48,13 +48,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_ENTER_PURCHASE_HISTORY =
             "enter_purchase_history_page"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
-        private const val FIREBASE_SELECT_USER_FROM_LIST = "select_user_from_list"
         private const val FIREBASE_LOGIN_AS_ADULT = "login_as_adult"
         private const val FIREBASE_LOGIN_AS_ONLY_CHILD = "login_as_only_child"
         private const val FIREBASE_SELECT_FROM_CHILDREN = "select_from_children"
         private const val FIREBASE_CLICK_ON_SWITCH_ACCOUNT = "click_on_switch_account"
         private const val FIREBASE_CHILD_SWITCHED_SUCCESSFUL = "child_switch_successful"
-        private const val FIREBASE_SEND_USER_INFO = "send_user_info"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
         private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
         private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
@@ -245,8 +243,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SUCCESSFUL_PAYMENTS = "z4gyzv"
         private const val ADTRACE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON = "8al1fb"
         private const val ADTRACE_SEND_MOBILE_NUMBER = "z9yjx6"
-        private const val ADTRACE_SELECT_USER_FROM_LIST = "4r2nu4"
-        private const val ADTRACE_SEND_USER_INFO = "n2zsh4"
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
 
         private const val ADTRACE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL = "6s06mi"
@@ -967,11 +963,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(ADTRACE_SEND_MOBILE_NUMBER)
     }
 
-    fun selectUserFromList() {
-        sendFirebaseEvent(FIREBASE_SELECT_USER_FROM_LIST)
-        sendAdTraceEvent(ADTRACE_SELECT_USER_FROM_LIST)
-    }
-
     fun loginAsAdult() {
         Logger.d(ANALYTICS_EVENTS, FIREBASE_LOGIN_AS_ADULT)
         sendFirebaseEvent(FIREBASE_LOGIN_AS_ADULT)
@@ -995,11 +986,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun childSwitchedSuccessful() {
         Logger.d(ANALYTICS_EVENTS, FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
         sendFirebaseEvent(FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
-    }
-
-    fun sendUserInfo() {
-        sendFirebaseEvent(FIREBASE_SEND_USER_INFO)
-        sendAdTraceEvent(ADTRACE_SEND_USER_INFO)
     }
 
     fun sendOtpCode() {

@@ -22,21 +22,6 @@ fun User.toPresentation(): UserModel {
 }
 
 
-/**
- * Avatars
- */
-
-fun AvatarCategory.toPresentation(): AvatarsModel {
-    return AvatarsModel(
-        categoryName = name,
-        categoryIcon = imageHash,
-        categoryAvatars = avatars.map { it.toPresentation() }.toMutableList()
-    )
-}
-
-fun Avatar.toPresentation(): String {
-    return this.imageHash
-}
 
 /**
  * Serial

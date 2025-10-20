@@ -3,32 +3,14 @@ package ir.vidzy.data.source.cache
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.AvatarCategory
 import ir.vidzy.domain.model.User
 import javax.inject.Inject
 
 class CachedProfileDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences,
-    private val userDAO: UserDAO,
-    private val cacher: Cacher
-) {
-
-    suspend fun getAvatars(): Result<List<AvatarCategory>> {
-        if (cacher.avatarsCacheExists()) {
-            val items = cacher.getAvatars()
-            items?.let {
-                return Result.Success(it)
-            }
-        }
-        return Result.Error(Error.NoCache)
-    }
-
-    suspend fun saveAvatars(avatars: List<AvatarCategory>) {
-        cacher.saveAvatar(avatars)
-    }
+    private val userDAO: UserDAO) {
 
     fun isLoggedIn(): Boolean {
         return vidzyPreferences.isUserLoggedIn()

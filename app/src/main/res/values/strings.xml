@@ -104,8 +104,6 @@
     <string name="login_mobile_error_without_zero">لطفا شماره موبایلت رو با 09 وارد کن</string>
     <string name="login_username_error_empty">یادت رفت اسمت رو وارد کنی!</string>
     <string name="login_username_error_short">اسمت باید بیشتر از دو حرف داشته باشه!</string>
-    <string name="login_user_age_error">لطفا سنت رو وارد کن</string>
-    <string name="login_user_avatar_error">لطفا آواتار رو انتخاب کن</string>
     <string name="login_otp_code_error_empty">لطفا کد ارسال شده در پیامک دریافتی را وارد کن</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
