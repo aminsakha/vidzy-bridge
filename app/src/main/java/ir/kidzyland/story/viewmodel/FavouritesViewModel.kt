@@ -59,6 +59,7 @@ class FavouritesViewModel @Inject constructor(
                         storiesUpdated.value = result.toMutableList()
                     }
                 }
+
                 is Result.Error -> {
                     when (response.error) {
                         is Error.Internet -> favesListEmptyStateCause.postValue(EmptyStateCause.Internet)

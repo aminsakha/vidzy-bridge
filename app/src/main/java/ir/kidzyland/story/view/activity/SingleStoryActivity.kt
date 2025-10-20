@@ -174,6 +174,8 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     override fun onPause() {
@@ -407,7 +409,7 @@ class SingleStoryActivity : BaseActivity() {
             },
             onNegative = {},
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 
@@ -422,7 +424,7 @@ class SingleStoryActivity : BaseActivity() {
             },
             onNegative = {},
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 
@@ -1043,7 +1045,7 @@ class SingleStoryActivity : BaseActivity() {
             },
             onNegative = {},
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 

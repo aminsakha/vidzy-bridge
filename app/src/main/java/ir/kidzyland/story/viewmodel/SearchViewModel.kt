@@ -7,7 +7,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
@@ -18,8 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val eventManager: EventManager
-) :
+    private val eventManager: EventManager) :
     BaseViewModel() {
 
     private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()

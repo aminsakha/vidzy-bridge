@@ -8,7 +8,6 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -194,14 +193,6 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
-     * night mode
-     */
-
-    fun setStartDay(timeString: String) = profileRepositoryUseCase.setStartDay(timeString)
-
-    fun setEndDay(timeString: String) = profileRepositoryUseCase.setEndDay(timeString)
-
-    /**
      * start playing song
      */
     fun playMainIntro(context: Context) {
@@ -289,11 +280,6 @@ class HomeViewModel @Inject constructor(
             when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     updateReady.value = result.data.toPresentation()
-
-                    //update nightMode times
-                    result.data.startDay?.let { setStartDay(it) }
-                    result.data.endDay?.let { setEndDay(it) }
-                    updateUserChangedSliderTimerCount(result.data.userChangedSliderTimerCount)
                 }
 
                 is Result.Error -> {
@@ -303,10 +289,6 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    private fun updateUserChangedSliderTimerCount(timerCount: Int?) {
-        storyRepositoryUseCase.updateUserChangedSliderTimerCount(timerCount)
     }
 
     fun sendSearchFromHomePageEvent() {
@@ -331,5 +313,9 @@ class HomeViewModel @Inject constructor(
 
     fun sendBannerClickedEvent(bannerLink: String) {
         eventManager.bannerClickedEvent(bannerLink)
+    }
+
+    fun sendUserChangedNightModeEvent(mode: String) {
+        eventManager.userChangedNightMode(mode)
     }
 }

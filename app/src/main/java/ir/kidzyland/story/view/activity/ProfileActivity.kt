@@ -122,13 +122,13 @@ class ProfileActivity : BaseActivity() {
                 // just dismiss dialog, do nothing
             },
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 
     private fun initObservers() {
 
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             binding.root.background = if (nightMode)
                 getDrawable(R.drawable.bg_profile_night)
             else
@@ -294,6 +294,8 @@ class ProfileActivity : BaseActivity() {
         super.onResume()
 
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     /**
@@ -388,7 +390,7 @@ class ProfileActivity : BaseActivity() {
                 viewModel.switchAuthorizedChild(ssoId)
             },
             closeDialogWhenClickOutside = true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 
@@ -405,7 +407,7 @@ class ProfileActivity : BaseActivity() {
      */
     private fun showInternetError(action: () -> Unit) {
         binding.childProfileNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -418,7 +420,7 @@ class ProfileActivity : BaseActivity() {
 
     private fun showServerError(action: () -> Unit) {
         binding.childProfileNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -519,7 +521,7 @@ class ProfileActivity : BaseActivity() {
             },
             onNegative = {},
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 

@@ -14,7 +14,6 @@ import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
@@ -31,7 +30,7 @@ class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val eventManager: EventManager,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     companion object {
@@ -98,10 +97,6 @@ class LoginViewModel @Inject constructor(
         getPrivacyPolicyText()
 
         avatars.value = arrayListOf()
-    }
-
-    fun isNightMode(): Boolean {
-        return profileRepositoryUseCase.getNightMode() == NightMode.NIGHT.name
     }
 
 

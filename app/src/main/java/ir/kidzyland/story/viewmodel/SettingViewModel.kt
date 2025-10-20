@@ -6,10 +6,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SettingViewModel @Inject constructor(
-    private val eventManager: EventManager,
+    private val eventManager: EventManager
 ) : BaseViewModel() {
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
     }
+
+    fun sendUserChangedNightModeEvent(mode: String) {
+        eventManager.userChangedNightMode(mode)
+    }
+
 }

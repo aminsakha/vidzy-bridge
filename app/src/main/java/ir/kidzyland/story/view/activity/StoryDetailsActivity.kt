@@ -88,6 +88,8 @@ class StoryDetailsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     override fun onPause() {
@@ -98,7 +100,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun initObservers() {
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
              if (nightMode) {
                 binding.bgDetails.setImageResource(
                     if (viewModel.submitted) {
@@ -258,7 +260,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.storyDetailsNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
             R.string.retry
@@ -271,7 +273,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyDetailsNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

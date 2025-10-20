@@ -53,7 +53,7 @@ class CrashActivity : BaseActivity() {
                 finish()
             },
             true,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 

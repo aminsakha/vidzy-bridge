@@ -194,7 +194,6 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
-//        nightModeViewModel.checkNightModeForSwitch()
 
         if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             viewModel.updateMusicSettingWithPlayer()
@@ -204,6 +203,8 @@ class HomeActivity : BaseActivity() {
         viewModel.checkForUpdate()
         loadData()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     private fun loadData() {
@@ -227,74 +228,71 @@ class HomeActivity : BaseActivity() {
         viewModel.stopMainInto()
     }
 
-    private fun initView() {
-        binding.apply {
-            // toggle bg song
+    private fun initView() = with(binding) {
 
-            binding.slider.setSlidePadding(0)
-            binding.slider.setOnPageChanged {
+        // toggle bg song
 
-            }
+        binding.slider.setSlidePadding(0)
+        binding.slider.setOnPageChanged {
 
-            binding.slider.setItemClickListener { _, _, index, _ ->
-                handleSliderAction(index)
-            }
-
-            binding.slider.setOnViewPagerClicked {
-                // nothing
-            }
-
-            playMute.setStoryClickListener {
-                viewModel.toggleMainIntro()
-            }
-
-            btnSearch.setStoryClickListener {
-                viewModel.sendSearchFromHomePageEvent()
-                SearchActivity.showSearch(this@HomeActivity)
-            }
-
-            btnProfileParent.setStoryClickListener {
-                if (viewModel.isUserLoggedIn())
-                    ProfileActivity.showProfile(this@HomeActivity)
-                else
-                    showLoginActivity(
-                        true,
-                        notLoginText = getString(R.string.error_not_login_profile)
-                    )
-            }
-
-            userAvatarParent.setStoryClickListener {
-                if (viewModel.isUserLoggedIn())
-                    ProfileActivity.showProfile(this@HomeActivity)
-                else
-                    showLoginActivity(
-                        true,
-                        notLoginText = getString(R.string.error_not_login_profile)
-                    )
-
-            }
-
-            // category list
-            val rowCount = getCatGridSize()
-            val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
-            categoryList.layoutManager = layoutManager
-            categoryList.itemAnimator = DefaultItemAnimator()
-            categoryList.setHasFixedSize(true)
-            val itemWidth =
-                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_small
-                ) - 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxxLarge
-                )) / rowCount
-
-            categoryList.adapter =
-                GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
-                    StoryListActivity.showList(this@HomeActivity, category)
-                    category.name?.let {
-                        viewModel.sendSelectCategoryEvent(category.name)
-                    }
-                })
         }
+
+        binding.slider.setItemClickListener { _, _, index, _ ->
+            handleSliderAction(index)
+        }
+
+        playMute.setStoryClickListener {
+            viewModel.toggleMainIntro()
+        }
+
+        btnSearch.setStoryClickListener {
+            viewModel.sendSearchFromHomePageEvent()
+            SearchActivity.showSearch(this@HomeActivity)
+        }
+
+        btnProfileParent.setStoryClickListener {
+            if (viewModel.isUserLoggedIn())
+                ProfileActivity.showProfile(this@HomeActivity)
+            else
+                showLoginActivity(
+                    true,
+                    notLoginText = getString(R.string.error_not_login_profile)
+                )
+        }
+
+        userAvatarParent.setStoryClickListener {
+            if (viewModel.isUserLoggedIn())
+                ProfileActivity.showProfile(this@HomeActivity)
+            else
+                showLoginActivity(
+                    true,
+                    notLoginText = getString(R.string.error_not_login_profile)
+                )
+
+        }
+
+        // category list
+        val rowCount = getCatGridSize()
+        val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
+        categoryList.layoutManager = layoutManager
+        categoryList.itemAnimator = DefaultItemAnimator()
+        categoryList.setHasFixedSize(true)
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_small
+            ) - 2 * resources.getDimensionPixelOffset(
+                R.dimen.margin_padding_xxxLarge
+            )) / rowCount
+
+        categoryList.adapter =
+            GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
+                StoryListActivity.showList(this@HomeActivity, category)
+                category.name?.let {
+                    viewModel.sendSelectCategoryEvent(category.name)
+                }
+            })
+
+        setUpNightModeButton(viewModel.getNightModeState())
     }
 
     private fun handleSliderAction(index: Int) {
@@ -315,54 +313,50 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun setUpNightModeButton(nightMode: String) {
+        val icon: Int
+        val nextMode: NightMode
+        val messageRes: Int
+        val toastIcon: Int
+
         when (nightMode) {
             NightMode.NIGHT.name -> {
-                binding.btnNightMode.apply {
-                    setIcon(R.drawable.ic_nm_moon)
-                    setStoryClickListener {
-                        changeNighMode(NightMode.DAY)
-                        Toaster.message(
-                            context = this@HomeActivity,
-                            messageRes = R.string.night_mode_day,
-                            iconRes = R.drawable.ic_sun_selected,
-                            duration = Toast.LENGTH_SHORT
-                        )
-                    }
-                }
+                icon = R.drawable.ic_nm_moon
+                nextMode = NightMode.DAY
+                messageRes = R.string.night_mode_day
+                toastIcon = R.drawable.ic_sun_selected
             }
 
             NightMode.DAY.name -> {
-                binding.btnNightMode.apply {
-                    setIcon(R.drawable.ic_nm_sun)
-                    setStoryClickListener {
-                        changeNighMode(NightMode.AUTO)
-                        Toaster.message(
-                            context = this@HomeActivity,
-                            messageRes = R.string.night_mode_auto,
-                            iconRes = R.drawable.ic_auto_night_mode_selected,
-                            duration = Toast.LENGTH_SHORT
-                        )
-                    }
-                }
+                icon = R.drawable.ic_nm_sun
+                nextMode = NightMode.AUTO
+                messageRes = R.string.night_mode_auto
+                toastIcon = R.drawable.ic_auto_night_mode_selected
             }
 
             else -> {
-                binding.btnNightMode.apply {
-                    setIcon(R.drawable.ic_nm_sun_moon)
-                    setStoryClickListener {
-                        changeNighMode(NightMode.NIGHT)
-                        Toaster.message(
-                            context = this@HomeActivity,
-                            messageRes = R.string.night_mode_night,
-                            iconRes = R.drawable.ic_moon_selected,
-                            duration = Toast.LENGTH_SHORT
-                        )
-                    }
-                }
+                icon = R.drawable.ic_nm_sun_moon
+                nextMode = NightMode.NIGHT
+                messageRes = R.string.night_mode_night
+                toastIcon = R.drawable.ic_moon_selected
             }
+        }
 
+        binding.btnNightMode.apply {
+            setIcon(icon)
+            setStoryClickListener {
+                viewModel.changeNighMode(nextMode)
+                viewModel.sendUserChangedNightModeEvent(nextMode.name)
+                Toaster.message(
+                    context = this@HomeActivity,
+                    messageRes = messageRes,
+                    iconRes = toastIcon,
+                    duration = Toast.LENGTH_SHORT
+                )
+                setUpNightModeButton(nextMode.name)
+            }
         }
     }
+
 
     private fun initObservers() {
 
@@ -454,7 +448,7 @@ class HomeActivity : BaseActivity() {
                             finish()
                     },
                     !updateModel.isForceUpdate,
-                    isNightMode()
+                    viewModel.isNightMode()
                 )
             } else {
                 checkVPN()
@@ -465,7 +459,7 @@ class HomeActivity : BaseActivity() {
             changeStateOfBgSongImage(isMute)
         }
 
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 // Sunset effect
                 binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_day)
@@ -481,12 +475,7 @@ class HomeActivity : BaseActivity() {
                 binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_day)
                 binding.parandeh.animateSun(rising = true)
             }
-
             updateListNightMode()
-        }
-
-        nightModeViewModel.nightModeSwitch.observe(this) { nightMode ->
-            setUpNightModeButton(nightMode)
         }
 
         viewModel.categories.observe(this) { categories ->
@@ -497,7 +486,7 @@ class HomeActivity : BaseActivity() {
     private fun updateListNightMode() {
         // apply nightMode on every categories to change title color
         if (filteredCategories.isNotEmpty()) {
-            filteredCategories.forEach { it.nightMode = isNightMode() }
+            filteredCategories.forEach { it.nightMode = viewModel.isNightMode() }
             binding.categoryList.adapter?.notifyDataSetChanged()
         }
     }
@@ -507,7 +496,7 @@ class HomeActivity : BaseActivity() {
             //remove news
             filteredCategories = categories.toMutableList()
 
-            filteredCategories.forEach { it.nightMode = isNightMode() }
+            filteredCategories.forEach { it.nightMode = viewModel.isNightMode() }
             binding.categoryList.adapter?.let {
                 (it as GridCategoriesAdapter).addAll(
                     filteredCategories
@@ -521,7 +510,7 @@ class HomeActivity : BaseActivity() {
      */
     private fun showInternetError() {
         binding.homeNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
             R.string.retry
@@ -536,7 +525,7 @@ class HomeActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.homeNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry
@@ -607,7 +596,7 @@ class HomeActivity : BaseActivity() {
                 onDismiss = {
                 },
                 true,
-                isNightMode()
+                viewModel.isNightMode()
             )
     }
 
@@ -620,7 +609,7 @@ class HomeActivity : BaseActivity() {
                 viewModel.logout()
             },
             closeDialogWhenClickOutside = false,
-            nightMode = isNightMode()
+            nightMode = viewModel.isNightMode()
         )
     }
 

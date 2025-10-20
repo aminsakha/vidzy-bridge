@@ -40,6 +40,8 @@ class SplashActivity : BaseActivity() {
         super.onResume()
         initViews()
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     override fun onStop() {
