@@ -22,11 +22,8 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -34,7 +31,6 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -63,8 +59,6 @@ class LoginViewModel @Inject constructor(
 
     var mobileNumber = ""
     var username = ""
-    var userAge = 1
-    var userAvatar = ""
     var otpCode = ""
     private var deviceId: String? = null
 
@@ -77,8 +71,6 @@ class LoginViewModel @Inject constructor(
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
-
-    val avatars: MutableLiveData<MutableList<String>> = MutableLiveData()
 
     var backPressedDisabled = MutableLiveData<Boolean>()
 
@@ -102,9 +94,6 @@ class LoginViewModel @Inject constructor(
 
         getAboutUsText()
         getPrivacyPolicyText()
-
-        avatars.value = arrayListOf()
-        getAvatarsFromServer()
 
     }
 
@@ -220,38 +209,22 @@ class LoginViewModel @Inject constructor(
         return false
     }
 
-    private fun isUserAgeValid(): Boolean {
-        if (userAge == 0) {
-            errorEvent.value = R.string.login_user_age_error.toErrorEvent()
-            return false
-        }
-        return true
-    }
-
-    private fun isUserAvatarValid(): Boolean {
-        if (userAvatar.isNullOrBlank()) {
-            errorEvent.value = R.string.login_user_avatar_error.toErrorEvent()
-            return false
-        }
-        return true
-    }
-
     private fun isOTPCodeValid(): Boolean {
         when {
             TextUtils.isEmpty(otpCode) -> {
                 errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
+                return false
             }
 
             otpCode.length < OTP_CODE_LENGTH -> {
                 errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
+                return false
             }
 
             else -> {
                 return true
             }
         }
-
-        return false
     }
 
 
@@ -311,8 +284,13 @@ class LoginViewModel @Inject constructor(
      */
 
     fun requestForOtpCode(parentPhoneNumber: String) {
+
         if (!canSendCodeAgain())
             return
+
+        if (!isMobileNumberValid())
+            return
+
 
         startListeningForOtp.value = true
         requestOtpForParent(parentPhoneNumber)
@@ -320,6 +298,7 @@ class LoginViewModel @Inject constructor(
 
     private fun requestOtpForParent(parentPhoneNumber: String) {
         startLoading()
+        sendMobileNumberEvent()
         viewModelScope.launch {
             when (val result =
                 authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)
@@ -366,6 +345,7 @@ class LoginViewModel @Inject constructor(
                 dependentUsers.value = childrenList.map { dependentUser ->
                     dependentUser.toPresentation()
                 }.toMutableList()
+                showDependentUsersLogin()
             }
 
             // there is only one child, login with that child
@@ -384,8 +364,7 @@ class LoginViewModel @Inject constructor(
 
     fun confirmParentOtpCode() {
 
-        if (otpCode.isNullOrEmpty()) {
-            errorEvent.postValue(ErrorEvent(textRes = R.string.activity_login_empty_otp_error))
+        if (!isOTPCodeValid()) {
             return
         }
 
@@ -439,18 +418,6 @@ class LoginViewModel @Inject constructor(
     /**
      * About Us & Privacy Policy
      */
-
-    fun isAboutTextEmpty(): Boolean {
-        return if (TextUtils.isEmpty(aboutUsText.value)) {
-            getAboutUsText()
-            true
-        } else {
-            false
-        }
-    }
-
-    fun getAboutText(): String? = aboutUsText.value
-
     private fun getAboutUsText() {
         viewModelScope.launch {
             when (val result = baseRepositoryUseCase.getAboutUsText()) {
@@ -459,8 +426,6 @@ class LoginViewModel @Inject constructor(
             }
         }
     }
-
-    fun isPrivacyTextEmpty(): Boolean = TextUtils.isEmpty(privacyText.value)
 
     fun getPrivacyText(): String? = privacyText.value
 
@@ -473,32 +438,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Avatars
-     */
-    fun getAvatars(): MutableList<String> {
-        return if (avatars.value.isNullOrEmpty()) {
-            getAvatarsFromServer()
-            mutableListOf()
-        } else {
-            avatars.value!!
-        }
-    }
-
-    private fun getAvatarsFromServer() {
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.getAvatarsForLogin()) {
-                is Result.Success -> {
-                    val avatarList = result.data.map { it.toPresentation() }.toMutableList()
-                    avatars.value = avatarList
-                }
-
-                else -> {
-                    avatars.value = arrayListOf()
-                }
-            }
-        }
-    }
 
     /**
      * Check For Update
@@ -542,16 +481,8 @@ class LoginViewModel @Inject constructor(
         eventManager.sendMobileNumber()
     }
 
-    fun selectUserFromList() {
-        eventManager.selectUserFromList()
-    }
-
     private fun sendOtpCodeEvent() {
         eventManager.sendOtpCode()
-    }
-
-    private fun sendUserInfoEvent() {
-        eventManager.sendUserInfo()
     }
 
     fun calculatePreviousState() {

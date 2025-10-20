@@ -12,7 +12,6 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.ProfileRepository
 import ir.vidzy.data.source.cache.CachedProfileDataSource
 import ir.vidzy.data.source.remote.RemoteProfileDataSource
-import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.IProfileRepository
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 
@@ -37,7 +36,6 @@ class ProfileModule {
     @Provides
     fun provideRemoteProfileDataSource(
         vidzyPreferences: VidzyPreferences,
-        userDAO: UserDAO,
         cachedProfileDataSource: CachedProfileDataSource,
         profileApiService: ProfileApiService
     ): RemoteProfileDataSource =
@@ -48,6 +46,6 @@ class ProfileModule {
         )
 
     @Provides
-    fun provideCachedProfileDataSource(vidzyPreferences: VidzyPreferences, userDAO: UserDAO,cacher: Cacher): CachedProfileDataSource =
-        CachedProfileDataSource(vidzyPreferences, userDAO, cacher)
+    fun provideCachedProfileDataSource(vidzyPreferences: VidzyPreferences, userDAO: UserDAO): CachedProfileDataSource =
+        CachedProfileDataSource(vidzyPreferences, userDAO)
 }

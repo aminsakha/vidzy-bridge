@@ -45,21 +45,6 @@ internal fun ConfirmOtpForParentResponse.toDomain(): ConfirmOtpForParent {
     )
 }
 
-/**
- * Avatar
- */
-
-internal fun AvatarCat.toDomain(): AvatarCategory {
-    return AvatarCategory(
-        name = packageName,
-        imageHash = avatars[0].picture,
-        avatars = avatars.map { it.toDomain() })
-}
-
-internal fun AvatarItem.toDomain(): Avatar {
-    return Avatar(imageHash = picture)
-}
-
 
 /**
  * Serial, Season, Episode

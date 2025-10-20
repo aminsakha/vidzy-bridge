@@ -226,26 +226,6 @@ fun Activity.askSpeechInput() {
 }
 
 /**
- * Avatars Grid size
- **/
-
-fun Activity.getAvatarGridSize(): Int {
-    return when (getDeviceSizeCategory()) {
-        DeviceSize.TABLET -> 5
-        DeviceSize.PHONE_SMALL -> 3
-        else -> 4
-    }
-}
-
-fun Activity.getListsGridSize(): Int {
-    return when (getDeviceSizeCategory()) {
-        DeviceSize.TABLET -> 4
-        DeviceSize.PHONE_SMALL -> 2
-        else -> 3
-    }
-}
-
-/**
  * soft key
  */
 

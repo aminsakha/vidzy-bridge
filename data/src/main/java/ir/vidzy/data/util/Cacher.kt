@@ -28,8 +28,6 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
 
         private const val SERIAL_BASE = "SerialBaseCacheKey"
 
-        private const val AVATARS = "AvatarsCacheKey"
-
         private const val UPDATE_RESPONSE = "UpdateResponseCacheKey"
     }
 
@@ -132,26 +130,6 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         return null
     }
 
-    /**
-     * Avatar
-     */
-    fun avatarsCacheExists(): Boolean = cacheManager.exists(AVATARS)
-
-    suspend fun saveAvatar(avatars: List<AvatarCategory>) {
-        saveInCache(AVATARS, avatars)
-    }
-
-    suspend fun getAvatars(): List<AvatarCategory>? {
-        try {
-            val type = object : TypeToken<List<AvatarCategory>>() {}.type
-            val avatars = cacheManager.get(AVATARS, AvatarCategory::class.java, type)
-            avatars?.let {
-                return it as List<AvatarCategory>
-            }
-        } catch (e: Exception) {
-        }
-        return null
-    }
 
     /**
      * Update response
