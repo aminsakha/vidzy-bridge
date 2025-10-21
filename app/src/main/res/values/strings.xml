@@ -56,9 +56,11 @@
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
 
-    <!-- Notificaiton Channel -->
+    <!-- Notification Channel -->
     <string name="notification_channel">Now Playing</string>
     <string name="notification_channel_description">Shows what music is currently playing in UAMP</string>
+    <string name="notification_loading_title">در حال آماده سازی ...</string>
+
 
     <!--Onboarding-->
     <string name="slide_one_title">سلام دوست من؛ \nبه اپلیکیشن پرنده خوش اومدی!</string>
@@ -186,7 +188,6 @@
 
     <!--media playback-->
     <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>
-
 
 
 </resources>

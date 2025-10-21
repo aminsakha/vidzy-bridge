@@ -180,9 +180,6 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         // Initialize your ExoPlayer and other components here
         initialPlayer(applicationContext)
 
-        // Start the service in the foreground with the placeholder notification
-        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, createPlaceholderNotification())
-
         // Build a PendingIntent that can be used to launch the UI.
         //Starting from Android 12, you need to specify one of the flags FLAG_IMMUTABLE or FLAG_MUTABLE when creating a PendingIntent.
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -265,13 +262,12 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
+        Logger.d(TAG, "onStartCommand is called ")
+
         // Start the service in the foreground with the placeholder notification
-        if (!isServiceRunning()) {
-            startForeground(
-                NotificationManager.DAILY_NOTIFICATION_ID,
-                createPlaceholderNotification()
-            )
-        }
+        val notification = notificationManager.buildLoadingNotification()
+        // Call immediately — within 5s, before any heavy logic
+        startForeground(NotificationManager.DAILY_NOTIFICATION_ID, notification)
 
         // Handle intent data
         val storyModel = intent?.getParcelableCompat<StoryModel>(PLAYBACK_STORY_STORY_MODEL)
@@ -716,6 +712,8 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                             sendSessionEvent(REGISTER_ERROR_TRUE)
                         }
                     }
+
+                    onDestroy()
                 }
             }
         }
