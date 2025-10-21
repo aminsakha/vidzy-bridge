@@ -41,18 +41,4 @@ class ProfileRepository @Inject constructor(
 
     override fun getNightMode(): String = profileDataSource.getNightMode()
 
-    override fun setStartDay(timeString: String) {
-        profileDataSource.setStartDay(timeString)
-    }
-
-    override fun getStartDay(): String =
-        profileDataSource.getStartDay()
-
-    override fun setEndDay(timeString: String) {
-        profileDataSource.setEndDay(timeString)
-    }
-
-    override fun getEndDay(): String =
-        profileDataSource.getEndDay()
-
 }

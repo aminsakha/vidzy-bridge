@@ -30,12 +30,4 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun getNightMode(): String = profileRepository.getNightMode()
 
-    fun setStartDay(timeString: String) = profileRepository.setStartDay(timeString)
-
-    fun getStartDay(): String = profileRepository.getStartDay()
-
-    fun setEndDay(timeString: String) = profileRepository.setEndDay(timeString)
-
-    fun getEndDay(): String = profileRepository.getEndDay()
-
 }

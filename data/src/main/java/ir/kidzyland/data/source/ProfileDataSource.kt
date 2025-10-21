@@ -87,20 +87,4 @@ class ProfileDataSource @Inject constructor(
         return storyPreferences.nightMode!!
     }
 
-    fun setStartDay(timeString: String) {
-        storyPreferences.startDay = timeString
-    }
-
-    fun getStartDay(): String {
-        return storyPreferences.startDay!!
-    }
-
-    fun setEndDay(timeString: String) {
-        storyPreferences.endDay = timeString
-    }
-
-    fun getEndDay(): String {
-        return storyPreferences.endDay!!
-    }
-
 }

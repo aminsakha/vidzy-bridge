@@ -191,7 +191,7 @@ class NotificationManager @Inject constructor(
                 val channel = NotificationChannel(
                     CHANNEL_ID,
                     CHANNEL_NAME,
-                    android.app.NotificationManager.IMPORTANCE_DEFAULT
+                    android.app.NotificationManager.IMPORTANCE_LOW
                 ).apply {
                     description = CHANNEL_DESCRIPTION
                 }
@@ -203,10 +203,11 @@ class NotificationManager @Inject constructor(
         }
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setContentTitle("Loading...")
+            .setContentTitle(context.getString(R.string.notification_loading_title))
             .setSmallIcon(R.mipmap.ic_launcher_notification)
             .setOngoing(true)
             .setProgress(0, 0, true)
+            .setPriority(NotificationCompat.PRIORITY_LOW) // 👈 match channel importance
             .build()
     }
 

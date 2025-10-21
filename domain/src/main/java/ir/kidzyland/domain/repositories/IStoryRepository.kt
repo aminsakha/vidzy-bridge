@@ -41,8 +41,6 @@ interface IStoryRepository {
         pageSize: Int,
     ): Flow<Result<List<SingleStory>>>
 
-    fun updateUserChangedSliderTimerCount(timerCount: Int?)
-
     fun getUserChangedSliderTimerCount(): Int
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean>

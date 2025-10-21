@@ -3,17 +3,27 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ir.kidzyland.domain.base.Error
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.ThemeHelper
 import ir.kidzyland.story.view.utils.extension.toEvent
+import javax.inject.Inject
 
-open class BaseViewModel : ViewModel() {
+open class BaseViewModel() : ViewModel() {
+
+
+    @Inject
+    lateinit var themeHelper: ThemeHelper
 
     var loading = MutableLiveData<Boolean>()
     var loadingMore = MutableLiveData<Boolean>()
     var notLoggedIn = MutableLiveData<Boolean>()
     var errorEvent = MutableLiveData<ErrorEvent>()
     var messageEvent = MutableLiveData<MessageEvent>()
+
+    var isNightMode = MutableLiveData<Boolean>()
+
 
     fun startLoading() {
         loading.value = true
@@ -43,7 +53,25 @@ open class BaseViewModel : ViewModel() {
             is Error.NotLoggedIn, Error.TokenExpired -> {
                 notLoggedIn.value = true
             }
+
             else -> errorEvent.value = error.toEvent()
         }
+    }
+
+    /**
+     * night mode logins
+     */
+    fun updateNightMode()  {
+        themeHelper.updateNightMode()
+        isNightMode.value = themeHelper.isNightMode
+    }
+
+    fun getNightModeState() = themeHelper.getNightMode()
+
+    fun isNightMode() = isNightMode.value == true
+
+    fun changeNighMode(nightMode: NightMode) {
+        themeHelper.changeNightMode(nightMode)
+        isNightMode.value = themeHelper.isNightMode
     }
 }

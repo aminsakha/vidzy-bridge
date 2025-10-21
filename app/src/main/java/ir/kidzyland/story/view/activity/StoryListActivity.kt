@@ -98,6 +98,8 @@ class StoryListActivity : BaseActivity() {
             MusicManager.getInstance().muteMusic()
         }
         viewModel.sendScreenViewEvent(activityName())
+
+        viewModel.updateNightMode()
     }
 
     private fun loadData() {
@@ -202,7 +204,7 @@ class StoryListActivity : BaseActivity() {
             binding.loading.changeState(isLoading)
         }
 
-        nightModeViewModel.isNightMode.observe(this) { nightMode ->
+        viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
                 binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
                 binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle_night)
@@ -268,7 +270,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun showInternetError() {
         binding.storyListNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
             R.string.retry
@@ -282,7 +284,7 @@ class StoryListActivity : BaseActivity() {
 
     private fun showServerError() {
         binding.storyListNoData.setData(
-            if (isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
+            if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
             R.string.retry

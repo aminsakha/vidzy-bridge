@@ -40,8 +40,6 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         link,
         newFeatures,
         podBoxLink,
-        startDay,
-        endDay,
         adminMobileNumber,
         freeDownloadLimitCount,
         userChangedSliderTimerCount

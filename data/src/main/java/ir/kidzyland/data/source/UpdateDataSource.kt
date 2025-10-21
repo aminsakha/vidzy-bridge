@@ -8,6 +8,7 @@ import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.models.UpdateInfo
+import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import javax.inject.Inject
 
 class UpdateDataSource @Inject constructor(
@@ -37,16 +38,25 @@ class UpdateDataSource @Inject constructor(
                     val item = response.body.result?.get(0)
                     item?.let {
                         val info = it.toDomain(currentVersionCode)
+                        updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
                         cacher.saveUpdateResponse(info)
                         return Result.Success(info)
                     }
 
                     return Result.Error(Error.Unknown)
                 }
+
                 else -> {
                     Result.Error(Error.Unknown)
                 }
             }
+        }
+    }
+
+
+    private fun updateUserChangedSliderTimerCount(timerCount: Int?) {
+        timerCount?.let {
+            storyPreferences.userChangedSliderWaitingTimerCount = timerCount
         }
     }
 

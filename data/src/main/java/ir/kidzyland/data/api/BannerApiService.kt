@@ -12,6 +12,5 @@ interface BannerApiService {
     suspend fun getAllBanners(
         @Query("offset") page: Int = 0,
         @Query("size") pageSize: Int = 50,
-        @Query("bannerType") type: String = "SLIDER",
     ): GenericResponse<BannerItem>
 }
