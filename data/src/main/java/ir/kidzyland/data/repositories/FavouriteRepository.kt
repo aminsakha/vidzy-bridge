@@ -1,9 +1,11 @@
 package ir.kidzyland.data.repositories
 
+import androidx.paging.PagingData
 import ir.kidzyland.data.source.FavouriteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IFavouriteRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class FavouriteRepository @Inject constructor(
@@ -36,6 +38,12 @@ class FavouriteRepository @Inject constructor(
 
     override suspend fun unFavPost(postId: Long): Result<Unit> {
         return favouriteDataSource.unFavPost(postId)
+    }
+
+    override suspend fun getAllFavouritesStories(
+        pageSize: Int
+    ): Flow<PagingData<SingleStory>> {
+        return favouriteDataSource.getAllFavouritesStories(pageSize).flow
     }
 
 

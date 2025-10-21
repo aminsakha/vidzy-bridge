@@ -2,10 +2,12 @@ package ir.kidzyland.story.mappers
 
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.HomeTagTree
+import ir.kidzyland.domain.models.SearchedStoryState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.story.model.BannerModel
+import ir.kidzyland.story.model.SearchedStoryStateModel
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.UpdateInfoModel
@@ -102,6 +104,10 @@ internal fun SingleStory.toPresentation(): StoryModel {
         rate = rate,
         rateCount = rateCount
     )
+}
+
+internal fun SearchedStoryState.toPresentation():SearchedStoryStateModel{
+    return SearchedStoryStateModel(first, second.toPresentation())
 }
 
 /**

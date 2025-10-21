@@ -38,7 +38,6 @@ interface StoryApiService {
         @Query("storyId") storyId: Long
     ): GenericResponse<StoryItem>
 
-    @NeedAuthentication
     @GET("api/product/all-products")
     suspend fun getAllProducts(
         @Query("name") name: String? = null,

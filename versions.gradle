@@ -75,6 +75,12 @@ versions.multidex = "2.0.1"
 //blur view
 versions.blur_view = "version-2.0.0"
 
+//pagination
+versions.paging = "3.3.6"
+versions.skeleton = "1.0.0-beta01"
+versions.shimmer = "0.5.0"
+
+
 def build_versions = [:]
 build_versions.min_sdk = 21
 build_versions.compile_sdk = 36
@@ -192,6 +198,13 @@ deps.weak_handler = "com.github.badoo:android-weak-handler:$versions.weak_handle
 
 // blur
 deps.blur_view = "com.github.Dimezis:BlurView:$versions.blur_view"
+
+// Paging
+deps.paging_runtime = "androidx.paging:paging-runtime:$versions.paging"
+deps.paging_common = "androidx.paging:paging-common:$versions.paging"
+deps.skeleton = "com.ericktijerou.koleton:koleton:$versions.skeleton"
+deps.shimmer = "com.facebook.shimmer:shimmer:$versions.shimmer"
+
 
 ext.deps = deps
 ext.versions = versions

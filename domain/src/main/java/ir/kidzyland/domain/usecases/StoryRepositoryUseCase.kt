@@ -7,27 +7,23 @@ import javax.inject.Inject
 class StoryRepositoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
 
 
-    suspend fun searchForStory(page: Int, pageSize: Int, storyName: String) =
-        iStoryRepository.searchForStory(page, pageSize, storyName)
+    suspend fun getSearchedStories( pageSize: Int = 50, storyName: String) =
+        iStoryRepository.getSearchedStories( pageSize, storyName)
 
     suspend fun getSingleStory(entityId: Long) = iStoryRepository.getSingleStory(entityId)
 
     suspend fun getSuggestedStories(storyId: Long) =
         iStoryRepository.getSuggestedStories(storyId)
 
-    suspend fun getSuggestedStoriesForSearch() =
-        iStoryRepository.getSuggestedStoriesForSearch()
-
     suspend fun getAllStoryDynamicTagTree(
         limitedCategories: List<String>? = null,
     ) = iStoryRepository.getAllStoryDynamicTagTree(limitedCategories)
 
-    fun getAllProductsOfCategory(
+    suspend fun getAllProductsOfCategory(
         tagTreeCode: Long,
-        page: Int,
         pageSize: Int = 50,
     ) =
-        iStoryRepository.getAllProductsOfCategory(tagTreeCode, page, pageSize)
+        iStoryRepository.getAllProductsOfCategory(tagTreeCode, pageSize)
 
     suspend fun getBanners() = iStoryRepository.getBanners()
 

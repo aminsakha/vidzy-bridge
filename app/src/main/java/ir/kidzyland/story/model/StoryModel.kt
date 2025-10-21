@@ -53,3 +53,7 @@ data class StoryModel(
 
     fun isSubmitted() = submitted?:false
 }
+
+typealias IsSearched = Boolean
+typealias SearchedStoryStateModel = Pair<IsSearched, StoryModel>
+

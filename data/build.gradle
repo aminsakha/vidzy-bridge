@@ -118,5 +118,8 @@ dependencies {
     // cache
     implementation deps.cache
 
+    //paging
+    implementation deps.paging_runtime
+
 
 }

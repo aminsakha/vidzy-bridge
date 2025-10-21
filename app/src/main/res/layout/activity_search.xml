@@ -24,18 +24,6 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <!-- Home-->
-            <ir.kidzyland.story.view.widget.ImageButton
-                android:id="@+id/btnHome"
-                style="@style/ImageButton.Big"
-                android:layout_marginTop="@dimen/content_top_padding"
-                android:layout_marginRight="@dimen/margin_padding_xxNormal"
-                android:padding="0dp"
-                app:ib_icon="@drawable/ic_home"
-                android:visibility="invisible"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
             <!-- Back-->
             <ir.kidzyland.story.view.widget.ImageButton
                 android:id="@+id/btnBack"
@@ -52,16 +40,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_huge"
-                android:layout_marginTop="@dimen/margin_padding_xNormal"
                 android:layout_marginRight="@dimen/margin_padding_huge"
                 android:layout_marginBottom="@dimen/margin_padding_small"
                 android:layout_toRightOf="@+id/btnBack"
                 android:background="@drawable/bg_search_box"
                 android:gravity="center"
                 android:orientation="horizontal"
-                app:layout_constraintBottom_toTopOf="@id/barrier"
+                app:layout_constraintBottom_toBottomOf="@id/btnBack"
                 app:layout_constraintLeft_toRightOf="@id/btnBack"
-                app:layout_constraintRight_toLeftOf="@id/btnHome"
+                app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="@id/btnBack">
 
                 <androidx.appcompat.widget.AppCompatImageView
@@ -97,6 +84,7 @@
                 android:textColor="@color/tertiaryText"
                 android:textSize="@dimen/text_size_xNormal"
                 android:visibility="gone"
+                android:layout_marginTop="@dimen/margin_padding_small"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/barrier" />
@@ -140,13 +128,13 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/searchList"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
+                android:layout_height="wrap_content"
                 android:fadingEdge="horizontal"
                 android:fadingEdgeLength="@dimen/margin_padding_large"
                 android:requiresFadingEdge="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/suggestedStoriesTitleParent"
-                app:layout_constraintVertical_bias="1.0"
                 tools:layout_editor_absoluteX="0dp"
                 tools:listitem="@layout/row_search_story" />
 

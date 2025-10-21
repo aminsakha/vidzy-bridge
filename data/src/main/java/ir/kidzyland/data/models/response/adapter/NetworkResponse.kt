@@ -13,6 +13,11 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
     data class ApiError<U : Any>(val body: U, val code: Int) : NetworkResponse<Nothing, U>()
 
     /**
+     * Success response without body, 2xx response
+     */
+    object SuccessWithOutBody : NetworkResponse<Nothing, Nothing>()
+
+    /**
      * Failure response with body, non 2xx response
      */
     data class AuthenticationError<U : Any>(val body: U?, val code: Int) : NetworkResponse<Nothing, U>()

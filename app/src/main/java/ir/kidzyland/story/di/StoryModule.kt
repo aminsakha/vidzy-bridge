@@ -5,17 +5,13 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
-import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.StoryDataSource
-import ir.kidzyland.data.source.cache.CachedStoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.repositories.IStoryRepository
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
@@ -42,19 +38,15 @@ class StoryModule {
     @Provides
     fun provideStoryDataSource(
         storyPreferences: StoryPreferences,
-        remoteStoryDataSource: RemoteStoryDataSource,
-        cachedStoryDataSource: CachedStoryDataSource
+        remoteStoryDataSource: RemoteStoryDataSource
     ): StoryDataSource =
-        StoryDataSource(storyPreferences, remoteStoryDataSource, cachedStoryDataSource)
+        StoryDataSource(storyPreferences, remoteStoryDataSource)
 
     @Provides
     fun provideRemoteStoryDataSource(
         storyApiService: StoryApiService,
         tagTreeApiService: TagTreeApiService,
         bannerApiService: BannerApiService,
-        storyPreferences: StoryPreferences,
-        cacher: Cacher,
-        cachedStoryDataSource: CachedStoryDataSource,
         downloadRepositoryUseCase: DownloadRepositoryUseCase
 
     ): RemoteStoryDataSource =
@@ -62,15 +54,6 @@ class StoryModule {
             storyApiService,
             tagTreeApiService,
             bannerApiService,
-            storyPreferences,
-            cacher,
-            cachedStoryDataSource,
             downloadRepositoryUseCase
         )
-
-    @Provides
-    fun provideCachedStoryDataSource(
-        storyDAO: StoryDAO
-    ): CachedStoryDataSource =
-        CachedStoryDataSource(storyDAO)
 }
