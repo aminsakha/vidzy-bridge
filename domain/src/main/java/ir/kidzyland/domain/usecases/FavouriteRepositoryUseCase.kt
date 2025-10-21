@@ -1,6 +1,9 @@
 package ir.kidzyland.domain.usecases
 
+import androidx.paging.PagingData
+import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IFavouriteRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 
@@ -17,6 +20,10 @@ class FavouriteRepositoryUseCases @Inject constructor(private val iFavouriteRepo
     suspend fun favPost(postId: Long) = iFavouriteRepository.favPost(postId)
 
     suspend fun unFavPost(postId: Long) = iFavouriteRepository.unFavPost(postId)
+
+    suspend fun getAllFavouritesStories(
+        pageSize: Int = 20
+    ): Flow<PagingData<SingleStory>> = iFavouriteRepository.getAllFavouritesStories(pageSize)
 
 
     /**

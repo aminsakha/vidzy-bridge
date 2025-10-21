@@ -4,19 +4,22 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
+import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
@@ -24,6 +27,8 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.FavouritesViewModel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
@@ -48,47 +53,74 @@ class FavouritesActivity : BaseActivity() {
         initObservers()
     }
 
-    private fun initViews() {
+    private fun initViews() = with(binding) {
 
-        // noData
-        binding.apply {
-            // search list
-            val rowCount = getListsGridSize()
-            val layoutManager = RtlGridLayoutManager(this@FavouritesActivity, rowCount)
-            favouritesList.layoutManager = layoutManager
-            favouritesList.itemAnimator = DefaultItemAnimator()
-            favouritesList.setHasFixedSize(true)
-            val itemWidth =
-                (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_small
-                ) - 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_xxxLarge
-                )) / rowCount
-            favouritesList.adapter =
-                GridFavListAdapter(itemWidth, arrayListOf(), onClick = { story ->
+        // search list
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this@FavouritesActivity, rowCount)
+        favouritesList.layoutManager = layoutManager
+        favouritesList.itemAnimator = DefaultItemAnimator()
+        favouritesList.setHasFixedSize(true)
+        val itemWidth =
+            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                R.dimen.margin_padding_small
+            ) - 2 * resources.getDimensionPixelOffset(
+                R.dimen.margin_padding_xxxLarge
+            )) / rowCount
+        val adapter =
+            GridFavListAdapter(favouritesList, itemWidth, onClick = { story ->
 
-                    StoryDetailsActivity.showStory(
-                        this@FavouritesActivity,
-                        story.entityId,
-                        EventManager.StoryStationType.FROM_FAV_ACTIVITY
-                    )
-                })
+                StoryDetailsActivity.showStory(
+                    this@FavouritesActivity,
+                    story.entityId,
+                    EventManager.StoryStationType.FROM_FAV_ACTIVITY
+                )
+            }).apply {
+                loadStateListener {
+                    when (val refreshState = it.refresh) {
+                        is LoadState.Loading -> {
+                        }
 
-            btnBack.setStoryClickListener {
-                finish()
+                        is LoadState.NotLoading -> {
+                        }
+
+                        is LoadState.Error -> {
+                            handleStoryListErrorView(refreshState.error)
+                        }
+                    }
+                }
+
+                changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
+
+                newPageLoading.observe(this@FavouritesActivity) { isLoading ->
+                    binding.loading.changeState(isLoading)
+                }
             }
 
-            // toggle bg song
-//            playMute.setStoryClickListener {
-//                viewModel.toggleMainIntro()
-//            }
 
-            btnScrollDown.setStoryClickListener {
-                favouritesList.smoothScrollToPosition(
-                    (favouritesList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
-                )
+
+        favouritesList.apply {
+            setAdapter(adapter)
+            setLayoutManager(layoutManager)
+            setHasFixedSize(true)
+        }
+
+        lifecycleScope.launch {
+            viewModel.allStoriesPaging.collectLatest { data ->
+                adapter.submitData(data)
+                initScrollDownloadView(adapter.itemCount)
             }
         }
+        btnBack.setStoryClickListener {
+            finish()
+        }
+
+        btnScrollDown.setStoryClickListener {
+            favouritesList.smoothScrollToPosition(
+                (favouritesList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
+            )
+        }
+
     }
 
     private fun initObservers() {
@@ -118,32 +150,23 @@ class FavouritesActivity : BaseActivity() {
         }
 
 
-        viewModel.storiesUpdated.observe(this) { stories ->
-            if (stories.size > getListsGridSize()) {
-                binding.btnScrollDown.show()
-                YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
-            } else
-                binding.btnScrollDown.gone()
-            if (!stories.isNullOrEmpty()) {
-                binding.favouritesList.adapter?.let { (it as GridFavListAdapter).addAll(stories) }
-            }
-        }
+    }
 
-        viewModel.favesListEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isFavStoriesLoaded())
-                when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideNoData()
-                    else -> showServerError()
-                }
-            else
-                hideNoData()
+    private fun initScrollDownloadView(itemCount: Int) {
+        if (itemCount > getListsGridSize()) {
+            binding.btnScrollDown.show()
+            YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
+        } else
+            binding.btnScrollDown.gone()
+    }
+
+    private fun handleStoryListErrorView(error: Throwable) {
+        binding.favouritesList.gone()
+        when (error) {
+            is Error.Internet -> showInternetError()
+            is Error.EmptyResult -> showNoDataView()
+            else -> showServerError()
         }
-//
-//        viewModel.isMute.observe(this) { isMute ->
-//            changeStateOfBgSongImage(isMute)
-//        }
     }
 
     private fun showInternetError() {
@@ -153,8 +176,8 @@ class FavouritesActivity : BaseActivity() {
             R.string.error_no_network,
             R.string.retry
         ) {
-            binding.favouritesNoData.gone()
-            viewModel.resetData()
+            hideNoData()
+            viewModel.getAllFavouritesStories()
         }
         binding.favouritesNoData.show()
     }
@@ -166,8 +189,8 @@ class FavouritesActivity : BaseActivity() {
             R.string.error_server_unknown,
             R.string.retry
         ) {
-            binding.favouritesNoData.gone()
-            viewModel.resetData()
+            hideNoData()
+            viewModel.getAllFavouritesStories()
         }
         binding.favouritesNoData.show()
     }
@@ -181,6 +204,7 @@ class FavouritesActivity : BaseActivity() {
     }
 
     private fun hideNoData() {
+        binding.favouritesList.show()
         binding.favouritesNoData.gone()
     }
 
@@ -194,10 +218,6 @@ class FavouritesActivity : BaseActivity() {
             MusicManager.getInstance().muteMusic()
         }
 
-        binding.favouritesList.adapter?.let {
-            (it as GridFavListAdapter).clear()
-        }
-        viewModel.resetData()
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()

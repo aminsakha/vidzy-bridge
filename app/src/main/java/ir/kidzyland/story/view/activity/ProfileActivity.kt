@@ -56,9 +56,12 @@ class ProfileActivity : BaseActivity() {
 
     private val viewModel: ProfileViewModel by viewModels()
 
+    private var downloadingStoryModel: StoryModel? = null
+
     private val rowItemCount by lazy {
         resources.getInteger(R.integer.profile_row_item_count)
     }
+
 
     private var authorizedChildrenHolderIsClosed: Boolean = true
 
@@ -473,25 +476,32 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun handleFavouritesData(stories: MutableList<StoryModel>) = with(binding) {
-        if (stories.size < rowItemCount) {
-            moreFavouritesIcon.gone()
-            moreFavouritesTextView.gone()
-        }
-        favouritesTryAgainGroup.gone()
-        if (stories.isNotEmpty()) {
-            favouritesRecyclerView.adapter?.let {
-                (it as ProfileGridFavListAdapter).clear()
-                (it as ProfileGridFavListAdapter).addAll(
-                    stories
-                )
-            }
-        } else {
+
+        if (stories.isEmpty()) {
             moreFavouritesIcon.gone()
             moreFavouritesTextView.gone()
             favouritesRecyclerView.fade()
             noFavouritesImageView.show()
-
+            return@with
         }
+
+        //decide about 'more items' button visibility
+        if (stories.size < rowItemCount) {
+            moreFavouritesIcon.gone()
+            moreFavouritesTextView.gone()
+        } else {
+            moreFavouritesIcon.show()
+            moreFavouritesTextView.show()
+        }
+
+        favouritesTryAgainGroup.gone()
+        favouritesRecyclerView.adapter?.let {
+            (it as ProfileGridFavListAdapter).clear()
+            (it as ProfileGridFavListAdapter).addAll(
+                stories
+            )
+        }
+
     }
 
     private fun handleFavouritesErrorView() = with(binding) {

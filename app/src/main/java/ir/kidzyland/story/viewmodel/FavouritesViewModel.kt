@@ -1,15 +1,16 @@
 package ir.kidzyland.story.viewmodel
 
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -20,55 +21,19 @@ class FavouritesViewModel @Inject constructor(
 ) : BaseViewModel() {
 
 
-    private val stories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val storiesUpdated: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    private var storiesPageNum = 1
-    val favesListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-
-    fun isFavStoriesLoaded() = !storiesUpdated.value.isNullOrEmpty()
-
+    val allStoriesPaging = MutableStateFlow<PagingData<StoryModel>>(PagingData.empty())
 
     init {
-        resetData()
+        getAllFavouritesStories()
     }
 
-
-    fun resetData() {
-        stories.value = arrayListOf()
-        storiesUpdated.value = arrayListOf()
-        storiesPageNum = 1
-
-        getFavouritesList()
-    }
-
-    fun getFavouritesList() {
-        if (isLoading())
-            return
-
-        favesListEmptyStateCause.postValue(EmptyStateCause.None)
-        startLoading()
+    fun getAllFavouritesStories() {
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCase.getFavourites()
-                .also { stopLoading() }) {
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        favesListEmptyStateCause.postValue(EmptyStateCause.Data)
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
-                        stories.value?.addAll(result)
-                        storiesUpdated.value = result.toMutableList()
-                    }
+            favouriteRepositoryUseCase.getAllFavouritesStories()
+                .cachedIn(viewModelScope)
+                .collectLatest { pagingData ->
+                    allStoriesPaging.emit(pagingData.map { it.toPresentation() })
                 }
-
-                is Result.Error -> {
-                    when (response.error) {
-                        is Error.Internet -> favesListEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        is Error.Unknown -> favesListEmptyStateCause.postValue(EmptyStateCause.Server)
-                        is Error.NotFound -> favesListEmptyStateCause.postValue(EmptyStateCause.Data)
-                        else -> handleError(response.error)
-                    }
-                }
-            }
         }
     }
 

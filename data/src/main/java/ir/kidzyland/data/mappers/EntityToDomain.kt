@@ -1,7 +1,6 @@
 package ir.kidzyland.data.mappers
 
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
-import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.DownloadState
@@ -38,48 +37,6 @@ internal fun VerifyOtpForParentResponse.toEntity(mobileNumber: String?): UserEnt
         phoneNumber = mobileNumber
     )
 }
-
-internal fun StoryEntity.toDomain(): SingleStory {
-    return SingleStory(
-        id = id,
-        entityId = entityId,
-        postId = null,
-        imagesGalleryModels = null,
-        storyCollectionId = null,
-        episode = null,
-        tags = null,
-        timelineId = null,
-        hasSubscription = hasSubscription ?: false,
-        audioFile = null,
-        audioTitle = null,
-        collectionPersianName = null,
-        coverImage = coverImage,
-        displayMode = null,
-        englishName = null,
-        narrators = narrators,
-        aboutStory = null,
-        author = null,
-        editor = null,
-        translator = null,
-        illustrator = null,
-        soundDesigner = null,
-        persianName = persianName,
-        previewImage = previewImage,
-        price = null,
-        studio = null,
-        summaryFile = null,
-        text = null,
-        isFaved = isFaved ?: false,
-        durationTime = null,
-        category = category,
-        downloadState = DownloadState.IS_DOWNLOADING,
-        isRated = false,
-        submitted = false,
-        rate = 0F,
-        rateCount = 0
-    )
-}
-
 
 internal fun DownloadStoryEntity.toDomain(): SingleStory {
 

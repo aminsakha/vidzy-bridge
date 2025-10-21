@@ -51,6 +51,15 @@
         app:layout_constraintTop_toTopOf="@id/topGuideline"
         tools:listitem="@layout/row_grid_fav_card" />
 
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/loading"
+        style="@style/LottieLoadingView"
+        android:elevation="@dimen/margin_padding_more_tiny"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title" />
+
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/favouritesNoData"
         style="@style/NoData"

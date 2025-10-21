@@ -3,6 +3,8 @@ package ir.kidzyland.story.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BaseDiffCallback
+import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridFavCardBinding
 import ir.kidzyland.story.model.StoryModel
@@ -10,12 +12,17 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeF
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridFavListAdapter(
+    recyclerView: RecyclerView,
     val itemWidth: Int,
-    objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
-    private var isSubsActivated: Boolean = false
-) :
-    BaseRecyclerAdapter<StoryModel, GridFavListAdapter.FavListViewHolder>(objects) {
+) : BasePagingAdapter<StoryModel, GridFavListAdapter.FavListViewHolder>(
+    BaseDiffCallback(
+        { oldItem, newItem -> oldItem.entityId == newItem.entityId },
+        { oldItem, newItem -> oldItem == newItem }
+    ),
+    recyclerView,
+    R.layout.row_grid_story
+) {
 
     private lateinit var inflater: LayoutInflater
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavListViewHolder {
@@ -27,7 +34,7 @@ class GridFavListAdapter(
     }
 
     override fun onBindViewHolder(holder: FavListViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        getItem(position)?.let { holder.bind(it) }
     }
 
     inner class FavListViewHolder(private val binding: RowGridFavCardBinding) :
@@ -46,10 +53,5 @@ class GridFavListAdapter(
 
             binding.parent.setStoryClickListener { onClick(story) }
         }
-    }
-
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
     }
 }

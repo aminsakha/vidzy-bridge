@@ -13,6 +13,7 @@ import ir.kidzyland.domain.models.DownloadDetailItem
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
+import ir.kidzyland.domain.models.SearchedStoryState
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
@@ -136,6 +137,12 @@ internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStor
         rateCount = rate?.rateCount ?: 0
     )
 }
+
+internal fun StoryItem.toDomain(isSearched: Boolean): SearchedStoryState {
+    return isSearched to this.toDomain()
+
+}
+
 
 internal fun DownloadDetailItemResponse.toDomain(): DownloadDetailItem {
     return DownloadDetailItem(link = progressiveLink, size = size)

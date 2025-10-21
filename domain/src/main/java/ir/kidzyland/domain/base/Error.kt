@@ -1,11 +1,11 @@
 package ir.kidzyland.domain.base
 
-sealed class Error {
+sealed class Error : Exception() {
 
     // server
     object Internet : Error() // retrofit timeout
 
-    data class ServerError(val message: String?) : Error() // 4xx
+    data class ServerError(val errorMessage: String?) : Error() // 4xx
 
     object UpgradeRequiredClient : Error() //426
 

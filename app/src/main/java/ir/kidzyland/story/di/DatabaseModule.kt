@@ -10,7 +10,6 @@ import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.db.AppDatabase
 import ir.kidzyland.data.db.dao.DownloadStoryDAO
 import ir.kidzyland.data.db.dao.FavDAO
-import ir.kidzyland.data.db.dao.StoryDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import javax.inject.Singleton
 
@@ -36,6 +35,7 @@ object DatabaseModule {
             .addMigrations(AppDatabase.MIGRATION_7_8)
             .addMigrations(AppDatabase.MIGRATION_8_9)
             .addMigrations(AppDatabase.MIGRATION_9_10)
+            .addMigrations(AppDatabase.MIGRATION_10_11)
             .build()
     }
 
@@ -47,11 +47,6 @@ object DatabaseModule {
     @Provides
     fun provideFavDao(appDatabase: AppDatabase): FavDAO {
         return appDatabase.favDAO()
-    }
-
-    @Provides
-    fun provideStoryDao(appDatabase: AppDatabase): StoryDAO {
-        return appDatabase.storyDAO()
     }
 
     @Provides

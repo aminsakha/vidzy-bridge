@@ -1,7 +1,6 @@
 package ir.kidzyland.data.mappers
 
 import ir.kidzyland.data.models.entity.DownloadStoryEntity
-import ir.kidzyland.data.models.entity.StoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.User
@@ -19,21 +18,6 @@ internal fun User.toEntity(): UserEntity {
         isAuthorized = isAuthorized,
         isChild = userType == UserType.CHILD,
         phoneNumber = phoneNumber
-    )
-}
-
-internal fun SingleStory.toEntity(category: String): StoryEntity {
-    return StoryEntity(
-        id = id,
-        entityId = entityId,
-        hasSubscription = hasSubscription,
-        audioTitle = audioTitle,
-        coverImage = coverImage,
-        narrators = narrators,
-        persianName = persianName,
-        previewImage = previewImage,
-        isFaved = isFaved,
-        category = category
     )
 }
 

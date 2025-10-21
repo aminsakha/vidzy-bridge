@@ -58,3 +58,6 @@ inline fun <reified DownloadState : Enum<DownloadState>> Int.toDownloadState(): 
 inline fun <reified DownloadState : Enum<DownloadState>> DownloadState.toInt(): Int {
     return this.ordinal
 }
+
+typealias IsSearched = Boolean
+typealias SearchedStoryState = Pair<IsSearched, SingleStory>

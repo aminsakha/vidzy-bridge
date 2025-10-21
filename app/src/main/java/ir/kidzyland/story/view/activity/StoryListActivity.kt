@@ -5,22 +5,24 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.paging.LoadState
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.adapter.SubCategoryAdapter
-import ir.kidzyland.story.view.utils.EndlessRecyclerViewScrollListener
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -30,14 +32,15 @@ import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryListViewModel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryListActivity : BaseActivity() {
+
     override fun activityName(): String = "StoryListActivity"
 
     companion object {
@@ -102,14 +105,6 @@ class StoryListActivity : BaseActivity() {
         viewModel.updateNightMode()
     }
 
-    private fun loadData() {
-        if (!viewModel.isStoriesLoaded()) {
-            viewModel.selectedTagTreeCode.let {
-                viewModel.loadStories()
-            }
-        }
-    }
-
     private fun initViews() {
         initStoryList()
         setupBlurView()
@@ -124,6 +119,38 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
+    private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            hideNoData()
+            binding.loading.changeState(isLoading)
+        }
+
+        viewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
+                binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle_night)
+            } else {
+                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)
+                binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle)
+            }
+        }
+
+        viewModel.tagTreeModel.observe(this) { category ->
+            initTagTreeModel(category)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+    }
+
+    /**
+     * tag tree model
+     */
     private fun initCategory(tagTreeModel: TagTreeModel) = with(binding) {
 
         if (tagTreeModel.children.isNullOrEmpty()) {
@@ -157,37 +184,75 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private fun initStoryList() {
-        binding.apply {
-            val rowCount = getListsGridSize()
-            val layoutManager = RtlGridLayoutManager(this@StoryListActivity, rowCount)
-            storyList.layoutManager = layoutManager
-            storyList.itemAnimator = DefaultItemAnimator()
-            storyList.setHasFixedSize(true)
-            val itemWidth =
-                (
-                        windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                            R.dimen.margin_padding_small
-                        ) - 2 * resources.getDimensionPixelOffset(
-                            R.dimen.margin_padding_xxxLarge
-                        )
-                        ) / rowCount
+    private fun initStoryList() = with(binding) {
 
-            storyList.adapter =
-                GridStoryListAdapter(itemWidth, arrayListOf(), onClick = { story ->
-                    StoryDetailsActivity.showStory(
-                        this@StoryListActivity,
-                        story.entityId,
-                        storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY
+        val rowCount = getListsGridSize()
+        val layoutManager = RtlGridLayoutManager(this@StoryListActivity, rowCount)
+        val itemWidth =
+            (
+                    windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
+                        R.dimen.margin_padding_small
+                    ) - 2 * resources.getDimensionPixelOffset(
+                        R.dimen.margin_padding_xxxLarge
                     )
-                })
+                    ) / rowCount
 
-            storyList.addOnScrollListener(object :
-                EndlessRecyclerViewScrollListener(layoutManager) {
-                override fun onLoadMore() {
-                    viewModel.loadStories()
+        val adapter = GridStoryListAdapter(
+            recyclerView = storyList,
+            itemWidth = itemWidth,
+            onClick = { story ->
+                StoryDetailsActivity.showStory(
+                    this@StoryListActivity,
+                    story.entityId,
+                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+                    false
+                )
+            }
+        ).apply {
+            loadStateListener {
+                when (val refreshState = it.refresh) {
+                    is LoadState.Loading -> {
+                    }
+
+                    is LoadState.NotLoading -> {
+                    }
+
+                    is LoadState.Error -> {
+                        handleStoryListErrorView(refreshState.error)
+                    }
                 }
-            })
+            }
+            //Customize skeleton line height to improve UI
+            changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
+
+            newPageLoading.observe(this@StoryListActivity) { isLoading ->
+                binding.loading.changeState(isLoading)
+            }
+        }
+
+        storyList.apply {
+            setAdapter(adapter)
+            setLayoutManager(layoutManager)
+            setHasFixedSize(true)
+        }
+
+
+        lifecycleScope.launch {
+            viewModel.allStoriesPaging.collectLatest { data ->
+                adapter.submitData(data)
+            }
+        }
+    }
+
+    private fun handleStoryListErrorView(error: Throwable) {
+        when (error) {
+            is Error.Internet -> showInternetError()
+            is Error.EmptyResult -> Toaster.error(
+                this,
+                getString(R.string.error_no_story_found_for_this_category)
+            )
+
+            else -> showServerError()
         }
     }
 
@@ -198,77 +263,21 @@ class StoryListActivity : BaseActivity() {
             .setBlurAutoUpdate(true)
     }
 
-    private fun initObservers() {
-        viewModel.loading.observe(this) { isLoading ->
-            hideNoData()
-            binding.loading.changeState(isLoading)
+    private fun initTagTreeModel(category: TagTreeModel) {
+        binding.title.text = category.name
+        category.image?.let {
+            binding.categoryImage.loadImageWithRoundedCornersLargeForList(
+                category.image,
+                binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
+                R.drawable.ic_all_stories_circle
+            )
         }
-
-        viewModel.isNightMode.observe(this) { nightMode ->
-            if (nightMode) {
-                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
-                binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle_night)
-            } else {
-                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)
-                binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle)
-            }
-        }
-
-        viewModel.storiesUpdated.observe(this) { stories ->
-            binding.storyList.show()
-            binding.storyList.adapter?.let {
-                (it as GridStoryListAdapter).addAll(stories)
-            }
-        }
-
-        viewModel.clearAdapter.observe(this) {
-            if (it) {
-                binding.storyList.adapter?.let {
-                    (it as GridStoryListAdapter).clear()
-                }
-            }
-        }
-
-        viewModel.tagTreeModel.observe(this) { category ->
-            binding.title.text = category.name
-            category.image?.let {
-                binding.categoryImage.loadImageWithRoundedCornersLargeForList(
-                    category.image,
-                    binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
-                    R.drawable.ic_all_stories_circle
-                )
-            }
-            binding.categoryImage
-            initCategory(category)
-        }
-
-        viewModel.storyListEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isStoriesLoaded()) {
-                when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> Toaster.error(
-                        this,
-                        getString(R.string.error_no_story_found_for_this_category)
-                    )
-
-                    EmptyStateCause.None -> hideNoData()
-                    else -> showServerError()
-                }
-            } else {
-                hideNoData()
-            }
-        }
-
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
-
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        binding.categoryImage
+        initCategory(category)
     }
 
     private fun showInternetError() {
+        binding.storyList.gone()
         binding.storyListNoData.setData(
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
@@ -276,13 +285,13 @@ class StoryListActivity : BaseActivity() {
             R.string.retry
         ) {
             hideNoData()
-            loadData()
+            viewModel.loadStories()
         }
         binding.storyListNoData.show()
-        viewModel.noDataIsNotVisible = true
     }
 
     private fun showServerError() {
+        binding.storyList.gone()
         binding.storyListNoData.setData(
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
@@ -290,25 +299,24 @@ class StoryListActivity : BaseActivity() {
             R.string.retry
         ) {
             hideNoData()
-            loadData()
+            viewModel.loadStories()
         }
         binding.storyListNoData.show()
-        viewModel.noDataIsNotVisible = true
     }
 
     private fun hideNoData() {
+        binding.storyList.show()
         binding.storyListNoData.gone()
-        viewModel.noDataIsNotVisible = false
     }
 
     private fun handleIntentData() {
         intent?.extras?.let { extras ->
             when {
                 extras.containsKey(EXTRA_TAG_TREE_MODEL) -> {
-                    val tagTreeModel = intent?.getParcelableCompat<TagTreeModel>(EXTRA_TAG_TREE_MODEL)
+                    val tagTreeModel =
+                        intent?.getParcelableCompat<TagTreeModel>(EXTRA_TAG_TREE_MODEL)
                     tagTreeModel?.let {
-                        viewModel.tagTreeModel.value = it
-                        viewModel.selectedTagTreeCode = it.id
+                        viewModel.setTagTreeModel(it)
                     }
                 }
 

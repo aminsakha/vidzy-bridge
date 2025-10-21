@@ -1,7 +1,9 @@
 package ir.kidzyland.domain.repositories
 
+import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
+import kotlinx.coroutines.flow.Flow
 
 interface IFavouriteRepository {
 
@@ -13,6 +15,10 @@ interface IFavouriteRepository {
     suspend fun favPost(postId: Long): Result<Unit>
 
     suspend fun unFavPost(postId: Long): Result<Unit>
+
+    suspend fun getAllFavouritesStories(
+        pageSize: Int
+    ): Flow<PagingData<SingleStory>>
 
     /**
      * Room

@@ -92,7 +92,7 @@
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
 
-            <androidx.recyclerview.widget.RecyclerView
+            <ir.androidcoder.pagingrecyclerviewlibrary.PagingRecyclerView
                 android:id="@+id/storyList"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -100,7 +100,6 @@
                 android:fadingEdge="vertical"
                 android:fadingEdgeLength="@dimen/margin_padding_large"
                 android:requiresFadingEdge="vertical"
-                android:visibility="invisible"
                 android:paddingLeft="@dimen/margin_padding_xxxLarge"
                 android:paddingRight="@dimen/margin_padding_xxxLarge"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -110,6 +109,7 @@
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/loading"
                 style="@style/LottieLoadingView"
+                android:elevation="@dimen/margin_padding_more_tiny"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -119,12 +119,11 @@
                 android:id="@+id/storyListNoData"
                 style="@style/NoData"
                 android:alpha="1"
+                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintVertical_bias="0.0" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <ir.kidzyland.story.view.widget.ImageButton
                 android:id="@+id/btnBack"

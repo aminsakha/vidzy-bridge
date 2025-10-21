@@ -1,5 +1,7 @@
 package ir.kidzyland.data.source
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.PostApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.db.dao.FavDAO
@@ -7,6 +9,8 @@ import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.entity.FavEntity
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.paging.AllFavouritesStoriesPagingSource
+import ir.kidzyland.data.source.paging.ErrorPagingSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
@@ -21,6 +25,8 @@ class FavouriteDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
     private val favDAO: FavDAO
 ) {
+
+    private fun isUserLoggedIn() = storyPreferences.isUserLoggedIn()
 
     /**
      * Favourite dao function implementation
@@ -88,6 +94,32 @@ class FavouriteDataSource @Inject constructor(
             }
 
         }
+    }
+
+
+    /**
+     * paging favourites stories
+     */
+    suspend fun getAllFavouritesStories(
+        pageSize: Int,
+    ): Pager<Int, SingleStory> {
+        if (!isUserLoggedIn())
+            return Pager(
+                config = PagingConfig(pageSize = pageSize, enablePlaceholders = false),
+                pagingSourceFactory = { ErrorPagingSource() }
+            )
+        return Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = {
+                AllFavouritesStoriesPagingSource(
+                    api = storyApiService
+                )
+            }
+        )
     }
 
     /**

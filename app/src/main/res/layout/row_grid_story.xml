@@ -79,12 +79,14 @@
                 app:layout_constraintTop_toBottomOf="@id/storyImage"
                 tools:text="خوک صورتی" />
 
-            <ir.kidzyland.story.view.widget.ImageButton
+            <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/btnOpenStory"
-                style="@style/ImageButton.Tiny"
+                android:layout_width="@dimen/image_button_toolbar_tiny"
+                android:layout_height="@dimen/image_button_toolbar_tiny"
                 android:layout_marginTop="@dimen/search_play_button_margin_top"
                 android:layout_marginRight="@dimen/margin_padding_tiny"
-                app:ib_icon="@drawable/ic_play_story"
+                android:padding="@dimen/image_button_padding_normal"
+                app:srcCompat="@mipmap/ic_play_purple"
                 app:layout_constraintBottom_toBottomOf="@+id/storyImage"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/storyImage" />
