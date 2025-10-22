@@ -22,32 +22,32 @@
         android:paddingRight="10dp">
 
         <ImageButton
-            android:id="@id/exo_rew"
+            android:id="@+id/exo_rew"
             android:focusable="true"
             style="@style/ExoMediaButton.Rewind" />
 
         <ImageButton
-            android:id="@id/exo_shuffle"
+            android:id="@+id/exo_shuffle"
             android:focusable="true"
             style="@style/ExoMediaButton" />
 
         <ImageButton
-            android:id="@id/exo_repeat_toggle"
+            android:id="@+id/exo_repeat_toggle"
             android:focusable="true"
             style="@style/ExoMediaButton" />
 
         <ImageButton
-            android:id="@id/exo_play"
+            android:id="@+id/exo_play"
             android:focusable="true"
             style="@style/ExoMediaButton.Play" />
 
         <ImageButton
-            android:id="@id/exo_pause"
+            android:id="@+id/exo_pause"
             android:focusable="true"
             style="@style/ExoMediaButton.Pause" />
 
         <ImageButton
-            android:id="@id/exo_ffwd"
+            android:id="@+id/exo_ffwd"
             android:focusable="true"
             style="@style/ExoMediaButton.FastForward" />
 

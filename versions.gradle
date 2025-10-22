@@ -18,8 +18,6 @@ versions.playservice_gradle_plugin = '4.4.3'
 versions.playservice_auth = "21.3.0"
 versions.playservice_ads = "18.0.2"
 versions.firebase = "33.16.0"
-// SonarQube
-versions.sonar = "3.3"
 
 //UI
 versions.appcompat = "1.7.1"
@@ -82,8 +80,6 @@ versions.crash_reporter = "1.1.0"
 // Logger
 versions.logger = "2.2.0"
 
-//Metrix
-versions.metrix ="1.1.5"
 //AdTrace
 versions.adtrace ="2.1.0"
 versions.install_referrer ="1.1.2"
@@ -141,10 +137,6 @@ deps.firebase_messaging = "com.google.firebase:firebase-messaging"
 deps.crashlytics_gradle_plugin = "com.google.firebase:firebase-crashlytics-gradle:$versions.crashlytics_gradle_plugin"
 deps.firebase_crashlytics = "com.google.firebase:firebase-crashlytics"
 
-deps.sonar = "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:$versions.sonar"
-
-//Metrix
-deps.metrix = "ir.metrix:metrix:$versions.metrix"
 //AdTrace
 deps.adtrace = "io.adtrace:android-sdk:$versions.adtrace"
 deps.install_referrer = "com.android.installreferrer:installreferrer:$versions.install_referrer"
@@ -282,18 +274,10 @@ ext.versions = versions
 static def addRepos(RepositoryHandler handler) {
     handler.maven { url 'https://maven.myket.ir' }
     handler.google()
-    handler.jcenter()
-    handler.maven {
-        url 'https://maven.myket.ir'
-    }
-    handler.maven { url "https://maven.google.com" }
     handler.mavenCentral()
-    handler.maven { url "https://maven.google.com" }
     handler.maven { url "https://jitpack.io" }
     // cache manager
     handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
-    // stream
-    handler.maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
 }
 
 ext.addRepos = this.&addRepos
