@@ -47,6 +47,7 @@ versions.lifecycle = "2.9.1"
 versions.combine_livedata = "2.0.0"
 //HTTP Requests
 versions.retrofit = "3.0.0"
+versions.gson = "2.8.6"
 versions.moshi_converter = "2.9.0"
 versions.logging_interceptor = "4.12.0"
 //Network connectivity
@@ -60,9 +61,6 @@ versions.glide = "4.16.0"
 // POD chat
 versions.eventbus = "3.3.1"
 
-
-//Cache
-versions.cache = "0.0.18-SNAPSHOT"
 
 // Logger
 versions.logger = "2.2.0"
@@ -159,6 +157,8 @@ retrofit.gson = "com.squareup.retrofit2:converter-gson:$versions.retrofit"
 retrofit.rxjava = "com.squareup.retrofit2:adapter-rxjava2:$versions.retrofit"
 deps.retrofit = retrofit
 
+deps.gson = "com.google.code.gson:gson:$versions.gson"
+
 deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$versions.logging_interceptor"
 
 deps.network_connection = "ru.beryukhov:flowreactivenetwork:$versions.network_connection"
@@ -186,9 +186,6 @@ deps.glide = glide
 deps.exo_player = "com.google.android.exoplayer:exoplayer:$versions.exo_player"
 deps.exo_player_extension = "com.google.android.exoplayer:extension-mediasession:$versions.exo_player"
 
-//cache
-deps.cache = "com.iainconnor:objectcache:$versions.cache"
-
 //download
 deps.download = 'com.android.volley:volley:1.2.1'
 
@@ -215,8 +212,6 @@ static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.mavenCentral()
     handler.maven { url "https://jitpack.io" }
-    handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/'}
-    handler.maven { url 'https://s01.oss.sonatype.org/content/repositories/snapshots/' }
 }
 
 ext.addRepos = this.&addRepos

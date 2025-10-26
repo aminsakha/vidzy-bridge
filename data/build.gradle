@@ -116,7 +116,8 @@ dependencies {
     implementation deps.room.ktx
 
     // cache
-    implementation deps.cache
+    implementation project(':objectcache')
+    implementation deps.gson
 
     //paging
     implementation deps.paging_runtime
