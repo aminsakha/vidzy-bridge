@@ -61,8 +61,6 @@ versions.gson = "2.8.6"
 versions.network_connection = "1.0"
 //Database
 versions.room = "2.7.2"
-//Cache
-versions.cache = "0.0.18-SNAPSHOT"
 //Async
 versions.coroutines = "1.10.2"
 
@@ -86,7 +84,7 @@ versions.install_referrer ="1.1.2"
 
 //market
 versions.bazaar ="2.1.0"
-versions.bazaar_auth ="1.0.2"
+versions.bazaar_auth ="1.0.1"
 versions.myket = "1.7"
 versions.play_store_review = "2.0.1"
 
@@ -201,6 +199,8 @@ retrofit.gson = "com.squareup.retrofit2:converter-gson:$versions.retrofit"
 retrofit.mock = "com.squareup.retrofit2:retrofit-mock:$versions.retrofit"
 deps.retrofit = retrofit
 
+deps.gson = "com.google.code.gson:gson:$versions.gson"
+
 deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$versions.logging_interceptor"
 
 deps.network_connection = "com.github.kidzyland:connectivity:$versions.network_connection"
@@ -212,8 +212,6 @@ room.ktx = "androidx.room:room-ktx:$versions.room"
 room.testing = "androidx.room:room-testing:$versions.room"
 deps.room = room
 
-//cache
-deps.cache = "com.iainconnor:objectcache:$versions.cache"
 
 def coroutines = [:]
 coroutines.core = "org.jetbrains.kotlinx:kotlinx-coroutines-core:$versions.coroutines"
@@ -276,8 +274,6 @@ static def addRepos(RepositoryHandler handler) {
     handler.google()
     handler.mavenCentral()
     handler.maven { url "https://jitpack.io" }
-    // cache manager
-    handler.maven { url 'https://raw.github.com/iainconnor/ObjectCache/master/maven/' }
 }
 
 ext.addRepos = this.&addRepos
