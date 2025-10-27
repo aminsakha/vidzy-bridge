@@ -1,102 +1,49 @@
-image: nrp.fanapsoft.ir:8139/repository/pod.kidzy.android/kidzyandroid/android31:v2.1.3
+workflow:
+    rules:
+        # Run pipeline when commit is pushed (or MR merged) into develop
+        -   if: '$CI_COMMIT_BRANCH == "develop" && $CI_PIPELINE_SOURCE == "push"'
+            when: always
 
-stages:
-  - code_quality
-  - sandbox
-  - production
-  - deploy
+        # Run pipeline when triggered manually from GitLab UI
+        -   if: '$CI_PIPELINE_SOURCE == "web"'
+            when: always
 
-variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+        # Prevent running pipeline in other cases
+        -   when: never
 
-#before_script:
-#  - chmod +x ./gradlew
+############################################
+######## Sandbox Environment (Develop) #####
+############################################
+develop:
+    trigger:
+        include: .gitlab/develop.yaml
+        strategy: depend
+    rules:
+        -   if: $CI_COMMIT_BRANCH == "develop"
+            when: always
+        -   if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+            when: always
 
-# caching gradle files
-cache:
-  key: ${CI_PROJECT_ID}
-  paths:
-    - .gradle/wrapper
-    - .gradle/caches
-    - .gradle/
+###########################################
+######## Production Environment ###########
+###########################################
+production:
+    variables:
+    trigger:
+        include: .gitlab/production.yaml
+        strategy: depend
+    rules:
+        -   if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
+            when: always
 
-checkingCode:
-  stage: code_quality
-  only:
-    - develop
-  script:
-    - gradle sonarqube
-  allow_failure: true
-  when: always
-
-#Sandbox's builds
-assembleDebugBazaar:
-  stage: sandbox
-  only:
-    - develop
-  script:
-    - gradle --stacktrace assembleBazaarDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
-
-assembleDebugPlayStore:
-  stage: sandbox
-  only:
-    - develop
-  script:
-    - gradle assemblePlaystoreDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: always
-
-assembleDebugDirect:
-  stage: sandbox
-  only:
-    - develop
-  script:
-    - gradle assembleDirectDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
-
-assembleDebugPodbox:
-  stage: sandbox
-  only:
-    - develop
-  script:
-    - gradle assemblePodboxDebug
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
-
-# Production's builds
-assembleRelease:
-  stage: production
-  only:
-    - develop
-    - master
-  script:
-    - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
-    - gradle assembleRelease
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
-
-# App Bundle
-deployBundlePlayStore:
-  stage: deploy
-  only:
-    - master
-  script:
-    - echo $KEYSTORE_FILE | base64 -d > /vidzy.keystore
-    - gradle bundleRelease
-  artifacts:
-    paths:
-      - app/build/outputs/
-  when: manual
+###########################################
+######## Master Build #####################
+###########################################
+master:
+    variables:
+    trigger:
+        include: .gitlab/master.yaml
+        strategy: depend
+    rules:
+        -   if: $CI_COMMIT_BRANCH == "master"
+            when: always
