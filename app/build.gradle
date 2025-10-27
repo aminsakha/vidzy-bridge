@@ -21,7 +21,7 @@ android {
         minSdkVersion build_versions.min_sdk
         targetSdkVersion build_versions.target_sdk
         versionCode versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName "Parandeh.${versionMajor}.${versionMinor}.${versionPatch}"
+        versionName "Parandeh_${versionMajor}.${versionMinor}.${versionPatch}"
         // apk, aab name
         setProperty("archivesBaseName", versionName)
         buildConfigField "String", "ADTRACE_KEY", ADTRACE_KEY
@@ -259,6 +259,6 @@ dependencies {
 android.applicationVariants.all { variant ->
     variant.outputs.all { output ->
         def versionName = variant.versionName
-        outputFileName = "${versionName}.apk"
+        outputFileName = "${versionName}_${versionCode}.apk"
     }
 }
