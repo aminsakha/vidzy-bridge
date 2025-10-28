@@ -5,10 +5,10 @@ variables:
 
 # Common function to generate APK filename matching Android Studio naming
 .generate_apk_filename: &generate_apk_filename
-  - VERSION_MAJOR=$(sed -n 's/.*def versionMajor = \([0-9]*\).*/\1/p' app/build.gradle)
-  - VERSION_MINOR=$(sed -n 's/.*def versionMinor = \([0-9]*\).*/\1/p' app/build.gradle)
-  - VERSION_PATCH=$(sed -n 's/.*def versionPatch = \([0-9]*\).*/\1/p' app/build.gradle)
-  - VERSION_DEBUG=$(sed -n 's/.*def versionDebug = \([0-9]*\).*/\1/p' app/build.gradle)
+  - VERSION_MAJOR=$(grep 'def versionMajor' app/build.gradle | grep -o '[0-9]\+')
+  - VERSION_MINOR=$(grep 'def versionMinor' app/build.gradle | grep -o '[0-9]\+')
+  - VERSION_PATCH=$(grep 'def versionPatch' app/build.gradle | grep -o '[0-9]\+')
+  - VERSION_DEBUG=$(grep 'def versionDebug' app/build.gradle | grep -o '[0-9]\+')
   - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
   - APK_FILENAME="Vidzy_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.debug.${VERSION_DEBUG}_${VERSION_CODE}.apk"
 
