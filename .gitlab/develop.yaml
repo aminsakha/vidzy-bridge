@@ -10,7 +10,7 @@ variables:
   - VERSION_PATCH=$(grep 'def versionPatch' app/build.gradle | grep -o '[0-9]\+')
   - VERSION_DEBUG=$(grep 'def versionDebug' app/build.gradle | grep -o '[0-9]\+')
   - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
-  - APK_FILENAME="Parandeh_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.debug.${VERSION_DEBUG}_${VERSION_CODE}.apk"
+  - APK_FILENAME="Parandeh_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
 
 
 # Common function to upload APK and changelog separately
