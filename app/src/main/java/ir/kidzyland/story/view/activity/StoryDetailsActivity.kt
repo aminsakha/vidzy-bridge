@@ -67,6 +67,7 @@ class StoryDetailsActivity : BaseActivity() {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             submitted?.let {
                 intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
             }

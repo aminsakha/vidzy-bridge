@@ -4,7 +4,6 @@ package ir.kidzyland.data.source
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
-import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.mappers.toDomain
@@ -16,7 +15,6 @@ import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
@@ -235,10 +233,6 @@ class AuthDataSource @Inject constructor(
 
             is NetworkResponse.NetworkError -> {
                 Result.Error(Error.Internet)
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.ServerError("کد وارد شده اشتباه است یا منقضی شده است"))
             }
 
             else -> {

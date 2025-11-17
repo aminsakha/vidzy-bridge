@@ -166,6 +166,10 @@ class LoginViewModel @Inject constructor(
         if (currentState.value == LoginState.ENTER_PHONE_NUM) {
             sendBackPressedOnMobileEntryPageEvent()
         }
+
+        if (isValidateOtpState())
+            secondsToSendCodeAgain = 0
+
         currentState.value = lastStates.last()
         lastStates.removeAt(lastStates.lastIndex)
     }

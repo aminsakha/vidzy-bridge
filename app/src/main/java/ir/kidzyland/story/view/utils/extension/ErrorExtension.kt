@@ -8,7 +8,7 @@ import ir.kidzyland.story.util.messageHandler.MessageEvent
 fun Error.toEvent(): ErrorEvent {
     return when (this) {
         is Error.ServerError -> {
-            message?.let { ErrorEvent(text = it) }
+            errorMessage?.let { ErrorEvent(text = it) }
                 ?: kotlin.run { ErrorEvent(textRes = R.string.error_server_unknown) }
         }
         is Error.Internet -> ErrorEvent(textRes = R.string.error_no_network)
