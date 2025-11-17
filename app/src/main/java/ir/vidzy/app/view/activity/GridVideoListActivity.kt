@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
+import java.util.ArrayList
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityGridVideoListBinding
@@ -25,9 +26,11 @@ class GridVideoListActivity : BaseActivity() {
         private const val ACTIVITY_TYPE = "activity_type"
         const val CHARACTER_DATA_ACTIVITY_TYPE = "character_data_activity_type"
         const val SEASON_DATA_ACTIVITY_TYPE = "season_data_activity_type"
+        const val TAG_DATA_ACTIVITY_TYPE = "tag_data_activity_type"
         private const val EXTRA_SEASON_ID = "serial_id_extra"
         private const val SEASON_TITLE = "title_extra"
         private const val CHARACTER_NAME = "character_name"
+        private const val EXTRA_TAGS = "extra_tags"
 
 
         fun showCharacterVideosActivity(
@@ -54,6 +57,16 @@ class GridVideoListActivity : BaseActivity() {
             intent.putExtra(EXTRA_SEASON_ID, seasonId)
             context.startActivity(intent)
         }
+
+        fun showTagDataActivity(
+            context: Context,
+            tags: List<String>
+        ) {
+            val intent = Intent(context, GridVideoListActivity::class.java)
+            intent.putExtra(ACTIVITY_TYPE, TAG_DATA_ACTIVITY_TYPE)
+            intent.putStringArrayListExtra(EXTRA_TAGS, ArrayList(tags))
+            context.startActivity(intent)
+        }
     }
 
     private val viewModel: VideoGridListViewModel by viewModels()
@@ -74,8 +87,14 @@ class GridVideoListActivity : BaseActivity() {
     }
 
     private fun handleActivityTypeIntent() {
-        intent.getStringExtra(ACTIVITY_TYPE)?.let {
-            viewModel.setActivityType(it!!)
+        intent.getStringExtra(ACTIVITY_TYPE)?.let { type ->
+            viewModel.setActivityType(type)
+            if (type == TAG_DATA_ACTIVITY_TYPE) {
+                viewModel.tagList = intent.getStringArrayListExtra(EXTRA_TAGS) ?: emptyList()
+                if (viewModel.tagList.isEmpty()) {
+                    finish()
+                }
+            }
         }
     }
 
@@ -160,6 +179,16 @@ class GridVideoListActivity : BaseActivity() {
                         viewModel.seasonId = intent.getLongExtra(EXTRA_SEASON_ID, -1)
                         binding.toolBar.titleTextView.text = seasonName
                         viewModel.resetData()
+                    }
+                }
+
+                VideoGridListViewModel.ActivityType.TAG_DATA -> {
+                    if (viewModel.tagList.isNotEmpty()) {
+                        binding.toolBar.titleTextView.text =
+                            viewModel.tagList.joinToString(",")
+                        viewModel.resetData()
+                    } else {
+                        finish()
                     }
                 }
             }

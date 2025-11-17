@@ -148,6 +148,13 @@ interface VideoApiService {
         @Query("size") pageSize: Int = 50
     ): GenericResponse<VideoItem>
 
+    @GET("api/product/getAllProducts")
+    suspend fun getTagDataList(
+        @Query("offset") offset: Int,
+        @Query("size") pageSize: Int = 50,
+        @Query("tags") tags: List<String>
+    ): GenericResponse<VideoItem>
+
 
     @GET("api/content/getFilmBanners")
     suspend fun getFilmsBanners(): GenericResponse<FilmBannerItem>
