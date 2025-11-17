@@ -93,4 +93,10 @@ interface IVideoRepository {
         postId: Long
     ): Result<Unit>
 
+    suspend fun getVideoListByTag(
+        tags: List<String>,
+        page: Int,
+        pageSize: Int = 50
+    ): Result<List<Video>>
+
 }

@@ -140,6 +140,13 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.removeDislikeProduct(postId)
     }
 
+    override suspend fun getVideoListByTag(
+        tags: List<String>,
+        page: Int,
+        pageSize: Int
+    ): Result<List<Video>> {
+        return videoDataSource.getVideoListByTag(tags, page, pageSize)
+    }
+
 
 }
-

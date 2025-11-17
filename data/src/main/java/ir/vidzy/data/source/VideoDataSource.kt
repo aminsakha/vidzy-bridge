@@ -590,5 +590,38 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    suspend fun getVideoListByTag(
+        tags: List<String>,
+        page: Int,
+        pageSize: Int = 50
+    ): Result<List<Video>> {
+        return when (val response = videoApiService.getTagDataList(
+            calculateOffsetFromPageNum(page, pageSize),
+            pageSize,
+            tags
+        )) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { items ->
+                    if (items.isNotEmpty()) {
+                        return Result.Success(items.map { it.toDomain() })
+                    }
+                }
+                Result.Error(Error.NotFound)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
 }
