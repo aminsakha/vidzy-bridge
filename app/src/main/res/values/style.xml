@@ -266,6 +266,20 @@
         <item name="lottie_loop">true</item>
     </style>
 
+    <style name="Lottie.MoreItem">
+        <item name="android:scaleType">centerCrop</item>
+        <item name="android:layout_width">260dp</item>
+        <item name="android:layout_height">90dp</item>
+        <item name="lottie_rawRes">@raw/more_loading</item>
+    </style>
+
+    <style name="Lottie.MoreItemHorizontal">
+        <item name="android:scaleType">centerCrop</item>
+        <item name="android:layout_width">150dp</item>
+        <item name="android:layout_height">150dp</item>
+        <item name="lottie_rawRes">@raw/more_loading_horizontal</item>
+    </style>
+
     <style name="LottieLoadingView">
         <item name="android:layout_width">300dp</item>
         <item name="android:layout_height">300dp</item>

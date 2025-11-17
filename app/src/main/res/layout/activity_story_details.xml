@@ -41,13 +41,15 @@
         android:id="@+id/storyTitle"
         style="@style/Text.Bold.White"
         android:layout_marginRight="@dimen/margin_padding_xNormal"
-        android:shadowColor="@color/black_transparent_25"
         android:layout_marginBottom="@dimen/margin_padding_xTiny"
+        android:shadowColor="@color/black_transparent_25"
         android:shadowDy="5"
         android:shadowRadius="2"
         android:textSize="@dimen/text_size_large"
-        app:layout_constraintEnd_toStartOf="@+id/storyImage"
         app:layout_constraintBottom_toTopOf="@+id/narratorParent"
+        app:layout_constraintEnd_toStartOf="@+id/storyImage"
+        app:layout_constraintTop_toTopOf="@+id/storyImage"
+        app:layout_constraintVertical_bias="0.0"
         tools:text="قصه مردی که لب نداشت" />
 
     <RelativeLayout
@@ -86,10 +88,11 @@
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/rateTitle"
         style="@style/Text.Bold.White"
-        android:layout_marginBottom="@dimen/margin_padding_tiny"
         android:shadowColor="@color/black_transparent_25"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
         android:shadowDy="5"
         android:shadowRadius="2"
+        app:layout_constraintTop_toBottomOf="@+id/storyTitle"
         android:textSize="@dimen/text_size_normal"
         app:layout_constraintEnd_toEndOf="@+id/storyTitle"
         app:layout_constraintBottom_toTopOf="@+id/rateUserCount"
@@ -98,8 +101,9 @@
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/rateUserCount"
         style="@style/Text.Bold.White"
-        android:layout_marginBottom="@dimen/margin_padding_tiny"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
         android:shadowColor="@color/black_transparent_25"
+        app:layout_constraintTop_toBottomOf="@+id/rateTitle"
         android:shadowDy="5"
         android:shadowRadius="2"
         android:textSize="@dimen/text_size_normal"
@@ -113,7 +117,9 @@
         style="?android:attr/ratingBarStyleIndicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/text_size_normal"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:layout_marginBottom="@dimen/margin_padding_tiny"
+        app:layout_constraintTop_toBottomOf="@+id/rateUserCount"
         android:rotationY="180"
         android:numStars="5"
         android:stepSize="0.5"
@@ -121,6 +127,13 @@
         android:progressTint="@color/rating_progress_color"
         app:layout_constraintEnd_toEndOf="@id/rateTitle"
         app:layout_constraintBottom_toTopOf="@+id/btnFavStory"/>
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/ratingGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="visible"
+        app:constraint_referenced_ids="ratingbar,rateUserCount,rateTitle" />
 
     <!-- Fav Story-->
     <ir.kidzyland.story.view.widget.ImageButton

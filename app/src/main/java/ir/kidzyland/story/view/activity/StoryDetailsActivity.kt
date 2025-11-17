@@ -289,18 +289,14 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun setRateView(rate: Float, totalStoryRate: Int) {
-        val titleTotal =
             if (totalStoryRate == 0) {
-                getString(
-                    R.string.rating_user_count_zero
-                )
+                binding.ratingGroup.gone()
             } else {
-                "  $totalStoryRate  " + getString(
-                    R.string.rating_user_count
-                )
+                binding.ratingGroup.show()
+                binding.rateUserCount.text = "  $totalStoryRate  " + getString(R.string.rating_user_count)
             }
 
-        binding.rateUserCount.text = titleTotal
+
 
         binding.ratingbar.rating = rate
         val title =

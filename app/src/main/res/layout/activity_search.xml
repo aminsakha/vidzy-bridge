@@ -139,6 +139,15 @@
                 tools:listitem="@layout/row_search_story" />
 
             <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/moreLoading"
+                style="@style/Lottie.MoreItemHorizontal"
+                android:elevation="@dimen/margin_padding_more_tiny"
+                app:layout_constraintBottom_toBottomOf="@id/searchList"
+                app:layout_constraintTop_toTopOf="@id/searchList"
+                app:layout_constraintStart_toStartOf="parent"
+                />
+
+            <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/loading"
                 style="@style/LottieLoadingView"
                 app:layout_constraintBottom_toBottomOf="parent"

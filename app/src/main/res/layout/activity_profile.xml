@@ -7,8 +7,9 @@
     android:background="@drawable/bg_profile_day">
 
     <androidx.constraintlayout.widget.ConstraintLayout xmlns:tools="http://schemas.android.com/tools"
+        android:id="@+id/mainRoot"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:animateLayoutChanges="true"
         android:paddingBottom="@dimen/margin_padding_xxLarge"
         tools:context=".view.activity.ProfileActivity">

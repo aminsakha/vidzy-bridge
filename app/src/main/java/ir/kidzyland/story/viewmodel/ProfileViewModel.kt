@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import toDomain
 import javax.inject.Inject
@@ -98,7 +99,9 @@ class ProfileViewModel @Inject constructor(
     fun getUserPhoneNumber() = profile?.phoneNumber
 
     fun getChildProfile() {
-        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
+        profileRepositoryUseCase.getUserProfile(false)
+            .onStart { startLoading() }
+            .onEach { result ->
             when (result) {
                 is Result.Success -> {
                     profile = result.data.toPresentation()
@@ -107,6 +110,7 @@ class ProfileViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     if (result.error is Error.NotLoggedIn)
                         setPageState(ProfileState.NOT_LOGIN)
                 }
@@ -252,6 +256,7 @@ class ProfileViewModel @Inject constructor(
                     _favouritesState.value = UiState.Error(response.error)
                 }
             }
+            stopLoading()
         }
     }
 
