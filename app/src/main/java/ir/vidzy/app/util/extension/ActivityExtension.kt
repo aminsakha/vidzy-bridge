@@ -49,6 +49,7 @@ private const val ACTION_OPEN_SEASON = "episodes"
 private const val ACTION_OPEN_SERIAL = "seasons"
 private const val ACTION_EDIT_PROFILE = "profile"
 private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+private const val ACTION_OPEN_TAG_DATA = "tag-data"
 
 private const val REDIRECT_URL_KEY = "redirectUrl"
 
@@ -359,6 +360,21 @@ fun Activity.handleDeepLink(
         link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
             MainActivity.showProfilePage(this)
         }
+
+        link.contains(ACTION_OPEN_TAG_DATA, ignoreCase = true) -> {
+            val redirectUrl = dataUri?.getQueryParameter(REDIRECT_URL_KEY) ?: dataUri?.path
+            val tagId = redirectUrl
+                ?.substringAfterLast('/')
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+            val tags = tagId?.let { listOf(it) } ?: emptyList()
+
+            if (tags.isEmpty()) {
+                finish()
+            } else {
+                GridVideoListActivity.showTagDataActivity(this, tags)
+            }
+        }
     }
 }
 
@@ -375,4 +391,3 @@ fun Activity.dpToPx(dp: Float): Float {
         this.resources.displayMetrics
     )
 }
-
