@@ -261,10 +261,12 @@ class ProfileActivity : BaseActivity() {
                 }
 
                 UiState.Loading -> {
+                    binding.mainRoot.gone()
                     showLoadingDialog()
                 }
 
                 UiState.NotLoading -> {
+                    binding.mainRoot.show()
                     hideLoadingDialog()
                 }
             }
@@ -285,6 +287,16 @@ class ProfileActivity : BaseActivity() {
                         showEmptyDownloadsState()
                     else
                         state.getErrorEventOrNull()?.showToast(this)
+                }
+
+                UiState.Loading -> {
+                    binding.mainRoot.gone()
+                    showLoadingDialog()
+                }
+
+                UiState.NotLoading -> {
+                    binding.mainRoot.show()
+                    hideLoadingDialog()
                 }
 
                 else -> {}
@@ -477,6 +489,8 @@ class ProfileActivity : BaseActivity() {
 
     private fun handleFavouritesData(stories: MutableList<StoryModel>) = with(binding) {
 
+        favouritesTryAgainGroup.gone()
+
         if (stories.isEmpty()) {
             moreFavouritesIcon.gone()
             moreFavouritesTextView.gone()
@@ -494,7 +508,6 @@ class ProfileActivity : BaseActivity() {
             moreFavouritesTextView.show()
         }
 
-        favouritesTryAgainGroup.gone()
         favouritesRecyclerView.adapter?.let {
             (it as ProfileGridFavListAdapter).clear()
             (it as ProfileGridFavListAdapter).addAll(

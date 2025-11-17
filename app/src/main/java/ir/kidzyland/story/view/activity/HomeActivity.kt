@@ -20,7 +20,6 @@ import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -487,7 +486,11 @@ class HomeActivity : BaseActivity() {
         // apply nightMode on every categories to change title color
         if (filteredCategories.isNotEmpty()) {
             filteredCategories.forEach { it.nightMode = viewModel.isNightMode() }
-            binding.categoryList.adapter?.notifyDataSetChanged()
+            binding.categoryList.adapter?.notifyItemRangeChanged(
+                0,
+                filteredCategories.size,
+                GridCategoriesAdapter.PAYLOAD_NIGHT_MODE
+            )
         }
     }
 

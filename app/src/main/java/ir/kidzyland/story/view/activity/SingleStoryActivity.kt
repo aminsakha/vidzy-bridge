@@ -64,7 +64,6 @@ import ir.kidzyland.story.view.utils.extension.millisToTimeString
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.unFade
-import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel
 import ir.kidzyland.story.viewmodel.SingleStoryViewModel.Companion.storyRegisterStartTime
 import kotlinx.coroutines.CoroutineScope
@@ -191,7 +190,15 @@ class SingleStoryActivity : BaseActivity() {
 
     private fun initViews() = with(binding) {
 
-        blurView.applyBlur(this@SingleStoryActivity, root)
+        /**
+         * Disable autoUpdate to prevent flickering when rendering the BlurView.
+         * With autoUpdate = false, the blur is applied once and won't continuously redraw the rootView.
+         */
+        blurView.applyBlur(
+            context = this@SingleStoryActivity,
+            rootView = root,
+            autoUpdate = false
+        )
         retryBlurView.applyBlur(this@SingleStoryActivity, retryBlurView)
 
         blurView.setOnClickListener {

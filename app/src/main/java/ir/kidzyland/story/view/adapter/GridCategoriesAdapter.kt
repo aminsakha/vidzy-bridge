@@ -19,6 +19,10 @@ class GridCategoriesAdapter(
 ) :
     BaseRecyclerAdapter<TagTreeModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
 
+    companion object {
+        const val PAYLOAD_NIGHT_MODE = "payload_night_mode"
+    }
+
     private lateinit var inflater: LayoutInflater
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryViewHolder {
         if (!::inflater.isInitialized) {
@@ -32,7 +36,28 @@ class GridCategoriesAdapter(
         holder.bind(getItem(position))
     }
 
-    inner class CategoryViewHolder(private val binding: RowCategoryBinding) :
+    override fun onBindViewHolder(
+        holder: CategoryViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.isEmpty()) {
+            super.onBindViewHolder(holder, position, payloads)
+            return
+        }
+
+        if (payloads.contains(PAYLOAD_NIGHT_MODE)) {
+            val item = getItem(position)
+            holder.binding.storyCategoryName.setTextColor(
+                ContextCompat.getColor(
+                    holder.binding.storyCategoryName.context,
+                    if (item.nightMode) R.color.white else R.color.secondaryText
+                )
+            )
+        }
+    }
+
+    inner class CategoryViewHolder(val binding: RowCategoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(tagTreeModel: TagTreeModel) {
             binding.apply {

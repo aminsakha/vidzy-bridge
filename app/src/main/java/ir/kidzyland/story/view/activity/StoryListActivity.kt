@@ -226,7 +226,7 @@ class StoryListActivity : BaseActivity() {
             changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
 
             newPageLoading.observe(this@StoryListActivity) { isLoading ->
-                binding.loading.changeState(isLoading)
+                binding.moreLoading.changeState(isLoading)
             }
         }
 

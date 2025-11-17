@@ -172,7 +172,7 @@ class SearchActivity : BaseActivity() {
             changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
 
             newPageLoading.observe(this@SearchActivity) { isLoading ->
-                binding.loading.changeState(isLoading)
+                binding.moreLoading.changeState(isLoading)
             }
         }
 
