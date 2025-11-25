@@ -11,6 +11,8 @@
     <string name="retry">تلاش دوباره</string>
     <string name="ok">باشه</string>
     <string name="currency">تومن</string>
+    <string name="button_confirm_text">بله</string>
+    <string name="button_cancel_text">خیر</string>
 
     <!--errors-->
     <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
@@ -107,6 +109,9 @@
     <string name="login_otp_code_error_empty">لطفا کد ارسال شده در پیامک دریافتی را وارد کن</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+    <string name="login_go_to_download_dialog_text">متاسفانه در ورود به ویدزی با خطا مواجه شدیم \n \nمیتونی کارتون‌های دانلود شده رو به صورت آفلاین ببینی</string>
+    <string name="login_go_to_download_positive_button_text">رفتن به دانلودها</string>
+    <string name="login_go_to_download_negative_button_text">تلاش مجدد</string>
     <string name="activity_login_empty_otp_error">"وارد کردن کد پیامک شده اجباری است! "</string>
 
 

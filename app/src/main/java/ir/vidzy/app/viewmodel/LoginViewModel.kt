@@ -5,6 +5,7 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
+import com.tonyodev.fetch2.Fetch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -22,6 +23,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,6 +34,8 @@ class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase,
+    private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -73,6 +77,7 @@ class LoginViewModel @Inject constructor(
     var privacyText: MutableLiveData<String> = MutableLiveData()
 
     var backPressedDisabled = MutableLiveData<Boolean>()
+    var showDownloadDialog = MutableLiveData<Boolean>()
 
     val startListeningForOtp: MutableLiveData<Boolean> = MutableLiveData()
     val retrivedOtpCode: MutableLiveData<String> = MutableLiveData()
@@ -253,7 +258,7 @@ class LoginViewModel @Inject constructor(
                         // show successful login
                         showSuccessLogin()
                     } else {
-                        errorEvent.value = result.error.toEvent()
+                        handleLoginErrorForDownloadDialog(result.error)
                     }
                 }
             }
@@ -273,7 +278,7 @@ class LoginViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    errorEvent.postValue(result.error.toEvent())
+                    handleLoginErrorForDownloadDialog(result.error)
                 }
             }
         }
@@ -318,7 +323,7 @@ class LoginViewModel @Inject constructor(
                         }
 
                         else -> {
-                            errorEvent.value = result.error.toEvent()
+                            handleLoginErrorForDownloadDialog(result.error)
                         }
                     }
                 }
@@ -380,8 +385,23 @@ class LoginViewModel @Inject constructor(
 
                 is Result.Error -> {
                     stopLoading()
-                    errorEvent.value = response.error.toEvent()
+                    handleLoginErrorForDownloadDialog(response.error)
                 }
+            }
+        }
+    }
+
+    private fun handleLoginErrorForDownloadDialog(error: Error) {
+        fetch.getDownloads { downloads ->
+            if (downloads.isEmpty()) {
+                errorEvent.value = error.toEvent()
+                return@getDownloads
+            }
+
+            if (error is Error.Unknown) {
+                showDownloadDialog.value = true
+            } else {
+                errorEvent.value = error.toEvent()
             }
         }
     }

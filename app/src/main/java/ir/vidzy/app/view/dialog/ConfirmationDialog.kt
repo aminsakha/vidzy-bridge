@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
@@ -19,12 +21,22 @@ class ConfirmationDialog : BaseDialog() {
 
     private lateinit var binding: DialogConfirmationBinding
 
+    @StringRes
+    private var positiveButtonTextRes: Int? = null
+
+    @StringRes
+    private var negativeButtonTextRes: Int? = null
+
     fun setValues(
         message: String,
+        @StringRes positiveButtonTextRes: Int? = R.string.button_confirm_text,
+        @StringRes negativeButtonTextRes: Int? = R.string.button_cancel_text,
         onPositive: () -> Unit,
         onNegative: () -> Unit
     ): ConfirmationDialog {
         this.message = message
+        this.positiveButtonTextRes = positiveButtonTextRes
+        this.negativeButtonTextRes = negativeButtonTextRes
         this.onPositive = onPositive
         this.onNegative = onNegative
         return this
@@ -55,6 +67,13 @@ class ConfirmationDialog : BaseDialog() {
             }, 500)
         } catch (e: Exception) {
             Logger.e(e)
+        }
+
+        positiveButtonTextRes?.let {
+            binding.baseDialog.btnPositive.text = getString(it)
+        }
+        negativeButtonTextRes?.let {
+            binding.baseDialog.btnNegative.text = getString(it)
         }
 
         //click listeners
