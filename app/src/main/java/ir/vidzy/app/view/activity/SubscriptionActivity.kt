@@ -519,10 +519,10 @@ class SubscriptionActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             this,
             getString(R.string.subscription_must_login_to_bazaar),
-            {
+            onPositive = {
                 openBazaarLoginPage()
             },
-            {
+            onNegative = {
                 finish()
             })
     }
@@ -531,10 +531,10 @@ class SubscriptionActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             this,
             getString(R.string.subscription_must_install_bazaar_application),
-            {
+            onPositive = {
                 goToBazaarInstallationPage()
             },
-            {
+            onNegative = {
 
             })
     }

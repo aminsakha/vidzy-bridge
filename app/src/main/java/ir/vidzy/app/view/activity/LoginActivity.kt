@@ -156,6 +156,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 resetApp()
         }
 
+        viewModel.showDownloadDialog.observe(this) { showDialog ->
+            if (showDialog)
+                showDownloadDialog()
+        }
     }
 
     /**
@@ -248,6 +252,17 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         binding.btnAbout.show()
         binding.btnPrivacy.show()
         showFragment(fragment, R.id.loginContentFrame, false)
+    }
+
+    private fun showDownloadDialog() {
+        DialogManager.showConfirmationDialog(
+            context = this,
+            message = getString(R.string.login_go_to_download_dialog_text),
+            positiveButtonText = R.string.login_go_to_download_positive_button_text,
+            negativeButtonText = R.string.login_go_to_download_negative_button_text,
+            onPositive = { MainActivity.showDownloadPage(this) },
+            onNegative = {}
+        )
     }
 
 

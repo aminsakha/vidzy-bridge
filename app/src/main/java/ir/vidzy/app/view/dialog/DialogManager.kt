@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.dialog
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
@@ -21,12 +22,23 @@ object DialogManager {
     }
 
     fun showConfirmationDialog(
-        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+        context: Context?,
+        message: String,
+        @StringRes positiveButtonText: Int? = null,
+        @StringRes negativeButtonText: Int? = null,
+        onPositive: () -> Unit,
+        onNegative: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialog().setValues(message, onPositive, onNegative),
+                ConfirmationDialog().setValues(
+                    message = message,
+                    positiveButtonTextRes = positiveButtonText,
+                    negativeButtonTextRes = negativeButtonText,
+                    onPositive = onPositive,
+                    onNegative = onNegative
+                ),
                 "ConfirmationDialogFragment"
             )
         }
