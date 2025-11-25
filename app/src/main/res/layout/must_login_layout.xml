@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
 
@@ -10,20 +11,12 @@
         android:id="@+id/subscriptionHolder"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@drawable/bg_dialog_layered"
         app:cardCornerRadius="@dimen/button_corner_radius"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/centerVerticalGuideLine">
-
-        <include
-            layout="@layout/bg_dialog_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
 
     </com.google.android.material.card.MaterialCardView>
 
@@ -35,7 +28,7 @@
         android:paddingTop="@dimen/margin_padding_normal"
         android:text="@string/layout_must_login_description"
         android:textSize="@dimen/text_size_xNormal"
-        android:elevation="2dp"
+        android:elevation="@dimen/elevation_level_2"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="@id/subscriptionHolder" />
@@ -53,7 +46,7 @@
         android:paddingBottom="@dimen/margin_padding_xTiny"
         android:text="@string/layout_login_register_or_login"
         android:textSize="@dimen/text_size_xNormal"
-        android:elevation="5dp"
+        android:elevation="@dimen/elevation_level_5"
         android:visibility="visible"
         app:layout_constraintLeft_toLeftOf="@id/subscriptionHolder"
         app:layout_constraintRight_toRightOf="@id/subscriptionHolder"
@@ -62,7 +55,7 @@
     <View
         android:id="@+id/centerVerticalGuideLine"
         android:layout_width="match_parent"
-        android:layout_height="2dp"
+        android:layout_height="@dimen/divider_thickness_regular"
         android:layout_marginTop="@dimen/margin_padding_xNormal"
         app:layout_constraintTop_toBottomOf="@id/goToLoginButton"/>
 

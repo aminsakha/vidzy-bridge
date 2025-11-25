@@ -29,20 +29,13 @@
             android:id="@+id/promotionContent"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_dialog_layered"
             android:padding="@dimen/dialog_stroke_width"
+            android:clipToOutline="true"
             app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
             app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
             app:layout_constraintStart_toStartOf="@+id/leftGuideline"
             app:layout_constraintTop_toTopOf="@id/topGuideline">
-
-            <include
-                layout="@layout/bg_dialog_layout"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
 
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/btnClose"
@@ -76,7 +69,7 @@
                 style="@style/Button.Primary"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="@dimen/margin_padding_dialog"
-                android:elevation="5dp"
+                android:elevation="@dimen/elevation_level_5"
                 android:text="@string/must_login_dialog_action"
                 android:textSize="@dimen/text_size_dialog_txt"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -97,7 +90,6 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 
 

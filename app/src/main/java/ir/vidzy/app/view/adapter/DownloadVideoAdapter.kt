@@ -2,6 +2,7 @@ package ir.vidzy.app.view.adapter
 
 import android.os.Build
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -105,23 +106,19 @@ class DownloadVideoAdapter(
                 binding.sizeTextView.text = "$total MB"
             }
 
-            binding.startDownload.setVidzyClickListener {
+            binding.startDownload.setVidzyClickListener(withScaleAnimation = false) {
                 onStartClick(video, position)
             }
-
-            binding.deleteVideo.setVidzyClickListener {
+            binding.deleteVideo.setVidzyClickListener(withScaleAnimation = false) {
                 onRemoveClick(video, position)
             }
-
-            binding.videoImageView.setVidzyClickListener {
+            binding.videoImageView.setVidzyClickListener(withScaleAnimation = false) {
                 onStartClick(video, position)
             }
-
-            binding.downloadItemHolder.setVidzyClickListener {
+            binding.downloadItemHolder.setVidzyClickListener(withScaleAnimation = false) {
                 onStartClick(video, position)
             }
-
-            binding.playVideoIcon.setVidzyClickListener {
+            binding.playVideoIcon.setVidzyClickListener(withScaleAnimation = false) {
                 onStartClick(video, position)
             }
 
@@ -142,6 +139,7 @@ class DownloadVideoAdapter(
 
             binding.sizeTextView.text = "( ${downloaded.toInt()}/${total.toInt()} )MB"
         }
+
     }
 
 }

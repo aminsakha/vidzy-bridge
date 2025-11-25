@@ -71,28 +71,7 @@ class PurchaseHistoryAdapter(
                         append(binding.root.context.getString(R.string.activity_purchase_toman))
                     }
             } ?: run { binding.priceAfterDiscountTextView.gone() }
-            binding.voucherHashTextView.text =
-                if (!purchaseHistory.voucherHash.isNullOrBlank()) binding.root.context.getString(R.string.activity_purchase_discount_code) + purchaseHistory.voucherHash else ""
-
-            purchaseHistory.paymentBillNumber?.let {
-                binding.paymentNumberTextView.text =
-                    buildString {
-                        append(binding.root.context.getString(R.string.activity_purchase_payment_num))
-                        append(purchaseHistory.paymentBillNumber)
-                    }
-            } ?: kotlin.run {
-                binding.paymentNumberTextView.gone()
-            }
-
-            binding.parentSsoIdTextView.text =
-                buildString {
-                    append(binding.root.context.getString(R.string.activity_purchase_family_id))
-                    append(purchaseHistory.parentSsoId.toString())
-                }
-
             if (purchaseHistory.isZypodCollaborationSubscription()) {
-                binding.voucherHashTextView.gone()
-                binding.paymentNumberTextView.gone()
                 binding.priceAfterDiscountTextView.gone()
                 binding.giftImageView.show()
                 binding.toDate.gone()

@@ -16,7 +16,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/profileScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -75,7 +75,7 @@
                 android:id="@+id/userAvatarParent"
                 style="@style/ShadowLayout.Bottom.Wrap"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="12dp"
+                android:elevation="@dimen/elevation_level_12"
                 app:layout_constraintBottom_toTopOf="@id/userInformationHolder"
                 app:layout_constraintEnd_toEndOf="@id/userInformationHolder"
                 app:layout_constraintTop_toTopOf="@id/userInformationHolder">
@@ -96,7 +96,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 app:layout_constraintRight_toRightOf="@id/userAvatarParent"
                 app:layout_constraintTop_toBottomOf="@id/userAvatarParent"
                 tools:text="جواد شیرخانی" />
@@ -105,7 +105,7 @@
                 android:id="@+id/userAgeTextView"
                 style="@style/Text.Purple"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 app:layout_constraintBottom_toBottomOf="@id/userNameTextView"
                 app:layout_constraintRight_toLeftOf="@id/userNameTextView"
                 tools:text="12 ساله" />
@@ -115,7 +115,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintTop_toTopOf="@id/userNameTextView"
                 app:layout_constraintBottom_toBottomOf="@id/userNameTextView"
@@ -126,7 +126,7 @@
                 style="@style/Text.Purple"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 app:layout_constraintBottom_toBottomOf="@id/moreChildrenIcon"
                 app:layout_constraintLeft_toRightOf="@id/moreChildrenIcon"
                 app:layout_constraintTop_toTopOf="@id/moreChildrenIcon"
@@ -159,7 +159,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@id/userInfoSpacer" />
 
@@ -169,7 +169,7 @@
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 android:visibility="gone"
                 android:paddingBottom="@dimen/margin_padding_normal"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -188,7 +188,7 @@
                 android:layout_marginTop="@dimen/margin_padding_xxNormal"
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:paddingBottom="@dimen/margin_padding_xxNormal"
-                android:elevation="3dp"
+                android:elevation="@dimen/elevation_level_3"
                 android:visibility="gone"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
@@ -202,20 +202,13 @@
                 android:layout_marginLeft="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_large"
                 android:layout_marginRight="@dimen/margin_padding_normal"
+                android:background="@drawable/bg_dialog_layered"
+
                 app:cardCornerRadius="@dimen/button_corner_radius"
                 app:layout_constraintBottom_toBottomOf="@id/bottomInfoBarrier"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/moreOptionButton">
-
-                <include
-                    layout="@layout/bg_dialog_layout"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintLeft_toLeftOf="parent"
-                    app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
 
             </com.google.android.material.card.MaterialCardView>
 
@@ -261,51 +254,35 @@
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
                 app:layout_constraintTop_toBottomOf="@id/zypodCollaborationSubscription" />
 
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/subscriptionStatusBottomBarrier"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="withSubscriptionLayout,zypodCollaborationSubscription,withoutSubscriptionLayout" />
+
 
             <View
                 android:id="@+id/viewSeparator"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/margin_padding_xxNormal"
                 android:background="@color/transparent"
-                app:layout_constraintTop_toBottomOf="@id/withoutSubscriptionLayout" />
+                app:layout_constraintTop_toBottomOf="@id/subscriptionStatusBottomBarrier" />
 
 
             <!--User Favourites-->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/userFavouritesHolder"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_height="@dimen/profile_favourites_section_height"
+                android:layout_marginTop="@dimen/profile_favourites_spacing_vertical"
+                android:layout_marginBottom="@dimen/profile_favourites_spacing_vertical"
                 app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintBottom_toBottomOf="@id/favouritesRecyclerView"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@id/withSubscriptionLayout">
+                app:layout_constraintTop_toBottomOf="@+id/viewSeparator">
 
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitXY"
-                    app:srcCompat="@color/primary_color_purple_25" />
-            </com.google.android.material.card.MaterialCardView>
-
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/noFavouritesHolder"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_marginTop="@dimen/margin_padding_normal"
-                app:cardCornerRadius="@dimen/button_corner_radius"
-                app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView"
-                app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
-                app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@id/withSubscriptionLayout">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitXY"
-                    app:srcCompat="@color/primary_color_purple_25" />
             </com.google.android.material.card.MaterialCardView>
 
             <TextView
@@ -315,7 +292,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 android:text="@string/activity_favourites_title"
                 app:layout_constraintRight_toRightOf="@id/userFavouritesHolder"
                 app:layout_constraintTop_toTopOf="@id/userFavouritesHolder" />
@@ -326,7 +303,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
                 app:layout_constraintTop_toTopOf="@id/userFavouritesHolder"
                 app:srcCompat="@drawable/ic_more_items_purple" />
@@ -337,7 +314,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_small"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 android:text="@string/activity_profile_more_item"
                 app:layout_constraintBottom_toBottomOf="@id/moreFavItemsButton"
                 app:layout_constraintLeft_toRightOf="@id/moreFavItemsButton"
@@ -348,7 +325,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
                 app:layout_constraintRight_toRightOf="@id/userFavouritesHolder"
@@ -363,7 +340,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:elevation="2dp"
+                android:elevation="@dimen/elevation_level_2"
                 android:paddingBottom="@dimen/margin_padding_normal"
                 android:text="@string/activity_favourites_text_description"
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
@@ -373,10 +350,12 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/favouritesRecyclerView"
                 android:layout_width="0dp"
+                tools:itemCount="4"
+                tools:listitem="@layout/row_favourite_video"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_padding_small"
-                android:elevation="2dp"
-                android:paddingBottom="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/profile_favourites_spacing_vertical"
+                android:elevation="@dimen/elevation_level_2"
+
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
                 app:layout_constraintRight_toRightOf="@id/userFavouritesHolder"
                 app:layout_constraintTop_toBottomOf="@id/favouritesTitle" />
@@ -386,7 +365,7 @@
                 android:layout_width="0dp"
                 android:layout_height="0dp"
                 android:layout_marginTop="@dimen/margin_padding_small"
-                android:elevation="4dp"
+                android:elevation="@dimen/elevation_level_4"
                 android:background="@color/primary_color_purple_50"
                 android:paddingBottom="@dimen/margin_padding_tiny"
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
@@ -411,7 +390,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
     <!--Support-->
     <com.gigamole.library.ShadowLayout

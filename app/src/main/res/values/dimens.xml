@@ -19,6 +19,19 @@
     <dimen name="text_size_dialog_tittle">18dp</dimen>
     <dimen name="text_size_dialog_txt">14dp</dimen>
 
+    <!-- Divider thickness -->
+    <dimen name="divider_thickness_hairline">1dp</dimen>
+    <dimen name="divider_thickness_regular">2dp</dimen>
+
+    <!-- Elevation -->
+    <dimen name="elevation_level_1">1dp</dimen>
+    <dimen name="elevation_level_2">2dp</dimen>
+    <dimen name="elevation_level_3">3dp</dimen>
+    <dimen name="elevation_level_4">4dp</dimen>
+    <dimen name="elevation_level_5">5dp</dimen>
+    <dimen name="elevation_level_6">6dp</dimen>
+    <dimen name="elevation_level_12">12dp</dimen>
+
 
     <!-- Margin & padding -->
     <dimen name="margin_padding_very_tiny">2dp</dimen>
@@ -75,6 +88,8 @@
     <dimen name="dialog_corner_radius">30dp</dimen>
     <dimen name="dialog_stroke_width">7dp</dimen>
     <dimen name="dialog_content_bottom_padding">110dp</dimen>
+    <dimen name="dialog_shadow_bottom_inset">15dp</dimen>
+    <dimen name="dialog_invoice_highlight_padding">2dp</dimen>
 
     <!--edit text-->
     <dimen name="edit_text_corner_radius">20dp</dimen>
@@ -190,6 +205,9 @@
 
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">70dp</dimen>
+    <!--Profile-->
+    <dimen name="profile_favourites_section_height">300dp</dimen>
+    <dimen name="profile_favourites_spacing_vertical">16dp</dimen>
 
     <!--Single Video-->
     <dimen name="single_video_button_top_margin">10dp</dimen>
@@ -239,9 +257,13 @@
 
 
     <!--Download-->
-    <dimen name="download_item_height">77dp</dimen>
+    <dimen name="download_item_height">74dp</dimen>
     <dimen name="download_item_width">123dp</dimen>
 
+    <!--Favourites-->
+    <dimen name="favourites_item_spacing_small">2dp</dimen>
+    <dimen name="favourites_thumbnail_size">56dp</dimen>
+    <dimen name="favourites_last_item_bottom_space">14dp</dimen>
 
     <!--Subscription-->
     <dimen name="subscription_item_height">50dp</dimen>
@@ -252,6 +274,7 @@
     <dimen name="subscription_select_plan_bottom_margin">20dp</dimen>
     <dimen name="subscription_list_left_margin">45dp</dimen>
     <dimen name="subscription_list_right_margin">45dp</dimen>
+    <dimen name="subscription_history_divider_height">2dp</dimen>
 
     <!--hovering-->
     <dimen name="video_hover_bg_width">0dp</dimen>
@@ -265,6 +288,8 @@
     <!--setting-->
     <dimen name="setting_stroke_width">2dp</dimen>
     <dimen name="setting_batch_size">10dp</dimen>
+    <dimen name="settings_keyboard_item_spacing">6dp</dimen>
+    <dimen name="settings_divider_thickness">3dp</dimen>
 
 
     <!--timer-->

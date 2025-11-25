@@ -4,15 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_dialog_layered"
     tools:context=".view.fragment.SettingBaseFragment">
-
-
-    <include
-        layout="@layout/bg_dialog_layout"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitXY" />
-
 
     <TextView
         android:id="@+id/btnConfirm"
@@ -103,10 +96,10 @@
         android:layout_marginTop="@dimen/margin_padding_normal"
         android:layout_marginBottom="@dimen/margin_padding_xTiny"
         android:gravity="center"
-        android:horizontalSpacing="6dp"
+        android:horizontalSpacing="@dimen/settings_keyboard_item_spacing"
         android:numColumns="3"
         android:scrollbarFadeDuration="0"
-        android:verticalSpacing="6dp"
+        android:verticalSpacing="@dimen/settings_keyboard_item_spacing"
         app:layout_constraintBottom_toTopOf="@+id/btnConfirm"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
@@ -114,7 +107,7 @@
 
     <View
         android:layout_width="0dp"
-        android:layout_height="3dp"
+        android:layout_height="@dimen/settings_divider_thickness"
         android:background="@color/white"
         app:layout_constraintLeft_toLeftOf="@+id/multiplyTextView"
         app:layout_constraintRight_toRightOf="@+id/multiplyTextView"

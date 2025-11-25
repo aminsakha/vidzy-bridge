@@ -35,54 +35,52 @@
         android:orientation="horizontal"
         app:layout_constraintGuide_percent=".85" />
 
-    <include
-        layout="@layout/bg_dialog_layout"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
-
-    <ir.vidzy.app.view.widget.ImageButton
-        android:id="@+id/btnClose"
-        style="@style/ImageButton.Small"
-        android:padding="@dimen/margin_padding_tiny"
-        android:elevation="1dp"
-        app:ib_icon="@drawable/ic_close_purple"
-        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@id/topGuideline" />
-
-    <com.airbnb.lottie.LottieAnimationView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        style="@style/Lottie"
-        android:scaleType="centerCrop"
-        app:lottie_autoPlay="true"
-        app:lottie_loop="true"
-        app:lottie_rawRes="@raw/zypod_collaboration"
-        app:layout_constraintTop_toBottomOf="@id/topGuideline"
-        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
-        app:layout_constraintRight_toRightOf="@id/rightGuideline"
-        app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"/>
-
-
-    <TextView
-        android:id="@+id/descriptionTextView"
-        style="@style/Text.Purple.Bold"
-        android:textSize="@dimen/text_size_xNormal"
-        android:text="زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/margin_padding_normal"
-        android:elevation="1dp"
+        android:background="@drawable/bg_dialog_layered"
+        android:clipToOutline="true"
         app:layout_constraintBottom_toBottomOf="@id/bottomGuideline"
-        app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
-        app:layout_constraintRight_toRightOf="@id/rightGuideline" />
+        app:layout_constraintEnd_toEndOf="@id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@id/topGuideline">
 
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnClose"
+            style="@style/ImageButton.Small"
+            android:padding="@dimen/margin_padding_tiny"
+            android:elevation="@dimen/elevation_level_1"
+            app:ib_icon="@drawable/ic_close_purple"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            style="@style/Lottie"
+            android:scaleType="centerCrop"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/zypod_collaboration"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnClose" />
+
+        <TextView
+            android:id="@+id/descriptionTextView"
+            style="@style/Text.Purple.Bold"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/margin_padding_normal"
+            android:elevation="@dimen/elevation_level_1"
+            android:text="زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن"
+            android:textSize="@dimen/text_size_xNormal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-
-
