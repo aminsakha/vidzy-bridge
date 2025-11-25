@@ -147,10 +147,6 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
      */
 
     private fun handleClickOnStart(videoModel: VideoModel) {
-        if (!videoModel.isDownloaded()) {
-            if (!viewModel.canDoDownloadActions())
-                return
-        }
 
         when (videoModel.downloadState) {
             DownloadState.DOWNLOAD_COMPLETED -> {
@@ -174,6 +170,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
             DownloadForegroundService.resumePausedVideo(it, video)
         }
     }
+
 
     private fun pauseDownloadingVideo(video: VideoModel) {
         viewModel.sendClickOnPauseDownloadingVideo(video.title)

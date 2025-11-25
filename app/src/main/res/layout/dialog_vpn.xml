@@ -24,23 +24,13 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.BottomVertical" />
 
-    <include
-        layout="@layout/bg_dialog_layout"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
-
-
-
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@drawable/bg_dialog_layered"
         android:padding="@dimen/dialog_stroke_width"
+        android:clipToOutline="true"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
@@ -107,7 +97,6 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 
 

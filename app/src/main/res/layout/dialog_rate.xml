@@ -30,21 +30,13 @@
         android:orientation="horizontal"
         app:layout_constraintGuide_percent=".85" />
 
-    <include
-        layout="@layout/bg_dialog_layout"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
-
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@drawable/bg_dialog_layered"
         android:padding="@dimen/dialog_stroke_width"
+        android:clipToOutline="true"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
@@ -133,7 +125,7 @@
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
-            android:elevation="5dp"
+            android:elevation="@dimen/elevation_level_5"
             android:text="@string/dialog_remember_me_btn"
             android:textSize="@dimen/text_size_dialog"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -148,7 +140,7 @@
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
-            android:elevation="5dp"
+            android:elevation="@dimen/elevation_level_5"
             android:fontFamily="@font/pelak_bold"
             android:text="@string/dialog_action_go_btn"
             android:textSize="@dimen/text_size_dialog"
@@ -160,7 +152,6 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 
 

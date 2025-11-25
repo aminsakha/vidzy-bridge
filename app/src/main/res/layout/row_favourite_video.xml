@@ -15,9 +15,10 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/download_item_height"
         android:layout_marginLeft="@dimen/margin_padding_xTiny"
-        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        android:layout_marginBottom="@dimen/favourites_item_spacing_small"
+
         android:layout_marginRight="@dimen/margin_padding_xTiny"
         android:focusable="false"
         android:focusableInTouchMode="false"
@@ -25,10 +26,12 @@
 
         <FrameLayout
             android:id="@+id/videoImage"
-            android:layout_width="@dimen/download_item_width"
-            android:layout_height="@dimen/download_item_height"
+            android:layout_width="@dimen/favourites_thumbnail_size"
+            android:layout_height="@dimen/favourites_thumbnail_size"
             android:layout_margin="@dimen/margin_padding_xTiny"
+            android:layout_marginRight="@dimen/favourites_item_spacing_small"
             android:focusable="true"
+            app:layout_constraintVertical_bias="0.2"
             android:focusableInTouchMode="true"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintRight_toRightOf="parent"
@@ -39,9 +42,10 @@
                 cornerRadius="@{@dimen/home_video_row_image_corner_radius}"
                 imageUrl="@{video.thumbnail}"
                 android:layout_width="match_parent"
-                android:layout_marginBottom="@dimen/margin_padding_tiny"
+                android:layout_height="match_parent"
                 android:layout_marginRight="@dimen/margin_padding_tiny"
-                android:layout_height="match_parent" />
+
+                android:scaleType="centerCrop" />
         </FrameLayout>
 
         <TextView

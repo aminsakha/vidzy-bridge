@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -94,7 +95,6 @@ class ProfileFragment : BaseFragment() {
 
         // init recycler view
         initFavoriteList()
-
 
         withoutSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
             showPurchaseHistoryActivity()
@@ -513,10 +513,7 @@ class ProfileFragment : BaseFragment() {
             userFavouritesHolder,
             withoutSubscriptionLayout.root
         )
-        profileScrollViewHolder.topToBottomOf(
-            noFavouritesHolder,
-            withoutSubscriptionLayout.root
-        )
+
     }
 
     private fun showWithSubscriptionUserStatus(subscriptionModel: PurchasedSubscriptionModel) =
@@ -529,10 +526,7 @@ class ProfileFragment : BaseFragment() {
                 userFavouritesHolder,
                 withSubscriptionLayout.root
             )
-            profileScrollViewHolder.topToBottomOf(
-                noFavouritesHolder,
-                withSubscriptionLayout.root
-            )
+
 
             if (isZypodSubscription) {
                 showZypodSubscriptionView()

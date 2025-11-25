@@ -18,6 +18,7 @@ import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
 
@@ -115,12 +116,19 @@ fun View.setTvFocusableChange() {
  * Custom click listener
  **/
 
-fun View.setVidzyClickListener(onClick: () -> Unit) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+fun View.setVidzyClickListener(
+    withScaleAnimation: Boolean = true,
+    onClick: () -> Unit
+) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && BuildConfig.FLAVOR == "tv") {
         setTvFocusableChange()
     }
     setOnClickListener {
         MusicManager.getInstance().playClickSound(context)
+        if (!withScaleAnimation) {
+            onClick()
+            return@setOnClickListener
+        }
         val scaleDown = AnimatorSet()
         scaleDown.playTogether(
             ObjectAnimator.ofFloat(this, "scaleX", 1f, 0.7f, 1f),
