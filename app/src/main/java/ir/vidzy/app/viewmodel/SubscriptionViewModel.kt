@@ -38,6 +38,13 @@ class SubscriptionViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase
 ) : BaseViewModel() {
 
+    enum class PaymentState {
+        PAYMENT_SUCCESS, PAYMENT_FAILED
+    }
+
+    var currentState: MutableLiveData<PaymentState> = MutableLiveData()
+    private var lastStates: MutableList<PaymentState> = mutableListOf()
+
     var selectedBackgroundColor: Int = 0
     private var selectedPlan: SubscriptionModel? = null
     private var selectedPlanBackground: Int? = null
@@ -57,6 +64,8 @@ class SubscriptionViewModel @Inject constructor(
 
     var needObservePlans: Boolean = true
 
+    var isPayment: Boolean = false
+        private set
 
     val remainTimer: MutableLiveData<TimerModel> = MutableLiveData()
     val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
@@ -71,6 +80,34 @@ class SubscriptionViewModel @Inject constructor(
         paymentIsSuccessful.value = false
         getSubscriptionTimeEnds()
         loadSubscriptionsPlans()
+    }
+
+    private fun changeState(newState: PaymentState) {
+        currentState.value?.let { lastStates.add(it) }
+        currentState.value = newState
+    }
+
+    fun showPaymentSuccess() {
+        changeState(PaymentState.PAYMENT_SUCCESS)
+    }
+
+    fun showPaymentFailed() {
+        changeState(PaymentState.PAYMENT_FAILED)
+    }
+
+    fun backToTheLastState() {
+        try {
+
+            currentState.value = lastStates.last()
+            lastStates.removeAt(lastStates.lastIndex)
+
+        } catch (e: Exception) {
+
+        }
+    }
+
+    fun setPayment(isPayment: Boolean) {
+        this.isPayment = isPayment
     }
 
     /**
@@ -281,22 +318,25 @@ class SubscriptionViewModel @Inject constructor(
     private fun createRedirectUrl(
         secondsLeft: Long,
         isFree: Boolean,
-        sendLinkToParent: Boolean
+        sendLinkToParent: Boolean,
+        name: String,
+        price: String,
+        trackingId: String?
     ): String {
         when {
             paidByWallet -> {
-                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&name=$name&price=$price&trackingId=$trackingId"
             }
 
             sendLinkToParent -> {
-                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&name=$name&price=$price&trackingId=$trackingId"
             }
 
             else -> {
                 redirectUrl?.let {
-                    return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId"
+                    return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId&name=$name&price=$price&trackingId=$trackingId"
                 } ?: kotlin.run {
-                    return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId"
+                    return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=$entityId&name=$name&price=$price&trackingId=$trackingId"
                 }
             }
         }
@@ -319,10 +359,19 @@ class SubscriptionViewModel @Inject constructor(
             val voucherCode = getSelectedPlan()?.voucher ?: kotlin.run {
                 ""
             }
+            val productPrice =
+                if (selectedPlan!!.discountPrice == 0) selectedPlan!!.price else selectedPlan!!.discountPrice
             when (val response = buySubscription.activeSubscriptionPlan(
                 selectedPlan!!,
                 voucherCode,
-                createRedirectUrl(selectedPlan!!.seconds, selectedPlan!!.isFree(), sendLikToParent),
+                createRedirectUrl(
+                    selectedPlan!!.seconds,
+                    selectedPlan!!.isFree(),
+                    sendLikToParent,
+                    selectedPlan!!.name,
+                    productPrice.toString(),
+                    selectedPlan!!.productId.toString()
+                ),
                 sendLikToParent,
                 productId,
                 context,
@@ -341,7 +390,14 @@ class SubscriptionViewModel @Inject constructor(
                                 sendSuccessfulPayments()
                                 paidByWallet = true
                                 paymentUrl.value =
-                                    createRedirectUrl(seconds, true, sendLikToParent)
+                                    createRedirectUrl(
+                                        seconds,
+                                        true,
+                                        sendLikToParent,
+                                        plan.name,
+                                        productPrice.toString(),
+                                        selectedPlan!!.productId.toString()
+                                    )
                                 stopLoading()
                             }
 

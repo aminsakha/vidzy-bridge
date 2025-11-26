@@ -171,6 +171,12 @@
         <item name="android:gravity">center</item>
     </style>
 
+    <style name="Text.Black">
+        <item name="android:textColor">@color/black</item>
+        <item name="fontFamily">@font/pelak_regular</item>
+        <item name="fontWeight">400</item>
+    </style>
+
     <style name="Text.Purple">
         <item name="android:textColor">@color/primary_color_purple_500</item>
         <item name="android:gravity">center</item>
@@ -192,6 +198,15 @@
     </style>
 
     <style name="Text.White.Bold">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.White.Large">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.White.Bold.Timer">
+        <item name="android:textSize">@dimen/text_size_huge</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -335,6 +350,7 @@
     </style>
 
     <!--Button-->
+    <!-- TODO: Remove after adding MaterialButton to the project -->
     <style name="Button">
         <item name="android:layout_height">@dimen/primary_btn_height</item>
         <item name="android:layout_width">wrap_content</item>
@@ -343,15 +359,48 @@
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:paddingLeft">@dimen/margin_padding_xLarge</item>
-        <item name="android:paddingRight">@dimen/margin_padding_xLarge</item>
+        <item name="android:paddingLeft">@dimen/margin_padding_large</item>
+        <item name="android:paddingRight">@dimen/margin_padding_large</item>
         <item name="android:gravity">center</item>
+    </style>
+
+    <style name="MaterialButton">
+        <item name="android:layout_height">@dimen/primary_btn_height</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
+        <item name="android:textSize">@dimen/text_size_normal</item>
+        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:gravity">center</item>
+        <item name="elevation">@dimen/button_elevation_small</item>
+        <item name="cornerRadius">@dimen/primary_btn_corner_radius</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetTop">0dp</item>
     </style>
 
     <style name="Button.Primary">
         <item name="android:background">@drawable/bg_button_purple</item>
         <item name="android:textColor">@color/white</item>
     </style>
+
+    <style name="MaterialButton.Primary">
+        <item name="backgroundTint">@color/primary_color_purple_500</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="MaterialButton.PrimaryLight">
+        <item name="backgroundTint">@color/primary_color_purple_25</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+    </style>
+
+    <style name="MaterialButton.AnswerItem">
+        <item name="backgroundTint">@color/primary_color_purple_25</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+        <item name="strokeColor">@color/primary_color_purple_500</item>
+        <item name="strokeWidth">@dimen/challenge_answer_button_stroke_width</item>
+    </style>
+
 
     <style name="Button.PrimaryLittleLight">
         <item name="android:background">@drawable/bg_button_purple_light</item>
@@ -398,10 +447,18 @@
         <item name="android:minWidth">0dp</item>
     </style>
 
+    <style name="MaterialButton.Challenge">
+        <item name="android:textSize">@dimen/text_size_small</item>
+        <item name="cornerRadius">@dimen/button_corner_radius</item>
+        <item name="backgroundTint">@null</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+
     <!--Shadow-->
     <style name="ShadowLayout">
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_width">0dp</item>
         <item name="sl_shadowed">true</item>
         <item name="sl_shadow_color">@color/shadow</item>
         <item name="sl_shadow_radius">@dimen/shadow_default_radius</item>
@@ -503,6 +560,61 @@
         <item name="srcCompat">@drawable/ic_premium</item>
     </style>
 
+
+    <style name="TextInputBoxLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="boxCollapsedPaddingTop">-5dp</item>
+        <item name="android:paddingTop">@dimen/margin_padding_normal</item>
+        <item name="android:textColorHint">@color/primary_color_purple_100</item>
+        <item name="hintTextColor">@color/primary_color_purple_100</item>
+        <item name="android:gravity">right</item>
+        <item name="endIconMode">custom</item>
+        <item name="android:fontFamily">@font/pelak</item>
+        <item name="boxBackgroundColor">@color/primary_color_purple_25</item>
+        <item name="boxStrokeColor">@color/primary_color_purple_500</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/text_box_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/text_box_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/text_box_corner_radius</item>
+        <item name="boxCornerRadiusTopStart">@dimen/text_box_corner_radius</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1dp</item>
+    </style>
+
+    <style name="TextInputBoxLayout.Answer">
+        <item name="android:gravity">top|right</item>
+        <item name="android:layout_gravity">top|right</item>
+        <item name="counterEnabled">true</item>
+        <item name="endIconMode">none</item>
+        <item name="boxStrokeColor">@color/primary_color_purple_500</item>
+    </style>
+
+    <style name="TextBoxInputEditText">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
+        <item name="android:inputType">textPersonName</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+    </style>
+
+    <style name="TextBoxInputEditText.Answer">
+        <item name="android:layout_gravity">top</item>
+        <item name="android:gravity">top</item>
+        <item name="android:textDirection">rtl</item>
+        <item name="android:layoutDirection">rtl</item>
+        <item name="strokeColor">@color/primary_color_purple_500</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:maxLines">15</item>
+        <item name="singleLine">false</item>
+        <item name="android:inputType">textMultiLine</item>
+    </style>
+
+
     <!--Single Video-->
     <style name="ImageButton.SingleVideoButton">
         <item name="android:layout_marginTop">@dimen/single_video_button_top_margin</item>
@@ -569,6 +681,14 @@
         <item name="cornerSizeTopLeft">15dp</item>
         <item name="cornerSizeBottomRight">15dp</item>
         <item name="cornerSizeBottomLeft">15dp</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.MaterialCardView.Cut.ChallengeCardView">
+        <item name="strokeColor">@color/primary_color_purple_25</item>
+        <item name="strokeWidth">4dp</item>
+        <item name="cardElevation">4dp</item>
+        <item name="cardBackgroundColor">@color/transparent</item>
+        <item name="cardCornerRadius">15dp</item>
     </style>
 
     <style name="EditText.Voucher">

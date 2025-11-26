@@ -2,9 +2,53 @@ package ir.vidzy.app.mappers
 
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Status
-import ir.vidzy.app.model.*
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.model.ActivityInfoModel
+import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeQuestionModel
+import ir.vidzy.app.model.CharacterModel
+import ir.vidzy.app.model.ConfigModel
+import ir.vidzy.app.model.DownloadState
+import ir.vidzy.app.model.FilmBannerModel
+import ir.vidzy.app.model.FormOptionModel
+import ir.vidzy.app.model.HomeGroupModel
+import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.PurchaseHistoryModel
+import ir.vidzy.app.model.PurchasedSubscriptionModel
+import ir.vidzy.app.model.QuestionOptionModel
+import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.SerialModel
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.TargetProductModel
+import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.VideoGroupModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.downloader.DownloadForegroundService
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.Challenge
+import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.Character
+import ir.vidzy.domain.model.Config
+import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.FormOption
+import ir.vidzy.domain.model.Home
+import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.Promotion
+import ir.vidzy.domain.model.PurchaseHistory
+import ir.vidzy.domain.model.PurchasedSubscription
+import ir.vidzy.domain.model.QuestionType
+import ir.vidzy.domain.model.Season
+import ir.vidzy.domain.model.Serial
+import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.TargetProduct
+import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.User
+import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.VideoGroup
+import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 /**
  * User
@@ -304,3 +348,70 @@ internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
 internal fun ActivityInfoModel.toDomain(): ActivityInfo {
     return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
+
+/**
+ * challenge
+ */
+internal fun Challenge.toPresentation(): ChallengeModel = ChallengeModel(
+    entityId = entityId,
+    name = name,
+    termsAndConditions = termsAndConditions,
+    fromDateTime = fromDateTime,
+    toDateTime = toDateTime,
+    winnersPageUrl = winnersPageUrl,
+    backgroundImage = backgroundImage,
+    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+    prize = prize,
+    targetProducts = targetProducts.map { it.toPresentation() },
+    expired = expired
+)
+
+internal fun TargetProduct.toPresentation(): TargetProductModel = TargetProductModel(
+    entityId = entityId,
+    name = name,
+    imageHash = imageHash
+)
+
+internal fun TargetProductModel.toSlider(): CarouselItem = CarouselItem(
+    imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
+    caption = entityId
+)
+
+internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = ChallengeQuestionModel(
+    id = id,
+    title = title,
+    type = when (type) {
+        QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+        QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+        QuestionType.RADIO -> QuestionOptionModel.Radio
+        QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+        QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+        else -> QuestionOptionModel.None
+    },
+    order = order,
+    config = config?.toPresentation(),
+    options = options?.map { it.toPresentation(type) }
+)
+
+internal fun Config.toPresentation(): ConfigModel = ConfigModel(
+    imageUrl = imageUrl,
+    maxFileSize = maxFileSize,
+    limitFileSize = limitFileSize,
+    helper = helper
+)
+
+internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionModel =
+    FormOptionModel(
+    id = id,
+    title = title,
+    type = when (questionType) {
+        QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+        QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+        QuestionType.RADIO -> QuestionOptionModel.Radio
+        QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+        QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+        else -> QuestionOptionModel.None
+    },
+    order = order,
+        config = config?.toPresentation()
+)

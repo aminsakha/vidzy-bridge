@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 5
 def versionMinor = 5
 def versionPatch = 0
-def versionDebug = 1
+def versionDebug = 2
 
 
 android {
@@ -153,6 +153,7 @@ dependencies {
     implementation project(path: ':blurDialog')
     implementation project(path: ':shadowLayout')
     implementation project(path: ':fetch2')
+    implementation project(path: ':vidzyProgress')
 
 
     //kotlin
@@ -194,6 +195,8 @@ dependencies {
 
     //Architecture components
     implementation deps.lifecycle.runtime
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.6.0'
+    implementation 'androidx.navigation:navigation-ui-ktx:2.6.0'
     kapt deps.lifecycle.compiler
     //combined LiveData
     implementation deps.lifecycle.combine_livedata
@@ -246,11 +249,13 @@ dependencies {
 
     implementation deps.qr_generator
 
-
     // Skeleton
     implementation deps.skeleton
-
     implementation deps.shimmer
+
+    // Paging
+    implementation(libs.paging.runtime)
+
 }
 
 // set apk name for different variants

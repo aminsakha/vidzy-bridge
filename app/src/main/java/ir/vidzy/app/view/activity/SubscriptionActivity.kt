@@ -22,13 +22,18 @@ import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isBazaarVersion
+import ir.vidzy.app.util.extension.isDirectVersion
 import ir.vidzy.app.util.extension.isLandscapeDevice
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.PaymentFailedFragment
+import ir.vidzy.app.view.fragment.PaymentSuccessFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
@@ -53,6 +58,9 @@ class SubscriptionActivity : BaseActivity() {
     companion object {
         private const val EXTRA_REDIRECT_URL = "redirect_url_extra"
         private const val EXTRA_SELECTED_ID = "selected_id_extra"
+        private const val PAYMENT_SUCCESS_EXTRA = "payment_success_extra"
+        private const val PAYMENT_DATA_EXTRA = "payment_data_extra"
+        private const val PAYMENT_FAILED_EXTRA = "payment_failed_extra"
         private const val ENTITY_ID = "entityId"
         const val PLAYSTORE_VERSION = "playstore"
         const val BAZAAR_VERSION = "bazaar"
@@ -78,6 +86,23 @@ class SubscriptionActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+        fun showPaymentSuccess(context: Context, plan: SubscriptionModel) {
+            context.startActivity(
+                Intent(context, SubscriptionActivity::class.java).apply {
+                    putExtra(PAYMENT_SUCCESS_EXTRA, true)
+                    putExtra(PAYMENT_DATA_EXTRA, plan)
+                }
+            )
+        }
+
+        fun showPaymentFailed(context: Context) {
+            context.startActivity(
+                Intent(context, SubscriptionActivity::class.java).apply {
+                    putExtra(PAYMENT_FAILED_EXTRA, true)
+                }
+            )
+        }
+
     }
 
     private fun handleIntentData() {
@@ -89,6 +114,22 @@ class SubscriptionActivity : BaseActivity() {
             }
             if (containsKey(ENTITY_ID))
                 viewModel.entityId = getString(ENTITY_ID)
+
+            if (containsKey(PAYMENT_SUCCESS_EXTRA)) {
+                viewModel.setPayment(true)
+                viewModel.showPaymentSuccess()
+
+                if (isDirectVersion)
+                    viewModel.setSelectedPlan(getParcelable(PAYMENT_DATA_EXTRA))
+                else
+                    viewModel.getMarketSelectedModel()
+            }
+
+
+            if (containsKey(PAYMENT_FAILED_EXTRA)) {
+                viewModel.setPayment(true)
+                viewModel.showPaymentFailed()
+            }
         }
     }
 
@@ -202,42 +243,29 @@ class SubscriptionActivity : BaseActivity() {
 
         }
 
+        viewModel.currentState.observe(this) { state ->
+            binding.subscriptionContainer.show()
+            when (state) {
+                SubscriptionViewModel.PaymentState.PAYMENT_SUCCESS -> showPaymentSuccessFragment()
+                SubscriptionViewModel.PaymentState.PAYMENT_FAILED -> showPaymentFailedFragment()
+            }
+        }
 
         viewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
             ir.kidzy.logger.Logger.d("marketState is :  ${marketState?.name}")
             when (marketState) {
                 MarketPurchaseState.CONSUMED -> {
-                    Toaster.message(
-                        this,
-                        messageRes = R.string.subscription_plan_activated,
-                        Toast.LENGTH_LONG,
-                        false
-                    )
-                    finish()
+                    viewModel.showPaymentSuccess()
                 }
 
                 MarketPurchaseState.FAILED_CONSUMED -> {
                     //show try again Dialog
-                    DialogManager.showTryAgainDialog(
-                        this,
-                        getString(R.string.subscription_purchase_not_successful),
-                        onTry = {
-                            viewModel.checkMarketPurchase(this)
-                        }, onNegative = {
-                            finish()
-                        })
+                    viewModel.showPaymentFailed()
                 }
 
                 MarketPurchaseState.VALIDATION_FAILED -> {
                     //show try again Dialog
-                    DialogManager.showTryAgainDialog(
-                        this,
-                        getString(R.string.subscription_purchase_not_successful),
-                        onTry = {
-                            viewModel.checkTryAgainForValidation(this)
-                        }, onNegative = {
-                            finish()
-                        })
+                    viewModel.showPaymentFailed()
                 }
 
                 MarketPurchaseState.LOADING -> {
@@ -363,13 +391,14 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     private fun changeVoucherButtonsState(isSet: Boolean) {
-        if (isSet) {
-            binding.btnSetVoucher.gone()
-            binding.btnDeleteVoucher.show()
-        } else {
-            binding.btnDeleteVoucher.gone()
-            binding.btnSetVoucher.show()
-        }
+        if (!viewModel.isPayment)
+            if (isSet) {
+                binding.btnSetVoucher.gone()
+                binding.btnDeleteVoucher.show()
+            } else {
+                binding.btnDeleteVoucher.gone()
+                binding.btnSetVoucher.show()
+            }
     }
 
     private fun changeSubscriptionStatus(timeEnd: Long) {
@@ -421,8 +450,7 @@ class SubscriptionActivity : BaseActivity() {
         if (plan.price > 0) {
             DialogManager.showPaymentLinkQrCodeDialog(this, url, plan)
         } else {
-            Toaster.message(this, R.string.subscription_plan_activated, Toast.LENGTH_LONG)
-            finish()
+            viewModel.showPaymentSuccess()
         }
     }
 
@@ -557,5 +585,41 @@ class SubscriptionActivity : BaseActivity() {
             }, onCloseClick = {})
     }
 
+    private fun showPaymentSuccessFragment() = with(binding) {
+        hideScreenGroup.gone()
+        showFragment(
+            PaymentSuccessFragment().setValue(
+                planData = viewModel.getSelectedPlan(),
+                onBackClick = {
+                    finish()
+                }
+            )
+        )
+    }
+
+    private fun showPaymentFailedFragment() = with(binding) {
+        hideScreenGroup.gone()
+        showFragment(
+            PaymentFailedFragment().setValue(
+                onBackClick = {
+                    finish()
+                },
+                onRetryClick = {
+                    subscriptionContainer.gone()
+                    hideScreenGroup.show()
+                    viewModel.apply {
+                        if (getCheckMarketPurchaseState().value == MarketPurchaseState.FAILED_CONSUMED)
+                            checkMarketPurchase(this@SubscriptionActivity)
+                        else
+                            checkTryAgainForValidation(this@SubscriptionActivity)
+                    }
+                }
+            )
+        )
+    }
+
+    private fun showFragment(fragment: BaseFragment) {
+        showFragment(fragment, R.id.subscriptionContainer, false)
+    }
 
 }

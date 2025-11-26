@@ -1,0 +1,214 @@
+package ir.vidzy.app.view.activity
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.addCallback
+import androidx.activity.viewModels
+import dagger.hilt.android.AndroidEntryPoint
+import ir.vidzy.app.R
+import ir.vidzy.app.databinding.ActivityChallengeBinding
+import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.view.dialog.DialogManager
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.ChallengeDetailFragment
+import ir.vidzy.app.view.fragment.ChallengeQuestionsFragment
+import ir.vidzy.app.view.fragment.ChallengeSummeryFragment
+import ir.vidzy.app.viewmodel.ChallengeViewModel
+
+@AndroidEntryPoint
+class ChallengeActivity : BaseActivity() {
+
+    private lateinit var binding: ActivityChallengeBinding
+    private val vm: ChallengeViewModel by viewModels()
+
+
+    companion object {
+
+        private const val CHALLENGE_ID_EXTRA = "challenge_id_extra"
+        private const val CHALLENGE_MODEL_EXTRA = "challenge_model_extra"
+
+        fun showChallengeDetail(context: Context?, entityId: Long) {
+            context?.let { ctx ->
+                val intent = Intent(ctx, ChallengeActivity::class.java).apply {
+                    putExtra(CHALLENGE_ID_EXTRA, entityId)
+                }
+                ctx.startActivity(intent)
+            }
+        }
+
+        fun showChallengeDetail(context: Context?, challenge: ChallengeModel) {
+            context?.let { ctx ->
+                val intent = Intent(ctx, ChallengeActivity::class.java).apply {
+                    putExtra(CHALLENGE_MODEL_EXTRA, challenge)
+                }
+                ctx.startActivity(intent)
+            }
+        }
+    }
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityChallengeBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
+        handleIntent()
+        initView()
+        initObserver()
+
+        onBackPressedDispatcher.addCallback(this) {
+            handleBackPressClick()
+        }
+    }
+
+    private fun handleIntent() {
+        intent.extras?.let { ext ->
+
+            when {
+                ext.containsKey(CHALLENGE_ID_EXTRA) ->
+                    vm.setChallengeId(ext.getLong(CHALLENGE_ID_EXTRA))
+
+                ext.containsKey(CHALLENGE_MODEL_EXTRA) ->
+                    vm.setChallengeDataAndShowDetail(ext.getParcelable(CHALLENGE_MODEL_EXTRA))
+
+                else -> finish()
+            }
+        }
+    }
+
+    private fun initView() = with(binding) {
+
+        toolBar.backButton.setOnClickListener {
+            handleBackPressClick()
+        }
+
+    }
+
+    private fun handleBackPressClick() {
+        if (vm.isChallengeQuestionState()) {
+            showBackConfirmDialog()
+            return
+        }
+
+        vm.backToTheLastState()
+    }
+
+    private fun initObserver() {
+
+        vm.closeActivity.observe(this) {
+            finish()
+        }
+
+        vm.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        vm.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        vm.currentState.observe(this) { state ->
+            when (state) {
+                ChallengeViewModel.ChallengeState.CHALLENGE_DETAIL -> showChallengeDetailFragment()
+                ChallengeViewModel.ChallengeState.CHALLENGE_SUMMERY -> showChallengeSummeryFragment()
+                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS -> showChallengeQuestion()
+            }
+        }
+
+        vm.toolbarName.observe(this) { toolbarName ->
+            binding.toolBar.titleTextView.text = toolbarName
+        }
+
+        vm.notLoggedIn.observe(this) { notLogin ->
+            if (notLogin) {
+                showLoginActivity(true)
+            }
+        }
+
+        vm.loading.observe(this) { isLoading ->
+            binding.challengeLoading.changeState(isLoading)
+        }
+    }
+
+    private fun showChallengeDetailFragment() {
+        showFragment(
+            ChallengeDetailFragment().setValue(
+                challengeDetail = vm.challengeDetail,
+                hasUserParticipated = vm.hasUserParticipated,
+                onClick = {
+                    vm.clickOnEnterTheChallenge()
+                    vm.getChallengeQuestions()
+                }
+            )
+        )
+    }
+
+    private fun showChallengeSummeryFragment() {
+        showFragment(
+            ChallengeSummeryFragment().setValue(
+                challengeSummery = vm.challengeDetail,
+                onShowWinnerClick = { link ->
+                    vm.clickOnChallengeViewWinner()
+                    openUrlInBrowser(link)
+                },
+                onRemindMeClick = {
+                    vm.remindChallengeMe()
+                }
+            )
+        )
+    }
+
+    private fun showChallengeQuestion() {
+        showFragment(
+            ChallengeQuestionsFragment().setValue(
+                challengeQuestionsList = vm.challengeQuestions,
+                singleChallengeQuestion = vm.singleChallengeQuestions,
+                firstQuestion = vm.isFirstQuestion,
+                lastQuestion = vm.isLastQuestion,
+                questionNum = vm.questionNum,
+                onNextQuestionClick = vm::handleNextQuestionClick,
+                onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },
+                onRegisterQuestionClick = {
+                    vm.handleNextQuestionClick(it)
+                    showSubmitAnswerDialog()
+                }
+            )
+        )
+    }
+
+    private fun showSubmitAnswerDialog() {
+        DialogManager.showConfirmationDialog(
+            context = this,
+            message = getString(R.string.challenge_submit_answer_dialog_text),
+            positiveButtonText = R.string.challenge_submit_answer_positive_button_text,
+            negativeButtonText = R.string.challenge_negative_button_text,
+            onPositive = {
+                vm.registerAnswer()
+            },
+            onNegative = {}
+        )
+    }
+
+    private fun showBackConfirmDialog() {
+        DialogManager.showConfirmationDialog(
+            context = this,
+            message = getString(R.string.challenge_back_to_last_state_dialog_text),
+            positiveButtonText = R.string.challenge_back_to_last_state_positive_button_text,
+            negativeButtonText = R.string.challenge_negative_button_text,
+            onPositive = {
+                vm.backToTheLastState()
+            },
+            onNegative = {}
+        )
+    }
+
+    private fun showFragment(fragment: BaseFragment) {
+        showFragment(fragment, R.id.challengeContainer, false)
+    }
+
+}

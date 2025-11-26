@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.BaseApiService
+import ir.vidzy.data.api.ChallengeApiService
 import ir.vidzy.data.api.CharacterApiService
 import ir.vidzy.data.api.CrashApiService
 import ir.vidzy.data.api.IpAddressApiService
@@ -233,5 +234,10 @@ object NetworkModule {
     fun provideSettingApiService(@CommonRetrofit retrofit: Retrofit): SettingApiService {
         return retrofit.create(SettingApiService::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideChallengeApiService(@CommonRetrofit retrofit: Retrofit): ChallengeApiService =
+        retrofit.create(ChallengeApiService::class.java)
 
 }
