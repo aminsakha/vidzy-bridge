@@ -1,0 +1,295 @@
+package ir.vidzy.app.viewmodel
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.ChallengeAnswerItemModel
+import ir.vidzy.app.model.ChallengeAnswerModel
+import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeQuestionModel
+import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
+import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
+import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
+import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
+import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ChallengeViewModel @Inject constructor(
+    private val getChallengeDetailUseCase: GetChallengeDetailUseCase,
+    private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
+    private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
+    private val registerAnswerUseCase: RegisterAnswerUseCase,
+    private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
+    private val eventManager: EventManager
+) : BaseViewModel() {
+
+    companion object {
+        private const val SUBMIT_ANSWER_SUCCESSFULLY = "submit_successful"
+        private const val SUBMIT_ANSWER_FAILED = "submit_failed"
+    }
+
+    enum class ChallengeState {
+        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS
+    }
+
+    var currentState: MutableLiveData<ChallengeState> = MutableLiveData()
+    private var lastStates: MutableList<ChallengeState> = mutableListOf()
+
+    var challengeId: Long? = null
+        private set
+
+    val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val toolbarName: MutableLiveData<String> = MutableLiveData()
+    var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
+    var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
+    var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
+
+    private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
+
+
+    /** Navigation */
+
+    private fun shouldCloseActivity() =
+        currentState.value == ChallengeState.CHALLENGE_DETAIL || currentState.value == ChallengeState.CHALLENGE_SUMMERY
+
+    fun isChallengeQuestionState() = currentState.value == ChallengeState.CHALLENGE_QUESTIONS
+
+    private fun changeState(newState: ChallengeState) {
+        currentState.value?.let { lastStates.add(it) }
+        currentState.value = newState
+    }
+
+    fun backToTheLastState() {
+        try {
+            if (isChallengeQuestionState()) {
+                questionNum.value = 0
+                answers.clear()
+            }
+
+            if (shouldCloseActivity()) {
+                closeActivity.value = true
+                return
+            }
+
+            currentState.value = lastStates.last()
+            lastStates.removeAt(lastStates.lastIndex)
+
+        } catch (e: Exception) {
+
+        }
+    }
+
+    fun showChallengeDetail() {
+        changeState(ChallengeState.CHALLENGE_DETAIL)
+    }
+
+    fun showChallengeSummery() {
+        changeState(ChallengeState.CHALLENGE_SUMMERY)
+    }
+
+    fun showChallengeQuestions() {
+        changeState(ChallengeState.CHALLENGE_QUESTIONS)
+    }
+
+    /** Set data*/
+    fun setChallengeId(entityId: Long) {
+        challengeId = entityId
+        getChallengeDetail()
+    }
+
+    fun setChallengeDataAndShowDetail(challenge: ChallengeModel?) {
+        if (challenge == null)
+            return
+
+        updateChallengeState(challenge)
+        navigateBasedOnChallenge(challenge)
+    }
+
+    private fun updateChallengeState(challenge: ChallengeModel) {
+        challengeDetail.value = challenge
+        challengeId = challenge.entityId
+        toolbarName.value = challenge.name.orEmpty()
+    }
+
+    private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
+        if (challenge.expired) {
+            showChallengeSummery()
+        } else {
+            hasUserParticipatedInChallenge()
+            showChallengeDetail()
+        }
+    }
+
+    /**
+     * Api
+     */
+
+    private fun getChallengeDetail() {
+        viewModelScope.launch {
+            when (val result = getChallengeDetailUseCase(challengeId!!)) {
+                is Result.Success -> {
+                    val data = result.data.toPresentation()
+                    updateChallengeState(data)
+                    navigateBasedOnChallenge(data)
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+        }
+    }
+
+    private fun hasUserParticipatedInChallenge() {
+        viewModelScope.launch {
+            when (val result = hasUserParticipatedInChallengeUseCase(challengeId!!)) {
+                is Result.Success -> {
+                    hasUserParticipated.value = result.data
+                }
+
+                is Result.Error -> {
+
+                }
+            }
+        }
+    }
+
+    fun remindChallengeMe() {
+        viewModelScope.launch {
+            when (val result = remindNextChallengeUseCase()) {
+                is Result.Success -> {
+                    messageEvent.postValue(MessageEvent(text = result.data))
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+        }
+    }
+
+    fun getChallengeQuestions() {
+        viewModelScope.launch {
+            startLoading()
+            when (val result = getChallengeQuestionsUseCase(challengeId!!)) {
+                is Result.Success -> {
+                    val data = result.data.map { it.toPresentation() }
+                    challengeQuestions.value = data
+                    singleChallengeQuestions.value = data.firstOrNull()
+                    answers.clear()
+                    showChallengeQuestions()
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    fun registerAnswer() {
+        viewModelScope.launch {
+            val answerData = ChallengeAnswerModel(
+                challengeEntityId = challengeId!!,
+                answers = answers
+            ).toDomain()
+
+            when (val result = registerAnswerUseCase(answerData)) {
+                is Result.Success -> {
+                    messageEvent.postValue(MessageEvent(text = result.data))
+                    backToTheLastState()
+                    clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_SUCCESSFULLY)
+                }
+
+                is Result.Error -> {
+                    clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_FAILED)
+                    handleError(result.error)
+                }
+            }
+        }
+    }
+
+
+    fun handleNextQuestionClick(userAnswer: MutableList<String>) {
+        viewModelScope.launch {
+            if (challengeQuestions.value.isNullOrEmpty()) return@launch
+
+            val currentQuestion = challengeQuestions.value?.get(questionNum.value ?: 0)
+
+            userAnswer.forEach { answer ->
+                answers.add(
+                    ChallengeAnswerItemModel(
+                        questionId = currentQuestion!!.id,
+                        answer = answer
+                    )
+                )
+            }
+
+            clickOnNextChallengeQuestion(
+                questionNumber = questionNum.value?.plus(1).toString(),
+                challengeName = currentQuestion!!.title
+            )
+
+            if (questionNum.value!! >= challengeQuestions.value!!.lastIndex) {
+                return@launch
+            }
+
+            questionNum.value = questionNum.value?.plus(1)
+            checkQuestionPosition()
+            singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
+        }
+    }
+
+    fun handlePreviousQuestionClick() {
+        viewModelScope.launch {
+            if (questionNum.value == 0)
+                return@launch
+
+            if (answers.isEmpty())
+                return@launch
+
+            answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
+            questionNum.value = questionNum.value?.minus(1)
+            checkQuestionPosition()
+            singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
+            answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
+        }
+    }
+
+    private fun checkQuestionPosition() {
+        isFirstQuestion.value = questionNum.value == 0
+        isLastQuestion.value = questionNum.value == challengeQuestions.value!!.size - 1
+    }
+
+    /**
+     * event
+     */
+
+    fun clickOnChallengeViewWinner() {
+        eventManager.clickOnChallengeViewWinnerEvent()
+    }
+
+    fun clickOnEnterTheChallenge() {
+        eventManager.clickOnEnterTheChallengeEvent(challengeId.toString())
+    }
+
+    fun clickOnSubmitChallengeQuestion(state: String) {
+        eventManager.clickOnSubmitChallengeQuestionEvent(challengeId.toString(), state)
+    }
+
+    fun clickOnNextChallengeQuestion(questionNumber: String, challengeName: String) {
+        eventManager.clickOnNextChallengeQuestionEvent(questionNumber, challengeName)
+    }
+
+}

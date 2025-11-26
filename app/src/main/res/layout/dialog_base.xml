@@ -18,7 +18,7 @@
             android:id="@+id/btnPositive"
             style="@style/Button.Primary"
             android:layout_width="0dp"
-            android:layout_marginLeft="@dimen/margin_padding_small"
+            android:layout_marginLeft="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xxNormal"
             android:text="@string/button_confirm_text"

@@ -238,6 +238,7 @@
     <color name="primary_color_purple_200">#A37AE5</color>
     <color name="primary_color_purple_25">#E8DEF8</color>
     <color name="primary_color_purple_50">#D1BCF2</color>
+    <color name="primary_color_purple_100">#BA9BEB</color>
     <color name="primary_color_blue_500">#302FED</color>
     <color name="secondary_color_yellow_500">#FFC738</color>
     <color name="warning_color_yellow">#D8EB00</color>
@@ -245,6 +246,7 @@
     <color name="color_orange_50">#FFEDD7</color>
     <color name="color_white_25_percent">#E8DEF8</color>
     <color name="color_error_red">#F04438</color>
+    <color name="color_success_green">#12B76A</color>
     <color name="secondary_transparent_50">#80FFC738</color>
 
 

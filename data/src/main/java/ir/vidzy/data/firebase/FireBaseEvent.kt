@@ -218,6 +218,15 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         //device type
         private const val FIREBASE_USER_DEVICE_TYPE = "user_device_type"
 
+        //challenge
+        private const val FIREBASE_CLICK_ON_CHALLENGE = "click_on_challenge"
+        private const val FIREBASE_CLICK_ON_CHALLENGE_BANNER = "click_on_challenge_banner"
+        private const val FIREBASE_CLICK_ON_ITEM = "click_on_challenge_item"
+        private const val FIREBASE_ENTER_THE_CHALLENGE = "enter_the_challenge"
+        private const val FIREBASE_CLICK_ON_VIEW_WINNER = "click_on_view_winners"
+        private const val FIREBASE_SUBMIT_CHALLENGES = "submit_challenges"
+        private const val FIREBASE_CLICK_ON_NEXT_QUESTION = "click_on_next_question"
+
 
         // AdTrace
         private const val ADTRACE_OPEN_APP_LOGIN_MODE = "1zl7ea"
@@ -246,6 +255,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val ADTRACE_SEND_OTP_CODE = "h1ut6c"
 
         private const val ADTRACE_BUYING_SUBSCRIPTION_IS_SUCCESSFUL = "6s06mi"
+
+
+        //challenge
+        private const val ADTRACE_CLICK_ON_CHALLENGE = "xspfr5"
+        private const val ADTRACE_CLICK_ON_CHALLENGE_BANNER = "owcv2h"
+        private const val ADTRACE_CLICK_ON_CHALLENGE_ITEM = "9xha8f"
+        private const val ADTRACE_ENTER_THE_CHALLENGE = "c5fbqa"
+        private const val ADTRACE_CLICK_ON_VIEW_WINNER = "rea2em"
+        private const val ADTRACE_SUBMIT_CHALLENGES = "kd32z6"
+        private const val ADTRACE_CLICK_ON_NEXT_QUESTION = "34tr1q"
     }
 
 
@@ -1036,6 +1055,75 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         Logger.d(ANALYTICS_EVENTS, FIREBASE_USER_DEVICE_TYPE)
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
         sendFirebaseEvent(FIREBASE_USER_DEVICE_TYPE, bundle)
+    }
+
+
+    /**
+     * Challenges
+     */
+
+    fun clickOnChallengeTabEvent() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_CHALLENGE)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_CHALLENGE)
+    }
+
+    fun clickOnChallengeViewWinnerEvent() {
+        sendFirebaseEvent(FIREBASE_CLICK_ON_VIEW_WINNER)
+        sendAdTraceEvent(ADTRACE_CLICK_ON_VIEW_WINNER)
+    }
+
+    fun clickOnChallengeBannerEvent(bannerId: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_ID, bannerId) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_CHALLENGE_BANNER, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = bannerId
+        sendAdTraceEvent(ADTRACE_CLICK_ON_CHALLENGE_BANNER, hashMap)
+    }
+
+    fun clickOnChallengeItemEvent(challengeId: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_ID, challengeId) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_ITEM, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = challengeId
+        sendAdTraceEvent(ADTRACE_CLICK_ON_CHALLENGE_ITEM, hashMap)
+    }
+
+    fun clickOnEnterTheChallengeEvent(challengeId: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_ID, challengeId) }
+        sendFirebaseEvent(FIREBASE_ENTER_THE_CHALLENGE, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = challengeId
+        sendAdTraceEvent(ADTRACE_ENTER_THE_CHALLENGE, hashMap)
+    }
+
+    fun clickOnSubmitChallengeQuestionEvent(challengeId: String, state: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, state)
+            putString(FirebaseAnalytics.Param.ITEM_ID, challengeId)
+        }
+        sendFirebaseEvent(FIREBASE_SUBMIT_CHALLENGES, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = challengeId
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = state
+        sendAdTraceEvent(ADTRACE_SUBMIT_CHALLENGES, hashMap)
+    }
+
+    fun clickOnNextChallengeQuestionEvent(questionNumber: String, challengeName: String) {
+        val bundle = Bundle().apply {
+            putString(FirebaseAnalytics.Param.ITEM_NAME, challengeName)
+            putString(FirebaseAnalytics.Param.ITEM_ID, questionNumber)
+        }
+
+        sendFirebaseEvent(FIREBASE_CLICK_ON_NEXT_QUESTION, bundle)
+
+        val hashMap = HashMap<String, String>()
+        hashMap[FirebaseAnalytics.Param.ITEM_ID] = questionNumber
+        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = challengeName
+        sendAdTraceEvent(ADTRACE_CLICK_ON_NEXT_QUESTION, hashMap)
     }
 
 

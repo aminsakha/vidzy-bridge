@@ -1,7 +1,73 @@
 package ir.vidzy.data.mappers
 
-import ir.vidzy.data.model.response.*
-import ir.vidzy.domain.model.*
+import ir.vidzy.data.model.response.ActiveSubscriptionItem
+import ir.vidzy.data.model.response.ActivityInfoResponse
+import ir.vidzy.data.model.response.ChallengeQuestionDto
+import ir.vidzy.data.model.response.ChallengeResponseDto
+import ir.vidzy.data.model.response.CharacterItem
+import ir.vidzy.data.model.response.ChildLoginResponse
+import ir.vidzy.data.model.response.ConfigDto
+import ir.vidzy.data.model.response.ConfirmOtpForParentResponse
+import ir.vidzy.data.model.response.DownloadItem
+import ir.vidzy.data.model.response.FilmBannerItem
+import ir.vidzy.data.model.response.FormOptionDto
+import ir.vidzy.data.model.response.GeneralSettingResponse
+import ir.vidzy.data.model.response.HomeItem
+import ir.vidzy.data.model.response.HomePageItem
+import ir.vidzy.data.model.response.HomePageListItem
+import ir.vidzy.data.model.response.InvoiceInfoResponse
+import ir.vidzy.data.model.response.PromotionResponse
+import ir.vidzy.data.model.response.PurchaseHistoryResponse
+import ir.vidzy.data.model.response.PurchaseItem
+import ir.vidzy.data.model.response.SeasonItem
+import ir.vidzy.data.model.response.SerialItem
+import ir.vidzy.data.model.response.SettingItem
+import ir.vidzy.data.model.response.StreamAdsItem
+import ir.vidzy.data.model.response.StreamItem
+import ir.vidzy.data.model.response.SubscriptionItem
+import ir.vidzy.data.model.response.SubscriptionRequestItem
+import ir.vidzy.data.model.response.TargetProductDto
+import ir.vidzy.data.model.response.UpdateInfoResponse
+import ir.vidzy.data.model.response.UsageSubscriptionStatusItem
+import ir.vidzy.data.model.response.UserResponse
+import ir.vidzy.data.model.response.VideoItem
+import ir.vidzy.data.model.response.VoucherItem
+import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.Challenge
+import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.Character
+import ir.vidzy.domain.model.Config
+import ir.vidzy.domain.model.ConfirmOtpForParent
+import ir.vidzy.domain.model.DownloadStream
+import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.FormOption
+import ir.vidzy.domain.model.Home
+import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.HomeProductType
+import ir.vidzy.domain.model.InvoiceInfo
+import ir.vidzy.domain.model.PeriodType
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.Promotion
+import ir.vidzy.domain.model.PromotionType
+import ir.vidzy.domain.model.Purchase
+import ir.vidzy.domain.model.PurchaseHistory
+import ir.vidzy.domain.model.PurchasedSubscription
+import ir.vidzy.domain.model.QuestionType
+import ir.vidzy.domain.model.Season
+import ir.vidzy.domain.model.Serial
+import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.StreamAds
+import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.TargetProduct
+import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.UsageSubscriptionStatus
+import ir.vidzy.domain.model.User
+import ir.vidzy.domain.model.UserSetting
+import ir.vidzy.domain.model.UserType
+import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.Voucher
 
 /**
  * Profile
@@ -409,3 +475,58 @@ internal fun UserSetting.toData(): SettingItem {
 internal fun ActivityInfoResponse.toDomain(): ActivityInfo {
     return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
+
+/**
+ * Challenge
+ */
+internal fun ChallengeResponseDto.toDomain(): Challenge = Challenge(
+    entityId = entityId,
+    name = name,
+    termsAndConditions = termsAndConditions,
+    fromDateTime = fromDateTime,
+    toDateTime = toDateTime,
+    winnersPageUrl = winnersPageUrl,
+    backgroundImage = backgroundImage,
+    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+    prize = prize,
+    targetProducts = targetProducts.map { it.toDomain() },
+    expired = expired
+)
+
+internal fun TargetProductDto.toDomain(): TargetProduct = TargetProduct(
+    entityId = entityId,
+    name = name,
+    imageHash = imageHash
+)
+
+internal fun ChallengeQuestionDto.toDomain(): ChallengeQuestion = ChallengeQuestion(
+    id = id,
+    title = title,
+    type = when (type) {
+        "TEXT_BOX" -> QuestionType.TEXT_BOX
+        "TEXT_AREA" -> QuestionType.TEXT_AREA
+        "RADIO" -> QuestionType.RADIO
+        "CHECK_BOX" -> QuestionType.CHECK_BOX
+        "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
+        "FILE" -> QuestionType.FILE
+        else -> QuestionType.NONE
+    },
+    order = order,
+    config = config?.toDomain(),
+    options = options?.map { it.toDomain() }
+)
+
+internal fun ConfigDto.toDomain(): Config = Config(
+    imageUrl = imageUrl,
+    maxFileSize = maxFileSize,
+    limitFileSize = limitFileSize,
+    helper = helper
+)
+
+internal fun FormOptionDto.toDomain(): FormOption = FormOption(
+    id = id,
+    title = title,
+    type = type,
+    order = order,
+    config = config?.toDomain()
+)

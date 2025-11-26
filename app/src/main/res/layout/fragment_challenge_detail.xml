@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_margin="@dimen/margin_padding_small"
+    tools:context=".view.fragment.ChallengeDetailFragment">
+
+    <View
+        android:id="@+id/alreadyParticipatedView"
+        android:layout_width="0dp"
+        android:layout_height="55dp"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:background="@drawable/bg_box_primary_200"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/txtAlreadyParticipated"
+        style="@style/Text.White.Bold.Voucher"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/challenge_already_participated_text"
+        app:layout_constraintBottom_toBottomOf="@+id/alreadyParticipatedView"
+        app:layout_constraintEnd_toEndOf="@+id/alreadyParticipatedView"
+        app:layout_constraintStart_toStartOf="@+id/alreadyParticipatedView"
+        app:layout_constraintTop_toTopOf="@+id/alreadyParticipatedView" />
+
+    <ImageView
+        android:id="@+id/imgRectangle"
+        android:layout_width="45dp"
+        android:layout_height="35dp"
+        android:src="@drawable/ic_gold_rectangle"
+        app:layout_constraintBottom_toBottomOf="@+id/txtAlreadyParticipated"
+        app:layout_constraintStart_toEndOf="@+id/txtAlreadyParticipated"
+        app:layout_constraintTop_toTopOf="@+id/txtAlreadyParticipated" />
+
+    <ImageView
+        android:id="@+id/imgCircle"
+        android:layout_width="45dp"
+        android:layout_height="35dp"
+        android:src="@drawable/ic_gold_circle"
+        app:layout_constraintBottom_toBottomOf="@+id/txtAlreadyParticipated"
+        app:layout_constraintEnd_toStartOf="@+id/txtAlreadyParticipated"
+        app:layout_constraintTop_toTopOf="@+id/txtAlreadyParticipated" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/alreadyParticipatedGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:visibility="visible"
+        app:constraint_referenced_ids="alreadyParticipatedView, txtAlreadyParticipated, imgRectangle, imgCircle" />
+
+
+    <TextView
+        android:id="@+id/txtChallengePrize"
+        style="@style/Text.White.Large"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_padding_xNormal"
+        android:layout_marginTop="@dimen/corner_radius_xLarge"
+        android:textAlignment="center"
+        app:layout_constraintEnd_toStartOf="@id/imgNeonFire"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/alreadyParticipatedView"
+        tools:text="با 100 جایزه‌ی 500 هزار تومنی منتظرتونیم!" />
+
+    <ImageView
+        android:id="@+id/imgNeonFire"
+        android:layout_width="33dp"
+        android:layout_height="33dp"
+        android:layout_marginStart="@dimen/margin_padding_xTiny"
+        android:layout_marginEnd="@dimen/margin_padding_xNormal"
+        android:src="@drawable/ic_neon_fire"
+        app:layout_constraintBottom_toBottomOf="@+id/txtChallengePrize"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/txtChallengePrize" />
+
+    <ImageView
+        android:id="@+id/imgShapes"
+        android:layout_width="wrap_content"
+        android:layout_height="35dp"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:src="@drawable/ic_challenge_gold_shapes"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtChallengePrize" />
+
+    <TextView
+        android:id="@+id/txtConditions"
+        style="@style/Text.White"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:textAlignment="center"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imgShapes"
+        tools:text="کارتون رو ببین و به سوال‌های مربوط بهش پاسخ بده. اگر به 7 سوال جواب درست بدی توی قرعه‌کشی شرکت میکنی" />
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bannersCardView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        app:cardBackgroundColor="@color/transparent"
+        app:cardCornerRadius="@dimen/corner_radius_normal"
+        app:layout_constraintDimensionRatio="327:180"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:cardElevation="0dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtConditions">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <org.imaginativeworld.whynotimagecarousel.ImageCarousel
+                android:id="@+id/bannersList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="visible"
+                app:autoPlay="false"
+                app:carouselGravity="CENTER"
+                app:carouselType="BLOCK"
+                app:imageScaleType="centerCrop"
+                app:indicatorMargin="10dp"
+                app:infiniteCarousel="true"
+                app:showCaption="false"
+                app:showIndicator="false"
+                app:showTopShadow="false"
+                app:touchToPause="true" />
+
+            <TextView
+                android:id="@+id/txtVideoNumber"
+                style="@style/Text.Purple"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/margin_padding_small"
+                android:background="@drawable/bg_challenge_video_number"
+                android:paddingHorizontal="@dimen/margin_padding_small"
+                android:paddingVertical="@dimen/margin_padding_tiny"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="فیلم شماره 1" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <ImageView
+        android:id="@+id/imgCloseImageLeft"
+        android:layout_width="@dimen/iconSize_xxNormal"
+        android:layout_height="@dimen/iconSize_xxNormal"
+        android:src="@drawable/ic_neon_close"
+        app:layout_constraintBottom_toBottomOf="@+id/txtStartEndChallengeTime"
+        app:layout_constraintEnd_toStartOf="@+id/txtStartEndChallengeTime"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/txtStartEndChallengeTime" />
+
+    <TextView
+        android:id="@+id/txtStartEndChallengeTime"
+        style="@style/Text.White.Large"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/margin_padding_tiny"
+        android:layout_marginTop="@dimen/margin_padding_large"
+        app:layout_constraintEnd_toStartOf="@+id/imgCloseImageRight"
+        app:layout_constraintStart_toEndOf="@+id/imgCloseImageLeft"
+        app:layout_constraintTop_toBottomOf="@+id/bannersCardView"
+        tools:text="این مسابقه ساعت 24 روز چهارشنبه تموم میشه" />
+
+    <ImageView
+        android:id="@+id/imgCloseImageRight"
+        android:layout_width="@dimen/iconSize_xxNormal"
+        android:layout_height="@dimen/iconSize_xxNormal"
+        android:src="@drawable/ic_neon_close"
+        app:layout_constraintBottom_toBottomOf="@+id/txtStartEndChallengeTime"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/txtStartEndChallengeTime"
+        app:layout_constraintTop_toTopOf="@+id/txtStartEndChallengeTime" />
+
+    <TextView
+        android:id="@+id/txtStartChallengeTitle"
+        style="@style/Text.White.Large"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xLarge"
+        android:text="@string/challenge_start_time_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtStartEndChallengeTime" />
+
+    <TextView
+        android:id="@+id/txtStartChallengeTimer"
+        style="@style/Text.White.Bold.Timer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtStartChallengeTitle"
+        tools:text="12:34:43" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/timerGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:visibility="visible"
+        app:constraint_referenced_ids="txtStartChallengeTimer, txtStartChallengeTitle" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnStartChallenge"
+        style="@style/MaterialButton.Challenge"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:text="@string/challenge_start_challenge_button_text"
+        app:layout_constraintEnd_toEndOf="@+id/txtStartChallengeTitle"
+        app:layout_constraintStart_toStartOf="@+id/txtStartChallengeTitle"
+        app:layout_constraintTop_toBottomOf="@+id/txtStartChallengeTimer" />
+
+    <TextView
+        android:id="@+id/txtAnnouncementDateTitle"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:text="@string/challenge_announcement_date_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnStartChallenge" />
+
+    <TextView
+        android:id="@+id/txtAnnouncementDate"
+        style="@style/Text.White"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/txtAnnouncementDateTitle" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/announcementDateGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:visibility="visible"
+        app:constraint_referenced_ids="txtAnnouncementDate, txtAnnouncementDateTitle" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

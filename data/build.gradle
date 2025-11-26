@@ -78,4 +78,7 @@ dependencies {
 
     // cache
     implementation project(':objectcache')
+
+    // Paging
+    implementation(libs.paging.runtime)
 }

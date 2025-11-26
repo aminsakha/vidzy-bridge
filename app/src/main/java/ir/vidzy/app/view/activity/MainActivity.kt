@@ -7,7 +7,9 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.viewModels
+import androidx.core.net.toUri
 import androidx.core.view.setPadding
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -17,6 +19,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.UpdateInfoModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
@@ -27,19 +30,16 @@ import ir.vidzy.app.util.extension.openAppPageInMarket
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.extension.switchFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.ChallengeFragment
 import ir.vidzy.app.view.fragment.HomeFragment
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import ir.vidzy.app.model.UpdateInfoModel
-import ir.vidzy.app.util.extension.switchFragment
 
 
 @AndroidEntryPoint
@@ -201,6 +201,8 @@ class MainActivity : BaseActivity() {
         homeIconBackgroundViewList.add(1, binding.downloadsSelectedBackground)
         homeIconViewList.add(2, binding.btnShowProfile)
         homeIconBackgroundViewList.add(2, binding.profileSelectedBackground)
+        homeIconViewList.add(3, binding.btnShowChallenge)
+        homeIconBackgroundViewList.add(3, binding.challengeSelectedBackground)
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.renewalButton,
@@ -243,6 +245,16 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        //challenge
+        listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
+            viwe.setVidzyClickListener {
+                if (!viewModel.isChallengePageState()) {
+                    viewModel.clickOnChallengeIconHomePage()
+                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+                }
+            }
+        }
+
     }
 
     private fun initObservers() {
@@ -279,6 +291,16 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        viewModel.isPaymentSuccess.observe(this) { isSuccess ->
+            if (isSuccess)
+                SubscriptionActivity.showPaymentSuccess(this, viewModel.selectedPlane!!)
+        }
+
+        viewModel.isPaymentFailed.observe(this) { isFailed ->
+            if (isFailed)
+                SubscriptionActivity.showPaymentFailed(this)
+        }
+
         viewModel.mainPageState.observe(this) { mainPageState ->
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {
@@ -300,6 +322,11 @@ class MainActivity : BaseActivity() {
                 MainViewModel.MainPageState.DOWNLOAD -> {
                     animateSelectedNavIcon(binding.btnShowDownloads)
                     showFragment(DownloadVideoFragment())
+                }
+
+                MainViewModel.MainPageState.CHALLENGE -> {
+                    animateSelectedNavIcon(binding.btnShowChallenge)
+                    showFragment(ChallengeFragment())
                 }
             }
 

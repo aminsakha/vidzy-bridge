@@ -10,16 +10,24 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
-import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.usecase.*
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.SettingRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOn
@@ -69,8 +77,12 @@ class MainViewModel @Inject constructor(
 
     val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
 
+    val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
+    val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
+    var selectedPlane: SubscriptionModel? = null
+
     enum class MainPageState {
-        PROFILE, HOME, DOWNLOAD
+        PROFILE, HOME, DOWNLOAD, CHALLENGE
     }
 
 
@@ -97,6 +109,7 @@ class MainViewModel @Inject constructor(
     fun isHomePageState() = mainPageState.value == MainPageState.HOME
     fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
     fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
+    fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
 
     fun checkProgressiveDownloaderFiles(context: Context) {
@@ -217,15 +230,36 @@ class MainViewModel @Inject constructor(
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        val productName = paymentUri?.getQueryParameter("name")
+        val price = paymentUri?.getQueryParameter("price")
+        val trackingId = paymentUri?.getQueryParameter("trackingId")
+
+        selectedPlane = SubscriptionModel(
+            name = productName ?: "",
+            price = price?.toInt() ?: 0,
+            voucher = trackingId,
+            id = 0,
+            periodType = PeriodType.DAILY,
+            periodCount = 0,
+            taxRate = 0f,
+            seconds = 0L,
+            cafeBazarProductId = "",
+            myketProductId = "",
+            productId = 0L,
+            imageHash = null,
+            beforeDiscountPrice = 0,
+            discountPrice = 0
+        )
+
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let { seconds ->
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+            isPaymentSuccess.value = true
         } else {
             sendPaymentIsNotSuccessful()
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+            isPaymentFailed.value = true
         }
     }
 
@@ -371,6 +405,9 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnYesUpdateDialog()
     }
 
+    fun clickOnChallengeIconHomePage() {
+        eventManager.clickOnChallengeTabEvent()
+    }
 
     /**
      * Media player initialization

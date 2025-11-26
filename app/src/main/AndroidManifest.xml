@@ -41,6 +41,10 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
+            android:name=".view.activity.ChallengeActivity"
+            android:exported="false"
+            android:theme="@style/Vidzy" />
+        <activity
             android:name=".view.activity.PurchaseHistoryActivity"
             android:exported="false"
             android:theme="@style/Vidzy.Activity"

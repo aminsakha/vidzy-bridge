@@ -1,7 +1,10 @@
 package ir.vidzy.app.model
 
+import android.os.Parcelable
 import ir.vidzy.domain.model.PeriodType
+import kotlinx.parcelize.Parcelize
 
+@Parcelize
 data class SubscriptionModel(
     val id: Long,
     val periodType: PeriodType,
@@ -17,6 +20,6 @@ data class SubscriptionModel(
     var beforeDiscountPrice: Int,
     var discountPrice:Int=0,
     var voucher:String? =null
-) {
+) : Parcelable {
     fun isFree(): Boolean = price == 0
 }
