@@ -98,7 +98,7 @@ assembleDebugDirect:
     - ${DEVELOP_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
-    - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assembleDirectDebug
+    - ./gradlew --no-daemon --no-parallel --no-build-cache --stacktrace assembleDirectDebug
     - BUILD_FLAVOR="direct"
     - *generate_apk_filename
     - ls -lh app/build/outputs/apk/direct/debug/$APK_FILENAME
@@ -114,7 +114,7 @@ assembleDebugBazaar:
     - ${DEVELOP_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
-    - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assembleBazaarDebug
+    - ./gradlew --no-daemon --no-parallel --no-build-cache --stacktrace assembleBazaarDebug
     - BUILD_FLAVOR="bazaar"
     - *generate_apk_filename
     - ls -lh app/build/outputs/apk/bazaar/debug/$APK_FILENAME
@@ -131,7 +131,7 @@ assembleDebugPlayStore:
     - ${DEVELOP_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
-    - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assemblePlaystoreDebug
+    - ./gradlew --no-daemon --no-parallel --no-build-cache --stacktrace assemblePlaystoreDebug
     - BUILD_FLAVOR="playstore"
     - *generate_apk_filename
     - ls -lh app/build/outputs/apk/playstore/debug/$APK_FILENAME
@@ -148,7 +148,7 @@ assembleDebugMyket:
     - ${DEVELOP_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
-    - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assembleMyketDebug
+    - ./gradlew --no-daemon --no-parallel --no-build-cache --stacktrace assembleMyketDebug
     - BUILD_FLAVOR="myket"
     - *generate_apk_filename
     - ls -lh app/build/outputs/apk/myket/debug/$APK_FILENAME
