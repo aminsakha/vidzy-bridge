@@ -71,7 +71,7 @@
             style="@style/Text.Purple"
             android:layout_marginRight="@dimen/margin_padding_xNormal"
             android:paddingRight="@dimen/margin_padding_very_tiny"
-            android:text="اشتراک سه ماهه : "
+            android:text="@string/subscription_invoice_plan_label"
             app:layout_constraintBottom_toTopOf="@+id/voucherPriceHolder"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btnClose" />
@@ -81,7 +81,7 @@
             style="@style/Text.Purple"
             android:layout_marginLeft="@dimen/margin_padding_xNormal"
             android:paddingLeft="@dimen/margin_padding_very_tiny"
-            android:text="120 هزار تومان"
+            tools:text="120 هزار تومان"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="@+id/planNameTextView" />
 
@@ -102,7 +102,7 @@
             android:layout_marginRight="@dimen/margin_padding_xNormal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:paddingRight="@dimen/margin_padding_very_tiny"
-            android:text="مبلغ تخفیف : "
+            android:text="@string/subscription_invoice_discount_label"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/separatorViewTop" />
 
@@ -111,7 +111,7 @@
             style="@style/Text.Purple"
             android:layout_marginLeft="@dimen/margin_padding_xNormal"
             android:paddingLeft="@dimen/margin_padding_very_tiny"
-            android:text="8 هزار تومان "
+            tools:text="8 هزار تومان "
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="@+id/voucherPriceHolder" />
 
@@ -132,7 +132,7 @@
             android:layout_marginRight="@dimen/margin_padding_xNormal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:paddingRight="@dimen/margin_padding_very_tiny"
-            android:text="مالیات : "
+            android:text="@string/subscription_voucher_tax_title"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/separatorViewMiddle" />
 
@@ -141,7 +141,7 @@
             style="@style/Text.Purple"
             android:layout_marginLeft="@dimen/margin_padding_xNormal"
             android:paddingLeft="@dimen/margin_padding_very_tiny"
-            android:text="5 هزار تومان "
+            tools:text="5 هزار تومان "
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="@+id/taxPriceHolder" />
 
@@ -163,7 +163,7 @@
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:elevation="@dimen/elevation_level_1"
             android:paddingRight="@dimen/margin_padding_very_tiny"
-            android:text="مبلغ نهایی پرداخت : "
+            android:text="@string/subscription_invoice_total_label"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/separatorViewMiddle2" />
 
@@ -183,7 +183,7 @@
             style="@style/Text.Purple.Dark.Bold"
             android:layout_marginLeft="@dimen/margin_padding_xNormal"
             android:paddingLeft="@dimen/margin_padding_very_tiny"
-            android:text="8 هزار تومان "
+            tools:text="8 هزار تومان "
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="@+id/lastPriceHolder" />
 

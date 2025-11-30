@@ -70,13 +70,12 @@
 
         <TextView
             android:id="@+id/descriptionTextView"
-            style="@style/Text.Purple.Bold"
+            style="@style/Text.Purple.Bold.XNormal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/margin_padding_normal"
             android:elevation="@dimen/elevation_level_1"
-            android:text="زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن"
-            android:textSize="@dimen/text_size_xNormal"
+            android:text="@string/dialog_zypod_subscription_description"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent" />

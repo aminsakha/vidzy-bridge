@@ -48,13 +48,11 @@
 
         <TextView
             android:id="@+id/txtTittle"
-            style="@style/Text.Purple.Bold"
+            style="@style/Text.Purple.Bold.DialogTitleRight"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="right"
             android:paddingRight="@dimen/margin_padding_normal"
-            android:text="ورود"
-            android:textSize="@dimen/text_size_dialog_tittle"
+            android:text="@string/login"
             app:layout_constraintLeft_toLeftOf="@id/promotionContent"
             app:layout_constraintRight_toRightOf="@+id/promotionContent"
             app:layout_constraintTop_toBottomOf="@id/btnClose" />
@@ -62,17 +60,15 @@
 
         <TextView
             android:id="@+id/dialogDescription"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.Dialog"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
             android:padding="@dimen/margin_padding_small"
-            android:text="برای مشاهده کارتون لطفا وارد شو"
-            android:textSize="@dimen/text_size_dialog"
+            android:text="@string/dialog_end_watch_prompt"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtTittle" />
@@ -85,7 +81,6 @@
             android:layout_marginTop="@dimen/margin_padding_tiny"
             android:layout_marginBottom="@dimen/margin_padding_normal"
             android:text="@string/dialog_update_buy_subscription"
-            android:textSize="@dimen/text_size_dialog_txt"
             android:elevation="@dimen/elevation_level_5"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
@@ -102,6 +97,4 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
 

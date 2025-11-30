@@ -52,7 +52,6 @@
                         android:layout_height="match_parent"
                         android:elevation="1dp"
                         android:text="@string/film_page_title"
-                        android:textSize="@dimen/text_size_normal"
                         android:padding="@dimen/margin_padding_small"
                         android:layout_marginRight="@dimen/margin_padding_small"
                         android:background="@drawable/bg_page_title"

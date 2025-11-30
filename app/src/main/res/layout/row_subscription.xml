@@ -24,38 +24,21 @@
         android:paddingRight="@dimen/margin_padding_normal"
         android:paddingBottom="@dimen/margin_padding_small">
 
-        <!--name-->
         <TextView
             android:id="@+id/planName"
-            style="@style/Text.Bold"
+            style="@style/Text.Bold.Black.Left"
             selectable="@{true}"
             android:layout_width="0dp"
             android:alpha="0.8"
             android:ellipsize="marquee"
-            android:gravity="left"
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:text="@{plan.name}"
-            android:textColor="@color/black"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintRight_toLeftOf="@id/planPrice"/>
 
-        <!--        <androidx.appcompat.widget.AppCompatImageView
-                    android:id="@+id/planImage"
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    app:layout_constraintDimensionRatio="W,1:1"
-                    imageUrl="@{plan.imageHash}"
-                    android:layout_marginBottom="@dimen/margin_padding_normal"
-                    app:layout_constraintBottom_toTopOf="@id/planPrice"
-                    app:layout_constraintLeft_toLeftOf="parent"
-                    app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/planName" />-->
-
-
-        <!--prices-->
         <TextView
             android:id="@+id/beforeDiscountPrice"
             style="@style/Text.Purple.Bold"

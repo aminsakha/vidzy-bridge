@@ -1,19 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-
-    <style name="progressBarStyle" parent="@style/Widget.AppCompat.ProgressBar.Horizontal">
-        <item name="android:indeterminateDrawable">@drawable/download_progress_bar</item>
-    </style>
-
-    <style name="MyProgressBar" parent="@style/Widget.AppCompat.ProgressBar.Horizontal">
-        <item name="android:progressBackgroundTint">#69f0ae</item>
-        <item name="android:progressTint">#b71c1c</item>
-        <item name="android:minWidth">200dp</item>
-    </style>
-
-
-    <!--Guidelines-->
+    <!-- ========================================================= -->
+    <!-- ===== CONSTRAINTLAYOUT GUIDELINE STYLES ================== -->
+    <!-- ========================================================= -->
     <style name="GuideLine">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
@@ -53,11 +43,13 @@
         <item name="android:orientation">vertical</item>
         <item name="layout_constraintGuide_percent">@dimen/left_guideline_percent</item>
     </style>
+
     <style name="GuideLine.LeftVertical">
         <item name="android:orientation">vertical</item>
         <item name="layout_constraintGuide_percent">@dimen/left_guideline_percent</item>
     </style>
 
+    <!-- ===== Dialog Guideline Variants ===== -->
     <style name="GuideLine.Top.Dialog">
         <item name="layout_constraintGuide_percent">@dimen/dialog_top_guideline_percent</item>
     </style>
@@ -92,7 +84,6 @@
         <item name="layout_constraintGuide_percent">@dimen/dialog_large_left_guideline_percent
         </item>
     </style>
-
 
     <style name="GuideLine.Top.Dialog.Fit">
         <item name="layout_constraintGuide_percent">@dimen/dialog_fit_top_guideline_percent</item>
@@ -147,57 +138,127 @@
         </item>
     </style>
 
-    <!--Texts-->
+    <!-- ===== Login Guideline Variants ===== -->
+    <style name="GuideLine.Top.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_top_guideline_percent</item>
+    </style>
 
+    <style name="GuideLine.Bottom.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_bottom_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Right.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_right_guideline_percent</item>
+    </style>
+
+    <style name="GuideLine.Left.Login">
+        <item name="layout_constraintGuide_percent">@dimen/login_left_guideline_percent</item>
+    </style>
+
+
+    <!-- ========================================================= -->
+    <!-- ===== TYPOGRAPHY / TEXT STYLES ========================== -->
+    <!-- ========================================================= -->
     <style name="Text">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textSize">@dimen/text_size_normal</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">normal</item>
     </style>
 
-    <style name="Text.Bold">
+    <style name="Text.XNormal" parent="Text">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.Bold" parent="Text">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Text.Secondary">
+    <style name="Text.Bold.Black" parent="Text.Bold">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.Bold.Black.Left" parent="Text.Bold.Black">
+        <item name="android:gravity">left</item>
+    </style>
+
+    <style name="Text.Secondary" parent="Text">
         <item name="android:textColor">@color/secondaryText</item>
     </style>
 
-    <style name="Text.White">
+    <style name="Text.Black" parent="Text">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.Black.Right" parent="Text.Black">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Right" parent="Text">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Green.Bold.Small" parent="Text.Bold">
+        <item name="android:textColor">@color/green_500</item>
+        <item name="android:textSize">@dimen/text_size_small</item>
+        <item name="android:gravity">left</item>
+    </style>
+
+    <style name="Text.Red" parent="Text">
+        <item name="android:textColor">@color/red_500</item>
+    </style>
+
+    <style name="Text.White" parent="Text">
         <item name="android:textColor">@color/white</item>
         <item name="android:gravity">center</item>
     </style>
 
-    <style name="Text.Black">
-        <item name="android:textColor">@color/black</item>
-        <item name="fontFamily">@font/pelak_regular</item>
-        <item name="fontWeight">400</item>
+    <style name="Text.White.Right" parent="Text.White">
+        <item name="android:gravity">right</item>
     </style>
+
+    <style name="Text.White.XNormal" parent="Text.White">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.White.XNormal.Right" parent="Text.White.XNormal">
+        <item name="android:gravity">right</item>
+    </style>
+
 
     <style name="Text.Purple">
         <item name="android:textColor">@color/primary_color_purple_500</item>
         <item name="android:gravity">center</item>
     </style>
 
-    <style name="Text.Purple.Dark">
+    <style name="Text.Purple.Dark" parent="Text">
         <item name="android:textColor">@color/primary_color_purple_800</item>
     </style>
 
-    <style name="Text.Purple.Dark.Bold">
-        <item name="android:textColor">@color/primary_color_purple_800</item>
+    <style name="Text.Purple.Dark.Bold" parent="Text.Purple.Dark">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="Text.Purple.Dark.Small.Right" parent="Text.Purple.Dark">
+        <item name="android:textSize">@dimen/text_size_small</item>
+        <item name="android:gravity">right</item>
+    </style>
 
-
-    <style name="Text.Purple.Bold">
+    <style name="Text.Purple.Bold" parent="Text.Purple">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Text.White.Bold">
+    <style name="Text.Purple.Bold.Regular" parent="Text.Purple">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.White.Bold" parent="Text.White">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -210,20 +271,180 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="Text.Purple.Bold.XNormal" parent="Text.Purple.Bold">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.Purple.Bold.Keyboard" parent="Text.Purple.Bold">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textColor">@color/purple_500</item>
+    </style>
+
+    <style name="Text.Purple.Bold.XXNormal" parent="Text.Purple.Bold">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+    </style>
+
+    <style name="Text.Purple.XNormal" parent="Text.Purple">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.Purple.XXNormal" parent="Text.Purple">
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+    </style>
+
+    <style name="Text.Purple.Right" parent="Text.Purple">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Purple.Bold.Right" parent="Text.Purple.Bold">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Purple.XXTiny" parent="Text.Purple">
+        <item name="android:textSize">@dimen/text_size_xxTiny</item>
+    </style>
+
+    <style name="Text.Purple.XXTiny.Right" parent="Text.Purple.XXTiny">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Purple.Small" parent="Text.Purple">
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+
+    <style name="Text.Purple.Small.Right" parent="Text.Purple.Small">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Purple.Dialog" parent="Text.Purple">
+        <item name="android:textSize">@dimen/text_size_dialog</item>
+    </style>
+
+    <style name="Text.Purple.Bold.DialogTitleRight" parent="Text.Purple.Bold">
+        <item name="android:textSize">@dimen/text_size_dialog_tittle</item>
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Purple.Bold.XXTiny.Left" parent="Text.Purple.Bold">
+        <item name="android:textSize">@dimen/text_size_xxTiny</item>
+        <item name="android:gravity">left</item>
+    </style>
+
+    <style name="Text.Purple.Bold.XXTiny.Left.Light" parent="Text.Purple.Bold.XXTiny.Left">
+        <item name="android:textColor">@color/primary_color_purple_200</item>
+    </style>
+
+    <style name="Text.Purple.Bold.Answer" parent="Text.Purple.Bold.XNormal">
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+        <item name="android:textColorHint">@color/primary_color_purple_50</item>
+    </style>
+
+    <style name="Text.Countdown" parent="Text">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:lineSpacingExtra">0dp</item>
+        <item name="android:textSize">@dimen/text_size_countdown_digit</item>
+    </style>
+
+    <style name="Text.Countdown.White" parent="Text.Countdown">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Countdown.White.Bold" parent="Text.Countdown.White">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+    </style>
+
+    <style name="Text.Countdown.Black.Bold" parent="Text.Countdown">
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.White.Bold.Dialog" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_dialog</item>
+    </style>
+
+    <style name="Text.White.Bold.XNormal" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+    <style name="Text.White.Dialog" parent="Text.White">
+        <item name="android:textSize">@dimen/text_size_dialog</item>
+    </style>
+
+    <style name="Text.Secondary.DialogTxt" parent="Text.Secondary">
+        <item name="android:textSize">@dimen/text_size_dialog_txt</item>
+    </style>
+
+    <style name="Text.White.Bold.Voucher" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
+
+    <style name="Text.White.Bold.Small" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+
+    <style name="Text.White.Bold.Small.Right" parent="Text.White.Bold.Small">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.White.Bold.Right" parent="Text.White.Bold">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.White.Bold.Header" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_header</item>
+    </style>
+
+    <style name="Text.White.Bold.DialogTitleRight" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_dialog_tittle</item>
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.White.Small" parent="Text.White">
+        <item name="android:textSize">@dimen/text_size_small</item>
+    </style>
+
+    <style name="Text.White.Small.Right" parent="Text.White.Small">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.White.Bold.XXTiny" parent="Text.White.Bold">
+        <item name="android:textSize">@dimen/text_size_xxTiny</item>
+    </style>
+
+    <style name="Text.White.Bold.XXTiny.Right" parent="Text.White.Bold.XXTiny">
+        <item name="android:gravity">right</item>
+    </style>
+
+    <style name="Text.Yellow.Bold" parent="Text.Bold">
+        <item name="android:textColor">@color/secondary_color_yellow_500</item>
+    </style>
+
+    <style name="Text.Yellow.Bold.XXTiny" parent="Text.Yellow.Bold">
+        <item name="android:textSize">@dimen/text_size_xxTiny</item>
+        <item name="android:gravity">center</item>
+    </style>
+
     <style name="ListHeader" parent="Text.White.Bold">
         <item name="android:shadowColor">@color/shadow</item>
         <item name="android:shadowRadius">3</item>
         <item name="android:shadowDy">4</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:gravity">right</item>
         <item name="android:layout_marginLeft">@dimen/margin_padding_normal</item>
         <item name="android:layout_marginTop">@dimen/margin_padding_small</item>
+    </style>
+
+    <style name="ListHeader.Normal" parent="ListHeader">
+        <item name="android:textStyle">normal</item>
     </style>
 
     <style name="Text.Title">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textSize">@dimen/text_size_xHeader</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">bold</item>
@@ -232,16 +453,20 @@
     <style name="Text.Title.fragment">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textSize">@dimen/text_size_xNormal</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="Text.Title.White">
+    <style name="Text.Title.fragment.WhiteCenter" parent="Text.Title.fragment">
         <item name="android:textColor">@color/white</item>
+        <item name="android:gravity">center</item>
     </style>
 
+    <!-- ========================================================= -->
+    <!-- ===== EDIT TEXT STYLES ================================== -->
+    <!-- ========================================================= -->
     <style name="EditText">
         <item name="android:layout_height">@dimen/edit_text_height</item>
         <item name="android:layout_width">wrap_content</item>
@@ -250,7 +475,7 @@
         <item name="android:maxLines">1</item>
         <item name="android:paddingLeft">@dimen/margin_padding_normal</item>
         <item name="android:paddingRight">@dimen/margin_padding_normal</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textStyle">bold</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textVisiblePassword</item>
@@ -259,33 +484,27 @@
         <item name="android:textColorHint">@color/secondaryText</item>
     </style>
 
-    <style name="EditText.Purple">
-        <item name="android:background">@drawable/bg_edit_text_purple</item>
+    <style name="EditText.Grey" parent="EditText">
+        <item name="android:textColorHint">@color/switch_button_grey</item>
+    </style>
+
+    <!--Search-->
+    <style name="EditText.Search">
+        <item name="android:inputType">textPersonName</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
+        <item name="android:background">@null</item>
+        <item name="android:gravity">right|center_vertical</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+        <item name="android:textColorHint">@color/purple_100</item>
+        <item name="android:hint">@string/home_page_edit_text_hint</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
     </style>
 
 
-
-
-    <style name="HomeListHeader" parent="Text.White.Bold">
-        <item name="android:paddingLeft">4px</item>
-        <item name="android:paddingBottom">4px</item>
-        <item name="android:textColor">#FFFFFF</item>
-        <item name="android:textSize">25sp</item>
-        <item name="android:shadowColor">#000000</item>
-        <item name="android:shadowDx">0</item>
-        <item name="android:shadowDy">0</item>
-        <item name="android:shadowRadius">20</item>
-    </style>
-
-    <style name="home_scrollbar_style">
-        <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
-        <item name="android:scrollbars">vertical</item>
-        <item name="android:fadeScrollbars">false</item>
-        <item name="android:scrollbarThumbVertical">@drawable/home_thumb_shape</item>
-        <item name="android:scrollbarTrackVertical">@drawable/home_scrollbar_track</item>
-    </style>
-
-
+    <!-- ========================================================= -->
+    <!-- ===== SCROLLBAR STYLES ================================== -->
+    <!-- ========================================================= -->
     <style name="collection_scrollbar_style">
         <item name="android:scrollbarAlwaysDrawVerticalTrack">true</item>
         <item name="android:scrollbars">vertical</item>
@@ -293,8 +512,10 @@
         <item name="android:scrollbarThumbVertical">@drawable/home_thumb_shape</item>
     </style>
 
-    <!--Loading view-->
 
+    <!-- ========================================================= -->
+    <!-- ===== LOTTIE / LOADING ================================== -->
+    <!-- ========================================================= -->
     <style name="Lottie">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">match_parent</item>
@@ -318,12 +539,9 @@
         <item name="lottie_rawRes">@raw/loading_white</item>
     </style>
 
-    <style name="LottieLoadingView.Video">
-        <item name="android:layout_width">@dimen/single_video_loading_size</item>
-        <item name="android:layout_height">@dimen/single_video_loading_size</item>
-    </style>
-
-    <!--Image Button-->
+    <!-- ========================================================= -->
+    <!-- ===== IMAGE BUTTON STYLES =============================== -->
+    <!-- ========================================================= -->
     <style name="ImageButton">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">wrap_content</item>
@@ -334,29 +552,30 @@
         <item name="ib_size">SMALL</item>
     </style>
 
-    <style name="ImageButton.Big">
-        <item name="ib_size">BIG</item>
-    </style>
-
     <style name="ImageButton.MainMenu">
         <item name="ib_size">MAIN_MENU</item>
     </style>
 
-    <!--No Data-->
+    <!-- ========================================================= -->
+    <!-- ===== NO DATA / PLACEHOLDER ============================= -->
+    <!-- ========================================================= -->
     <style name="NoData">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:alpha">0</item>
     </style>
 
-    <!--Button-->
+
+    <!-- ========================================================= -->
+    <!-- ===== BUTTONS =========================================== -->
+    <!-- ========================================================= -->
     <!-- TODO: Remove after adding MaterialButton to the project -->
     <style name="Button">
         <item name="android:layout_height">@dimen/primary_btn_height</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:textSize">@dimen/text_size_xNormal</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:paddingLeft">@dimen/margin_padding_large</item>
@@ -369,7 +588,7 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:textSize">@dimen/text_size_normal</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
@@ -379,7 +598,7 @@
         <item name="android:insetTop">0dp</item>
     </style>
 
-    <style name="Button.Primary">
+    <style name="Button.Primary" parent="Button">
         <item name="android:background">@drawable/bg_button_purple</item>
         <item name="android:textColor">@color/white</item>
     </style>
@@ -402,51 +621,40 @@
     </style>
 
 
-    <style name="Button.PrimaryLittleLight">
+    <style name="Button.PrimaryLittleLight" parent="Button">
         <item name="android:background">@drawable/bg_button_purple_light</item>
         <item name="android:textColor">@color/white</item>
     </style>
 
-    <style name="Button.Secondary">
+    <style name="Button.Secondary" parent="Button">
         <item name="android:background">@drawable/bg_button_primary</item>
         <item name="android:textColor">@color/button_primary_text_color</item>
     </style>
 
-    <style name="Button.Purple">
-        <item name="android:background">@drawable/bg_button_purple</item>
-        <item name="android:textColor">@color/button_primary_text_color</item>
-    </style>
-
-    <style name="Button.PrimaryLight">
+    <style name="Button.PrimaryLight" parent="Button">
         <item name="android:background">@drawable/bg_button_purple_very_light</item>
         <item name="android:textColor">@color/button_primary_text_color</item>
     </style>
 
-    <style name="Button.Red">
+    <style name="Button.Red" parent="Button">
         <item name="android:background">@drawable/bg_button_red</item>
         <item name="android:textColor">@color/white</item>
     </style>
 
-    <style name="Button.White">
-        <item name="android:background">@drawable/bg_button_white</item>
-        <item name="android:textColor">@color/button_primary_text_color</item>
-    </style>
-
-    <style name="Button.Primary.NoData">
+    <style name="Button.Primary.NoData" parent="Button.Primary">
         <item name="android:layout_height">@dimen/nodata_button_height</item>
         <item name="android:minWidth">0dp</item>
     </style>
 
-    <style name="Button.Green">
-        <item name="android:background">@drawable/bg_button_green</item>
-        <item name="android:textColor">@color/white</item>
-    </style>
-
-    <style name="Button.PrimaryLight.NoData">
+    <style name="Button.PrimaryLight.NoData" parent="Button.PrimaryLight">
         <item name="android:layout_height">@dimen/nodata_button_height</item>
         <item name="android:minWidth">0dp</item>
     </style>
 
+
+    <!-- ========================================================= -->
+    <!-- ===== SHADOW LAYOUT STYLES ============================== -->
+    <!-- ========================================================= -->
     <style name="MaterialButton.Challenge">
         <item name="android:textSize">@dimen/text_size_small</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
@@ -465,13 +673,6 @@
         <item name="sl_shadow_distance">@dimen/shadow_default_distance</item>
     </style>
 
-    <style name="ShadowLayout.Top">
-        <item name="sl_shadow_angle">270</item>
-        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
-        <item name="android:layout_marginLeft">@dimen/shadow_default_negative_margin</item>
-        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
-    </style>
-
     <style name="ShadowLayout.Bottom">
         <item name="sl_shadow_angle">90</item>
         <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
@@ -483,41 +684,10 @@
         <item name="android:layout_width">wrap_content</item>
     </style>
 
-    <style name="ShadowLayout.Left">
-        <item name="sl_shadow_angle">180</item>
-        <item name="android:layout_marginRight">@dimen/shadow_default_negative_margin</item>
-        <item name="android:layout_marginBottom">@dimen/shadow_default_negative_margin</item>
-        <item name="android:layout_marginTop">@dimen/shadow_default_negative_margin</item>
-    </style>
 
-    <!--Login-->
-    <style name="GuideLine.Top.Login">
-        <item name="layout_constraintGuide_percent">@dimen/login_top_guideline_percent</item>
-    </style>
-
-    <style name="GuideLine.Bottom.Login">
-        <item name="layout_constraintGuide_percent">@dimen/login_bottom_guideline_percent</item>
-    </style>
-
-    <style name="GuideLine.Right.Login">
-        <item name="layout_constraintGuide_percent">@dimen/login_right_guideline_percent</item>
-    </style>
-
-    <style name="GuideLine.Left.Login">
-        <item name="layout_constraintGuide_percent">@dimen/login_left_guideline_percent</item>
-    </style>
-
-
-    <style name="Player">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="show_timeout">@integer/show_timeout</item>
-        <item name="surface_type">surface_view</item>
-        <item name="controller_layout_id">@layout/player_control_view</item>
-        <item name="android:background">@color/black_transparent_30</item>
-    </style>
-
-
+    <!-- ========================================================= -->
+    <!-- ===== LOGIN FLOWS ======================================= -->
+    <!-- ========================================================= -->
     <style name="EditText.Mobile">
         <item name="android:textStyle">bold</item>
         <item name="android:inputType">numberDecimal</item>
@@ -538,7 +708,7 @@
         <item name="android:inputType">numberDecimal</item>
         <item name="android:gravity">center</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/primaryText</item>
         <item name="android:textSize">@dimen/text_size_xNormal</item>
@@ -553,6 +723,9 @@
         <item name="android:focusableInTouchMode">true</item>
     </style>
 
+    <!-- ========================================================= -->
+    <!-- ===== CARD / SHAPE APPEARANCE =========================== -->
+    <!-- ========================================================= -->
     <style name="PremiumIcon">
         <item name="android:layout_width">@dimen/iconSize_normal</item>
         <item name="android:layout_height">@dimen/iconSize_normal</item>
@@ -570,7 +743,7 @@
         <item name="hintTextColor">@color/primary_color_purple_100</item>
         <item name="android:gravity">right</item>
         <item name="endIconMode">custom</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="boxBackgroundColor">@color/primary_color_purple_25</item>
         <item name="boxStrokeColor">@color/primary_color_purple_500</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/text_box_corner_radius</item>
@@ -593,7 +766,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:maxLines">1</item>
-        <item name="android:fontFamily">@font/pelak</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="android:textStyle">normal</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textPersonName</item>
@@ -620,18 +793,6 @@
         <item name="android:layout_marginTop">@dimen/single_video_button_top_margin</item>
     </style>
 
-    <!--try again dialog-->
-    <style name="ImageButton.Dialog"></style>
-
-
-    <!--Search-->
-    <style name="EditText.Search">
-        <item name="android:inputType">textPersonName</item>
-        <item name="android:background">@color/search_box_bg</item>
-        <item name="android:gravity">right|center_vertical</item>
-        <item name="android:hint">@string/search_text_hint</item>
-        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionSearch</item>
-    </style>
 
     <!--Subscription-->
     <style name="Button.Voucher">
@@ -672,7 +833,8 @@
     </style>
 
     <style name="HomeCardView" parent="@style/Widget.MaterialComponents.CardView">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MaterialCardView.Cut</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MaterialCardView.Cut
+        </item>
     </style>
 
     <style name="ShapeAppearanceOverlay.MaterialCardView.Cut" parent="">
@@ -691,23 +853,10 @@
         <item name="cardCornerRadius">15dp</item>
     </style>
 
-    <style name="EditText.Voucher">
-        <item name="android:background">@color/transparent</item>
-        <item name="android:textColor">@color/white</item>
-        <item name="android:layout_height">@dimen/subscription_voucher_height</item>
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:gravity">right|center_vertical</item>
-        <item name="android:hint">@string/subscription_voucher_title</item>
-    </style>
 
-    <style name="Text.White.Bold.Voucher">
-        <item name="android:textSize">@dimen/text_size_xNormal</item>
-    </style>
-
-    <style name="Text.Purple.Bold.Voucher">
-        <item name="android:textSize">@dimen/text_size_xNormal</item>
-    </style>
-
+    <!-- ========================================================= -->
+    <!-- ===== CUSTOM ATTRS ====================================== -->
+    <!-- ========================================================= -->
     <declare-styleable name="CoustomTextView_strokeColor" />
 
 </resources>

@@ -46,13 +46,12 @@
                 app:layout_constraintTop_toTopOf="@id/promotionContent" />
 
 
-            <TextView
-                android:id="@+id/dialogDescription"
-                style="@style/Text.Purple.Bold"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:gravity="center|center_vertical"
-                android:layout_marginRight="@dimen/margin_padding_normal"
+        <TextView
+            android:id="@+id/dialogDescription"
+            style="@style/Text.Purple.Bold"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="@dimen/margin_padding_normal"
                 android:layout_marginLeft="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:orientation="vertical"
@@ -64,15 +63,14 @@
                 />
 
 
-            <TextView
-                android:id="@+id/btnAction"
-                style="@style/Button.Primary"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/margin_padding_dialog"
-                android:elevation="@dimen/elevation_level_5"
-                android:text="@string/must_login_dialog_action"
-                android:textSize="@dimen/text_size_dialog_txt"
-                app:layout_constraintLeft_toLeftOf="parent"
+        <TextView
+            android:id="@+id/btnAction"
+            style="@style/Button.Primary"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="@dimen/margin_padding_dialog"
+            android:elevation="@dimen/elevation_level_5"
+            android:text="@string/must_login_dialog_action"
+            app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/dialogDescription"/>
 
@@ -90,6 +88,5 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 

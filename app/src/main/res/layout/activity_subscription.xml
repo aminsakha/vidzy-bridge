@@ -53,7 +53,7 @@
 
             <TextView
                 android:id="@+id/title"
-                style="@style/Text.Title.fragment"
+                style="@style/Text.Title.fragment.WhiteCenter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
@@ -61,15 +61,14 @@
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:paddingLeft="@dimen/margin_padding_normal"
                 android:paddingRight="@dimen/margin_padding_normal"
-                android:gravity="center"
                 android:text="@string/subscription_premium_services_title"
-                android:textColor="@color/white"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/subscriptionIcon" />
 
             <TextView
                 android:id="@+id/subTitle"
+                style="@style/Text.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
@@ -77,10 +76,6 @@
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:paddingLeft="@dimen/margin_padding_small"
                 android:paddingRight="@dimen/margin_padding_small"
-                android:fontFamily="@font/pelak"
-                android:gravity="center"
-                android:textColor="@color/white"
-                android:textSize="@dimen/text_size_normal"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/title" />
@@ -145,15 +140,13 @@
 
             <TextView
                 android:id="@+id/subscriptionList"
-                style="@style/Text.Title.fragment"
+                style="@style/Text.Title.fragment.WhiteCenter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
                 android:layout_marginTop="@dimen/margin_padding_dialog"
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
-                android:gravity="center"
-                android:text="اشتراک های ویدزی "
-                android:textColor="@color/white"
+                android:text="@string/subscription_list_title"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/adsFreeText" />

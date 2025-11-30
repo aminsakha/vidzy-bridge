@@ -39,17 +39,15 @@
 
         <TextView
             android:id="@+id/txtTitle"
-            style="@style/Text.White"
+            style="@style/Text.White.Small.Right"
             selectable="@{true}"
             android:layout_width="0dp"
             android:layout_marginLeft="@dimen/margin_padding_very_tiny"
             android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_very_tiny"
             android:layout_marginBottom="@dimen/margin_padding_tiny"
-            android:gravity="right"
             android:elevation="2dp"
             android:text="@{video.title}"
-            android:textSize="@dimen/text_size_small"
             tools:text="خوک صورتی"
             android:ellipsize="end"
             android:maxLines="2"

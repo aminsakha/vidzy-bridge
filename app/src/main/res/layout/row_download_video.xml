@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
 
@@ -66,17 +67,15 @@
 
             <TextView
                 android:id="@+id/videoTitle"
+                style="@style/Text.Purple.Small.Right"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xTiny"
                 android:ellipsize="marquee"
-                android:gravity="right"
                 android:marqueeRepeatLimit="5"
                 android:paddingLeft="@dimen/margin_padding_very_tiny"
                 android:singleLine="true"
                 android:text="@{video.title}"
-                android:textColor="@color/primary_color_purple_500"
-                android:textSize="@dimen/text_size_small"
                 app:layout_constraintBottom_toTopOf="@id/downloadingProgressBar"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintLeft_toLeftOf="@id/startDownload"
@@ -125,32 +124,26 @@
 
             <TextView
                 android:id="@+id/percentTextView"
+                style="@style/Text.Purple.Bold.XXTiny.Left"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
-                android:fontFamily="@font/pelak_bold"
-                android:gravity="left"
                 android:maxLines="1"
-                android:text="20 %"
-                android:textColor="@color/primary_color_purple_500"
-                android:textSize="@dimen/text_size_xxTiny"
+                tools:text="20 %"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintRight_toRightOf="@id/downloadingProgressBar"
                 app:layout_constraintTop_toBottomOf="@id/downloadingProgressBar" />
 
             <TextView
                 android:id="@+id/sizeTextView"
+                style="@style/Text.Purple.Bold.XXTiny.Left.Light"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
-                android:fontFamily="@font/pelak_bold"
-                android:gravity="left"
                 android:maxLines="1"
-                android:text="20 %"
-                android:textColor="@color/primary_color_purple_200"
-                android:textSize="@dimen/text_size_xxTiny"
+                tools:text="120 MB"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintLeft_toLeftOf="@id/downloadingProgressBar"
                 app:layout_constraintTop_toBottomOf="@id/downloadingProgressBar" />

@@ -42,7 +42,7 @@
 
             <TextView
                 android:id="@+id/txtTitle"
-                style="@style/Text.White"
+                style="@style/Text.White.Bold.Right"
                 selectable="@{true}"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -53,11 +53,9 @@
                 android:layout_marginRight="@dimen/margin_padding_xTiny"
                 android:layout_marginBottom="@dimen/margin_padding_tiny"
                 android:ellipsize="marquee"
-                android:gravity="right"
                 android:marqueeRepeatLimit="5"
                 android:elevation="2dp"
                 android:singleLine="true"
-                android:textStyle="bold"
                 android:text="@{video.title}"
                 tools:text="خوک صورتی" />
 

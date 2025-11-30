@@ -149,6 +149,7 @@
     <string name="activity_profile_log_out_title">خروج از ویدزی</string>
     <string name="activity_edit_profile_title">ویرایش پروفایل</string>
     <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
+    <string name="dialog_zypod_subscription_description">زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن</string>
     <string name="activity_profile_switch_children_confirm">"می‌خوای با %1$s وارد بشی ؟ "</string>
     <string name="fragment_profile_phone_number">"شماره همراه : "</string>
     <string name="activity_profile_login_with_other_children">ورود با سایر فرزندان</string>
@@ -161,6 +162,7 @@
     <string name="search_text_hint">دنبال چی میگردی؟</string>
     <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
     <string name="search_not_found_error">درست نوشتی؟ هیچی پیدا نشد!</string>
+    <string name="search_item_cinema_label">سینمایی : </string>
 
     <!--Season and serial-->
     <string name="season_id_failure">مشکل در نمایش فصل ها</string>
@@ -266,7 +268,13 @@
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
     <string name="subscription_activity_toman">"  تومان "</string>
     <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
+    <string name="dialog_has_subscription_title">اشتراک </string>
+    <string name="dialog_has_subscription_description">از اشتراکت باقی مونده</string>
     <string name="subscription_activity_scan_code">برای پرداخت کد زیر را اسکن کن! </string>
+    <string name="subscription_invoice_plan_label">اشتراک سه ماهه : </string>
+    <string name="subscription_invoice_discount_label">مبلغ تخفیف : </string>
+    <string name="subscription_invoice_total_label">مبلغ نهایی پرداخت : </string>
+    <string name="subscription_list_title">اشتراک های ویدزی </string>
     <string name="activity_subscription_sub_title">در غیر این صورت می تونی روزانه به صورت رایگان   %1$s دقیقه کارتون ببینی</string>
     <string name="subscription_payment_failed_text">توی خرید اشتراکت مشکلی پیش اومده، اگر پول از حسابت کم شده طی 72 ساعت به کارتت بازگشت داده میشه.</string>
     <string name="subscription_payment_failed_status_message_text">متاسفانه در خرید اشتراک مشکلی پیش اومده!</string>
@@ -332,6 +340,7 @@
     <string name="dialog_need_premium_tittle_download">دانلود کارتون فقط با اشتراک ویژه</string>
     <string name="dialog_need_premium_tittle_resume_download">میتونی ادامه این کارتون رو دانلود کنی.</string>
     <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی، اونم بدون اینترنت؟</string>
+    <string name="home_banner_watch">تماشا</string>
 
     <!--foreground service -->
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
@@ -387,7 +396,9 @@
     <string name="activity_setting_usage_timer_header">سقف استفاده روزانه</string>
     <string name="setting_usage_timer_whole_time">سقف استفاده روزانه : %s ساعت</string>
     <string name="setting_usage_timer_remain_time"> %s ساعت</string>
+    <string name="setting_usage_timer_remain_today">باقی مانده امروز :</string>
     <string name="setting_usage_timer_is_coming">حواست باشه، فقط چند دقیقه از زمان قابل استقاده ات مونده ! </string>
+    <string name="setting_base_answer_hint">__  __ </string>
     <string name="activity_setting_timer_for_parent">برای پدرو مادرها</string>
     <string name="activity_setting_report_weekly_header">گزارش هفتگی </string>
     <string name="activity_setting_report_monthly_header">گزارش ماهانه </string>
@@ -397,6 +408,10 @@
     <string name="dialog_end_episode_freemium_title">سقف مشاهده رایگان مجموعه ها تمام شده</string>
     <string name="dialog_end_movie_freemium_title">سقف مشاهده رایگان سینمایی ها تمام شده</string>
     <string name="dialog_end_freemium_description">برای ادامه باید اشتراک بخری</string>
+    <string name="timer_finished_description">زمان مشاهده ات به پایان رسیده است ... </string>
+    <string name="timer_finished_extend_button">تمدید زمان استفاده</string>
+    <string name="timer_finished_exit_button">خروج از برنامه </string>
+    <string name="dialog_end_watch_prompt">برای مشاهده کارتون لطفا وارد شو</string>
 
 
     <!--edit profile -->
@@ -421,6 +436,7 @@
     <string name="activity_purchase_history_title">تاریخچه خرید اشتراک</string>
     <string name="activity_purchase_history_title_simple"><u>تاریخچه خرید اشتراک</u></string>
     <string name="activity_purchase_history_not_found">هنوز اشتراکی نخریدی !</string>
+    <string name="purchase_history_status_label">وضعیت</string>
     <string name="activity_purchase_from_date">" از تاریخ : "</string>
     <string name="activity_purchase_to_date">" تا تاریخ : "</string>
     <string name="activity_purchase_paid">"پرداخت شده : "</string>

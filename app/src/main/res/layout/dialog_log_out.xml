@@ -48,14 +48,12 @@
 
         <TextView
             android:id="@+id/dialogDescription"
-            style="@style/Text.Purple.Bold"
+            style="@style/Text.Purple.Bold.Regular"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_tiny"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:fontFamily="@font/pelak"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
             android:text="@string/dialog_logout_message"
             app:layout_constraintLeft_toLeftOf="parent"
@@ -82,9 +80,8 @@
 
         <TextView
             android:id="@+id/notYetTextView"
-            style="@style/Text.White.Bold"
-            android:text="الان نه "
-            android:textSize="@dimen/text_size_dialog"
+            style="@style/Text.White.Bold.Dialog"
+            android:text="@string/dialog_remember_me_btn"
             android:elevation="@dimen/elevation_level_6"
             app:layout_constraintRight_toRightOf="@id/btnAction"
             app:layout_constraintTop_toTopOf="@id/btnAction"
@@ -110,10 +107,8 @@
 
         <TextView
             android:id="@+id/logOutTextView"
-            style="@style/Text.White.Bold"
-            android:fontFamily="@font/pelak_bold"
+            style="@style/Text.White.Bold.Dialog"
             android:text="@string/activity_profile_log_out_title"
-            android:textSize="@dimen/text_size_dialog"
             android:elevation="@dimen/elevation_level_6"
             app:layout_constraintRight_toRightOf="@id/logOutButton"
             app:layout_constraintTop_toTopOf="@id/btnAction"
@@ -154,6 +149,4 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
 
