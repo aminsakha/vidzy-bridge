@@ -21,15 +21,11 @@
 
             <ir.vidzy.app.util.countDownTimer.AlignedTextView
                 android:id="@+id/backUpperText"
+                style="@style/Text.Countdown.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/pelak"
-                android:includeFontPadding="false"
-                android:lineSpacingExtra="0dp"
                 android:text="@string/layout_count_down_timer_preview"
-                android:textColor="@color/white"
-                android:textSize="25sp"
                 alignedtextview:alignment="2" />
         </FrameLayout>
 
@@ -40,15 +36,11 @@
 
             <ir.vidzy.app.util.countDownTimer.AlignedTextView
                 android:id="@+id/backLowerText"
+                style="@style/Text.Countdown.White.Bold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/pelak_bold"
-                android:includeFontPadding="false"
-                android:lineSpacingExtra="0dp"
                 android:text="@string/layout_count_down_timer_preview"
-                android:textColor="@color/white"
-                android:textSize="25sp"
                 alignedtextview:alignment="1" />
         </FrameLayout>
     </LinearLayout>
@@ -66,15 +58,11 @@
 
             <ir.vidzy.app.util.countDownTimer.AlignedTextView
                 android:id="@+id/frontUpperText"
+                style="@style/Text.Countdown.Black.Bold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/pelak_bold"
-                android:includeFontPadding="false"
-                android:lineSpacingExtra="0dp"
                 android:text="@string/layout_count_down_timer_preview"
-                android:textColor="@color/black"
-                android:textSize="25sp"
                 alignedtextview:alignment="2" />
         </FrameLayout>
 
@@ -85,15 +73,11 @@
 
             <ir.vidzy.app.util.countDownTimer.AlignedTextView
                 android:id="@+id/frontLowerText"
+                style="@style/Text.Countdown.Black.Bold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:fontFamily="@font/pelak_bold"
-                android:includeFontPadding="false"
-                android:lineSpacingExtra="0dp"
                 android:text="@string/layout_count_down_timer_preview"
-                android:textColor="@color/black"
-                android:textSize="25sp"
                 alignedtextview:alignment="1" />
         </FrameLayout>
     </LinearLayout>

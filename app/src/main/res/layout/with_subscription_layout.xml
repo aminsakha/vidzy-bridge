@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:clipToOutline="true"
@@ -56,27 +57,24 @@
 
     <TextView
         android:id="@+id/subscriptionName"
-        style="@style/Text.Purple.Bold"
+        style="@style/Text.Purple.Bold.XNormal"
         android:elevation="@dimen/elevation_level_2"
         android:paddingLeft="@dimen/margin_padding_small"
         android:paddingTop="@dimen/margin_padding_xSmall"
         android:paddingRight="@dimen/margin_padding_small"
-        android:text=" "
-        android:textSize="@dimen/text_size_xNormal"
+        tools:text="اشتراک ماهانه"
         app:layout_constraintRight_toRightOf="@id/purchaseHistoryTextView"
         app:layout_constraintTop_toBottomOf="@id/historySeparator" />
 
     <TextView
         android:id="@+id/purchaseState"
-        style="@style/Text.Purple.Bold"
+        style="@style/Text.Green.Bold.Small"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:paddingTop="@dimen/margin_padding_xSmall"
-        android:textSize="@dimen/text_size_small"
         android:paddingLeft="@dimen/margin_padding_small"
         android:elevation="@dimen/elevation_level_2"
         android:visibility="visible"
-        android:textColor="@color/green_500"
         android:text="@string/profile_activity_subscription_status_active"
         app:layout_constraintBottom_toBottomOf="@id/subscriptionName"
         app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"

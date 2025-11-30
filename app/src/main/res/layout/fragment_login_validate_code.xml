@@ -64,7 +64,6 @@
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
-            android:textSize="@dimen/text_size_normal"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/otpCodeView" />
@@ -94,7 +93,6 @@
             android:paddingRight="@dimen/margin_padding_small"
             android:paddingBottom="@dimen/margin_padding_xTiny"
             android:text="@string/dialog_update_profile_confirm_button"
-            android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent" />

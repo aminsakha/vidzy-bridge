@@ -53,7 +53,6 @@
             style="@style/Text.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:justificationMode="inter_word"
             android:layout_marginRight="@dimen/margin_padding_normal"
             android:layout_marginLeft="@dimen/margin_padding_normal"
@@ -78,7 +77,6 @@
             android:paddingLeft="@dimen/margin_padding_xSmall"
             android:paddingRight="@dimen/margin_padding_xSmall"
             android:text="@string/retry"
-            android:textSize="@dimen/text_size_dialog_txt"
             android:elevation="@dimen/elevation_level_5"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
@@ -88,6 +86,4 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
 

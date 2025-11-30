@@ -42,17 +42,14 @@
 
         <TextView
             android:id="@+id/dialogTitle"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.Bold.XNormal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:fontFamily="@font/pelak_bold"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
             android:text="@string/subscription_activity_scan_code"
-            android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btnClose" />
@@ -60,17 +57,14 @@
 
         <TextView
             android:id="@+id/planName"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.XXNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:fontFamily="@font/pelak"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
-            android:text="اشتراک شش ماهه"
-            android:textSize="@dimen/text_size_xxNormal"
+            tools:text="اشتراک شش ماهه"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
@@ -78,17 +72,14 @@
 
         <TextView
             android:id="@+id/planPrice"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.XXNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:fontFamily="@font/pelak"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
-            android:text="10 هزار تومان"
-            android:textSize="@dimen/text_size_xxNormal"
+            tools:text="10 هزار تومان"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/planName"
@@ -124,6 +115,5 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 

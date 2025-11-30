@@ -52,7 +52,6 @@
                         android:layout_height="match_parent"
                         android:elevation="1dp"
                         android:text="@string/collection_page_title"
-                        android:textSize="@dimen/text_size_normal"
                         android:paddingTop="@dimen/margin_padding_small"
                         android:paddingBottom="@dimen/margin_padding_small"
                         android:paddingLeft="@dimen/margin_padding_xNormal"

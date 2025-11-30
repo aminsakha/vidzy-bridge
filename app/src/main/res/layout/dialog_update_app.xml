@@ -49,22 +49,18 @@
 
         <TextView
             android:id="@+id/updateTitle"
-            style="@style/Text.Purple.Bold"
+            style="@style/Text.Purple.Bold.XXNormal"
             android:layout_width="match_parent"
-            android:gravity="center"
-            android:text="@string/dialog_update_app_default_title"
-            android:textSize="@dimen/text_size_xxNormal" />
+            android:text="@string/dialog_update_app_default_title" />
 
         <TextView
             android:id="@+id/updateDescription"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.Right"
             android:layout_width="match_parent"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            android:gravity="right"
             android:layout_marginTop="@dimen/margin_padding_normal"
-            android:text="@string/dialog_update_app_default_description"
-            android:textSize="@dimen/text_size_normal" />
+            android:text="@string/dialog_update_app_default_description" />
 
 
         <androidx.recyclerview.widget.RecyclerView

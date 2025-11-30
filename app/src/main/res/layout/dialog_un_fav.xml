@@ -49,17 +49,14 @@
 
         <TextView
             android:id="@+id/dialogDescription"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.Dialog"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_dialog"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:fontFamily="@font/pelak"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
             android:text="@string/activity_favourites_un_fav_description"
-            android:textSize="@dimen/text_size_dialog"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/videoImage"
@@ -85,9 +82,8 @@
 
         <TextView
             android:id="@+id/downloadTextView"
-            style="@style/Text.White.Bold"
+            style="@style/Text.White.Bold.Dialog"
             android:text="@string/activity_favourites_confirm_remove"
-            android:textSize="@dimen/text_size_dialog"
             android:elevation="@dimen/elevation_level_6"
             app:layout_constraintRight_toRightOf="@id/btnAction"
             app:layout_constraintTop_toTopOf="@id/btnAction"
@@ -115,6 +111,5 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 

@@ -25,8 +25,7 @@
 
     <TextView
         android:id="@+id/txtTitle"
-        style="@style/Text.White.Bold"
-        android:textSize="@dimen/text_size_xNormal"
+        style="@style/Text.White.Bold.XNormal"
         android:layout_marginLeft="@dimen/nodata_side_margin"
         android:paddingTop="@dimen/content_top_padding"
         android:gravity="center"

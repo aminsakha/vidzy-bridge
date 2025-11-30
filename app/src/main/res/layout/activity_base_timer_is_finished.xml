@@ -38,7 +38,7 @@
         app:layout_constraintTop_toTopOf="@+id/guideline"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        android:text="زمان مشاهده ات به پایان رسیده است ... "/>
+        android:text="@string/timer_finished_description"/>
 
     <TextView
         android:id="@+id/renewalButton"
@@ -47,9 +47,7 @@
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
-        android:fontFamily="@font/pelak_bold"
-        android:text="تمدید زمان استفاده"
-        android:textSize="@dimen/text_size_dialog"
+        android:text="@string/timer_finished_extend_button"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
@@ -63,9 +61,7 @@
         android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginLeft="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
-        android:fontFamily="@font/pelak_bold"
-        android:text="خروج از برنامه "
-        android:textSize="@dimen/text_size_dialog"
+        android:text="@string/timer_finished_exit_button"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent"

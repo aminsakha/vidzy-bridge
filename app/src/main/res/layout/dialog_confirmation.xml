@@ -35,17 +35,15 @@
 
     <TextView
         android:id="@+id/dialogDescription"
-        style="@style/Text.Purple"
+        style="@style/Text.Purple.XNormal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:gravity="center"
         android:orientation="vertical"
         android:paddingLeft="@dimen/margin_padding_large"
         android:paddingTop="@dimen/margin_padding_large"
         android:paddingRight="@dimen/margin_padding_large"
         android:paddingBottom="@dimen/dialog_content_bottom_padding"
-        android:textSize="@dimen/text_size_xNormal"
         tools:text="به همین زودی می خوای بری ؟"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
