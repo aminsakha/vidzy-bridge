@@ -22,25 +22,15 @@ internal fun User.toEntity(): UserEntity {
 }
 
 internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
-
-    var imagesGallery: List<String>? = null
-    var imagesGalleryTimes: List<String>? = null
-
-    imagesGalleryModels?.let {
-        imagesGallery = mutableListOf()
-        imagesGalleryTimes = mutableListOf()
-
-        for (model in imagesGalleryModels!!) {
-            (imagesGallery as MutableList<String>).add(model)
-        }
-    }
+    val imagesGallery = imagesGalleryModels?.toList()
+    val galleryTimes = imagesGalleryTimes?.toList()
 
     return DownloadStoryEntity(
         id = id,
         entityId = entityId,
         postId = postId,
         imagesGallery = imagesGallery,
-        imagesGalleryTimes = imagesGalleryTimes,
+        imagesGalleryTimes = galleryTimes,
         hasSubscription = hasSubscription,
         audioTitle = audioTitle,
         audioFile = audioFile,

@@ -49,25 +49,15 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
 }
 
 internal fun SingleStory.toPresentation(): StoryModel {
-
-    var imagesGallery: List<String>? = null
-    var imagesGalleryTimes: List<String>? = null
-
-    imagesGalleryModels?.let {
-        imagesGallery = mutableListOf()
-        imagesGalleryTimes = mutableListOf()
-
-        for (model in it) {
-            (imagesGallery as MutableList<String>).add(model)
-        }
-    }
+    val imagesGallery = imagesGalleryModels?.toList()
+    val galleryTimes = imagesGalleryTimes?.toList()
 
     return StoryModel(
         id = id,
         entityId = entityId,
         postId = postId,
         imagesGallery = imagesGallery,
-        imagesGalleryTimes = imagesGalleryTimes,
+        imagesGalleryTimes = galleryTimes,
         storyCollectionId = storyCollectionId,
         tags = tags,
         timelineId = timelineId,

@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
+private const val TAG = "StorySliderDebug"
 @HiltViewModel
 class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
@@ -45,6 +45,7 @@ class SingleStoryViewModel @Inject constructor(
     private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel() {
+
 
     lateinit var storyModel: StoryModel
     val story: MutableLiveData<StoryModel> = MutableLiveData()
@@ -115,7 +116,7 @@ class SingleStoryViewModel @Inject constructor(
 
     fun getStorySlides(): List<String>? = storyModel.imagesGallery
 
-    fun getStorySlidersTime(): List<String>? = storyModel.imagesGalleryTimes
+    fun getStorySlidersTime(): List<Int>? = storyModel.imagesGalleryTimes
 
     fun getStoryText(): String? = storyModel.text
 
@@ -162,6 +163,12 @@ class SingleStoryViewModel @Inject constructor(
 
     fun updateStory(storyModel: StoryModel) {
         this.storyModel = storyModel
+        Log.d(
+            TAG,
+            "updateStory: entityId=${storyModel.entityId}, " +
+                    "imagesGallery=${storyModel.imagesGallery?.size}, " +
+                    "imagesGalleryTimes=${storyModel.imagesGalleryTimes}"
+        )
         isStoryDownloaded()
         initSliderParameters()
         showSuggestedView.value = false
@@ -349,7 +356,7 @@ class SingleStoryViewModel @Inject constructor(
                     currentCalculatedPageNumber = times.size - 1
 
                     Log.d(
-                        "SLIDERR",
+                        TAG,
                         "current: $currentCalculatedPageNumber  next: $nextCalculatedPageNumber  " +
                                 "currentTime: $playerCurrentTime  nextTime: $nextSlideTime"
                     )
@@ -359,7 +366,7 @@ class SingleStoryViewModel @Inject constructor(
                     nextSlideTime = times[nextCalculatedPageNumber]
 
                     Log.d(
-                        "SLIDERR",
+                        TAG,
                         "current: $currentCalculatedPageNumber  next: $nextCalculatedPageNumber  " +
                                 "nextTime: $nextSlideTime"
                     )
@@ -505,11 +512,18 @@ class SingleStoryViewModel @Inject constructor(
 
     fun handleSliderItemsStartTimes(duration: Long, slideCount: Int) {
         if (duration > 0 && slideCount > 1 && sliderItemsStartTimes == null) {
+
             sliderItemsStartTimes =
                 evaluateSlidesStartTimes(
                     (duration / 1000).toInt(),
                     slideCount
                 )
+            Log.d(
+                TAG,
+                "handleSliderItemsStartTimes: durationMs=$duration, " +
+                        "slideCount=$slideCount, " +
+                        "startTimes=$sliderItemsStartTimes"
+            )
             calculateNextSlideTime(0)
         }
     }
@@ -524,7 +538,13 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun initSliderParameters() {
+        sliderItemsStartTimes = null
         initSlidersCountFlag()
+        Log.d(
+            TAG,
+            "initSliderParameters: hasSliderMoreThanOneSlide=$hasSliderMoreThanOneSlide, " +
+                    "imagesGallerySize=${storyModel.imagesGallery?.size}"
+        )
         setupSliderStartTimes()
     }
 
@@ -539,23 +559,51 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     fun setupSliderStartTimes() {
-        val galleryTimes = storyModel.imagesGalleryTimes
+        val slideCount = storyModel.imagesGallery?.size ?: return
+        if (slideCount <= 1) return
 
-        if (galleryTimes.isNullOrEmpty() || galleryTimes[0].isEmpty()) return
+        val rawDurations = getStorySlidersTime()
+        Log.d(
+            TAG,
+            "setupSliderStartTimes: slideCount=$slideCount, rawDurations=$rawDurations"
+        )
+        if (rawDurations.isNullOrEmpty()) return
 
-        val times = getStorySlidersTime() ?: return
+        val positiveDurations = rawDurations.filter { it > 0 }
+        Log.d(
+            TAG,
+            "setupSliderStartTimes: positiveDurations=$positiveDurations"
+        )
+        if (positiveDurations.isEmpty()) return
 
-        // Convert times to Int safely, sort them, and make a mutable list
-        val startTimes = times.map { it.toIntOrNull() ?: 0 }
-            .sorted()
-            .toMutableList()
-
-        // Ensure the first time is always 0
-        if (startTimes.isNotEmpty()) {
-            startTimes[0] = 0
+        val normalizedDurations = when {
+            positiveDurations.size == slideCount -> positiveDurations
+            positiveDurations.size > slideCount -> positiveDurations.take(slideCount)
+            else -> {
+                val mutableDurations = positiveDurations.toMutableList()
+                val lastDuration = mutableDurations.last()
+                repeat(slideCount - mutableDurations.size) {
+                    mutableDurations.add(lastDuration)
+                }
+                mutableDurations
+            }
         }
 
+        val startTimes = mutableListOf<Int>()
+        var accumulatedTime = 0
+        normalizedDurations.forEach { duration ->
+            startTimes.add(accumulatedTime)
+            accumulatedTime += duration
+        }
+
+        Log.d(
+            TAG,
+            "setupSliderStartTimes: normalizedDurations=$normalizedDurations, " +
+                    "startTimes=$startTimes"
+        )
+
         sliderItemsStartTimes = startTimes
+        calculateNextSlideTime(0)
     }
 
     fun handlePlaybackStateCompat(state: PlaybackStateCompat?) {

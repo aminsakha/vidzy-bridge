@@ -45,6 +45,7 @@ internal fun DownloadStoryEntity.toDomain(): SingleStory {
         entityId = entityId,
         postId = postId,
         imagesGalleryModels = imagesGallery,
+        imagesGalleryTimes = imagesGalleryTimes,
         storyCollectionId = storyCollectionId,
         episode = episode,
         tags = null,

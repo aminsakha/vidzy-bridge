@@ -19,7 +19,14 @@ data class StoryItem(
     val rate: Rate?,
     val userPostInfo: UserPostInfoItem?,
     val customFields: CustomFields?,
-    val imageGalleryIds: List<String>
+    val imageGalleryIds: List<String>,
+    val imageGallery: List<ImageGalleryItemDto>?
+)
+
+data class ImageGalleryItemDto(
+    val imageHash: String?,
+    val displayTime: Int?,
+    val order: Int?
 )
 
 data class TagTree(

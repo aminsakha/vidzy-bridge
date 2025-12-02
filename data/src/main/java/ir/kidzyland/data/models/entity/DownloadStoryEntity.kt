@@ -21,7 +21,7 @@ class DownloadStoryEntity(
 
     @TypeConverters(ImageGalleryConvertor::class)
     @ColumnInfo(name = "imagesGalleryTimes")
-    val imagesGalleryTimes: List<String>?,
+    val imagesGalleryTimes: List<Int>?,
 
     @ColumnInfo(name = "has_subscription")
     var hasSubscription: Boolean?,
