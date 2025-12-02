@@ -581,6 +581,10 @@
         <item name="android:paddingLeft">@dimen/margin_padding_large</item>
         <item name="android:paddingRight">@dimen/margin_padding_large</item>
         <item name="android:gravity">center</item>
+        <item name="elevation">@dimen/button_elevation_small</item>
+        <item name="cornerRadius">@dimen/primary_btn_corner_radius</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetTop">0dp</item>
     </style>
 
     <style name="MaterialButton">
@@ -740,7 +744,6 @@
         <item name="boxCollapsedPaddingTop">-5dp</item>
         <item name="android:paddingTop">@dimen/margin_padding_normal</item>
         <item name="android:textColorHint">@color/primary_color_purple_100</item>
-        <item name="hintTextColor">@color/primary_color_purple_100</item>
         <item name="android:gravity">right</item>
         <item name="endIconMode">custom</item>
         <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
@@ -751,6 +754,7 @@
         <item name="boxCornerRadiusBottomStart">@dimen/text_box_corner_radius</item>
         <item name="boxCornerRadiusTopStart">@dimen/text_box_corner_radius</item>
         <item name="boxStrokeWidth">1dp</item>
+        <item name="hintEnabled">false</item>
         <item name="boxStrokeWidthFocused">1dp</item>
     </style>
 
@@ -770,6 +774,7 @@
         <item name="android:textStyle">normal</item>
         <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
         <item name="android:inputType">textPersonName</item>
+        <item name="android:textColorHint">@color/primary_color_purple_100</item>
         <item name="android:textColor">@color/primary_color_purple_500</item>
         <item name="android:textSize">@dimen/text_size_xxNormal</item>
     </style>

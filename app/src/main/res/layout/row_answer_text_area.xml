@@ -9,7 +9,6 @@
         style="@style/TextInputBoxLayout.Answer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="@string/challenge_question_input_hilt_text"
         app:counterMaxLength="500"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -20,7 +19,12 @@
             style="@style/TextBoxInputEditText.Answer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="right"
+            android:hint="@string/challenge_question_input_hilt_text"
+            android:layoutDirection="rtl"
+            android:textAlignment="viewEnd"
             android:maxLength="500"
+            android:textDirection="rtl"
             android:minLines="7" />
 
     </com.google.android.material.textfield.TextInputLayout>

@@ -1,5 +1,4 @@
 [versions]
-
 coreKtx = "1.7.0"
 
 # UI
@@ -9,16 +8,8 @@ material = "1.12.0"
 # Paging
 paging = "3.3.6"
 
-# Skeleton
-skeleton = "1.0.0-beta01"
-shimmer = "0.5.0"
-agp = "8.11.0"
-kotlinGradlePlugin = "2.2.0"
-kotlin = "2.2.0"
-
 
 [libraries]
-
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 app-compat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
@@ -28,12 +19,5 @@ material = { group = "com.google.android.material", name = "material", version.r
 paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
 paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
 
-# Skeleton
-skeleton = { group = "com.ericktijerou.koleton", name = "koleton", version.ref = "skeleton" }
-shimmer = { group = "com.facebook.shimmer", name = "shimmer", version.ref = "shimmer" }
-kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlinGradlePlugin" }
-
 
 [plugins]
-android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

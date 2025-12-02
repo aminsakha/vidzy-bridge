@@ -22,35 +22,21 @@
         android:layout_width="0dp"
         android:layout_height="@dimen/progress_height"
         app:layout_constraintBottom_toBottomOf="@id/bgProgressView"
-        app:layout_constraintEnd_toStartOf="@+id/txtStartPercent"
-        app:layout_constraintStart_toEndOf="@+id/txtEndPercent"
+        app:layout_constraintEnd_toStartOf="@+id/txtEndPercent"
+        app:layout_constraintStart_toEndOf="@+id/guidelineLeft"
         app:layout_constraintTop_toTopOf="@+id/bgProgressView"
         app:pb_stroke_width="0dp" />
-
-    <TextView
-        android:id="@+id/txtStartPercent"
-        style="@style/Text.Purple"
-        android:layout_width="@dimen/challenge_percent_progress_text_width"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/margin_padding_tiny"
-        android:gravity="right"
-        android:text="0%"
-        app:layout_constraintBottom_toBottomOf="@id/answerProgressbar"
-        app:layout_constraintEnd_toStartOf="@id/guidelineRight"
-        app:layout_constraintStart_toEndOf="@+id/answerProgressbar"
-        app:layout_constraintTop_toTopOf="@+id/answerProgressbar" />
 
     <TextView
         android:id="@+id/txtEndPercent"
         style="@style/Text.Purple"
         android:layout_width="@dimen/challenge_percent_progress_text_width"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/margin_padding_tiny"
-        android:gravity="left"
+        android:layout_marginStart="@dimen/margin_padding_tiny"
+        android:gravity="right"
         app:layout_constraintBottom_toBottomOf="@id/answerProgressbar"
-        app:layout_constraintEnd_toStartOf="@+id/answerProgressbar"
-        app:layout_constraintHorizontal_chainStyle="spread_inside"
-        app:layout_constraintStart_toEndOf="@id/guidelineLeft"
+        app:layout_constraintEnd_toStartOf="@id/guidelineRight"
+        app:layout_constraintStart_toEndOf="@+id/answerProgressbar"
         app:layout_constraintTop_toTopOf="@+id/answerProgressbar"
         tools:text="70%" />
 

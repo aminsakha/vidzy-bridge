@@ -24,8 +24,8 @@ object DialogManager {
     fun showConfirmationDialog(
         context: Context?,
         message: String,
-        @StringRes positiveButtonText: Int? = null,
-        @StringRes negativeButtonText: Int? = null,
+        @StringRes positiveButtonTextRes: Int? = null,
+        @StringRes negativeButtonTextRes: Int? = null,
         onPositive: () -> Unit,
         onNegative: () -> Unit,
     ) {
@@ -34,8 +34,8 @@ object DialogManager {
                 context,
                 ConfirmationDialog().setValues(
                     message = message,
-                    positiveButtonTextRes = positiveButtonText,
-                    negativeButtonTextRes = negativeButtonText,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    negativeButtonTextRes = negativeButtonTextRes,
                     onPositive = onPositive,
                     onNegative = onNegative
                 ),
@@ -57,12 +57,21 @@ object DialogManager {
     }
 
     fun showInformationDialog(
-        context: Context?, message: String, onPositive: () -> Unit
+        context: Context?,
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        onDismiss: (() -> Unit)? = null,
+        onPositive: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                InformationDialog().setValues(message, onPositive),
+                InformationDialog().setValues(
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    onDismiss = onDismiss,
+                    onPositive = onPositive
+                ),
                 "InformationDialogFragment"
             )
         }
