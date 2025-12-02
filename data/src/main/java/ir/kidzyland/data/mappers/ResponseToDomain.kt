@@ -1,5 +1,6 @@
 package ir.kidzyland.data.mappers
 
+import android.util.Log
 import ir.kidzyland.data.models.response.BannerItem
 import ir.kidzyland.data.models.response.ChildLoginResponse
 import ir.kidzyland.data.models.response.DownloadDetailItemResponse
@@ -100,11 +101,39 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
 }
 
 internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStory {
+    val galleryImages = imageGallery
+        ?.takeIf { it.isNotEmpty() }
+        ?.let { items ->
+            val hasValidOrder = items.any { it.order != null }
+            val sortedItems = if (hasValidOrder) {
+                items.sortedBy { it.order ?: Int.MAX_VALUE }
+            } else {
+                items
+            }
+            sortedItems.mapNotNull { it.imageHash }.takeIf { hashes -> hashes.isNotEmpty() }
+        }
+
+    val galleryTimes = imageGallery
+        ?.sortedBy { it.order ?: Int.MAX_VALUE }
+        ?.mapNotNull { item ->
+            val displayTime = item.displayTime ?: return@mapNotNull null
+            if (displayTime > 0) displayTime else null
+        }
+        ?.takeIf { it.isNotEmpty() }
+
+    Log.d(
+        "ImageGalleryDebug",
+        "entityId=$entityId " +
+                "galleryImages=${galleryImages?.size} " +
+                "galleryTimes=$galleryTimes"
+    )
+
     return SingleStory(
         id = id?.toLong() ?: 0,
         entityId = entityId,
         postId = postId?.toLong(),
-        imagesGalleryModels = imageGalleryIds,
+        imagesGalleryModels = galleryImages ?: imageGalleryIds,
+        imagesGalleryTimes = galleryTimes,
         tags = null,
         timelineId = null,
         hasSubscription = true,

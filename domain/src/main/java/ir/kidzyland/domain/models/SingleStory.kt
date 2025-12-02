@@ -5,6 +5,7 @@ data class SingleStory(
     val entityId: Long,
     val postId: Long?,
     val imagesGalleryModels: List<String>?,
+    val imagesGalleryTimes: List<Int>?,
     val storyCollectionId: Long? = null,
     val tags: List<String>?,
     val timelineId: Long?,
