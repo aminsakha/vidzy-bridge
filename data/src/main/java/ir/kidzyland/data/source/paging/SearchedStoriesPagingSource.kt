@@ -34,7 +34,7 @@ class SearchedStoriesPagingSource(
         val currentPage = params.key ?: 1
         val offset = (currentPage - 1) * params.loadSize
 
-        val data = api.getAllProducts(
+        val data = api.searchStory(
             name = storyName,
             offset = offset,
             pageSize = params.loadSize

@@ -38,12 +38,11 @@ interface StoryApiService {
         @Query("storyId") storyId: Long
     ): GenericResponse<StoryItem>
 
-    @GET("api/product/all-products")
-    suspend fun getAllProducts(
+    @GET("api/product/search")
+    suspend fun searchStory(
         @Query("name") name: String? = null,
         @Query("offset") offset: Int = 0,
         @Query("size") pageSize: Int = 50,
-        @Query("tagTrees") tagTrees: List<String>? = null
     ): GenericResponse<StoryItem>
 
 
