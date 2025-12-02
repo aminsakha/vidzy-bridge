@@ -286,7 +286,6 @@
     <string name="subscription_navigate_after_7_second_text">بعد از ۷ ثانیه به ویدزی منتقل میشی </string>
     <string name="subscription_product_price_text" formatted="false">%s تومن</string>
 
-
     <!--grid video list activity -->
     <string name="favourites_title">. علاقه مندی ها</string>
     <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
@@ -475,13 +474,8 @@
     <string name="challenge_announcement_winner_date_text" formatted="false">برنده های این مسابقه روز %s اعلام میشه.</string>
     <string name="challenge_who_is_winner_title">میخوای بدونی کیا برنده شدن؟</string>
     <string name="challenge_show_winner_list_button_text">مشاهده برنده‌ها</string>
-    <string name="challenge_reminder_sms_button_text">بهم خبر بده</string>
-    <string name="challenge_reminder_sms_text">
-        اگر از این مسابقه ویدزی‌بازی جا موندی، هنوز فرصت داری توی دوره‌های بعدی مسابقه شرکت کنی.
-        \n
-        \n
-    اگر می‌خوای دوره بعدی رو از دست ندی، روی دکمه زیر کلیک کن تا چالش بعدی رو با پیامک بهت خبر بدیم.
-    </string>
+    <string name="challenge_reminder_sms_button_text">بعدی رو بهم خبر بده</string>
+    <string name="challenge_reminder_sms_text">اگر می‌خوای دوره بعدی رو از دست ندی، روی دکمه زیر کلیک کن تا چالش بعدی رو با پیامک بهت خبر بدیم.</string>
     <string name="challenge_next_question_button_text">بعدی</string>
     <string name="challenge_previous_question_button_text">قبلی</string>
     <string name="challenge_register_question_button_text">ارسال نهایی</string>
@@ -492,6 +486,8 @@
     <string name="challenge_back_to_last_state_dialog_text">میخوای از مسابقه خارج بشی؟ \n اگر خارج بشی باید از اول به سوال‌ها پاسخ بدی</string>
     <string name="challenge_negative_button_text">نه</string>
     <string name="challenge_film_number_text" formatted="false">فیلم شماره %s</string>
-
+    <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید  در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
+    <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
+    <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
 
 </resources>

@@ -133,6 +133,16 @@ class ChallengeActivity : BaseActivity() {
         vm.loading.observe(this) { isLoading ->
             binding.challengeLoading.changeState(isLoading)
         }
+
+        vm.hasUnverifiedChild.observe(this) { hasUnverified ->
+            if (hasUnverified)
+                showUnverifiedDialog()
+        }
+
+        vm.isChallengeExpired.observe(this) { hasEnded ->
+            if (hasEnded)
+                showEndChallengeDialog()
+        }
     }
 
     private fun showChallengeDetailFragment() {
@@ -185,8 +195,8 @@ class ChallengeActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.challenge_submit_answer_dialog_text),
-            positiveButtonText = R.string.challenge_submit_answer_positive_button_text,
-            negativeButtonText = R.string.challenge_negative_button_text,
+            positiveButtonTextRes = R.string.challenge_submit_answer_positive_button_text,
+            negativeButtonTextRes = R.string.challenge_negative_button_text,
             onPositive = {
                 vm.registerAnswer()
             },
@@ -198,12 +208,36 @@ class ChallengeActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.challenge_back_to_last_state_dialog_text),
-            positiveButtonText = R.string.challenge_back_to_last_state_positive_button_text,
-            negativeButtonText = R.string.challenge_negative_button_text,
+            positiveButtonTextRes = R.string.challenge_back_to_last_state_positive_button_text,
+            negativeButtonTextRes = R.string.challenge_negative_button_text,
             onPositive = {
                 vm.backToTheLastState()
             },
             onNegative = {}
+        )
+    }
+
+    private fun showUnverifiedDialog() {
+        DialogManager.showInformationDialog(
+            context = this@ChallengeActivity,
+            message = getString(R.string.challenge_has_unverified_dialog_text),
+            positiveButtonTextRes = R.string.challenge_has_unverified_button_text,
+            onPositive = {
+                openUrlInBrowser("https://zypod.ir/")
+            }
+        )
+    }
+
+    private fun showEndChallengeDialog() {
+        DialogManager.showInformationDialog(
+            context = this@ChallengeActivity,
+            message = getString(R.string.challenge_has_ended_text),
+            onPositive = {
+                finish()
+            },
+            onDismiss = {
+                finish()
+            }
         )
     }
 

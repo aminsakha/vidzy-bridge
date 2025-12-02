@@ -136,6 +136,26 @@ class VidzyProgressBar @JvmOverloads constructor(
         canvas.drawRoundRect(left, top, right, bottom, radius, radius, strokePaint)
     }
 
+    //ltr
+    private fun drawProgress(canvas: Canvas, radius: Float) {
+        if (progress <= 0f) return
+
+        val top = strokeWidth
+        val bottom = height - strokeWidth
+
+        val availableWidth = width - paddingStart - paddingEnd - strokeWidth * 2f
+
+        val left = paddingStart + strokeWidth
+        val right = left + availableWidth * progress
+
+        val drawRight = if (right - left < radius * 2) left + radius * 2 else right
+
+        val rect = RectF(left, top, drawRight, bottom)
+        canvas.drawRoundRect(rect, radius, radius, progressPaint)
+    }
+
+    /*
+   rtl
     private fun drawProgress(canvas: Canvas, radius: Float) {
         if (progress <= 0f) return
 
@@ -149,7 +169,7 @@ class VidzyProgressBar @JvmOverloads constructor(
 
         val rect = RectF(drawLeft, top, right, bottom)
         canvas.drawRoundRect(rect, radius, radius, progressPaint)
-    }
+    }*/
 
     fun getProgress(): Float = progress
 

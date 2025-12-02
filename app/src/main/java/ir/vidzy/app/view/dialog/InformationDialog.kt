@@ -1,9 +1,12 @@
 package ir.vidzy.app.view.dialog
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
+import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.gone
 
@@ -12,11 +15,22 @@ class InformationDialog : BaseDialog() {
 
     private var message: String? = null
     private lateinit var onPositive: () -> Unit
+    private var onDismiss: (() -> Unit)? = null
 
     private lateinit var binding: DialogConfirmationBinding
 
-    fun setValues(message: String, onPositive: () -> Unit): InformationDialog {
+    @StringRes
+    private var positiveButtonTextRes: Int? = null
+
+    fun setValues(
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = R.string.button_confirm_text,
+        onDismiss: (() -> Unit)?,
+        onPositive: () -> Unit,
+    ): InformationDialog {
         this.message = message
+        this.positiveButtonTextRes = positiveButtonTextRes
+        this.onDismiss = onDismiss
         this.onPositive = onPositive
         return this
     }
@@ -37,6 +51,9 @@ class InformationDialog : BaseDialog() {
         binding.dialogDescription.text = message
 
         binding.baseDialog.btnNegative.gone()
+        positiveButtonTextRes?.let {
+            binding.baseDialog.btnPositive.text = getString(it)
+        }
 
         showDialog(binding.dialogParent)
 
@@ -46,6 +63,11 @@ class InformationDialog : BaseDialog() {
             dismiss()
         }
 
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        onDismiss?.invoke()
     }
 
 }

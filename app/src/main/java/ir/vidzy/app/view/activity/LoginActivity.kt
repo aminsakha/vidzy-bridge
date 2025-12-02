@@ -258,8 +258,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.login_go_to_download_dialog_text),
-            positiveButtonText = R.string.login_go_to_download_positive_button_text,
-            negativeButtonText = R.string.login_go_to_download_negative_button_text,
+            positiveButtonTextRes = R.string.login_go_to_download_positive_button_text,
+            negativeButtonTextRes = R.string.login_go_to_download_negative_button_text,
             onPositive = { MainActivity.showDownloadPage(this) },
             onNegative = {}
         )

@@ -89,13 +89,16 @@ class ChallengeDetailFragment : BaseFragment() {
 
     }
 
-    private fun imageSlider(data: List<CarouselItem>) = with(binding.bannersList) {
+    private fun imageSlider(data: List<CarouselItem>) = with(binding) {
 
-        if (data.size <= 1)
-            showNavigationButtons = false
+        if (data.size <= 1) {
+            bannersList.showNavigationButtons = false
+            dotsIndicator.gone()
+        }
 
-        setData(data)
-        carouselListener = object : CarouselListener {
+        bannersList.setData(data)
+        dotsIndicator.initDots(data.size)
+        bannersList.carouselListener = object : CarouselListener {
 
             override fun onClick(position: Int, carouselItem: CarouselItem) {
                 context?.let { ctx ->
@@ -110,7 +113,7 @@ class ChallengeDetailFragment : BaseFragment() {
             }
         }
 
-        onScrollListener = object : CarouselListener, CarouselOnScrollListener {
+        bannersList.onScrollListener = object : CarouselListener, CarouselOnScrollListener {
             @SuppressLint("StringFormatMatches")
             override fun onScrollStateChanged(
                 recyclerView: RecyclerView,
@@ -124,6 +127,7 @@ class ChallengeDetailFragment : BaseFragment() {
                     R.string.challenge_film_number_text,
                     position + 1
                 )
+                dotsIndicator.setDotSelection(position)
             }
         }
 

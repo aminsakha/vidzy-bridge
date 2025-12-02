@@ -50,7 +50,7 @@
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
     <dimen name="margin_padding_xxxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">100dp</dimen>
-    <dimen name="margin_padding_xHuge">130dp</dimen>
+    <dimen name="margin_padding_xHuge">150dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
     <dimen name="margin_padding_promotion">10dp</dimen>
     <dimen name="dialog_try_again_padding">40dp</dimen>
@@ -315,7 +315,7 @@
     <dimen name="challenge_percent_progress_text_width">30dp</dimen>
     <dimen name="challenge_answer_button_stroke_width">2dp</dimen>
     <string name="challenge_question_image_ratio" translatable="false">296:140</string>
-    <dimen name="text_box_corner_radius">20dp</dimen>
+    <dimen name="text_box_corner_radius">8dp</dimen>
 
 
 </resources>

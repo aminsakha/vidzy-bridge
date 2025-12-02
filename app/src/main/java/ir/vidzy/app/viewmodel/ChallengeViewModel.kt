@@ -12,11 +12,13 @@ import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
 import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
 import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -27,6 +29,7 @@ class ChallengeViewModel @Inject constructor(
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
     private val registerAnswerUseCase: RegisterAnswerUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -53,6 +56,8 @@ class ChallengeViewModel @Inject constructor(
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
     var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
+    var hasUnverifiedChild: MutableLiveData<Boolean> = MutableLiveData(false)
+    var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
 
     private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
 
@@ -63,6 +68,8 @@ class ChallengeViewModel @Inject constructor(
         currentState.value == ChallengeState.CHALLENGE_DETAIL || currentState.value == ChallengeState.CHALLENGE_SUMMERY
 
     fun isChallengeQuestionState() = currentState.value == ChallengeState.CHALLENGE_QUESTIONS
+
+    fun isChallengeDetailState() = currentState.value == ChallengeState.CHALLENGE_DETAIL
 
     private fun changeState(newState: ChallengeState) {
         currentState.value?.let { lastStates.add(it) }
@@ -126,7 +133,26 @@ class ChallengeViewModel @Inject constructor(
             showChallengeSummery()
         } else {
             hasUserParticipatedInChallenge()
-            showChallengeDetail()
+            checkChallengeEndTime()
+        }
+    }
+
+    private fun checkChallengeEndTime() {
+        if (!isChallengeDetailState()) return
+
+        val targetTime = challengeDetail.value?.toDateTime ?: return
+
+        viewModelScope.launch {
+            while (true) {
+                val now = System.currentTimeMillis()
+
+                if (now >= targetTime) {
+                    isChallengeExpired.value = true
+                    break
+                }
+
+                delay(1000)
+            }
         }
     }
 
@@ -161,6 +187,7 @@ class ChallengeViewModel @Inject constructor(
 
                 }
             }
+            showChallengeDetail()
         }
     }
 
@@ -187,7 +214,26 @@ class ChallengeViewModel @Inject constructor(
                     challengeQuestions.value = data
                     singleChallengeQuestions.value = data.firstOrNull()
                     answers.clear()
-                    showChallengeQuestions()
+                    getAuthorizedChildren()
+                }
+
+                is Result.Error -> {
+                    stopLoading()
+                    handleError(result.error)
+                }
+            }
+        }
+    }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            when (val result =
+                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
+                is Result.Success -> {
+                    if (result.data.isEmpty())
+                        hasUnverifiedChild.value = true
+                    else
+                        showChallengeQuestions()
                 }
 
                 is Result.Error -> {
