@@ -153,7 +153,7 @@ class ChallengeFragment : BaseFragment() {
         challengeListNoData.setData(
             icon = R.drawable.bg_problem_purple,
             title = R.string.server_error_layout_description,
-            buttonText = R.string.dialog_download_try_again,
+            buttonText = R.string.Button_retry_text,
             buttonClickListener = { onTryAgainAction() }
         )
 

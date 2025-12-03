@@ -95,7 +95,6 @@ class MainViewModel @Inject constructor(
 
 
         //TODO has not been tested , so it was commented.
-//        getUsageSubscriptionStatus()
     }
 
 
@@ -509,4 +508,3 @@ class MainViewModel @Inject constructor(
         }
     }
 }
-

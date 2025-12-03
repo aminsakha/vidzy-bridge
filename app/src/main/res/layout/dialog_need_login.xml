@@ -55,7 +55,7 @@
                 android:layout_marginLeft="@dimen/margin_padding_normal"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:orientation="vertical"
-                android:text="@string/must_login_description"
+                android:text="@string/dialog_end_watch_prompt"
                 android:padding="@dimen/margin_padding_small"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

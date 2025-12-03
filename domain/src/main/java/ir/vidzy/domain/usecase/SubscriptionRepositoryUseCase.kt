@@ -1,7 +1,6 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.repository.ISubscriptionRepository
@@ -14,9 +13,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     fun getSubscriptionTimeEnds(): Long = iSubscriptionRepository.getSubscriptionTimeEnds()
 
-    fun getSubscriptionPlanPercentage(): Int =
-        iSubscriptionRepository.getSubscriptionPlanPercentage()
-
     fun subscriptionStatusIsConfirm(): Boolean = iSubscriptionRepository.subscriptionStatusIsConfirm()
 
     suspend fun updateSubscriptionStatus(): Result<Long> =
@@ -27,20 +23,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     suspend fun checkVoucher(voucherHash: String) =
         iSubscriptionRepository.checkVoucher(voucherHash)
-
-    suspend fun activeSubscriptionPlan(
-        selectedPlan: Subscription,
-        voucher: String,
-        redirectUri: String,
-        sendLinkToParent: Boolean
-    ) = iSubscriptionRepository.activeSubscriptionPlan(
-        selectedPlan.id,
-        voucher,
-        redirectUri,
-        sendLinkToParent
-    )
-
-    suspend fun activeFreeSubscriptionPlan() = iSubscriptionRepository.activeFreeSubscriptionPlan()
 
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
@@ -73,8 +55,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
         voucher: String
     ): String? = iSubscriptionRepository.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
 
-    fun getVoucher(): String? = iSubscriptionRepository.getVoucher()
-
     fun resetVoucherPref() = iSubscriptionRepository.resetVoucherPref()
 
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long> =
@@ -95,9 +75,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun checkAndActiveZypodCollaborationSubscription() =
         iSubscriptionRepository.checkAndActiveZypodCollaborationSubscription()
 //        Result.Success(true)
-
-    fun isZypodCollaborationSubscription() =
-        iSubscriptionRepository.isZypodCollaborationSubscription()
 
     fun getActiveSubscriptionOfUser(needUpdate: Boolean) =
         iSubscriptionRepository.getActiveSubscriptionOfUser(needUpdate)

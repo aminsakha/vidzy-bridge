@@ -218,7 +218,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             if (isFinished) {
                 videoPlayer?.pause()
                 binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
+                binding.usageTimerLockView.exitButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -417,11 +417,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         initializeControllerViewsForTv()
 
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            },
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
@@ -487,7 +484,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch {
-                        //                        delay(1000)
                         isAdVideo = false
                     }
 
@@ -661,7 +657,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
             )
             findViewById<LinearLayout>(R.id.playerHolder).gone()
             progressBar.hideScrubber(false)
-//            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             binding.lockController.show()
             binding.skippButton.show()
             shakeSkipButton()

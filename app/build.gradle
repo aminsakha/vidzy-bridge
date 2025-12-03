@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 5
 def versionMinor = 5
 def versionPatch = 0
-def versionDebug = 3
+def versionDebug = 4
 
 
 android {
@@ -231,9 +231,6 @@ dependencies {
     //myket in app billing
     myketImplementation deps.myket
 
-    //rx java adapter
-    implementation deps.rxjava_adapter
-
 
     //play store review
     implementation deps.play_store_review
@@ -243,7 +240,6 @@ dependencies {
     implementation deps.persian_date
 
     //slider
-    implementation deps.indicator
     implementation deps.slider
 
     implementation deps.qr_generator

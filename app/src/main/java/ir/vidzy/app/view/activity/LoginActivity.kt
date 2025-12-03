@@ -63,11 +63,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         binding.toolBar.titleTextView.text =
             resources.getText(R.string.layout_login_register_or_login)
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            },
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
@@ -259,7 +256,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             context = this,
             message = getString(R.string.login_go_to_download_dialog_text),
             positiveButtonTextRes = R.string.login_go_to_download_positive_button_text,
-            negativeButtonTextRes = R.string.login_go_to_download_negative_button_text,
+            negativeButtonTextRes = R.string.Button_retry_text,
             onPositive = { MainActivity.showDownloadPage(this) },
             onNegative = {}
         )

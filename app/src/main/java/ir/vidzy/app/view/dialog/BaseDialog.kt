@@ -73,7 +73,6 @@ open class BaseDialog : DialogFragment() {
         try {
             dialog?.let {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-//                it.window?.getAttributes().windowAnimations = R.style.DialogAnimation
             }
 
         } catch (e: Exception) {

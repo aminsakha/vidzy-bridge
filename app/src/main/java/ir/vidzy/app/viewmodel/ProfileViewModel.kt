@@ -357,14 +357,6 @@ class ProfileViewModel @Inject constructor(
         eventManager.openSubscriptionFromProfilePage()
     }
 
-    fun sendClickOnSetting() {
-        eventManager.clickOnSettingIconProfilePage()
-    }
-
-    fun sendClickOnSettingParent() {
-        eventManager.clickOnParentSettingIconProfilePage()
-    }
-
     fun clickOnMenuProfileEvent() {
         eventManager.clickOnMenuProfileEvent()
     }

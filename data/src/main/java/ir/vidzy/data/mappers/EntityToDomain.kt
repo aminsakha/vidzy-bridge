@@ -1,7 +1,7 @@
 package ir.vidzy.data.mappers
 
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponse
+import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
 
@@ -21,7 +21,7 @@ internal fun UserEntity.toDomain(isCached: Boolean): User {
 }
 
 
-internal fun ConfirmOtpForParentResponse.toEntity(mobileNumber: String?): UserEntity{
+internal fun ConfirmOtpForParentResponseDto.toEntity(mobileNumber: String?): UserEntity{
     return UserEntity(
         id = ssoId.toLong(),
         username = username,

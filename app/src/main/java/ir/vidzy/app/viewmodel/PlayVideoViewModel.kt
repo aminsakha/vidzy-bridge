@@ -17,9 +17,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -132,7 +130,7 @@ class PlayVideoViewModel @Inject constructor(
     private fun isUsingIranianIp() {
         if (isOnlinePlayer())
             viewModelScope.launch {
-                when (val result = ipAddressRepositoryUseCase.isUsingIranianIp()) {
+                when (val result = ipAddressRepositoryUseCase()) {
                     is Result.Success -> {
                         isUsingIranianIp.value = result.data
                     }
@@ -212,7 +210,6 @@ class PlayVideoViewModel @Inject constructor(
             when (val result =
                 videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
                 is Result.Success -> {
-//                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
                 }
 
@@ -552,7 +549,6 @@ class PlayVideoViewModel @Inject constructor(
                     sendEndAdsEvent(it)
                 }
                 viewModelScope.launch {
-//                            delay(1500)
                     isAdVideo = false
                 }
                 hlsStream.value = videoStream

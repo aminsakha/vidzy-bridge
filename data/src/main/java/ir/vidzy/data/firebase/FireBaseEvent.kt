@@ -10,16 +10,12 @@ import ir.vidzy.data.BuildConfig
 import ir.vidzy.domain.model.ProductType
 import javax.inject.Inject
 
-/**
- * Send event to Firebase and Metrix
- */
 class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
         private const val ANALYTICS_EVENTS = "Events"
 
         private const val FIREBASE_OPEN_APP_LOGIN_MODE = "click_on_login_button"
         private const val FIREBASE_LOGIN_DEPENDENT_USER = "login_dependent_user"
-        private const val FIREBASE_SIGNUP_DEPENDENT_USER = "signup_dependent_user"
         private const val FIREBASE_PLAY_VIDEO = "play_video"
         private const val FIREBASE_CLICK_ON_PLAY_VIDEO_BUTTON = "click_on_play_video_button"
         private const val FIREBASE_VIDEO_ERROR = "play_video_error"
@@ -39,7 +35,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_FAVE = "click_on_fave_button"
         private const val FIREBASE_CLICK_ON_SHARE = "click_on_share_button"
         private const val FIREBASE_CLICK_ON_VIDEO = "click_on_video"
-        private const val FIREBASE_CLICK_ON_VIDEO_SEARCH_PAGE = "click_on_video_search_page"
         private const val FIREBASE_SELECT_SUBSCRIPTION_TO_BUY = "select_subscription_to_buy"
         private const val FIREBASE_FAILED_PAYMENTS = "failed_payments"
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
@@ -54,8 +49,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_SWITCH_ACCOUNT = "click_on_switch_account"
         private const val FIREBASE_CHILD_SWITCHED_SUCCESSFUL = "child_switch_successful"
         private const val FIREBASE_SEND_OTP_CODE = "send_OTP_code"
-        private const val FIREBASE_ENTER_SEARCH_ACTIVITY = "enter_search_activity"
-        private const val FIREBASE_ENTER_FAVOURITE_ACTIVITY = "enter_favourite_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY = "enter_collection_activity"
         private const val FIREBASE_ENTER_COLLECTION_ACTIVITY_BANNER =
             "enter_collection_activity_banner"
@@ -71,7 +64,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUBSCRIPTION_IS_NOT_SUCCESSFUL = "payment_not_successful"
         private const val FIREBASE_HOME_SCREEN_END_LIST = "home_screen_end_list"
         private const val FIREBASE_COLLECTION_SCREEN_END_LIST = "collection_screen_end_list"
-        private const val FIREBASE_CHARACTERS_LIST_END_LIST = "characters_list_end_list"
         private const val FIREBASE_ENTER_CHARACTER_DATA_ACTIVITY = "enter_data_character_activity"
         private const val FIREBASE_CLICK_ON_HOME_BANNER = "click_on_home_banner"
         private const val FIREBASE_SCROLLED_TO_END_HOME_BANNER_LIST = "home_banner_end_list"
@@ -111,11 +103,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_SKIPP_ADS_SINGLE_PAGE = "click_on_skipp_ads_single_page"
         private const val FIREBASE_CLICK_ON_ADS_LINK_SINGLE_PAGE = "click_on_ads_link_single_page"
         private const val FIREBASE_END_ADS_SINGLE_PAGE = "end_ads_single_page"
-        private const val FIREBASE_CLICK_ON_SEARCH_ICON_HOME_PAGE = "click_on_search_icon_home_page"
-        private const val FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE =
-            "click_on_search_box_single_page"
-        private const val FIREBASE_VOICE_SEARCH_KEYWORD =
-            "voice_search_keyword"
         private const val FIREBASE_CLICK_ON_YES_PREMIUM_TIME_DIALOG =
             "click_on_yes_premium_time_dialog"
         private const val FIREBASE_CLICK_ON_NO_PREMIUM_TIME_DIALOG =
@@ -141,36 +128,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUCCESS_OTP_EVENT = "success_confirm_otp"
         private const val FIREBASE_GET_CHILDREN = "success_get_children"
         private const val FIREBASE_ENTER_PROFILE_PAGE = "enter_profile_page"
-        private const val FIREBASE_CLICK_ON_COLLECTION_FREEMIUM_DIALOG =
-            "click_on_collection_freemium_dialog"
-        private const val FIREBASE_CLICK_ON_FILM_FREEMIUM_DIALOG = "click_on_film_freemium_dialog"
-        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_EPISODE_FREEMIUM_DIALOG =
-            "click_buy_sub_finish_ep_freemium_dlg"
-        private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_FILM_FREEMIUM_DIALOG =
-            "click_buy_sub_finish_film_freemium_dlg"
 
-        //setting
-        private const val FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE =
-            "click_on_setting_icon_profile_page"
-        private const val FIREBASE_CLICK_ON_PARENT_SETTING_ICON_PROFILE_PAGE =
-            "click_parent_setting_icn_profile_page"
-        private const val FIREBASE_SHOW_ENTER_PASS_DIALOG =
-            "show_enter_pass_dialog"
-        private const val FIREBASE_WRONG_PASS_MULTIPLE_SETTING_PAGE =
-            "wrong_pass_multiple_setting_page"
-        private const val FIREBASE_CORRECT_PASS_MULTIPLE_SETTING_PAGE =
-            "correct_pass_multiple_setting_page"
-        private const val FIREBASE_WRONG_PASS_CUSTOM_SETTING_PAGE = "wrong_pass_custom_setting_page"
-        private const val FIREBASE_CORRECT_PASS_CUSTOM_SETTING_PAGE =
-            "correct_pass_custom_setting_page"
-        private const val FIREBASE_CLICK_ON_REPORT_ICON_SETTING_PAGE =
-            "click_on_report_icon_setting_page"
-        private const val FIREBASE_CLICK_ON_SET_PASS_ICON_SETTING_PAGE =
-            "click_on_set_pass_icon_setting_page"
-        private const val FIREBASE_CLICK_ON_TIMER_ICON_SETTING_PAGE =
-            "click_on_timer_icon_setting_page"
-        private const val FIREBASE_CLICK_ON_SAVE_REPORT_SETTING_PAGE =
-            "click_on_save_report_setting_page"
         private const val FIREBASE_VOICE_SEARCH_MOVIES_PAGE =
             "voice_search_movies_page"
         private const val FIREBASE_VOICE_SEARCH_HOME_PAGE =
@@ -195,16 +153,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             "click_on_serial_home_page"
         private const val FIREBASE_CLICK_ON_MOVIE_HOME =
             "click_on_movie_home_page"
-        private const val FIREBASE_CLICK_ON_SAVE_PASS_SETTING_PAGE =
-            "click_on_save_pass_setting_page"
-        private const val FIREBASE_CLICK_ON_SAVE_TIMER_SETTING_PAGE =
-            "click_on_save_timer_setting_page"
         private const val FIREBASE_SHOW_FINISH_TIMER_DIALOG = "show_finish_timer_dialog"
         private const val FIREBASE_CLICK_ON_MENU_PROFILE = "click_on_menu_in_profile"
         private const val FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG = "click_on_exit_timer_dialog"
-        private const val FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG = "click_on_renewal_timer_dialog"
-        private const val FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD =
-            "click_on_forget_password_setting_page"
         private const val FIREBASE_CLICK_ON_EPISODE =
             "click_on_episode"
         private const val FIREBASE_CLICK_ON_MOVIE_MOVIES_PAGE =
@@ -231,7 +182,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         // AdTrace
         private const val ADTRACE_OPEN_APP_LOGIN_MODE = "1zl7ea"
         private const val ADTRACE_LOGIN_DEPENDENT_USER = "0yftu2"
-        private const val ADTRACE_SIGNUP_DEPENDENT_USER = "ju8n7s"
         private const val ADTRACE_PLAY_VIDEO = "mvc3jq"
         private const val ADTRACE_VIDEO_ERROR = "wv5jz5"
         private const val ADTRACE_VIDEO_END = "yrh0xy"
@@ -273,32 +223,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_ENTER_PROFILE_PAGE)
     }
 
-    fun clickOnCollectionFreemiumDialog() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_collection_freemium_dialog")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_COLLECTION_FREEMIUM_DIALOG)
-    }
-
-
-    fun clickOnBuySubFreemiumDialogFilmFinished() {
-        Logger.d(ANALYTICS_EVENTS, "click_buy_sub_finish_film_freemium_dlg")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_FILM_FREEMIUM_DIALOG)
-    }
-
-    fun clickOnFilmFreemiumDialog() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_film_freemium_dialog")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_FILM_FREEMIUM_DIALOG)
-    }
-
-    fun clickOnBuySubFreemiumDialogEpisodeFinished() {
-        Logger.d(ANALYTICS_EVENTS, "click_buy_sub_finish_ep_freemium_dlg")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_FINISH_EPISODE_FREEMIUM_DIALOG)
-    }
-
-    fun clickOnForgetPassword() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_forget_password_setting_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_FORGET_PASSWORD_SETTING_PASSWORD)
-
-    }
 
     fun clickOnEpisode(name: String) {
         Logger.d(ANALYTICS_EVENTS, "click_on_episode")
@@ -318,11 +242,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     }
 
-    fun clickOnRenewalTimerDialog() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_renewal_timer_dialog")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_RENEWAL_TIMER_DIALOG)
-    }
-
     fun clickOnExitTimerDialog() {
         Logger.d(ANALYTICS_EVENTS, "click_on_exit_timer_dialog")
         sendFirebaseEvent(FIREBASE_CLICK_ON_EXIT_TIMER_DIALOG)
@@ -336,27 +255,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun clickOnMenuProfileEvent() {
         Logger.d(ANALYTICS_EVENTS, "click_on_menu_in_profile")
         sendFirebaseEvent(FIREBASE_CLICK_ON_MENU_PROFILE)
-    }
-
-    fun clickOnSaveTimerButton(hour: String) {
-        Logger.d(ANALYTICS_EVENTS, "click_on_save_timer_setting_page")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, hour)
-        }
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_TIMER_SETTING_PAGE, bundle)
-    }
-
-    fun clickOnSavePasswordButton() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_save_pass_setting_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_PASS_SETTING_PAGE)
-    }
-
-    fun clickOnSaveReportButton(reportType: String) {
-        Logger.d(ANALYTICS_EVENTS, "click_on_save_report_setting_page")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, reportType)
-        }
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SAVE_REPORT_SETTING_PAGE, bundle)
     }
 
     fun clickOnSerialSearchedSerialPageEvent(name: String) {
@@ -454,59 +352,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             putString(FirebaseAnalytics.Param.ITEM_NAME, name)
         }
         sendFirebaseEvent(FIREBASE_CLICK_ON_MOVIE_HOME, bundle)
-    }
-
-    fun clickOnTimerIcon() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_timer_icon_setting_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_TIMER_ICON_SETTING_PAGE)
-    }
-
-    fun clickOnSetPasswordIcon() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_set_pass_icon_setting_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SET_PASS_ICON_SETTING_PAGE)
-    }
-
-    fun clickOnReportIcon() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_report_icon_setting_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_REPORT_ICON_SETTING_PAGE)
-    }
-
-    fun correctPasswordCustomSettingPage() {
-        Logger.d(ANALYTICS_EVENTS, "correct_pass_custom_setting_page")
-        sendFirebaseEvent(FIREBASE_CORRECT_PASS_CUSTOM_SETTING_PAGE)
-    }
-
-    fun wrongPasswordCustomSettingPage() {
-        Logger.d(ANALYTICS_EVENTS, "wrong_pass_custom_setting_page")
-        sendFirebaseEvent(FIREBASE_WRONG_PASS_CUSTOM_SETTING_PAGE)
-    }
-
-    fun correctPasswordMultipleSettingPage() {
-        Logger.d(ANALYTICS_EVENTS, "correct_pass_multiple_setting_page")
-        sendFirebaseEvent(FIREBASE_CORRECT_PASS_MULTIPLE_SETTING_PAGE)
-    }
-
-    fun wrongPasswordMultipleSettingPage() {
-        Logger.d(ANALYTICS_EVENTS, "wrong_pass_multiple_setting_page")
-        sendFirebaseEvent(FIREBASE_WRONG_PASS_MULTIPLE_SETTING_PAGE)
-    }
-
-    fun showEnterPasswordDialog(dialogType: String) {
-        Logger.d(ANALYTICS_EVENTS, "show_enter_pass_dialog")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, dialogType)
-        }
-        sendFirebaseEvent(FIREBASE_SHOW_ENTER_PASS_DIALOG, bundle)
-    }
-
-    fun clickOnSettingIconProfilePage() {
-        Logger.d(ANALYTICS_EVENTS, "click_on_setting_icon_profile_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SETTING_ICON_PROFILE_PAGE)
-    }
-
-    fun clickOnParentSettingIconProfilePage() {
-        Logger.d(ANALYTICS_EVENTS, "click_parent_setting_icn_profile_page")
-        sendFirebaseEvent(FIREBASE_CLICK_ON_PARENT_SETTING_ICON_PROFILE_PAGE)
     }
 
     fun sendDownloadStart(title: String) {
@@ -609,20 +454,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_CLICK_ON_NO_PREMIUM_DOWNLOAD_DIALOG)
     }
 
-
-    fun clickOnSearchBoxSearchPage(name: String) {
-        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_BOX_SINGLE_PAGE, bundle)
-    }
-
-    fun sendVoiceSearchKeyWord(name: String) {
-        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, name) }
-        sendFirebaseEvent(FIREBASE_VOICE_SEARCH_KEYWORD, bundle)
-    }
-
-    fun clickOnSearchIconHomePage() {
-        sendFirebaseEvent(FIREBASE_CLICK_ON_SEARCH_ICON_HOME_PAGE)
-    }
 
     fun endAdsSinglePage(videoHash: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, videoHash) }
@@ -797,22 +628,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(FIREBASE_SUBSCRIPTION_IS_BOUGHT)
     }
 
-    fun enterSearchActivity() {
-        sendFirebaseEvent(FIREBASE_ENTER_SEARCH_ACTIVITY)
-    }
-
-    fun enterFavouriteActivity() {
-        sendFirebaseEvent(FIREBASE_ENTER_FAVOURITE_ACTIVITY)
-    }
-
     fun loginAsDependentUser() {
         sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)
         sendAdTraceEvent(ADTRACE_LOGIN_DEPENDENT_USER)
-    }
-
-    fun signupAsDependentUser() {
-        sendFirebaseEvent(FIREBASE_SIGNUP_DEPENDENT_USER)
-        sendAdTraceEvent(ADTRACE_SIGNUP_DEPENDENT_USER)
     }
 
     fun clickOnAboutUs() {
@@ -943,20 +761,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
 
-    fun clickOnVideoSearchPage(title: String, type: ProductType) {
-        val videoType = if (type == ProductType.Film) "film" else "episode"
-
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putString(FirebaseAnalytics.Param.ITEM_ID, videoType)
-        }
-        sendFirebaseEvent(FIREBASE_CLICK_ON_VIDEO_SEARCH_PAGE, bundle)
-
-        val hashMap = HashMap<String, String>()
-        hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        sendAdTraceEvent(ADTRACE_CLICK_ON_VIDEO, hashMap)
-    }
-
     fun selectSubscriptionToBuy() {
         sendFirebaseEvent(FIREBASE_SELECT_SUBSCRIPTION_TO_BUY)
         sendAdTraceEvent(ADTRACE_SELECT_SUBSCRIPTION_TO_BUY)
@@ -1015,10 +819,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun enterCharacterDataActivity(characterName: String) {
         val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, characterName) }
         sendFirebaseEvent(FIREBASE_ENTER_CHARACTER_DATA_ACTIVITY, bundle)
-    }
-
-    fun charactersListEndList() {
-        sendFirebaseEvent(FIREBASE_CHARACTERS_LIST_END_LIST)
     }
 
     fun clickOnHomeBannerEvent(parameter: String) {

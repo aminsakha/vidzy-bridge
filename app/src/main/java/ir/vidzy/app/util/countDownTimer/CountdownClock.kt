@@ -33,7 +33,7 @@ class CountDownClock : LinearLayout {
         attrs,
         defStyleAttr
     ) {
-        View.inflate(context, R.layout.view_simple_clock, this)
+        inflate(context, R.layout.view_simple_clock, this)
 
 
         attrs?.let {
@@ -55,7 +55,7 @@ class CountDownClock : LinearLayout {
             setDigitDividerColor(digitDividerColor ?: 0)
             val digitSplitterColor =
                 typedArray?.getColor(R.styleable.CountDownClock_digitSplitterColor, 0)
-            setDigitSplitterColor(digitSplitterColor ?: 0)
+
 
             val digitTextColor = typedArray?.getColor(R.styleable.CountDownClock_digitTextColor, 0)
             setDigitTextColor(digitTextColor ?: 0)
@@ -63,14 +63,9 @@ class CountDownClock : LinearLayout {
             val digitTextSize =
                 typedArray?.getDimension(R.styleable.CountDownClock_digitTextSize, 0f)
             setDigitTextSize(digitTextSize ?: 0f)
-            setSplitterDigitTextSize(digitTextSize ?: 0f)
 
             val digitPadding = typedArray?.getDimension(R.styleable.CountDownClock_digitPadding, 0f)
             setDigitPadding(digitPadding?.toInt() ?: 0)
-
-            val splitterPadding =
-                typedArray?.getDimension(R.styleable.CountDownClock_splitterPadding, 0f)
-            setSplitterPadding(splitterPadding?.toInt() ?: 0)
 
             val halfDigitHeight =
                 typedArray?.getDimensionPixelSize(R.styleable.CountDownClock_halfDigitHeight, 0)
@@ -312,18 +307,6 @@ class CountDownClock : LinearLayout {
         binding.secondDigitSecond.binding.digitDivider.setBackgroundColor(dividerColor)
     }
 
-    private fun setDigitSplitterColor(digitsSplitterColor: Int) {
-        if (digitsSplitterColor != 0) {
-            //  digitsSplitter.setTextColor(digitsSplitterColor)
-        } else {
-            // digitsSplitter.setTextColor(ContextCompat.getColor(context, R.color.transparent))
-        }
-    }
-
-    private fun setSplitterDigitTextSize(digitsTextSize: Float) {
-        //digitsSplitter.setTextSize(TypedValue.COMPLEX_UNIT_PX, digitsTextSize)
-    }
-
     private fun setDigitPadding(digitPadding: Int) {
 
         binding.firstDigitDays.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
@@ -336,10 +319,6 @@ class CountDownClock : LinearLayout {
         binding.secondDigitMinute.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
         binding.firstDigitSecond.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
         binding.secondDigitSecond.setPadding(digitPadding, digitPadding, digitPadding, digitPadding)
-    }
-
-    private fun setSplitterPadding(splitterPadding: Int) {
-        //digitsSplitter.setPadding(splitterPadding, 0, splitterPadding, 0)
     }
 
     private fun setDigitTextColor(digitsTextColor: Int) {
@@ -787,46 +766,9 @@ class CountDownClock : LinearLayout {
     // Listeners
     ////////////////
 
-    fun setCountdownListener(countdownListener: CountdownCallBack) {
-        this.countdownListener = countdownListener
-    }
-
     interface CountdownCallBack {
         fun countdownAboutToFinish()
         fun countdownFinished()
     }
-
-
-    fun pauseCountDownTimer() {
-        countDownTimer?.cancel()
-    }
-
-    fun resumeCountDownTimer() {
-        startCountDown(milliLeft)
-    }
-
-
-    fun setCustomTypeface(typeface: Typeface) {
-        binding.firstDigitDays.setTypeFace(typeface)
-        binding.firstDigitDays.setTypeFace(typeface)
-        binding.secondDigitDays.setTypeFace(typeface)
-        binding.secondDigitDays.setTypeFace(typeface)
-        binding.thirdDigitDays.setTypeFace(typeface)
-        binding.thirdDigitDays.setTypeFace(typeface)
-        binding.firstDigitHours.setTypeFace(typeface)
-        binding.firstDigitHours.setTypeFace(typeface)
-        binding.secondDigitHours.setTypeFace(typeface)
-        binding.secondDigitHours.setTypeFace(typeface)
-        binding.firstDigitMinute.setTypeFace(typeface)
-        binding.firstDigitMinute.setTypeFace(typeface)
-        binding.secondDigitMinute.setTypeFace(typeface)
-        binding.secondDigitMinute.setTypeFace(typeface)
-        binding.firstDigitSecond.setTypeFace(typeface)
-        binding.firstDigitSecond.setTypeFace(typeface)
-        binding.secondDigitSecond.setTypeFace(typeface)
-        binding.secondDigitSecond.setTypeFace(typeface)
-
-    }
-
 
 }

@@ -2,7 +2,7 @@ package ir.vidzy.data.extensions
 
 import androidx.paging.PagingSource
 import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.model.response.adapter.ResponseError
+import ir.vidzy.data.model.response.adapter.ResponseErrorDto
 import ir.vidzy.domain.base.Error
 
 /**
@@ -41,7 +41,7 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
 
         is NetworkResponse.NetworkError -> PagingSource.LoadResult.Error(Error.Internet)
         is NetworkResponse.ApiError -> {
-            val errorMessage = (this.body as? ResponseError)?.getErrorMessage() ?: "Unknown error"
+            val errorMessage = (this.body as? ResponseErrorDto)?.getErrorMessage() ?: "Unknown error"
             PagingSource.LoadResult.Error(Error.ServerError(errorMessage))
         }
 

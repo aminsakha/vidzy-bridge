@@ -3,16 +3,14 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
+import ir.vidzy.domain.usecase.GetCharacterDataListUseCase
 import ir.vidzy.domain.usecase.GetVideoListByTagUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -20,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class VideoGridListViewModel @Inject constructor(
-    private val characterRepositoryUseCase: CharacterRepositoryUseCase,
+    private val getCharacterDataListUseCase: GetCharacterDataListUseCase,
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val getVideoListByTagUseCase: GetVideoListByTagUseCase,
     private val eventManager: EventManager
@@ -83,7 +81,7 @@ class VideoGridListViewModel @Inject constructor(
             val response = when (activityType.value) {
 
                 ActivityType.CHARACTER_DATA -> {
-                    characterRepositoryUseCase.getCharacterDataList(characterName, videosPageNum)
+                    getCharacterDataListUseCase(characterName, videosPageNum)
                 }
 
                 ActivityType.SEASON_DATA -> {

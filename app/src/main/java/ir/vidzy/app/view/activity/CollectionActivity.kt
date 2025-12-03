@@ -96,11 +96,8 @@ class CollectionActivity : BaseActivity() {
             getString(R.string.collection_page_edit_text_hint)
 
         initializeUsageTimerLocker(
-            binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            }, onExitClick = {
+            onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
 
@@ -260,7 +257,7 @@ class CollectionActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
+                binding.usageTimerLockView.exitButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -342,11 +339,6 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.noVideosFound.observe(this) {
-/*            if (it) {
-                binding.collectionNoData?.unFade()
-            } else {
-                binding.collectionNoData?.fade()
-            }*/
         }
     }
 
@@ -360,38 +352,12 @@ class CollectionActivity : BaseActivity() {
 
 
     private fun hideEmptyState() {
-//        binding.collectionNoData?.hide()
     }
 
     private fun showServerEmptyState() {
-        /*        binding.collectionNoData?.setData(
-                    R.drawable.bg_server_error_fullscreen,
-                    R.string.error_server_timeout,
-                    R.string.retry, backClickListener = {
-                        finish()
-                    }, buttonClickListener = {
-                        hideEmptyState()
-                        viewModel.getAllSerials()
-                    })
-
-                binding.collectionNoData?.show()*/
     }
 
     private fun initializeBannerUi() {
-        // scroll smoothly
-/*        lifecycleScope.launch(Dispatchers.Main) {
-            try {
-                delay(300)
-                binding.appBarLayout?.setExpanded(false)
-                delay(700)
-                binding.appBarLayout?.setExpanded(true)
-
-            } catch (e: Exception) {
-                e.message?.let {
-                    Logger.d(it)
-                }
-            }
-        }*/
     }
 
 

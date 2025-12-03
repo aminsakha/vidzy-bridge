@@ -232,20 +232,16 @@ object DialogManager {
 
     fun showProfileMoreOptions(
         context: Context,
-        onSettingClick: () -> Unit,
         onLogOutClick: () -> Unit,
         onAboutUsClick: () -> Unit,
-        onPrivacyClick: () -> Unit,
-        onCloseClick: () -> Unit
+        onPrivacyClick: () -> Unit
     ) {
         showDialogFragment(
             context,
             ProfileMoreOptionDialog().setValues(
-                onSettingClick,
                 onLogOutClick,
                 onAboutUsClick,
-                onPrivacyClick,
-                onCloseClick
+                onPrivacyClick
             ),
             "showProfileMoreOptions"
         )

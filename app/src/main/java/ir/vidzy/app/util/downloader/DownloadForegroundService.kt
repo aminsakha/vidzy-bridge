@@ -417,7 +417,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
     private fun buildErrorNotification(download: Download): NotificationModel {
         val notificationId = (10000..99999).random().toLong()
-        val title = getString(R.string.foreground_download_error_notification)
+        val title = getString(R.string.foreground_download_error)
         val body = download.tag.orEmpty()
 
         return NotificationModel(

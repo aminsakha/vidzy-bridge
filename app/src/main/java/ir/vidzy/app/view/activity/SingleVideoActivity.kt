@@ -164,11 +164,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
         initializeUsageTimerLocker(
-            binding.usageTimerLockView.renewalButton,
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            },
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
@@ -264,7 +260,7 @@ class SingleVideoActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
+                binding.usageTimerLockView.exitButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }

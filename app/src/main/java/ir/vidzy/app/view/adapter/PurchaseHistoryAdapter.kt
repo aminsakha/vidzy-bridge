@@ -68,7 +68,7 @@ class PurchaseHistoryAdapter(
                     buildString {
                         append(binding.root.context.getString(R.string.activity_purchase_paid))
                         append(purchaseHistory.priceAfterCountToman.toString())
-                        append(binding.root.context.getString(R.string.activity_purchase_toman))
+                        append(binding.root.context.getString(R.string.subscription_activity_toman))
                     }
             } ?: run { binding.priceAfterDiscountTextView.gone() }
             if (purchaseHistory.isZypodCollaborationSubscription()) {

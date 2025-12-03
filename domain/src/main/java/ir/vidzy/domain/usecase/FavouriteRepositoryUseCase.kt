@@ -17,9 +17,6 @@ class FavouriteRepositoryUseCase @Inject constructor(private val iFavouriteRepos
 
     suspend fun removeFromFavourites(entityId: Long, postId: Long) =
         iFavouriteRepository.removeFromFavourites(entityId, postId)
-
-    fun getFavouritesFromServerAndSaveInDb () = iFavouriteRepository.getFavouritesFromServerAndSaveInDb()
-
     /**
      * Room database
      */

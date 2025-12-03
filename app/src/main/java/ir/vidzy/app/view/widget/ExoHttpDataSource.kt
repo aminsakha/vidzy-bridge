@@ -69,31 +69,6 @@ class ExoHttpDataSource private constructor(
     HttpDataSource {
     /** [DataSource.Factory] for [DefaultHttpDataSource] instances.  */
 
-//    lateinit var tokenRefresher: TokenRefresher
-
-    init {
-
-        /*        val okHttpClient = OkHttpClient.Builder()
-                    .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
-                    .connectTimeout(30, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS)
-                    .build()
-
-                val retrofit = Retrofit.Builder()
-                    .addConverterFactory(GsonConverterFactory.create())
-                    .baseUrl(BuildConfig.BASE_URL)
-                    .client(okHttpClient)
-                    .build()
-
-                val apiService = retrofit.create(RefreshTokenApiService::class.java)
-
-
-                val preferences = context?.getSharedPreferences("VidzyPreferences", Context.MODE_PRIVATE)
-                val vidzyPreferences = VidzyPreferences(preferences!!)
-
-                tokenRefresher = TokenRefresher(apiService, vidzyPreferences)*/
-    }
-
     class Factory(tokenRefresher: TokenRefresher?) : HttpDataSource.Factory {
         private var tokenRefresher: TokenRefresher? = null
         private val defaultRequestProperties: RequestProperties
@@ -384,7 +359,6 @@ class ExoHttpDataSource private constructor(
 
             if (responseCode == 401) {
                 runBlocking {
-//                    closeConnectionQuietly()
                     tokenRefresher?.let {
                         val token =
                             CoroutineScope(Dispatchers.IO).async { tokenRefresher.refreshToken() }

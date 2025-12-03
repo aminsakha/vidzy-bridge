@@ -7,21 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.data.api.AuthApiService
-import ir.vidzy.data.api.BaseApiService
-import ir.vidzy.data.api.ChallengeApiService
-import ir.vidzy.data.api.CharacterApiService
-import ir.vidzy.data.api.CrashApiService
-import ir.vidzy.data.api.IpAddressApiService
-import ir.vidzy.data.api.ProfileApiService
-import ir.vidzy.data.api.RateApiService
-import ir.vidzy.data.api.RefreshTokenApiService
-import ir.vidzy.data.api.SerialApiService
-import ir.vidzy.data.api.SettingApiService
-import ir.vidzy.data.api.SubscriptionApiService
-import ir.vidzy.data.api.UpdateApiService
-import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.api.WalletApiService
+import ir.vidzy.data.api.*
 import ir.vidzy.data.api.middleware.HeaderInterceptor
 import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
@@ -205,11 +191,7 @@ object NetworkModule {
         return retrofit.create(SubscriptionApiService::class.java)
     }
 
-    @Provides
-    @Singleton
-    fun provideWalletApiService(@CommonRetrofit retrofit: Retrofit): WalletApiService {
-        return retrofit.create(WalletApiService::class.java)
-    }
+
 
     @Provides
     @Singleton

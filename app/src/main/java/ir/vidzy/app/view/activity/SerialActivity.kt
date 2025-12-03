@@ -88,11 +88,8 @@ class SerialActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            },
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
@@ -139,7 +136,7 @@ class SerialActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
+                binding.usageTimerLockView.exitButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }

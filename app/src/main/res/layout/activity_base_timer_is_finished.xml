@@ -41,31 +41,17 @@
         android:text="@string/timer_finished_description"/>
 
     <TextView
-        android:id="@+id/renewalButton"
-        style="@style/Button.Primary.NoData"
-        android:layout_width="0dp"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_small"
-        android:layout_marginBottom="@dimen/margin_padding_xSmall"
-        android:text="@string/timer_finished_extend_button"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toLeftOf="@+id/verticalGuideline"
-        app:layout_constraintTop_toBottomOf="@id/guideline"/>
-
-    <TextView
         android:id="@+id/exitButton"
         style="@style/Button.Primary.NoData"
         android:layout_width="0dp"
-        android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginLeft="@dimen/margin_padding_small"
+        android:layout_marginRight="@dimen/margin_padding_small"
         android:layout_marginBottom="@dimen/margin_padding_xSmall"
         android:text="@string/timer_finished_exit_button"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintLeft_toRightOf="@+id/verticalGuideline"
         app:layout_constraintTop_toBottomOf="@id/guideline"/>
 
 

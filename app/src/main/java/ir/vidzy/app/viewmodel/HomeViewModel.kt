@@ -1,6 +1,5 @@
 package ir.vidzy.app.viewmodel
 
-import android.content.Context
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -10,7 +9,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toHome
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
-import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -19,6 +17,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.*
+import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -124,7 +123,7 @@ class HomeViewModel @Inject constructor(
                     if (!response.data.isNullOrEmpty()) {
                         val videoList = response.data.map { it.toPresentation() }.toMutableList()
                         val characterListResult = async {
-                            characterRepositoryUseCase.getCollectionCharacter(1, 50)
+                            characterRepositoryUseCase(1, 50)
                         }.await()
                         when (characterListResult) {
                             is Result.Success -> {
@@ -225,7 +224,6 @@ class HomeViewModel @Inject constructor(
                         val result = response.data.map { it.toPresentation() }
                         searchedFilms.value?.addAll(result)
                         updatedSearchedVideos.value = result.toMutableList()
-//                        pageNumSearch += 1
                     }
                 }
 

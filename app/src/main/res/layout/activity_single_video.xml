@@ -199,7 +199,7 @@
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
                 android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:elevation="2dp"
-                android:text="@string/dialog_buy_subscription_button"
+                android:text="@string/dialog_update_buy_subscription"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintLeft_toLeftOf="parent"

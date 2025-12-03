@@ -35,7 +35,7 @@ class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: Cra
     ) {
         CoroutineScope(Dispatchers.IO).launch {
             Logger.d("send crash's data to the server")
-            crashRepositoryUseCase.reportCrash(
+            crashRepositoryUseCase(
                 title,
                 stacktrace,
                 appVersion,
