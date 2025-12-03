@@ -333,6 +333,13 @@
             app:layout_constraintLeft_toRightOf="@id/moreDownloadsIcon"
             app:layout_constraintTop_toTopOf="@id/downloadsIcon" />
 
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/moreDownloadsGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:constraint_referenced_ids="moreDownloadsIcon,moreDownloadsTextView"/>
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/downloadsRecyclerView"
             android:layout_width="0dp"

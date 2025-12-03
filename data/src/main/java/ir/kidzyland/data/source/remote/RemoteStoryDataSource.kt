@@ -24,9 +24,7 @@ import javax.inject.Inject
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
     private val tagTreeApiService: TagTreeApiService,
-    private val bannerApiService: BannerApiService,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase
-) {
+    private val bannerApiService: BannerApiService, ) {
 
 
     /**
@@ -43,10 +41,8 @@ class RemoteStoryDataSource @Inject constructor(
                 val storyItem = response.body.singleResult ?: return Result.Error(Error.NotFound)
                 if (storyItem.customFields?.audioFile == null) return Result.Error(Error.NotFound)
 
-                val downloadState =
-                    downloadRepositoryUseCase.getDownloadedStory(storyItem.entityId)?.downloadState
 
-                return Result.Success(storyItem.toDomain(downloadState = downloadState))
+                return Result.Success(storyItem.toDomain())
 
             }
 

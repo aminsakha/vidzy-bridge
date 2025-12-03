@@ -1,9 +1,9 @@
 package ir.kidzyland.story.view.adapter
 
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.R
@@ -16,24 +16,24 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 
 class GridDownloadedStoriesAdapter(
+    val objects: MutableList<StoryModel>,
     val itemWidth: Int,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
     val onPauseDownloadClicked: (StoryModel) -> Unit,
     val onResumeDownloadClicked: (StoryModel) -> Unit
-) : ListAdapter<StoryModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(DiffCallback()) {
+) : BaseRecyclerAdapter<StoryModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(objects) {
 
-    private class DiffCallback : DiffUtil.ItemCallback<StoryModel>() {
-        override fun areItemsTheSame(oldItem: StoryModel, newItem: StoryModel) =
-            oldItem.entityId == newItem.entityId
-
-        override fun areContentsTheSame(
-            oldItem: StoryModel,
-            newItem: StoryModel
-        ): Boolean {
-            return oldItem.entityId == newItem.entityId && oldItem.downloadedBytes == newItem.downloadedBytes && oldItem.downloadState == newItem.downloadState
-        }
+    fun updateDownloadListItems(employees: List<StoryModel>) {
+        val diffCallback = DownloadDiffCallBack(this.objects, employees)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        this.objects.clear()
+        this.objects.addAll(employees)
+        diffResult.dispatchUpdatesTo(this)
     }
+
+    fun getStories() = allItems
+
 
     private lateinit var inflater: LayoutInflater
 
@@ -57,62 +57,103 @@ class GridDownloadedStoriesAdapter(
     inner class DownloadListViewHolder(private val binding: RowGridDownloadCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(story: StoryModel) {
-            binding.story = story
-            binding.executePendingBindings()
-            binding.bgItem.layoutParams.width = itemWidth
-            binding.bgItem.layoutParams.height = (itemWidth * 1.32f).toInt()
+        fun bind(story: StoryModel) = with(binding) {
+            this.story = story
+            executePendingBindings()
 
-            binding.storyPicture.loadImageWithRoundedCornersLargeForSearch(
-                story.previewImage,
-                binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
-            )
-
-            //delete
-            if (story.downloadState == DownloadState.IS_DOWNLOADING) {
-                binding.btnDeleteStory.hide()
-            } else {
-                binding.btnDeleteStory.show()
-                binding.btnDeleteStory.setStoryClickListener {
-                    onDeleteClicked(story)
-                }
+            bgItem.layoutParams.apply {
+                width = itemWidth
+                height = (itemWidth * 1.32f).toInt()
             }
 
-            //complete
-            if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
-                binding.parentCard.setStoryClickListener {
-                    onClick(story)
-                }
+            storyPicture.loadImageWithRoundedCornersLargeForSearch(
+                story.coverImage,
+                root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
+            )
 
-                binding.btnOpenStory.show()
-                binding.downloadProgress.gone()
-                binding.btnPauseDownload.gone()
-
+            if (story.downloadState == DownloadState.IS_DOWNLOADING) {
+                btnDeleteStory.hide()
             } else {
-                binding.btnOpenStory.gone()
-                binding.downloadProgress.show()
-                binding.btnPauseDownload.show()
+                btnDeleteStory.show()
+                btnDeleteStory.setStoryClickListener { onDeleteClicked(story) }
+            }
 
-                if (story.downloadState == DownloadState.IS_PAUSED) {
-                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
-                    binding.btnPauseDownload.setStoryClickListener {
-                        onResumeDownloadClicked(story)
-                    }
-                } else {
-                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
-                    binding.btnPauseDownload.setStoryClickListener {
-                        onPauseDownloadClicked(story)
-                    }
+            when (story.downloadState) {
+                DownloadState.DOWNLOAD_COMPLETED -> {
+                    parentCard.setStoryClickListener { onClick(story) }
+                    btnOpenStory.show()
+                    downloadProgress.gone()
+                    btnPauseDownload.gone()
                 }
 
-                story.downloadedBytes.let {
-                    story.size?.let {
-                        if (story.size!!.toInt() != 0)
-                            binding.downloadProgress.progress =
-                                ((story.downloadedBytes * 100) / story.size!!).toInt()
-                    }
+                DownloadState.IS_PAUSED , DownloadState.HAS_ERROR -> {
+                    btnOpenStory.gone()
+                    downloadProgress.show()
+                    btnPauseDownload.show()
+                    btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
+                    btnPauseDownload.setStoryClickListener { onResumeDownloadClicked(story) }
+
+                    updateProgress(story)
+                }
+
+                else -> {
+                    btnOpenStory.gone()
+                    downloadProgress.show()
+                    btnPauseDownload.show()
+                    btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
+                    btnPauseDownload.setStoryClickListener { onPauseDownloadClicked(story) }
+
+                    updateProgress(story)
                 }
             }
         }
+
+        private fun updateProgress(story: StoryModel) {
+            val totalSize = story.size ?: return
+            if (totalSize == 0L) return
+
+            val progress = ((story.downloadedBytes * 100) / totalSize).toInt()
+            binding.downloadProgress.progress = progress
+        }
+
+        fun updateProgressBar(downloadedPercent: Int) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                binding.downloadProgress.setProgress(downloadedPercent, true)
+            } else
+                binding.downloadProgress.progress = downloadedPercent
+        }
+
     }
+
+
+
+
+    inner class DownloadDiffCallBack(
+        private val oldEmployeeList: List<StoryModel>,
+        private val newEmployeeList: List<StoryModel>
+    ) :
+        DiffUtil.Callback() {
+
+        override fun getOldListSize(): Int {
+            return oldEmployeeList.size
+        }
+
+        override fun getNewListSize(): Int {
+            return newEmployeeList.size
+        }
+
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            return oldEmployeeList[oldItemPosition].entityId == newEmployeeList[newItemPosition].entityId
+        }
+
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+            return oldEmployeeList[oldItemPosition] == newEmployeeList[newItemPosition]
+        }
+
+        override fun getChangePayload(oldItemPosition: Int, newItemPosition: Int): Any? {
+            return super.getChangePayload(oldItemPosition, newItemPosition)
+        }
+    }
+
+
 }

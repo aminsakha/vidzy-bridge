@@ -1,11 +1,8 @@
 package ir.kidzyland.data.mappers
 
-import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserType
-import ir.kidzyland.domain.models.toInt
 
 internal fun User.toEntity(): UserEntity {
     return UserEntity(
@@ -18,42 +15,5 @@ internal fun User.toEntity(): UserEntity {
         isAuthorized = isAuthorized,
         isChild = userType == UserType.CHILD,
         phoneNumber = phoneNumber
-    )
-}
-
-internal fun SingleStory.toDownloadEntity(): DownloadStoryEntity {
-    val imagesGallery = imagesGalleryModels?.toList()
-    val galleryTimes = imagesGalleryTimes?.toList()
-
-    return DownloadStoryEntity(
-        id = id,
-        entityId = entityId,
-        postId = postId,
-        imagesGallery = imagesGallery,
-        imagesGalleryTimes = galleryTimes,
-        hasSubscription = hasSubscription,
-        audioTitle = audioTitle,
-        audioFile = audioFile,
-        coverImage = coverImage,
-        displayMode = displayMode,
-        storyCollectionId = storyCollectionId,
-        narrators = narrators,
-        aboutStory = aboutStory,
-        author = author,
-        editor = editor,
-        translator = translator,
-        illustrator = illustrator,
-        soundDesigner = soundDesigner,
-        persianName = persianName,
-        previewImage = previewImage,
-        isFaved = isFaved,
-        category = category,
-        text = text,
-        episode = episode,
-        size = size,
-        downloadLink = downloadLink,
-        downloadedBytes = downloadedBytes,
-        downloadState = downloadState!!.toInt(),
-        submitted = submitted
     )
 }

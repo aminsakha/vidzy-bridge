@@ -46,7 +46,8 @@ data class StoryModel(
     var isRated: Boolean = false,
     var submitted: Boolean? = false,
     val rate: Float,
-    val rateCount: Int
+    val rateCount: Int,
+    var downloadId: Int? = 0
 ) : Parcelable {
 
     fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED

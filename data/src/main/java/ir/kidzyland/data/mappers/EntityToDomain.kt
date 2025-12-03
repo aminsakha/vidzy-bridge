@@ -1,13 +1,9 @@
 package ir.kidzyland.data.mappers
 
-import ir.kidzyland.data.models.entity.DownloadStoryEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
-import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserType
-import ir.kidzyland.domain.models.toDownloadState
 
 internal fun UserEntity.toDomain(isCached: Boolean): User {
     return User(
@@ -38,48 +34,3 @@ internal fun VerifyOtpForParentResponse.toEntity(mobileNumber: String?): UserEnt
     )
 }
 
-internal fun DownloadStoryEntity.toDomain(): SingleStory {
-
-    return SingleStory(
-        id = id,
-        entityId = entityId,
-        postId = postId,
-        imagesGalleryModels = imagesGallery,
-        imagesGalleryTimes = imagesGalleryTimes,
-        storyCollectionId = storyCollectionId,
-        episode = episode,
-        tags = null,
-        timelineId = null,
-        hasSubscription = hasSubscription ?: false,
-        audioFile = audioFile,
-        audioTitle = audioTitle,
-        collectionPersianName = null,
-        coverImage = coverImage,
-        displayMode = displayMode,
-        englishName = null,
-        narrators = narrators,
-        aboutStory = aboutStory,
-        author = author,
-        editor = author,
-        translator = translator,
-        illustrator = illustrator,
-        soundDesigner = soundDesigner,
-        persianName = persianName,
-        previewImage = previewImage,
-        price = null,
-        studio = null,
-        summaryFile = null,
-        text = text,
-        isFaved = isFaved ?: false,
-        durationTime = null,
-        category = category,
-        downloadLink = downloadLink,
-        downloadState = downloadState.toDownloadState<DownloadState>(),
-        downloadedBytes = downloadedBytes,
-        size = size,
-        isRated = false,
-        submitted = submitted,
-        rate = 0F,
-        rateCount = 0
-    )
-}

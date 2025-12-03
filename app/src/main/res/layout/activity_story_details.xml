@@ -158,6 +158,17 @@
         app:layout_constraintEnd_toStartOf="@+id/btnFavStory"
         app:layout_constraintBottom_toTopOf="@+id/btnPlayStory"/>
 
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnDownload"
+        style="@style/ImageButton.Big"
+        android:layout_marginRight="@dimen/margin_padding_small"
+        android:visibility="visible"
+        app:ib_icon="@drawable/ic_download"
+        app:layout_constraintRight_toLeftOf="@+id/btnShareStory"
+        app:layout_constraintTop_toTopOf="@id/btnShareStory"
+        app:layout_constraintBottom_toBottomOf="@id/btnShareStory"/>
+
     <!-- open story button-->
     <com.gigamole.library.ShadowLayout
         android:id="@+id/btnPlayStory"

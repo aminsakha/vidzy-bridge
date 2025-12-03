@@ -187,6 +187,24 @@
     <string name="story_is_downloading">در حال آماده سازی برای دانلود ... </string>
     <string name="want_to_download_story">می‌خوای این قصه رو دانلود کنی؟</string>
     <string name="download_story_error">دانلود قصه با خطا مواجه شد!</string>
+    <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
+    <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
+    <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
+    <string name="foreground_download_error_notification">دانلود با اشکال مواجه شده</string>
+    <string name="single_download_is_started">دانلود شروع شد.</string>
+    <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
+    <string name="download_complete">دانلود به اتمام رسید.</string>
+    <string name="download_channel_name">Story Downloads</string>
+    <string name="download_channel_description">Notifications about story download progress and completion</string>
+    <string name="activity_single_already_download">این قصه رو قبلا دانلود کردی!</string>
+    <string name="activity_download_remove_impossible">این قصه در حال دانلوده، اول متوقفش کن!</string>
+    <string name="activity_download_remove_story">"میخوای این قصه رو پاک کنی ؟ "</string>
+    <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده (%2$s)</string>
+    <string name="foreground_download_kb_s">" KB/s‬"</string>
+    <string name="foreground_download_ltr_embed">&#x202A;</string>
+
+
+
 
     <!--media playback-->
     <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>

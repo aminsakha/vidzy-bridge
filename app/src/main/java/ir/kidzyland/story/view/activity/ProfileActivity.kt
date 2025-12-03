@@ -7,11 +7,11 @@ import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
-import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
@@ -30,7 +30,6 @@ import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -38,7 +37,6 @@ import ir.kidzyland.story.view.utils.extension.toEditable
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.ProfileViewModel
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -303,6 +301,10 @@ class ProfileActivity : BaseActivity() {
             }
         }
 
+        viewModel.downloadingStory.observe(this) { download ->
+            handleDownloadingStory(download)
+        }
+
     }
 
     override fun onResume() {
@@ -533,14 +535,40 @@ class ProfileActivity : BaseActivity() {
     /**
      * download
      */
+
+    private fun handleDownloadingStory(download: Download) {
+        var position: Int? = null
+        val downloadAdapter =
+            binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter?:return
+        val entityId =
+            download.extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong()
+        for (i in 0 until downloadAdapter.getStories().size) {
+            if (downloadAdapter.getStories()[i].entityId == entityId) {
+                position = i
+            }
+        }
+
+        position?.let {
+            updateRecyclerAdapter(it, download.progress)
+        }
+    }
+
+    private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {
+        val viewHolder = getRecyclerViewHolder(position)
+        viewHolder?.updateProgressBar(downloadedPercent)
+    }
+
+    private fun getRecyclerViewHolder(position: Int): ProfileDownloadedStoriesAdapter.DownloadListViewHolder? {
+        val holder = binding.downloadsRecyclerView.findViewHolderForAdapterPosition(position)
+        return if (holder != null) holder as ProfileDownloadedStoriesAdapter.DownloadListViewHolder else null
+    }
+
     private fun showDeleteConfirmationDialog(story: StoryModel) {
         DialogManager.showConfirmationDialogNewDesign(
             this@ProfileActivity,
             resources.getString(R.string.delete_story),
             onPositive = {
-                viewModel.viewModelScope.launch {
-                    viewModel.deleteDownloadedStory(story)
-                }
+                viewModel.deleteDownloadedStory(story)
             },
             onNegative = {},
             true,
@@ -563,16 +591,17 @@ class ProfileActivity : BaseActivity() {
 
         // Show/hide "more downloads" indicator based on item count
         if (stories.size < rowItemCount) {
-            moreDownloadsIcon.gone()
-            moreDownloadsTextView.gone()
+            moreDownloadsGroup.gone()
+        } else {
+            moreDownloadsGroup.show()
         }
 
-        //init download adapter
-        setupDownloadsRecyclerView(stories)
+
+        initDownloadsRecyclerView(stories)
 
     }
 
-    private fun setupDownloadsRecyclerView(stories: MutableList<StoryModel>) = with(binding) {
+    private fun initDownloadsRecyclerView(stories: MutableList<StoryModel>) = with(binding) {
         val layoutManager =
             LinearLayoutManager(this@ProfileActivity, LinearLayoutManager.HORIZONTAL, true)
         downloadsRecyclerView.layoutManager = layoutManager
@@ -597,22 +626,12 @@ class ProfileActivity : BaseActivity() {
                         showDeleteConfirmationDialog(story)
                     },
                     onPauseDownloadClicked = { story ->
-                        handleClickForPausingDownload(story)
+                        pauseDownloadingStory(story)
                     },
                     onResumeDownloadClicked = { story ->
-                        DownloadForegroundService.resumeDownloadingStory(
-                            this@ProfileActivity,
-                            story
-                        )
+                        resumePausedStory(story)
                     }, totalSlots = rowItemCount
                 )
-        }
-
-        downloadsRecyclerView.adapter?.let {
-            (it as ProfileDownloadedStoriesAdapter).clear()
-            it.addAll(
-                stories
-            )
         }
     }
 
@@ -623,9 +642,13 @@ class ProfileActivity : BaseActivity() {
         noDownloadsImageView.show()
     }
 
-    private fun handleClickForPausingDownload(story: StoryModel) {
-        if (isMyServiceRunning(DownloadForegroundService::class.java))
-            DownloadForegroundService.pauseStoryDownloading(this, story)
+    private fun resumePausedStory(storyModel: StoryModel) {
+        DownloadForegroundService.resumePausedStory(this, storyModel)
+
+    }
+
+    private fun pauseDownloadingStory(storyModel: StoryModel) {
+        DownloadForegroundService.pauseDownloadingStory(this, storyModel)
     }
 
 

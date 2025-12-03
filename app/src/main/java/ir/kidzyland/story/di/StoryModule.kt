@@ -13,7 +13,6 @@ import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.StoryDataSource
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.repositories.IStoryRepository
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 
 
@@ -46,14 +45,11 @@ class StoryModule {
     fun provideRemoteStoryDataSource(
         storyApiService: StoryApiService,
         tagTreeApiService: TagTreeApiService,
-        bannerApiService: BannerApiService,
-        downloadRepositoryUseCase: DownloadRepositoryUseCase
-
+        bannerApiService: BannerApiService
     ): RemoteStoryDataSource =
         RemoteStoryDataSource(
             storyApiService,
             tagTreeApiService,
-            bannerApiService,
-            downloadRepositoryUseCase
+            bannerApiService
         )
 }

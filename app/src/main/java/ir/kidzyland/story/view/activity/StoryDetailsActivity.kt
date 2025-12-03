@@ -1,9 +1,16 @@
 package ir.kidzyland.story.view.activity
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
@@ -13,6 +20,8 @@ import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
+import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
@@ -93,10 +102,39 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.updateNightMode()
     }
 
-    override fun onPause() {
-        super.onPause()
-        lifecycleScope.launch {
+    private fun initView() = with(binding) {
+
+        // make rating bar rtl
+        ratingbar.scaleX = -1f
+
+
+        btnBack.setStoryClickListener {
+            finish()
+        }
+
+        btnPlayStory.setStoryClickListener {
+            viewModel.handleClickOnPlayStory()
             MusicManager.getInstance().stopStoryTitleSound(false)
+        }
+
+        btnFavStory.setStoryClickListener {
+            viewModel.handleClickOnFavStory()
+        }
+
+        btnShareStory.setStoryClickListener {
+            viewModel.sendClickOnShare()
+            sharePost(
+                getString(
+                    R.string.story_share_description,
+                    viewModel.story.value?.persianName
+                ) +
+                        "\r\n" +
+                        shareUrl()
+            )
+        }
+
+        btnDownload.setStoryClickListener {
+            handleClickOnDownloadButton()
         }
     }
 
@@ -172,6 +210,40 @@ class StoryDetailsActivity : BaseActivity() {
                 binding.loading.stop()
             }
         }
+
+        viewModel.needDownloadConformation.observe(this) {
+            if (it)
+                showDownloadConfirmationDialog()
+        }
+
+        viewModel.isExistInPausedDownloadList.observe(this) { isExist ->
+            if (isExist)
+                showContinueDownloadConfirmationDialog()
+        }
+        viewModel.isExistInDownloadingDownloadList.observe(this) { isExist ->
+            if (isExist)
+                showStopDownloadConfirmationDialog()
+        }
+
+        viewModel.storyDownloadState.observe(this) {
+            handleIsDownloadedViews(it.isDownloaded())
+        }
+    }
+
+    private fun handleIsDownloadedViews(downloaded: Boolean) = with(binding) {
+        if (downloaded) {
+            tagDownloaded.show()
+            btnDownload.gone()
+        } else {
+            tagDownloaded.hide()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        lifecycleScope.launch {
+            MusicManager.getInstance().stopStoryTitleSound(false)
+        }
     }
 
     private fun showSingleStoryActivity() {
@@ -211,12 +283,6 @@ class StoryDetailsActivity : BaseActivity() {
         setRateView(story.rate, story.rateCount)
 
         changeFavBtnUi(story.isFaved)
-
-        if (story.isStoryDownloaded()) {
-            binding.tagDownloaded.show()
-        } else {
-            binding.tagDownloaded.hide()
-        }
     }
 
     private fun changeFavBtnUi(isFav: Boolean) {
@@ -227,37 +293,95 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-    private fun initView() = with(binding) {
-
-        // make rating bar rtl
-        ratingbar.scaleX = -1f
-
-
-        btnBack.setStoryClickListener {
-            finish()
-        }
-
-        btnPlayStory.setStoryClickListener {
-            viewModel.handleClickOnPlayStory()
-            MusicManager.getInstance().stopStoryTitleSound(false)
-        }
-
-        btnFavStory.setStoryClickListener {
-            viewModel.handleClickOnFavStory()
-        }
-
-        btnShareStory.setStoryClickListener {
-            viewModel.sendClickOnShare()
-            sharePost(
-                getString(
-                    R.string.story_share_description,
-                    viewModel.story.value?.persianName
-                ) +
-                        "\r\n" +
-                        shareUrl()
-            )
+    private fun handleClickOnStartDownload() {
+        viewModel.getStoryModel()?.let {
+            DownloadForegroundService.startDownloadStory(this, storyModel = it)
         }
     }
+
+
+    private fun showDownloadConfirmationDialog() {
+        DialogManager.showConfirmationDialogNewDesign(
+            this@StoryDetailsActivity,
+            resources.getString(R.string.want_to_download_story),
+            onPositive = {
+                handleClickOnStartDownload()
+            },
+            onNegative = {},
+            true,
+            nightMode = viewModel.isNightMode()
+        )
+    }
+
+    private fun showContinueDownloadConfirmationDialog() {
+        DialogManager.showConfirmationDialogNewDesign(
+            this,
+            getString(R.string.single_activity_is_downloading_description),
+            onPositive = {
+                viewModel.getStoryModel()
+                    ?.let { DownloadForegroundService.resumePausedStory(this, it) }
+            },
+            onNegative = {
+            }, closeDialogWhenClickOutside = false, viewModel.isNightMode()
+        )
+    }
+
+    private fun showStopDownloadConfirmationDialog() {
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.single_activity_is_paused_description),
+            onPositive = {
+                viewModel.getStoryModel()
+                    ?.let { DownloadForegroundService.pauseDownloadingStory(this, it) }
+            },
+            onNegative = {
+
+            }, closeDialogWhenClickOutside = false, viewModel.isNightMode()
+        )
+    }
+
+    private fun handleClickOnDownloadButton() {
+
+        //check android 13+ notification
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                return
+            }
+        }
+
+        viewModel.handleClickOnDownloadButton()
+
+    }
+
+
+    private val requestNotificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            // User granted the permission
+            showDownloadConfirmationDialog()
+            return@registerForActivityResult
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            openNotificationSettings()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun openNotificationSettings() {
+        val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        startActivity(settingsIntent)
+    }
+
 
     private fun showInternetError() {
         binding.storyDetailsNoData.setData(

@@ -3,14 +3,12 @@ package ir.kidzyland.data.mappers
 import android.util.Log
 import ir.kidzyland.data.models.response.BannerItem
 import ir.kidzyland.data.models.response.ChildLoginResponse
-import ir.kidzyland.data.models.response.DownloadDetailItemResponse
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.HomeTagTreeItem
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.UpdateItem
 import ir.kidzyland.data.models.response.UserItem
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.DownloadDetailItem
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
@@ -100,7 +98,7 @@ internal fun UpdateItem.toDomain(currentVersionCode: Int): UpdateInfo {
     )
 }
 
-internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStory {
+internal fun StoryItem.toDomain(downloadState: DownloadState? = null): SingleStory {
     val galleryImages = imageGallery
         ?.takeIf { it.isNotEmpty() }
         ?.let { items ->
@@ -159,7 +157,7 @@ internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStor
         isFaved = userPostInfo?.favorite ?: false,
         durationTime = customFields?.durationTime?.value,
         episode = null,
-        downloadState = downloadState,
+        downloadState = null,
         isRated = false,
         submitted = false,
         rate = rate?.rate ?: 0F,
@@ -170,11 +168,6 @@ internal fun StoryItem.toDomain(downloadState:DownloadState? = null): SingleStor
 internal fun StoryItem.toDomain(isSearched: Boolean): SearchedStoryState {
     return isSearched to this.toDomain()
 
-}
-
-
-internal fun DownloadDetailItemResponse.toDomain(): DownloadDetailItem {
-    return DownloadDetailItem(link = progressiveLink, size = size)
 }
 
 internal fun HLSItemResponse.toDomain(): HLSItem {

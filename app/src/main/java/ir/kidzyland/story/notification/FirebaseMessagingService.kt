@@ -110,7 +110,7 @@ class FirebaseMessagingService(
                     messageId = get(NOTIFICATION_MESSAGE_ID_KEY)!!.toLong()
 
                 val notificationModel = NotificationModel(
-                    type, notificationId, userId, title, body, link, image, messageId
+                    type, notificationId, title, body, link, image, messageId
                 )
                 notificationManager.showNotification(notificationModel)
 

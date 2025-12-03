@@ -1,12 +1,9 @@
 package ir.kidzyland.story.view.activity
 
-import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
@@ -18,7 +15,6 @@ import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -36,7 +32,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySingleStoryBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.META_DATA_KEY
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.PLAYBACK_COMMAND_KEY
@@ -56,7 +51,6 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.isFade
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.keepScreenOn
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
@@ -241,10 +235,6 @@ class SingleStoryActivity : BaseActivity() {
             onBackPressed()
         }
 
-        btnDownload.setStoryClickListener {
-            handleClickOnDownload()
-        }
-
         storiesSlider.setOnPageChanged {
             viewModel.handleSliderPageChanged(currentPlayerPosition)
         }
@@ -296,23 +286,8 @@ class SingleStoryActivity : BaseActivity() {
             })
     }
 
-    private fun handleClickOnDownload() {
-        if (viewModel.isLoading()) return
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            startDownloadWithServiceCheck()
-        }
-    }
-
 
     private fun initObservers() {
-        viewModel.showDownloadDialog.observe(this) { show ->
-            if (show) {
-                showConfirmationDialog()
-            }
-        }
 
         viewModel.playMode.observe(this) { playMode ->
             handleStoryModelPlayMode(
@@ -381,10 +356,6 @@ class SingleStoryActivity : BaseActivity() {
             viewModel.handleSliderItemsStartTimes(duration, binding.storiesSlider.slideCount)
         }
 
-        viewModel.showDownloadIcon.observe(this) { showIcon ->
-            if (showIcon) binding.btnDownload.show() else binding.btnDownload.hide()
-        }
-
         viewModel.showTextIcon.observe(this) { showTextIcon ->
             storyHasText = showTextIcon
             if (showTextIcon) binding.btnStoryText.show() else binding.btnStoryText.hide()
@@ -394,46 +365,8 @@ class SingleStoryActivity : BaseActivity() {
             storyHasInfo = showInfoIcon
             if (showInfoIcon) binding.btnStoryInfo.show() else binding.btnStoryInfo.gone()
         }
-
-        viewModel.isDownloading.observe(this) {
-            if (it)
-                showConfirmationDialogForPausing()
-        }
-
-        viewModel.isPausedDownload.observe(this) {
-            if (it)
-                showConfirmationDialogForDownloading()
-        }
     }
 
-
-    private fun showConfirmationDialogForDownloading() {
-        DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.single_activity_is_downloading_description),
-            onPositive = {
-                handleClickOnStartDownload()
-            },
-            onNegative = {},
-            true,
-            nightMode = viewModel.isNightMode()
-        )
-    }
-
-    private fun showConfirmationDialogForPausing() {
-        DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.single_activity_is_paused_description),
-            onPositive = {
-                viewModel.storyModel.let {
-                    DownloadForegroundService.pauseStoryDownloading(this, it)
-                }
-            },
-            onNegative = {},
-            true,
-            nightMode = viewModel.isNightMode()
-        )
-    }
 
     private fun setDataToSuggestedView() {
         binding.suggestedStoriesList.adapter?.let {
@@ -881,9 +814,6 @@ class SingleStoryActivity : BaseActivity() {
             if (storyHasInfo) {
                 btnStoryInfo.show()
             }
-            if (viewModel.isDownloadReady()) {
-                btnDownload.show()
-            }
         } else {
             isShowingState = false
             btnBack.gone()
@@ -891,9 +821,6 @@ class SingleStoryActivity : BaseActivity() {
             storyTitle.gone()
             backGroundBottom.gone()
             backGroundTop.gone()
-            if (viewModel.isDownloadReady()) {
-                btnDownload.gone()
-            }
             if (storyHasText) {
                 btnStoryText.hide()
             }
@@ -1030,37 +957,6 @@ class SingleStoryActivity : BaseActivity() {
                 storyModel = storyModel
             )
         }
-    }
-
-    /**
-     * download story
-     */
-    private fun handleClickOnStartDownload() {
-        viewModel.startDownloadEvent()
-
-        DownloadForegroundService.resumeDownloadingStory(this, storyModel = viewModel.storyModel)
-
-    }
-
-
-    private fun showConfirmationDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
-            this@SingleStoryActivity,
-            resources.getString(R.string.want_to_download_story),
-            onPositive = {
-                handleClickOnStartDownload()
-            },
-            onNegative = {},
-            true,
-            nightMode = viewModel.isNightMode()
-        )
-    }
-
-    private fun startDownloadWithServiceCheck() {
-        val isServiceRunning = applicationContext.isMyServiceRunning(
-            DownloadForegroundService::class.java
-        )
-        viewModel.downloadStory(isServiceRunning)
     }
 
     /**
@@ -1356,21 +1252,6 @@ class SingleStoryActivity : BaseActivity() {
         binding.exoPlay.setImageResource(R.drawable.ic_play)
         binding.exoPlay.setOnClickListener {
             retryPlaying()
-        }
-    }
-
-    private val requestNotificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        if (isGranted) {
-            startDownloadWithServiceCheck()
-        } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-                startActivity(settingsIntent)
-            }
         }
     }
 

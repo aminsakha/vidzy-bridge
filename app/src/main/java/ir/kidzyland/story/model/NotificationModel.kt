@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 class NotificationModel(
     val type: NotificationType,
     val notificationId: Long,
-    val userId: Long,
     val title: String,
     val message: String,
     val link: String?,
