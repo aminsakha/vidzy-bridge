@@ -19,8 +19,10 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.view.activity.DownloadActivity
 import ir.kidzyland.story.view.activity.SplashActivity
 import javax.inject.Inject
+import kotlin.random.Random
 
 class NotificationManager @Inject constructor(
     private val context: Context,
@@ -134,7 +136,7 @@ class NotificationManager @Inject constructor(
     ): PendingIntent {
         val intent = when (notificationModel.type) {
             NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
-            NotificationType.DOWNLOAD -> Intent()
+            NotificationType.DOWNLOAD -> DownloadActivity.getDownloadIntent(context)
             else -> Intent(context, SplashActivity::class.java)
         }
 
@@ -146,39 +148,74 @@ class NotificationManager @Inject constructor(
         )
     }
 
-    fun cancelNotification(notificationId: Int){
+    fun cancelNotification(notificationId: Int) {
         notificationManagerCompat.cancel(notificationId)
     }
 
-    fun updateDownloadNotificationProgressBar(
-        updatedValue: Int,
-        all: Long,
-        downloaded: Long,
-        newTitle: String
-    ) {
-        notificationCompatBuilder.setProgress(100, updatedValue, false)
+    /**
+     * notification
+     */
+    fun buildDownloadNotification(
+        notificationModel: NotificationModel,
+        progress: Int? = null,
+        ongoing:Boolean,
+    ): Notification {
+        val builder = notificationCompatBuilder
+            .setContentTitle(notificationModel.title)
+            .setContentText(notificationModel.message)
+            .setSmallIcon(R.mipmap.ic_launcher_notification)
+            .setOngoing(ongoing)
+            .setAutoCancel(!ongoing)
             .setOnlyAlertOnce(true)
-        if (ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
-            return
-        }
-        notificationManagerCompat.notify(
-            DOWNLOAD_NOTIFICATION_ID,
-            notificationCompatBuilder.build()
-        )
+            .setContentIntent(createIntentFormNotificationModel(notificationModel))
 
-        val show = "${downloaded / (1024 * 1024)} / ${all / (1024 * 1024)} MB"
-        notificationCompatBuilder.setContentTitle(" $show    $newTitle")
+        progress?.let {
+            builder.setProgress(100, it, false)
+        }?: kotlin.run {
+            builder.setProgress(0, 0, false)
+
+        }
+
+        return builder.build()
+    }
+
+    fun showNotificationSafely(
+        context: Context,
+        notificationId: Int = Random.nextInt(),
+        notification: Notification
+    ) {
+        val notificationManager = NotificationManagerCompat.from(context)
+
+        if (!notificationManager.areNotificationsEnabled()) return
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        notificationManager.notify(notificationId, notification)
+    }
+
+    fun createDownloadNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val existingChannel = notificationManagerCompat.getNotificationChannel(CHANNEL_ID)
+            if (existingChannel != null) return
+
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Story Download",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Channel for story download notifications"
+                enableLights(true)
+                lightColor = Color.BLUE
+                enableVibration(true)
+            }
+
+            val systemNotificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            systemNotificationManager.createNotificationChannel(channel)
+        }
     }
 
     /**

@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.adapter
 
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -15,7 +16,7 @@ import ir.kidzyland.story.view.utils.extension.show
 
 class ProfileDownloadedStoriesAdapter(
     val itemWidth: Int,
-    objects: MutableList<StoryModel>,
+    val objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
     val onPauseDownloadClicked: (StoryModel) -> Unit,
@@ -26,8 +27,17 @@ class ProfileDownloadedStoriesAdapter(
     private val REAL_ITEM_VIEW_TYPE = 1
     private val EMPTY_ITEM_VIEW_TYPE = 0
 
+    fun updateDownloadListItems(newItems: List<StoryModel>) {
+        objects.clear()
+        objects.addAll(newItems)
+        // Using notifyDataSetChanged() here is fine since we only show a fixed small list (6 items).
+        notifyDataSetChanged()
+    }
+
+
     override fun getItemCount(): Int = totalSlots
 
+    fun getStories() = allItems
 
     override fun getItemViewType(position: Int): Int {
         return if (position < allItems.size) REAL_ITEM_VIEW_TYPE else EMPTY_ITEM_VIEW_TYPE
@@ -47,8 +57,7 @@ class ProfileDownloadedStoriesAdapter(
         position: Int
     ) {
         if (getItemViewType(position) == REAL_ITEM_VIEW_TYPE) {
-            if (position < allItems.size)
-                holder.bindStory(getItem(position))
+            holder.bindStory(objects[position])
         } else {
             holder.bindPlaceHolder()
         }
@@ -57,63 +66,73 @@ class ProfileDownloadedStoriesAdapter(
     inner class DownloadListViewHolder(private val binding: RowGridDownloadCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bindStory(story: StoryModel) {
-            binding.story = story
-            binding.executePendingBindings()
-            binding.bgItem.layoutParams.width = itemWidth
-            binding.bgItem.layoutParams.height = (itemWidth * 1.32f).toInt()
+        fun bindStory(story: StoryModel) = with(binding) {
+            this.story = story
+            executePendingBindings()
 
-            binding.storyPicture.loadImageWithRoundedCornersLargeForSearch(
-                story.previewImage,
-                binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
-            )
-
-            //delete
-            if (story.downloadState == DownloadState.IS_DOWNLOADING) {
-                binding.btnDeleteStory.hide()
-            } else {
-                binding.btnDeleteStory.show()
-                binding.btnDeleteStory.setStoryClickListener {
-                    onDeleteClicked(story)
-                }
+            bgItem.layoutParams.apply {
+                width = itemWidth
+                height = (itemWidth * 1.32f).toInt()
             }
 
-            //complete
-            if (story.downloadState == DownloadState.DOWNLOAD_COMPLETED) {
-                binding.parentCard.setStoryClickListener {
-                    onClick(story)
-                }
+            storyPicture.loadImageWithRoundedCornersLargeForSearch(
+                story.coverImage,
+                root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
+            )
 
-                binding.btnOpenStory.show()
-                binding.downloadProgress.gone()
-                binding.btnPauseDownload.gone()
-
+            if (story.downloadState == DownloadState.IS_DOWNLOADING) {
+                btnDeleteStory.hide()
             } else {
-                binding.btnOpenStory.gone()
-                binding.downloadProgress.show()
-                binding.btnPauseDownload.show()
+                btnDeleteStory.show()
+                btnDeleteStory.setStoryClickListener { onDeleteClicked(story) }
+            }
 
-                if (story.downloadState == DownloadState.IS_PAUSED) {
-                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
-                    binding.btnPauseDownload.setStoryClickListener {
-                        onResumeDownloadClicked(story)
-                    }
-                } else {
-                    binding.btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
-                    binding.btnPauseDownload.setStoryClickListener {
-                        onPauseDownloadClicked(story)
-                    }
+            when (story.downloadState) {
+                DownloadState.DOWNLOAD_COMPLETED -> {
+                    parentCard.setStoryClickListener { onClick(story) }
+                    btnOpenStory.show()
+                    downloadProgress.gone()
+                    btnPauseDownload.gone()
                 }
 
-                story.downloadedBytes.let {
-                    story.size?.let {
-                        if (story.size!!.toInt() != 0)
-                            binding.downloadProgress.progress =
-                                ((story.downloadedBytes * 100) / story.size!!).toInt()
-                    }
+                DownloadState.IS_PAUSED , DownloadState.HAS_ERROR -> {
+                    btnOpenStory.gone()
+                    downloadProgress.show()
+                    btnPauseDownload.show()
+                    btnPauseDownload.setImageResource(R.drawable.ic_download_refresh)
+                    btnPauseDownload.setStoryClickListener { onResumeDownloadClicked(story) }
+
+                    updateProgress(story)
+                }
+
+                else -> {
+                    btnOpenStory.gone()
+                    downloadProgress.show()
+                    btnPauseDownload.show()
+                    btnPauseDownload.setImageResource(R.drawable.ic_download_pause)
+                    btnPauseDownload.setStoryClickListener { onPauseDownloadClicked(story) }
+
+                    updateProgress(story)
                 }
             }
         }
+
+        private fun updateProgress(story: StoryModel) {
+            val totalSize = story.size ?: return
+            if (totalSize == 0L) return
+
+            val progress = ((story.downloadedBytes * 100) / totalSize).toInt()
+            binding.downloadProgress.progress = progress
+        }
+
+
+        fun updateProgressBar(downloadedPercent: Int) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                binding.downloadProgress.setProgress(downloadedPercent, true)
+            } else
+                binding.downloadProgress.progress = downloadedPercent
+        }
+
 
         fun bindPlaceHolder() {
             binding.parentCard.gone()

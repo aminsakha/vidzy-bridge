@@ -2,6 +2,8 @@ package ir.kidzyland.story.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.tonyodev.fetch2.Fetch
+import com.tonyodev.fetch2.Status
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
@@ -11,6 +13,8 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -20,6 +24,7 @@ class StoryDetailsViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -31,9 +36,34 @@ class StoryDetailsViewModel @Inject constructor(
 
     val storyIsReadyForPlaying: MutableLiveData<Boolean> = MutableLiveData()
 
+    val isExistInPausedDownloadList: MutableLiveData<Boolean> = MutableLiveData()
+    val isExistInDownloadingDownloadList: MutableLiveData<Boolean> = MutableLiveData()
+    val needDownloadConformation: MutableLiveData<Boolean> = MutableLiveData()
+    val storyDownloadState: MutableLiveData<StoryDownloadState> =
+        MutableLiveData(StoryDownloadState.NotExist)
+
+    sealed class StoryDownloadState {
+        object Completed : StoryDownloadState()
+        object Paused : StoryDownloadState()
+        object IsDownloading : StoryDownloadState()
+        object NotExist : StoryDownloadState()
+
+        fun isDownloaded(): Boolean =
+            this is Completed
+
+        fun isExistInPausedDownloadList(): Boolean = this is Paused
+
+        fun isExistInDownloadingList(): Boolean = this is IsDownloading
+    }
+
     fun getStoryModel() = story.value
 
     private fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+
+    private fun isNotUserLoggedIn(): Boolean {
+        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
+        return notLoggedIn.value ?: true
+    }
 
     fun getOneStory(entityId: Long) {
         startLoading()
@@ -45,6 +75,8 @@ class StoryDetailsViewModel @Inject constructor(
                 is Result.Success -> {
                     val storyModel = result.data.toPresentation()
                     story.value = storyModel
+
+                    checkStoryModelDownloadState()
 
                     sendNeededEvents()
                 }
@@ -211,4 +243,60 @@ class StoryDetailsViewModel @Inject constructor(
             notLoggedIn.value = true
         }
     }
+
+    /**
+     * download
+     */
+    private fun isDownloadedStory() = storyDownloadState.value?.isDownloaded() ?: false
+
+    private fun isExistInPausedDownloadList() =
+        storyDownloadState.value?.isExistInPausedDownloadList() ?: false
+
+    private fun isExistInDownloadingList() =
+        storyDownloadState.value?.isExistInDownloadingList() ?: false
+
+    private fun checkStoryModelDownloadState() {
+        fetch.getDownloads { downloads ->
+            val currentStoryHash = getStoryModel()?.audioFile ?: return@getDownloads
+
+            downloads.forEach { download ->
+                val downloadHash = download.extras.getString(
+                    DownloadForegroundService.STORY_HASH, ""
+                )
+
+                if (downloadHash == currentStoryHash) {
+                    storyDownloadState.value = when (download.status) {
+                        Status.COMPLETED -> StoryDownloadState.Completed
+                        Status.DOWNLOADING -> StoryDownloadState.IsDownloading
+                        else -> StoryDownloadState.Paused
+                    }
+                    return@forEach
+                }
+            }
+        }
+    }
+
+    fun handleClickOnDownloadButton() {
+        if (isNotUserLoggedIn()) {
+            return
+        }
+
+        if (isDownloadedStory()) {
+            errorEvent.value = ErrorEvent(textRes = R.string.activity_single_already_download)
+            return
+        }
+
+        if (isExistInPausedDownloadList()) {
+            isExistInPausedDownloadList.value = true
+            return
+        }
+
+        if (isExistInDownloadingList()) {
+            isExistInDownloadingDownloadList.value = true
+            return
+        }
+
+        needDownloadConformation.value = true
+    }
+
 }

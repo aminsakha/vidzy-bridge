@@ -4,7 +4,8 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.app.Service
 import android.content.Context
-import android.content.res.Configuration
+import android.content.Intent
+import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
 import androidx.annotation.StringRes
@@ -140,6 +141,19 @@ fun Context.saveFile(
     } catch (e: Exception) {
         Logger.d("DOWNLOAD", "file write Exception is :  ${e.message}")
         false
+    }
+}
+
+
+/**
+ * foreground service
+ */
+
+fun Context.startDownloadService(intent: Intent) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        startForegroundService(intent)
+    } else {
+        startService(intent)
     }
 }
 

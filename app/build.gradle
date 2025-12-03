@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 3
 def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 10
+def versionDebug = 11
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -155,6 +155,8 @@ dependencies {
     implementation project(path: ':logger')
     implementation project(path: ':blurDialog')
     implementation project(path: ':PagingRecyclerView')
+    implementation project(path: ':fetch2')
+
 
 
     //kotlin

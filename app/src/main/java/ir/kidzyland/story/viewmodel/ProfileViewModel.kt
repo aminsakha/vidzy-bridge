@@ -4,12 +4,16 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
+import com.tonyodev.fetch2.Download
+import com.tonyodev.fetch2.Fetch
+import com.tonyodev.fetch2.FetchListener
+import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
@@ -29,7 +33,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import toDomain
 import javax.inject.Inject
 
 @HiltViewModel
@@ -37,9 +40,11 @@ class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
+    private val fetch: Fetch,
     private val eventManager: EventManager
-) : BaseViewModel() {
+) : BaseViewModel(), FetchListener {
+
+    private val TAG = "ProfileViewModel"
 
     var profile: UserModel? = null
     val name: MutableLiveData<String?> = MutableLiveData()
@@ -80,6 +85,8 @@ class ProfileViewModel @Inject constructor(
     val downloadsState: StateFlow<UiState<List<StoryModel>>> =
         _downloadsState.asStateFlow()
 
+    val downloadingStory: MutableLiveData<Download> = MutableLiveData()
+
 
     val pageState: MutableLiveData<ProfileState> = MutableLiveData()
     private fun setPageState(profileState: ProfileState) {
@@ -94,6 +101,7 @@ class ProfileViewModel @Inject constructor(
 
         getFirebaseToken()
 
+        fetch.addListener(this)
     }
 
     fun getUserPhoneNumber() = profile?.phoneNumber
@@ -232,7 +240,7 @@ class ProfileViewModel @Inject constructor(
      * user data
      */
 
-    fun getStoriesOfUser() {
+    private fun getStoriesOfUser() {
         getFavouriteStories()
         getDownloadedStories()
     }
@@ -295,29 +303,20 @@ class ProfileViewModel @Inject constructor(
      * downloads
      */
     private fun getDownloadedStories() {
-
-        _downloadsState.value = UiState.Loading
-        downloadRepositoryUseCase.getAllDownloadStories().onEach { result ->
-            when (result) {
-                is Result.Success -> _downloadsState.value =
-                    UiState.Data(result.data.map { it.toPresentation() })
-
-                is Result.Error -> _downloadsState.value = UiState.Error(result.error)
+        viewModelScope.launch {
+            _downloadsState.value = UiState.Loading
+            fetch.getDownloads { downloads ->
+                _downloadsState.value = UiState.Data(downloads.map { it.toPresentation() })
             }
 
-        }.launchIn(viewModelScope)
-    }
-
-    suspend fun deleteDownloadedStory(story: StoryModel): Boolean {
-        if (downloadRepositoryUseCase.deleteDownloadedStory(story.toDomain())) {
-            story.persianName?.let { deleteDownloadedStoryEvent(story.entityId, it) }
-            resetDownloadedData()
-            return true
         }
-        return false
     }
 
-    private fun resetDownloadedData() {
+    fun deleteDownloadedStory(story: StoryModel) {
+        val downloadId = story.downloadId ?: return
+        deleteDownloadedStoryEvent(story.entityId, story.englishName ?: "")
+        fetch.remove(downloadId)
+        fetch.delete(downloadId)
         getDownloadedStories()
     }
 
@@ -376,5 +375,87 @@ class ProfileViewModel @Inject constructor(
 
     private fun resetNightMode() {
         profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+    }
+
+
+    /**
+     * fetch callbacks
+     */
+    override fun onAdded(download: Download) {
+        Logger.d(TAG, "onAdded")
+    }
+
+    override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
+        Logger.d(TAG, "onQueued")
+    }
+
+    override fun onWaitingNetwork(download: Download) {
+        Logger.d(TAG, "onWaitingNetwork")
+    }
+
+    override fun onCompleted(download: Download) {
+        Logger.d(TAG, "onCompleted")
+        getDownloadedStories()
+    }
+
+    override fun onError(
+        download: Download,
+        error: com.tonyodev.fetch2.Error,
+        throwable: Throwable?
+    ) {
+        Logger.d(TAG, "onError")
+    }
+
+    override fun onDownloadBlockUpdated(
+        download: Download,
+        downloadBlock: DownloadBlock,
+        totalBlocks: Int
+    ) {
+        Logger.d(TAG, "onDownloadBlockUpdated")
+    }
+
+    override fun onStarted(
+        download: Download,
+        downloadBlocks: List<DownloadBlock>,
+        totalBlocks: Int
+    ) {
+        Logger.d(TAG, "onStarted")
+        getDownloadedStories()
+    }
+
+    override fun onProgress(
+        download: Download,
+        etaInMilliSeconds: Long,
+        downloadedBytesPerSecond: Long
+    ) {
+        Logger.d(TAG, "onProgress")
+        downloadingStory.value = download
+    }
+
+    override fun onPaused(download: Download) {
+        Logger.d(TAG, "onPaused")
+        getDownloadedStories()
+    }
+
+    override fun onResumed(download: Download) {
+        Logger.d(TAG, "onResumed")
+    }
+
+    override fun onCancelled(download: Download) {
+        Logger.d(TAG, "onCancelled")
+    }
+
+    override fun onRemoved(download: Download) {
+        Logger.d(TAG, "onRemoved")
+    }
+
+    override fun onDeleted(download: Download) {
+        Logger.d(TAG, "onDeleted")
+    }
+
+
+    override fun onCleared() {
+        fetch.removeListener(this)
+        super.onCleared()
     }
 }
