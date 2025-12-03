@@ -35,9 +35,7 @@ data class SubscriptionRequest(
     val seconds: Long,
     val paymentURL: String?,
     val purchaseBazaarToken: String = ""
-) {
-    fun isConfirmed(): Boolean = status == "SUBSCRIPTION_CONFIRM"
-}
+)
 
 
 data class UsageSubscriptionStatus(

@@ -25,8 +25,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SettingActivity
-import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -250,22 +248,13 @@ fun Activity.disableKeepScreenOn() {
 }
 
 fun Activity.initializeUsageTimerLocker(
-    renewalView: View,
     exitView: View,
-    onRenewalClick: () -> Unit,
     onExitClick: () -> Unit
 ) {
-
-    renewalView.setVidzyClickListener {
-        onRenewalClick()
-        SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
-    }
-
     exitView.setVidzyClickListener {
         onExitClick()
         finishAffinity()
     }
-
 }
 
 /**

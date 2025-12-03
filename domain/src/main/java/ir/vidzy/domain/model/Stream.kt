@@ -6,4 +6,4 @@ data class Stream(
     val defaultQuality: String,
     val link: String?,
     val advertisement: StreamAds?
-    )
+)

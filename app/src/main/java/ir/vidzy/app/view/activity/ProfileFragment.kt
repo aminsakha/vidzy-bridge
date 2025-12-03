@@ -130,7 +130,6 @@ class ProfileFragment : BaseFragment() {
             showSubscriptionActivity()
         }
 
-        btnLogout.setVidzyClickListener { showConfirmLogoutDialog() }
 
         // toggle bg song
         playMuteMusic.setVidzyClickListener {
@@ -141,11 +140,6 @@ class ProfileFragment : BaseFragment() {
         supportImage.gone()
         supportBtn.setVidzyClickListener {
             showSupportLogin()
-        }
-
-        btnSetting.setVidzyClickListener {
-            viewModel.sendClickOnSetting()
-            showSettingActivity()
         }
 
         moreItemTextView.setVidzyClickListener {
@@ -398,15 +392,6 @@ class ProfileFragment : BaseFragment() {
         }
     }
 
-    private fun showSettingActivity() {
-        activity?.let {
-            SettingActivity.showSettingActivity(
-                it,
-                SettingActivity.SETTING_TYPE_WITH_PASS
-            )
-        }
-    }
-
     private fun showFavouritesActivity() {
         activity?.let {
             FavouritesActivity.openFavouritesActivity(it)
@@ -646,14 +631,7 @@ class ProfileFragment : BaseFragment() {
         activity?.let {
             DialogManager.showProfileMoreOptions(
                 it,
-                onSettingClick = {
-                    viewModel.sendClickOnSettingParent()
-                    showSettingActivity()
-                },
                 onLogOutClick = { showLogOutDialog() },
-                onCloseClick = {
-
-                },
                 onAboutUsClick = {
                     showAboutUsActivity()
                 },

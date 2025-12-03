@@ -66,7 +66,7 @@
             android:layout_marginTop="@dimen/margin_padding_tiny"
             app:layout_constraintWidth_percent=".4"
             style="@style/Text.Yellow.Bold.XXTiny"
-            android:text="@string/search_item_cinema_label"
+            android:text="@string/fragment_home_movie_searched_prefix"
             android:ellipsize="marquee"
             android:elevation="2dp"
             android:marqueeRepeatLimit="5"

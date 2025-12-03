@@ -12,6 +12,8 @@ import ir.vidzy.data.repository.RateRepository
 import ir.vidzy.data.source.RateDataSource
 import ir.vidzy.domain.repository.IRateRepository
 import ir.vidzy.domain.usecase.RateRepositoryUseCase
+import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
 
 
 @Module
@@ -31,6 +33,14 @@ class RateModule() {
     @Provides
     fun provideRateRepositoryUseCase(rateRepository: RateRepository) =
         RateRepositoryUseCase(rateRepository)
+
+    @Provides
+    fun provideSetRateDontShowDateUseCase(rateRepository: RateRepository) =
+        SetRateDontShowDateUseCase(rateRepository)
+
+    @Provides
+    fun provideSetRateRememberMeDateUseCase(rateRepository: RateRepository) =
+        SetRateRememberMeDateUseCase(rateRepository)
 
     @Provides
     fun provideRateDataSource(vidzyPreferences: VidzyPreferences, rateApiService: RateApiService) =

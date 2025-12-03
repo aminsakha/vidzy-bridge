@@ -1,7 +1,5 @@
 package ir.vidzy.data.model.response.adapter
 
-import java.io.IOException
-
 sealed class NetworkResponse<out T : Any, out U : Any> {
     /**
      * Success response with body
@@ -33,10 +31,10 @@ sealed class NetworkResponse<out T : Any, out U : Any> {
 }
 
 
-data class Response<T : Any>(
+data class ResponseDto<T : Any>(
     val result: List<T>?,
     val singleResult: T?,
     val message: String?
 )
 
-typealias GenericResponse<S> = NetworkResponse<Response<S>, ResponseError>
+typealias GenericResponse<S> = NetworkResponse<ResponseDto<S>, ResponseErrorDto>

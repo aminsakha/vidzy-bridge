@@ -5,10 +5,6 @@ import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import kotlinx.parcelize.Parcelize
 
-/**
- * Could be a season's episode or a film
- */
-
 @Parcelize
 data class HomeModel(
     val entityId: Long,
@@ -26,16 +22,7 @@ data class HomeModel(
     val ageRange: Int?,
     val publishYear: Long?,
     val description: String?
-) : Parcelable {
-
-
-    fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
-
-    fun isSeason(): Boolean = type == ProductType.Season
-
-    fun isSerial(): Boolean = type == ProductType.Serial
-
-}
+) : Parcelable
 
 data class HomeGroupModel(
     val title: String,
@@ -43,8 +30,6 @@ data class HomeGroupModel(
     val items: MutableList<HomeModel>,
     val type: HomeProductType
 ) {
-
-    fun isBannerGroup(): Boolean = type == HomeProductType.Banners
 
     fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
 
@@ -54,9 +39,4 @@ data class HomeGroupModel(
     fun isFilmGroup() = type == HomeProductType.Films
 
     fun isSerialGroup() = type == HomeProductType.Serials
-
-
 }
-
-
-class HomeErrorModel(val errorMessage: String, val errorCode: Int)

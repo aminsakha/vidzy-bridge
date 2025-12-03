@@ -28,8 +28,6 @@ import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
-//    abstract fun initializeUsageTimerLocker(): Unit
-
     // Deep Link Actions
     companion object {
         const val ACTION_BUY_SUBSCRIPTION = "subscription"
@@ -82,7 +80,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
-//        if (!BuildConfig.DEBUG)
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
             try {
                 val intent = CrashActivity.createIntent(

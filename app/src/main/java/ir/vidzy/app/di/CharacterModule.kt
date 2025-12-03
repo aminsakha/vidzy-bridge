@@ -7,11 +7,11 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.CharacterApiService
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.CharacterRepository
 import ir.vidzy.data.source.CharacterDataSource
 import ir.vidzy.domain.repository.ICharacterRepository
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
+import ir.vidzy.domain.usecase.GetCharacterDataListUseCase
 
 
 @Module
@@ -30,6 +30,10 @@ class CharacterModule {
     @Provides
     fun provideCharacterRepositoryUseCase(characterRepository: CharacterRepository) =
         CharacterRepositoryUseCase(characterRepository)
+
+    @Provides
+    fun provideGetCharacterDataListUseCase(characterRepository: CharacterRepository) =
+        GetCharacterDataListUseCase(characterRepository)
 
     @Provides
     fun provideCharacterDataSource(

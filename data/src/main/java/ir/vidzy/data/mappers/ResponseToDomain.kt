@@ -1,37 +1,37 @@
 package ir.vidzy.data.mappers
 
-import ir.vidzy.data.model.response.ActiveSubscriptionItem
-import ir.vidzy.data.model.response.ActivityInfoResponse
-import ir.vidzy.data.model.response.ChallengeQuestionDto
+import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
+import ir.vidzy.data.model.response.ActivityInfoResponseDto
+import ir.vidzy.data.model.response.ChallengeQuestionResponseDto
 import ir.vidzy.data.model.response.ChallengeResponseDto
-import ir.vidzy.data.model.response.CharacterItem
-import ir.vidzy.data.model.response.ChildLoginResponse
+import ir.vidzy.data.model.response.CharacterItemResponseDto
+import ir.vidzy.data.model.response.ChildLoginResponseDto
 import ir.vidzy.data.model.response.ConfigDto
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponse
-import ir.vidzy.data.model.response.DownloadItem
-import ir.vidzy.data.model.response.FilmBannerItem
+import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
+import ir.vidzy.data.model.response.DownloadItemDto
+import ir.vidzy.data.model.response.FilmBannerItemResponseDto
 import ir.vidzy.data.model.response.FormOptionDto
-import ir.vidzy.data.model.response.GeneralSettingResponse
-import ir.vidzy.data.model.response.HomeItem
-import ir.vidzy.data.model.response.HomePageItem
-import ir.vidzy.data.model.response.HomePageListItem
-import ir.vidzy.data.model.response.InvoiceInfoResponse
-import ir.vidzy.data.model.response.PromotionResponse
-import ir.vidzy.data.model.response.PurchaseHistoryResponse
-import ir.vidzy.data.model.response.PurchaseItem
-import ir.vidzy.data.model.response.SeasonItem
-import ir.vidzy.data.model.response.SerialItem
-import ir.vidzy.data.model.response.SettingItem
-import ir.vidzy.data.model.response.StreamAdsItem
-import ir.vidzy.data.model.response.StreamItem
-import ir.vidzy.data.model.response.SubscriptionItem
-import ir.vidzy.data.model.response.SubscriptionRequestItem
+import ir.vidzy.data.model.response.GeneralSettingResponseDto
+import ir.vidzy.data.model.response.HomeItemDto
+import ir.vidzy.data.model.response.HomePageItemResponseDto
+import ir.vidzy.data.model.response.HomePageListItemDto
+import ir.vidzy.data.model.response.InvoiceInfoResponseDto
+import ir.vidzy.data.model.response.PromotionResponseDto
+import ir.vidzy.data.model.response.PurchaseHistoryResponseDto
+import ir.vidzy.data.model.response.PurchaseItemDto
+import ir.vidzy.data.model.response.SeasonItemResponseDto
+import ir.vidzy.data.model.response.SerialItemResponseDto
+import ir.vidzy.data.model.response.SettingItemResponseDto
+import ir.vidzy.data.model.response.StreamAdsItemDto
+import ir.vidzy.data.model.response.StreamItemResponseDto
+import ir.vidzy.data.model.response.SubscriptionItemDto
+import ir.vidzy.data.model.response.SubscriptionRequestItemDto
 import ir.vidzy.data.model.response.TargetProductDto
-import ir.vidzy.data.model.response.UpdateInfoResponse
-import ir.vidzy.data.model.response.UsageSubscriptionStatusItem
-import ir.vidzy.data.model.response.UserResponse
-import ir.vidzy.data.model.response.VideoItem
-import ir.vidzy.data.model.response.VoucherItem
+import ir.vidzy.data.model.response.UpdateInfoResponseDto
+import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
+import ir.vidzy.data.model.response.UserResponseDto
+import ir.vidzy.data.model.response.VideoItemResponseDto
+import ir.vidzy.data.model.response.VoucherItemDto
 import ir.vidzy.domain.model.ActivityInfo
 import ir.vidzy.domain.model.Challenge
 import ir.vidzy.domain.model.ChallengeQuestion
@@ -73,7 +73,7 @@ import ir.vidzy.domain.model.Voucher
  * Profile
  */
 
-internal fun ChildLoginResponse.toDomain(phoneNumber: String): User {
+internal fun ChildLoginResponseDto.toDomain(phoneNumber: String): User {
     return User(
         ssoId = ssoId.toLong(),
         username = username,
@@ -88,7 +88,7 @@ internal fun ChildLoginResponse.toDomain(phoneNumber: String): User {
     )
 }
 
-internal fun UserResponse.toDomain(isCached: Boolean): User {
+internal fun UserResponseDto.toDomain(isCached: Boolean): User {
     return User(
         ssoId = ssoId,
         username = username,
@@ -103,7 +103,7 @@ internal fun UserResponse.toDomain(isCached: Boolean): User {
     )
 }
 
-internal fun ConfirmOtpForParentResponse.toDomain(): ConfirmOtpForParent {
+internal fun ConfirmOtpForParentResponseDto.toDomain(): ConfirmOtpForParent {
     return ConfirmOtpForParent(
         parentAccessToken = accessToken,
         parentRefreshToken = refreshToken,
@@ -116,7 +116,7 @@ internal fun ConfirmOtpForParentResponse.toDomain(): ConfirmOtpForParent {
  * Serial, Season, Episode
  */
 
-internal fun SerialItem.toDomain(): Serial {
+internal fun SerialItemResponseDto.toDomain(): Serial {
     return Serial(
         postId = postId,
         entityId = entityId,
@@ -128,7 +128,7 @@ internal fun SerialItem.toDomain(): Serial {
     )
 }
 
-internal fun SeasonItem.toDomain(): Season {
+internal fun SeasonItemResponseDto.toDomain(): Season {
     return Season(
         postId = postId,
         entityId = entityId,
@@ -140,7 +140,7 @@ internal fun SeasonItem.toDomain(): Season {
     )
 }
 
-internal fun VideoItem.toDomain(): Video {
+internal fun VideoItemResponseDto.toDomain(): Video {
     val productType = when (cmsProductTypeUniqueId) {
         "serial" -> ProductType.Serial
         "season" -> ProductType.Season
@@ -160,13 +160,13 @@ internal fun VideoItem.toDomain(): Video {
     )
 }
 
-internal fun HomePageListItem.toDomain(): VideoGroup {
+internal fun HomePageListItemDto.toDomain(): VideoGroup {
     return VideoGroup(
         title,
         items = videos?.map { it.toDomain() } ?: kotlin.run { arrayListOf() })
 }
 
-internal fun HomePageItem.toDomain(): HomeGroup {
+internal fun HomePageItemResponseDto.toDomain(): HomeGroup {
     return HomeGroup(
         title,
         categoryImageHash = categoryImageHash,
@@ -181,7 +181,7 @@ internal fun HomePageItem.toDomain(): HomeGroup {
     )
 }
 
-internal fun HomeItem.toDomain(): Home {
+internal fun HomeItemDto.toDomain(): Home {
     var productType: ProductType = ProductType.Banner
     if (!cmsProductTypeUniqueId.isNullOrBlank()) {
         productType = when (cmsProductTypeUniqueId) {
@@ -211,7 +211,7 @@ internal fun HomeItem.toDomain(): Home {
 }
 
 
-internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Stream =
+internal fun StreamItemResponseDto.toDomain(userToken: String, defaultQuality: String): Stream =
     Stream(
         userToken,
         videoHash,
@@ -220,7 +220,7 @@ internal fun StreamItem.toDomain(userToken: String, defaultQuality: String): Str
         advertisement?.toDomain()
     )
 
-internal fun StreamAdsItem.toDomain(): StreamAds {
+internal fun StreamAdsItemDto.toDomain(): StreamAds {
     return StreamAds(
         videoHash,
         link,
@@ -233,7 +233,7 @@ internal fun StreamAdsItem.toDomain(): StreamAds {
     )
 }
 
-internal fun DownloadItem.toDomain(token: String): DownloadStream {
+internal fun DownloadItemDto.toDomain(token: String): DownloadStream {
     return DownloadStream(progressiveLink, videoHash, size, token)
 }
 
@@ -241,7 +241,7 @@ internal fun DownloadItem.toDomain(token: String): DownloadStream {
  * Update App
  */
 
-internal fun UpdateInfoResponse.toDomain(
+internal fun UpdateInfoResponseDto.toDomain(
     currentVersionCode: Int,
     isForceUpdate: Boolean,
     needForceLogout: Boolean
@@ -264,7 +264,7 @@ internal fun UpdateInfoResponse.toDomain(
     )
 }
 
-internal fun GeneralSettingResponse.toDomain(
+internal fun GeneralSettingResponseDto.toDomain(
     currentVersionCode: Int,
     isForceUpdate: Boolean,
     needForceLogout: Boolean
@@ -291,7 +291,7 @@ internal fun GeneralSettingResponse.toDomain(
  * Subscription
  */
 
-internal fun SubscriptionItem.toDomain(): Subscription {
+internal fun SubscriptionItemDto.toDomain(): Subscription {
 
     val periodType: PeriodType = when (periodTypeCode) {
         "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> PeriodType.DAILY
@@ -314,7 +314,7 @@ internal fun SubscriptionItem.toDomain(): Subscription {
     )
 }
 
-internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
+internal fun SubscriptionRequestItemDto.toDomain(): SubscriptionRequest {
     val isActivated = status == "SUBSCRIPTION_CONFIRM" || plan.price == 0
     val seconds = (toDate - fromDate) / 1000
     return SubscriptionRequest(
@@ -327,7 +327,7 @@ internal fun SubscriptionRequestItem.toDomain(): SubscriptionRequest {
     )
 }
 
-internal fun VoucherItem.toDomain(): Voucher {
+internal fun VoucherItemDto.toDomain(): Voucher {
     return Voucher(
         active,
         hash,
@@ -337,14 +337,14 @@ internal fun VoucherItem.toDomain(): Voucher {
     )
 }
 
-internal fun UsageSubscriptionStatusItem.toDomain(isEndDialogShowedBefore: Boolean): UsageSubscriptionStatus {
+internal fun UsageSubscriptionStatusItemDto.toDomain(isEndDialogShowedBefore: Boolean): UsageSubscriptionStatus {
     return UsageSubscriptionStatus(
         isCandidForPurchase && !isEndDialogShowedBefore,
         isCandidForReserve
     )
 }
 
-internal fun PurchaseHistoryResponse.toDomain(): PurchaseHistory {
+internal fun PurchaseHistoryResponseDto.toDomain(): PurchaseHistory {
     return PurchaseHistory(
         id = id,
         status = status,
@@ -356,7 +356,7 @@ internal fun PurchaseHistoryResponse.toDomain(): PurchaseHistory {
 }
 
 
-internal fun PurchaseItem.toDomain(): Purchase {
+internal fun PurchaseItemDto.toDomain(): Purchase {
     return Purchase(
         id,
         productId,
@@ -373,7 +373,7 @@ internal fun PurchaseItem.toDomain(): Purchase {
 }
 
 
-internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
+internal fun InvoiceInfoResponseDto.toDomain(): InvoiceInfo {
     return InvoiceInfo(
         invoiceId,
         paymentBillNumber,
@@ -388,7 +388,7 @@ internal fun InvoiceInfoResponse.toDomain(): InvoiceInfo {
     )
 }
 
-internal fun ActiveSubscriptionItem.toDomain(): PurchasedSubscription {
+internal fun ActiveSubscriptionItemDto.toDomain(): PurchasedSubscription {
     return PurchasedSubscription(
         isConfirm = status == "SUBSCRIPTION_CONFIRM",
         remained = remained,
@@ -400,7 +400,7 @@ internal fun ActiveSubscriptionItem.toDomain(): PurchasedSubscription {
  * Promotion
  */
 
-internal fun PromotionResponse.toDomain(): Promotion? {
+internal fun PromotionResponseDto.toDomain(): Promotion? {
     var promotionType = PromotionType.IMAGE
     var hash: String? = null
 
@@ -434,7 +434,7 @@ internal fun PromotionResponse.toDomain(): Promotion? {
 /**
  * character
  */
-internal fun CharacterItem.toDomain(): Character {
+internal fun CharacterItemResponseDto.toDomain(): Character {
     return Character(title = title, image = image)
 }
 
@@ -442,7 +442,7 @@ internal fun CharacterItem.toDomain(): Character {
  * Movies
  */
 
-internal fun FilmBannerItem.toDomain(): FilmBanner {
+internal fun FilmBannerItemResponseDto.toDomain(): FilmBanner {
     return FilmBanner(imageHash, gifHash, jsonAnimationHash, link)
 }
 
@@ -450,7 +450,7 @@ internal fun FilmBannerItem.toDomain(): FilmBanner {
  * Setting
  */
 
-internal fun SettingItem.toDomain(): UserSetting {
+internal fun SettingItemResponseDto.toDomain(): UserSetting {
     return UserSetting(
         inAppPresenceLimitationHourPerDay,
         enableSendSMS,
@@ -459,8 +459,8 @@ internal fun SettingItem.toDomain(): UserSetting {
     )
 }
 
-internal fun UserSetting.toData(): SettingItem {
-    return SettingItem(
+internal fun UserSetting.toData(): SettingItemResponseDto {
+    return SettingItemResponseDto(
         inAppPresenceLimitationHourPerDay,
         enableSendSMS,
         periodTypeSendingSMS,
@@ -472,7 +472,7 @@ internal fun UserSetting.toData(): SettingItem {
  * Activity info
  */
 
-internal fun ActivityInfoResponse.toDomain(): ActivityInfo {
+internal fun ActivityInfoResponseDto.toDomain(): ActivityInfo {
     return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
 
@@ -499,7 +499,7 @@ internal fun TargetProductDto.toDomain(): TargetProduct = TargetProduct(
     imageHash = imageHash
 )
 
-internal fun ChallengeQuestionDto.toDomain(): ChallengeQuestion = ChallengeQuestion(
+internal fun ChallengeQuestionResponseDto.toDomain(): ChallengeQuestion = ChallengeQuestion(
     id = id,
     title = title,
     type = when (type) {

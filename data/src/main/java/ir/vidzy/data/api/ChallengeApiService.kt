@@ -1,9 +1,9 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.body.ChallengeAnswersBody
+import ir.vidzy.data.model.body.ChallengeAnswersBodyDto
 import ir.vidzy.data.model.response.ChallengeBannerResponseDto
-import ir.vidzy.data.model.response.ChallengeQuestionDto
+import ir.vidzy.data.model.response.ChallengeQuestionResponseDto
 import ir.vidzy.data.model.response.ChallengeResponseDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.Body
@@ -40,12 +40,12 @@ interface ChallengeApiService {
     @GET("api/challenge/questions/{challengeId}")
     suspend fun getChallengeQuestions(
         @Path("challengeId") challengeId: Long
-    ): GenericResponse<ChallengeQuestionDto>
+    ): GenericResponse<ChallengeQuestionResponseDto>
 
     @NeedAuthentication
     @POST("api/challenge/answers")
     suspend fun registerChallengeAnswer(
-        @Body challengeAnswers: ChallengeAnswersBody
+        @Body challengeAnswers: ChallengeAnswersBodyDto
     ): GenericResponse<Unit>
 
     @NeedAuthentication

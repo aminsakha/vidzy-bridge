@@ -88,10 +88,4 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
         postId: Long
     ): Result<Unit> =
         iVideoRepository.removeDislikeProduct(postId)
-
-    suspend fun getVideoListByTag(
-        tags: List<String>,
-        page: Int,
-        pageSize: Int = 50
-    ) = iVideoRepository.getVideoListByTag(tags, page, pageSize)
 }

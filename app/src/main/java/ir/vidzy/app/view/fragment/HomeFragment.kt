@@ -613,7 +613,7 @@ class HomeFragment : BaseFragment() {
         binding.homeNoData.setData(
             R.drawable.bg_problem_purple,
             R.string.server_error_layout_description,
-            R.string.dialog_download_try_again
+            R.string.Button_retry_text
         ) {
             viewModel.loadHomeData()
         }

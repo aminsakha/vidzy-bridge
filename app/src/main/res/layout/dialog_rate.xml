@@ -135,7 +135,7 @@
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
             android:elevation="@dimen/elevation_level_5"
-            android:text="@string/dialog_action_go_btn"
+            android:text="@string/login_confirm_button"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toRightOf="@+id/btnRememberMe"
             app:layout_constraintRight_toRightOf="parent" />

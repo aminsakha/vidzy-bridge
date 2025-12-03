@@ -16,6 +16,8 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.RateRepositoryUseCase
+import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,6 +28,8 @@ import javax.inject.Inject
 class FilmsViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val rateRepositoryUseCase: RateRepositoryUseCase,
+    private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
+    private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -209,7 +213,6 @@ class FilmsViewModel @Inject constructor(
                         val result = response.data.map { it.toPresentation() }
                         searchedFilms.value?.addAll(result)
                         updatedSearchedFilms.value = result.toMutableList()
-//                        pageNumSearch += 1
                     }
                 }
 
@@ -262,7 +265,7 @@ class FilmsViewModel @Inject constructor(
 
     private fun isUserAllowedToRate() {
         viewModelScope.launch {
-            when (val result = rateRepositoryUseCase.isUserAllowedToRate(BuildConfig.FLAVOR)) {
+            when (val result = rateRepositoryUseCase(BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     showRateDialog.value = result.data
                 }
@@ -276,11 +279,11 @@ class FilmsViewModel @Inject constructor(
     }
 
     fun setDontShowDate() {
-        rateRepositoryUseCase.setDontShowDate(Calendar.getInstance().time)
+        setRateDontShowDateUseCase(Calendar.getInstance().time)
     }
 
     fun setRememberMeDate() {
-        rateRepositoryUseCase.setRememberMeDate(Calendar.getInstance().time)
+        setRateRememberMeDateUseCase(Calendar.getInstance().time)
     }
 
 

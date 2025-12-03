@@ -16,8 +16,4 @@ data class User(
     val isAuthorized: Boolean,
     val phoneNumber:String?,
     val isCached: Boolean
-) {
-    fun getDisplayName(): String? {
-        return name
-    }
-}
+)

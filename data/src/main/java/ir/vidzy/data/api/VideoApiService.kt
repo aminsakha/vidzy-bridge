@@ -16,7 +16,7 @@ interface VideoApiService {
     suspend fun getHomePageData(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50
-    ): GenericResponse<HomePageItem>
+    ): GenericResponse<HomePageItemResponseDto>
 
 
     /**
@@ -26,7 +26,7 @@ interface VideoApiService {
     @GET("api/product/getProductByEntityId")
     suspend fun getVideoHash(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
 
     /**
@@ -36,7 +36,7 @@ interface VideoApiService {
     @GET("api/product/getNextVideoByEntityId")
     suspend fun getNextVideo(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
     /**
      * Related videos
@@ -48,7 +48,7 @@ interface VideoApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("enableAI") enableAI: Boolean = false,
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
     /**
      * Create video played event
@@ -69,14 +69,14 @@ interface VideoApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("name") name: String,
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
     @GET("api/product/search-film")
     suspend fun searchFilm(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("name") name: String,
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
 
     /**
@@ -87,7 +87,7 @@ interface VideoApiService {
     suspend fun getFavourites(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
     @NeedAuthentication
     @GET("api/product/addProductToUserFavoriteList")
@@ -116,7 +116,7 @@ interface VideoApiService {
         @Query("marketType") marketType: String,
         @Query("progressive") progressive: Boolean = false,
         @Query("security") security: Boolean = false,
-    ): GenericResponse<StreamItem>
+    ): GenericResponse<StreamItemResponseDto>
 
 
     /**
@@ -146,18 +146,18 @@ interface VideoApiService {
         @Query("name") filmName: String,
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
     @GET("api/product/getAllProducts")
     suspend fun getTagDataList(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("tags") tags: List<String>
-    ): GenericResponse<VideoItem>
+    ): GenericResponse<VideoItemResponseDto>
 
 
     @GET("api/content/getFilmBanners")
-    suspend fun getFilmsBanners(): GenericResponse<FilmBannerItem>
+    suspend fun getFilmsBanners(): GenericResponse<FilmBannerItemResponseDto>
 
 
     /**
@@ -181,7 +181,7 @@ interface VideoApiService {
     @GET("api/product/user/activityInfo")
     suspend fun getUserActivityInfo(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<ActivityInfoResponse>
+    ): GenericResponse<ActivityInfoResponseDto>
 
     @NeedAuthentication
     @POST("api/product/user/like/{postId}")

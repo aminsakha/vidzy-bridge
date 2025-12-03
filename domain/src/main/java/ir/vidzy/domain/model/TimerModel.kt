@@ -21,13 +21,6 @@ data class TimerModel(
             minute.toString()
     }
 
-    fun getSecond(): String {
-        return if (seconds / 10 == 0L)
-            "0$seconds"
-        else
-            seconds.toString()
-    }
-
     fun isPositive() = day > 0 || hour > 0 || minute > 0 || seconds > 0
 
     fun getTimeSec() = (day * 24 * 60 * 60) + (hour * 3600) + (minute * 60) + seconds

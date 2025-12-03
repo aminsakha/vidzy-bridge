@@ -32,13 +32,4 @@ sealed class Error : Throwable() {
 
     // voucher
     object AlreadyUsed : Error()
-
-    // upgrade need
-    object UpgradeNeed : Error()
-
-    // create child error
-    object CreateChild : Error()
-
-    // finish foreground service
-    object FinishDownload :Error()
 }

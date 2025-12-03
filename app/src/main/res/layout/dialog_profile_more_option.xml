@@ -54,31 +54,6 @@
         app:layout_constraintLeft_toLeftOf="@id/leftGuideline"
         app:layout_constraintTop_toTopOf="@id/backGroundImageView" />
 
-    <!-- parentSetting-->
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/parentSettingIcon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:srcCompat="@drawable/ic_parent_setting"
-        android:layout_marginTop="@dimen/margin_padding_xxNormal"
-        android:layout_marginRight="@dimen/margin_padding_xxNormal"
-        android:visibility="gone"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnClose"/>
-
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/parentSettingTextView"
-        style="@style/Text.Purple.Bold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/activity_profile_parent_setting_title"
-        android:visibility="gone"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        app:layout_constraintRight_toLeftOf="@id/parentSettingIcon"
-        app:layout_constraintTop_toTopOf="@id/parentSettingIcon"
-        app:layout_constraintBottom_toBottomOf="@id/parentSettingIcon"/>
-
-
     <!--aboutUs-->
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/aboutUsIcon"
@@ -152,7 +127,6 @@
         android:layout_marginTop="@dimen/margin_padding_large"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
 
 
 

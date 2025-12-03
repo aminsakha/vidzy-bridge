@@ -112,11 +112,8 @@ class FilmsActivity : BaseActivity() {
         binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
 
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            },
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
@@ -267,7 +264,7 @@ class FilmsActivity : BaseActivity() {
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
             if (isFinished) {
                 binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
+                binding.usageTimerLockView.exitButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -336,7 +333,6 @@ class FilmsActivity : BaseActivity() {
         }
 
         viewModel.filmBanners.observe(this) { banners ->
-//            bannersList.adapter?.let { (it as FilmBannerAdapter).addAll(banners) }
             val list = mutableListOf<CarouselItem>()
             for (banner in banners)
                 list.add(
@@ -347,7 +343,6 @@ class FilmsActivity : BaseActivity() {
                 )
 
             (binding.bannersList as ImageCarousel).setData(list)
-//            (binding.bannersList as ImageCarousel).setIndicator(CircleIndicator2())
 
         }
 
@@ -439,7 +434,6 @@ class FilmsActivity : BaseActivity() {
             }
 
             link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-//                dataUri?.let { viewModel.extractionDataFromPaymentUri(it) }
             }
 
             link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
@@ -461,13 +455,11 @@ class FilmsActivity : BaseActivity() {
             link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
-//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }
                 } ?: dataUri?.lastPathSegment?.let {
                     try {
-//                        SerialActivity.showSeason(this, seasonId = it.toLong())
                     } catch (e: NumberFormatException) {
                         finish()
                     }

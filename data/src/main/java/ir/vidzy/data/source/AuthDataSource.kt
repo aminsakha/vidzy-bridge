@@ -1,6 +1,5 @@
 package ir.vidzy.data.source
 
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
@@ -11,7 +10,7 @@ import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.body.*
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponse
+import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SubscriptionRepository
@@ -34,7 +33,7 @@ class AuthDataSource @Inject constructor(
     private val subscriptionRepository: SubscriptionRepository
 ) {
 
-    private var confirmOtpForParentResponse: ConfirmOtpForParentResponse? = null
+    private var confirmOtpForParentResponse: ConfirmOtpForParentResponseDto? = null
 
     fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
 
@@ -103,7 +102,7 @@ class AuthDataSource @Inject constructor(
         }
 
         return when (val response =
-            authApiService.requestOTPForParent(RequestOTPParenBody(mobileNumber = parentPhoneNumber))) {
+            authApiService.requestOTPForParent(RequestOtpParentBodyDto(mobileNumber = parentPhoneNumber))) {
             is NetworkResponse.Success -> {
                 vidzyPreferences.keyId = response.body.singleResult?.keyId
                 Result.Success(Unit)
@@ -159,7 +158,7 @@ class AuthDataSource @Inject constructor(
     ): Result<ConfirmOtpForParent> {
         val keyId: String = vidzyPreferences.keyId!!
         return when (val response = authApiService.confirmParentOtpCode(
-            ConformOtpForParentBody(
+            ConfirmOtpForParentBodyDto(
                 code = otpCode,
                 keyId = keyId,
                 mobileNumber = phoneNumber
@@ -207,7 +206,7 @@ class AuthDataSource @Inject constructor(
         val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
 
         return when (val response = authApiService.loginAuthorizedChild(
-            ChildLoginBody(
+            ChildLoginBodyDto(
                 mobile = phoneNumber,
                 parentIdToken = parentIdToken,
                 keyId = keyId,
@@ -263,7 +262,7 @@ class AuthDataSource @Inject constructor(
         val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
 
         return when (val response = authApiService.loginAuthorizedChild(
-            ChildLoginBody(
+            ChildLoginBodyDto(
                 mobile = phoneNumber,
                 parentIdToken = parentIdToken,
                 keyId = keyId,

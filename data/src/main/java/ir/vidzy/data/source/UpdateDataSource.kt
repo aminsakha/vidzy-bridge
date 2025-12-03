@@ -3,8 +3,8 @@ package ir.vidzy.data.source
 import android.util.Log
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.GeneralSettingResponse
-import ir.vidzy.data.model.response.UpdateInfoResponse
+import ir.vidzy.data.model.response.GeneralSettingResponseDto
+import ir.vidzy.data.model.response.UpdateInfoResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
@@ -81,7 +81,7 @@ class UpdateDataSource @Inject constructor(
     }
 
     private suspend fun handleUpdateResponse(
-        updateInfo: GeneralSettingResponse,
+        updateInfo: GeneralSettingResponseDto,
         currentVersionCode: Int,
         needForceLogout: Boolean
     ): Result<UpdateInfo> {

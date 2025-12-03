@@ -84,17 +84,6 @@ class FavouritesViewModel @Inject constructor(
 
 
     /**
-     * event
-     */
-    fun sendOpenSubscriptionFromProfilePage() {
-        eventManager.openSubscriptionFromProfilePage()
-    }
-
-    fun sendClickOnSetting() {
-        eventManager.clickOnSettingIconProfilePage()
-    }
-
-    /**
      * setting
      */
     fun settingIconIsClicked(): Boolean {
