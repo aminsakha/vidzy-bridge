@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 3
 def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 12
+def versionDebug = 13
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -65,9 +65,9 @@ android {
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
             manifestPlaceholders = [deepLinkRouterHost: "web-sandbox.parandehapp.ir"]
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "STORY_BASE_URL", DEBUG_FILE_BASE_URL
 //
 //            buildConfigField "String", "SLIDERS_TAG_UNIQUE_ID", SLIDERS_SANDBOX_TAG_UNIQUE_ID
 //            buildConfigField "String", "LIST_SERIES_CAT_ID", LIST_SANDBOX_SERIES_CAT_ID
@@ -77,9 +77,9 @@ android {
 //            buildConfigField "String", "LIST_TAG_SUBMISSION_CAT_ID", LIST_SANDBOX_TAG_SUBMISSION_CAT_ID
 //
 
-//            buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "STORY_BASE_URL", FILE_BASE_URL
 
             minifyEnabled false
             debuggable true
