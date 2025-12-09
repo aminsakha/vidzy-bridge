@@ -102,6 +102,11 @@
         <activity
             android:name=".view.activity.SearchActivity"
             android:screenOrientation="landscape" />
+        <activity
+            android:name=".view.activity.WebViewActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape" />
 
         <activity
             android:name=".view.activity.CrashActivity"

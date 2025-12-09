@@ -4,6 +4,8 @@ import com.google.gson.annotations.SerializedName
 
 data class BannerItem(
     val entityId: Int,
+    @SerializedName("open-with-webview")
+    val openWithWebView: Boolean,
     val postId: Int,
     val name: String,
     val description: String,

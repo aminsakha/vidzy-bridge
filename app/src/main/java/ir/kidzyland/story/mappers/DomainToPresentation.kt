@@ -1,5 +1,6 @@
 package ir.kidzyland.story.mappers
 
+import android.util.Log
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Status
 import ir.kidzyland.domain.models.Banner
@@ -133,7 +134,8 @@ internal fun Banner.toPresentation(): BannerModel {
         image,
         link,
         order,
-        title
+        title,
+        openWithWebView
     )
 }
 
