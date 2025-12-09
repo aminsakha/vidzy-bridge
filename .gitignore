@@ -1,5 +1,7 @@
 *.iml
 .gradle
+.gradle-user/
+**/build/
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -16,4 +18,8 @@ local.properties
 .idea
 *.apk
 *.aab
+.jdk/
+jdk/
+*/jdk/
+*/jre/
 /PagingRecyclerView/build

@@ -10,4 +10,5 @@ data class Banner(
     val link: String?,
     val order: String?,
     val title: String?,
+    val openWithWebView: Boolean,
 )

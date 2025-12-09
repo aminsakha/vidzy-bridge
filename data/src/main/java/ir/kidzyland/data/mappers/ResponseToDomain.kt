@@ -212,5 +212,6 @@ internal fun BannerItem.toDomain(): Banner {
         link = androidLink,
         order = order,
         title = title,
+        openWithWebView = openWithWebView,
     )
 }

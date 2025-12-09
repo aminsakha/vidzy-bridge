@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -18,6 +19,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
@@ -296,18 +298,28 @@ class HomeActivity : BaseActivity() {
 
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(index)
-        viewModel.sendBannerClickedEvent(banner?.link ?: "")
+            ?: return Logger.e("HomeActivity -> No banner found for index: $index")
 
-//        val link = "parandeh://kidzy.land/191806?schema=parandeh&redirectUrl=/details/&productId=191806"
-//        val link = "parandeh://kidzy.land/redirectUrl=/details?productId=191806"
-//        val link = "parandeh://kidzy.land/redirectUrl=/details/191806?productId=191806"
+        val link = banner.link?.trim()
+            ?: return Logger.e("HomeActivity -> Invalid banner link for index: $index")
 
-        banner?.link?.let {
-            if (it.startsWith("http")) {
-                openUrlInBrowser(it)
-            } else {
-                handleDeepLink(banner.link.toUri())
-            }
+        if (link.isBlank())
+            return Logger.e("HomeActivity -> Blank banner link for index: $index")
+
+        viewModel.sendBannerClickedEvent(link)
+
+        if (link.startsWith("http", ignoreCase = true)) {
+            if (banner.openWithWebView)
+                WebViewActivity.show(this, link)
+            else
+                openUrlInBrowser(link)
+            return
+        }
+
+        try {
+            handleDeepLink(link.toUri())
+        } catch (e: Exception) {
+            Logger.e("HomeActivity -> Unable to handle deep link: ${e.message}")
         }
     }
 
