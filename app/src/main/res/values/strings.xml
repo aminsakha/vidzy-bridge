@@ -63,29 +63,10 @@
     <string name="notification_loading_title">در حال آماده سازی ...</string>
 
 
-    <!--Onboarding-->
-    <string name="slide_one_title">سلام دوست من؛ \nبه اپلیکیشن پرنده خوش اومدی!</string>
-    <string name="slide_two_title">•  با اپلیکیشن پرنده کلی قصه و کتاب صوتی رایگان گوش می‌دی؛\n
-•  تازه، پرنده قصه به زبان‌ها و گویش‌های مختلف هم داره.\n
-•  خیالت راحت! همه این‌ها با نظارت روان‌شناس کودک تولید شده‌ان!</string>
-    <string name="slide_three_title">داریم می‌رسیم!\n
-•  وقتی دکمۀ «بزن بریم!» رو بزنی، وارد یه محیط جذاب و رویایی می‌شی؛\n
-•  که به‌راحتی می‌تونی توش بگردی؛\n
-•  هر روز قصه‌های جدید گوش کنی؛\n
-•  و همیشه سرگرم بمونی!\n\n
-بریم؟
-</string>
-
-    <!--App intro library-->
-    <string name="app_intro_next_button">بریم بعدی</string>
-    <string name="app_intro_done_button">بزن بریم!</string>
-
     <!--update age-->
     <string name="activity_home_must_logout_authorized_children">
     فرزند زیپادی داری.\nبرای استفاده از پرنده، باید از برنامه خارج و دوباره وارد بشی!
     </string>
-
-
 
 
     <!--edit profile-->
@@ -94,8 +75,6 @@
     <string name="activity_profile_more_items_title">بیشتر</string>
     <string name="activity_profile_downloads_stories_titile">قصه های دانلود شده</string>
     <string name="activity_profile_try_again">تلاش مجدد</string>
-
-
 
 
     <!--Login-->
@@ -117,7 +96,6 @@
     <string name="activity_profile_number">"شماره همراه :  %1$s "</string>
     <string name="activity_profile_enter_name">اسم را وارد کنید</string>
     <string name="activity_profile_enter_age">سن با مقدار صفر وارد شده است</string>
-
 
 
     <!--login errors-->
@@ -149,7 +127,6 @@
     <string name="activity_single_already_downloaded">"این قصه قبلا دانلود شده است! "</string>
     <string name="single_activity_is_downloading_description">این قصه در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
     <string name="single_activity_is_paused_description">این قصه در حال دانلوده \n  میخوای دانلود رو متوقف کنی؟</string>
-
 
 
     <!--favourites-->
@@ -202,8 +179,6 @@
     <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده (%2$s)</string>
     <string name="foreground_download_kb_s">" KB/s‬"</string>
     <string name="foreground_download_ltr_embed">&#x202A;</string>
-
-
 
 
     <!--media playback-->

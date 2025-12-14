@@ -23,14 +23,6 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.logout()
     }
 
-    override fun isOnBoardingPageHasShown(): Boolean {
-        return profileDataSource.isOnBoardingPageHasShown()
-    }
-
-    override fun setOnBoardingPageHasShown(shown: Boolean) {
-        profileDataSource.setOnBoardingPageHasShown(shown)
-    }
-
     override fun isMusicMute(): Boolean = profileDataSource.isMusicMute()
 
     override fun setMusicMute(mute: Boolean) = profileDataSource.setMusicMute(mute)

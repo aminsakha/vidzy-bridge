@@ -140,7 +140,7 @@ object NetworkModule {
     @Singleton
     fun provideRefreshTokenApiService(): RefreshTokenApiService {
         // because of circular dependency, have to create another retrofit instance for refreshing token
-        val okHttpClient = OkHttpClient.Builder()
+        val okHttpClient = OkHttpClient.Builder()        .readTimeout(60, TimeUnit.SECONDS)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .build()
 

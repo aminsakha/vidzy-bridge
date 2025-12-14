@@ -15,7 +15,6 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 
 class ProfileDownloadedStoriesAdapter(
-    val itemWidth: Int,
     val objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
@@ -69,11 +68,6 @@ class ProfileDownloadedStoriesAdapter(
         fun bindStory(story: StoryModel) = with(binding) {
             this.story = story
             executePendingBindings()
-
-            bgItem.layoutParams.apply {
-                width = itemWidth
-                height = (itemWidth * 1.32f).toInt()
-            }
 
             storyPicture.loadImageWithRoundedCornersLargeForSearch(
                 story.coverImage,
@@ -137,8 +131,6 @@ class ProfileDownloadedStoriesAdapter(
         fun bindPlaceHolder() {
             binding.parentCard.gone()
             binding.btnDeleteStory.gone()
-            binding.emptyItemImage.layoutParams.width = itemWidth
-            binding.emptyItemImage.layoutParams.height = (itemWidth * 1.32f).toInt()
             binding.emptyItemImage.show()
         }
     }

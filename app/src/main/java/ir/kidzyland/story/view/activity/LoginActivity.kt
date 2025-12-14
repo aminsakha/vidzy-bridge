@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -15,6 +16,7 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.SMSReceiver
@@ -74,7 +76,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun initView() {
         binding.apply {
-            btnLoginAction.setStoryClickListener {
+            btnLoginActionParent.setStoryClickListener {
                 when {
                     viewModel.isEnterPhoneNumState() -> {
                         viewModel.requestOtpForParent()
@@ -229,9 +231,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         Logger.d("otp received, $otp")
 
         otp?.let {
-            val otpCodeString = extractSixDigitNumber(it)
-            val otpCode = otpCodeString?.toIntOrNull()
-            otpCode?.let { code -> viewModel.setRetrievedOtpCode(code.toString()) }
+            extractSixDigitNumber(it)?.let { code ->
+                viewModel.setRetrievedOtpCode(code)
+            }
         }
 
         smsReceiver?.let {
@@ -267,19 +269,19 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     private fun showEnterMobileFragment() {
         binding.title.fade()
-        binding.btnLoginTextView.text = getString(R.string.login_lets_go_next_step)
+        binding.btnLoginActionParent.text = getString(R.string.login_lets_go_next_step)
         showFragment(LoginEnterMobileFragment())
     }
 
     private fun showDependentUsersLoginFragment() {
         binding.title.fade()
-        binding.btnLoginTextView.text = getString(R.string.login_im_new_user)
+        binding.btnLoginActionParent.text = getString(R.string.login_im_new_user)
         showFragment(LoginDependentUsersFragment())
     }
 
     private fun showValidateCodeFragment() {
         binding.title.fade()
-        binding.btnLoginTextView.text = getString(R.string.login_confirm_button)
+        binding.btnLoginActionParent.text = getString(R.string.login_confirm_button)
         showFragment(LoginValidateCodeFragment())
     }
 

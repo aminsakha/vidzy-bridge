@@ -27,10 +27,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         //nightMode
         private const val PREF_NIGHT_MODE = "night_mode"
 
-        //check for on boarding Page
-        private const val ON_BOARDING_PAGE_HAS_SHOWN = "on_boarding_page_has_shown"
-
-
         //user changed slider waiting timer count
         private const val PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT =
             "Pref_user_changed_slider_waiting_timer_count"
@@ -127,15 +123,6 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             it.putString(PREF_NIGHT_MODE, value)
         }
 
-
-    /**
-     * Update
-     */
-    var onBoardingPageHasShown: Boolean
-        get() = sharedPreferences.getBoolean(ON_BOARDING_PAGE_HAS_SHOWN, false)
-        set(value) = sharedPreferences.edit {
-            it.putBoolean(ON_BOARDING_PAGE_HAS_SHOWN, value)
-        }
 
     /**
      * onBoarding

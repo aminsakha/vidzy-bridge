@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BaseDiffCallback
 import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.RowGridFavCardBinding
+import ir.kidzyland.story.databinding.RowFavItemBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -30,21 +30,19 @@ class GridFavListAdapter(
             inflater = LayoutInflater.from(parent.context)
         }
 
-        return FavListViewHolder(RowGridFavCardBinding.inflate(inflater, parent, false))
+        return FavListViewHolder(RowFavItemBinding.inflate(inflater, parent, false))
     }
 
     override fun onBindViewHolder(holder: FavListViewHolder, position: Int) {
         getItem(position)?.let { holder.bind(it) }
     }
 
-    inner class FavListViewHolder(private val binding: RowGridFavCardBinding) :
+    inner class FavListViewHolder(private val binding: RowFavItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(story: StoryModel) {
             binding.story = story
             binding.executePendingBindings()
-            binding.bgItem.layoutParams.width = itemWidth
-            binding.bgItem.layoutParams.height = (itemWidth * 1.32f).toInt()
 
             binding.storyPicture.loadImageWithRoundedCornersLargeForSearch(
                 story.previewImage,

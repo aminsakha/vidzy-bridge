@@ -11,7 +11,6 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.UserModel
@@ -29,7 +28,6 @@ import javax.inject.Inject
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -61,7 +59,7 @@ class LoginViewModel @Inject constructor(
     var ssoId: Long = 0
         private set
     var mobileNumber = ""
-    var otpCode = ""
+    val otpCode = MutableLiveData("")
 
     private var deviceId = ""
 
@@ -132,7 +130,7 @@ class LoginViewModel @Inject constructor(
     private fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
     private fun showValidateOtp() {
-        otpCode = ""
+        otpCode.value = ""
         changeLoginState(LoginState.VALIDATE_OTP_CODE)
     }
 
@@ -307,7 +305,8 @@ class LoginViewModel @Inject constructor(
     }
 
     fun verifyOtpForParent() {
-        if (!isOTPCodeValid()) {
+        val code = otpCode.value.orEmpty()
+        if (!isOTPCodeValid(code)) {
             return
         }
 
@@ -321,7 +320,7 @@ class LoginViewModel @Inject constructor(
                 val result =
                     authRepositoryUseCase.verifyOtpForParent(
                         mobileNumber = mobileNumber,
-                        code = otpCode
+                        code = code
                     )
             ) {
                 is Result.Success -> {
@@ -391,14 +390,14 @@ class LoginViewModel @Inject constructor(
     }
 
     @VisibleForTesting
-    internal fun isOTPCodeValid(): Boolean {
+    internal fun isOTPCodeValid(code: String = otpCode.value.orEmpty()): Boolean {
         when {
-            TextUtils.isEmpty(otpCode) -> {
+            TextUtils.isEmpty(code) -> {
                 errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
                 sendEmptyOTPCodeErrorEvent()
             }
 
-            otpCode.length < OTP_CODE_LENGTH -> {
+            code.length < OTP_CODE_LENGTH -> {
                 errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
                 sendEnterCompleteOTPCodeErrorEvent()
             }

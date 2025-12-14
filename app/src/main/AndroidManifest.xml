@@ -83,11 +83,6 @@
             android:screenOrientation="landscape" />
 
         <activity
-            android:name=".view.activity.OnBoardingActivity"
-            android:exported="false"
-            android:screenOrientation="landscape" />
-
-        <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"
             android:screenOrientation="landscape">

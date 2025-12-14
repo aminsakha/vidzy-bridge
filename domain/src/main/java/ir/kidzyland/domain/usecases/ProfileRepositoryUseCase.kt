@@ -9,12 +9,6 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
      * Me
      */
 
-    fun isOnBoardingPageHasShown() = profileRepository.isOnBoardingPageHasShown()
-
-    fun setOnBoardingPageHasShown(shown: Boolean) {
-        profileRepository.setOnBoardingPageHasShown(shown)
-    }
-
     fun isLoggedIn() = profileRepository.isLoggedIn()
 
     fun getUserProfile(updateFromServer: Boolean = false) =

@@ -28,10 +28,12 @@
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
     <dimen name="margin_padding_huge">80dp</dimen>
     <dimen name="margin_padding_xLarge_app_intro">27dp</dimen>
+    <dimen name="appintro_statusbar_height">0dp</dimen>
 
 
     <!--Icon Size-->
     <dimen name="iconSize_large">35dp</dimen>
+    <dimen name="iconSize_small">28dp</dimen>
     <dimen name="iconSize_xLarge">45dp</dimen>
     <dimen name="iconSize_xxLarge">50dp</dimen>
 
@@ -107,6 +109,9 @@
     <dimen name="login_mobile_field_width">230dp</dimen>
     <dimen name="dependent_users_avatar_width">60dp</dimen>
 
+    <!--Shadow layout parity-->
+    <dimen name="shadow_default_radius">5dp</dimen>
+
 
     <!--Toaster-->
     <dimen name="toaster_icon_size">35dp</dimen>
@@ -148,6 +153,14 @@
     <dimen name="bg_open_story_gradient_radius">50dp</dimen>
     <dimen name="single_story_progress_end_margin">140dp</dimen>
     <dimen name="fav_story_item_width">150dp</dimen>
+    <dimen name="fav_story_item_width_new">106dp</dimen>
+
+    <!-- Favorites -->
+    <dimen name="fav_item_card_elevation">8dp</dimen>
+    <dimen name="fav_item_button_elevation">4dp</dimen>
+    <dimen name="fav_item_action_width">32dp</dimen>
+    <dimen name="fav_item_action_height">30dp</dimen>
+    <dimen name="fav_item_unfav_margin_top">-12dp</dimen>
 
 
     <!-- Search -->

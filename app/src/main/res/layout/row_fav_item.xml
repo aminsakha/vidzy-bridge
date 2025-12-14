@@ -4,9 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-
         <import type="android.view.View" />
-
         <variable
             name="story"
             type="ir.kidzyland.story.model.StoryModel" />
@@ -29,7 +27,7 @@
             android:layout_marginRight="@dimen/margin_padding_small"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
             android:backgroundTint="@color/white"
-            android:elevation="8dp"
+            android:elevation="@dimen/fav_item_card_elevation"
             app:cardCornerRadius="@dimen/corner_radius_xNormal"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
@@ -60,9 +58,9 @@
                     android:id="@+id/storyPicture"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_marginLeft="2dp"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginRight="2dp"
+                    android:layout_marginLeft="@dimen/margin_padding_more_tiny"
+                    android:layout_marginTop="@dimen/margin_padding_more_tiny"
+                    android:layout_marginRight="@dimen/margin_padding_more_tiny"
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
@@ -79,18 +77,20 @@
                     android:marqueeRepeatLimit="marquee_forever"
                     android:singleLine="true"
                     android:text="@{story.persianName}"
-                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintBottom_toTopOf="@id/bottomSectionView"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/storyPicture"
+                    app:layout_constraintTop_toBottomOf="@id/btnOpenStory"
                     tools:text="خوک صورتی" />
 
-                <ir.kidzyland.story.view.widget.ImageButton
+                <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/btnOpenStory"
                     style="@style/ImageButton.Tiny"
+                    android:layout_width="@dimen/fav_item_action_width"
+                    android:layout_height="@dimen/fav_item_action_height"
                     android:layout_marginTop="@dimen/search_play_button_margin_top"
                     android:layout_marginRight="@dimen/margin_padding_tiny"
-                    app:ib_icon="@drawable/ic_fav_star"
+                    android:background="@drawable/star_new"
                     app:layout_constraintBottom_toBottomOf="@+id/storyPicture"
                     app:layout_constraintRight_toRightOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/storyPicture" />
@@ -100,15 +100,15 @@
         </androidx.cardview.widget.CardView>
 
 
-        <ir.kidzyland.story.view.widget.ImageButton
+        <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/unFavButton"
-            style="@style/ImageButton.Small"
-            android:layout_marginLeft="6dp"
-            android:elevation="4dp"
-            android:paddingTop="16dp"
-            app:ib_icon="@drawable/ic_delete"
-            app:layout_constraintBottom_toTopOf="@+id/parent"
-            app:layout_constraintLeft_toLeftOf="@+id/parent"
+            android:layout_width="@dimen/fav_item_action_width"
+            android:layout_height="@dimen/fav_item_action_height"
+            android:layout_marginTop="@dimen/fav_item_unfav_margin_top"
+            android:layout_marginStart="@dimen/margin_padding_xTiny"
+            android:background="@drawable/del_icon"
+            android:elevation="@dimen/fav_item_button_elevation"
+            app:layout_constraintStart_toStartOf="@+id/parent"
             app:layout_constraintTop_toTopOf="@+id/parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
