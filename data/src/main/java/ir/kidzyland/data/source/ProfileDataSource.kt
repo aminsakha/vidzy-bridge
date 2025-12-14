@@ -64,14 +64,6 @@ class ProfileDataSource @Inject constructor(
         userDAO.removeTable()
     }
 
-    fun isOnBoardingPageHasShown(): Boolean {
-        return storyPreferences.onBoardingPageHasShown
-    }
-
-    fun setOnBoardingPageHasShown(shown: Boolean) {
-        storyPreferences.onBoardingPageHasShown = shown
-    }
-
     fun isMusicMute(): Boolean = storyPreferences.isBackgroundMusicMute
 
     fun setMusicMute(mute: Boolean) {

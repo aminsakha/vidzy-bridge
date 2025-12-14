@@ -37,43 +37,24 @@
         android:layout_weight="0.3"
         android:padding="6dp"
         android:scaleType="fitCenter"
-        app:layout_constraintBottom_toTopOf="@id/info_btnLoginActionParent"
+        app:layout_constraintBottom_toTopOf="@id/btnLoginReason"
         app:layout_constraintEnd_toEndOf="@id/info_rightGuideline"
         app:layout_constraintStart_toStartOf="@id/info_leftGuideline"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/ic_login_info" />
 
 
-    <com.gigamole.library.ShadowLayout
-        android:id="@+id/info_btnLoginActionParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:elevation="@dimen/cardview_default_elevation"
+    <ir.kidzyland.story.view.widget.ButtonWithoutShadow
+        android:id="@+id/btnLoginReason"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/margin_padding_xNormal"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:text="@string/login_im_new_user"
+        app:ibws_textAppearance="@style/ButtonText"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <FrameLayout
-            android:id="@+id/btnLoginReason"
-            android:layout_width="300dp"
-            android:layout_height="match_parent"
-            android:shadowColor="@color/black_transparent_25"
-            android:shadowDy="5"
-            android:shadowRadius="2">
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="300dp"
-                android:layout_height="match_parent"
-                android:scaleType="fitXY"
-                app:srcCompat="@drawable/bg_accept_confirm_dialog" />
-
-            <TextView
-                style="@style/ButtonText"
-                android:layout_width="match_parent"
-                android:text="@string/login_im_new_user" />
-        </FrameLayout>
-
-    </com.gigamole.library.ShadowLayout>
+        app:layout_constraintStart_toStartOf="parent" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

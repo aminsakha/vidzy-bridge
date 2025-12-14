@@ -39,6 +39,7 @@ class LoginValidateCodeFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.lifecycleOwner = viewLifecycleOwner
         initViews()
         initObservers()
     }
@@ -79,11 +80,14 @@ class LoginValidateCodeFragment : BaseFragment() {
         }
 
         viewModel.clearOtpView.observe(viewLifecycleOwner) {
-            if (it)
+            if (it) {
+                viewModel.otpCode.value = ""
                 binding.otpCodeView.setText("")
+            }
         }
 
         viewModel.retrievedOtpCode.observe(viewLifecycleOwner) { code ->
+            viewModel.otpCode.value = code
             binding.otpCodeView.setText(code)
         }
     }

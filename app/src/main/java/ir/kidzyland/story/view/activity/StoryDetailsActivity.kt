@@ -211,6 +211,13 @@ class StoryDetailsActivity : BaseActivity() {
             }
         }
 
+        viewModel.storyDetailsLoading.observe(this) { isLoading ->
+            if (isLoading) {
+                // Hide rating while loading to avoid flashing empty stars before data arrives
+                binding.ratingGroup.gone()
+            }
+        }
+
         viewModel.needDownloadConformation.observe(this) {
             if (it)
                 showDownloadConfirmationDialog()

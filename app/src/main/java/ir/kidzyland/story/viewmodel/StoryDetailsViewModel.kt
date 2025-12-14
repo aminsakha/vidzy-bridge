@@ -41,6 +41,7 @@ class StoryDetailsViewModel @Inject constructor(
     val needDownloadConformation: MutableLiveData<Boolean> = MutableLiveData()
     val storyDownloadState: MutableLiveData<StoryDownloadState> =
         MutableLiveData(StoryDownloadState.NotExist)
+    val storyDetailsLoading: MutableLiveData<Boolean> = MutableLiveData(false)
 
     sealed class StoryDownloadState {
         object Completed : StoryDownloadState()
@@ -67,11 +68,12 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun getOneStory(entityId: Long) {
         startLoading()
+        storyDetailsLoading.value = true
         viewModelScope.launch {
-            when (
-                val result =
-                    storyRepositoryUseCase.getSingleStory(entityId).also { stopLoading() }
-            ) {
+            val result = storyRepositoryUseCase.getSingleStory(entityId)
+            stopLoading()
+            storyDetailsLoading.value = false
+            when (result) {
                 is Result.Success -> {
                     val storyModel = result.data.toPresentation()
                     story.value = storyModel

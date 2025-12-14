@@ -305,8 +305,15 @@ class ProfileViewModel @Inject constructor(
     private fun getDownloadedStories() {
         viewModelScope.launch {
             _downloadsState.value = UiState.Loading
-            fetch.getDownloads { downloads ->
-                _downloadsState.value = UiState.Data(downloads.map { it.toPresentation() })
+            try {
+                fetch.getDownloads { downloads ->
+                    _downloadsState.value = UiState.Data(downloads.map { it.toPresentation() })
+                    _downloadsState.value = UiState.NotLoading
+                }
+            } catch (exception: Exception) {
+                Logger.e("$TAG -> getDownloadedStories failed: ${exception.message}")
+                _downloadsState.value = UiState.Error(Error.Unknown)
+                _downloadsState.value = UiState.NotLoading
             }
 
         }
@@ -404,6 +411,8 @@ class ProfileViewModel @Inject constructor(
         throwable: Throwable?
     ) {
         Logger.d(TAG, "onError")
+        _downloadsState.value = UiState.Error(Error.Unknown)
+        _downloadsState.value = UiState.NotLoading
     }
 
     override fun onDownloadBlockUpdated(

@@ -8,6 +8,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -277,10 +278,14 @@ class ProfileActivity : BaseActivity() {
         viewModel.downloadsState.asLiveData().observe(this) { state ->
             when (state) {
                 is UiState.Data<*> -> {
+                    binding.mainRoot.show()
+                    hideLoadingDialog()
                     state.getDataOrNull()?.let { handleDownloadsData(it.toMutableList()) }
                 }
 
                 is UiState.Error -> {
+                    binding.mainRoot.show()
+                    hideLoadingDialog()
                     if (state.error is Error.EmptyResult)
                         showEmptyDownloadsState()
                     else
@@ -462,13 +467,9 @@ class ProfileActivity : BaseActivity() {
         favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
         favouritesRecyclerView.setHasFixedSize(true)
         favouritesRecyclerView.post {
-            val itemWidth =
-                (binding.favouritesRecyclerView.width - rowItemCount * 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_small
-                )) / rowItemCount
+
             favouritesRecyclerView.adapter =
                 ProfileGridFavListAdapter(
-                    itemWidth,
                     arrayListOf(),
                     onClick = { story ->
                         StoryDetailsActivity.showStory(
@@ -615,7 +616,7 @@ class ProfileActivity : BaseActivity() {
                 )) / rowItemCount
             downloadsRecyclerView.adapter =
                 ProfileDownloadedStoriesAdapter(
-                    itemWidth, objects = stories, onClick = { story ->
+                    objects = stories, onClick = { story ->
                         StoryDetailsActivity.showStory(
                             this@ProfileActivity,
                             story,

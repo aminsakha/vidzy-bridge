@@ -15,10 +15,6 @@ interface IProfileRepository {
 
     suspend fun logout(): Result<Unit>
 
-    fun isOnBoardingPageHasShown(): Boolean
-
-    fun setOnBoardingPageHasShown(shown: Boolean)
-
     fun isMusicMute(): Boolean
 
     fun setMusicMute(mute: Boolean)

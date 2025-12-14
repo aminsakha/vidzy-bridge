@@ -37,8 +37,6 @@ versions.carousel_recyclerview = "1.2.4"
 versions.wheel_view = "0.4.2"
 //Animation
 versions.yoyo = "2.4"
-//onBoarding
-versions.onboarding = "6.3.1"
 //DI
 versions.hilt = "2.56.2"
 versions.hilt_androidx = "1.2.0"
@@ -94,9 +92,6 @@ deps.kotlin_gradle_plugin = "org.jetbrains.kotlin:kotlin-gradle-plugin:$versions
 deps.playservice_gradle_plugin = "com.google.gms:google-services:$versions.playservice_gradle_plugin"
 deps.playservice_auth = "com.google.android.gms:play-services-auth:$versions.playservice_auth"
 deps.firebase = "com.google.firebase:firebase-bom:$versions.firebase"
-
-//onBoarding
-deps.onboarding = "com.github.AppIntro:AppIntro:$versions.onboarding"
 
 //Analytics
 deps.firebase_analytics = "com.google.firebase:firebase-analytics"

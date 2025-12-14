@@ -59,21 +59,10 @@ class SplashActivity : BaseActivity() {
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
 
-                // we removed animation end callback cause some devices had problem to run call back method
-                // and used an adapted delay for waiting animation playing
                 delay(2300)
-                if (viewModel.isOnBoardingPageHasShown())
-                    startHomeActivityFromSplash()
-                else
-                    startOnBoardingActivity()
+                startHomeActivityFromSplash()
             }
         }
-    }
-
-    private fun startOnBoardingActivity() {
-        startActivity(Intent(this@SplashActivity, OnBoardingActivity::class.java))
-        viewModel.setOnBoardingPageHasShown(true)
-        finish()
     }
 
     private fun startHomeActivityFromSplash() {

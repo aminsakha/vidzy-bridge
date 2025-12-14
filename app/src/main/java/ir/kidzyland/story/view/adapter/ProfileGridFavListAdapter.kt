@@ -4,19 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.RowGridFavCardBinding
+import ir.kidzyland.story.databinding.RowFavItemBinding
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 
 class ProfileGridFavListAdapter(
-    val itemWidth: Int,
     objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
     val onUnFavClick: (StoryModel) -> Unit,
-    private var isSubsActivated: Boolean = false,
     val totalSlots: Int
 ) :
     BaseRecyclerAdapter<StoryModel, ProfileGridFavListAdapter.FavListViewHolder>(objects) {
@@ -32,7 +27,7 @@ class ProfileGridFavListAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavListViewHolder {
-        val binding = RowGridFavCardBinding.inflate(
+        val binding = RowFavItemBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
         return FavListViewHolder(binding)
@@ -48,14 +43,12 @@ class ProfileGridFavListAdapter(
         }
     }
 
-    inner class FavListViewHolder(private val binding: RowGridFavCardBinding) :
+    inner class FavListViewHolder(private val binding: RowFavItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         fun bindStory(story: StoryModel) {
             binding.story = story
             binding.executePendingBindings()
-            binding.bgItem.layoutParams.width = itemWidth
-            binding.bgItem.layoutParams.height = (itemWidth * 1.32f).toInt()
 
             binding.storyPicture.loadImageWithRoundedCornersLargeForSearch(
                 story.previewImage,
@@ -70,14 +63,8 @@ class ProfileGridFavListAdapter(
         fun bindPlaceHolder() {
             binding.bgItem.gone()
             binding.unFavButton.gone()
-            binding.emptyItemImage.layoutParams.width = itemWidth
-            binding.emptyItemImage.layoutParams.height = (itemWidth * 1.32f).toInt()
             binding.emptyItemImage.show()
         }
     }
 
-    fun updateSubscriptionStatus() {
-        isSubsActivated = true
-        notifyItemRangeChanged(0, itemCount)
-    }
 }
