@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="ImageButtonWithoutShadow">
+        <attr name="ibws_backgroundDrawable" format="reference" />
+        <attr name="ibws_textAppearance" format="reference" />
+    </declare-styleable>
+
+</resources>
