@@ -191,6 +191,27 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.8" />
 
+    <ir.kidzyland.story.view.widget.ButtonWithoutShadow
+        android:id="@+id/playStory"
+        android:layout_width="166dp"
+        android:layout_height="64dp"
+        android:layout_marginEnd="16dp"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:gravity="center"
+        android:paddingVertical="@dimen/text_size_xTiny"
+        android:text=""
+        app:ibws_textAppearance="@style/ButtonText"
+        app:icon="@drawable/ic_play_story"
+        app:iconPadding="16dp"
+        app:iconSize="@dimen/iconSize_small"
+        app:iconTint="@null"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintHorizontal_bias=".01"
+        app:layout_constraintVertical_bias="0.8" />
+
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/loading"
         style="@style/LottieLoadingView"

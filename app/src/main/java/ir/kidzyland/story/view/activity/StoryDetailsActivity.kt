@@ -19,6 +19,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.playback.presentation.ui.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -114,6 +115,16 @@ class StoryDetailsActivity : BaseActivity() {
 
         btnPlayStory.setStoryClickListener {
             viewModel.handleClickOnPlayStory()
+            MusicManager.getInstance().stopStoryTitleSound(false)
+        }
+// TODO: remove these lines
+        playStory.setStoryClickListener {
+            viewModel.getStoryModel()?.let { storyModel ->
+                StoryPlaybackActivity.playStory(
+                    context = this@StoryDetailsActivity,
+                    storyModel,
+                )
+            }
             MusicManager.getInstance().stopStoryTitleSound(false)
         }
 

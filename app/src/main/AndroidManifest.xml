@@ -124,6 +124,10 @@
         <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
+        <activity
+            android:name=".playback.presentation.ui.StoryPlaybackActivity"
+            android:screenOrientation="landscape"
+            android:exported="false" />
 
         <service
             android:name=".util.downloader.DownloadForegroundService"
@@ -138,6 +142,17 @@
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
+        </service>
+
+        <service
+            android:name=".playback.presentation.service.StoryPlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+
         </service>
 
         <!-- firebase -->
