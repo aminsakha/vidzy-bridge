@@ -87,16 +87,16 @@
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/favouritesList"
-        android:elevation="0dp"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:clipToPadding="false"
+        android:elevation="0dp"
         android:paddingLeft="@dimen/margin_padding_xxxLarge"
         android:paddingTop="@dimen/margin_padding_huge"
         android:paddingRight="@dimen/margin_padding_xxxLarge"
         android:paddingBottom="@dimen/margin_padding_xxxLarge"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/btnBackFav"
+        app:layout_constraintStart_toStartOf="@+id/bg_favorite"
         app:layout_constraintTop_toBottomOf="@+id/btnBackFav"
         tools:listitem="@layout/row_fav_item" />
 
