@@ -11,13 +11,16 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -43,6 +46,7 @@ class FavouritesActivity : BaseActivity() {
 
     private val viewModel: FavouritesViewModel by viewModels()
     private lateinit var binding: ActivityFavouritesBinding
+    private lateinit var favouritesAdapter: GridFavListAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,32 +65,23 @@ class FavouritesActivity : BaseActivity() {
         favouritesList.layoutManager = layoutManager
         favouritesList.itemAnimator = DefaultItemAnimator()
         favouritesList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_small
-            ) - 2 * resources.getDimensionPixelOffset(
-                R.dimen.margin_padding_xxxLarge
-            )) / rowCount
-        val adapter =
-            GridFavListAdapter(favouritesList, itemWidth, onClick = { story ->
 
+        favouritesAdapter =
+            GridFavListAdapter(favouritesList, onClick = { story ->
                 StoryDetailsActivity.showStory(
                     this@FavouritesActivity,
                     story.entityId,
                     EventManager.StoryStationType.FROM_FAV_ACTIVITY
                 )
+            }, onUnFavClick = { story ->
+                clickOnRemoveFavouriteStory(story)
             }).apply {
                 loadStateListener {
                     when (val refreshState = it.refresh) {
-                        is LoadState.Loading -> {
-                        }
-
-                        is LoadState.NotLoading -> {
-                        }
-
                         is LoadState.Error -> {
                             handleStoryListErrorView(refreshState.error)
                         }
+                        else -> {}
                     }
                 }
 
@@ -97,21 +92,19 @@ class FavouritesActivity : BaseActivity() {
                 }
             }
 
-
-
         favouritesList.apply {
-            setAdapter(adapter)
+            setAdapter(favouritesAdapter)
             setLayoutManager(layoutManager)
             setHasFixedSize(true)
         }
 
         lifecycleScope.launch {
             viewModel.allStoriesPaging.collectLatest { data ->
-                adapter.submitData(data)
-                initScrollDownloadView(adapter.itemCount)
+                favouritesAdapter.submitData(data)
+                initScrollDownloadView(favouritesAdapter.itemCount)
             }
         }
-        btnBack.setStoryClickListener {
+        btnBackFav.setStoryClickListener {
             finish()
         }
 
@@ -120,7 +113,6 @@ class FavouritesActivity : BaseActivity() {
                 (favouritesList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
             )
         }
-
     }
 
     private fun initObservers() {
@@ -147,6 +139,20 @@ class FavouritesActivity : BaseActivity() {
 
         viewModel.messageEvent.observe(this) { messageEvent ->
             messageEvent.showToast(this)
+        }
+
+        viewModel.unFavSuccess.observe(this) {
+            Logger.d(ProfileActivity.SECTION_FAVOURITES, "unfav success, sending result")
+            setResult(
+                RESULT_OK,
+                Intent().apply {
+                    putExtra(ProfileActivity.EXTRA_PROFILE_LISTS_CHANGED, true)
+                    putExtra(
+                        ProfileActivity.EXTRA_CHANGED_SECTION,
+                        ProfileActivity.SECTION_FAVOURITES
+                    )
+                }
+            )
         }
 
 
@@ -221,5 +227,18 @@ class FavouritesActivity : BaseActivity() {
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
+    }
+
+    private fun clickOnRemoveFavouriteStory(storyModel: StoryModel) {
+        DialogManager.showConfirmationDialogNewDesign(
+            this,
+            getString(R.string.delete_story),
+            onPositive = {
+                viewModel.unFaveStory(storyModel)
+            },
+            onNegative = {},
+            closeDialogWhenClickOutside = true,
+            nightMode = viewModel.isNightMode()
+        )
     }
 }

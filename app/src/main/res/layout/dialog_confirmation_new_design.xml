@@ -23,16 +23,6 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.Bottom.Dialog.Medium" />
 
-<!--    <View
-        android:layout_width="0dp"
-        android:layout_height="24dp"
-        android:layout_marginHorizontal="6dp"
-        android:layout_marginBottom="3dp"
-        android:background="@drawable/shadow_bottom_round"
-        app:layout_constraintBottom_toBottomOf="@+id/bg_dialog"
-        app:layout_constraintEnd_toEndOf="@id/bg_dialog"
-        app:layout_constraintStart_toStartOf="@id/bg_dialog" />-->
-
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bg_dialog"
         android:layout_width="0dp"
@@ -51,9 +41,10 @@
         style="@style/Text.Medium.White"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
         android:gravity="center"
         android:textSize="@dimen/text_size_header"
-        tools:text="به همین زودی می خوای بری ؟"
+        tools:text="این قصه در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟"
         app:layout_constraintTop_toTopOf="@+id/bg_dialog"
         app:layout_constraintBottom_toTopOf="@+id/btnNegative"
         app:layout_constraintEnd_toEndOf="@id/bg_dialog"
@@ -105,8 +96,5 @@
             android:text="خیر"
             android:textSize="@dimen/text_size_header" />
     </RelativeLayout>
-
-
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

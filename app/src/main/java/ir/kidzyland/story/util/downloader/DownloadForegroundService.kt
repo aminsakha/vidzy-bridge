@@ -5,6 +5,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
+import android.util.Log
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Error
 import com.tonyodev.fetch2.Fetch
@@ -87,7 +88,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
 
     private val serviceJob = SupervisorJob()
-    private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
+    private val serviceScope = CoroutineScope(Dispatchers.IO + serviceJob)
 
     @Inject
     lateinit var downloadRepositoryUseCase: DownloadRepositoryUseCase
@@ -198,16 +199,17 @@ class DownloadForegroundService : Service(), FetchListener {
             priority = Priority.HIGH
             networkType = NetworkType.ALL
             autoRetryMaxAttempts = 3
-            // -------------------
 
             extras = Extras(
                 hashMapOf(
                     STORY_HASH to storyModel.audioFile.orEmpty(),
                     ENTITY_ID to storyModel.entityId.toString(),
-                    THUMBNAIL to (storyModel.coverImage ?: ""),
+                    THUMBNAIL to (storyModel.previewImage ?: storyModel.coverImage ?: ""),
                     DOWNLOAD_ID to id.toString()
                 )
             )
+            addHeader("Authorization", "Bearer ${downloadRepositoryUseCase.getToken()}")
+            Log.d("buildDownloadRequest", "buildDownloadRequest: ${downloadRepositoryUseCase.getToken()}")
         }
     }
 
