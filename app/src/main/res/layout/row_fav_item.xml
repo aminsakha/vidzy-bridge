@@ -102,6 +102,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/unFavButton"
+            android:clickable="true"
+            android:focusable="true"
             android:layout_width="@dimen/fav_item_action_width"
             android:layout_height="@dimen/fav_item_action_height"
             android:layout_marginTop="@dimen/fav_item_unfav_margin_top"

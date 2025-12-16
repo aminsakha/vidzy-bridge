@@ -11,6 +11,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.R
@@ -33,14 +34,7 @@ import ir.kidzyland.story.viewmodel.DownloadViewModel
 class DownloadActivity : BaseActivity() {
 
     override fun activityName(): String = "DownloadActivity"
-
-
     companion object {
-
-        fun showDownloadStores(context: Context) {
-            context.startActivity(Intent(context, DownloadActivity::class.java))
-        }
-
         fun getDownloadIntent(context: Context): Intent {
             val intent = Intent(context, DownloadActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -52,6 +46,7 @@ class DownloadActivity : BaseActivity() {
 
     private val viewModel: DownloadViewModel by viewModels()
     private lateinit var binding: ActivityDownloadBinding
+    private var hasChanges: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -241,6 +236,7 @@ class DownloadActivity : BaseActivity() {
      */
 
     private fun resumePausedStory(storyModel: StoryModel) {
+        Toaster.message(this, R.string.single_download_is_started)
         DownloadForegroundService.resumePausedStory(this, storyModel)
 
     }
@@ -273,6 +269,22 @@ class DownloadActivity : BaseActivity() {
     private fun removeDownloadStory(storyModel: StoryModel) {
         deleteFile(storyModel.audioFile)
         viewModel.removeDownloadStory(storyModel)
+        hasChanges = true
+        Logger.d(ProfileActivity.SECTION_DOWNLOADS, "set result changed=true from DownloadActivity")
+        setResult(
+            RESULT_OK,
+            Intent().apply {
+                putExtra(ProfileActivity.EXTRA_PROFILE_LISTS_CHANGED, true)
+                putExtra(ProfileActivity.EXTRA_CHANGED_SECTION, ProfileActivity.SECTION_DOWNLOADS)
+            }
+        )
+    }
+
+    override fun finish() {
+        if (hasChanges) {
+            Logger.d(ProfileActivity.SECTION_DOWNLOADS, "finishing with changes")
+        }
+        super.finish()
     }
 
     override fun onResume() {

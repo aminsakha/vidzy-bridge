@@ -3,17 +3,19 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
@@ -48,14 +50,17 @@ class ProfileActivity : BaseActivity() {
     private lateinit var binding: ActivityProfileBinding
 
     companion object {
+        const val EXTRA_PROFILE_LISTS_CHANGED = "extra_profile_lists_changed"
+        const val EXTRA_CHANGED_SECTION = "extra_changed_section"
+        const val SECTION_DOWNLOADS = "downloads"
+        const val SECTION_FAVOURITES = "favourites"
+
         fun showProfile(context: Context) {
             context.startActivity(Intent(context, ProfileActivity::class.java))
         }
     }
 
     private val viewModel: ProfileViewModel by viewModels()
-
-    private var downloadingStoryModel: StoryModel? = null
 
     private val rowItemCount by lazy {
         resources.getInteger(R.integer.profile_row_item_count)
@@ -64,14 +69,54 @@ class ProfileActivity : BaseActivity() {
 
     private var authorizedChildrenHolderIsClosed: Boolean = true
 
+    private lateinit var downloadsLauncher: ActivityResultLauncher<Intent>
+    private lateinit var favouritesLauncher: ActivityResultLauncher<Intent>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        initLaunchers()
         initViews()
         initObservers()
+    }
+
+    private fun initLaunchers() {
+        downloadsLauncher =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                if (result.resultCode == RESULT_OK &&
+                    result.data?.getBooleanExtra(EXTRA_PROFILE_LISTS_CHANGED, false) == true
+                ) {
+                    val section =
+                        result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_DOWNLOADS
+                    Logger.d(SECTION_DOWNLOADS, "result received, refreshing $section")
+                    handleRefreshForSection(section)
+                }
+            }
+
+        favouritesLauncher =
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                if (result.resultCode == RESULT_OK &&
+                    result.data?.getBooleanExtra(EXTRA_PROFILE_LISTS_CHANGED, false) == true
+                ) {
+                    val section =
+                        result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_FAVOURITES
+                    Logger.d(SECTION_FAVOURITES, "result received, refreshing $section")
+                    handleRefreshForSection(section)
+                }
+            }
+    }
+
+    private fun handleRefreshForSection(section: String) {
+        when (section) {
+            SECTION_FAVOURITES -> viewModel.getFavouriteStories()
+            SECTION_DOWNLOADS -> viewModel.refreshDownloadedStories()
+            else -> {
+                viewModel.getFavouriteStories()
+                viewModel.refreshDownloadedStories()
+            }
+        }
     }
 
     private fun initViews() = with(binding) {
@@ -480,14 +525,14 @@ class ProfileActivity : BaseActivity() {
                     },
                     totalSlots = rowItemCount,
                     onUnFavClick = {
-                        viewModel.unFaveStory(it)
+                        showDeleteConfirmationDialog(it) { viewModel.unFaveStory(it) }
                     }
                 )
         }
     }
 
     private fun showFavouritesActivity() {
-        FavouritesActivity.showFaves(this)
+        favouritesLauncher.launch(Intent(this, FavouritesActivity::class.java))
     }
 
     private fun handleFavouritesData(stories: MutableList<StoryModel>) = with(binding) {
@@ -564,12 +609,15 @@ class ProfileActivity : BaseActivity() {
         return if (holder != null) holder as ProfileDownloadedStoriesAdapter.DownloadListViewHolder else null
     }
 
-    private fun showDeleteConfirmationDialog(story: StoryModel) {
+    private fun showDeleteConfirmationDialog(
+        story: StoryModel,
+        onDeleteConfirmed: () -> Unit = { viewModel.deleteDownloadedStory(story) }
+    ) {
         DialogManager.showConfirmationDialogNewDesign(
             this@ProfileActivity,
             resources.getString(R.string.delete_story),
             onPositive = {
-                viewModel.deleteDownloadedStory(story)
+                onDeleteConfirmed()
             },
             onNegative = {},
             true,
@@ -578,9 +626,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun showDownloadsActivity() {
-        DownloadActivity.showDownloadStores(
-            this
-        )
+        downloadsLauncher.launch(Intent(this, DownloadActivity::class.java))
     }
 
     private fun handleDownloadsData(stories: MutableList<StoryModel>) = with(binding) {
@@ -644,6 +690,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun resumePausedStory(storyModel: StoryModel) {
+        Toaster.message(this, R.string.single_download_is_started)
         DownloadForegroundService.resumePausedStory(this, storyModel)
 
     }
@@ -651,6 +698,5 @@ class ProfileActivity : BaseActivity() {
     private fun pauseDownloadingStory(storyModel: StoryModel) {
         DownloadForegroundService.pauseDownloadingStory(this, storyModel)
     }
-
 
 }

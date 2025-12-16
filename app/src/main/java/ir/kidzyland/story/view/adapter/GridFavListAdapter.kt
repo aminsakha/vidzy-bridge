@@ -13,8 +13,8 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridFavListAdapter(
     recyclerView: RecyclerView,
-    val itemWidth: Int,
     val onClick: (StoryModel) -> Unit,
+    val onUnFavClick: (StoryModel) -> Unit,
 ) : BasePagingAdapter<StoryModel, GridFavListAdapter.FavListViewHolder>(
     BaseDiffCallback(
         { oldItem, newItem -> oldItem.entityId == newItem.entityId },
@@ -48,6 +48,8 @@ class GridFavListAdapter(
                 story.previewImage,
                 binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
             )
+
+            binding.unFavButton.setStoryClickListener { onUnFavClick(story) }
 
             binding.parent.setStoryClickListener { onClick(story) }
         }
