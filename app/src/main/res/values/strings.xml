@@ -183,6 +183,7 @@
 
     <!--media playback-->
     <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>
+    <string name="story_notification_channel_name">Story playback cannot be resumed</string>
 
 
 </resources>

@@ -126,7 +126,7 @@
             android:screenOrientation="landscape" />
         <activity
             android:name=".playback.presentation.ui.StoryPlaybackActivity"
-            android:screenOrientation="landscape"
+            android:launchMode="singleTop"
             android:exported="false" />
 
         <service

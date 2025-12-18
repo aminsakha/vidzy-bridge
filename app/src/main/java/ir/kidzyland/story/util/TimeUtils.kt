@@ -17,6 +17,11 @@ fun calculateTimeDifference(startTime: Long, endTime: Long): Int {
     return durationSecs.toInt()
 }
 
+fun calculateSpendTime(startTime: Long) = calculateTimeDifference(
+    startTime = startTime,
+    System.currentTimeMillis()
+)
+
 fun getCurrentTime(): String {
     val millis = System.currentTimeMillis()
     val date = Date(millis)
