@@ -52,6 +52,7 @@ class StoryPlaybackViewModel @Inject constructor(
             startLoading()
             when (val result = storyRepositoryUseCase.getSingleStory(storyId)) {
                 is Success -> {
+                    stopLoading()
                     setStoryModel(result.data.toPresentation())
                 }
 
@@ -65,19 +66,19 @@ class StoryPlaybackViewModel @Inject constructor(
 
 
     fun loadHlsLink(storyId: Long) {
-        Log.d(TAG, "registerStoryHLS -> $storyId")
         hlsLinkLoadingStartTime = System.currentTimeMillis()
         viewModelScope.launch {
+            startLoading()
             when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
                 is Success -> {
+                    stopLoading()
                     sendStoryRegisterDurationEvent()
                     Log.d(TAG, "m3U8Link = ${result.data}")
-
                     _hlsLink.value = result.data.m3U8Link
-//                    _hlsLink.value = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     eventManager.registerStoryErrorEvent(
                         storyId,
                         storyModel.value?.persianName ?: ""

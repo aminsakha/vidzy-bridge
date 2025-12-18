@@ -22,7 +22,6 @@ import ir.kidzyland.story.playback.presentation.ui.AuthHttpDataSourceFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.lang.ref.WeakReference
 import javax.inject.Inject
 
 
@@ -40,7 +39,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     override fun onCreate() {
         super.onCreate()
         initializeSessionAndPlayer()
-        setListener(MediaSessionServiceListener(WeakReference(this)))
+        setListener(MediaSessionServiceListener(this))
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this)
                 .build()

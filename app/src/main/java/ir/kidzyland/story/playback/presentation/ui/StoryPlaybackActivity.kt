@@ -5,18 +5,24 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.widget.TextView
+import android.view.View
+import android.view.Window
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
+import androidx.core.graphics.drawable.toDrawable
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.C.TRACK_TYPE_TEXT
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
 import androidx.media3.common.Player.EVENT_MEDIA_ITEM_TRANSITION
@@ -34,6 +40,9 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.playback.presentation.service.StoryPlaybackService
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
+import ir.kidzyland.story.view.utils.extension.changeState
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.loadImageBitmap
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
@@ -92,9 +101,28 @@ class StoryPlaybackActivity : BaseActivity() {
         finish()
     }
 
+    @OptIn(UnstableApi::class)
     private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            binding.loadingRoot.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.loading.changeState(isLoading)
+            if (!isLoading) removeSystemUi(window)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
         viewModel.storyModel.observe(this) {
             viewModel.loadHlsLink(it.entityId)
+            binding.storyTitle.text = it.persianName
+            loadImageBitmap(context = applicationContext, hash = it.previewImage) { bitmap ->
+                binding.playerView.defaultArtwork = bitmap.toDrawable(resources = resources)
+            }
         }
         viewModel.hlsLink.observe(this) {
             preparePlayer(it)
@@ -127,26 +155,11 @@ class StoryPlaybackActivity : BaseActivity() {
         } catch (e: Throwable) {
             Log.d(TAG, "initializeController: $e")
         }
-//        updateMediaMetadataUI()
         setController()
     }
 
     private fun releaseController() {
         MediaController.releaseFuture(controllerFuture)
-    }
-
-    private fun updateMediaMetadataUI() {
-        if (!::controller.isInitialized || controller.mediaItemCount == 0) {
-            findViewById<TextView>(R.id.media_title).text = "waiting_for_metadata"
-            findViewById<TextView>(R.id.media_artist).text = ""
-            return
-        }
-
-        val mediaMetadata = controller.mediaMetadata
-        val title: CharSequence = mediaMetadata.title ?: ""
-
-        findViewById<TextView>(R.id.media_title).text = title
-        findViewById<TextView>(R.id.media_artist).text = mediaMetadata.artist
     }
 
     @OptIn(UnstableApi::class)
@@ -181,7 +194,7 @@ class StoryPlaybackActivity : BaseActivity() {
         binding.playerView.player = controller
 
 //        updateCurrentPlaylistUI()
-        updateMediaMetadataUI()
+//        updateMediaMetadataUI()
         binding.playerView.setShowSubtitleButton(
             controller.currentTracks.isTypeSupported(
                 TRACK_TYPE_TEXT
@@ -201,7 +214,7 @@ class StoryPlaybackActivity : BaseActivity() {
                     }
                     if (events.contains(EVENT_MEDIA_METADATA_CHANGED)) {
                         Log.d(TAG, "onEvents: EVENT_MEDIA_METADATA_CHANGED")
-                        updateMediaMetadataUI()
+//                        updateMediaMetadataUI()
                     }
                     if (events.contains(EVENT_MEDIA_ITEM_TRANSITION)) {
                         // Trigger adapter update to change highlight of current item.
@@ -211,6 +224,18 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         )
+    }
+
+    /**
+     * screen ui
+     */
+    fun removeSystemUi(window: Window) {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
     }
 
 

@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.utils.extension
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.View
@@ -19,7 +20,9 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
+import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -75,6 +78,28 @@ fun ImageView.loadImage(hash: String?) {
         .centerCrop()
         //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
+
+}
+
+fun loadImageBitmap(
+    context: Context,
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
+    onResourceReady: (Bitmap) -> Unit
+) {
+    Glide
+        .with(context)
+        .asBitmap()
+        .load(createImageUrlFromHash(hash))
+        .centerCrop()
+        .placeholder(placeholder)
+        .into(object : CustomTarget<Bitmap>() {
+            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+                onResourceReady(resource)
+            }
+
+            override fun onLoadCleared(placeholder: Drawable?) = Unit
+        })
 
 }
 

@@ -48,6 +48,7 @@ versions.retrofit = "3.0.0"
 versions.gson = "2.8.6"
 versions.moshi_converter = "2.9.0"
 versions.logging_interceptor = "4.12.0"
+versions.chucker = "4.2.0"
 //Network connectivity
 versions.network_connection = "1.0.4"
 //Database
@@ -75,6 +76,9 @@ versions.blur_view = "version-2.0.0"
 versions.paging = "3.3.6"
 versions.skeleton = "1.0.0-beta01"
 versions.shimmer = "0.5.0"
+
+//media3
+versions.media3 = "1.9.0"
 
 
 def build_versions = [:]
@@ -156,6 +160,11 @@ deps.gson = "com.google.code.gson:gson:$versions.gson"
 
 deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$versions.logging_interceptor"
 
+def chucker = [:]
+chucker.library = "com.github.chuckerteam.chucker:library:$versions.chucker"
+chucker.no_op = "com.github.chuckerteam.chucker:library-no-op:$versions.chucker"
+deps.chucker = chucker
+
 deps.network_connection = "ru.beryukhov:flowreactivenetwork:$versions.network_connection"
 
 // chat
@@ -171,6 +180,7 @@ deps.room = room
 def coroutines = [:]
 coroutines.core = "org.jetbrains.kotlinx:kotlinx-coroutines-core:$versions.coroutines"
 coroutines.android = "org.jetbrains.kotlinx:kotlinx-coroutines-android:$versions.coroutines"
+coroutines.guava = "org.jetbrains.kotlinx:kotlinx-coroutines-guava:$versions.coroutines"
 deps.coroutines = coroutines
 
 def glide = [:]
@@ -197,6 +207,14 @@ deps.paging_common = "androidx.paging:paging-common:$versions.paging"
 deps.skeleton = "com.ericktijerou.koleton:koleton:$versions.skeleton"
 deps.shimmer = "com.facebook.shimmer:shimmer:$versions.shimmer"
 
+def media3 = [:]
+media3.exoplayer = "androidx.media3:media3-exoplayer:$versions.media3"
+media3.exoplayer_hls = "androidx.media3:media3-exoplayer-hls:$versions.media3"
+media3.exoplayer_dash = "androidx.media3:media3-exoplayer-dash:$versions.media3"
+media3.session = "androidx.media3:media3-session:$versions.media3"
+media3.common_ktx = "androidx.media3:media3-common-ktx:$versions.media3"
+media3.ui = "androidx.media3:media3-ui:$versions.media3"
+deps.media3 = media3
 
 ext.deps = deps
 ext.versions = versions

@@ -11,13 +11,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSessionService
 import ir.kidzyland.story.R
-import java.lang.ref.WeakReference
 
 @OptIn(UnstableApi::class) // MediaSessionService.Listener
-class MediaSessionServiceListener(weakReference: WeakReference<MediaPlaybackService>) :
+class MediaSessionServiceListener(val service: MediaPlaybackService) :
     MediaSessionService.Listener {
 
-    val service = weakReference.get()
 
     /**
      * This method is only required to be implemented on Android 12 or above when an attempt is made
@@ -27,13 +25,13 @@ class MediaSessionServiceListener(weakReference: WeakReference<MediaPlaybackServ
     override fun onForegroundServiceStartNotAllowedException() {
         if (
             Build.VERSION.SDK_INT >= 33 &&
-            service?.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            service.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
         ) {
             // Notification permission is required but not granted
             return
         }
-        service?.let {
+        service.let {
             val notificationManagerCompat = NotificationManagerCompat.from(service)
             ensureNotificationChannel(notificationManagerCompat)
             val builder =
@@ -69,7 +67,7 @@ class MediaSessionServiceListener(weakReference: WeakReference<MediaPlaybackServ
         val channel =
             NotificationChannel(
                 CHANNEL_ID,
-                service?.getString(R.string.story_notification_channel_name),
+                service.getString(R.string.story_notification_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT,
             )
         notificationManagerCompat.createNotificationChannel(channel)

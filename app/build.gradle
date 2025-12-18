@@ -213,6 +213,11 @@ dependencies {
     implementation deps.okhttp_logging_interceptor
     implementation deps.network_connection
 
+    // TODO  remove this in last Commit
+    //Chucker
+    debugImplementation deps.chucker.library
+    releaseImplementation deps.chucker.no_op
+
     //Auto read otp code
     implementation deps.playservice_auth
 
@@ -228,14 +233,15 @@ dependencies {
     implementation("com.google.android.exoplayer:exoplayer-hls:2.18.7") // Ensure this is included for HLS support
 
     //Media3
-    implementation("androidx.media3:media3-exoplayer:1.8.0")
-    implementation("androidx.media3:media3-exoplayer-hls:1.8.0")
-    implementation("androidx.media3:media3-exoplayer-dash:1.8.0")
-    implementation("androidx.media3:media3-session:1.8.0")
-    implementation("androidx.media3:media3-common-ktx:1.8.0")
-    implementation("androidx.media3:media3-ui:1.8.0")
+    implementation(deps.media3.exoplayer)
+    implementation(deps.media3.exoplayer_hls)
+    implementation(deps.media3.exoplayer_dash)
+    implementation(deps.media3.session)
+    implementation(deps.media3.common_ktx)
+    implementation(deps.media3.ui)
 
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.10.2")
+    //Guava
+    implementation(deps.coroutines.guava)
 
 
     //rxjava
