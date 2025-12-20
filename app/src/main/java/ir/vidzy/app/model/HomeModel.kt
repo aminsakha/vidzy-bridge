@@ -31,12 +31,27 @@ data class HomeGroupModel(
     val type: HomeProductType
 ) {
 
-    fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
+    private fun hasItems() = items.isNotEmpty()
 
-    fun isFilmOrSerialGroup(): Boolean =
-        type == HomeProductType.Films || type == HomeProductType.Serials
+    fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
 
     fun isFilmGroup() = type == HomeProductType.Films
 
     fun isSerialGroup() = type == HomeProductType.Serials
+
+    fun isBannerGroup() = type == HomeProductType.Banners
+
+    fun isOtherGroup() = type == HomeProductType.Others
+
+    fun showMoreTags(): List<String> =
+        title.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
+
+    fun supportsShowMore(): Boolean = when {
+        !hasItems() -> false
+        isCharacterGroup() -> false
+        isBannerGroup() -> false
+        isFilmGroup() || isSerialGroup() -> true
+        isOtherGroup() -> showMoreTags().isNotEmpty()
+        else -> false
+    }
 }

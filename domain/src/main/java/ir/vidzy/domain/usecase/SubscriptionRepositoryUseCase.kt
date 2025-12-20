@@ -1,6 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
@@ -16,6 +17,18 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
 
     suspend fun updateSubscriptionStatus(): Result<Long> =
         iSubscriptionRepository.updateSubscriptionStatus()
+
+    suspend fun activeSubscriptionPlan(
+        selectedPlan: Subscription,
+        voucher: String,
+        redirectUri: String,
+        sendLinkToParent: Boolean
+    ) = iSubscriptionRepository.activeSubscriptionPlan(
+        selectedPlan.id,
+        voucher,
+        redirectUri,
+        sendLinkToParent
+    )
 
     suspend fun getAllSubscriptionPlans(page: Int = 0, pageSize: Int = 100) =
         iSubscriptionRepository.getAllSubscriptionPlans(page, pageSize)

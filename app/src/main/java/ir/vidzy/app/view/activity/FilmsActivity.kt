@@ -51,7 +51,6 @@ class FilmsActivity : BaseActivity() {
 
     companion object {
 
-        private const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val ACTION_OPEN_FILM = "films"
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"
@@ -100,9 +99,9 @@ class FilmsActivity : BaseActivity() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE) {
+        if (level == TRIM_MEMORY_COMPLETE) {
             GlideApp.get(this).clearMemory()
-        } else if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
+        } else if (level == TRIM_MEMORY_MODERATE) {
             GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
         }
     }
@@ -154,16 +153,16 @@ class FilmsActivity : BaseActivity() {
             onBackPressed()
         }
 
-        binding.searchBox?.voiceSearchIcon?.setVidzyClickListener {
-            hideKeyboard(binding.searchBox?.searchVideoEditText)
+        binding.searchBox.voiceSearchIcon.setVidzyClickListener {
+            hideKeyboard(binding.searchBox.searchVideoEditText)
             askSpeechInput()
 
         }
 
-        binding.searchBox?.clearTextIcon?.setVidzyClickListener {
-            binding.searchBox?.searchVideoEditText?.hint =
+        binding.searchBox.clearTextIcon.setVidzyClickListener {
+            binding.searchBox.searchVideoEditText.hint =
                 getString(R.string.film_page_edit_text_hint)
-            binding.searchBox?.searchVideoEditText?.text?.clear()
+            binding.searchBox.searchVideoEditText.text?.clear()
             binding.searchNotFoundLayout.root.gone()
             binding.filmsList.adapter = filmsAdapter
             binding.filmsList.layoutManager = RtlGridLayoutManager(this, rowCount)
@@ -202,7 +201,7 @@ class FilmsActivity : BaseActivity() {
                     FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
                         binding.searchBox?.searchVideoEditText?.hint =
                             getString(R.string.film_page_edit_text_hint)
-                        binding.searchBox?.searchVideoEditText?.text?.clear()
+                        binding.searchBox.searchVideoEditText.text?.clear()
                         binding.filmsList.adapter = filmsAdapter
                         binding.filmsList.show()
                         viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
@@ -213,9 +212,9 @@ class FilmsActivity : BaseActivity() {
             }
         }
 
-        binding.searchBox?.searchVideoEditText?.setOnFocusChangeListener { v, hasFocus ->
+        binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
             if (hasFocus)
-                binding.searchBox!!.searchVideoEditText.showSoftKey(this)
+                binding.searchBox.searchVideoEditText.showSoftKey(this)
         }
 
 
@@ -239,16 +238,16 @@ class FilmsActivity : BaseActivity() {
         }
 
 
-        binding.searchBox?.searchVideoEditText?.setOnFocusChangeListener { v, hasFocus ->
+        binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
             if (hasFocus)
-                binding.searchBox?.searchVideoEditText?.showSoftKey(this)
+                binding.searchBox.searchVideoEditText.showSoftKey(this)
         }
 
-        binding.searchBox?.searchVideoEditText?.setOnEditorActionListener(object :
+        binding.searchBox.searchVideoEditText.setOnEditorActionListener(object :
             TextView.OnEditorActionListener {
             override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    hideKeyboard(binding.searchBox?.searchVideoEditText)
+                    hideKeyboard(binding.searchBox.searchVideoEditText)
                     searchForTheWord()
                     return true
                 }
@@ -292,16 +291,16 @@ class FilmsActivity : BaseActivity() {
         viewModel.searchButtonMode.observe(this) {
             when (it) {
                 FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_search_disable)
-                    binding.searchBox?.clearTextIcon?.show()
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.clearTextIcon.show()
                 }
 
                 FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
-                    binding.searchBox?.searchVideoIcon?.setImageResource(R.drawable.ic_search)
-                    if (binding.searchBox?.searchVideoEditText?.text.isNullOrEmpty())
-                        binding.searchBox?.clearTextIcon?.gone()
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
+                        binding.searchBox.clearTextIcon.gone()
                     else
-                        binding.searchBox?.clearTextIcon?.show()
+                        binding.searchBox.clearTextIcon.show()
                 }
             }
         }
@@ -393,20 +392,13 @@ class FilmsActivity : BaseActivity() {
 
 
     private fun searchForTheWord(searchType: String = "keyboard") {
-        binding.searchBox?.searchVideoEditText?.text.toString().let { word ->
+        binding.searchBox.searchVideoEditText.text.toString().let { word ->
             searchedAdapter?.clear()
             closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
     }
 
-
-    private fun handleIntentData(intent: Intent?) {
-        // check for payment or deep link data
-        intent?.data?.apply {
-            handleDeepLink(this.toString(), this)
-        }
-    }
 
     private fun handleDeepLink(link: String, dataUri: Uri? = null) {
         when {

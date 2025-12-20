@@ -98,6 +98,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CLICK_ON_FILM_ICON_HOME_PAGE = "click_on_film_icon_home_page"
         private const val FIREBASE_CLICK_ON_Collection_ICON_HOME_PAGE =
             "click_on_collection_icon_home_page"
+        private const val FIREBASE_CLICK_ON_TAG_HOME_PAGE = "click_on_tag_home_page"
         private const val FIREBASE_CLICK_ON_SKIPP_ADS_SINGLE_PAGE = "click_on_skipp_ads_single_page"
         private const val FIREBASE_CLICK_ON_ADS_LINK_SINGLE_PAGE = "click_on_ads_link_single_page"
         private const val FIREBASE_END_ADS_SINGLE_PAGE = "end_ads_single_page"
@@ -470,6 +471,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun clickOnCollectionIconHomePage() {
         sendFirebaseEvent(FIREBASE_CLICK_ON_Collection_ICON_HOME_PAGE)
+    }
+
+    fun clickOnTagHomePage(tag: String) {
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, tag) }
+        sendFirebaseEvent(FIREBASE_CLICK_ON_TAG_HOME_PAGE, bundle)
     }
 
     fun clickOnFilmIconHomePage() {
