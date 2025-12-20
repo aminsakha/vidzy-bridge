@@ -244,11 +244,6 @@
     <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
     <string name="layout_must_login_watch">برای مشاهده کارتون وارد بشو!</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
-    <!--purchase history-->
-    <string name="activity_purchase_history_title">تاریخچه خرید اشتراک</string>
-    <string name="activity_purchase_history_title_simple"><u>تاریخچه خرید اشتراک</u></string>
-    <string name="activity_purchase_history_not_found">هنوز اشتراکی نخریدی !</string>
-    <string name="purchase_history_status_label">وضعیت</string>
     <string name="activity_purchase_from_date">" از تاریخ : "</string>
     <string name="activity_purchase_to_date">" تا تاریخ : "</string>
     <string name="activity_purchase_paid">"پرداخت شده : "</string>

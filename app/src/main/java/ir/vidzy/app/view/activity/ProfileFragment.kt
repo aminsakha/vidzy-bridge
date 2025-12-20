@@ -96,30 +96,6 @@ class ProfileFragment : BaseFragment() {
         // init recycler view
         initFavoriteList()
 
-        withoutSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
-            showPurchaseHistoryActivity()
-        }
-
-        withoutSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
-            showPurchaseHistoryActivity()
-        }
-
-        withoutSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
-            showPurchaseHistoryActivity()
-        }
-
-        withSubscriptionLayout.moreSubscriptionTextView.setVidzyClickListener {
-            showPurchaseHistoryActivity()
-        }
-
-        withSubscriptionLayout.purchaseHistoryTextView.setVidzyClickListener {
-            showPurchaseHistoryActivity()
-        }
-
-        withSubscriptionLayout.moreSubscriptionItemsButton.setVidzyClickListener {
-            showPurchaseHistoryActivity()
-        }
-
         moreOptionButton.setVidzyClickListener {
             viewModel.clickOnMenuProfileEvent()
             showMoreOptionsDialog()
@@ -374,12 +350,6 @@ class ProfileFragment : BaseFragment() {
                 context = it,
                 video = video.toPresentation()
             )
-        }
-    }
-
-    private fun showPurchaseHistoryActivity() {
-        activity?.let {
-            PurchaseHistoryActivity.openPurchaseHistoryActivity(it)
         }
     }
 

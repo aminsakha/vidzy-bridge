@@ -40,8 +40,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_SUCCESSFUL_PAYMENTS = "successful_payments"
         private const val FIREBASE_CLICK_ON_BUY_SUBSCRIPTION_BUTTON =
             "click_on_buy_subscription_button"
-        private const val FIREBASE_ENTER_PURCHASE_HISTORY =
-            "enter_purchase_history_page"
         private const val FIREBASE_SEND_MOBILE_NUMBER = "send_mobile_number"
         private const val FIREBASE_LOGIN_AS_ADULT = "login_as_adult"
         private const val FIREBASE_LOGIN_AS_ONLY_CHILD = "login_as_only_child"
@@ -844,11 +842,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun percent75IsWatched(title: String) {
         Logger.d(ANALYTICS_EVENTS, "watched_75_percent , title is : $title")
         sendFirebaseEvent(FIREBASE_WATCHED_75_PERCENT)
-    }
-
-    fun enterPurchaseHistoryPage() {
-        Logger.d(ANALYTICS_EVENTS, FIREBASE_ENTER_PURCHASE_HISTORY)
-        sendFirebaseEvent(FIREBASE_ENTER_PURCHASE_HISTORY)
     }
 
     fun sendDeviceTypeEvent(name: String) {

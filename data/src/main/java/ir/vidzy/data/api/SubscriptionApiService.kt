@@ -2,7 +2,6 @@ package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
-import ir.vidzy.data.model.response.PurchaseHistoryResponseDto
 import ir.vidzy.data.model.response.SubscriptionItemDto
 import ir.vidzy.data.model.response.SubscriptionRequestItemDto
 import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
@@ -78,11 +77,5 @@ interface SubscriptionApiService {
     suspend fun checkAndActiveZypodCollaborationSubscription(
         @Query("isFamilyCheck") needFamilyCheck: Boolean
     ):GenericResponse<Boolean>
-
-
-
-    @NeedAuthentication
-    @GET("api/usersubscription/subscription-history")
-    suspend fun getUserSubscriptionHistory(): GenericResponse<PurchaseHistoryResponseDto>
 
 }

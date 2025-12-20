@@ -20,53 +20,6 @@
     </com.google.android.material.card.MaterialCardView>
 
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/purchaseHistoryTextView"
-        style="@style/Text.Purple.Bold"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:elevation="@dimen/elevation_level_2"
-        android:layout_marginTop="@dimen/margin_padding_xNormal"
-        android:layout_marginRight="@dimen/margin_padding_normal"
-        android:text="@string/activity_purchase_history_title"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
-
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/moreSubscriptionItemsButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_normal"
-        android:elevation="@dimen/elevation_level_2"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="@id/moreSubscriptionTextView"
-        app:layout_constraintBottom_toBottomOf="@+id/moreSubscriptionTextView"
-        app:srcCompat="@drawable/ic_more_items_purple" />
-
-    <TextView
-        android:id="@+id/moreSubscriptionTextView"
-        style="@style/Text.Purple.Bold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/margin_padding_small"
-        android:elevation="@dimen/elevation_level_2"
-        android:text="@string/activity_profile_more_item"
-        app:layout_constraintBottom_toBottomOf="@id/purchaseHistoryTextView"
-        app:layout_constraintLeft_toRightOf="@id/moreSubscriptionItemsButton"
-        app:layout_constraintTop_toTopOf="@id/purchaseHistoryTextView" />
-
-
-    <View
-        android:id="@+id/historySeparator"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/subscription_history_divider_height"
-        android:elevation="@dimen/elevation_level_1"
-        android:layout_marginTop="@dimen/margin_padding_normal"
-        android:background="@color/primary_color_purple_500"
-        app:layout_constraintTop_toBottomOf="@id/purchaseHistoryTextView"
-        app:layout_constraintLeft_toLeftOf="@id/moreSubscriptionItemsButton"
-        app:layout_constraintRight_toRightOf="@id/purchaseHistoryTextView"/>
-
     <TextView
         android:id="@+id/subscriptionStatus"
         style="@style/Text.XNormal"
@@ -77,7 +30,8 @@
         android:elevation="@dimen/elevation_level_2"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/historySeparator" />
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/btnBuySubscription"
