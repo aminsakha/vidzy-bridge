@@ -357,9 +357,6 @@ class CollectionActivity : BaseActivity() {
     private fun showServerEmptyState() {
     }
 
-    private fun initializeBannerUi() {
-    }
-
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)

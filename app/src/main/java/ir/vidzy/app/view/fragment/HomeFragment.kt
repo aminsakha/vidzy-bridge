@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
@@ -79,11 +80,6 @@ class HomeFragment : BaseFragment() {
         return "HomeFragment"
     }
 
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -253,20 +249,34 @@ class HomeFragment : BaseFragment() {
                     }
                 }
             }, onMoreItemClick = {
-                if (it.isFilmGroup()) {
-                    viewModel.sendClickOnFilmIconHomePage()
-                    context?.let {
-                        FilmsActivity.showMoviesActivity(it)
-                    }
-                }
+                if (!it.supportsShowMore()) return@HomeDataAdapter
 
-                if (it.isSerialGroup()) {
-                    viewModel.sendClickOnCollectionIconHomePage()
-                    context?.let {
-                        CollectionActivity.showCollectionActivity(it)
+                when {
+                    it.isFilmGroup() -> {
+                        viewModel.sendClickOnFilmIconHomePage()
+                        context?.let { context ->
+                            FilmsActivity.showMoviesActivity(context)
+                        }
+                    }
+
+                    it.isSerialGroup() -> {
+                        viewModel.sendClickOnCollectionIconHomePage()
+                        context?.let { context ->
+                            CollectionActivity.showCollectionActivity(context)
+                        }
+                    }
+
+                    it.isOtherGroup() -> {
+                        val tags = it.showMoreTags()
+                        if (tags.isEmpty()) return@HomeDataAdapter
+                        viewModel.sendClickOnTagGroupHomePage(it.title)
+                        context?.let { context ->
+                            GridVideoListActivity.showTagDataActivity(context, tags)
+                        }
                     }
                 }
             }, onCharacterClick = {
+                Log.d("initViews", "initViews: on character $it")
                 // got to character page
                 context?.let { context ->
                     GridVideoListActivity.showCharacterVideosActivity(context, it)
@@ -357,27 +367,27 @@ class HomeFragment : BaseFragment() {
         searchBox.searchVideoIcon.setVidzyClickListener {
             viewModel.searchButtonMode.value?.let {
                 when (it) {
-                    HomeViewModel.SearchButtonMode.SEARCH_READY -> {
+                    SearchButtonMode.SEARCH_READY -> {
                         searchForTheWord()
                     }
 
-                    HomeViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint =
+                    SearchButtonMode.CLEAR_READY -> {
+                        binding.searchBox.searchVideoEditText.hint =
                             getString(R.string.home_page_edit_text_hint)
-                        searchBox?.searchVideoEditText?.text?.clear()
+                        searchBox.searchVideoEditText.text?.clear()
                         homeLists.apply {
                             adapter = homeAdapter
                             layoutManager = LinearLayoutManager(context)
                             show()
                         }
-                        viewModel.changeSearchButtonState(HomeViewModel.SearchButtonMode.SEARCH_READY)
+                        viewModel.changeSearchButtonState(SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(HomeViewModel.PageState.VIDEOS)
                     }
                 }
             }
         }
 
-        moviesHolder?.setVidzyClickListener {
+        moviesHolder.setVidzyClickListener {
             viewModel.sendClickOnFilmIconHomePage()
             context?.let {
                 FilmsActivity.showMoviesActivity(it)
@@ -455,7 +465,6 @@ class HomeFragment : BaseFragment() {
                         withOutFilmAndSerialList
                     )
                 }
-
             }
     }
 

@@ -219,26 +219,13 @@ fun Subscription.toPresentation(): SubscriptionModel {
         price,
         taxRate,
         seconds,
-        cafeBazarProductId,
-        myketProductId,
+        cafeBazarProductId?:"",
+        myketProductId?:"",
         productId, imageHash, beforeDiscountPrice
     )
 }
 
-fun SubscriptionModel.toDomain(): Subscription {
-    return Subscription(
-        id,
-        productId,
-        periodType,
-        periodCount,
-        name,
-        price,
-        taxRate,
-        seconds,
-        cafeBazarProductId,
-        myketProductId, imageHash, beforeDiscountPrice
-    )
-}
+
 
 fun PurchasedSubscription.toPresentation(): PurchasedSubscriptionModel {
     return PurchasedSubscriptionModel(isConfirm, remained, name)
@@ -319,6 +306,20 @@ internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
 
 internal fun ActivityInfoModel.toDomain(): ActivityInfo {
     return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
+}
+fun SubscriptionModel.toDomain(): Subscription {
+    return Subscription(
+        id,
+        productId,
+        periodType,
+        periodCount,
+        name,
+        price,
+        taxRate,
+        seconds,
+        cafeBazarProductId,
+        myketProductId, imageHash, beforeDiscountPrice
+    )
 }
 
 /**

@@ -11,7 +11,6 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
@@ -25,11 +24,9 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val characterRepositoryUseCase: CharacterRepositoryUseCase,
     private val eventManager: EventManager,
-    private val preferences: VidzyPreferences,
 ) : BaseViewModel() {
 
 
@@ -37,7 +34,6 @@ class HomeViewModel @Inject constructor(
     private var videosPageNumber = 1
     private var hasMoreVideos = true
     val homeVideos: MutableLiveData<MutableList<HomeGroupModel>> = MutableLiveData()
-    val videosLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
 
 
@@ -107,10 +103,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun isHomeDataLoaded(): Boolean = !homeVideos.value.isNullOrEmpty()
-
     private fun getHomeData() {
-
         if (!hasMoreVideos)
             return
 
@@ -120,7 +113,15 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (val response = videoRepositoryUseCase.getHomeData(1)) {
                 is Result.Success -> {
-                    if (!response.data.isNullOrEmpty()) {
+                    if (response.data.isNotEmpty()) {
+                        Logger.d(
+                            "HomeViewModel",
+                            "Home groups from API: ${
+                                response.data.joinToString { group ->
+                                    "${group.title}:${group.type}"
+                                }
+                            }"
+                        )
                         val videoList = response.data.map { it.toPresentation() }.toMutableList()
                         val characterListResult = async {
                             characterRepositoryUseCase(1, 50)
@@ -139,13 +140,9 @@ class HomeViewModel @Inject constructor(
                                             HomeProductType.Characters
                                         )
                                     )
-
                                     homeVideos.value = videoList
-
                                 }
-
                             }
-
                             is Result.Error -> {}
                         }
                         videosPageNumber += 1
@@ -284,6 +281,10 @@ class HomeViewModel @Inject constructor(
         eventManager.clickOnCollectionIconHomePage()
     }
 
+    fun sendClickOnTagGroupHomePage(tag: String) {
+        eventManager.clickOnTagHomePage(tag)
+    }
+
     fun clickOnSerialSearchedHomeEvent(name: String) {
         eventManager.clickOnSerialSearchedHomeEvent(name)
     }
@@ -317,13 +318,6 @@ class HomeViewModel @Inject constructor(
 
     fun voiceSearchHomePage(name: String) {
         eventManager.voiceSearchHomePage(name)
-    }
-
-    fun sendHomeBannerEndList() {
-        if (canSendBannerListEvent) {
-            eventManager.scrolledToEndHomeEndList()
-            canSendBannerListEvent = false
-        }
     }
 
 

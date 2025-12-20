@@ -16,7 +16,6 @@ data class Home(
     val order: Long,
     val ageRange: Int?,
     val publishYear: Long?,
-
     ) : Product()
 
 data class HomeGroup(

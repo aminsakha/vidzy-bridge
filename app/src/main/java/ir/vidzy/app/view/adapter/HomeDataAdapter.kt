@@ -133,6 +133,15 @@ class HomeDataAdapter(
                 binding.videoGroup = videoGroupModel
                 binding.executePendingBindings()
 
+                val shouldShowMore = videoGroupModel.supportsShowMore()
+                if (shouldShowMore) {
+                    binding.moreItemsIcon.show()
+                    binding.moreItemsTextView.show()
+                } else {
+                    binding.moreItemsIcon.gone()
+                    binding.moreItemsTextView.gone()
+                }
+
                 binding.moreItemsIcon.setVidzyClickListener {
                     onMoreItemClick(videoGroupModel)
                 }
@@ -159,10 +168,6 @@ class HomeDataAdapter(
                     adapter = horizontalAdapter
                 }
                 binding.videoList.setItemViewCacheSize(20)
-                if (!videoGroupModel.isFilmOrSerialGroup()) {
-                    binding.moreItemsIcon.gone()
-                    binding.moreItemsTextView.gone()
-                }
                 if (!videoGroupModel.categoryImageHash.isNullOrEmpty()) {
                     binding.tittleIconImageView.show()
                     binding.tittleIconImageView.loadImage(videoGroupModel.categoryImageHash)
