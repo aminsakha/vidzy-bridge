@@ -14,7 +14,6 @@ import ir.vidzy.app.model.FormOptionModel
 import ir.vidzy.app.model.HomeGroupModel
 import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.model.PurchaseHistoryModel
 import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.model.SeasonModel
@@ -37,7 +36,6 @@ import ir.vidzy.domain.model.Home
 import ir.vidzy.domain.model.HomeGroup
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Promotion
-import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.QuestionType
 import ir.vidzy.domain.model.Season
@@ -239,32 +237,6 @@ fun SubscriptionModel.toDomain(): Subscription {
         seconds,
         cafeBazarProductId,
         myketProductId, imageHash, beforeDiscountPrice
-    )
-}
-
-fun PurchaseHistory.toPresentation(): PurchaseHistoryModel {
-    val purchaseStatus = when (status) {
-        "SUBSCRIPTION_CONFIRM" -> "فعال"
-        "SUBSCRIPTION_EXPIRED" -> "اتمام"
-        else -> "نامشخص"
-    }
-    val isActive = when (status) {
-        "SUBSCRIPTION_CONFIRM" -> true
-        "SUBSCRIPTION_EXPIRED" -> false
-        else -> null
-    }
-    return PurchaseHistoryModel(
-        status = purchaseStatus,
-        name = plan.name,
-        fromDate = fromDate,
-        toDate = toDate,
-        priceBeforeCountToman = invoiceInfo?.totalAmountWithoutDiscount?.div(10),
-        priceAfterCountToman = invoiceInfo?.totalAmount?.div(10),
-        voucherHash = invoiceInfo?.voucherHash,
-        paymentDate = invoiceInfo?.paymentDate,
-        paymentBillNumber = invoiceInfo?.paymentBillNumber,
-        parentSsoId = parentSsoId,
-        isActive = isActive
     )
 }
 

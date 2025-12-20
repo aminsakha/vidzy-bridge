@@ -10,7 +10,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
@@ -27,8 +26,8 @@ class SubscriptionDataSource @Inject constructor(
             subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
             is NetworkResponse.Success -> {
                 Logger.d(
-                    "getUserSubscriptionHistory",
-                    " getUserSubscriptionHistory is :${response.body.result?.size}"
+                    "getAllPlans",
+                    " received plans count :${response.body.result?.size}"
                 )
                 response.body.result?.let {
                     return Result.Success(it.map { item -> item.toDomain() })
@@ -432,34 +431,6 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     /**
-     * purchase History
-     */
-
-    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> {
-        return when (val response = subscriptionApiService.getUserSubscriptionHistory()) {
-            is NetworkResponse.Success -> {
-
-                val histories = response.body.result
-                if (histories.isNullOrEmpty()) return Result.Error(Error.EmptyResult)
-
-                Result.Success(histories.map { item -> item.toDomain() })
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    /**
      * zypod collaboration
      */
 
@@ -534,4 +505,3 @@ class SubscriptionDataSource @Inject constructor(
     }
 
 }
-

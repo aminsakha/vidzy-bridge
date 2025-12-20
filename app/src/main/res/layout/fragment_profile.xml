@@ -204,7 +204,7 @@
                 layout="@layout/with_subscription_layout"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_padding_normal"
+                android:layout_marginTop="@dimen/iconSize_xSmall"
                 android:visibility="visible"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
                 app:layout_constraintRight_toRightOf="@id/userInformationHolder"
@@ -253,13 +253,12 @@
                 android:id="@+id/userFavouritesHolder"
                 android:layout_width="0dp"
                 android:layout_height="@dimen/profile_favourites_section_height"
-                android:layout_marginTop="@dimen/profile_favourites_spacing_vertical"
-                android:layout_marginBottom="@dimen/profile_favourites_spacing_vertical"
+                android:layout_marginTop="@dimen/iconSize_xSmall"
+                android:layout_marginBottom="@dimen/single_video_relative_list_holder_height"
                 app:cardCornerRadius="@dimen/button_corner_radius"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="@id/userInformationHolder"
-                app:layout_constraintRight_toRightOf="@id/userInformationHolder"
-                app:layout_constraintTop_toBottomOf="@+id/viewSeparator">
+                app:layout_constraintRight_toRightOf="@id/userInformationHolder">
 
             </com.google.android.material.card.MaterialCardView>
 

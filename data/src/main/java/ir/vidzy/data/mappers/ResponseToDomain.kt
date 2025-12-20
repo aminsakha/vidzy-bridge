@@ -15,10 +15,7 @@ import ir.vidzy.data.model.response.GeneralSettingResponseDto
 import ir.vidzy.data.model.response.HomeItemDto
 import ir.vidzy.data.model.response.HomePageItemResponseDto
 import ir.vidzy.data.model.response.HomePageListItemDto
-import ir.vidzy.data.model.response.InvoiceInfoResponseDto
 import ir.vidzy.data.model.response.PromotionResponseDto
-import ir.vidzy.data.model.response.PurchaseHistoryResponseDto
-import ir.vidzy.data.model.response.PurchaseItemDto
 import ir.vidzy.data.model.response.SeasonItemResponseDto
 import ir.vidzy.data.model.response.SerialItemResponseDto
 import ir.vidzy.data.model.response.SettingItemResponseDto
@@ -44,13 +41,10 @@ import ir.vidzy.domain.model.FormOption
 import ir.vidzy.domain.model.Home
 import ir.vidzy.domain.model.HomeGroup
 import ir.vidzy.domain.model.HomeProductType
-import ir.vidzy.domain.model.InvoiceInfo
 import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Promotion
 import ir.vidzy.domain.model.PromotionType
-import ir.vidzy.domain.model.Purchase
-import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.QuestionType
 import ir.vidzy.domain.model.Season
@@ -343,51 +337,6 @@ internal fun UsageSubscriptionStatusItemDto.toDomain(isEndDialogShowedBefore: Bo
         isCandidForReserve
     )
 }
-
-internal fun PurchaseHistoryResponseDto.toDomain(): PurchaseHistory {
-    return PurchaseHistory(
-        id = id,
-        status = status,
-        plan = plan.toDomain(),
-        fromDate = fromDate,
-        toDate = toDate,
-        invoiceInfo = invoiceInfo?.get(0)?.toDomain(), parentSsoId = parentSsoId
-    )
-}
-
-
-internal fun PurchaseItemDto.toDomain(): Purchase {
-    return Purchase(
-        id,
-        productId,
-        periodTypeCode,
-        periodCount,
-        name,
-        price,
-        taxRate,
-        cafeBazarProductId,
-        myketProductId,
-        imageHash,
-        description
-    )
-}
-
-
-internal fun InvoiceInfoResponseDto.toDomain(): InvoiceInfo {
-    return InvoiceInfo(
-        invoiceId,
-        paymentBillNumber,
-        paymentDate,
-        totalAmount,
-        payableAmount,
-        totalAmountWithoutDiscount,
-        payed,
-        canceled,
-        voucherHash,
-        canceledDate
-    )
-}
-
 internal fun ActiveSubscriptionItemDto.toDomain(): PurchasedSubscription {
     return PurchasedSubscription(
         isConfirm = status == "SUBSCRIPTION_CONFIRM",
