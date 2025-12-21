@@ -28,10 +28,10 @@ import javax.inject.Inject
 abstract class MediaPlaybackService : MediaLibraryService() {
     private lateinit var player: ExoPlayer
     private lateinit var mediaLibrarySession: MediaLibrarySession
-
     @Inject
     lateinit var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
-    abstract fun getSingleTopActivity(): PendingIntent?
+
+    abstract fun getSessionSingleTopActivity(): PendingIntent?
 
     abstract fun getBackStackedActivity(): PendingIntent?
 
@@ -53,13 +53,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
 
-
         val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(
-                DefaultMediaSourceFactory(dataSourceFactory)
-            )
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
             .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
             .build()
+
         player.addAnalyticsListener(EventLogger())
         CoroutineScope(Dispatchers.Unconfined).launch {
             player.addListener(object : Player.Listener {
@@ -78,9 +76,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             })
             player.listen { events ->
                 if (
-                    events.containsAny(
-                        Player.EVENT_IS_PLAYING_CHANGED,
-                        Player.EVENT_MEDIA_ITEM_TRANSITION
+                    events.containsAny(Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION
                     )
                 ) {
 //                    storeCurrentMediaItem()
@@ -103,7 +99,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             player,
             MediaLibrarySessionCallback(this@MediaPlaybackService),
         )
-            .also { builder -> getSingleTopActivity()?.let { builder.setSessionActivity(it) } }
+            .also { builder ->
+                getSessionSingleTopActivity()?.let {
+                    builder.setSessionActivity(it)
+                }
+            }
             .build()
             .also { mediaLibrarySession ->
                 // The media session always supports skip, except at the start and end of the playlist.

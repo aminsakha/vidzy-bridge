@@ -13,7 +13,7 @@ import ir.kidzyland.story.view.activity.StoryDetailsActivity
 @AndroidEntryPoint
 class StoryPlaybackService : MediaPlaybackService() {
 
-    override fun getSingleTopActivity(): PendingIntent? {
+    override fun getSessionSingleTopActivity(): PendingIntent? {
         return getActivity(
             this,
             0,

@@ -27,6 +27,9 @@ import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
@@ -101,6 +104,41 @@ fun loadImageBitmap(
             override fun onLoadCleared(placeholder: Drawable?) = Unit
         })
 
+}
+
+suspend fun loadBitmap(
+    context: Context,
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
+): Bitmap = suspendCancellableCoroutine { cont ->
+    val target = Glide.with(context)
+        .asBitmap()
+        .load(createImageUrlFromHash(hash))
+        .centerCrop()
+        .placeholder(placeholder)
+        .into(object : CustomTarget<Bitmap>() {
+            override fun onResourceReady(
+                resource: Bitmap,
+                transition: Transition<in Bitmap>?
+            ) {
+                if (cont.isActive) cont.resume(resource)
+            }
+
+            override fun onLoadFailed(errorDrawable: Drawable?) {
+                if (cont.isActive)
+                    cont.resumeWithException(
+                        IllegalStateException("Glide load failed")
+                    )
+            }
+
+            override fun onLoadCleared(placeholder: Drawable?) {
+                // Called when cancelled
+            }
+        })
+
+    cont.invokeOnCancellation {
+        Glide.with(context).clear(target)
+    }
 }
 
 // Function to smoothly change the image resource with animation

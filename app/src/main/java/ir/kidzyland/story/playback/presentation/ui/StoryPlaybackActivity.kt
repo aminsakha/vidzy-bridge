@@ -3,6 +3,8 @@ package ir.kidzyland.story.playback.presentation.ui
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -11,8 +13,8 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
+import androidx.core.content.FileProvider
 import androidx.core.graphics.drawable.toDrawable
-import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,7 +22,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.media3.common.C.TRACK_TYPE_TEXT
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
@@ -41,11 +42,14 @@ import ir.kidzyland.story.playback.presentation.service.StoryPlaybackService
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.loadBitmap
 import ir.kidzyland.story.view.utils.extension.loadImageBitmap
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import java.io.File
+
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -65,6 +69,7 @@ class StoryPlaybackActivity : BaseActivity() {
 
         binding = ActivityStoryPlaybackBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -82,7 +87,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
-
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -91,7 +95,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         )
-
     }
 
     fun handleBackPressed() {
@@ -118,14 +121,15 @@ class StoryPlaybackActivity : BaseActivity() {
         }
 
         viewModel.storyModel.observe(this) {
-            viewModel.loadHlsLink(it.entityId)
             binding.storyTitle.text = it.persianName
             loadImageBitmap(context = applicationContext, hash = it.previewImage) { bitmap ->
                 binding.playerView.defaultArtwork = bitmap.toDrawable(resources = resources)
             }
         }
-        viewModel.hlsLink.observe(this) {
-            preparePlayer(it)
+        lifecycleScope.launch {
+            viewModel.hlsLinkState.collect {
+                preparePlayer(it)
+            }
         }
     }
 
@@ -139,7 +143,7 @@ class StoryPlaybackActivity : BaseActivity() {
 
             } else if (containsKey(STORY_ID)) {
                 getLong(STORY_ID).let {
-                    viewModel.setStoryId(it)
+                    viewModel.storyId = it
                 }
             }
         }
@@ -147,62 +151,38 @@ class StoryPlaybackActivity : BaseActivity() {
 
     private suspend fun initializeController() {
         try {
-            val sessionToken = SessionToken(
+            controllerFuture = MediaController.Builder(
                 this,
-                ComponentName(this, StoryPlaybackService::class.java)
-            )
-            controllerFuture = MediaController.Builder(this, sessionToken).buildAsync()
+                SessionToken(this, ComponentName(this, StoryPlaybackService::class.java))
+            ).buildAsync()
+
+            controller = controllerFuture.await()
         } catch (e: Throwable) {
             Log.d(TAG, "initializeController: $e")
         }
-        setController()
-    }
-
-    private fun releaseController() {
-        MediaController.releaseFuture(controllerFuture)
-    }
-
-    @OptIn(UnstableApi::class)
-    private fun preparePlayer(hlsLink: String) {
-        if (controller.isPlaying && viewModel.hlsPlaybackStartTime != 0L) {
-            viewModel.sendPlayStoryScreenTimeEvent()
-        }
-        val mediaItem = MediaItem.Builder()
-            .setUri(hlsLink)
-            .setMediaId(hlsLink.hashCode().toString())
-            .setMimeType(MimeTypes.APPLICATION_M3U8) // optional but recommended
-            .build()
-
-        controller.apply {
-            val isSameItem = controller.currentMediaItem?.mediaId != hlsLink.hashCode().toString()
-            if (isPlaying.not() || isSameItem.not()) {
-                setMediaItem(mediaItem)
-                prepare()
-                play()
-            }
-        }
-    }
-
-    @OptIn(UnstableApi::class) // PlayerView.setShowSubtitleButton
-    private suspend fun setController() {
-        try {
-            controller = controllerFuture.await()
-        } catch (t: Throwable) {
-            Log.w(TAG, "Failed to connect to MediaController", t)
-            return
-        }
         binding.playerView.player = controller
-
-//        updateCurrentPlaylistUI()
-//        updateMediaMetadataUI()
-        binding.playerView.setShowSubtitleButton(
-            controller.currentTracks.isTypeSupported(
-                TRACK_TYPE_TEXT
-            )
-        )
-
+        if (viewModel.storyIdNotSet()) {
+            getStoryId(controller.currentMediaItem)
+        }
         controller.addListener(
             object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    /**
+                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING}, {@link #STATE_READY} or
+                     * {@link #STATE_ENDED}.
+                     */
+                    Log.d(
+                        TAG,
+                        "onPlaybackStateChanged() called with: playbackState = $playbackState"
+                    )
+                    super.onPlaybackStateChanged(playbackState)
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    Log.d(TAG, "onIsPlayingChanged() called with: isPlaying = $isPlaying")
+                    super.onIsPlayingChanged(isPlaying)
+                }
+
                 override fun onEvents(player: Player, events: Player.Events) {
                     if (events.contains(EVENT_TRACKS_CHANGED)) {
 //                        playerView.setShowSubtitleButton(player.currentTracks.isTypeSupported(TRACK_TYPE_TEXT))
@@ -226,9 +206,91 @@ class StoryPlaybackActivity : BaseActivity() {
         )
     }
 
-    /**
-     * screen ui
-     */
+    private fun getStoryId(currentMediaItem: MediaItem?) {
+        currentMediaItem?.mediaMetadata?.extras?.let {
+            if (it.containsKey(STORY_ID)) {
+                it.getLong(STORY_ID).let { storyId ->
+                    if (viewModel.storyId != storyId) {
+                        viewModel.storyId = storyId
+                    }
+                }
+            }
+        }
+    }
+
+    private fun releaseController() {
+        MediaController.releaseFuture(controllerFuture)
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun preparePlayer(hlsLink: String) {
+        if (hlsLink.isEmpty()) {
+            return
+        }
+        if (controller.isPlaying && viewModel.hlsPlaybackStartTime != 0L) {
+            viewModel.sendPlayStoryScreenTimeEvent()
+        }
+        val story = viewModel.storyModel.value
+        val isSameItem = controller.currentMediaItem?.mediaId == viewModel.storyId.toString()
+
+        if (controller.isPlaying.not() || isSameItem.not()) {
+            val metadata = MediaMetadata.Builder()
+                .setTitle(story?.persianName)
+                .setArtist(story?.author)
+                .setAlbumTitle(story?.collectionPersianName)
+                .setDescription(story?.aboutStory)
+                .setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
+                .build()
+            val mediaItem = MediaItem.Builder()
+                .setUri(hlsLink)
+                .setMediaId(viewModel.storyId.toString())
+                .setMediaMetadata(metadata)
+                .setMimeType(MimeTypes.APPLICATION_M3U8)
+                .build()
+            story?.previewImage?.let {
+                runBlocking {
+                    val artworkUri = createArtworkUri(
+                        storyEntityId = story.entityId,
+                        bitmapProvider = {
+                            loadBitmap(
+                                context = applicationContext,
+                                hash = story.previewImage
+                            )
+                        }
+                    )
+                    val updatedMetadata = mediaItem.mediaMetadata.buildUpon()
+                        .setArtworkUri(artworkUri)
+                        .build()
+                    controller.setMediaItem(
+                        mediaItem.buildUpon().setMediaMetadata(updatedMetadata).build()
+                    )
+                }
+            } ?: run {
+                controller.setMediaItem(mediaItem)
+            }
+            controller.prepare()
+            controller.play()
+        }
+
+    }
+
+    private suspend fun createArtworkUri(
+        storyEntityId: Long,
+        bitmapProvider: suspend () -> Bitmap
+    ): Uri? {
+        val file = File(cacheDir, "artwork_${storyEntityId}.jpg")
+
+        if (file.exists().not()) {
+            file.outputStream().use {
+                bitmapProvider().compress(Bitmap.CompressFormat.JPEG, 90, it)
+            }
+        }
+
+        val artworkUri =
+            FileProvider.getUriForFile(this, "${this.packageName}.fileprovider", file)
+        return artworkUri
+    }
+
     fun removeSystemUi(window: Window) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).let { controller ->
@@ -241,8 +303,8 @@ class StoryPlaybackActivity : BaseActivity() {
 
     companion object {
         const val TAG = "StoryPlaybackActivity"
-        private const val STORY_MODEL = "story_extra"
-        private const val STORY_ID = "story_extra_id"
+        private const val STORY_MODEL = "STORY_EXTRA"
+        private const val STORY_ID = "STORY_ID_EXTRA"
 
         fun playStory(context: Context?, story: StoryModel) {
             context?.let {

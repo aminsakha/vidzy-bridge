@@ -17,6 +17,8 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -26,11 +28,18 @@ class StoryPlaybackViewModel @Inject constructor(
     private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
     private var eventManager: EventManager,
 ) : BaseViewModel() {
-    private var storyId = -1L
+    var storyId = IS_NOT_SET
+        set(value) {
+            field = value
+            if (storyModel.value == null) {
+                loadStory()
+            }
+        }
     private val _storyModel = MutableLiveData<StoryModel>()
     val storyModel: LiveData<StoryModel> = _storyModel
-    private val _hlsLink = MutableLiveData<String>()
-    val hlsLink: LiveData<String> = _hlsLink
+    private val _hlsLinkState = MutableStateFlow("")
+    val hlsLinkState: StateFlow<String> = _hlsLinkState
+
     private var hlsLinkLoadingStartTime: Long = 0
     var hlsPlaybackStartTime: Long = 0
 
@@ -38,13 +47,7 @@ class StoryPlaybackViewModel @Inject constructor(
     fun setStoryModel(storyModel: StoryModel) {
         this.storyId = storyModel.entityId
         _storyModel.value = storyModel
-    }
-
-    fun setStoryId(storyId: Long) {
-        this.storyId = storyId
-        if (storyModel.value == null) {
-            loadStory()
-        }
+        loadHlsLink(storyId)
     }
 
     fun loadStory() {
@@ -74,22 +77,20 @@ class StoryPlaybackViewModel @Inject constructor(
                     stopLoading()
                     sendStoryRegisterDurationEvent()
                     Log.d(TAG, "m3U8Link = ${result.data}")
-                    _hlsLink.value = result.data.m3U8Link
+                    _hlsLinkState.value = result.data.m3U8Link
                 }
 
                 is Result.Error -> {
                     stopLoading()
                     eventManager.registerStoryErrorEvent(
-                        storyId,
-                        storyModel.value?.persianName ?: ""
+                        storyId, storyModel.value?.persianName ?: ""
                     )
                     Log.d("HLS", result.error.toString())
 
                     when (result.error) {
                         Error.EmptyResult -> {
                             Log.d(
-                                "NEW_TEST",
-                                "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
+                                "NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
                             )
                             errorEvent.postValue(
                                 ErrorEvent(textRes = R.string.story_play_unknown_error)
@@ -144,9 +145,7 @@ class StoryPlaybackViewModel @Inject constructor(
     fun sendPlayStoryScreenTimeEvent() {
         val duration = calculateSpendTime(hlsPlaybackStartTime)
         eventManager.playStoryScreenTimeEvent(
-            storyModel.value?.entityId ?: 0,
-            storyModel.value?.persianName ?: "",
-            duration.toLong()
+            storyModel.value?.entityId ?: 0, storyModel.value?.persianName ?: "", duration.toLong()
         )
         resetHlsPlaybackStartTime()
     }
@@ -155,7 +154,11 @@ class StoryPlaybackViewModel @Inject constructor(
         hlsPlaybackStartTime = System.currentTimeMillis()
     }
 
+    fun storyIdNotSet(): Boolean = storyId == IS_NOT_SET
+
+
     companion object {
         private const val TAG = "StoryPlaybackViewModel"
+        private const val IS_NOT_SET = -1L
     }
 }
