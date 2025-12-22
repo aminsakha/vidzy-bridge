@@ -1,4 +1,4 @@
-package ir.kidzyland.story.playback.presentation.ui
+package ir.kidzyland.story.playback.ui.activity
 
 import android.content.ComponentName
 import android.content.Context
@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.Window
+import android.widget.ImageButton
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -38,7 +39,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.playback.presentation.service.StoryPlaybackService
+import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.utils.extension.changeState
@@ -161,6 +162,26 @@ class StoryPlaybackActivity : BaseActivity() {
             Log.d(TAG, "initializeController: $e")
         }
         binding.playerView.player = controller
+        binding.playerView.player.apply {
+            val fastForwardButton = findViewById<ImageButton>(R.id.exo_ffwd_custom)
+            val rewindButton = findViewById<ImageButton>(R.id.exo_rew_custom)
+            fastForwardButton.setOnClickListener {
+                val newPosition =
+                    (this?.currentPosition?.plus(10_000))?.coerceAtMost(duration)
+                newPosition?.let {
+                    this.seekTo(newPosition)
+                }
+            }
+
+            rewindButton.setOnClickListener {
+                val newPosition =
+                    (this?.currentPosition?.minus(10_000))?.coerceAtMost(duration)
+                newPosition?.let {
+                    this.seekTo(newPosition)
+                }
+            }
+        }
+
         if (viewModel.storyIdNotSet()) {
             getStoryId(controller.currentMediaItem)
         }

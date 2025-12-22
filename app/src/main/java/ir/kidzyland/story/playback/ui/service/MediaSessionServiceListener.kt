@@ -1,4 +1,4 @@
-package ir.kidzyland.story.playback.presentation.service
+package ir.kidzyland.story.playback.ui.service
 
 import android.Manifest
 import android.app.NotificationChannel

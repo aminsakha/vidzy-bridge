@@ -1,4 +1,4 @@
-package ir.kidzyland.story.playback.presentation.ui
+package ir.kidzyland.story.playback.data
 
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource

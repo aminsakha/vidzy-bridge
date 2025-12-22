@@ -1,4 +1,4 @@
-package ir.kidzyland.story.playback.presentation.service
+package ir.kidzyland.story.playback.ui.service
 
 import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
@@ -7,7 +7,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.TaskStackBuilder
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.playback.presentation.ui.StoryPlaybackActivity
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.view.activity.StoryDetailsActivity
 
 @AndroidEntryPoint

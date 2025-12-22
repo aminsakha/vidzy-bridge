@@ -1,4 +1,4 @@
-package ir.kidzyland.story.playback.presentation.ui
+package ir.kidzyland.story.playback.ui.activity
 
 import android.util.Log
 import androidx.lifecycle.LiveData

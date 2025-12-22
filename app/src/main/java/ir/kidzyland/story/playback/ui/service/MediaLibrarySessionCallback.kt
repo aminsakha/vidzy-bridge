@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ir.kidzyland.story.playback.presentation.service
+package ir.kidzyland.story.playback.ui.service
 
 import android.content.Intent
 import android.os.Bundle

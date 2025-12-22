@@ -7,21 +7,22 @@
     android:layout_height="match_parent"
     android:background="@color/app_background_color"
     android:orientation="vertical"
-    tools:context=".playback.presentation.ui.StoryPlaybackActivity">
+    tools:context=".playback.ui.activity.StoryPlaybackActivity">
+
 
     <androidx.media3.ui.PlayerView
         android:id="@+id/player_view"
+        style="@style/ExoPlayerViewStyle"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/transparent"
         app:artwork_display_mode="fill"
+        app:controller_layout_id="@layout/exo_player_controller"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:repeat_toggle_modes="one|all"
-        app:show_shuffle_button="true"
-        app:shutter_background_color="@color/cardview_dark_background" />
+        app:use_controller="true" />
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/story_title"

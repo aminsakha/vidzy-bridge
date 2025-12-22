@@ -125,7 +125,7 @@
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
         <activity
-            android:name=".playback.presentation.ui.StoryPlaybackActivity"
+            android:name=".playback.ui.activity.StoryPlaybackActivity"
             android:launchMode="singleTop"
             android:screenOrientation="landscape"
             android:exported="false" />
@@ -146,7 +146,7 @@
         </service>
 
         <service
-            android:name=".playback.presentation.service.StoryPlaybackService"
+            android:name=".playback.ui.service.StoryPlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
 

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View
+        android:id="@+id/backGroundBottom"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/bg_single_shadow_bottom_height"
+        android:background="@drawable/bg_text_single_story"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:id="@+id/backGroundTop"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/bg_single_shadow_bottom_height"
+        android:background="@drawable/bg_text_single_story"
+        android:rotation="180"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/blur_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:blurOverlayColor="@color/black_transparent_40"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+
+    <ImageButton
+        android:id="@id/exo_play_pause"
+        style="@style/ExoMediaButton"
+        android:padding="5dp"
+        android:scaleType="centerInside"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_rew_custom"
+        app:srcCompat="@drawable/exo_play_pause_selector_my" />
+
+    <ImageButton
+        android:id="@+id/exo_rew_custom"
+        style="@style/ExoMediaButton"
+        android:padding="5dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_backward_white"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/exo_play_pause"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <ImageButton
+        android:id="@+id/exo_ffwd_custom"
+        style="@style/ExoMediaButton"
+        android:padding="5dp"
+        android:scaleType="centerInside"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_play_pause"
+        app:srcCompat="@drawable/ic_forward_white" />
+
+    <TextView
+        android:id="@id/exo_position"
+        style="@style/Text.Medium.White"
+        android:layout_width="60dp"
+        android:includeFontPadding="true"
+        android:text="@string/activity_single_zero_position"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_ffwd_custom"
+        app:layout_constraintTop_toTopOf="@id/exo_rew_custom" />
+
+    <androidx.media3.ui.DefaultTimeBar
+        android:id="@id/exo_progress"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginEnd="@dimen/single_story_progress_end_margin"
+        app:buffered_color="@color/single_story_page_player_buffer"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_position"
+        app:layout_constraintTop_toTopOf="@id/exo_rew_custom"
+        app:played_color="@color/single_story_page_player_played"
+        app:scrubber_color="#ff75e6"
+        app:scrubber_enabled_size="20dp"
+        app:unplayed_color="@color/single_story_page_player_un_played" />
+
+    <TextView
+        android:id="@id/exo_duration"
+        style="@style/Text.Medium.White"
+        android:layout_marginStart="@dimen/margin_padding_xSmall"
+        android:includeFontPadding="false"
+        android:text="@string/activity_single_zero_position"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/exo_progress"
+        app:layout_constraintTop_toTopOf="@id/exo_rew_custom" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

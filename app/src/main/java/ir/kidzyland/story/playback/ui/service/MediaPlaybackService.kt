@@ -1,4 +1,4 @@
-package ir.kidzyland.story.playback.presentation.service
+package ir.kidzyland.story.playback.ui.service
 
 import android.app.PendingIntent
 import android.util.Log
@@ -18,7 +18,7 @@ import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
-import ir.kidzyland.story.playback.presentation.ui.AuthHttpDataSourceFactory
+import ir.kidzyland.story.playback.data.AuthHttpDataSourceFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,6 +28,7 @@ import javax.inject.Inject
 abstract class MediaPlaybackService : MediaLibraryService() {
     private lateinit var player: ExoPlayer
     private lateinit var mediaLibrarySession: MediaLibrarySession
+
     @Inject
     lateinit var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
 
@@ -48,7 +49,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     @OptIn(UnstableApi::class)
     private fun initializeSessionAndPlayer() {
-
+        // TODO: implement auth 401 during the hls
         val httpFactory =
             AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
@@ -57,7 +58,6 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
             .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
             .build()
-
         player.addAnalyticsListener(EventLogger())
         CoroutineScope(Dispatchers.Unconfined).launch {
             player.addListener(object : Player.Listener {
@@ -76,7 +76,8 @@ abstract class MediaPlaybackService : MediaLibraryService() {
             })
             player.listen { events ->
                 if (
-                    events.containsAny(Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION
+                    events.containsAny(
+                        Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION
                     )
                 ) {
 //                    storeCurrentMediaItem()
