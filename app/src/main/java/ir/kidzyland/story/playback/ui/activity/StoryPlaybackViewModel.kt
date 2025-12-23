@@ -41,12 +41,10 @@ class StoryPlaybackViewModel @Inject constructor(
     val hlsLinkState: StateFlow<String> = _hlsLinkState
 
     private var hlsLinkLoadingStartTime: Long = 0
-    var hlsPlaybackStartTime: Long = 0
-
 
     fun setStoryModel(storyModel: StoryModel) {
-        this.storyId = storyModel.entityId
         _storyModel.value = storyModel
+        this.storyId = storyModel.entityId
         loadHlsLink(storyId)
     }
 
@@ -114,6 +112,15 @@ class StoryPlaybackViewModel @Inject constructor(
                             stopLoading()
                         }
 
+                        is Error.ServerError -> {
+                            errorEvent.postValue(
+                                ErrorEvent(
+                                    (result.error as? Error.ServerError)?.errorMessage ?: "unknown"
+                                )
+                            )
+                            stopLoading()
+                        }
+
                         else -> {
                             errorEvent.postValue(
                                 ErrorEvent(textRes = R.string.story_play_unknown_error)
@@ -140,18 +147,6 @@ class StoryPlaybackViewModel @Inject constructor(
             )
             hlsLinkLoadingStartTime = 0L
         }
-    }
-
-    fun sendPlayStoryScreenTimeEvent() {
-        val duration = calculateSpendTime(hlsPlaybackStartTime)
-        eventManager.playStoryScreenTimeEvent(
-            storyModel.value?.entityId ?: 0, storyModel.value?.persianName ?: "", duration.toLong()
-        )
-        resetHlsPlaybackStartTime()
-    }
-
-    fun resetHlsPlaybackStartTime() {
-        hlsPlaybackStartTime = System.currentTimeMillis()
     }
 
     fun storyIdNotSet(): Boolean = storyId == IS_NOT_SET

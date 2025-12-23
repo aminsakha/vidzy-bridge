@@ -26,8 +26,8 @@ import javax.inject.Inject
 
 
 abstract class MediaPlaybackService : MediaLibraryService() {
-    private lateinit var player: ExoPlayer
-    private lateinit var mediaLibrarySession: MediaLibrarySession
+    private var player: ExoPlayer? = null
+    private var mediaLibrarySession: MediaLibrarySession? = null
 
     @Inject
     lateinit var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
@@ -81,12 +81,12 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                     )
                 ) {
 //                    storeCurrentMediaItem()
-                    val mediaID = mediaLibrarySession.player.currentMediaItem?.mediaId
+                    val mediaID = mediaLibrarySession?.player?.currentMediaItem?.mediaId
 
                     val artworkUri =
-                        mediaLibrarySession.player.currentMediaItem?.mediaMetadata?.artworkUri
-                    val positionMs = mediaLibrarySession.player.currentPosition
-                    val durationMs = mediaLibrarySession.player.duration
+                        mediaLibrarySession?.player?.currentMediaItem?.mediaMetadata?.artworkUri
+                    val positionMs = mediaLibrarySession?.player?.currentPosition
+                    val durationMs = mediaLibrarySession?.player?.duration
                     Log.d(
                         TAG,
                         "initializeSessionAndPlayer: mediaId = $mediaID, artworkUri = $artworkUri, position = $positionMs, durationMs=$durationMs"
@@ -119,14 +119,14 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession {
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {
         Log.d(TAG, "onGetSession() called with: controllerInfo = $controllerInfo")
         return mediaLibrarySession
     }
 
     override fun onDestroy() {
-        mediaLibrarySession.release()
-        player.release()
+        mediaLibrarySession?.release()
+        player?.release()
         super.onDestroy()
     }
 

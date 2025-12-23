@@ -96,6 +96,8 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         )
+
+
     }
 
     fun handleBackPressed() {
@@ -247,9 +249,6 @@ class StoryPlaybackActivity : BaseActivity() {
     private fun preparePlayer(hlsLink: String) {
         if (hlsLink.isEmpty()) {
             return
-        }
-        if (controller.isPlaying && viewModel.hlsPlaybackStartTime != 0L) {
-            viewModel.sendPlayStoryScreenTimeEvent()
         }
         val story = viewModel.storyModel.value
         val isSameItem = controller.currentMediaItem?.mediaId == viewModel.storyId.toString()

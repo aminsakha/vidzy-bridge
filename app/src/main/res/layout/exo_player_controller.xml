@@ -41,7 +41,7 @@
         android:scaleType="centerInside"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/exo_rew_custom"
-        app:srcCompat="@drawable/exo_play_pause_selector_my" />
+        app:srcCompat="@drawable/exo_play_pause_selector" />
 
     <ImageButton
         android:id="@+id/exo_rew_custom"
