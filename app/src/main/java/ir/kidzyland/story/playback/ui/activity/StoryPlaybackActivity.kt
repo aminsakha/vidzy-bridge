@@ -131,9 +131,27 @@ class StoryPlaybackActivity : BaseActivity() {
         }
         lifecycleScope.launch {
             viewModel.hlsLinkState.collect {
-                preparePlayer(it)
+                if (it.isBlank()) {
+                    return@collect
+                }
+                val builder = MediaItem.Builder()
+                    .setUri(it)
+                    .setMimeType(MimeTypes.APPLICATION_M3U8)
+                preparePlayer(builder)
+
+
             }
         }
+        lifecycleScope.launch {
+            viewModel.audioFilePath.collect {
+                if (it.isBlank()) {
+                    return@collect
+                }
+                val mediaItemBuilder = MediaItem.Builder().setUri(it)
+                preparePlayer(mediaItemBuilder)
+            }
+        }
+
     }
 
 
@@ -246,52 +264,48 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     @OptIn(UnstableApi::class)
-    private fun preparePlayer(hlsLink: String) {
-        if (hlsLink.isEmpty()) {
+    private fun preparePlayer(mediaItemBuilder: MediaItem.Builder) {
+        val isSameItem = controller.currentMediaItem?.mediaId == viewModel.storyId.toString()
+        if (controller.isPlaying && isSameItem) {
             return
         }
-        val story = viewModel.storyModel.value
-        val isSameItem = controller.currentMediaItem?.mediaId == viewModel.storyId.toString()
 
-        if (controller.isPlaying.not() || isSameItem.not()) {
-            val metadata = MediaMetadata.Builder()
-                .setTitle(story?.persianName)
-                .setArtist(story?.author)
-                .setAlbumTitle(story?.collectionPersianName)
-                .setDescription(story?.aboutStory)
-                .setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
-                .build()
-            val mediaItem = MediaItem.Builder()
-                .setUri(hlsLink)
-                .setMediaId(viewModel.storyId.toString())
-                .setMediaMetadata(metadata)
-                .setMimeType(MimeTypes.APPLICATION_M3U8)
-                .build()
-            story?.previewImage?.let {
-                runBlocking {
-                    val artworkUri = createArtworkUri(
-                        storyEntityId = story.entityId,
-                        bitmapProvider = {
-                            loadBitmap(
-                                context = applicationContext,
-                                hash = story.previewImage
-                            )
-                        }
-                    )
-                    val updatedMetadata = mediaItem.mediaMetadata.buildUpon()
-                        .setArtworkUri(artworkUri)
-                        .build()
-                    controller.setMediaItem(
-                        mediaItem.buildUpon().setMediaMetadata(updatedMetadata).build()
-                    )
-                }
-            } ?: run {
-                controller.setMediaItem(mediaItem)
+        val story = viewModel.storyModel.value
+        val metadata = MediaMetadata.Builder()
+            .setTitle(story?.persianName)
+            .setArtist(story?.author)
+            .setAlbumTitle(story?.collectionPersianName)
+            .setDescription(story?.aboutStory)
+            .setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
+            .build()
+        val mediaItem = mediaItemBuilder
+            .setMediaId(viewModel.storyId.toString())
+            .setMediaMetadata(metadata)
+            .build()
+        story?.previewImage?.let {
+            runBlocking {
+                val artworkUri = createArtworkUri(
+                    storyEntityId = story.entityId,
+                    bitmapProvider = {
+                        loadBitmap(
+                            context = applicationContext,
+                            hash = story.previewImage
+                        )
+                    }
+                )
+                val updatedMetadata = mediaItem.mediaMetadata.buildUpon()
+                    .setArtworkUri(artworkUri)
+                    .build()
+                controller.setMediaItem(
+                    mediaItem.buildUpon().setMediaMetadata(updatedMetadata).build()
+                )
             }
-            controller.prepare()
-            controller.play()
+        } ?: run {
+            controller.setMediaItem(mediaItem)
         }
 
+        controller.prepare()
+        controller.play()
     }
 
     private suspend fun createArtworkUri(

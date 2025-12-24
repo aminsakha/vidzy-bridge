@@ -1,10 +1,12 @@
 package ir.kidzyland.story.playback.ui.activity
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -20,10 +22,12 @@ import ir.kidzyland.story.viewmodel.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class StoryPlaybackViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
     private var eventManager: EventManager,
@@ -40,12 +44,22 @@ class StoryPlaybackViewModel @Inject constructor(
     private val _hlsLinkState = MutableStateFlow("")
     val hlsLinkState: StateFlow<String> = _hlsLinkState
 
+    private val _audioFilePath = MutableStateFlow("")
+    val audioFilePath: StateFlow<String> = _audioFilePath
+
+
     private var hlsLinkLoadingStartTime: Long = 0
 
     fun setStoryModel(storyModel: StoryModel) {
         _storyModel.value = storyModel
         this.storyId = storyModel.entityId
-        loadHlsLink(storyId)
+
+        val file = storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
+        if (file?.exists() == true) {
+            _audioFilePath.value = file.absolutePath
+        } else {
+            loadHlsLink(storyId)
+        }
     }
 
     fun loadStory() {
