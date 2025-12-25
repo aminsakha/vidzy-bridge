@@ -277,6 +277,7 @@
     <string name="challenge_next_question_button_text">بعدی</string>
     <string name="challenge_previous_question_button_text">قبلی</string>
     <string name="challenge_register_question_button_text">ارسال نهایی</string>
+    <string name="challenge_submit_question_button_text">ارسال نهایی پاسخ‌ها</string>
     <string name="challenge_question_input_hilt_text">نوشتن</string>
     <string name="challenge_submit_answer_dialog_text">مطمئنی می‌خوای جواب‌ها رو ارسال کنی؟</string>
     <string name="challenge_submit_answer_positive_button_text">مطمئنم</string>

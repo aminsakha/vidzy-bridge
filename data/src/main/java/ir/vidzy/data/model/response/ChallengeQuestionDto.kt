@@ -1,6 +1,11 @@
 package ir.vidzy.data.model.response
 
 data class ChallengeQuestionResponseDto(
+    val displayType: String,
+    val questions: List<ChallengeQuestionDto>
+)
+
+data class ChallengeQuestionDto(
     val id: Long,
     val title: String,
     val type: String,

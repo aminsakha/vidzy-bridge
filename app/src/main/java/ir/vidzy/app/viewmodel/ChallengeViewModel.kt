@@ -7,11 +7,12 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ChallengeAnswerItemModel
 import ir.vidzy.app.model.ChallengeAnswerModel
 import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.model.ChallengeQuestionModel
+import ir.vidzy.app.model.ChallengeSingleQuestionModel
 import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.DisplayType
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
@@ -39,7 +40,7 @@ class ChallengeViewModel @Inject constructor(
     }
 
     enum class ChallengeState {
-        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS
+        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS_CARD, CHALLENGE_QUESTIONS_CLASSIC
     }
 
     var currentState: MutableLiveData<ChallengeState> = MutableLiveData()
@@ -49,8 +50,8 @@ class ChallengeViewModel @Inject constructor(
         private set
 
     val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
-    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
-    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeSingleQuestionModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeSingleQuestionModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
@@ -67,7 +68,9 @@ class ChallengeViewModel @Inject constructor(
     private fun shouldCloseActivity() =
         currentState.value == ChallengeState.CHALLENGE_DETAIL || currentState.value == ChallengeState.CHALLENGE_SUMMERY
 
-    fun isChallengeQuestionState() = currentState.value == ChallengeState.CHALLENGE_QUESTIONS
+    fun isChallengeQuestionState() =
+        currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CARD ||
+                currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
 
     fun isChallengeDetailState() = currentState.value == ChallengeState.CHALLENGE_DETAIL
 
@@ -104,8 +107,12 @@ class ChallengeViewModel @Inject constructor(
         changeState(ChallengeState.CHALLENGE_SUMMERY)
     }
 
-    fun showChallengeQuestions() {
-        changeState(ChallengeState.CHALLENGE_QUESTIONS)
+    fun showChallengeQuestionsCard() {
+        changeState(ChallengeState.CHALLENGE_QUESTIONS_CARD)
+    }
+
+    fun showChallengeQuestionsClassic() {
+        changeState(ChallengeState.CHALLENGE_QUESTIONS_CLASSIC)
     }
 
     /** Set data*/
@@ -205,16 +212,39 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    fun getChallengeQuestions() {
+    fun checkUserCanParticipateInChallenge() {
+        viewModelScope.launch {
+            when (val result =
+                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
+                is Result.Success -> {
+                    if (result.data.isEmpty())
+                        hasUnverifiedChild.value = true
+                    else
+                        getChallengeQuestions()
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    private fun getChallengeQuestions() {
         viewModelScope.launch {
             startLoading()
             when (val result = getChallengeQuestionsUseCase(challengeId!!)) {
                 is Result.Success -> {
-                    val data = result.data.map { it.toPresentation() }
-                    challengeQuestions.value = data
-                    singleChallengeQuestions.value = data.firstOrNull()
+                    val data = result.data.toPresentation()
+                    challengeQuestions.value = data.questions
+                    singleChallengeQuestions.value = data.questions.firstOrNull()
                     answers.clear()
-                    getAuthorizedChildren()
+
+                    if (data.displayType == DisplayType.CARD)
+                        showChallengeQuestionsCard()
+                    else
+                        showChallengeQuestionsClassic()
                 }
 
                 is Result.Error -> {
@@ -225,24 +255,6 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    private fun getAuthorizedChildren() {
-        viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
-                is Result.Success -> {
-                    if (result.data.isEmpty())
-                        hasUnverifiedChild.value = true
-                    else
-                        showChallengeQuestions()
-                }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
-            }
-            stopLoading()
-        }
-    }
 
     fun registerAnswer() {
         viewModelScope.launch {
@@ -266,25 +278,17 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-
     fun handleNextQuestionClick(userAnswer: MutableList<String>) {
         viewModelScope.launch {
             if (challengeQuestions.value.isNullOrEmpty()) return@launch
 
             val currentQuestion = challengeQuestions.value?.get(questionNum.value ?: 0)
 
-            userAnswer.forEach { answer ->
-                answers.add(
-                    ChallengeAnswerItemModel(
-                        questionId = currentQuestion!!.id,
-                        answer = answer
-                    )
-                )
-            }
+            addAnswerToList(userAnswer.toPairMutableList(currentQuestion!!.id))
 
             clickOnNextChallengeQuestion(
                 questionNumber = questionNum.value?.plus(1).toString(),
-                challengeName = currentQuestion!!.title
+                challengeName = currentQuestion.title
             )
 
             if (questionNum.value!! >= challengeQuestions.value!!.lastIndex) {
@@ -313,9 +317,27 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
+    fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
+        userAnswer.forEach { answer ->
+            answers.add(
+                ChallengeAnswerItemModel(
+                    questionId = answer.second,
+                    answer = answer.first
+                )
+            )
+        }
+    }
     private fun checkQuestionPosition() {
         isFirstQuestion.value = questionNum.value == 0
         isLastQuestion.value = questionNum.value == challengeQuestions.value!!.size - 1
+    }
+
+    private fun MutableList<String>.toPairMutableList(id: Long): MutableList<Pair<String, Long>> {
+        val data: MutableList<Pair<String, Long>> = mutableListOf()
+        this.forEach {
+            data.add(Pair(it, id))
+        }
+        return data
     }
 
     /**

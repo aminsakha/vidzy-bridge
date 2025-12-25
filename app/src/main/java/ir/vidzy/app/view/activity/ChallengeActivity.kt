@@ -14,8 +14,9 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.ChallengeCardQuestionsFragment
+import ir.vidzy.app.view.fragment.ChallengeClassicQuestionsFragment
 import ir.vidzy.app.view.fragment.ChallengeDetailFragment
-import ir.vidzy.app.view.fragment.ChallengeQuestionsFragment
 import ir.vidzy.app.view.fragment.ChallengeSummeryFragment
 import ir.vidzy.app.viewmodel.ChallengeViewModel
 
@@ -116,7 +117,8 @@ class ChallengeActivity : BaseActivity() {
             when (state) {
                 ChallengeViewModel.ChallengeState.CHALLENGE_DETAIL -> showChallengeDetailFragment()
                 ChallengeViewModel.ChallengeState.CHALLENGE_SUMMERY -> showChallengeSummeryFragment()
-                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS -> showChallengeQuestion()
+                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CARD -> showChallengeCardQuestion()
+                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CLASSIC -> showChallengeClassicQuestion()
             }
         }
 
@@ -152,7 +154,7 @@ class ChallengeActivity : BaseActivity() {
                 hasUserParticipated = vm.hasUserParticipated,
                 onClick = {
                     vm.clickOnEnterTheChallenge()
-                    vm.getChallengeQuestions()
+                    vm.checkUserCanParticipateInChallenge()
                 }
             )
         )
@@ -173,9 +175,9 @@ class ChallengeActivity : BaseActivity() {
         )
     }
 
-    private fun showChallengeQuestion() {
+    private fun showChallengeCardQuestion() {
         showFragment(
-            ChallengeQuestionsFragment().setValue(
+            ChallengeCardQuestionsFragment().setValue(
                 challengeQuestionsList = vm.challengeQuestions,
                 singleChallengeQuestion = vm.singleChallengeQuestions,
                 firstQuestion = vm.isFirstQuestion,
@@ -187,6 +189,17 @@ class ChallengeActivity : BaseActivity() {
                     vm.handleNextQuestionClick(it)
                     showSubmitAnswerDialog()
                 }
+            )
+        )
+    }
+
+    private fun showChallengeClassicQuestion() {
+        showFragment(
+            ChallengeClassicQuestionsFragment().setValue(
+                challengeQuestionsList = vm.challengeQuestions,
+
+                onAddAnswer = vm::addAnswerToList,
+                onSubmitAnswerClick = ::showSubmitAnswerDialog
             )
         )
     }

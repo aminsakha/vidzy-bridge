@@ -15,8 +15,6 @@ import ir.vidzy.app.databinding.RowAnswerTextBoxBinding
 import ir.vidzy.app.model.FormOptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.util.extension.bindImageUrl
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.show
 
 class ChallengeAnswersAdapter(
     items: MutableList<FormOptionModel>,
@@ -86,7 +84,7 @@ class ChallengeAnswersAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         when (holder) {
-            is TextBoxAnswerViewHolder -> holder.bind(item, position)
+            is TextBoxAnswerViewHolder -> holder.bind()
             is TextAreaAnswerViewHolder -> holder.bind()
             is RadioAnswerViewHolder -> holder.bind(item)
             is CheckBoxAnswerViewHolder -> holder.bind(item, position)
@@ -96,16 +94,7 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: FormOptionModel, position: Int) = with(binding) {
-            if (itemCount > 1) {
-                txtTitle.text = item.title
-                txtTitle.show()
-                textDivider.show()
-            }
-
-            if (position == itemCount - 1)
-                textDivider.gone()
-
+        fun bind() = with(binding) {
             edtQuestion.addTextChangedListener(object : TextWatcher {
                 override fun afterTextChanged(s: Editable?) {
                     onItemSelected(s.toString())

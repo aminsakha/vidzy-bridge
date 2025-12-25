@@ -74,16 +74,19 @@ class ChallengeDataSource @Inject constructor(
         }
     }
 
-    suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> {
+    suspend fun getChallengeQuestions(challengeId: Long): Result<ChallengeQuestion> {
         if (!preferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response = challengeApiService.getChallengeQuestions(challengeId)) {
             is NetworkResponse.Success -> {
-                if (response.body.result.isNullOrEmpty())
+                if (response.body.singleResult == null)
                     return Result.Error(Error.EmptyResult)
 
-                return Result.Success(response.body.result.map { it.toDomain() })
+                if (response.body.singleResult.questions.isEmpty())
+                    return Result.Error(Error.EmptyResult)
+
+                return Result.Success(response.body.singleResult.toDomain())
             }
 
             else -> handleError(response)
