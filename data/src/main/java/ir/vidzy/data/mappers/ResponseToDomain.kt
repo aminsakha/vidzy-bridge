@@ -2,6 +2,7 @@ package ir.vidzy.data.mappers
 
 import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
 import ir.vidzy.data.model.response.ActivityInfoResponseDto
+import ir.vidzy.data.model.response.ChallengeQuestionDto
 import ir.vidzy.data.model.response.ChallengeQuestionResponseDto
 import ir.vidzy.data.model.response.ChallengeResponseDto
 import ir.vidzy.data.model.response.CharacterItemResponseDto
@@ -32,9 +33,11 @@ import ir.vidzy.data.model.response.VoucherItemDto
 import ir.vidzy.domain.model.ActivityInfo
 import ir.vidzy.domain.model.Challenge
 import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.ChallengeSingleQuestion
 import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.Config
 import ir.vidzy.domain.model.ConfirmOtpForParent
+import ir.vidzy.domain.model.DisplayType
 import ir.vidzy.domain.model.DownloadStream
 import ir.vidzy.domain.model.FilmBanner
 import ir.vidzy.domain.model.FormOption
@@ -449,6 +452,15 @@ internal fun TargetProductDto.toDomain(): TargetProduct = TargetProduct(
 )
 
 internal fun ChallengeQuestionResponseDto.toDomain(): ChallengeQuestion = ChallengeQuestion(
+    displayType = when (displayType) {
+        "CLASSIC" -> DisplayType.CLASSIC
+        "CARD" -> DisplayType.CARD
+        else -> DisplayType.CARD
+    },
+    questions = questions.map { it.toDomain() }
+)
+
+internal fun ChallengeQuestionDto.toDomain(): ChallengeSingleQuestion = ChallengeSingleQuestion(
     id = id,
     title = title,
     type = when (type) {

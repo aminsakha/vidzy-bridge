@@ -1,6 +1,13 @@
 package ir.vidzy.app.model
 
+import ir.vidzy.domain.model.DisplayType
+
 data class ChallengeQuestionModel(
+    val displayType: DisplayType,
+    val questions: List<ChallengeSingleQuestionModel>
+)
+
+data class ChallengeSingleQuestionModel(
     val id: Long,
     val title: String,
     val type: QuestionOptionModel,

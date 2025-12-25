@@ -17,7 +17,7 @@ interface IChallengeRepository {
 
     suspend fun remindNextChallenge(): Result<String>
 
-    suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>>
+    suspend fun getChallengeQuestions(challengeId: Long): Result<ChallengeQuestion>
 
     suspend fun registerAnswers(answers: ChallengeAnswer): Result<String>
 

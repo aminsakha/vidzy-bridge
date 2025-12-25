@@ -13,24 +13,26 @@ import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.button.MaterialButton
 import ir.vidzy.app.R
-import ir.vidzy.app.databinding.FragmentChallengeQuestionsBinding
-import ir.vidzy.app.model.ChallengeQuestionModel
+import ir.vidzy.app.databinding.FragmentChallengeCardQuestionsBinding
+import ir.vidzy.app.model.ChallengeSingleQuestionModel
 import ir.vidzy.app.model.FormOptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.util.extension.bindImageUrl
+import ir.vidzy.app.util.extension.disableButton
+import ir.vidzy.app.util.extension.enableButton
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.ChallengeAnswersAdapter
 
-class ChallengeQuestionsFragment : BaseFragment() {
+class ChallengeCardQuestionsFragment : BaseFragment() {
 
     override fun fragmentTag(): String = "challengeQuestionsFragment"
 
-    private lateinit var binding: FragmentChallengeQuestionsBinding
-    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
-    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel>? = null
+    private lateinit var binding: FragmentChallengeCardQuestionsBinding
+    private var challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>? = null
+    private var singleChallengeQuestions: MutableLiveData<ChallengeSingleQuestionModel>? = null
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var questionNum: MutableLiveData<Int> = MutableLiveData(0)
@@ -42,15 +44,15 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
 
     fun setValue(
-        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
-        singleChallengeQuestion: MutableLiveData<ChallengeQuestionModel>,
+        challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>,
+        singleChallengeQuestion: MutableLiveData<ChallengeSingleQuestionModel>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
         onNextQuestionClick: (MutableList<String>) -> Unit,
         onPreviousQuestionClick: () -> Unit,
         onRegisterQuestionClick: (MutableList<String>) -> Unit
-    ): ChallengeQuestionsFragment {
+    ): ChallengeCardQuestionsFragment {
         this.challengeQuestionsList = challengeQuestionsList
         this.singleChallengeQuestions = singleChallengeQuestion
         this.isFirstQuestion = firstQuestion
@@ -66,7 +68,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        binding = FragmentChallengeQuestionsBinding.inflate(layoutInflater, container, false)
+        binding = FragmentChallengeCardQuestionsBinding.inflate(layoutInflater, container, false)
         return binding.root
     }
 
@@ -97,10 +99,6 @@ class ChallengeQuestionsFragment : BaseFragment() {
 
         singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
             data?.let { question ->
-                val isMultiOptionTextBox =
-                    question.type == QuestionOptionModel.TextBox && question.options != null && question.options.size > 1
-                if (isMultiOptionTextBox)
-                    txtQuestionTitle.gone()
                 txtQuestionTitle.text = question.title
                 question.config?.imageUrl?.let { imageHash ->
                     imgQuestion.apply {
@@ -233,18 +231,6 @@ class ChallengeQuestionsFragment : BaseFragment() {
             setBackgroundColor(ContextCompat.getColor(context, R.color.primary_color_purple_500))
             setTextColor(ContextCompat.getColor(context, R.color.white))
         }
-    }
-
-    private fun MaterialButton.disableButton() {
-        setBackgroundColor(ContextCompat.getColor(context, R.color.gray200))
-        setTextColor(ContextCompat.getColor(context, R.color.gray600))
-        isEnabled = false
-    }
-
-    private fun MaterialButton.enableButton() {
-        setBackgroundColor(ContextCompat.getColor(context, R.color.primary_color_purple_500))
-        setTextColor(ContextCompat.getColor(context, R.color.white))
-        isEnabled = true
     }
 
     private fun hideKeyboard() {

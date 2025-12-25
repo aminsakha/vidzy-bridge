@@ -6,6 +6,7 @@ import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -81,6 +82,10 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            Log.e(
+                "GlobalCrash",
+                getStackTrace(throwable)
+            )
             try {
                 val intent = CrashActivity.createIntent(
                     this@BaseActivity,

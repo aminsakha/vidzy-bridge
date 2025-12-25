@@ -103,7 +103,7 @@ class ChallengeDetailFragment : BaseFragment() {
             override fun onClick(position: Int, carouselItem: CarouselItem) {
                 context?.let { ctx ->
                     carouselItem.caption?.let {
-                        PlayVideoActivity.showVideo(ctx, it.toLong())
+                        PlayVideoActivity.showChallengeVideo(ctx, it.toLong())
                     }
                 }
             }
