@@ -31,8 +31,6 @@ class StoryPlaybackService : MediaPlaybackService() {
     }
 
     companion object {
-        private const val TAG = "StoryPlaybackService"
-
         private val immutableFlag =
             if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0
 

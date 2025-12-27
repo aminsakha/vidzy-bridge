@@ -40,12 +40,15 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
+import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.loadBitmap
 import ir.kidzyland.story.view.utils.extension.loadImageBitmap
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -71,33 +74,8 @@ class StoryPlaybackActivity : BaseActivity() {
         binding = ActivityStoryPlaybackBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
-        lifecycleScope.launch {
-            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                try {
-                    initializeController()
-                    initObservers()
-                    awaitCancellation()
-                } finally {
-                    binding.playerView.player = null
-                    releaseController()
-                }
-            }
-        }
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() {
-                    handleBackPressed()
-                }
-            }
-        )
-
-
+        initViews()
+        initObservers()
     }
 
     fun handleBackPressed() {
@@ -105,6 +83,14 @@ class StoryPlaybackActivity : BaseActivity() {
             startActivity(Intent(this, HomeActivity::class.java))
         }
         finish()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            delay(100)
+            MusicManager.getInstance().pauseMusic()
+        }
     }
 
     @OptIn(UnstableApi::class)
@@ -170,6 +156,36 @@ class StoryPlaybackActivity : BaseActivity() {
         }
     }
 
+    private fun initViews() {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPressed()
+                }
+            }
+        )
+        binding.back.setStoryClickListener {
+            onBackPressed()
+        }
+        lifecycleScope.launch {
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                try {
+                    initializeController()
+                    awaitCancellation()
+                } finally {
+                    binding.playerView.player = null
+                    releaseController()
+                }
+            }
+        }
+    }
+
     private suspend fun initializeController() {
         try {
             controllerFuture = MediaController.Builder(
@@ -179,7 +195,7 @@ class StoryPlaybackActivity : BaseActivity() {
 
             controller = controllerFuture.await()
         } catch (e: Throwable) {
-            Log.d(TAG, "initializeController: $e")
+            Log.d(TAG, "initializeController exception:  $e")
         }
         binding.playerView.player = controller
         binding.playerView.player.apply {
@@ -226,20 +242,15 @@ class StoryPlaybackActivity : BaseActivity() {
 
                 override fun onEvents(player: Player, events: Player.Events) {
                     if (events.contains(EVENT_TRACKS_CHANGED)) {
-//                        playerView.setShowSubtitleButton(player.currentTracks.isTypeSupported(TRACK_TYPE_TEXT))
                         Log.d(TAG, "onEvents: EVENT_TRACKS_CHANGED")
                     }
                     if (events.contains(EVENT_TIMELINE_CHANGED)) {
-//                        updateCurrentPlaylistUI()
                         Log.d(TAG, "onEvents: EVENT_TIMELINE_CHANGED")
                     }
                     if (events.contains(EVENT_MEDIA_METADATA_CHANGED)) {
                         Log.d(TAG, "onEvents: EVENT_MEDIA_METADATA_CHANGED")
-//                        updateMediaMetadataUI()
                     }
                     if (events.contains(EVENT_MEDIA_ITEM_TRANSITION)) {
-                        // Trigger adapter update to change highlight of current item.
-//                        mediaItemListAdapter.notifyDataSetChanged()
                         Log.d(TAG, "onEvents: EVENT_MEDIA_ITEM_TRANSITION")
                     }
                 }

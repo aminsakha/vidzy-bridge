@@ -12,7 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSessionService
 import ir.kidzyland.story.R
 
-@OptIn(UnstableApi::class) // MediaSessionService.Listener
+@OptIn(UnstableApi::class)
 class MediaSessionServiceListener(val service: MediaPlaybackService) :
     MediaSessionService.Listener {
 
@@ -56,9 +56,7 @@ class MediaSessionServiceListener(val service: MediaPlaybackService) :
     }
 
     private fun ensureNotificationChannel(notificationManagerCompat: NotificationManagerCompat) {
-
-        if (
-            Build.VERSION.SDK_INT < 26 ||
+        if (Build.VERSION.SDK_INT < 26 ||
             notificationManagerCompat.getNotificationChannel(CHANNEL_ID) != null
         ) {
             return

@@ -49,10 +49,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     @OptIn(UnstableApi::class)
     private fun initializeSessionAndPlayer() {
-        // TODO: implement auth 401 during the hls
-        val httpFactory =
-            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
-        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+
+        val dataSourceFactory = DefaultDataSource.Factory(
+            this,
+            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" },
+        )
 
         val player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
@@ -80,7 +81,6 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                         Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION
                     )
                 ) {
-//                    storeCurrentMediaItem()
                     val mediaID = mediaLibrarySession?.player?.currentMediaItem?.mediaId
 
                     val artworkUri =
@@ -133,8 +133,5 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     companion object {
         private const val TAG = "MediaPlaybackService"
-        const val MEDIA_SESSION_ID = "HLS_MEDIA_SESSION"
-
-
     }
 }

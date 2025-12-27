@@ -107,8 +107,6 @@ class StoryPlaybackViewModel @Inject constructor(
                             errorEvent.postValue(
                                 ErrorEvent(textRes = R.string.story_play_unknown_error)
                             )
-                            // TODO: Should I retry loading hlsLink?
-//                        emptyHLSLinkError.value = true
                             stopLoading()
                         }
 
