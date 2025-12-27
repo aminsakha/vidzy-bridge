@@ -388,7 +388,8 @@ class ProfileFragment : BaseFragment() {
         favouritesRecyclerView.layoutManager =
             RtlGridLayoutManager(requireContext(), 1, LinearLayoutManager.VERTICAL, false)
         favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
-        favouritesRecyclerView.setHasFixedSize(true)
+        // wrap_content inside NestedScrollView must re-measure after data arrives
+        favouritesRecyclerView.setHasFixedSize(false)
         val adapter =
             FavouritesVideoAdapter(
                 isActionNeed = true,
@@ -430,6 +431,13 @@ class ProfileFragment : BaseFragment() {
     private fun setFavoritesData(list: MutableList<Video>) = with(binding) {
         favoritesGroup.show()
         emptyFavoritesGroup.gone()
+        if (list.size <= 2) {
+            moreFavItemsButton.gone()
+            moreItemTextView.gone()
+        } else {
+            moreFavItemsButton.show()
+            moreItemTextView.show()
+        }
         if (favouritesRecyclerView.adapter is FavouritesVideoAdapter)
             (favouritesRecyclerView.adapter as FavouritesVideoAdapter).updateFavouritesListItems(
                 list
