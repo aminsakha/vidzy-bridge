@@ -242,6 +242,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         )
     }
 
+    @Deprecated("Deprecated in Java")
     @OptIn(UnstableApi::class)
     override fun onPlaybackResumption(
         mediaSession: MediaSession,
@@ -281,7 +282,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     }
 
     companion object {
-        private const val TAG = "StoryMediaLibrarySession"
+        private const val TAG = "StoryMediaLibSession"
         private const val CUSTOM_COMMAND_TOGGLE_SHUFFLE_MODE_ON =
             "android.media3.session.demo.SHUFFLE_ON"
         private const val CUSTOM_COMMAND_TOGGLE_SHUFFLE_MODE_OFF =
