@@ -3,6 +3,7 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ChallengeAnswerItemModel
 import ir.vidzy.app.model.ChallengeAnswerModel
@@ -14,12 +15,15 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.DisplayType
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
 import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
 import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -31,6 +35,7 @@ class ChallengeViewModel @Inject constructor(
     private val registerAnswerUseCase: RegisterAnswerUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -58,7 +63,9 @@ class ChallengeViewModel @Inject constructor(
     var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUnverifiedChild: MutableLiveData<Boolean> = MutableLiveData(false)
+    var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
 
@@ -168,7 +175,10 @@ class ChallengeViewModel @Inject constructor(
      */
 
     private fun getChallengeDetail() {
+        challengeId ?: return
+
         viewModelScope.launch {
+            startLoading()
             when (val result = getChallengeDetailUseCase(challengeId!!)) {
                 is Result.Success -> {
                     val data = result.data.toPresentation()
@@ -180,11 +190,15 @@ class ChallengeViewModel @Inject constructor(
                     handleError(result.error)
                 }
             }
+            stopLoading()
         }
     }
 
-    private fun hasUserParticipatedInChallenge() {
+    private fun hasUserParticipatedInChallenge(isAfterSubmitAnswer: Boolean = false) {
+        challengeId ?: return
+
         viewModelScope.launch {
+            startLoading()
             when (val result = hasUserParticipatedInChallengeUseCase(challengeId!!)) {
                 is Result.Success -> {
                     hasUserParticipated.value = result.data
@@ -194,33 +208,17 @@ class ChallengeViewModel @Inject constructor(
 
                 }
             }
-            showChallengeDetail()
+            stopLoading()
+            if (!isAfterSubmitAnswer) showChallengeDetail()
         }
     }
 
     fun remindChallengeMe() {
         viewModelScope.launch {
+            startLoading()
             when (val result = remindNextChallengeUseCase()) {
                 is Result.Success -> {
                     messageEvent.postValue(MessageEvent(text = result.data))
-                }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
-            }
-        }
-    }
-
-    fun checkUserCanParticipateInChallenge() {
-        viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
-                is Result.Success -> {
-                    if (result.data.isEmpty())
-                        hasUnverifiedChild.value = true
-                    else
-                        getChallengeQuestions()
                 }
 
                 is Result.Error -> {
@@ -231,7 +229,45 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
+    fun checkUserCanParticipateInChallenge() {
+        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
+            when (result) {
+                is Result.Success -> {
+                    val data = result.data.toPresentation()
+                    when {
+                        data.isParentLoggedIn() -> getAuthorizedChildren()
+                        data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                        data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
+                            true
+                    }
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            startLoading()
+            when (val result =
+                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
+                is Result.Success -> {
+                    if (result.data.isEmpty())
+                        hasUnverifiedChild.value = true
+                    else
+                        isChildLoginRequired.value = true
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+            stopLoading()
+        }
+    }
+
     private fun getChallengeQuestions() {
+        challengeId ?: return
+
         viewModelScope.launch {
             startLoading()
             when (val result = getChallengeQuestionsUseCase(challengeId!!)) {
@@ -239,6 +275,7 @@ class ChallengeViewModel @Inject constructor(
                     val data = result.data.toPresentation()
                     challengeQuestions.value = data.questions
                     singleChallengeQuestions.value = data.questions.firstOrNull()
+                    questionNum.value = 0
                     answers.clear()
 
                     if (data.displayType == DisplayType.CARD)
@@ -247,17 +284,19 @@ class ChallengeViewModel @Inject constructor(
                         showChallengeQuestionsClassic()
                 }
 
-                is Result.Error -> {
-                    stopLoading()
-                    handleError(result.error)
-                }
+                is Result.Error -> handleError(result.error)
             }
+            stopLoading()
         }
     }
 
 
     fun registerAnswer() {
+        challengeId ?: return
+        if (answers.isEmpty()) return
+
         viewModelScope.launch {
+            startLoading()
             val answerData = ChallengeAnswerModel(
                 challengeEntityId = challengeId!!,
                 answers = answers
@@ -265,8 +304,9 @@ class ChallengeViewModel @Inject constructor(
 
             when (val result = registerAnswerUseCase(answerData)) {
                 is Result.Success -> {
-                    messageEvent.postValue(MessageEvent(text = result.data))
                     backToTheLastState()
+                    hasUserParticipatedInChallenge(true)
+                    messageEvent.postValue(MessageEvent(textRes = R.string.challenge_submit_answer_success_text))
                     clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_SUCCESSFULLY)
                 }
 
@@ -275,6 +315,7 @@ class ChallengeViewModel @Inject constructor(
                     handleError(result.error)
                 }
             }
+            stopLoading()
         }
     }
 
@@ -327,6 +368,7 @@ class ChallengeViewModel @Inject constructor(
             )
         }
     }
+
     private fun checkQuestionPosition() {
         isFirstQuestion.value = questionNum.value == 0
         isLastQuestion.value = questionNum.value == challengeQuestions.value!!.size - 1
@@ -338,6 +380,24 @@ class ChallengeViewModel @Inject constructor(
             data.add(Pair(it, id))
         }
         return data
+    }
+
+    /**
+     * Log out
+     */
+    fun logout() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+            when (val result = authRepositoryUseCase.revokeToken()) {
+                is Result.Success -> userLoggedOut.value = true
+
+                is Result.Error -> handleError(result.error)
+            }
+            stopLoading()
+        }
     }
 
     /**

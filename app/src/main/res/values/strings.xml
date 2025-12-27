@@ -11,6 +11,7 @@
     <string name="button_cancel_text">خیر</string>
     <string name="Button_back_text">بازگشت</string>
     <string name="Button_retry_text">تلاش مجدد</string>
+    <string name="Button_login_text">وارد شدن</string>
     <!--errors-->
     <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
     <string name="error_server_timeout">
@@ -265,11 +266,10 @@
     <string name="challenge_start_time_text">شمارش معکوس تا شروع مسابقه</string>
     <string name="challenge_start_challenge_button_text">ورود به مسابقه</string>
     <string name="challenge_announcement_date_title">اعلام برندگان:</string>
-    <string name="challenge_announcement_date_text" formatted="false">روز %s از طریق پیامک اطلاع‌رسانی می‌شه.</string>
-    <string name="challenge_end_date_text" formatted="false">مسابقه ساعت %s تموم میشه</string>
-    <string name="challenge_start_date_text" formatted="false">مسابقه ساعت %s شروع میشه</string>
-    <string name="challenge_start_tomorrow_text" formatted="false">فردا از %s تا %s</string>
-    <string name="challenge_announcement_winner_date_text" formatted="false">برنده های این مسابقه روز %s اعلام میشه.</string>
+    <string name="challenge_announcement_date_text" formatted="false">%s از طریق پیامک اطلاع‌رسانی می‌شه.</string>
+    <string name="challenge_end_date_text" formatted="false">پایان چالش : ساعت %s</string>
+    <string name="challenge_start_date_text" formatted="false">شروع چالش : ساعت %s</string>
+    <string name="challenge_announcement_winner_date_text" formatted="false">برنده های این مسابقه %s اعلام میشه.</string>
     <string name="challenge_who_is_winner_title">میخوای بدونی کیا برنده شدن؟</string>
     <string name="challenge_show_winner_list_button_text">مشاهده برنده‌ها</string>
     <string name="challenge_reminder_sms_button_text">بعدی رو بهم خبر بده</string>
@@ -279,13 +279,18 @@
     <string name="challenge_register_question_button_text">ارسال نهایی</string>
     <string name="challenge_submit_question_button_text">ارسال نهایی پاسخ‌ها</string>
     <string name="challenge_question_input_hilt_text">نوشتن</string>
+    <string name="challenge_question_input_classic_type_hilt_text" formatted="false">کلمه %s</string>
     <string name="challenge_submit_answer_dialog_text">مطمئنی می‌خوای جواب‌ها رو ارسال کنی؟</string>
+    <string name="challenge_submit_answer_success_text">پاسخ‌هات با موفقیت ثبت شد</string>
     <string name="challenge_submit_answer_positive_button_text">مطمئنم</string>
     <string name="challenge_back_to_last_state_positive_button_text">خارج میشم</string>
     <string name="challenge_back_to_last_state_dialog_text">میخوای از مسابقه خارج بشی؟ \n اگر خارج بشی باید از اول به سوال‌ها پاسخ بدی</string>
     <string name="challenge_negative_button_text">نه</string>
     <string name="challenge_film_number_text" formatted="false">فیلم شماره %s</string>
-    <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید  در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
+    <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
+    <string name="challenge_need_login_dialog_text">برای شرکت در چالش‌ها لطفا وارد ویدزی بشو</string>
+    <string name="challenge_need_login_button_text">وارد شدن</string>
+    <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
     <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
     <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
 

@@ -5,7 +5,7 @@ import saman.zamani.persiandate.PersianDateFormat
 
 fun Long.toPersianDateText(): String {
     val persianDate = PersianDate(this)
-    val persianFormat = PersianDateFormat("l j F") // l=روز هفته، j=روز ماه، F=ماه
+    val persianFormat = PersianDateFormat("j F") // l=روز هفته، j=روز ماه، F=ماه
     val formattedDate = persianFormat.format(persianDate)
 
     return formattedDate
@@ -13,10 +13,14 @@ fun Long.toPersianDateText(): String {
 
 fun Long.toPersianEndDate(): String {
     val persianDate = PersianDate(this)
-    val dayOfWeek = PersianDateFormat("l").format(persianDate)
-    val hour = PersianDateFormat("H").format(persianDate)
 
-    return "${if (hour == "00") 24 else hour} روز $dayOfWeek"
+    val hour = PersianDateFormat("H").format(persianDate)
+    val day = PersianDateFormat("j").format(persianDate)
+    val month = PersianDateFormat("F").format(persianDate)
+
+    val displayHour = if (hour == "00") "24" else hour
+
+    return "$displayHour ${dayNumberToWord(day.toInt())} $month"
 }
 
 val getCurrentTimeMillis = System.currentTimeMillis()
@@ -31,4 +35,18 @@ fun Long.isLessThanOneDay(): Boolean {
 fun Long.getHoursFromMillis(): String {
     val persianDate = PersianDate(this)
     return PersianDateFormat("H").format(persianDate)
+}
+
+fun dayNumberToWord(day: Int): String {
+    val words = mapOf(
+        1 to "یکم", 2 to "دوم", 3 to "سوم", 4 to "چهارم", 5 to "پنجم",
+        6 to "ششم", 7 to "هفتم", 8 to "هشتم", 9 to "نهم", 10 to "دهم",
+        11 to "یازدهم", 12 to "دوازدهم", 13 to "سیزدهم", 14 to "چهاردهم",
+        15 to "پانزدهم", 16 to "شانزدهم", 17 to "هفدهم", 18 to "هجدهم",
+        19 to "نوزدهم", 20 to "بیستم", 21 to "بیست‌ویکم", 22 to "بیست‌ودوم",
+        23 to "بیست‌وسوم", 24 to "بیست‌وچهارم", 25 to "بیست‌وپنجم",
+        26 to "بیست‌وششم", 27 to "بیست‌وهفتم", 28 to "بیست‌وهشتم",
+        29 to "بیست‌ونهم", 30 to "سی‌ام", 31 to "سی‌ویکم"
+    )
+    return words[day] ?: day.toString()
 }

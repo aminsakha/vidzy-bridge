@@ -54,13 +54,17 @@ class ConfirmationDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        initView()
+    }
+
+    private fun initView() = with(binding) {
         //set values
-        binding.dialogDescription.text = message
+        dialogDescription.text = message
 
         try {
-            binding.dialogParent.postDelayed({
+            dialogParent.postDelayed({
                 try {
-                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(dialogParent)
                 } catch (e: Exception) {
                     Logger.e(e)
                 }
@@ -70,22 +74,26 @@ class ConfirmationDialog : BaseDialog() {
         }
 
         positiveButtonTextRes?.let {
-            binding.baseDialog.btnPositive.text = getString(it)
+            baseDialog.btnPositive.text = getString(it)
         }
         negativeButtonTextRes?.let {
-            binding.baseDialog.btnNegative.text = getString(it)
+            baseDialog.btnNegative.text = getString(it)
         }
 
         //click listeners
-        binding.baseDialog.btnPositive.setVidzyClickListener {
+        baseDialog.btnPositive.setVidzyClickListener {
             if (::onPositive.isInitialized)
                 onPositive()
             dismiss()
         }
 
-        binding.baseDialog.btnNegative.setVidzyClickListener {
+        baseDialog.btnNegative.setVidzyClickListener {
             if (::onNegative.isInitialized)
                 onNegative()
+            dismiss()
+        }
+
+        btnClose.setOnClickListener {
             dismiss()
         }
     }

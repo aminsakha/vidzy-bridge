@@ -14,9 +14,8 @@ import ir.vidzy.app.databinding.FragmentChallengeDetailBinding
 import ir.vidzy.app.mappers.toSlider
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.util.extension.getCurrentTimeMillis
-import ir.vidzy.app.util.extension.getHoursFromMillis
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.isLessThanOneDay
+import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.toPersianDateText
@@ -92,8 +91,10 @@ class ChallengeDetailFragment : BaseFragment() {
     private fun imageSlider(data: List<CarouselItem>) = with(binding) {
 
         if (data.size <= 1) {
-            bannersList.showNavigationButtons = false
+            bannersList.gone()
             dotsIndicator.gone()
+            showSingleBanner(data.firstOrNull())
+            return@with
         }
 
         bannersList.setData(data)
@@ -133,13 +134,27 @@ class ChallengeDetailFragment : BaseFragment() {
 
     }
 
+    private fun showSingleBanner(data: CarouselItem?) = with(binding) {
+        imgSingleVideo.apply {
+            show()
+            setOnClickListener {
+                context ?: return@setOnClickListener
+                data?.caption?.let {
+                    PlayVideoActivity.showChallengeVideo(context, it.toLong())
+                }
+            }
+            loadImage(data?.imageUrl)
+        }
+        txtVideoNumber.gone()
+    }
+
     private fun startChallengeTimer(toDateTime: Long, fromDateTime: Long) = with(binding) {
         if (getCurrentTimeMillis >= fromDateTime) {
             challengeIsStarted(toDateTime)
             return@with
         }
 
-        challengeIsNotStarted(fromDateTime, toDateTime)
+        challengeIsNotStarted(fromDateTime)
 
         val diff = fromDateTime - getCurrentTimeMillis
         object : CountDownTimer(diff, 1000) {
@@ -173,18 +188,11 @@ class ChallengeDetailFragment : BaseFragment() {
         )
     }
 
-    private fun challengeIsNotStarted(fromDateTime: Long, toDateTime: Long) = with(binding) {
-        txtStartEndChallengeTime.text = if (fromDateTime.isLessThanOneDay())
-            getString(
-                R.string.challenge_start_tomorrow_text,
-                fromDateTime.getHoursFromMillis(),
-                toDateTime.getHoursFromMillis(),
-            )
-        else
-            getString(
-                R.string.challenge_start_date_text,
-                fromDateTime.toPersianEndDate()
-            )
+    private fun challengeIsNotStarted(fromDateTime: Long) = with(binding) {
+        txtStartEndChallengeTime.text = getString(
+            R.string.challenge_start_date_text,
+            fromDateTime.toPersianEndDate()
+        )
 
         announcementDateGroup.gone()
         btnStartChallenge.apply {

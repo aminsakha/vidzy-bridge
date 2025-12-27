@@ -128,7 +128,7 @@ class ChallengeActivity : BaseActivity() {
 
         vm.notLoggedIn.observe(this) { notLogin ->
             if (notLogin) {
-                showLoginActivity(true)
+                showLoginRequiredDialog()
             }
         }
 
@@ -139,6 +139,17 @@ class ChallengeActivity : BaseActivity() {
         vm.hasUnverifiedChild.observe(this) { hasUnverified ->
             if (hasUnverified)
                 showUnverifiedDialog()
+        }
+
+        vm.isChildLoginRequired.observe(this) { isChildLoginRequired ->
+            if (isChildLoginRequired)
+                showLoginWithChildRequiredDialog()
+        }
+
+        vm.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
         }
 
         vm.isChallengeExpired.observe(this) { hasEnded ->
@@ -241,6 +252,15 @@ class ChallengeActivity : BaseActivity() {
         )
     }
 
+    private fun showLoginWithChildRequiredDialog() {
+        DialogManager.showMustLogOutDialog(
+            this,
+            getString(R.string.activity_main_must_logout_authorized_children),
+            onLogoutClicked = {},
+            onDismiss = vm::logout
+        )
+    }
+
     private fun showEndChallengeDialog() {
         DialogManager.showInformationDialog(
             context = this@ChallengeActivity,
@@ -250,6 +270,17 @@ class ChallengeActivity : BaseActivity() {
             },
             onDismiss = {
                 finish()
+            }
+        )
+    }
+
+    private fun showLoginRequiredDialog() {
+        DialogManager.showInformationDialog(
+            context = this@ChallengeActivity,
+            message = getString(R.string.challenge_need_login_dialog_text),
+            positiveButtonTextRes = R.string.challenge_need_login_button_text,
+            onPositive = {
+                showLoginActivity(false)
             }
         )
     }

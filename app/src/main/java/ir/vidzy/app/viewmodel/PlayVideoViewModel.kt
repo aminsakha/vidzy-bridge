@@ -243,7 +243,7 @@ class PlayVideoViewModel @Inject constructor(
         Logger.d("javad", "desiredWatchTime is $desiredWatchTime")
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.saveWatchTime(
-                if (isVideoModelInitialized) videoModel.entityId else challengeVideoId!!,
+                if (isVideoModelInitialized) videoModel.entityId else challengeVideoId ?: 0,
                 desiredWatchTime, BuildConfig.FLAVOR
             )
             ) {

@@ -746,6 +746,8 @@
         <item name="android:textColorHint">@color/primary_color_purple_100</item>
         <item name="android:gravity">right</item>
         <item name="endIconMode">custom</item>
+        <item name="theme">@style/Text.Purple</item>
+        <item name="counterTextColor">@color/primary_color_purple_300</item>
         <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
         <item name="boxBackgroundColor">@color/primary_color_purple_25</item>
         <item name="boxStrokeColor">@color/primary_color_purple_500</item>
