@@ -25,13 +25,13 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
     private var onSubmitAnswerClick: (() -> Unit)? = null
     private var userSelectedAnswers: MutableList<Pair<String, Long>> = mutableListOf()
 
-
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>,
         onAddAnswer: (MutableList<Pair<String, Long>>) -> Unit,
         onSubmitAnswerClick: () -> Unit
     ): ChallengeClassicQuestionsFragment {
         this.challengeQuestionsList = challengeQuestionsList
+
         this.onAddAnswer = onAddAnswer
         this.onSubmitAnswerClick = onSubmitAnswerClick
         return this
@@ -59,9 +59,12 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
     }
 
     private fun initView() = with(binding) {
-        btnSubmitAnswer.setVidzyClickListener {
-            onAddAnswer?.invoke(userSelectedAnswers)
-            onSubmitAnswerClick?.invoke()
+        btnSubmitAnswer.apply {
+            disableButton()
+            setVidzyClickListener {
+                onAddAnswer?.invoke(userSelectedAnswers)
+                onSubmitAnswerClick?.invoke()
+            }
         }
     }
 
@@ -84,7 +87,7 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
                     enableSubmitAnswerButton(questions.size)
                 },
                 onRemoveItem = { id ->
-                    userSelectedAnswers.removeAll { it.second == id.toLong() }
+                    userSelectedAnswers.removeAll { it.first == id }
                     enableSubmitAnswerButton(questions.size)
                 }
             )

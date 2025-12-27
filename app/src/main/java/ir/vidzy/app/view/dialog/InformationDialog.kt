@@ -47,22 +47,29 @@ class InformationDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
-        binding.dialogDescription.text = message
+        initView()
+    }
 
-        binding.baseDialog.btnNegative.gone()
+    private fun initView() = with(binding) {
+        //set values
+        dialogDescription.text = message
+
+        baseDialog.btnNegative.gone()
         positiveButtonTextRes?.let {
-            binding.baseDialog.btnPositive.text = getString(it)
+            baseDialog.btnPositive.text = getString(it)
         }
 
-        showDialog(binding.dialogParent)
+        showDialog(dialogParent)
 
         //click listeners
-        binding.baseDialog.btnPositive.setOnClickListener {
+        baseDialog.btnPositive.setOnClickListener {
             onPositive()
             dismiss()
         }
 
+        btnClose.setOnClickListener {
+            dismiss()
+        }
     }
 
     override fun onDismiss(dialog: DialogInterface) {

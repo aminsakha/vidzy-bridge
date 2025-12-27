@@ -17,9 +17,10 @@
     <TextView
         android:id="@+id/txtChallengePrize"
         style="@style/Text.White.Large"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_padding_xHuge"
+        android:paddingHorizontal="@dimen/margin_padding_tiny"
         android:textAlignment="textStart"
         app:layout_constraintEnd_toStartOf="@id/imgNeonFire"
         app:layout_constraintHorizontal_chainStyle="packed"
@@ -38,7 +39,7 @@
         app:layout_constraintEnd_toStartOf="@+id/guidelineRight"
         app:layout_constraintStart_toEndOf="@id/txtChallengePrize"
         app:layout_constraintTop_toTopOf="@+id/txtChallengePrize"
-        app:layout_constraintVertical_bias="1.0" />
+        app:layout_constraintVertical_bias="0.9" />
 
     <androidx.constraintlayout.widget.Group
         android:id="@+id/announcementWinnerDateGroup"

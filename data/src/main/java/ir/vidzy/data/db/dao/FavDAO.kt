@@ -26,6 +26,6 @@ interface FavDAO {
     suspend fun remove(postId: Long)
 
     @Query("DELETE FROM FavEntity")
-    fun removeAll()
+    suspend fun removeAll()
 
 }
