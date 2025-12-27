@@ -37,28 +37,8 @@
         android:scaleType="fitXY"
         app:srcCompat="@drawable/bg_base_tree_day" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/favouritesList"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:paddingLeft="@dimen/margin_padding_xxxLarge"
-        android:paddingTop="@dimen/margin_padding_huge"
-        android:paddingRight="@dimen/margin_padding_xxxLarge"
-        android:paddingBottom="@dimen/margin_padding_xxxLarge"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/topGuideline"
-        tools:listitem="@layout/row_grid_fav_card" />
 
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/loading"
-        style="@style/LottieLoadingView"
-        android:elevation="@dimen/margin_padding_more_tiny"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/title" />
+
 
     <ir.kidzyland.story.view.widget.NoData
         android:id="@+id/favouritesNoData"
@@ -70,11 +50,24 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/loading"
+        style="@style/LottieLoadingView"
+        android:elevation="@dimen/margin_padding_more_tiny"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title" />
+
+
+
     <androidx.appcompat.widget.AppCompatImageView
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:scaleType="fitXY"
-        app:layout_constraintBottom_toBottomOf="@+id/btnBack"
+        android:elevation="8dp"
+        app:layout_constraintBottom_toBottomOf="@+id/btnBackFav"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -83,6 +76,7 @@
     <TextView
         android:id="@+id/title"
         style="@style/Text.Bold.White.xNormal"
+        android:elevation="8dp"
         android:layout_height="wrap_content"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
@@ -91,15 +85,20 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.kidzyland.story.view.widget.ImageButton
-        android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
-        android:layout_marginLeft="@dimen/margin_padding_xNormal"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:padding="0dp"
-        app:ib_icon="@drawable/ic_back"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/favouritesList"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:elevation="0dp"
+        android:paddingLeft="@dimen/margin_padding_xxxLarge"
+        android:paddingTop="@dimen/margin_padding_huge"
+        android:paddingRight="@dimen/margin_padding_xxxLarge"
+        android:paddingBottom="@dimen/margin_padding_xxxLarge"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/bg_favorite"
+        app:layout_constraintTop_toBottomOf="@+id/btnBackFav"
+        tools:listitem="@layout/row_fav_item" />
 
     <!-- ScrollDown-->
     <com.gigamole.library.ShadowLayout
@@ -120,5 +119,16 @@
             android:visibility="gone"
             app:srcCompat="@drawable/ic_scroll_down" />
     </com.gigamole.library.ShadowLayout>
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBackFav"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xNormal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:padding="0dp"
+        android:elevation="8dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"  />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

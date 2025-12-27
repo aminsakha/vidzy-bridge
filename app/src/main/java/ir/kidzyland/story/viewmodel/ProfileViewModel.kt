@@ -302,6 +302,10 @@ class ProfileViewModel @Inject constructor(
     /**
      * downloads
      */
+    fun refreshDownloadedStories() {
+        getDownloadedStories()
+    }
+
     private fun getDownloadedStories() {
         viewModelScope.launch {
             _downloadsState.value = UiState.Loading

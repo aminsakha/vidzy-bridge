@@ -16,7 +16,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@color/transparent"
-        android:paddingBottom="@dimen/text_size_xTiny">
+        android:padding="@dimen/text_size_tiny">
 
         <androidx.cardview.widget.CardView
             android:id="@+id/parent"
@@ -102,6 +102,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/unFavButton"
+            android:clickable="true"
+            android:focusable="true"
             android:layout_width="@dimen/fav_item_action_width"
             android:layout_height="@dimen/fav_item_action_height"
             android:layout_marginTop="@dimen/fav_item_unfav_margin_top"

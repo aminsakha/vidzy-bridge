@@ -34,6 +34,7 @@ import ir.kidzyland.story.view.utils.extension.start
 import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
+import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -313,6 +314,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun handleClickOnStartDownload() {
         viewModel.getStoryModel()?.let {
+            Toaster.message(this, R.string.single_download_is_started)
             DownloadForegroundService.startDownloadStory(this, storyModel = it)
         }
     }
@@ -337,7 +339,10 @@ class StoryDetailsActivity : BaseActivity() {
             getString(R.string.single_activity_is_downloading_description),
             onPositive = {
                 viewModel.getStoryModel()
-                    ?.let { DownloadForegroundService.resumePausedStory(this, it) }
+                    ?.let {
+                        Toaster.message(this, R.string.single_download_is_started)
+                        DownloadForegroundService.resumePausedStory(this, it)
+                    }
             },
             onNegative = {
             }, closeDialogWhenClickOutside = false, viewModel.isNightMode()

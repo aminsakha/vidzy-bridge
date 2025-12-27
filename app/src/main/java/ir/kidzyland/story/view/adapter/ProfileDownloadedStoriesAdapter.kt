@@ -26,13 +26,6 @@ class ProfileDownloadedStoriesAdapter(
     private val REAL_ITEM_VIEW_TYPE = 1
     private val EMPTY_ITEM_VIEW_TYPE = 0
 
-    fun updateDownloadListItems(newItems: List<StoryModel>) {
-        objects.clear()
-        objects.addAll(newItems)
-        // Using notifyDataSetChanged() here is fine since we only show a fixed small list (6 items).
-        notifyDataSetChanged()
-    }
-
 
     override fun getItemCount(): Int = totalSlots
 

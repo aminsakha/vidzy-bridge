@@ -18,7 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@color/transparent"
-        android:paddingBottom="@dimen/text_size_xTiny">
+        android:padding="@dimen/text_size_tiny">
 
         <androidx.cardview.widget.CardView
             android:id="@+id/parentCard"
@@ -47,6 +47,8 @@
                     android:layout_height="@dimen/row_search_story_bottom_height"
                     android:background="@drawable/bg_story_item_bottom"
                     app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/txtTitle" />
 
                 <androidx.appcompat.widget.AppCompatImageView
@@ -138,12 +140,14 @@
 
         <ImageView
             android:id="@+id/btnDeleteStory"
-            android:layout_height="38dp"
             android:layout_width="32dp"
+            android:layout_height="38dp"
             android:layout_marginLeft="6dp"
             android:layout_marginTop="14dp"
             android:elevation="4dp"
             android:src="@drawable/del_icon"
+            android:clickable="true"
+            android:focusable="true"
             app:layout_constraintBottom_toTopOf="@+id/parentCard"
             app:layout_constraintLeft_toLeftOf="@+id/parentCard"
             app:layout_constraintTop_toTopOf="@+id/parentCard" />
