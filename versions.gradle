@@ -78,11 +78,11 @@ versions.skeleton = "1.0.0-beta01"
 versions.shimmer = "0.5.0"
 
 //media3
-versions.media3 = "1.9.0"
+versions.media3 = "1.8.0"
 
 
 def build_versions = [:]
-build_versions.min_sdk = 23
+build_versions.min_sdk = 21
 build_versions.compile_sdk = 36
 build_versions.target_sdk = 36
 ext.build_versions = build_versions

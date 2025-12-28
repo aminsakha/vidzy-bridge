@@ -124,12 +124,9 @@ class StoryPlaybackViewModel @Inject constructor(
                             stopLoading()
                         }
 
-                        is Error.ServerError -> {
-                            errorEvent.postValue(
-                                ErrorEvent(
-                                    (result.error as? Error.ServerError)?.errorMessage ?: "unknown"
-                                )
-                            )
+                        is Error.ServerError,
+                        Error.NotLoggedIn -> {
+                            handleError(error = result.error)
                             stopLoading()
                         }
 

@@ -115,6 +115,15 @@ class StoryPlaybackActivity : BaseActivity() {
                 binding.playerView.defaultArtwork = bitmap.toDrawable(resources = resources)
             }
         }
+
+        viewModel.notLoggedIn.observe(this) {
+            if (it)
+                showLoginActivity(
+                    showToast = true,
+                    notLoginText = getString(R.string.error_not_login_open_story),
+                    finish = true,
+                )
+        }
         lifecycleScope.launch {
             viewModel.hlsLinkState.collect {
                 if (it.isBlank()) {
@@ -177,6 +186,8 @@ class StoryPlaybackActivity : BaseActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 try {
                     initializeController()
+                    setupPlayer()
+                    addControllerListener()
                     awaitCancellation()
                 } finally {
                     binding.playerView.player = null
@@ -187,16 +198,14 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     private suspend fun initializeController() {
-        try {
-            controllerFuture = MediaController.Builder(
-                this,
-                SessionToken(this, ComponentName(this, StoryPlaybackService::class.java))
-            ).buildAsync()
+        controllerFuture = MediaController.Builder(
+            this,
+            SessionToken(this, ComponentName(this, StoryPlaybackService::class.java))
+        ).buildAsync()
+        controller = controllerFuture.await()
+    }
 
-            controller = controllerFuture.await()
-        } catch (e: Throwable) {
-            Log.d(TAG, "initializeController exception:  $e")
-        }
+    private fun setupPlayer() {
         binding.playerView.player = controller
         binding.playerView.player.apply {
             val fastForwardButton = findViewById<ImageButton>(R.id.exo_ffwd_custom)
@@ -221,6 +230,9 @@ class StoryPlaybackActivity : BaseActivity() {
         if (viewModel.storyIdNotSet()) {
             getStoryId(controller.currentMediaItem)
         }
+    }
+
+    private fun addControllerListener() {
         controller.addListener(
             object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {

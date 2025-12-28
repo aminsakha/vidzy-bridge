@@ -3,30 +3,23 @@ package ir.kidzyland.story.playback.ui.service
 import android.app.PendingIntent
 import android.util.Log
 import androidx.annotation.OptIn
-import androidx.core.os.bundleOf
 import androidx.media3.common.AudioAttributes
-import androidx.media3.common.Player
-import androidx.media3.common.Timeline
-import androidx.media3.common.listen
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.session.DefaultMediaNotificationProvider
-import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
 import ir.kidzyland.story.playback.data.AuthHttpDataSourceFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
 abstract class MediaPlaybackService : MediaLibraryService() {
-    private var player: ExoPlayer? = null
+
+    private lateinit var player: ExoPlayer
     private var mediaLibrarySession: MediaLibrarySession? = null
 
     @Inject
@@ -39,7 +32,9 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     @UnstableApi
     override fun onCreate() {
         super.onCreate()
-        initializeSessionAndPlayer()
+
+        initializePlayer()
+        initializeSession()
         setListener(MediaSessionServiceListener(this))
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this)
@@ -47,75 +42,29 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         )
     }
 
-    @OptIn(UnstableApi::class)
-    private fun initializeSessionAndPlayer() {
-
-        val dataSourceFactory = DefaultDataSource.Factory(
-            this,
-            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" },
-        )
-
-        val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
-            .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
-            .build()
-        player.addAnalyticsListener(EventLogger())
-        CoroutineScope(Dispatchers.Unconfined).launch {
-            player.addListener(object : Player.Listener {
-                override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-                    Log.d(
-                        TAG,
-                        "onTimelineChanged() called with: timeline = $timeline., reason = $reason"
-                    )
-                    super.onTimelineChanged(timeline, reason)
-                }
-
-                override fun onEvents(player: Player, events: Player.Events) {
-                    Log.d(TAG, "onEvents() called with: player = $player, events = $events")
-                    super.onEvents(player, events)
-                }
-            })
-            player.listen { events ->
-                if (
-                    events.containsAny(
-                        Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION
-                    )
-                ) {
-                    val mediaID = mediaLibrarySession?.player?.currentMediaItem?.mediaId
-
-                    val artworkUri =
-                        mediaLibrarySession?.player?.currentMediaItem?.mediaMetadata?.artworkUri
-                    val positionMs = mediaLibrarySession?.player?.currentPosition
-                    val durationMs = mediaLibrarySession?.player?.duration
-                    Log.d(
-                        TAG,
-                        "initializeSessionAndPlayer: mediaId = $mediaID, artworkUri = $artworkUri, position = $positionMs, durationMs=$durationMs"
-                    )
-                }
-            }
-        }
-
+    private fun initializeSession() {
         mediaLibrarySession = MediaLibrarySession.Builder(
             this,
             player,
             MediaLibrarySessionCallback(this@MediaPlaybackService),
+        ).also { builder ->
+            getSessionSingleTopActivity()?.let {
+                builder.setSessionActivity(it)
+            }
+        }.build()
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun initializePlayer() {
+        val dataSourceFactory = DefaultDataSource.Factory(
+            this,
+            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" },
         )
-            .also { builder ->
-                getSessionSingleTopActivity()?.let {
-                    builder.setSessionActivity(it)
-                }
-            }
+        player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
+            .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)
             .build()
-            .also { mediaLibrarySession ->
-                // The media session always supports skip, except at the start and end of the playlist.
-                // Reserve the space for the skip action in these cases to avoid custom actions jumping
-                // around when the user skips.
-                mediaLibrarySession.sessionExtras =
-                    bundleOf(
-                        MediaConstants.EXTRAS_KEY_SLOT_RESERVATION_SEEK_TO_PREV to true,
-                        MediaConstants.EXTRAS_KEY_SLOT_RESERVATION_SEEK_TO_NEXT to true,
-                    )
-            }
+        player.addAnalyticsListener(EventLogger())
     }
 
 
@@ -126,7 +75,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     override fun onDestroy() {
         mediaLibrarySession?.release()
-        player?.release()
+        player.release()
         super.onDestroy()
     }
 

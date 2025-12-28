@@ -27,6 +27,7 @@ import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -134,7 +135,7 @@ class HomeActivity : BaseActivity() {
             dataUri.toString().contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
-                        SingleStoryActivity.playStory(this, productId.toLong())
+                        StoryPlaybackActivity.playStory(this, productId.toLong())
                     } catch (e: NumberFormatException) {
                     }
                 }

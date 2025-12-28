@@ -118,12 +118,12 @@ class StoryDetailsActivity : BaseActivity() {
             viewModel.handleClickOnPlayStory()
             MusicManager.getInstance().stopStoryTitleSound(false)
         }
-// TODO: remove these lines
+        // TODO: remove these lines
         playStory.setStoryClickListener {
-            viewModel.getStoryModel()?.let {
+            viewModel.getStoryModel()?.let { storyModel ->
                 SingleStoryActivity.playStory(
                     context = this@StoryDetailsActivity,
-                    it
+                    storyModel,
                 )
             }
             MusicManager.getInstance().stopStoryTitleSound(false)
