@@ -165,7 +165,8 @@ internal fun HomePageListItemDto.toDomain(): VideoGroup {
 
 internal fun HomePageItemResponseDto.toDomain(): HomeGroup {
     return HomeGroup(
-        title,
+        title = persianTitle,
+        englishTagName = englishTitle,
         categoryImageHash = categoryImageHash,
         items = homeItems?.map { it.toDomain() } ?: kotlin.run { arrayListOf() },
         type = when (englishTitle) {
@@ -340,6 +341,7 @@ internal fun UsageSubscriptionStatusItemDto.toDomain(isEndDialogShowedBefore: Bo
         isCandidForReserve
     )
 }
+
 internal fun ActiveSubscriptionItemDto.toDomain(): PurchasedSubscription {
     return PurchasedSubscription(
         isConfirm = status == "SUBSCRIPTION_CONFIRM",

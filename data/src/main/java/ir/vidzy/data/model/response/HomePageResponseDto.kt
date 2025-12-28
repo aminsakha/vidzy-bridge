@@ -20,7 +20,7 @@ data class HomePageItemResponseDto(
     @SerializedName("listType")
     val type: String,
     @SerializedName("persianListName")
-    val title: String,
+    val persianTitle: String,
     @SerializedName("englishListName")
     val englishTitle: String,
     @SerializedName("entities")

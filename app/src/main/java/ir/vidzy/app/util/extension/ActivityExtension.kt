@@ -51,9 +51,6 @@ private const val ACTION_OPEN_TAG_DATA = "tag-data"
 
 private const val REDIRECT_URL_KEY = "redirectUrl"
 
-private const val TOAST_DELAY_TIME: Long = 1000
-private const val DEEPLINK_DOMAIN = "kidzy.land"
-
 
 /**
  * Show fragment in a container

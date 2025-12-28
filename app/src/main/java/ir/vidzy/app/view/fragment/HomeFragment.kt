@@ -269,7 +269,7 @@ class HomeFragment : BaseFragment() {
                     it.isOtherGroup() -> {
                         val tags = it.showMoreTags()
                         if (tags.isEmpty()) return@HomeDataAdapter
-                        viewModel.sendClickOnTagGroupHomePage(it.title)
+                        viewModel.sendClickOnTagGroupHomePage(it.englishTagName)
                         context?.let { context ->
                             GridVideoListActivity.showTagDataActivity(context, tags)
                         }
