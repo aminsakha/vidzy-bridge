@@ -135,9 +135,11 @@ class HomeViewModel @Inject constructor(
                                         HomeGroupModel(
                                             "کاراکترها",
                                             categoryImageHash = null,
-                                            characterList.map { item -> item.toHome() }
-                                                .toMutableList(),
-                                            HomeProductType.Characters
+                                            items =
+                                                characterList.map { item -> item.toHome() }
+                                                    .toMutableList(),
+                                            type = HomeProductType.Characters,
+                                            englishTagName = "",
                                         )
                                     )
                                     homeVideos.value = videoList

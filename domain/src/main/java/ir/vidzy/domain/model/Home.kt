@@ -20,6 +20,7 @@ data class Home(
 
 data class HomeGroup(
     val title: String,
+    val englishTagName: String,
     val categoryImageHash: String?,
     val items: List<Home>,
     val type: HomeProductType

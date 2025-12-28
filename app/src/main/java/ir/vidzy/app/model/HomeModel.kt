@@ -26,6 +26,7 @@ data class HomeModel(
 
 data class HomeGroupModel(
     val title: String,
+    val englishTagName: String,
     val categoryImageHash: String?,
     val items: MutableList<HomeModel>,
     val type: HomeProductType
@@ -44,7 +45,7 @@ data class HomeGroupModel(
     fun isOtherGroup() = type == HomeProductType.Others
 
     fun showMoreTags(): List<String> =
-        title.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
+        englishTagName.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
 
     fun supportsShowMore(): Boolean = when {
         !hasItems() -> false

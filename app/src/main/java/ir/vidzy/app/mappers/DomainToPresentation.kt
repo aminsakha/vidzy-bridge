@@ -66,7 +66,6 @@ fun User.toPresentation(): UserModel {
 }
 
 
-
 /**
  * Serial
  */
@@ -202,6 +201,7 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
 fun HomeGroup.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
+        englishTagName = englishTagName,
         categoryImageHash = categoryImageHash,
         items = items.map { it.toPresentation() }.toMutableList(),
         type = type
@@ -221,12 +221,11 @@ fun Subscription.toPresentation(): SubscriptionModel {
         price,
         taxRate,
         seconds,
-        cafeBazarProductId?:"",
-        myketProductId?:"",
+        cafeBazarProductId ?: "",
+        myketProductId ?: "",
         productId, imageHash, beforeDiscountPrice
     )
 }
-
 
 
 fun PurchasedSubscription.toPresentation(): PurchasedSubscriptionModel {
@@ -309,6 +308,7 @@ internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
 internal fun ActivityInfoModel.toDomain(): ActivityInfo {
     return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
+
 fun SubscriptionModel.toDomain(): Subscription {
     return Subscription(
         id,
@@ -359,20 +359,20 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = Challe
 
 internal fun ChallengeSingleQuestion.toPresentation(): ChallengeSingleQuestionModel =
     ChallengeSingleQuestionModel(
-    id = id,
-    title = title,
-    type = when (type) {
-        QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
-        QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
-        QuestionType.RADIO -> QuestionOptionModel.Radio
-        QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
-        QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
-        else -> QuestionOptionModel.None
-    },
-    order = order,
-    config = config?.toPresentation(),
-    options = options?.map { it.toPresentation(type) }
-)
+        id = id,
+        title = title,
+        type = when (type) {
+            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            QuestionType.RADIO -> QuestionOptionModel.Radio
+            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            else -> QuestionOptionModel.None
+        },
+        order = order,
+        config = config?.toPresentation(),
+        options = options?.map { it.toPresentation(type) }
+    )
 
 internal fun Config.toPresentation(): ConfigModel = ConfigModel(
     imageUrl = imageUrl,
@@ -383,16 +383,16 @@ internal fun Config.toPresentation(): ConfigModel = ConfigModel(
 
 internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionModel =
     FormOptionModel(
-    id = id,
-    title = title,
-    type = when (questionType) {
-        QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
-        QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
-        QuestionType.RADIO -> QuestionOptionModel.Radio
-        QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
-        QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
-        else -> QuestionOptionModel.None
-    },
-    order = order,
+        id = id,
+        title = title,
+        type = when (questionType) {
+            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            QuestionType.RADIO -> QuestionOptionModel.Radio
+            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            else -> QuestionOptionModel.None
+        },
+        order = order,
         config = config?.toPresentation()
-)
+    )
