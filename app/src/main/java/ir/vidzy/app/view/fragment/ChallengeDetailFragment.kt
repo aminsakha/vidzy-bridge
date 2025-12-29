@@ -15,7 +15,9 @@ import ir.vidzy.app.mappers.toSlider
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.util.extension.getCurrentTimeMillis
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.toPersianDateText
@@ -92,7 +94,7 @@ class ChallengeDetailFragment : BaseFragment() {
 
         if (data.size <= 1) {
             bannersList.gone()
-            dotsIndicator.gone()
+            dotsIndicator.hide()
             showSingleBanner(data.firstOrNull())
             return@with
         }
@@ -181,6 +183,7 @@ class ChallengeDetailFragment : BaseFragment() {
             setBackgroundColor(ContextCompat.getColor(context, R.color.secondary_color_yellow_500))
             setTextColor(ContextCompat.getColor(context, R.color.primary_color_purple_500))
             isEnabled = true
+            setMargins(topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge))
         }
         txtStartEndChallengeTime.text = getString(
             R.string.challenge_end_date_text,

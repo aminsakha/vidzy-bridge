@@ -4,9 +4,8 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowQuestionItemBinding
-import ir.vidzy.app.model.ChallengeSingleQuestionModel
+import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.model.FormOptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.util.extension.bindImageUrl
@@ -14,12 +13,12 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
 
 class ChallengeQuestionsAdapter(
-    objects: MutableList<ChallengeSingleQuestionModel>,
+    objects: MutableList<ChallengeQuestionModel>,
     private val onWriteAnswer: (answer: String, questionId: Long) -> Unit,
     private val onItemSelect: (answer: String, questionId: Long) -> Unit,
     private val onItemsSelect: (answer: String, questionId: Long) -> Unit,
     private val onRemoveItem: (optionId: String) -> Unit
-) : BaseRecyclerAdapter<ChallengeSingleQuestionModel, ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder>(
+) : BaseRecyclerAdapter<ChallengeQuestionModel, ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder>(
     objects
 ) {
 
@@ -41,7 +40,7 @@ class ChallengeQuestionsAdapter(
 
     inner class ChallengeQuestionsViewHolder(val binding: RowQuestionItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ChallengeSingleQuestionModel) = with(binding) {
+        fun bind(item: ChallengeQuestionModel) = with(binding) {
 
             txtQuestionTitle.text = item.title
 
@@ -49,12 +48,11 @@ class ChallengeQuestionsAdapter(
                 imgQuestion.apply {
                     bindImageUrl(
                         imageUrl = imageHash,
-                        cornerRadius = resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
-                            .toFloat()
+                        cornerRadius = 0f
                     )
-                    show()
+                    imgQuestionContainer.show()
                 }
-            } ?: imgQuestion.gone()
+            } ?: imgQuestionContainer.gone()
 
 
             when (item.type) {
@@ -112,7 +110,7 @@ class ChallengeQuestionsAdapter(
 }
 
 private fun RecyclerView.initAnswerItem(
-    item: ChallengeSingleQuestionModel,
+    item: ChallengeQuestionModel,
     spanCount: Int = 1,
     onItemSelect: (answer: String) -> Unit,
     onRemoveItem: (optionId: String) -> Unit

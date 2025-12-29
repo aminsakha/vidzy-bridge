@@ -10,6 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:counterMaxLength="45"
+        android:paddingTop="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -18,7 +19,7 @@
             android:id="@+id/edtQuestion"
             style="@style/TextBoxInputEditText.Answer"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:gravity="right|center_vertical"
             android:hint="@string/challenge_question_input_hilt_text"
             android:layoutDirection="rtl"

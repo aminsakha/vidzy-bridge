@@ -25,7 +25,7 @@
             android:textAlignment="viewEnd"
             android:maxLength="500"
             android:textDirection="rtl"
-            android:minLines="7" />
+            android:minLines="3" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

@@ -464,6 +464,94 @@
         <item name="android:gravity">center</item>
     </style>
 
+    <style name="Text.ChallengeTitle">
+        <item name="android:fontWeight">500</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_medium</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.ChallengeTitle.Purple25">
+        <item name="android:textColor">@color/primary_color_purple_25</item>
+    </style>
+
+    <style name="Text.ChallengeTitle2">
+        <item name="android:fontWeight">700</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.ChallengePr4">
+        <item name="android:fontWeight">400</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
+        <item name="android:textSize">@dimen/text_size_normal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.ChallengePr4.Purple">
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+    </style>
+
+    <style name="Text.ChallengePr4.Purple25">
+        <item name="android:textColor">@color/primary_color_purple_25</item>
+    </style>
+
+    <style name="Text.ChallengePr4.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.ChallengePr1">
+        <item name="android:fontWeight">500</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_medium</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.ChallengePr1.Purple25">
+        <item name="android:textColor">@color/primary_color_purple_25</item>
+    </style>
+
+    <style name="Text.ChallengePr2">
+        <item name="android:fontWeight">400</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.ChallengePr2.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.ChallengePr2.Purple">
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+    </style>
+
+    <style name="Text.ChallengePr2.Purple25">
+        <item name="android:textColor">@color/primary_color_purple_25</item>
+    </style>
+
+    <style name="Text.ChallengeH2HeadLine">
+        <item name="android:fontWeight">700</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+        <item name="android:textSize">@dimen/text_size_huge</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.ChallengeButton1">
+        <item name="android:fontWeight">700</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
     <!-- ========================================================= -->
     <!-- ===== EDIT TEXT STYLES ================================== -->
     <!-- ========================================================= -->
@@ -622,6 +710,10 @@
         <item name="android:textColor">@color/primary_color_purple_500</item>
         <item name="strokeColor">@color/primary_color_purple_500</item>
         <item name="strokeWidth">@dimen/challenge_answer_button_stroke_width</item>
+        <item name="android:fontWeight">400</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_regular</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>
 
 
@@ -660,12 +752,51 @@
     <!-- ===== SHADOW LAYOUT STYLES ============================== -->
     <!-- ========================================================= -->
     <style name="MaterialButton.Challenge">
-        <item name="android:textSize">@dimen/text_size_small</item>
         <item name="cornerRadius">@dimen/button_corner_radius</item>
         <item name="backgroundTint">@null</item>
         <item name="elevation">0dp</item>
+        <item name="android:fontWeight">700</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+        <item name="android:textSize">@dimen/text_size_normal</item>
+        <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="MaterialButton.Button4">
+        <item name="elevation">0dp</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:textFontWeight">500</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_medium</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+    </style>
+
+    <style name="MaterialButton.Button4.Light">
+        <item name="backgroundTint">@color/primary_color_purple_25</item>
+    </style>
+
+    <style name="MaterialButton.Button4.Yellow">
+        <item name="backgroundTint">@color/secondary_color_yellow_500</item>
+    </style>
+
+    <style name="MaterialButton.Button4.Purple">
+        <item name="backgroundTint">@color/primary_color_purple_500</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="MaterialButton.Button1">
+        <item name="elevation">0dp</item>
+        <item name="android:fontWeight">700</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:fontFamily">@font/yekanbakh_fanum_bold</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textColor">@color/primary_color_purple_500</item>
+    </style>
+
+    <style name="MaterialButton.Button1.Purple">
+        <item name="backgroundTint">@color/primary_color_purple_500</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
 
     <!--Shadow-->
     <style name="ShadowLayout">
@@ -755,9 +886,9 @@
         <item name="boxCornerRadiusTopEnd">@dimen/text_box_corner_radius</item>
         <item name="boxCornerRadiusBottomStart">@dimen/text_box_corner_radius</item>
         <item name="boxCornerRadiusTopStart">@dimen/text_box_corner_radius</item>
-        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidth">0dp</item>
         <item name="hintEnabled">false</item>
-        <item name="boxStrokeWidthFocused">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
     </style>
 
     <style name="TextInputBoxLayout.Answer">
@@ -778,7 +909,7 @@
         <item name="android:inputType">textPersonName</item>
         <item name="android:textColorHint">@color/primary_color_purple_100</item>
         <item name="android:textColor">@color/primary_color_purple_500</item>
-        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textSize">@dimen/text_size_normal</item>
     </style>
 
     <style name="TextBoxInputEditText.Answer">
@@ -786,8 +917,8 @@
         <item name="android:gravity">top</item>
         <item name="android:textDirection">rtl</item>
         <item name="android:layoutDirection">rtl</item>
-        <item name="strokeColor">@color/primary_color_purple_500</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/transparent</item>
+        <item name="strokeWidth">0dp</item>
         <item name="android:singleLine">false</item>
         <item name="android:maxLines">15</item>
         <item name="singleLine">false</item>

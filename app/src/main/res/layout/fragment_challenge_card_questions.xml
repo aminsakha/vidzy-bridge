@@ -54,26 +54,38 @@
 
     <TextView
         android:id="@+id/txtQuestionTitle"
-        style="@style/Text.Black"
+        style="@style/Text.ChallengePr2.Black"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="right"
         android:layout_marginTop="@dimen/margin_padding_normal"
         app:layout_constraintLeft_toRightOf="@id/guidelineLeft"
         app:layout_constraintRight_toLeftOf="@id/guidelineRight"
         app:layout_constraintTop_toTopOf="@+id/bgQuestionView"
         tools:text="او کیست و چه کرد؟" />
 
-    <ImageView
-        android:id="@+id/imgQuestion"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/imgQuestionContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margin_padding_small"
-        android:scaleType="centerCrop"
         android:visibility="gone"
-        app:layout_constraintDimensionRatio="@string/challenge_question_image_ratio"
+        app:cardBackgroundColor="@color/transparent"
+        app:cardCornerRadius="@dimen/corner_radius_xNormal"
+        app:cardElevation="0dp"
         app:layout_constraintLeft_toRightOf="@id/guidelineLeft"
         app:layout_constraintRight_toLeftOf="@id/guidelineRight"
-        app:layout_constraintTop_toBottomOf="@+id/txtQuestionTitle" />
+        app:layout_constraintDimensionRatio="@string/challenge_question_image_ratio"
+        app:layout_constraintTop_toBottomOf="@+id/txtQuestionTitle">
+
+        <ImageView
+            android:id="@+id/imgQuestion"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop" />
+
+    </com.google.android.material.card.MaterialCardView>
+
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvAnswerQuestion"
@@ -82,14 +94,14 @@
         android:layout_marginTop="@dimen/margin_padding_small"
         app:layout_constraintEnd_toStartOf="@+id/guidelineRight"
         app:layout_constraintStart_toStartOf="@+id/guidelineLeft"
-        app:layout_constraintTop_toBottomOf="@+id/imgQuestion" />
+        app:layout_constraintTop_toBottomOf="@+id/imgQuestionContainer" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnNextQuestion"
-        style="@style/MaterialButton.Primary"
+        style="@style/MaterialButton.Button4.Purple"
         android:layout_width="0dp"
         android:layout_marginStart="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/margin_padding_xxxNormal"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
         android:text="@string/challenge_next_question_button_text"
         app:icon="@drawable/ic_arrow_right"
         app:iconGravity="textEnd"
@@ -100,7 +112,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBeforeQuestion"
-        style="@style/MaterialButton.Primary"
+        style="@style/MaterialButton.Button4.Purple"
         android:layout_width="0dp"
         android:layout_marginEnd="@dimen/margin_padding_small"
         android:text="@string/challenge_previous_question_button_text"
@@ -125,7 +137,7 @@
 
     <TextView
         android:id="@+id/txtRegisterAnswerWarning"
-        style="@style/Text.Black"
+        style="@style/Text.ChallengePr4.Black"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/margin_padding_xTiny"
@@ -147,7 +159,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:orientation="vertical"
-        app:layout_constraintGuide_begin="@dimen/margin_padding_xSmall"
+        app:layout_constraintGuide_begin="@dimen/margin_padding_normal"
         app:layout_constraintStart_toStartOf="@id/bgQuestionView" />
 
     <androidx.constraintlayout.widget.Guideline
@@ -157,6 +169,6 @@
         android:layout_marginStart="16dp"
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="@id/bgQuestionView"
-        app:layout_constraintGuide_end="@dimen/margin_padding_xSmall" />
+        app:layout_constraintGuide_end="@dimen/margin_padding_normal" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

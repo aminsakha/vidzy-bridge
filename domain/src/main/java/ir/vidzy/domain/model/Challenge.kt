@@ -11,7 +11,8 @@ data class Challenge(
     val backgroundImage: String?,
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
-    val prize: String?
+    val prize: String?,
+    val displayType: DisplayType
 )
 
 data class TargetProduct(
@@ -19,3 +20,8 @@ data class TargetProduct(
     val name: String?,
     val imageHash: String?
 )
+
+
+enum class DisplayType {
+    CLASSIC, CARD
+}

@@ -1,6 +1,7 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
+import ir.vidzy.domain.model.DisplayType
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -15,7 +16,8 @@ data class ChallengeModel(
     val backgroundImage: String?,
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
-    val prize: String?
+    val prize: String?,
+    val displayType: DisplayType
 ) : Parcelable
 
 @Parcelize

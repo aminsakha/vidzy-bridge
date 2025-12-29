@@ -6,7 +6,7 @@ import ir.vidzy.app.R
 
 fun MaterialButton.disableButton() {
     setBackgroundColor(ContextCompat.getColor(context, R.color.gray200))
-    setTextColor(ContextCompat.getColor(context, R.color.gray600))
+    setTextColor(ContextCompat.getColor(context, R.color.gray_disable))
     isEnabled = false
 }
 

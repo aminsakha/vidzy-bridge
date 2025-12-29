@@ -1,11 +1,6 @@
 package ir.vidzy.domain.model
 
 data class ChallengeQuestion(
-    val displayType: DisplayType,
-    val questions: List<ChallengeSingleQuestion>
-)
-
-data class ChallengeSingleQuestion(
     val id: Long,
     val title: String,
     val type: QuestionType,
@@ -37,8 +32,4 @@ enum class QuestionType {
     IMAGE_CHOICE,
     FILE,
     NONE
-}
-
-enum class DisplayType {
-    CLASSIC, CARD
 }

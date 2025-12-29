@@ -3,7 +3,7 @@
     <!-- Text Size -->
     <dimen name="text_size_xxTiny">10dp</dimen>
     <dimen name="text_size_small">12dp</dimen>
-    <dimen name="text_size_normal">13dp</dimen>
+    <dimen name="text_size_normal">14dp</dimen>
     <dimen name="text_size_xNormal">16dp</dimen>
     <dimen name="text_size_xxNormal">18dp</dimen>
     <dimen name="text_size_header">20dp</dimen>
@@ -39,7 +39,7 @@
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
     <dimen name="margin_padding_xxxxLarge">80dp</dimen>
     <dimen name="margin_padding_huge">100dp</dimen>
-    <dimen name="margin_padding_xHuge">150dp</dimen>
+    <dimen name="margin_padding_xHuge">190dp</dimen>
     <dimen name="margin_padding_dialog">32dp</dimen>
     <!--Icon Size-->
     <dimen name="iconSize_xSmall">16dp</dimen>
@@ -103,7 +103,7 @@
     <dimen name="nodata_button_height">45dp</dimen>
     <dimen name="nodata_side_margin">40dp</dimen>
     <!--button-->
-    <dimen name="primary_btn_height">50dp</dimen>
+    <dimen name="primary_btn_height">45dp</dimen>
     <dimen name="primary_btn_minWidth">200dp</dimen>
     <dimen name="primary_btn_corner_radius">10dp</dimen>
     <!--toolbar-->
@@ -165,7 +165,7 @@
     <!--challenge-->
     <dimen name="challenge_bg_progress_stroke_width">3dp</dimen>
     <dimen name="challenge_bg_image_item_width">6dp</dimen>
-    <dimen name="challenge_bg_progress_height">55dp</dimen>
+    <dimen name="challenge_bg_progress_height">45dp</dimen>
     <dimen name="progress_height">10dp</dimen>
     <dimen name="challenge_percent_progress_text_width">30dp</dimen>
     <dimen name="challenge_answer_button_stroke_width">2dp</dimen>

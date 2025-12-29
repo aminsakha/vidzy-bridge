@@ -6,7 +6,7 @@ import ir.vidzy.domain.repository.IChallengeRepository
 import javax.inject.Inject
 
 class GetChallengeQuestionsUseCase @Inject constructor(private val repository: IChallengeRepository) {
-    suspend operator fun invoke(challengeId: Long): Result<ChallengeQuestion> {
+    suspend operator fun invoke(challengeId: Long): Result<List<ChallengeQuestion>> {
         return repository.getChallengeQuestions(challengeId)
     }
 }

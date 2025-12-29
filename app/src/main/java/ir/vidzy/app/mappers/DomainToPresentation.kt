@@ -6,7 +6,6 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.model.ChallengeQuestionModel
-import ir.vidzy.app.model.ChallengeSingleQuestionModel
 import ir.vidzy.app.model.CharacterModel
 import ir.vidzy.app.model.ConfigModel
 import ir.vidzy.app.model.DownloadState
@@ -29,7 +28,6 @@ import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.domain.model.ActivityInfo
 import ir.vidzy.domain.model.Challenge
 import ir.vidzy.domain.model.ChallengeQuestion
-import ir.vidzy.domain.model.ChallengeSingleQuestion
 import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.Config
 import ir.vidzy.domain.model.FilmBanner
@@ -338,7 +336,8 @@ internal fun Challenge.toPresentation(): ChallengeModel = ChallengeModel(
     winnersAnnouncementDateTime = winnersAnnouncementDateTime,
     prize = prize,
     targetProducts = targetProducts.map { it.toPresentation() },
-    expired = expired
+    expired = expired,
+    displayType = displayType
 )
 
 internal fun TargetProduct.toPresentation(): TargetProductModel = TargetProductModel(
@@ -352,13 +351,8 @@ internal fun TargetProductModel.toSlider(): CarouselItem = CarouselItem(
     caption = entityId
 )
 
-internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = ChallengeQuestionModel(
-    displayType = displayType,
-    questions = questions.map { it.toPresentation() }
-)
-
-internal fun ChallengeSingleQuestion.toPresentation(): ChallengeSingleQuestionModel =
-    ChallengeSingleQuestionModel(
+internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel =
+    ChallengeQuestionModel(
         id = id,
         title = title,
         type = when (type) {

@@ -8,7 +8,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.FragmentChallengeClassicQuestionsBinding
-import ir.vidzy.app.model.ChallengeSingleQuestionModel
+import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.util.extension.disableButton
 import ir.vidzy.app.util.extension.enableButton
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -19,14 +19,14 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
     override fun fragmentTag() = "ChallengeClassicQuestionsFragment"
 
     private lateinit var binding: FragmentChallengeClassicQuestionsBinding
-    private var challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>? = null
+    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
 
     private var onAddAnswer: ((MutableList<Pair<String, Long>>) -> Unit)? = null
     private var onSubmitAnswerClick: (() -> Unit)? = null
     private var userSelectedAnswers: MutableList<Pair<String, Long>> = mutableListOf()
 
     fun setValue(
-        challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>,
+        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
         onAddAnswer: (MutableList<Pair<String, Long>>) -> Unit,
         onSubmitAnswerClick: () -> Unit
     ): ChallengeClassicQuestionsFragment {
@@ -68,13 +68,13 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
         }
     }
 
-    private fun initQuestionList(questions: List<ChallengeSingleQuestionModel>) =
+    private fun initQuestionList(questions: List<ChallengeQuestionModel>) =
         with(binding.rvAnswerQuestion) {
             val answerAdapter = ChallengeQuestionsAdapter(
                 objects = questions.toMutableList(),
                 onWriteAnswer = { answer, id ->
                     userSelectedAnswers.removeAll { it.second == id }
-                    userSelectedAnswers.add(Pair(answer, id))
+                    if (answer.isNotEmpty()) userSelectedAnswers.add(Pair(answer, id))
                     enableSubmitAnswerButton(questions.size)
                 },
                 onItemSelect = { answer, id ->

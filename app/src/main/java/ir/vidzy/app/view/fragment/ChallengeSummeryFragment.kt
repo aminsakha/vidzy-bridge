@@ -9,6 +9,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeSummeryBinding
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.toPersianDateText
 
@@ -62,6 +63,7 @@ class ChallengeSummeryFragment : BaseFragment() {
             it.winnersPageUrl?.let { url ->
                 showWinnerButtonGroup.show()
                 announcementWinnerDateGroup.hide()
+                imgShapes.setMargins(topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge))
 
                 btnShowWinner.setOnClickListener {
                     onShowWinnerClick?.invoke(url)

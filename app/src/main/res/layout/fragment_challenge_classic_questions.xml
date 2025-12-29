@@ -35,10 +35,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_submit_answer"
-            style="@style/MaterialButton.Primary"
+            style="@style/MaterialButton.Button1.Purple"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/margin_padding_xxxNormal"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
             android:text="@string/challenge_submit_question_button_text"
             app:layout_constraintEnd_toStartOf="@+id/guidelineRight"
             app:layout_constraintStart_toStartOf="@+id/guidelineLeft"
@@ -56,7 +56,7 @@
 
         <TextView
             android:id="@+id/txtRegisterAnswerWarning"
-            style="@style/Text.Black"
+            style="@style/Text.ChallengePr4.Black"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/margin_padding_xTiny"
@@ -73,7 +73,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:orientation="vertical"
-            app:layout_constraintGuide_begin="@dimen/margin_padding_xSmall"
+            app:layout_constraintGuide_begin="@dimen/margin_padding_normal"
             app:layout_constraintStart_toStartOf="@id/bgQuestionView" />
 
         <androidx.constraintlayout.widget.Guideline
@@ -83,7 +83,7 @@
             android:layout_marginStart="16dp"
             android:orientation="vertical"
             app:layout_constraintEnd_toEndOf="@id/bgQuestionView"
-            app:layout_constraintGuide_end="@dimen/margin_padding_xSmall" />
+            app:layout_constraintGuide_end="@dimen/margin_padding_normal" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>
