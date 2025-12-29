@@ -331,7 +331,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
      * Background Music
      */
     var backgroundMusicState: Boolean
-        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_MUSIC_STATE, false)
+        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_MUSIC_STATE, true)
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_BACKGROUND_MUSIC_STATE, value)
         }
