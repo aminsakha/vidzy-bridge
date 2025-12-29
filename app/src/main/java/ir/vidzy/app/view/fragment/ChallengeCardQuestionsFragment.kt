@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.button.MaterialButton
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeCardQuestionsBinding
-import ir.vidzy.app.model.ChallengeSingleQuestionModel
+import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.model.FormOptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.util.extension.bindImageUrl
@@ -22,6 +22,7 @@ import ir.vidzy.app.util.extension.disableButton
 import ir.vidzy.app.util.extension.enableButton
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.ChallengeAnswersAdapter
@@ -31,8 +32,8 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     override fun fragmentTag(): String = "challengeQuestionsFragment"
 
     private lateinit var binding: FragmentChallengeCardQuestionsBinding
-    private var challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>? = null
-    private var singleChallengeQuestions: MutableLiveData<ChallengeSingleQuestionModel>? = null
+    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
+    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel>? = null
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var questionNum: MutableLiveData<Int> = MutableLiveData(0)
@@ -44,8 +45,8 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
 
     fun setValue(
-        challengeQuestionsList: MutableLiveData<List<ChallengeSingleQuestionModel>>,
-        singleChallengeQuestion: MutableLiveData<ChallengeSingleQuestionModel>,
+        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
+        singleChallengeQuestion: MutableLiveData<ChallengeQuestionModel>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
@@ -87,9 +88,17 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
             if (isLast) {
                 btnNextQuestion.text = getString(R.string.challenge_register_question_button_text)
                 RegisterAnswerGroup.show()
+                imgRegisterAnswerWarning.setMargins(
+                    bottomMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_normal),
+                    topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_small)
+                )
             } else {
                 btnNextQuestion.text = getString(R.string.challenge_next_question_button_text)
                 RegisterAnswerGroup.hide()
+                imgRegisterAnswerWarning.setMargins(
+                    bottomMarginPx = 0,
+                    topMarginPx = 0
+                )
             }
         }
 
@@ -104,12 +113,11 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                     imgQuestion.apply {
                         bindImageUrl(
                             imageUrl = imageHash,
-                            cornerRadius = resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
-                                .toFloat()
+                            cornerRadius = 0f
                         )
-                        show()
+                        imgQuestionContainer.show()
                     }
-                } ?: imgQuestion.gone()
+                } ?: imgQuestionContainer.gone()
                 handleQuestionAnswers(question.type, question.options)
             }
             btnNextQuestion.disableButton()
@@ -226,7 +234,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         isEnabled = !isFirst
         if (isFirst) {
             setBackgroundColor(ContextCompat.getColor(context, R.color.gray200))
-            setTextColor(ContextCompat.getColor(context, R.color.gray600))
+            setTextColor(ContextCompat.getColor(context, R.color.gray_disable))
         } else {
             setBackgroundColor(ContextCompat.getColor(context, R.color.primary_color_purple_500))
             setTextColor(ContextCompat.getColor(context, R.color.white))

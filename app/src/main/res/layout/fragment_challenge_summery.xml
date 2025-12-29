@@ -16,7 +16,7 @@
 
     <TextView
         android:id="@+id/txtChallengePrize"
-        style="@style/Text.White.Large"
+        style="@style/Text.ChallengeTitle.Purple25"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_padding_xHuge"
@@ -50,25 +50,23 @@
 
     <TextView
         android:id="@+id/txtWhoIsWinner"
-        style="@style/Text.White.Large"
+        style="@style/Text.ChallengePr1.Purple25"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/margin_padding_small"
-        android:layout_marginTop="@dimen/margin_padding_xLarge"
         android:text="@string/challenge_who_is_winner_title"
         android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/txtChallengePrize" />
+        app:layout_constraintTop_toTopOf="@+id/txtChallengePrize" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnShowWinner"
-        style="@style/Button.PrimaryLight"
+        style="@style/MaterialButton.Button4.Light"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
         android:layout_width="0dp"
-        android:layout_marginTop="@dimen/margin_padding_xSmall"
+        android:theme="@style/MaterialButton.Button4"
         android:text="@string/challenge_show_winner_list_button_text"
-        android:textSize="@dimen/text_size_small"
-        app:backgroundTint="@null"
         app:layout_constraintEnd_toStartOf="@id/guidelineRight"
         app:layout_constraintStart_toEndOf="@id/guidelineLeft"
         app:layout_constraintTop_toBottomOf="@+id/txtWhoIsWinner" />
@@ -77,14 +75,14 @@
         android:id="@+id/showWinnerButtonGroup"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:visibility="visible"
+        android:visibility="gone"
         app:constraint_referenced_ids="txtWhoIsWinner, btnShowWinner" />
 
     <ImageView
         android:id="@+id/imgShapes"
         android:layout_width="wrap_content"
         android:layout_height="35dp"
-        android:layout_marginTop="@dimen/margin_padding_xLarge"
+        android:layout_marginTop="@dimen/margin_padding_xxxxLarge"
         android:src="@drawable/ic_challenge_gold_shapes"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -92,9 +90,10 @@
 
     <TextView
         android:id="@+id/txtDescription"
-        style="@style/Text.White.Large"
+        style="@style/Text.ChallengePr1.Purple25"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:layout_marginHorizontal="@dimen/margin_padding_small"
         android:layout_marginTop="@dimen/margin_padding_xLarge"
         android:text="@string/challenge_reminder_sms_text"
@@ -104,12 +103,10 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_remind_next_challenge"
-        style="@style/Button.Secondary"
+        style="@style/MaterialButton.Button4.Yellow"
         android:layout_width="0dp"
         android:layout_marginTop="@dimen/margin_padding_large"
         android:text="@string/challenge_reminder_sms_button_text"
-        android:textSize="@dimen/text_size_small"
-        app:backgroundTint="@null"
         app:layout_constraintEnd_toStartOf="@id/guidelineRight"
         app:layout_constraintStart_toEndOf="@id/guidelineLeft"
         app:layout_constraintTop_toBottomOf="@+id/txtDescription" />

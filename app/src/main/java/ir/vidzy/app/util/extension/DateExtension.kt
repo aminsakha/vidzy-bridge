@@ -18,7 +18,7 @@ fun Long.toPersianEndDate(): String {
     val day = PersianDateFormat("j").format(persianDate)
     val month = PersianDateFormat("F").format(persianDate)
 
-    val displayHour = if (hour == "00") "24" else hour
+    val displayHour = if (hour == "00") "24" else hour.removePrefix("0")
 
     return "$displayHour ${dayNumberToWord(day.toInt())} $month"
 }

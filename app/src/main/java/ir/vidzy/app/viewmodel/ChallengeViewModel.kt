@@ -8,7 +8,7 @@ import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.ChallengeAnswerItemModel
 import ir.vidzy.app.model.ChallengeAnswerModel
 import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.model.ChallengeSingleQuestionModel
+import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
@@ -55,8 +55,8 @@ class ChallengeViewModel @Inject constructor(
         private set
 
     val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
-    val challengeQuestions: MutableLiveData<List<ChallengeSingleQuestionModel>> = MutableLiveData()
-    val singleChallengeQuestions: MutableLiveData<ChallengeSingleQuestionModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
@@ -68,6 +68,7 @@ class ChallengeViewModel @Inject constructor(
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
+    private var displayType: DisplayType? = null
 
 
     /** Navigation */
@@ -140,6 +141,7 @@ class ChallengeViewModel @Inject constructor(
         challengeDetail.value = challenge
         challengeId = challenge.entityId
         toolbarName.value = challenge.name.orEmpty()
+        displayType = challenge.displayType
     }
 
     private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
@@ -272,13 +274,13 @@ class ChallengeViewModel @Inject constructor(
             startLoading()
             when (val result = getChallengeQuestionsUseCase(challengeId!!)) {
                 is Result.Success -> {
-                    val data = result.data.toPresentation()
-                    challengeQuestions.value = data.questions
-                    singleChallengeQuestions.value = data.questions.firstOrNull()
+                    val data = result.data.map { it.toPresentation() }
+                    challengeQuestions.value = data
+                    singleChallengeQuestions.value = data.firstOrNull()
                     questionNum.value = 0
                     answers.clear()
 
-                    if (data.displayType == DisplayType.CARD)
+                    if (displayType == DisplayType.CARD)
                         showChallengeQuestionsCard()
                     else
                         showChallengeQuestionsClassic()

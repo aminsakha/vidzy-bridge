@@ -26,7 +26,7 @@ class ChallengeRepository @Inject constructor(
     override suspend fun remindNextChallenge(): Result<String> =
         challengeDataSource.remindNextChallenge()
 
-    override suspend fun getChallengeQuestions(challengeId: Long): Result<ChallengeQuestion> =
+    override suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> =
         challengeDataSource.getChallengeQuestions(challengeId)
 
     override suspend fun registerAnswers(answers: ChallengeAnswer): Result<String> =

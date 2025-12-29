@@ -11,7 +11,8 @@ data class ChallengeResponseDto(
     val backgroundImage: String?,
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
-    val prize: String?
+    val prize: String?,
+    val displayType: String
 )
 
 data class TargetProductDto(

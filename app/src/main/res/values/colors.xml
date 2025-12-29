@@ -66,6 +66,7 @@
     <color name="gray600">#757575</color>
     <color name="gray400">#BDBDBD</color>
     <color name="gray200">#EEEEEE</color>
+    <color name="gray_disable">#9EA2AE</color>
     <!--Purple-->
     <color name="purple_100">#B374BD</color>
     <color name="purple_500">#9C27B0</color>
