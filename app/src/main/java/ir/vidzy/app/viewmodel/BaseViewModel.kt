@@ -17,10 +17,6 @@ open class BaseViewModel() :
     val closeActivity = MutableLiveData<Boolean>()
 
     private val internetDisconnected = MutableLiveData<Boolean>()
-
-
-
-
     fun setNoInternet() {
         internetDisconnected.value = true
     }
@@ -45,6 +41,4 @@ open class BaseViewModel() :
         else
             errorEvent.value = error.toEvent()
     }
-
-
 }

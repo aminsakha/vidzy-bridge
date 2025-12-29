@@ -88,7 +88,7 @@ class MainViewModel @Inject constructor(
 
     init {
         // set initial value
-        isMute.value = false
+        isMute.value = true
         vpnIsConnected.value = false
 
         setMainPageState(MainPageState.HOME)

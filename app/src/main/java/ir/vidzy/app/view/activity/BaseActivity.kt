@@ -22,6 +22,7 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.viewmodel.MusicPreferenceViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -31,7 +32,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     // Deep Link Actions
     companion object {
-        const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val ACTION_OPEN_FILM = "films"
         private const val ACTION_OPEN_SEASON = "episodes"
         private const val ACTION_OPEN_SERIAL = "seasons"
@@ -40,7 +40,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
-        private const val TOAST_DELAY_TIME: Long = 1000
         const val DEEPLINK_DOMAIN = "kidzy.land"
 
     }
@@ -49,6 +48,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
      * setting (timer)
      */
     val usageTimerViewModel: UsageTimerViewModel by viewModels()
+    val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
 
 
     /**
@@ -73,10 +73,10 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (BuildConfig.FLAVOR == "tv") {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        requestedOrientation = if (BuildConfig.FLAVOR == "tv") {
+            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         } else
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
@@ -124,7 +124,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            MusicManager.getInstance().resumeMusic()
+            if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+                MusicManager.getInstance().resumeMusic()
+            }
         }
         usageTimerViewModel.checkAppUsagePermission()
         Logger.d("tst", "onResume base")
@@ -192,24 +194,10 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
             if (finishLastActivity)
-                activity?.let {
-                    it.finish()
-                }
+                activity?.finish()
 
         }
     }
-
-    fun showLoginActivityForResult(
-        requestCode: Int
-    ) {
-        lifecycleScope.launch {
-
-            val intent = Intent(this@BaseActivity, LoginActivity::class.java)
-            startActivityForResult(intent, requestCode)
-
-        }
-    }
-
 
     fun resetApp() {
         lifecycleScope.launch {
@@ -226,7 +214,9 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             // audio focus lost
             MusicManager.getInstance().pauseMusic()
         } else {
-            MusicManager.getInstance().resumeMusic()
+            if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+                MusicManager.getInstance().resumeMusic()
+            }
         }
     }
 
@@ -236,7 +226,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         buySubscriptionAction: (Unit) -> Unit,
     ) {
         when {
-            link.contains(BaseActivity.ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
+            link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
                 var subscriptionId: Long? = null
                 dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
                     try {
@@ -317,7 +307,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         }
     }
 
-
     /** Handle edge to edge */
     protected fun handleEdgeToEdge(view: View) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
@@ -326,5 +315,4 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             insets
         }
     }
-
 }
