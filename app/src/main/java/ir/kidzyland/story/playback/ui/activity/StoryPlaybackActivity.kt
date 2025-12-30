@@ -15,7 +15,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.OptIn
 import androidx.core.content.FileProvider
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,8 +33,11 @@ import androidx.media3.common.Player.EVENT_TRACKS_CHANGED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.StoryModel
@@ -43,16 +45,22 @@ import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
+import ir.kidzyland.story.view.utils.extension.applyBlur
 import ir.kidzyland.story.view.utils.extension.changeState
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadBitmap
-import ir.kidzyland.story.view.utils.extension.loadImageBitmap
+import ir.kidzyland.story.view.utils.extension.loadStoryImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import kotlin.time.Duration.Companion.seconds
 
 
 @AndroidEntryPoint
@@ -62,6 +70,7 @@ class StoryPlaybackActivity : BaseActivity() {
     private lateinit var controller: MediaController
     private val viewModel: StoryPlaybackViewModel by viewModels()
 
+    private var isShowingControllers = true
 
     override fun activityName(): String = this.javaClass.simpleName
 
@@ -109,10 +118,37 @@ class StoryPlaybackActivity : BaseActivity() {
             errorEvent.showToast(this)
         }
 
-        viewModel.storyModel.observe(this) {
-            binding.storyTitle.text = it.persianName
-            loadImageBitmap(context = applicationContext, hash = it.previewImage) { bitmap ->
-                binding.playerView.defaultArtwork = bitmap.toDrawable(resources = resources)
+        viewModel.storyModel.observe(this) { storyModel ->
+            binding.title.text = storyModel.persianName
+            val picture = storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.coverImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
+            if (storyModel.imagesGallery.isNullOrEmpty()) {
+                storyModel.coverImage?.let { image ->
+                    val imageList = listOf(image)
+                    binding.slider.removeAllViews()
+                    binding.slider.addSlides(
+                        imageList.map {
+                            Slide(createImageUrlFromHash(image))
+                        }
+                    )
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(binding.slider)
+                    binding.slider.unFade()
+                }
+            } else {
+                val slides = storyModel.imagesGallery
+                binding.slider.removeAllViews()
+                binding.slider.addSlides(
+                    slides.map { imageHash ->
+                        Slide(createImageUrlFromHash(imageHash))
+                    }
+                )
+                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                    .playOn(binding.slider)
+                binding.slider.unFade()
+
             }
         }
 
@@ -171,6 +207,13 @@ class StoryPlaybackActivity : BaseActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        binding.blurView.apply {
+            applyBlur(
+                context = this@StoryPlaybackActivity,
+                rootView = binding.root,
+                autoUpdate = false
+            )
+        }
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -181,6 +224,22 @@ class StoryPlaybackActivity : BaseActivity() {
         )
         binding.back.setStoryClickListener {
             onBackPressed()
+        }
+        binding.showSentence.setOnClickListener {
+            // TODO:  
+        }
+        binding.showInfo.setOnClickListener {
+            // TODO:  
+        }
+        binding.slider.setOnPageChanged {
+            // TODO:
+//            viewModel.handleSliderPageChanged(currentPlayerPosition)
+        }
+        binding.slider.setItemClickListener { adapterView, view, i, l ->
+            toggleShowingItems()
+        }
+        binding.slider.setOnViewPagerClicked {
+            toggleShowingItems()
         }
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -197,6 +256,49 @@ class StoryPlaybackActivity : BaseActivity() {
         }
     }
 
+    private fun toggleShowingItems(forceShowingControllers: Boolean? = null) {
+        val showControllers = forceShowingControllers ?: !isShowingControllers
+        resizeSlider(showControllers.not())
+        isShowingControllers = showControllers
+        binding.title.visibleOrInvisible(showControllers)
+        binding.back.visibleOrInvisible(showControllers)
+        binding.showSentence.visibleOrInvisible(showControllers && viewModel.hasStorySentence())
+        binding.showInfo.visibleOrInvisible(showControllers && viewModel.hasStoryInfo())
+        binding.playerView.apply {
+            if (showControllers) {
+                showController()
+            } else {
+                hideController()
+            }
+        }
+        removeSystemUi(window)
+        if (showControllers) {
+            updateControllersShowingTimeout()
+        }
+    }
+
+    private fun resizeSlider(scale: Boolean) {
+        val scaleX = if (scale) 1.2f else 1f
+        val scaleY = if (scale) 1.2f else 1f
+        binding.slider.apply {
+            pivotX = width / 2f
+            pivotY = height / 2f
+            binding.slider.animate().scaleX(scaleX).scaleY(scaleY)
+        }
+    }
+
+    private var sliderHidingJob: Job? = null
+
+    private fun updateControllersShowingTimeout() {
+        if (sliderHidingJob?.isActive == true) {
+            sliderHidingJob?.cancel()
+        }
+        sliderHidingJob = lifecycleScope.launch {
+            delay(10.seconds)
+            toggleShowingItems(forceShowingControllers = false)
+        }
+    }
+
     private suspend fun initializeController() {
         controllerFuture = MediaController.Builder(
             this,
@@ -205,8 +307,16 @@ class StoryPlaybackActivity : BaseActivity() {
         controller = controllerFuture.await()
     }
 
+    @OptIn(UnstableApi::class)
     private fun setupPlayer() {
         binding.playerView.player = controller
+        binding.playerView.controllerAutoShow = false
+        binding.playerView.controllerHideOnTouch = false
+        binding.playerView.controllerShowTimeoutMs = 0
+        binding.playerView.showController()
+        binding.playerView.videoSurfaceView?.apply {
+            visibility = View.GONE
+        }
         binding.playerView.player.apply {
             val fastForwardButton = findViewById<ImageButton>(R.id.exo_ffwd_custom)
             val rewindButton = findViewById<ImageButton>(R.id.exo_rew_custom)
@@ -226,7 +336,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
-
         if (viewModel.storyIdNotSet()) {
             getStoryId(controller.currentMediaItem)
         }
@@ -326,7 +435,6 @@ class StoryPlaybackActivity : BaseActivity() {
         } ?: run {
             controller.setMediaItem(mediaItem)
         }
-
         controller.prepare()
         controller.play()
     }
@@ -375,7 +483,7 @@ class StoryPlaybackActivity : BaseActivity() {
             context?.let {
                 val intent = Intent(context, StoryPlaybackActivity::class.java)
 
-                intent.putExtra(STORY_ID, 47203813L)
+                intent.putExtra(STORY_ID, entityId)
                 it.startActivity(intent)
             }
         }

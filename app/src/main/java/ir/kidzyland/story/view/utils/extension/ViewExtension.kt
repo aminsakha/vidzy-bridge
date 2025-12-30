@@ -45,6 +45,13 @@ fun View.gone() {
     }
 }
 
+fun View.visibleOrInvisible(isVisible: Boolean) {
+    try {
+        this.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+    } catch (e: Exception) {
+    }
+}
+
 fun View.isVisible(): Boolean = this.visibility == View.VISIBLE
 
 fun View.fade() {

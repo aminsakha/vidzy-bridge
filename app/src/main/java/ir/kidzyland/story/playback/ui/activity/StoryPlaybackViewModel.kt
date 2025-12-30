@@ -47,7 +47,6 @@ class StoryPlaybackViewModel @Inject constructor(
     private val _audioFilePath = MutableStateFlow("")
     val audioFilePath: StateFlow<String> = _audioFilePath
 
-
     private var hlsLinkLoadingStartTime: Long = 0
 
     fun setStoryModel(storyModel: StoryModel) {
@@ -78,7 +77,6 @@ class StoryPlaybackViewModel @Inject constructor(
             }
         }
     }
-
 
     fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
@@ -159,6 +157,30 @@ class StoryPlaybackViewModel @Inject constructor(
     }
 
     fun storyIdNotSet(): Boolean = storyId == IS_NOT_SET
+
+    fun hasStorySentence(): Boolean {
+        return storyModel.value?.text.isNullOrEmpty().not()
+    }
+
+    fun hasStoryInfo(): Boolean {
+
+        val infoList = storyModel.value?.let { storyModel ->
+            arrayListOf(
+                storyModel.author,
+                storyModel.editor,
+                storyModel.translator,
+                storyModel.illustrator,
+                storyModel.soundDesigner,
+                storyModel.aboutStory
+            )
+        } ?: emptyList()
+
+        for (info in infoList)
+            if (!info.isNullOrEmpty())
+                return true
+
+        return false
+    }
 
 
     companion object {

@@ -90,5 +90,4 @@
         app:layout_constraintStart_toEndOf="@id/exo_progress"
         app:layout_constraintTop_toTopOf="@id/exo_rew_custom" />
 
-
 </androidx.constraintlayout.widget.ConstraintLayout>
