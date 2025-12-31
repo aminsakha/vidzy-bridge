@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 @HiltViewModel
 class StoryPlaybackViewModel @Inject constructor(
@@ -32,7 +34,7 @@ class StoryPlaybackViewModel @Inject constructor(
     private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
     private var eventManager: EventManager,
 ) : BaseViewModel() {
-    var storyId = IS_NOT_SET
+    var storyId = NOT_SET
         set(value) {
             field = value
             if (storyModel.value == null) {
@@ -46,6 +48,13 @@ class StoryPlaybackViewModel @Inject constructor(
 
     private val _audioFilePath = MutableStateFlow("")
     val audioFilePath: StateFlow<String> = _audioFilePath
+
+    private val _sliderNewPosition = MutableLiveData<Int>()
+    val sliderNewPosition: LiveData<Int> = _sliderNewPosition
+
+
+    private val userSlidingPeriod = storyRepositoryUseCase.getUserChangedSliderTimerCount() * 1_000L
+    private var sliderLastPositionChangeTime = NOT_SET
 
     private var hlsLinkLoadingStartTime: Long = 0
 
@@ -140,6 +149,34 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
+    fun checkSliderNewPosition(
+        currentSliderPosition: Int,
+        mediaDuration: Long,
+        currentPlayerPosition: Long,
+    ) {
+        val lastSliderChangePeriod = System.currentTimeMillis() - sliderLastPositionChangeTime
+
+        val sliderSize = storyModel.value?.imagesGallery?.size ?: 1
+        val mediaPartsDuration = mediaDuration / sliderSize
+
+        val mediaSlidingPeriod = mediaPartsDuration.minus(
+            5.seconds.toLong(DurationUnit.SECONDS)
+        )
+        val bool = lastSliderChangePeriod < userSlidingPeriod
+        Log.d(TAG, "checkSliderNewPosition: userSlidingPeriodPast = $bool, lastSliderChangePeriod = $lastSliderChangePeriod, userSlidingPeriod = $userSlidingPeriod")
+        if (bool
+            && lastSliderChangePeriod <= mediaSlidingPeriod
+        ) {
+            return
+        }
+
+        val newSliderPosition = (currentPlayerPosition / mediaPartsDuration).toInt()
+        if (currentSliderPosition != newSliderPosition && newSliderPosition <= sliderSize && newSliderPosition >= 0) {
+            _sliderNewPosition.value = newSliderPosition
+        }
+
+    }
+
     private fun sendStoryRegisterDurationEvent() {
         if (hlsLinkLoadingStartTime != 0L) {
             val duration = calculateSpendTime(hlsLinkLoadingStartTime)
@@ -156,7 +193,7 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
-    fun storyIdNotSet(): Boolean = storyId == IS_NOT_SET
+    fun storyIdNotSet(): Boolean = storyId == NOT_SET
 
     fun hasStorySentence(): Boolean {
         return storyModel.value?.text.isNullOrEmpty().not()
@@ -182,9 +219,13 @@ class StoryPlaybackViewModel @Inject constructor(
         return false
     }
 
+    fun sliderPageChanged() {
+        sliderLastPositionChangeTime = System.currentTimeMillis()
+
+    }
 
     companion object {
         private const val TAG = "StoryPlaybackViewModel"
-        private const val IS_NOT_SET = -1L
+        private const val NOT_SET = -1L
     }
 }

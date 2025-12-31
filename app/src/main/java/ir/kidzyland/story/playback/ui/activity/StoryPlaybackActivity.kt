@@ -66,32 +66,23 @@ import kotlin.time.Duration.Companion.seconds
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
     private lateinit var binding: ActivityStoryPlaybackBinding
+    private val viewModel: StoryPlaybackViewModel by viewModels()
     private lateinit var controllerFuture: ListenableFuture<MediaController>
     private lateinit var controller: MediaController
-    private val viewModel: StoryPlaybackViewModel by viewModels()
-
+    var sliderPositionCheckJob: Job? = null
+    private var controllerShowingJob: Job? = null
     private var isShowingControllers = true
 
     override fun activityName(): String = this.javaClass.simpleName
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntentData()
-
         binding = ActivityStoryPlaybackBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         initViews()
         initObservers()
-    }
-
-    fun handleBackPressed() {
-        if (isTaskRoot) {
-            startActivity(Intent(this, HomeActivity::class.java))
-        }
-        finish()
     }
 
     override fun onResume() {
@@ -101,90 +92,6 @@ class StoryPlaybackActivity : BaseActivity() {
             MusicManager.getInstance().pauseMusic()
         }
     }
-
-    @OptIn(UnstableApi::class)
-    private fun initObservers() {
-        viewModel.loading.observe(this) { isLoading ->
-            binding.loadingRoot.visibility = if (isLoading) View.VISIBLE else View.GONE
-            binding.loading.changeState(isLoading)
-            if (!isLoading) removeSystemUi(window)
-        }
-
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
-
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
-
-        viewModel.storyModel.observe(this) { storyModel ->
-            binding.title.text = storyModel.persianName
-            val picture = storyModel.previewImage
-            if (!picture.isNullOrEmpty()) {
-                binding.coverImage.loadStoryImage(createImageUrlFromHash(picture))
-            }
-            if (storyModel.imagesGallery.isNullOrEmpty()) {
-                storyModel.coverImage?.let { image ->
-                    val imageList = listOf(image)
-                    binding.slider.removeAllViews()
-                    binding.slider.addSlides(
-                        imageList.map {
-                            Slide(createImageUrlFromHash(image))
-                        }
-                    )
-                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                        .playOn(binding.slider)
-                    binding.slider.unFade()
-                }
-            } else {
-                val slides = storyModel.imagesGallery
-                binding.slider.removeAllViews()
-                binding.slider.addSlides(
-                    slides.map { imageHash ->
-                        Slide(createImageUrlFromHash(imageHash))
-                    }
-                )
-                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                    .playOn(binding.slider)
-                binding.slider.unFade()
-
-            }
-        }
-
-        viewModel.notLoggedIn.observe(this) {
-            if (it)
-                showLoginActivity(
-                    showToast = true,
-                    notLoginText = getString(R.string.error_not_login_open_story),
-                    finish = true,
-                )
-        }
-        lifecycleScope.launch {
-            viewModel.hlsLinkState.collect {
-                if (it.isBlank()) {
-                    return@collect
-                }
-                val builder = MediaItem.Builder()
-                    .setUri(it)
-                    .setMimeType(MimeTypes.APPLICATION_M3U8)
-                preparePlayer(builder)
-
-
-            }
-        }
-        lifecycleScope.launch {
-            viewModel.audioFilePath.collect {
-                if (it.isBlank()) {
-                    return@collect
-                }
-                val mediaItemBuilder = MediaItem.Builder().setUri(it)
-                preparePlayer(mediaItemBuilder)
-            }
-        }
-
-    }
-
 
     private fun handleIntentData() {
         intent?.extras?.apply {
@@ -232,14 +139,14 @@ class StoryPlaybackActivity : BaseActivity() {
             // TODO:  
         }
         binding.slider.setOnPageChanged {
-            // TODO:
-//            viewModel.handleSliderPageChanged(currentPlayerPosition)
+            viewModel.sliderPageChanged()
+            toggleShowingControllingItems(showingControllersByForce = false)
         }
-        binding.slider.setItemClickListener { adapterView, view, i, l ->
-            toggleShowingItems()
+        binding.slider.setItemClickListener { _, _, _, _ ->
+            toggleShowingControllingItems()
         }
         binding.slider.setOnViewPagerClicked {
-            toggleShowingItems()
+            toggleShowingControllingItems()
         }
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -254,10 +161,12 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
+
     }
 
-    private fun toggleShowingItems(forceShowingControllers: Boolean? = null) {
-        val showControllers = forceShowingControllers ?: !isShowingControllers
+    @OptIn(UnstableApi::class)
+    private fun toggleShowingControllingItems(showingControllersByForce: Boolean? = null) {
+        val showControllers = showingControllersByForce ?: !isShowingControllers
         resizeSlider(showControllers.not())
         isShowingControllers = showControllers
         binding.title.visibleOrInvisible(showControllers)
@@ -287,15 +196,29 @@ class StoryPlaybackActivity : BaseActivity() {
         }
     }
 
-    private var sliderHidingJob: Job? = null
+    fun checkSliderNewPosition() {
+        sliderPositionCheckJob?.cancel()
+        sliderPositionCheckJob = lifecycleScope.launch {
+            while (true) {
+                if (binding.playerView.player?.isPlaying == true) {
+                    viewModel.checkSliderNewPosition(
+                        currentSliderPosition = binding.slider.getCurrentPosition(),
+                        mediaDuration = binding.playerView.player?.duration ?: 0,
+                        currentPlayerPosition = binding.playerView.player?.currentPosition ?: 0
+                    )
+                }
+                delay(1.seconds)
+            }
+        }
+    }
 
     private fun updateControllersShowingTimeout() {
-        if (sliderHidingJob?.isActive == true) {
-            sliderHidingJob?.cancel()
+        if (controllerShowingJob?.isActive == true) {
+            controllerShowingJob?.cancel()
         }
-        sliderHidingJob = lifecycleScope.launch {
+        controllerShowingJob = lifecycleScope.launch {
             delay(10.seconds)
-            toggleShowingItems(forceShowingControllers = false)
+            toggleShowingControllingItems(showingControllersByForce = false)
         }
     }
 
@@ -341,44 +264,6 @@ class StoryPlaybackActivity : BaseActivity() {
         }
     }
 
-    private fun addControllerListener() {
-        controller.addListener(
-            object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    /**
-                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING}, {@link #STATE_READY} or
-                     * {@link #STATE_ENDED}.
-                     */
-                    Log.d(
-                        TAG,
-                        "onPlaybackStateChanged() called with: playbackState = $playbackState"
-                    )
-                    super.onPlaybackStateChanged(playbackState)
-                }
-
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    Log.d(TAG, "onIsPlayingChanged() called with: isPlaying = $isPlaying")
-                    super.onIsPlayingChanged(isPlaying)
-                }
-
-                override fun onEvents(player: Player, events: Player.Events) {
-                    if (events.contains(EVENT_TRACKS_CHANGED)) {
-                        Log.d(TAG, "onEvents: EVENT_TRACKS_CHANGED")
-                    }
-                    if (events.contains(EVENT_TIMELINE_CHANGED)) {
-                        Log.d(TAG, "onEvents: EVENT_TIMELINE_CHANGED")
-                    }
-                    if (events.contains(EVENT_MEDIA_METADATA_CHANGED)) {
-                        Log.d(TAG, "onEvents: EVENT_MEDIA_METADATA_CHANGED")
-                    }
-                    if (events.contains(EVENT_MEDIA_ITEM_TRANSITION)) {
-                        Log.d(TAG, "onEvents: EVENT_MEDIA_ITEM_TRANSITION")
-                    }
-                }
-            }
-        )
-    }
-
     private fun getStoryId(currentMediaItem: MediaItem?) {
         currentMediaItem?.mediaMetadata?.extras?.let {
             if (it.containsKey(STORY_ID)) {
@@ -389,10 +274,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
-    }
-
-    private fun releaseController() {
-        MediaController.releaseFuture(controllerFuture)
     }
 
     @OptIn(UnstableApi::class)
@@ -456,6 +337,143 @@ class StoryPlaybackActivity : BaseActivity() {
         return artworkUri
     }
 
+    private fun addControllerListener() {
+        controller.addListener(
+            object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    /**
+                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING}, {@link #STATE_READY} or
+                     * {@link #STATE_ENDED}.
+                     */
+                    Log.d(
+                        TAG,
+                        "onPlaybackStateChanged() called with: playbackState = $playbackState"
+                    )
+                    super.onPlaybackStateChanged(playbackState)
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    Log.d(TAG, "onIsPlayingChanged() called with: isPlaying = $isPlaying")
+                    super.onIsPlayingChanged(isPlaying)
+                }
+
+                override fun onEvents(player: Player, events: Player.Events) {
+                    if (events.contains(EVENT_TRACKS_CHANGED)) {
+                        Log.d(TAG, "onEvents: EVENT_TRACKS_CHANGED")
+                    }
+                    if (events.contains(EVENT_TIMELINE_CHANGED)) {
+                        Log.d(TAG, "onEvents: EVENT_TIMELINE_CHANGED")
+                    }
+                    if (events.contains(EVENT_MEDIA_METADATA_CHANGED)) {
+                        Log.d(TAG, "onEvents: EVENT_MEDIA_METADATA_CHANGED")
+                    }
+                    if (events.contains(EVENT_MEDIA_ITEM_TRANSITION)) {
+                        Log.d(TAG, "onEvents: EVENT_MEDIA_ITEM_TRANSITION")
+                    }
+                }
+            }
+        )
+    }
+
+    private fun releaseController() {
+        MediaController.releaseFuture(controllerFuture)
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun initObservers() {
+        viewModel.loading.observe(this) { isLoading ->
+            binding.loadingRoot.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.loading.changeState(isLoading)
+            if (!isLoading) removeSystemUi(window)
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.storyModel.observe(this) { storyModel ->
+            binding.title.text = storyModel.persianName
+            val picture = storyModel.previewImage
+            if (!picture.isNullOrEmpty()) {
+                binding.coverImage.loadStoryImage(createImageUrlFromHash(picture))
+            }
+            if (storyModel.imagesGallery.isNullOrEmpty()) {
+                storyModel.coverImage?.let { image ->
+                    val imageList = listOf(image)
+                    binding.slider.removeAllViews()
+                    binding.slider.addSlides(
+                        imageList.map {
+                            Slide(createImageUrlFromHash(image))
+                        }
+                    )
+                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                        .playOn(binding.slider)
+                    binding.slider.unFade()
+                }
+            } else {
+                val slides = storyModel.imagesGallery
+                binding.slider.removeAllViews()
+                binding.slider.addSlides(
+                    slides.map { imageHash ->
+                        Slide(createImageUrlFromHash(imageHash))
+                    }
+                )
+                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+                    .playOn(binding.slider)
+                binding.slider.unFade()
+
+                checkSliderNewPosition()
+            }
+            viewModel.sliderPageChanged()
+        }
+
+        viewModel.sliderNewPosition.observe(this) {
+            binding.slider.slide(it)
+        }
+
+
+        viewModel.notLoggedIn.observe(this) {
+            if (it)
+                showLoginActivity(
+                    showToast = true,
+                    notLoginText = getString(R.string.error_not_login_open_story),
+                    finish = true,
+                )
+        }
+        lifecycleScope.launch {
+            viewModel.hlsLinkState.collect {
+                if (it.isBlank()) {
+                    return@collect
+                }
+                val mediaItemBuilder = MediaItem.Builder()
+                    .setUri(it)
+                    .setMimeType(MimeTypes.APPLICATION_M3U8)
+                preparePlayer(mediaItemBuilder)
+            }
+        }
+        lifecycleScope.launch {
+            viewModel.audioFilePath.collect {
+                if (it.isBlank()) {
+                    return@collect
+                }
+                val mediaItemBuilder = MediaItem.Builder().setUri(it)
+                preparePlayer(mediaItemBuilder)
+            }
+        }
+
+    }
+
+    fun handleBackPressed() {
+        if (isTaskRoot) {
+            startActivity(Intent(this, HomeActivity::class.java))
+        }
+        finish()
+    }
+
     fun removeSystemUi(window: Window) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).let { controller ->
@@ -464,7 +482,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
-
 
     companion object {
         const val TAG = "StoryPlaybackActivity"
