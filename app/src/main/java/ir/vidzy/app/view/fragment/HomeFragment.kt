@@ -6,6 +6,7 @@ import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -13,6 +14,7 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -26,8 +28,6 @@ import ir.vidzy.app.model.EmptyStateCause
 import ir.vidzy.app.model.HomeGroupModel
 import ir.vidzy.app.model.HomeModel
 import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.extension.RQ_SPEECH_REC
-import ir.vidzy.app.util.extension.askSpeechInput
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.fade
@@ -329,9 +329,7 @@ class HomeFragment : BaseFragment() {
 
         searchBox.voiceSearchIcon.setVidzyClickListener {
             activity?.hideKeyboard(searchBox.searchVideoEditText)
-
-            activity?.askSpeechInput()
-
+            askSpeechInput()
         }
 
         searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
@@ -648,20 +646,42 @@ class HomeFragment : BaseFragment() {
         }
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-
-
-        if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
-            val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-            res?.get(0).toString()
-            res?.get(0)?.let {
-                binding.searchBox.searchVideoEditText.setText(it)
-                searchedAdapter?.clear()
-                viewModel.searchTheWord(it, "voice")
+    fun askSpeechInput() {
+        if (!SpeechRecognizer.isRecognitionAvailable(requireContext())) {
+            Toaster.message(
+                requireContext(),
+                getString(R.string.voice_detection_not_active)
+            )
+        } else {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
+                putExtra(
+                    RecognizerIntent.EXTRA_PROMPT,
+                    getString(R.string.voice_detection_video_name)
+                )
             }
+
+            speechLauncher.launch(intent)
         }
     }
 
+
+    private val speechLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val res = result.data
+                    ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+
+                res?.firstOrNull()?.let {
+                    binding.searchBox.searchVideoEditText.setText(it)
+                    searchedAdapter?.clear()
+                    viewModel.searchTheWord(it, "voice")
+                }
+            }
+        }
 
 }

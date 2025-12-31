@@ -129,8 +129,10 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     private fun initView() = with(binding) {
 
         btnNextQuestion.setVidzyClickListener {
+            val lastAnswerData =
+                if (userAnswer != null) mutableListOf(userAnswer!!) else userSelectedAnswers
             when {
-                isLastQuestion?.value == true -> onRegisterQuestionClick?.invoke(userSelectedAnswers)
+                isLastQuestion?.value == true -> onRegisterQuestionClick?.invoke(lastAnswerData)
                 userAnswer != null -> onNextQuestionClick?.invoke(mutableListOf(userAnswer!!))
                 userSelectedAnswers.isNotEmpty() -> onNextQuestionClick?.invoke(userSelectedAnswers)
             }

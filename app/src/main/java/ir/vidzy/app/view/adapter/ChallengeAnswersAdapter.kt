@@ -18,7 +18,7 @@ import ir.vidzy.app.util.extension.bindImageUrl
 
 class ChallengeAnswersAdapter(
     items: MutableList<FormOptionModel>,
-    private val maxSelection: Int = 3,
+    private val maxSelection: Int = 4,
     private val onItemSelected: (String) -> Unit,
     private val onRemoveItem: ((String) -> Unit)? = null
 ) : BaseRecyclerAdapter<FormOptionModel, RecyclerView.ViewHolder>(items) {
