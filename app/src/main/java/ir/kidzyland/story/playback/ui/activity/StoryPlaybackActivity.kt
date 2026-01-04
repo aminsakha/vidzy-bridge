@@ -30,9 +30,11 @@ import androidx.media3.common.Player.EVENT_MEDIA_ITEM_TRANSITION
 import androidx.media3.common.Player.EVENT_MEDIA_METADATA_CHANGED
 import androidx.media3.common.Player.EVENT_TIMELINE_CHANGED
 import androidx.media3.common.Player.EVENT_TRACKS_CHANGED
+import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.common.util.concurrent.ListenableFuture
@@ -45,12 +47,16 @@ import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
+import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
+import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.applyBlur
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadBitmap
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
 import kotlinx.coroutines.Job
@@ -79,7 +85,9 @@ class StoryPlaybackActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         handleIntentData()
+
         binding = ActivityStoryPlaybackBinding.inflate(layoutInflater)
         setContentView(binding.root)
         initViews()
@@ -140,7 +148,7 @@ class StoryPlaybackActivity : BaseActivity() {
         }
         binding.slider.setOnPageChanged {
             viewModel.sliderPageChanged()
-            toggleShowingControllingItems(showingControllersByForce = false)
+            toggleShowingControllingItems(forceVisibility = false)
         }
         binding.slider.setItemClickListener { _, _, _, _ ->
             toggleShowingControllingItems()
@@ -148,10 +156,12 @@ class StoryPlaybackActivity : BaseActivity() {
         binding.slider.setOnViewPagerClicked {
             toggleShowingControllingItems()
         }
+        initSuggestionsView()
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 try {
                     initializeController()
+                    retrieveEntityIdFromControllerIfAvailable()
                     initObservers()
                     setupPlayer()
                     addControllerListener()
@@ -165,9 +175,40 @@ class StoryPlaybackActivity : BaseActivity() {
 
     }
 
+    private fun retrieveEntityIdFromControllerIfAvailable() {
+        if (viewModel.isStoryIdNotSet() && controller != null) {
+            getStoryId(controller?.currentMediaItem)?.let {
+                if (viewModel.storyEntityId != it) {
+                    viewModel.storyEntityId = it
+                }
+            }
+        }
+    }
+
+    private fun initSuggestionsView() = with(binding) {
+        closeSuggestion.setOnClickListener {
+            finish()
+        }
+        repeatBackground.setOnClickListener {
+            viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+            controller?.seekTo(0)
+            controller?.play()
+        }
+        val rowCount = resources.getInteger(R.integer.suggested_story_row_count)
+        val layoutManager = RtlGridLayoutManager(this@StoryPlaybackActivity, rowCount)
+        suggestionsList.layoutManager = layoutManager
+        suggestionsList.itemAnimator = DefaultItemAnimator()
+        suggestionsList.setHasFixedSize(true)
+        suggestionsList.adapter =
+            SuggestedStoryAdapter(arrayListOf(), onClick = { story ->
+                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+                viewModel.setStoryModel(story)
+            })
+    }
+
     @OptIn(UnstableApi::class)
-    private fun toggleShowingControllingItems(showingControllersByForce: Boolean? = null) {
-        val showControllers = showingControllersByForce ?: !isShowingControllers
+    private fun toggleShowingControllingItems(forceVisibility: Boolean? = null) {
+        val showControllers = forceVisibility ?: !isShowingControllers
         resizeSlider(showControllers.not())
         isShowingControllers = showControllers
         binding.title.visibleOrInvisible(showControllers)
@@ -219,7 +260,7 @@ class StoryPlaybackActivity : BaseActivity() {
         }
         controllerShowingJob = lifecycleScope.launch {
             delay(10.seconds)
-            toggleShowingControllingItems(showingControllersByForce = false)
+            toggleShowingControllingItems(forceVisibility = false)
         }
     }
 
@@ -260,19 +301,14 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
-        if (viewModel.storyIdNotSet()) {
-            getStoryId(controller?.currentMediaItem)
-        }
     }
 
-    private fun getStoryId(currentMediaItem: MediaItem?) {
-        currentMediaItem?.mediaMetadata?.extras?.let {
+    private fun getStoryId(currentMediaItem: MediaItem?): Long? {
+        return currentMediaItem?.mediaMetadata?.extras?.let {
             if (it.containsKey(STORY_ID)) {
-                it.getLong(STORY_ID).let { storyId ->
-                    if (viewModel.storyEntityId != storyId) {
-                        viewModel.storyEntityId = storyId
-                    }
-                }
+                it.getLong(STORY_ID)
+            } else {
+                null
             }
         }
     }
@@ -290,8 +326,11 @@ class StoryPlaybackActivity : BaseActivity() {
             story = viewModel.storyModel.value,
         )
         controller?.setMediaItem(mediaItem)
+        controller?.playWhenReady = false
         controller?.prepare()
-        controller?.play()
+        if (viewModel.playbackState.value != StoryPlaybackState.Suggestions) {
+            controller?.play()
+        }
     }
 
     private fun createMediaItem(
@@ -305,27 +344,28 @@ class StoryPlaybackActivity : BaseActivity() {
         return mediaItem
     }
 
-    private fun createMediaMetadata(story: StoryModel?): MediaMetadata = MediaMetadata.Builder().apply {
-        setTitle(story?.persianName)
-        setArtist(story?.author)
-        setAlbumTitle(story?.collectionPersianName)
-        setDescription(story?.aboutStory)
-        setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
-        story?.previewImage?.let { image ->
-            runBlocking {
-                val artworkUri = createArtworkUri(
-                    storyEntityId = story.entityId,
-                    bitmapProvider = {
-                        loadBitmap(
-                            context = applicationContext,
-                            hash = image
-                        )
-                    }
-                )
-                setArtworkUri(artworkUri)
+    private fun createMediaMetadata(story: StoryModel?): MediaMetadata =
+        MediaMetadata.Builder().apply {
+            setTitle(story?.persianName)
+            setArtist(story?.author)
+            setAlbumTitle(story?.collectionPersianName)
+            setDescription(story?.aboutStory)
+            setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
+            story?.previewImage?.let { image ->
+                runBlocking {
+                    val artworkUri = createArtworkUri(
+                        storyEntityId = story.entityId,
+                        bitmapProvider = {
+                            loadBitmap(
+                                context = applicationContext,
+                                hash = image
+                            )
+                        }
+                    )
+                    setArtworkUri(artworkUri)
+                }
             }
-        }
-    }.build()
+        }.build()
 
     private suspend fun createArtworkUri(
         storyEntityId: Long,
@@ -356,6 +396,9 @@ class StoryPlaybackActivity : BaseActivity() {
                         TAG,
                         "onPlaybackStateChanged() called with: playbackState = $playbackState"
                     )
+                    if (playbackState == STATE_ENDED) {
+                        viewModel.showSuggestionsIfAvailable()
+                    }
                     super.onPlaybackStateChanged(playbackState)
                 }
 
@@ -450,6 +493,48 @@ class StoryPlaybackActivity : BaseActivity() {
                     finish = true,
                 )
         }
+
+        viewModel.playbackState.observe(this) {
+            binding.suggestionsRoot.gone()
+            toggleShowingControllingItems(forceVisibility = false)
+            var fadeInTarget: View? = null
+            // TODO: find previous state
+            var fadeOutTarget: View? = null
+
+            when (it) {
+                StoryPlaybackState.Playing -> {
+                    toggleShowingControllingItems(forceVisibility = true)
+                }
+
+                StoryPlaybackState.Suggestions -> {
+                    setDataToSuggestedView()
+                    fadeInTarget = binding.suggestionsRoot
+                    binding.suggestionsRoot.show()
+                }
+
+                StoryPlaybackState.Info -> {
+
+                }
+
+                StoryPlaybackState.Sentence -> {
+
+                }
+            }
+
+
+            try {
+                fadeInTarget?.let {
+                    YoYo.with(Techniques.FadeInUp).duration(500)
+                        .playOn(fadeInTarget)
+                }
+                fadeOutTarget?.let {
+                    YoYo.with(Techniques.FadeOutDown).duration(500)
+                        .playOn(fadeOutTarget)
+                }
+            } catch (e: Exception) {
+            }
+            removeSystemUi(window)
+        }
         lifecycleScope.launch {
             viewModel.hlsLinkState.collect {
                 if (it.isBlank()) {
@@ -472,6 +557,15 @@ class StoryPlaybackActivity : BaseActivity() {
         }
 
     }
+
+
+    private fun setDataToSuggestedView() {
+        binding.suggestionsList.adapter?.let {
+            (it as SuggestedStoryAdapter).clear()
+            it.addAll(viewModel.storySuggestions)
+        }
+    }
+
 
     fun handleBackPressed() {
         if (isTaskRoot) {

@@ -43,15 +43,22 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     private val _storyModel = MutableLiveData<StoryModel>()
     val storyModel: LiveData<StoryModel> = _storyModel
+
     private val _hlsLinkState = MutableStateFlow("")
     val hlsLinkState: StateFlow<String> = _hlsLinkState
 
     private val _audioFilePath = MutableStateFlow("")
     val audioFilePath: StateFlow<String> = _audioFilePath
 
+    private val _storySuggestions: MutableList<StoryModel> = mutableListOf()
+    val storySuggestions: List<StoryModel> = _storySuggestions
+
+    private val _playbackState: MutableLiveData<StoryPlaybackState> =
+        MutableLiveData(StoryPlaybackState.Playing)
+    val playbackState: LiveData<StoryPlaybackState> = _playbackState
+
     private val _sliderNewPosition = MutableLiveData<Int>()
     val sliderNewPosition: LiveData<Int> = _sliderNewPosition
-
 
     private val userSlidingPeriod = storyRepositoryUseCase.getUserChangedSliderTimerCount() * 1_000L
     private var sliderLastPositionChangeTime = NOT_SET
@@ -61,13 +68,23 @@ class StoryPlaybackViewModel @Inject constructor(
     fun setStoryModel(storyModel: StoryModel) {
         _storyModel.value = storyModel
         this.storyEntityId = storyModel.entityId
+        loadRequiredData(storyModel)
+    }
 
+    private fun loadRequiredData(storyModel: StoryModel) = viewModelScope.launch {
         val file = storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
         if (file?.exists() == true) {
             _audioFilePath.value = file.absolutePath
+            loadStorySuggestions()
+
         } else {
             loadHlsLink(storyEntityId)
+            loadStorySuggestions()
         }
+    }
+
+    fun changePlaybackState(mode: StoryPlaybackState) {
+        _playbackState.value = mode
     }
 
     fun loadStory() {
@@ -87,64 +104,77 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
-    fun loadHlsLink(storyId: Long) {
+    suspend fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
-        viewModelScope.launch {
-            startLoading()
-            when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
-                is Success -> {
-                    stopLoading()
-                    sendStoryRegisterDurationEvent()
-                    Log.d(TAG, "m3U8Link = ${result.data}")
-                    _hlsLinkState.value = result.data.m3U8Link
-                }
+        startLoading()
+        when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
+            is Success -> {
+                stopLoading()
+                sendStoryRegisterDurationEvent()
+                Log.d(TAG, "m3U8Link = ${result.data}")
+                _hlsLinkState.value = result.data.m3U8Link
+            }
 
-                is Result.Error -> {
-                    stopLoading()
-                    eventManager.registerStoryErrorEvent(
-                        storyId, storyModel.value?.persianName ?: ""
-                    )
-                    Log.d("HLS", result.error.toString())
+            is Result.Error -> {
+                stopLoading()
+                eventManager.registerStoryErrorEvent(
+                    storyId, storyModel.value?.persianName ?: ""
+                )
+                Log.d("HLS", result.error.toString())
 
-                    when (result.error) {
-                        Error.EmptyResult -> {
-                            Log.d(
-                                "NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
-                            )
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                            stopLoading()
-                        }
+                when (result.error) {
+                    Error.EmptyResult -> {
+                        Log.d(
+                            "NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
+                        )
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_unknown_error)
+                        )
+                        stopLoading()
+                    }
 
-                        Error.NotFound -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_source_error_not_found)
-                            )
-                            stopLoading()
-                        }
+                    Error.NotFound -> {
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_source_error_not_found)
+                        )
+                        stopLoading()
+                    }
 
-                        Error.Internet -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                            stopLoading()
-                        }
+                    Error.Internet -> {
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_unknown_error)
+                        )
+                        stopLoading()
+                    }
 
-                        is Error.ServerError,
-                        Error.NotLoggedIn -> {
-                            handleError(error = result.error)
-                            stopLoading()
-                        }
+                    is Error.ServerError,
+                    Error.NotLoggedIn -> {
+                        handleError(error = result.error)
+                        stopLoading()
+                    }
 
-                        else -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                            stopLoading()
-                        }
+                    else -> {
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_unknown_error)
+                        )
+                        stopLoading()
                     }
                 }
+            }
+        }
+    }
+
+    private suspend fun loadStorySuggestions() {
+        _storySuggestions.clear()
+        when (val result = storyRepositoryUseCase.getSuggestedStories(storyEntityId)) {
+            is Success -> {
+                if (result.data.isNotEmpty()) {
+                    _storySuggestions.addAll(result.data.map { it.toPresentation() })
+                }
+            }
+
+            is Result.Error -> {
+                handleError(result.error)
             }
         }
     }
@@ -163,7 +193,10 @@ class StoryPlaybackViewModel @Inject constructor(
             5.seconds.toLong(DurationUnit.SECONDS)
         )
         val bool = lastSliderChangePeriod < userSlidingPeriod
-        Log.d(TAG, "checkSliderNewPosition: userSlidingPeriodPast = $bool, lastSliderChangePeriod = $lastSliderChangePeriod, userSlidingPeriod = $userSlidingPeriod")
+        Log.d(
+            TAG,
+            "checkSliderNewPosition: userSlidingPeriodPast = $bool, lastSliderChangePeriod = $lastSliderChangePeriod, userSlidingPeriod = $userSlidingPeriod"
+        )
         if (bool
             && lastSliderChangePeriod <= mediaSlidingPeriod
         ) {
@@ -193,7 +226,7 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
-    fun storyIdNotSet(): Boolean = storyEntityId == NOT_SET
+    fun isStoryIdNotSet(): Boolean = storyEntityId == NOT_SET
 
     fun hasStorySentence(): Boolean {
         return storyModel.value?.text.isNullOrEmpty().not()
@@ -222,6 +255,12 @@ class StoryPlaybackViewModel @Inject constructor(
     fun sliderPageChanged() {
         sliderLastPositionChangeTime = System.currentTimeMillis()
 
+    }
+
+    fun showSuggestionsIfAvailable() {
+        if (storySuggestions.isNotEmpty()) {
+            changePlaybackState(StoryPlaybackState.Suggestions)
+        }
     }
 
     companion object {

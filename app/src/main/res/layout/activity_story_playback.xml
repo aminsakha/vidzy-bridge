@@ -46,7 +46,6 @@
         app:use_artwork="false"
         app:use_controller="true" />
 
-
     <ir.kidzygame.slider.ui.Slider
         android:id="@+id/slider"
         android:layout_width="0dp"
@@ -66,16 +65,20 @@
         app:layout_constraintTop_toTopOf="parent"
         app:loopSlides="true" />
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/suggestions_root"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/black_transparent_80"
+        android:clickable="true"
+        android:elevation="5dp"
+        android:focusable="true"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/close_suggestion"
@@ -92,19 +95,20 @@
 
 
         <View
+            android:id="@+id/repeat_background"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:background="@drawable/bg_accept_confirm_dialog"
             android:elevation="5dp"
-            app:layout_constraintBottom_toBottomOf="@id/repeat"
-            app:layout_constraintLeft_toLeftOf="@id/repeat"
+            app:layout_constraintBottom_toBottomOf="@id/repeat_icon"
+            app:layout_constraintLeft_toLeftOf="@id/repeat_icon"
             app:layout_constraintRight_toRightOf="@id/repeat_text"
-            app:layout_constraintTop_toTopOf="@id/repeat"
+            app:layout_constraintTop_toTopOf="@id/repeat_icon"
             app:layout_constraintWidth_percent=".25" />
 
 
         <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/repeat"
+            android:id="@+id/repeat_icon"
             style="@style/ExoMediaButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -135,10 +139,10 @@
             android:scrollbars="vertical"
             android:text="@string/activity_single_repeat"
             android:textColor="@color/white"
-            app:layout_constraintBottom_toBottomOf="@id/repeat"
+            app:layout_constraintBottom_toBottomOf="@id/repeat_icon"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="@id/repeat" />
+            app:layout_constraintTop_toTopOf="@id/repeat_icon" />
 
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -156,12 +160,12 @@
             android:scrollbars="vertical"
             android:text="@string/activity_single_suggested"
             android:textColor="@color/white"
-            app:layout_constraintRight_toRightOf="@id/suggestions"
-            app:layout_constraintTop_toBottomOf="@id/repeat" />
+            app:layout_constraintRight_toRightOf="@id/suggestions_list"
+            app:layout_constraintTop_toBottomOf="@id/repeat_icon" />
 
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/suggestions"
+            android:id="@+id/suggestions_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_xxLarge"
