@@ -54,7 +54,7 @@ class StoryPlaybackViewModel @Inject constructor(
     val storySuggestions: List<StoryModel> = _storySuggestions
 
     private val _playbackState: MutableLiveData<StoryPlaybackState> =
-        MutableLiveData(StoryPlaybackState.Playing)
+        MutableLiveData(StoryPlaybackState.Idle)
     val playbackState: LiveData<StoryPlaybackState> = _playbackState
 
     private val _sliderNewPosition = MutableLiveData<Int>()
@@ -229,6 +229,8 @@ class StoryPlaybackViewModel @Inject constructor(
     fun isStoryIdNotSet(): Boolean = storyEntityId == NOT_SET
 
     fun hasStorySentence(): Boolean {
+        // TODO:
+        return true
         return storyModel.value?.text.isNullOrEmpty().not()
     }
 
@@ -261,6 +263,53 @@ class StoryPlaybackViewModel @Inject constructor(
         if (storySuggestions.isNotEmpty()) {
             changePlaybackState(StoryPlaybackState.Suggestions)
         }
+    }
+
+    fun getStorySentence(): String {
+        // TODO: Story Sentence not yet implemented
+        return "Not yet implemented"
+    }
+
+    fun getStoryInfo(context: Context): String {
+        val storyModel = storyModel.value
+        var info = ""
+
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_author_name),
+            storyModel?.author
+        )
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_editor_name),
+            storyModel?.editor
+        )
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_translator_name),
+            storyModel?.translator
+        )
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_illustrator),
+            storyModel?.illustrator
+        )
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_soundDesigner),
+            storyModel?.soundDesigner
+        )
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_narrators),
+            storyModel?.narrators
+        )
+        info += checkAndAddInfo(
+            context.getString(R.string.single_activity_about_story),
+            storyModel?.aboutStory
+        )
+
+        return info
+    }
+
+    private fun checkAndAddInfo(title: String, component: String?): String {
+        return if (!component.isNullOrEmpty()) {
+            "$title$component\n"
+        } else ""
     }
 
     companion object {

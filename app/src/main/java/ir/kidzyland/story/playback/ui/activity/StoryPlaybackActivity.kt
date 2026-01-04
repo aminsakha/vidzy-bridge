@@ -79,6 +79,7 @@ class StoryPlaybackActivity : BaseActivity() {
     private var sliderPositionCheckJob: Job? = null
     private var controllerShowingJob: Job? = null
     private var isShowingControllers = true
+    private var currentPlaybackState: StoryPlaybackState = StoryPlaybackState.Idle
 
     override fun activityName(): String = this.javaClass.simpleName
 
@@ -138,13 +139,27 @@ class StoryPlaybackActivity : BaseActivity() {
             }
         )
         binding.back.setStoryClickListener {
-            onBackPressed()
+            if (viewModel.playbackState.value == StoryPlaybackState.Info
+                || viewModel.playbackState.value == StoryPlaybackState.Sentence
+            ) {
+                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+            } else {
+                onBackPressed()
+            }
         }
-        binding.showSentence.setOnClickListener {
-            // TODO:  
+        binding.showSentence.setStoryClickListener {
+            if (viewModel.playbackState.value == StoryPlaybackState.Sentence) {
+                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+            } else {
+                viewModel.changePlaybackState(mode = StoryPlaybackState.Sentence)
+            }
         }
-        binding.showInfo.setOnClickListener {
-            // TODO:  
+        binding.showInfo.setStoryClickListener {
+            if (viewModel.playbackState.value == StoryPlaybackState.Info) {
+                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+            } else {
+                viewModel.changePlaybackState(mode = StoryPlaybackState.Info)
+            }
         }
         binding.slider.setOnPageChanged {
             viewModel.sliderPageChanged()
@@ -329,6 +344,7 @@ class StoryPlaybackActivity : BaseActivity() {
         controller?.playWhenReady = false
         controller?.prepare()
         if (viewModel.playbackState.value != StoryPlaybackState.Suggestions) {
+            viewModel.changePlaybackState(StoryPlaybackState.Playing)
             controller?.play()
         }
     }
@@ -494,30 +510,47 @@ class StoryPlaybackActivity : BaseActivity() {
                 )
         }
 
-        viewModel.playbackState.observe(this) {
+        viewModel.playbackState.observe(this) { newPlaybackState ->
             binding.suggestionsRoot.gone()
+            binding.sentence.gone()
             toggleShowingControllingItems(forceVisibility = false)
             var fadeInTarget: View? = null
-            // TODO: find previous state
             var fadeOutTarget: View? = null
 
-            when (it) {
+
+            when (newPlaybackState) {
+                StoryPlaybackState.Idle -> {
+                    // do nothing
+                }
+
                 StoryPlaybackState.Playing -> {
+                    fadeInTarget = binding.slider
+                    fadeOutTarget = binding.sentence
                     toggleShowingControllingItems(forceVisibility = true)
+
                 }
 
                 StoryPlaybackState.Suggestions -> {
                     setDataToSuggestedView()
                     fadeInTarget = binding.suggestionsRoot
+                    fadeOutTarget = binding.sentence
                     binding.suggestionsRoot.show()
                 }
 
                 StoryPlaybackState.Info -> {
-
+                    binding.sentence.text = viewModel.getStoryInfo(context = applicationContext)
+                    binding.sentence.show()
+                    fadeInTarget = binding.sentence
+                    fadeOutTarget =
+                        if (currentPlaybackState != StoryPlaybackState.Sentence) binding.slider else null
                 }
 
                 StoryPlaybackState.Sentence -> {
-
+                    binding.sentence.text = viewModel.getStorySentence()
+                    binding.sentence.show()
+                    fadeInTarget = binding.sentence
+                    fadeOutTarget =
+                        if (currentPlaybackState != StoryPlaybackState.Info) binding.slider else null
                 }
             }
 
@@ -534,6 +567,7 @@ class StoryPlaybackActivity : BaseActivity() {
             } catch (e: Exception) {
             }
             removeSystemUi(window)
+            currentPlaybackState = newPlaybackState
         }
         lifecycleScope.launch {
             viewModel.hlsLinkState.collect {
