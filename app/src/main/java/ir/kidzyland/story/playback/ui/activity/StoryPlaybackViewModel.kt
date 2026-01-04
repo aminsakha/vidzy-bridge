@@ -34,7 +34,7 @@ class StoryPlaybackViewModel @Inject constructor(
     private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
     private var eventManager: EventManager,
 ) : BaseViewModel() {
-    var storyId = NOT_SET
+    var storyEntityId = NOT_SET
         set(value) {
             field = value
             if (storyModel.value == null) {
@@ -60,20 +60,20 @@ class StoryPlaybackViewModel @Inject constructor(
 
     fun setStoryModel(storyModel: StoryModel) {
         _storyModel.value = storyModel
-        this.storyId = storyModel.entityId
+        this.storyEntityId = storyModel.entityId
 
         val file = storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
         if (file?.exists() == true) {
             _audioFilePath.value = file.absolutePath
         } else {
-            loadHlsLink(storyId)
+            loadHlsLink(storyEntityId)
         }
     }
 
     fun loadStory() {
         viewModelScope.launch {
             startLoading()
-            when (val result = storyRepositoryUseCase.getSingleStory(storyId)) {
+            when (val result = storyRepositoryUseCase.getSingleStory(storyEntityId)) {
                 is Success -> {
                     stopLoading()
                     setStoryModel(result.data.toPresentation())
@@ -193,7 +193,7 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
-    fun storyIdNotSet(): Boolean = storyId == NOT_SET
+    fun storyIdNotSet(): Boolean = storyEntityId == NOT_SET
 
     fun hasStorySentence(): Boolean {
         return storyModel.value?.text.isNullOrEmpty().not()

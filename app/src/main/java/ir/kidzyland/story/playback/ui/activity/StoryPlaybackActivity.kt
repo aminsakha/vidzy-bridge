@@ -68,8 +68,9 @@ class StoryPlaybackActivity : BaseActivity() {
     private lateinit var binding: ActivityStoryPlaybackBinding
     private val viewModel: StoryPlaybackViewModel by viewModels()
     private lateinit var controllerFuture: ListenableFuture<MediaController>
-    private lateinit var controller: MediaController
-    var sliderPositionCheckJob: Job? = null
+    private var controller: MediaController? = null
+    private var mediaItemBuilder: MediaItem.Builder? = null
+    private var sliderPositionCheckJob: Job? = null
     private var controllerShowingJob: Job? = null
     private var isShowingControllers = true
 
@@ -82,7 +83,6 @@ class StoryPlaybackActivity : BaseActivity() {
         binding = ActivityStoryPlaybackBinding.inflate(layoutInflater)
         setContentView(binding.root)
         initViews()
-        initObservers()
     }
 
     override fun onResume() {
@@ -102,7 +102,7 @@ class StoryPlaybackActivity : BaseActivity() {
 
             } else if (containsKey(STORY_ID)) {
                 getLong(STORY_ID).let {
-                    viewModel.storyId = it
+                    viewModel.storyEntityId = it
                 }
             }
         }
@@ -152,6 +152,7 @@ class StoryPlaybackActivity : BaseActivity() {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 try {
                     initializeController()
+                    initObservers()
                     setupPlayer()
                     addControllerListener()
                     awaitCancellation()
@@ -260,7 +261,7 @@ class StoryPlaybackActivity : BaseActivity() {
             }
         }
         if (viewModel.storyIdNotSet()) {
-            getStoryId(controller.currentMediaItem)
+            getStoryId(controller?.currentMediaItem)
         }
     }
 
@@ -268,8 +269,8 @@ class StoryPlaybackActivity : BaseActivity() {
         currentMediaItem?.mediaMetadata?.extras?.let {
             if (it.containsKey(STORY_ID)) {
                 it.getLong(STORY_ID).let { storyId ->
-                    if (viewModel.storyId != storyId) {
-                        viewModel.storyId = storyId
+                    if (viewModel.storyEntityId != storyId) {
+                        viewModel.storyEntityId = storyId
                     }
                 }
             }
@@ -277,48 +278,54 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     @OptIn(UnstableApi::class)
-    private fun preparePlayer(mediaItemBuilder: MediaItem.Builder) {
-        val isSameItem = controller.currentMediaItem?.mediaId == viewModel.storyId.toString()
-        if (controller.isPlaying && isSameItem) {
+    private fun preparePlayer(mediaItemBuilder: MediaItem.Builder?) {
+        if (mediaItemBuilder == null)
+            return
+        val isSameItem = controller?.currentMediaItem?.mediaId == viewModel.storyEntityId.toString()
+        if (controller?.isPlaying == true && isSameItem) {
             return
         }
+        val mediaItem = createMediaItem(
+            mediaItemBuilder = mediaItemBuilder,
+            story = viewModel.storyModel.value,
+        )
+        controller?.setMediaItem(mediaItem)
+        controller?.prepare()
+        controller?.play()
+    }
 
-        val story = viewModel.storyModel.value
-        val metadata = MediaMetadata.Builder()
-            .setTitle(story?.persianName)
-            .setArtist(story?.author)
-            .setAlbumTitle(story?.collectionPersianName)
-            .setDescription(story?.aboutStory)
-            .setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
-            .build()
-        val mediaItem = mediaItemBuilder
-            .setMediaId(viewModel.storyId.toString())
+    private fun createMediaItem(
+        mediaItemBuilder: MediaItem.Builder,
+        story: StoryModel?,
+    ): MediaItem {
+        val metadata = createMediaMetadata(story)
+        val mediaItem = mediaItemBuilder.setMediaId(story?.entityId.toString())
             .setMediaMetadata(metadata)
             .build()
-        story?.previewImage?.let {
+        return mediaItem
+    }
+
+    private fun createMediaMetadata(story: StoryModel?): MediaMetadata = MediaMetadata.Builder().apply {
+        setTitle(story?.persianName)
+        setArtist(story?.author)
+        setAlbumTitle(story?.collectionPersianName)
+        setDescription(story?.aboutStory)
+        setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
+        story?.previewImage?.let { image ->
             runBlocking {
                 val artworkUri = createArtworkUri(
                     storyEntityId = story.entityId,
                     bitmapProvider = {
                         loadBitmap(
                             context = applicationContext,
-                            hash = story.previewImage
+                            hash = image
                         )
                     }
                 )
-                val updatedMetadata = mediaItem.mediaMetadata.buildUpon()
-                    .setArtworkUri(artworkUri)
-                    .build()
-                controller.setMediaItem(
-                    mediaItem.buildUpon().setMediaMetadata(updatedMetadata).build()
-                )
+                setArtworkUri(artworkUri)
             }
-        } ?: run {
-            controller.setMediaItem(mediaItem)
         }
-        controller.prepare()
-        controller.play()
-    }
+    }.build()
 
     private suspend fun createArtworkUri(
         storyEntityId: Long,
@@ -338,7 +345,7 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     private fun addControllerListener() {
-        controller.addListener(
+        controller?.addListener(
             object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     /**
@@ -435,7 +442,6 @@ class StoryPlaybackActivity : BaseActivity() {
             binding.slider.slide(it)
         }
 
-
         viewModel.notLoggedIn.observe(this) {
             if (it)
                 showLoginActivity(
@@ -449,7 +455,7 @@ class StoryPlaybackActivity : BaseActivity() {
                 if (it.isBlank()) {
                     return@collect
                 }
-                val mediaItemBuilder = MediaItem.Builder()
+                mediaItemBuilder = MediaItem.Builder()
                     .setUri(it)
                     .setMimeType(MimeTypes.APPLICATION_M3U8)
                 preparePlayer(mediaItemBuilder)
@@ -460,7 +466,7 @@ class StoryPlaybackActivity : BaseActivity() {
                 if (it.isBlank()) {
                     return@collect
                 }
-                val mediaItemBuilder = MediaItem.Builder().setUri(it)
+                mediaItemBuilder = MediaItem.Builder().setUri(it)
                 preparePlayer(mediaItemBuilder)
             }
         }
