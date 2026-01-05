@@ -229,8 +229,6 @@ class StoryPlaybackViewModel @Inject constructor(
     fun isStoryIdNotSet(): Boolean = storyEntityId == NOT_SET
 
     fun hasStorySentence(): Boolean {
-        // TODO:
-        return true
         return storyModel.value?.text.isNullOrEmpty().not()
     }
 
@@ -266,8 +264,7 @@ class StoryPlaybackViewModel @Inject constructor(
     }
 
     fun getStorySentence(): String {
-        // TODO: Story Sentence not yet implemented
-        return "Not yet implemented"
+        return storyModel.value?.text ?: ""
     }
 
     fun getStoryInfo(context: Context): String {

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.view.Window
@@ -19,6 +20,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.size
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -53,6 +55,7 @@ import ir.kidzyland.story.view.utils.extension.applyBlur
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.loadBitmap
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -147,6 +150,7 @@ class StoryPlaybackActivity : BaseActivity() {
                 onBackPressed()
             }
         }
+        binding.sentence.movementMethod = ScrollingMovementMethod()
         binding.showSentence.setStoryClickListener {
             if (viewModel.playbackState.value == StoryPlaybackState.Sentence) {
                 viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
@@ -206,6 +210,9 @@ class StoryPlaybackActivity : BaseActivity() {
         }
         repeatBackground.setOnClickListener {
             viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+            if (slider.size > 0) {
+                slider.slide(0)
+            }
             controller?.seekTo(0)
             controller?.play()
         }
@@ -527,7 +534,6 @@ class StoryPlaybackActivity : BaseActivity() {
                     fadeInTarget = binding.slider
                     fadeOutTarget = binding.sentence
                     toggleShowingControllingItems(forceVisibility = true)
-
                 }
 
                 StoryPlaybackState.Suggestions -> {
@@ -546,7 +552,8 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
 
                 StoryPlaybackState.Sentence -> {
-                    binding.sentence.text = viewModel.getStorySentence()
+                    val text = viewModel.getStorySentence()
+                    binding.sentence.text = text.htmlToString()
                     binding.sentence.show()
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
