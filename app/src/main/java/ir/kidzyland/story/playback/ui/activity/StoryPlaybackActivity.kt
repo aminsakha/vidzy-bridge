@@ -161,7 +161,7 @@ class StoryPlaybackActivity : BaseActivity() {
                 onBackPressed()
             }
         }
-        binding.sentence.movementMethod = ScrollingMovementMethod()
+
         binding.showSentence.setStoryClickListener {
             if (viewModel.playbackState.value == StoryPlaybackState.Sentence) {
                 viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
