@@ -6,7 +6,6 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.text.method.ScrollingMovementMethod
 import android.util.Log
 import android.view.View
 import android.view.Window
@@ -60,7 +59,6 @@ import ir.kidzyland.story.view.utils.extension.loadBitmap
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.utils.extension.visibleOrGone
 import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
 import kotlinx.coroutines.Job
@@ -156,7 +154,7 @@ class StoryPlaybackActivity : BaseActivity() {
             if (viewModel.playbackState.value == StoryPlaybackState.Info
                 || viewModel.playbackState.value == StoryPlaybackState.Sentence
             ) {
-                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+                viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
             } else {
                 onBackPressed()
             }
@@ -164,21 +162,21 @@ class StoryPlaybackActivity : BaseActivity() {
 
         binding.showSentence.setStoryClickListener {
             if (viewModel.playbackState.value == StoryPlaybackState.Sentence) {
-                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+                viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
             } else {
-                viewModel.changePlaybackState(mode = StoryPlaybackState.Sentence)
+                viewModel.changePlaybackState(state = StoryPlaybackState.Sentence)
             }
         }
         binding.showInfo.setStoryClickListener {
             if (viewModel.playbackState.value == StoryPlaybackState.Info) {
-                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+                viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
             } else {
-                viewModel.changePlaybackState(mode = StoryPlaybackState.Info)
+                viewModel.changePlaybackState(state = StoryPlaybackState.Info)
             }
         }
         binding.slider.setOnPageChanged {
             viewModel.sliderPageChanged()
-            toggleShowingControllingItems(forceVisibility = false)
+            toggleShowingControllingItems(overrideShow = false)
         }
         binding.slider.setItemClickListener { _, _, _, _ ->
             toggleShowingControllingItems()
@@ -220,7 +218,7 @@ class StoryPlaybackActivity : BaseActivity() {
             finish()
         }
         repeatBackground.setOnClickListener {
-            viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+            viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
             if (slider.size > 0) {
                 slider.slide(0)
             }
@@ -234,14 +232,14 @@ class StoryPlaybackActivity : BaseActivity() {
         suggestionsList.setHasFixedSize(true)
         suggestionsList.adapter =
             SuggestedStoryAdapter(arrayListOf(), onClick = { story ->
-                viewModel.changePlaybackState(mode = StoryPlaybackState.Playing)
+                viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
                 viewModel.setStoryModel(story)
             })
     }
 
     @OptIn(UnstableApi::class)
-    private fun toggleShowingControllingItems(forceVisibility: Boolean? = null) {
-        val showControllers = forceVisibility ?: !isShowingControllers
+    private fun toggleShowingControllingItems(overrideShow: Boolean? = null) {
+        val showControllers = overrideShow ?: !isShowingControllers
         resizeSlider(showControllers.not())
         isShowingControllers = showControllers
         binding.title.visibleOrInvisible(showControllers)
@@ -293,7 +291,7 @@ class StoryPlaybackActivity : BaseActivity() {
         }
         controllerShowingJob = lifecycleScope.launch {
             delay(10.seconds)
-            toggleShowingControllingItems(forceVisibility = false)
+            toggleShowingControllingItems(overrideShow = false)
         }
     }
 
@@ -492,28 +490,13 @@ class StoryPlaybackActivity : BaseActivity() {
             if (storyModel.imagesGallery.isNullOrEmpty()) {
                 storyModel.coverImage?.let { image ->
                     val imageList = listOf(image)
-                    binding.slider.removeAllViews()
-                    binding.slider.addSlides(
-                        imageList.map {
-                            Slide(createImageUrlFromHash(image))
-                        }
-                    )
-                    YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                        .playOn(binding.slider)
-                    binding.slider.unFade()
+                    val slideList = imageList.map { Slide(createImageUrlFromHash(image)) }
+                    addSlides(slideList)
                 }
             } else {
                 val slides = storyModel.imagesGallery
-                binding.slider.removeAllViews()
-                binding.slider.addSlides(
-                    slides.map { imageHash ->
-                        Slide(createImageUrlFromHash(imageHash))
-                    }
-                )
-                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                    .playOn(binding.slider)
-                binding.slider.unFade()
-
+                val slideList = slides.map { imageHash -> Slide(createImageUrlFromHash(imageHash)) }
+                addSlides(slideList)
                 checkSliderNewPosition()
             }
             viewModel.sliderPageChanged()
@@ -535,7 +518,6 @@ class StoryPlaybackActivity : BaseActivity() {
         viewModel.playbackState.observe(this) { newPlaybackState ->
             binding.suggestionsRoot.gone()
             binding.sentence.gone()
-            toggleShowingControllingItems(forceVisibility = false)
             var fadeInTarget: View? = null
             var fadeOutTarget: View? = null
 
@@ -546,9 +528,9 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
 
                 StoryPlaybackState.Playing -> {
-                    fadeInTarget = binding.slider
+                    fadeInTarget = if (binding.slider.alpha == 1f) null else binding.slider
                     fadeOutTarget = binding.sentence
-                    toggleShowingControllingItems(forceVisibility = true)
+                    toggleShowingControllingItems(overrideShow = true)
                 }
 
                 StoryPlaybackState.Suggestions -> {
@@ -556,6 +538,7 @@ class StoryPlaybackActivity : BaseActivity() {
                     fadeInTarget = binding.suggestionsRoot
                     fadeOutTarget = binding.sentence
                     binding.suggestionsRoot.show()
+                    toggleShowingControllingItems(overrideShow = false)
                 }
 
                 StoryPlaybackState.Info -> {
@@ -564,6 +547,7 @@ class StoryPlaybackActivity : BaseActivity() {
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
                         if (currentPlaybackState != StoryPlaybackState.Sentence) binding.slider else null
+                    toggleShowingControllingItems(overrideShow = false)
                 }
 
                 StoryPlaybackState.Sentence -> {
@@ -573,6 +557,7 @@ class StoryPlaybackActivity : BaseActivity() {
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
                         if (currentPlaybackState != StoryPlaybackState.Info) binding.slider else null
+                    toggleShowingControllingItems(overrideShow = false)
                 }
             }
 
@@ -612,6 +597,13 @@ class StoryPlaybackActivity : BaseActivity() {
             }
         }
 
+    }
+
+    private fun addSlides(slideList: List<Slide>) {
+        binding.slider.removeAllViews()
+        binding.slider.addSlides(slideList)
+        YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
+            .playOn(binding.slider)
     }
 
 

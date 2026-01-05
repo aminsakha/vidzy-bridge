@@ -19,7 +19,6 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -81,14 +80,15 @@ class StoryPlaybackViewModel @Inject constructor(
                 storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
             if (file?.exists() == true) {
                 _audioFilePath.value = file.absolutePath
+                loadStorySuggestions()
             } else {
                 loadHlsLink(storyEntityId)
             }
-            loadStorySuggestions()
+
         }
 
-    fun changePlaybackState(mode: StoryPlaybackState) {
-        _playbackState.value = mode
+    fun changePlaybackState(state: StoryPlaybackState) {
+        _playbackState.value = state
     }
 
     fun loadStory() {
@@ -110,59 +110,56 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
-    private var loadHlsJob: Job? = null
-    fun loadHlsLink(storyId: Long) {
-        loadHlsJob?.cancel()
-        loadHlsJob = viewModelScope.launch {
-            hlsLinkLoadingStartTime = System.currentTimeMillis()
-            startLoading()
-            when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
-                is Success -> {
-                    stopLoading()
-                    sendStoryRegisterDurationEvent()
-                    Log.d(TAG, "m3U8Link = ${result.data}")
-                    _hlsLinkState.value = result.data.m3U8Link
-                }
+    suspend fun loadHlsLink(storyId: Long) {
+        hlsLinkLoadingStartTime = System.currentTimeMillis()
+        startLoading()
+        when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
+            is Success -> {
+                stopLoading()
+                sendStoryRegisterDurationEvent()
+                Log.d(TAG, "m3U8Link = ${result.data}")
+                _hlsLinkState.value = result.data.m3U8Link
+                loadStorySuggestions()
+            }
 
-                is Result.Error -> {
-                    stopLoading()
-                    eventManager.registerStoryErrorEvent(
-                        storyId, storyModel.value?.persianName ?: ""
-                    )
-                    Log.d("HLS", result.error.toString())
+            is Result.Error -> {
+                stopLoading()
+                eventManager.registerStoryErrorEvent(
+                    storyId, storyModel.value?.persianName ?: ""
+                )
+                Log.d("HLS", result.error.toString())
 
-                    when (result.error) {
-                        Error.EmptyResult -> {
-                            Log.d(
-                                "NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
-                            )
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                        }
+                when (result.error) {
+                    Error.EmptyResult -> {
+                        Log.d(
+                            "NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
+                        )
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_unknown_error)
+                        )
+                    }
 
-                        Error.NotFound -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_source_error_not_found)
-                            )
-                        }
+                    Error.NotFound -> {
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_source_error_not_found)
+                        )
+                    }
 
-                        Error.Internet -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                        }
+                    Error.Internet -> {
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_unknown_error)
+                        )
+                    }
 
-                        is Error.ServerError,
-                        Error.NotLoggedIn -> {
-                            handleError(error = result.error)
-                        }
+                    is Error.ServerError,
+                    Error.NotLoggedIn -> {
+                        handleError(error = result.error)
+                    }
 
-                        else -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                        }
+                    else -> {
+                        errorEvent.postValue(
+                            ErrorEvent(textRes = R.string.story_play_unknown_error)
+                        )
                     }
                 }
             }
