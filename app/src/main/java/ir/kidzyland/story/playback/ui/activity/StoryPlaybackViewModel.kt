@@ -19,6 +19,7 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -74,17 +75,20 @@ class StoryPlaybackViewModel @Inject constructor(
         loadRequiredData(storyModel)
     }
 
-    private fun loadRequiredData(storyModel: StoryModel) = viewModelScope.launch {
-        val file = storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
-        if (file?.exists() == true) {
-            _audioFilePath.value = file.absolutePath
-            loadStorySuggestions()
+    private fun loadRequiredData(storyModel: StoryModel) =
+        viewModelScope.launch {
+            async {
+                val file =
+                    storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
+                if (file?.exists() == true) {
+                    _audioFilePath.value = file.absolutePath
 
-        } else {
-            loadHlsLink(storyEntityId)
+                } else {
+                    loadHlsLink(storyEntityId)
+                }
+            }.await()
             loadStorySuggestions()
         }
-    }
 
     fun changePlaybackState(mode: StoryPlaybackState) {
         _playbackState.value = mode
@@ -135,34 +139,29 @@ class StoryPlaybackViewModel @Inject constructor(
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_unknown_error)
                         )
-                        stopLoading()
                     }
 
                     Error.NotFound -> {
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_source_error_not_found)
                         )
-                        stopLoading()
                     }
 
                     Error.Internet -> {
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_unknown_error)
                         )
-                        stopLoading()
                     }
 
                     is Error.ServerError,
                     Error.NotLoggedIn -> {
                         handleError(error = result.error)
-                        stopLoading()
                     }
 
                     else -> {
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_unknown_error)
                         )
-                        stopLoading()
                     }
                 }
             }

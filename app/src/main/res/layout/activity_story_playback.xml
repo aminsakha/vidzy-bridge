@@ -57,7 +57,7 @@
         app:animateIndicators="false"
         app:hideIndicators="true"
         app:intervalSecond="10"
-        app:layOutType="square"
+        app:layOutType="round_corner"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintHeight_percent=".6"
         app:layout_constraintLeft_toLeftOf="parent"

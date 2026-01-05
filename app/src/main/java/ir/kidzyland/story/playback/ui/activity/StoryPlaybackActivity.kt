@@ -247,7 +247,7 @@ class StoryPlaybackActivity : BaseActivity() {
         binding.title.visibleOrInvisible(showControllers)
         binding.back.visibleOrInvisible(showControllers)
         binding.showSentence.visibleOrInvisible(showControllers && viewModel.hasStorySentence())
-        binding.showInfo.visibleOrInvisible(showControllers && viewModel.hasStoryInfo())
+        binding.showInfo.visibleOrGone(showControllers && viewModel.hasStoryInfo())
         binding.playerView.apply {
             if (showControllers) {
                 showController()
