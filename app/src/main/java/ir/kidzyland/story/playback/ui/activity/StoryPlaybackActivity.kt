@@ -61,6 +61,7 @@ import ir.kidzyland.story.view.utils.extension.loadStoryImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.visibleOrGone
 import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -132,6 +133,16 @@ class StoryPlaybackActivity : BaseActivity() {
                 rootView = binding.root,
                 autoUpdate = false
             )
+        }
+        binding.retryRoot.apply {
+            applyBlur(
+                context = this@StoryPlaybackActivity,
+                rootView = binding.retryRoot,
+                autoUpdate = false
+            )
+        }
+        binding.retryRoot.setOnClickListener {
+            viewModel.loadStory()
         }
         onBackPressedDispatcher.addCallback(
             this,
@@ -466,6 +477,10 @@ class StoryPlaybackActivity : BaseActivity() {
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
+        }
+
+        viewModel.showRetry.observe(this) {
+            binding.retryRoot.visibleOrGone(it)
         }
 
         viewModel.storyModel.observe(this) { storyModel ->

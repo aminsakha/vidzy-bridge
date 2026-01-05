@@ -60,6 +60,9 @@ class StoryPlaybackViewModel @Inject constructor(
     private val _sliderNewPosition = MutableLiveData<Int>()
     val sliderNewPosition: LiveData<Int> = _sliderNewPosition
 
+    private val _showRetry: MutableLiveData<Boolean> = MutableLiveData(false)
+    val showRetry: LiveData<Boolean> = _showRetry
+
     private val userSlidingPeriod = storyRepositoryUseCase.getUserChangedSliderTimerCount() * 1_000L
     private var sliderLastPositionChangeTime = NOT_SET
 
@@ -89,6 +92,7 @@ class StoryPlaybackViewModel @Inject constructor(
 
     fun loadStory() {
         viewModelScope.launch {
+            _showRetry.value = false
             startLoading()
             when (val result = storyRepositoryUseCase.getSingleStory(storyEntityId)) {
                 is Success -> {
@@ -97,6 +101,7 @@ class StoryPlaybackViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    _showRetry.value = true
                     stopLoading()
                     handleError(result.error)
                 }

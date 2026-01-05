@@ -51,6 +51,12 @@ fun View.visibleOrInvisible(isVisible: Boolean) {
     } catch (e: Exception) {
     }
 }
+fun View.visibleOrGone(isVisible: Boolean) {
+    try {
+        this.visibility = if (isVisible) View.VISIBLE else View.GONE
+    } catch (e: Exception) {
+    }
+}
 
 fun View.isVisible(): Boolean = this.visibility == View.VISIBLE
 
