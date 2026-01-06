@@ -245,7 +245,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintRight_toRightOf="parent" />
 
-    <eightbitlab.com.blurview.BlurView
+    <FrameLayout
         android:id="@+id/retry_root"
         android:layout_width="@dimen/single_story_retry_width"
         android:layout_height="@dimen/single_story_retry_width"
@@ -261,7 +261,7 @@
             android:layout_width="@dimen/single_story_retry_width"
             android:layout_height="@dimen/single_story_retry_width"
             app:srcCompat="@drawable/ic_retry" />
-    </eightbitlab.com.blurview.BlurView>
+    </FrameLayout>
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/back"

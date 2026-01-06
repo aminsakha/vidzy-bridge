@@ -132,13 +132,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 autoUpdate = false
             )
         }
-        binding.retryRoot.apply {
-            applyBlur(
-                context = this@StoryPlaybackActivity,
-                rootView = binding.retryRoot,
-                autoUpdate = false
-            )
-        }
         binding.retryRoot.setOnClickListener {
             viewModel.loadStory()
         }
@@ -424,34 +417,10 @@ class StoryPlaybackActivity : BaseActivity() {
                      * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING}, {@link #STATE_READY} or
                      * {@link #STATE_ENDED}.
                      */
-                    Log.d(
-                        TAG,
-                        "onPlaybackStateChanged() called with: playbackState = $playbackState"
-                    )
                     if (playbackState == STATE_ENDED) {
                         viewModel.showSuggestionsIfAvailable()
                     }
                     super.onPlaybackStateChanged(playbackState)
-                }
-
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    Log.d(TAG, "onIsPlayingChanged() called with: isPlaying = $isPlaying")
-                    super.onIsPlayingChanged(isPlaying)
-                }
-
-                override fun onEvents(player: Player, events: Player.Events) {
-                    if (events.contains(EVENT_TRACKS_CHANGED)) {
-                        Log.d(TAG, "onEvents: EVENT_TRACKS_CHANGED")
-                    }
-                    if (events.contains(EVENT_TIMELINE_CHANGED)) {
-                        Log.d(TAG, "onEvents: EVENT_TIMELINE_CHANGED")
-                    }
-                    if (events.contains(EVENT_MEDIA_METADATA_CHANGED)) {
-                        Log.d(TAG, "onEvents: EVENT_MEDIA_METADATA_CHANGED")
-                    }
-                    if (events.contains(EVENT_MEDIA_ITEM_TRANSITION)) {
-                        Log.d(TAG, "onEvents: EVENT_MEDIA_ITEM_TRANSITION")
-                    }
                 }
             }
         )

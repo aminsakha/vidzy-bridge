@@ -112,28 +112,25 @@ class StoryPlaybackViewModel @Inject constructor(
 
     suspend fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
+        _showRetry.value = false
         startLoading()
         when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
             is Success -> {
                 stopLoading()
                 sendStoryRegisterDurationEvent()
-                Log.d(TAG, "m3U8Link = ${result.data}")
                 _hlsLinkState.value = result.data.m3U8Link
                 loadStorySuggestions()
             }
 
             is Result.Error -> {
                 stopLoading()
+                _showRetry.value = true
                 eventManager.registerStoryErrorEvent(
                     storyId, storyModel.value?.persianName ?: ""
                 )
-                Log.d("HLS", result.error.toString())
 
                 when (result.error) {
                     Error.EmptyResult -> {
-                        Log.d(
-                            "NEW_TEST", "onMetadataChanged -> Metadata(REGISTER_NO_LINK_TRUE)"
-                        )
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_unknown_error)
                         )
@@ -195,13 +192,7 @@ class StoryPlaybackViewModel @Inject constructor(
             5.seconds.toLong(DurationUnit.SECONDS)
         )
         val bool = lastSliderChangePeriod < userSlidingPeriod
-        Log.d(
-            TAG,
-            "checkSliderNewPosition: userSlidingPeriodPast = $bool, lastSliderChangePeriod = $lastSliderChangePeriod, userSlidingPeriod = $userSlidingPeriod"
-        )
-        if (bool
-            && lastSliderChangePeriod <= mediaSlidingPeriod
-        ) {
+        if (bool && lastSliderChangePeriod <= mediaSlidingPeriod) {
             return
         }
 

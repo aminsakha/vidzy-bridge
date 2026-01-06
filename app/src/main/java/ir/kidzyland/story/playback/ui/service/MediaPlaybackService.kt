@@ -69,7 +69,6 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? {
-        Log.d(TAG, "onGetSession() called with: controllerInfo = $controllerInfo")
         return mediaLibrarySession
     }
 

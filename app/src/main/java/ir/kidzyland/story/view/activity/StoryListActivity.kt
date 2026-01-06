@@ -12,8 +12,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
@@ -107,7 +105,6 @@ class StoryListActivity : BaseActivity() {
 
     private fun initViews() {
         initStoryList()
-        setupBlurView()
 
         binding.btnBack.setStoryClickListener {
             showHomeActivity()
@@ -127,10 +124,10 @@ class StoryListActivity : BaseActivity() {
 
         viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
-                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
+                binding.bgList.setImageResource(R.drawable.bg_list_page_library_night)
                 binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle_night)
             } else {
-                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)
+                binding.bgList.setImageResource(R.drawable.bg_list_page_library_day)
                 binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle)
             }
         }
@@ -254,13 +251,6 @@ class StoryListActivity : BaseActivity() {
 
             else -> showServerError()
         }
-    }
-
-    private fun setupBlurView() {
-        binding.listPageBlurView.setupWith(binding.rootParent)
-            .setBlurAlgorithm(RenderScriptBlur(this))
-            .setBlurRadius(0.5f)
-            .setBlurAutoUpdate(true)
     }
 
     private fun initTagTreeModel(category: TagTreeModel) {
