@@ -9,16 +9,22 @@
     android:orientation="vertical"
     tools:context=".playback.ui.activity.StoryPlaybackActivity">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/cover_image"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:scaleType="centerCrop"
-        android:visibility="visible"
+    <eightbitlab.com.blurview.BlurTarget
+        android:id="@+id/blur_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/cover_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="visible" />
+    </eightbitlab.com.blurview.BlurTarget>
 
     <eightbitlab.com.blurview.BlurView
         android:id="@+id/blur_view"

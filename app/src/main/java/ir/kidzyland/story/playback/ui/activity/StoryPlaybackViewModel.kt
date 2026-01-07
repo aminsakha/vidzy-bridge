@@ -1,7 +1,6 @@
 package ir.kidzyland.story.playback.ui.activity
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -163,7 +162,7 @@ class StoryPlaybackViewModel @Inject constructor(
         }
     }
 
-    private suspend fun loadStorySuggestions() {
+    suspend fun loadStorySuggestions() {
         _storySuggestions.clear()
         when (val result = storyRepositoryUseCase.getSuggestedStories(storyEntityId)) {
             is Success -> {

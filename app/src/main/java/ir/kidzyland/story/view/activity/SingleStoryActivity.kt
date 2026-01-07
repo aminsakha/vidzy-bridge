@@ -42,7 +42,6 @@ import ir.kidzyland.story.view.activity.SingleStoryActivity.TextType.STORY_TEXT
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.applyBlur
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.disableKeepScreenOn
@@ -188,12 +187,12 @@ class SingleStoryActivity : BaseActivity() {
          * Disable autoUpdate to prevent flickering when rendering the BlurView.
          * With autoUpdate = false, the blur is applied once and won't continuously redraw the rootView.
          */
-        blurView.applyBlur(
-            context = this@SingleStoryActivity,
-            rootView = root,
-            autoUpdate = false
-        )
-        retryBlurView.applyBlur(this@SingleStoryActivity, retryBlurView)
+//        blurView.applyBlur(
+//            context = this@SingleStoryActivity,
+//            rootView = root,
+//            autoUpdate = false
+//        )
+//        retryBlurView.applyBlur(this@SingleStoryActivity, retryBlurView)
 
         blurView.setOnClickListener {
             toggleShowingPlayMode(!isShowingState)

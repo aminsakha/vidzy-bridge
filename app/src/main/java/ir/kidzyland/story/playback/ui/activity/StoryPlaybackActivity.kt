@@ -6,8 +6,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.Window
 import android.widget.ImageButton
 import androidx.activity.OnBackPressedCallback
@@ -23,14 +23,11 @@ import androidx.core.view.size
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.Player
-import androidx.media3.common.Player.EVENT_MEDIA_ITEM_TRANSITION
-import androidx.media3.common.Player.EVENT_MEDIA_METADATA_CHANGED
-import androidx.media3.common.Player.EVENT_TIMELINE_CHANGED
-import androidx.media3.common.Player.EVENT_TRACKS_CHANGED
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -50,7 +47,6 @@ import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.applyBlur
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
@@ -66,7 +62,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
@@ -126,11 +121,10 @@ class StoryPlaybackActivity : BaseActivity() {
             insets
         }
         binding.blurView.apply {
-            applyBlur(
-                context = this@StoryPlaybackActivity,
-                rootView = binding.root,
-                autoUpdate = false
-            )
+            outlineProvider = ViewOutlineProvider.BACKGROUND
+            clipToOutline = true
+            setupWith(binding.blurTarget)
+            setBlurRadius(15f)
         }
         binding.retryRoot.setOnClickListener {
             viewModel.loadStory()
@@ -345,10 +339,36 @@ class StoryPlaybackActivity : BaseActivity() {
         if (controller?.isPlaying == true && isSameItem) {
             return
         }
-        val mediaItem = createMediaItem(
-            mediaItemBuilder = mediaItemBuilder,
-            story = viewModel.storyModel.value,
-        )
+        val story = viewModel.storyModel.value
+        val metadata = MediaMetadata.Builder().apply {
+            setTitle(story?.persianName)
+            setArtist(story?.author)
+            setAlbumTitle(story?.collectionPersianName)
+            setDescription(story?.aboutStory)
+            setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
+        }.build()
+        val mediaItem = mediaItemBuilder.setMediaId(story?.entityId.toString())
+            .setMediaMetadata(metadata)
+            .build()
+        story?.previewImage?.let { image ->
+            viewModel.viewModelScope.launch {
+                val artworkUri = createArtworkUri(
+                    storyEntityId = story.entityId,
+                    bitmapProvider = {
+                        loadBitmap(
+                            context = applicationContext,
+                            hash = image
+                        )
+                    }
+                )
+                val updatedMetadata = mediaItem.mediaMetadata.buildUpon()
+                    .setArtworkUri(artworkUri)
+                    .build()
+                controller?.setMediaItem(
+                    mediaItem.buildUpon().setMediaMetadata(updatedMetadata).build()
+                )
+            }
+        }
         controller?.setMediaItem(mediaItem)
         controller?.playWhenReady = false
         controller?.prepare()
@@ -358,40 +378,6 @@ class StoryPlaybackActivity : BaseActivity() {
         }
     }
 
-    private fun createMediaItem(
-        mediaItemBuilder: MediaItem.Builder,
-        story: StoryModel?,
-    ): MediaItem {
-        val metadata = createMediaMetadata(story)
-        val mediaItem = mediaItemBuilder.setMediaId(story?.entityId.toString())
-            .setMediaMetadata(metadata)
-            .build()
-        return mediaItem
-    }
-
-    private fun createMediaMetadata(story: StoryModel?): MediaMetadata =
-        MediaMetadata.Builder().apply {
-            setTitle(story?.persianName)
-            setArtist(story?.author)
-            setAlbumTitle(story?.collectionPersianName)
-            setDescription(story?.aboutStory)
-            setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
-            story?.previewImage?.let { image ->
-                runBlocking {
-                    val artworkUri = createArtworkUri(
-                        storyEntityId = story.entityId,
-                        bitmapProvider = {
-                            loadBitmap(
-                                context = applicationContext,
-                                hash = image
-                            )
-                        }
-                    )
-                    setArtworkUri(artworkUri)
-                }
-            }
-        }.build()
-
     private suspend fun createArtworkUri(
         storyEntityId: Long,
         bitmapProvider: suspend () -> Bitmap
@@ -400,7 +386,7 @@ class StoryPlaybackActivity : BaseActivity() {
 
         if (file.exists().not()) {
             file.outputStream().use {
-                bitmapProvider().compress(Bitmap.CompressFormat.JPEG, 90, it)
+                bitmapProvider().compress(Bitmap.CompressFormat.JPEG, 50, it)
             }
         }
 
