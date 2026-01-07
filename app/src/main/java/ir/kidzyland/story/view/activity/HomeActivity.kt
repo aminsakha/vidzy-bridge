@@ -1,14 +1,10 @@
 package ir.kidzyland.story.view.activity
 
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.support.v4.media.MediaBrowserCompat
-import android.support.v4.media.session.MediaControllerCompat
-import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -28,8 +24,7 @@ import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
-import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
-import ir.kidzyland.story.util.services.MediaPlaybackService
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
@@ -66,17 +61,6 @@ class HomeActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
-        const val SHOW_PLAYER = "showPlayer"
-
-        fun createPlayerIntent(context: Context): Intent {
-            return Intent(
-                context,
-                HomeActivity::class.java
-            ).apply {
-                putExtra(SHOW_PLAYER, "showPlayer")
-            }
-
-        }
     }
 
 
@@ -110,11 +94,6 @@ class HomeActivity : BaseActivity() {
     private fun handleIntentData(intent: Intent?) {
 
         intent?.let { intent ->
-            intent.getStringExtra(SHOW_PLAYER)?.let {
-                if (it == "showPlayer") {
-                    initMediaBrowserCompat()
-                }
-            }
 
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
                 if (this)
@@ -633,38 +612,4 @@ class HomeActivity : BaseActivity() {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }
-
-    /**
-     * background player classes
-     */
-    private fun initMediaBrowserCompat() {
-
-        mediaBrowser = MediaBrowserCompat(
-            this,
-            ComponentName(this, MediaPlaybackService::class.java),
-            MediaBrowserConnectionCallback(this), null
-        ).apply {
-            connect()
-        }
-    }
-
-    private inner class MediaBrowserConnectionCallback(private val context: Context) :
-        MediaBrowserCompat.ConnectionCallback() {
-        override fun onConnected() {
-
-            handleMediaBrowserConnected(context)
-
-        }
-
-        private fun handleMediaBrowserConnected(context: Context) {
-            val mediaControllerCompat = MediaControllerCompat(context, mediaBrowser.sessionToken)
-            val entityId = mediaControllerCompat.metadata?.getLong(EXTRA_ENTITY_ID) ?: return
-            SingleStoryActivity.playStory(context, entityId)
-        }
-
-        override fun onConnectionSuspended() {}
-
-        override fun onConnectionFailed() {}
-    }
-
 }

@@ -13,9 +13,9 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
-import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -126,7 +126,7 @@ class StoryDetailsDialog : BaseDialog() {
                         }
 
                         if (isLogin) {
-                            SingleStoryActivity.playStory(activity, story)
+                            StoryPlaybackActivity.playStory(activity, story)
                         } else
                             showLoginActivity(
                                 true,
