@@ -46,6 +46,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
+import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
@@ -261,11 +262,19 @@ class StoryPlaybackActivity : BaseActivity() {
         sliderPositionCheckJob = lifecycleScope.launch {
             while (true) {
                 if (binding.playerView.player?.isPlaying == true) {
+                    val currentPlayerPosition = binding.playerView.player?.currentPosition ?: 0
+                    val mediaDuration = binding.playerView.player?.duration ?: 0
+                    val currentSliderPosition = binding.slider.getCurrentPosition()
                     viewModel.checkSliderNewPosition(
-                        currentSliderPosition = binding.slider.getCurrentPosition(),
-                        mediaDuration = binding.playerView.player?.duration ?: 0,
-                        currentPlayerPosition = binding.playerView.player?.currentPosition ?: 0
+                        currentSliderPosition = currentSliderPosition,
+                        mediaDuration = mediaDuration,
+                        currentPlayerPosition = currentPlayerPosition
                     )
+                    viewModel.checkToShowRatingDialog(
+                        mediaDuration = mediaDuration,
+                        currentPlayerPosition = currentPlayerPosition,
+                    )
+
                 }
                 delay(1.seconds)
             }
@@ -531,6 +540,11 @@ class StoryPlaybackActivity : BaseActivity() {
             removeSystemUi(window)
             currentPlaybackState = newPlaybackState
         }
+        viewModel.showRatingDialog.observe(this) { showDialog ->
+            if (showDialog) {
+                showRatingDialog()
+            }
+        }
         lifecycleScope.launch {
             viewModel.hlsLinkState.collect {
                 if (it.isBlank()) {
@@ -584,6 +598,21 @@ class StoryPlaybackActivity : BaseActivity() {
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+    }
+
+    private fun showRatingDialog() {
+        DialogManager.showRateStoryDialog(
+            context = this,
+            title = getString(R.string.rating_dialog_text),
+            onPositive = { rate ->
+                viewModel.rateStory(rate = rate)
+            },
+            onDismiss = {
+                viewModel.ratingDialogDismissed()
+            },
+            closeDialogWhenClickOutside = true,
+            nightMode = viewModel.isNightMode()
+        )
     }
 
     companion object {

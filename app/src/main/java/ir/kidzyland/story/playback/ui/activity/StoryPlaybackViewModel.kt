@@ -65,6 +65,9 @@ class StoryPlaybackViewModel @Inject constructor(
     private val userSlidingPeriod = storyRepositoryUseCase.getUserChangedSliderTimerCount() * 1_000L
     private var sliderLastPositionChangeTime = NOT_SET
 
+    private val _showRatingDialog = MutableLiveData<Boolean>(false)
+    val showRatingDialog: LiveData<Boolean> = _showRatingDialog
+
     private var hlsLinkLoadingStartTime: Long = 0
 
     fun setStoryModel(storyModel: StoryModel) {
@@ -299,6 +302,40 @@ class StoryPlaybackViewModel @Inject constructor(
         return if (!component.isNullOrEmpty()) {
             "$title$component\n"
         } else ""
+    }
+
+    fun checkToShowRatingDialog(
+        mediaDuration: Long,
+        currentPlayerPosition: Long,
+    ) {
+        storyModel.value?.let { story ->
+            val isLoggedIn = isLoggedIn()
+            val isNotDownloaded = story.isStoryDownloaded().not()
+            val isNotRated = story.isRated.not()
+            val isNearEnd = currentPlayerPosition > (mediaDuration - 15_000)
+            val isShowing = showRatingDialog.value == false
+            if (isLoggedIn && isNotDownloaded && isNotRated && isNearEnd && isShowing) {
+                _showRatingDialog.value = true
+            }
+        }
+    }
+
+    fun rateStory(rate: Int) {
+        viewModelScope.launch {
+            val postId = storyModel.value!!.postId?.toInt() ?: 0
+            storyRepositoryUseCase.rateStory(postId = postId, rate)
+            sendRateStoryEvent()
+            ratingDialogDismissed()
+        }
+    }
+
+    fun sendRateStoryEvent() {
+        val title = storyModel.value?.persianName ?: ""
+        eventManager.rateStoryEvent(title)
+    }
+
+    fun ratingDialogDismissed() {
+        _showRatingDialog.value = false
     }
 
     companion object {
