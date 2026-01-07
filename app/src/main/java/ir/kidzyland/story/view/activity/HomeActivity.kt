@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
-import android.support.v4.media.MediaBrowserCompat
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -70,8 +69,6 @@ class HomeActivity : BaseActivity() {
     private val viewModel: HomeViewModel by viewModels()
 
     private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
-
-    private lateinit var mediaBrowser: MediaBrowserCompat
 
 
     override fun onCreate(savedInstanceState: Bundle?) {

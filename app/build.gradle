@@ -213,24 +213,12 @@ dependencies {
     implementation deps.okhttp_logging_interceptor
     implementation deps.network_connection
 
-    // TODO  remove this in last Commit
-    //Chucker
-    debugImplementation deps.chucker.library
-    releaseImplementation deps.chucker.no_op
-
     //Auto read otp code
     implementation deps.playservice_auth
 
     //Database
     implementation deps.room.runtime
     kapt deps.room.compiler
-
-    //Exoplayer
-    implementation deps.exo_player
-    implementation deps.exo_player_extension
-
-    implementation("com.google.android.exoplayer:exoplayer-core:2.18.7")
-    implementation("com.google.android.exoplayer:exoplayer-hls:2.18.7") // Ensure this is included for HLS support
 
     //Media3
     implementation(deps.media3.exoplayer)
