@@ -1,10 +1,8 @@
 package ir.kidzyland.story.di
 
-import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
@@ -82,7 +80,6 @@ object NetworkModule {
     fun provideOkHttpClient(
         headerInterceptor: HeaderInterceptor,
         tokenAuthenticator: TokenAuthenticator,
-        @ApplicationContext context: Context
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
@@ -98,7 +95,6 @@ object NetworkModule {
     @AuthOkHttp
     fun provideAuthOkHttpClient(
         headerInterceptor: HeaderInterceptor,
-        @ApplicationContext context: Context
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
@@ -142,7 +138,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRefreshTokenApiService(@ApplicationContext context: Context): RefreshTokenApiService {
+    fun provideRefreshTokenApiService(): RefreshTokenApiService {
         // because of circular dependency, have to create another retrofit instance for refreshing token
         val okHttpClient = OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))

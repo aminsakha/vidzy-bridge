@@ -144,22 +144,10 @@ class StoryPlaybackViewModel @Inject constructor(
                         )
                     }
 
-                    Error.Internet -> {
-                        errorEvent.postValue(
-                            ErrorEvent(textRes = R.string.story_play_unknown_error)
-                        )
-                    }
-
-                    is Error.ServerError,
-                    Error.NotLoggedIn -> {
+                    else -> {
                         handleError(error = result.error)
                     }
 
-                    else -> {
-                        errorEvent.postValue(
-                            ErrorEvent(textRes = R.string.story_play_unknown_error)
-                        )
-                    }
                 }
             }
         }
@@ -263,45 +251,7 @@ class StoryPlaybackViewModel @Inject constructor(
     }
 
     fun getStoryInfo(context: Context): String {
-        val storyModel = storyModel.value
-        var info = ""
-
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_author_name),
-            storyModel?.author
-        )
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_editor_name),
-            storyModel?.editor
-        )
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_translator_name),
-            storyModel?.translator
-        )
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_illustrator),
-            storyModel?.illustrator
-        )
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_soundDesigner),
-            storyModel?.soundDesigner
-        )
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_narrators),
-            storyModel?.narrators
-        )
-        info += checkAndAddInfo(
-            context.getString(R.string.single_activity_about_story),
-            storyModel?.aboutStory
-        )
-
-        return info
-    }
-
-    private fun checkAndAddInfo(title: String, component: String?): String {
-        return if (!component.isNullOrEmpty()) {
-            "$title$component\n"
-        } else ""
+        return storyModel.value?.getStoryInfo(context) ?: ""
     }
 
     fun checkToShowRatingDialog(
@@ -309,23 +259,23 @@ class StoryPlaybackViewModel @Inject constructor(
         currentPlayerPosition: Long,
     ) {
         storyModel.value?.let { story ->
-            val isLoggedIn = isLoggedIn()
             val isNotDownloaded = story.isStoryDownloaded().not()
             val isNotRated = story.isRated.not()
             val isNearEnd = currentPlayerPosition > (mediaDuration - 15_000)
             val isShowing = showRatingDialog.value == false
-            if (isLoggedIn && isNotDownloaded && isNotRated && isNearEnd && isShowing) {
+            if (isNotDownloaded && isNotRated && isNearEnd && isShowing) {
                 _showRatingDialog.value = true
             }
         }
     }
 
     fun rateStory(rate: Int) {
-        viewModelScope.launch {
-            val postId = storyModel.value!!.postId?.toInt() ?: 0
-            storyRepositoryUseCase.rateStory(postId = postId, rate)
-            sendRateStoryEvent()
-            ratingDialogDismissed()
+        storyModel.value?.postId?.toInt()?.let { postId ->
+            viewModelScope.launch {
+                storyRepositoryUseCase.rateStory(postId = postId, rate)
+                sendRateStoryEvent()
+                ratingDialogDismissed()
+            }
         }
     }
 
