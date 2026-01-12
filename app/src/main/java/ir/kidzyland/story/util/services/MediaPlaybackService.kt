@@ -28,7 +28,7 @@ import com.google.android.exoplayer2.source.hls.HlsMediaSource
 import com.google.android.exoplayer2.ui.PlayerNotificationManager
 import com.google.android.exoplayer2.util.Util
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
@@ -175,7 +175,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
      */
     override fun onCreate() {
         super.onCreate()
-        Logger.d(TAG, "onCreate is called ")
+        AppLog.d("${TAG} =>> onCreate is called ")
 
         // Initialize your ExoPlayer and other components here
         initialPlayer(applicationContext)
@@ -223,7 +223,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 extras: Bundle?,
                 cb: ResultReceiver?,
             ): Boolean {
-                Logger.d("BACK_PLAY", "onCommand is called ")
+                AppLog.d("BACK_PLAY =>> onCommand is called ")
                 return false
             }
 
@@ -262,7 +262,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
 
-        Logger.d(TAG, "onStartCommand is called ")
+        AppLog.d("${TAG} =>> onStartCommand is called ")
 
         // Start the service in the foreground with the placeholder notification
         val notification = notificationManager.buildLoadingNotification()
@@ -276,7 +276,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
         // Handle invalid data
         if (storyModel == null || storyType == null) {
-            Logger.d(TAG, "Invalid storyModel or storyType -> stopping service")
+            AppLog.d("${TAG} =>> Invalid storyModel or storyType -> stopping service")
             sendSessionEvent(STORY_PLAY_SOURCE_ERROR)
             stopSelf()
             return START_NOT_STICKY
@@ -288,7 +288,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         when (storyType) {
             StoryType.DOWNLOADED -> {
                 if (audioFile.isNullOrEmpty()) {
-                    Logger.d(TAG, "Downloaded story has no audio file -> stopping service")
+                    AppLog.d("${TAG} =>> Downloaded story has no audio file -> stopping service")
                     sendSessionEvent(STORY_PLAY_SOURCE_ERROR)
 
                     stopSelf()
@@ -296,7 +296,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
 
                 if (currentPlayingAudioHash == audioFile) {
-                    Logger.d(TAG, "Audio file is already loaded, continuing playback")
+                    AppLog.d("${TAG} =>> Audio file is already loaded, continuing playback")
                     return START_STICKY
                 }
                 currentPlayingAudioHash = audioFile
@@ -311,7 +311,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         // Restore last known position if provided
         intent.getLongExtra(MediaPlaybackConstants.PLAYBACK_LAST_POSITION, 0L).takeIf { it > 0 }
             ?.let { pos ->
-                Logger.d(TAG, "Restoring last known position = $pos")
+                AppLog.d("${TAG} =>> Restoring last known position = $pos")
                 lastKnownPosition = pos
                 preparePlayer()
             }
@@ -325,7 +325,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         clientUid: Int,
         rootHints: Bundle?,
     ): BrowserRoot {
-        Logger.d("BACK_PLAY", "onGetRoot is called ")
+        AppLog.d("BACK_PLAY =>> onGetRoot is called ")
 
         return BrowserRoot(getString(R.string.app_name), null)
     }
@@ -334,13 +334,13 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
         parentId: String,
         result: Result<MutableList<MediaBrowserCompat.MediaItem>>,
     ) {
-        Logger.d("BACK_PLAY", "onLoadChildren is called ")
+        AppLog.d("BACK_PLAY =>> onLoadChildren is called ")
         result.sendResult(null)
     }
 
     override fun onBind(intent: Intent?): IBinder? {
         super.onBind(intent)
-        Logger.d("BACK_PLAY", "onBind is called ")
+        AppLog.d("BACK_PLAY =>> onBind is called ")
         return super.onBind(intent)
     }
 
@@ -562,7 +562,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     private inner class PlayerEventListener : Player.Listener {
 
         override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            Logger.d(TAG, "playbackState:  $playbackState")
+            AppLog.d("${TAG} =>> playbackState:  $playbackState")
             when (playbackState) {
                 Player.STATE_BUFFERING,
                 Player.STATE_READY,
@@ -589,7 +589,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 }
 
                 Player.STATE_ENDED -> {
-                    Logger.d(TAG, "playbackState:  Player.STATE_ENDED ")
+                    AppLog.d("${TAG} =>> playbackState:  Player.STATE_ENDED ")
 
                     storyEndedEvent()
 
@@ -609,10 +609,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
                 && events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
                 && !events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)
             ) {
-                Logger.d(
-                    TAG,
-                    "playbackState:  Player.STATE_ENDED or playing ended in middle og story "
-                )
+                AppLog.d("${TAG} =>> playbackState:  Player.STATE_ENDED or playing ended in middle og story ")
             }
 
             if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)

@@ -7,9 +7,6 @@ import java.util.Calendar
 import java.util.Date
 import java.util.concurrent.TimeUnit
 
-const val START_DAY_SECONDS = 28800 // 08:00 morning
-const val END_DAY_SECONDS = 72000 // 08:00 night
-
 fun calculateTimeDifference(startTime: Long, endTime: Long): Int {
     val durationMillis = kotlin.math.abs(endTime - startTime)
     val durationSecs = TimeUnit.MILLISECONDS.toSeconds(durationMillis)

@@ -13,7 +13,7 @@ import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.fragment.BaseFragment
@@ -162,15 +162,11 @@ fun Activity.disableKeepScreenOn() {
     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 }
 
-fun Activity.isVpnActive(): Boolean {
-//    if (BuildConfig.DEBUG)
-//        return false
-
+fun isVpnActive(): Boolean {
     var iface = ""
     try {
         for (networkInterface in Collections.list(NetworkInterface.getNetworkInterfaces())) {
             if (networkInterface.isUp) iface = networkInterface.name
-            Logger.d("IFACE NAME: $iface")
 
             if (iface.contains("tun") || iface.contains("ppp") || iface.contains("pptp")) {
                 return true

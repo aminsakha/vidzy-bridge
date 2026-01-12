@@ -65,22 +65,12 @@ class StoryListViewModel @Inject constructor(
         eventManager.openListPageEvent()
     }
 
-    private fun sendOpenListPageErrorEvent() {
-        eventManager.openListPageErrorEvent()
-    }
-
     fun sendSelectSubCategoryEvent(subCategory: String) {
         eventManager.selectSubCategoryEvent(subCategory)
     }
 
     fun sendSearchFromCategoryEvent() {
         eventManager.searchFromCategory()
-    }
-
-    private fun sendArriveEndOfStoriesListEvent() {
-        tagTreeModel.value?.name?.let {
-            eventManager.arriveEndOfStoriesListEvent(it)
-        }
     }
 
     fun sendScreenViewEvent(activityName: String) {

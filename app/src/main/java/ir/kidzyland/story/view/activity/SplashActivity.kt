@@ -32,8 +32,6 @@ class SplashActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-
-        viewModel.resetUpdateCheckFlag()
     }
 
     override fun onResume() {

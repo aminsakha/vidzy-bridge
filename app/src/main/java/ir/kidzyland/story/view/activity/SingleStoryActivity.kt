@@ -25,7 +25,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.android.exoplayer2.ui.TimeBar
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
@@ -51,6 +51,7 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.isFade
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVisible
 import ir.kidzyland.story.view.utils.extension.keepScreenOn
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
@@ -154,10 +155,10 @@ class SingleStoryActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch {
-            delay(100)
-            MusicManager.getInstance().pauseMusic()
-        }
+
+        AppLog.d("here we are muting")
+        MusicManager.getInstance().muteMusic()
+
 
         viewModel.handleOnResumeStory()
 
@@ -337,7 +338,7 @@ class SingleStoryActivity : BaseActivity() {
         }
 
         viewModel.storyIsPlaying.observe(this) { isPlaying ->
-            Logger.d("Story is Playing : $isPlaying")
+            AppLog.d("Story is Playing : $isPlaying")
             if (isPlaying) {
                 hideSuggestedStories()
                 keepScreenOn()
@@ -709,6 +710,8 @@ class SingleStoryActivity : BaseActivity() {
 
         viewModel.sendFromEnterToFirstPlayDurationEvent()
 
+
+        MusicManager.getInstance().muteMusic()
 
         MediaPlaybackService.playStoryInBackground(
             this,

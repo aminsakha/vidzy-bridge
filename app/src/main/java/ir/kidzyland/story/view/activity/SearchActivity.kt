@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
@@ -30,8 +29,6 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hideKeyboard
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
 import kotlinx.coroutines.flow.collectLatest

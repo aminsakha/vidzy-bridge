@@ -15,6 +15,7 @@ import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
@@ -34,7 +35,6 @@ class NotificationManager @Inject constructor(
         const val CHANNEL_NAME = "Parandeh Notification"
         const val CHANNEL_ID = BuildConfig.APPLICATION_ID + ".Notification"
         const val CHANNEL_DESCRIPTION = "Parandeh Notification channel"
-        const val DOWNLOAD_NOTIFICATION_ID = 123
         const val DAILY_NOTIFICATION_ID = 1
     }
 
@@ -73,7 +73,7 @@ class NotificationManager @Inject constructor(
      */
     fun buildNotification(
         notificationModel: NotificationModel,
-        smallIcon: Int = R.drawable.ic_parande_64,
+        smallIcon: Int = R.drawable.notif_small_icon,
     ): Notification {
 
         createNotificationChannel()
@@ -81,10 +81,11 @@ class NotificationManager @Inject constructor(
         var notificationIcon = notificationModel.image
         if (notificationIcon == null) {
             notificationIcon =
-                BitmapFactory.decodeResource(context.resources, R.drawable.ic_parande_64)
+                BitmapFactory.decodeResource(context.resources, R.drawable.notif_small_icon)
         }
 
         notificationCompatBuilder.setSmallIcon(smallIcon)
+            .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
             .setContentTitle(notificationModel.title)
             .setContentText(notificationModel.message)
             .priority = NotificationCompat.PRIORITY_HIGH
@@ -148,10 +149,6 @@ class NotificationManager @Inject constructor(
         )
     }
 
-    fun cancelNotification(notificationId: Int) {
-        notificationManagerCompat.cancel(notificationId)
-    }
-
     /**
      * notification
      */
@@ -163,7 +160,8 @@ class NotificationManager @Inject constructor(
         val builder = notificationCompatBuilder
             .setContentTitle(notificationModel.title)
             .setContentText(notificationModel.message)
-            .setSmallIcon(R.mipmap.ic_launcher_notification)
+            .setSmallIcon(R.drawable.notif_small_icon)
+            .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
             .setOngoing(ongoing)
             .setAutoCancel(!ongoing)
             .setOnlyAlertOnce(true)
@@ -241,7 +239,7 @@ class NotificationManager @Inject constructor(
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(context.getString(R.string.notification_loading_title))
-            .setSmallIcon(R.mipmap.ic_launcher_notification)
+            .setSmallIcon(R.drawable.notif_small_icon)
             .setOngoing(true)
             .setProgress(0, 0, true)
             .setPriority(NotificationCompat.PRIORITY_LOW) // 👈 match channel importance

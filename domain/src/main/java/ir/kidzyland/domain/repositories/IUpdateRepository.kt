@@ -8,6 +8,4 @@ interface IUpdateRepository {
 
     suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo>
 
-    fun resetCheckUpdateFlag()
-
 }

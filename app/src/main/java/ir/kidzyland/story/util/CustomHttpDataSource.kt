@@ -19,7 +19,7 @@ import com.google.android.exoplayer2.util.Log
 import com.google.android.exoplayer2.util.Util
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
@@ -342,10 +342,7 @@ class CustomHttpDataSource private constructor(
                 }
             }
 
-            Logger.d(
-                "onPlayerError",
-                " ExoPlayerDatasource   $responseCode and respose message : $responseMessage"
-            )
+            AppLog.d("onPlayerError =>>  ExoPlayerDatasource   $responseCode and respose message : $responseMessage")
 
 
             if (responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) {
@@ -356,7 +353,7 @@ class CustomHttpDataSource private constructor(
                     }
 
                     if (refreshResult is Result.Success) {
-                        Logger.d("onPlayerError", "New token: ${refreshResult.data}")
+                        AppLog.d("onPlayerError =>> New token: ${refreshResult.data}")
                         defaultRequestProperties?.set("Authorization", "Bearer ${refreshResult.data}")
                     }
                 }

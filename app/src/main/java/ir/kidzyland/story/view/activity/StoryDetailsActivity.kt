@@ -421,10 +421,6 @@ class StoryDetailsActivity : BaseActivity() {
         binding.storyDetailsNoData.show()
     }
 
-    private fun initOpenStoryButton() {
-
-    }
-
     private fun setRateView(rate: Float, totalStoryRate: Int) {
             if (totalStoryRate == 0) {
                 binding.ratingGroup.gone()

@@ -111,6 +111,8 @@
 
     <!--Shadow layout parity-->
     <dimen name="shadow_default_radius">5dp</dimen>
+    <dimen name="shadow_inset_default">10dp</dimen>
+    <dimen name="shadow_inset_small">7dp</dimen>
 
 
     <!--Toaster-->
