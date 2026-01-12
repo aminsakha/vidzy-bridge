@@ -7,7 +7,6 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
 class RemoteProfileDataSource @Inject constructor(
@@ -22,11 +21,11 @@ class RemoteProfileDataSource @Inject constructor(
      * @param accessToken Received from requestSSOTokenAndGetUser api
      *
      */
-    suspend fun getUserProfile(): Result<User> {
-        return when (val response = profileApiService.getUserMetaData()) {
+    suspend fun updateUserProfile(): Result<Unit> =
+        when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return cachedProfileDataSource.saveUserProfile(
+                    cachedProfileDataSource.saveUserProfile(
                         it.age,
                         it.image,
                         it.authorized,
@@ -41,7 +40,6 @@ class RemoteProfileDataSource @Inject constructor(
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
             else -> Result.Error(Error.Unknown)
         }
-    }
 
 
     /**

@@ -10,8 +10,8 @@ import com.tonyodev.fetch2.Fetch
 import com.tonyodev.fetch2.Status
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
@@ -41,6 +41,7 @@ private const val TAG = "StorySliderDebug"
 class SingleStoryViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager,
 ) : BaseViewModel() {
@@ -123,17 +124,14 @@ class SingleStoryViewModel @Inject constructor(
     }
 
     private fun getProfile() {
-        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    ssoId = result.data.ssoId.toString()
-                }
-
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn) notLoggedIn.value = true
-                }
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                notLoggedIn.value = true
+                return@onEach
             }
+
+            notLoggedIn.value = false
+            ssoId = result.ssoId.toString()
         }.launchIn(viewModelScope)
     }
 

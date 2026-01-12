@@ -11,7 +11,9 @@ interface IProfileRepository {
      */
     fun isLoggedIn(): Boolean
 
-    fun getProfile(updateFromServer: Boolean): Flow<Result<User>>
+    fun getProfile(): Flow<User?>
+
+    suspend fun updateUserProfile(): Result<Unit>
 
     suspend fun logout(): Result<Unit>
 

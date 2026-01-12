@@ -75,6 +75,7 @@
     <string name="activity_profile_more_items_title">بیشتر</string>
     <string name="activity_profile_downloads_stories_titile">قصه های دانلود شده</string>
     <string name="activity_profile_try_again">تلاش مجدد</string>
+    <string name="activity_profile_empty_authorized_child">فرزند احراز شده ی دیگه ای نداری</string>
 
 
     <!--Login-->

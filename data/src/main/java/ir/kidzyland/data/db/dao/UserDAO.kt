@@ -1,7 +1,12 @@
 package ir.kidzyland.data.db.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
 import ir.kidzyland.data.models.entity.UserEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserDAO {
@@ -13,7 +18,7 @@ interface UserDAO {
     suspend fun getUserWithId(id: Int): UserEntity?
 
     @Query("SELECT * FROM UserEntity LIMIT 1")
-    suspend fun getUser(): UserEntity?
+    fun getUser(): Flow<UserEntity?>
 
     @Delete
     suspend fun removeUser(user: UserEntity)
