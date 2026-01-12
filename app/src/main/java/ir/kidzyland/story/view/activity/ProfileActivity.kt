@@ -66,9 +66,6 @@ class ProfileActivity : BaseActivity() {
         resources.getInteger(R.integer.profile_row_item_count)
     }
 
-
-    private var authorizedChildrenHolderIsClosed: Boolean = true
-
     private lateinit var downloadsLauncher: ActivityResultLauncher<Intent>
     private lateinit var favouritesLauncher: ActivityResultLauncher<Intent>
 
@@ -378,30 +375,35 @@ class ProfileActivity : BaseActivity() {
      */
 
     private fun handleMoreChildrenViewState() = with(binding) {
-        if (!authorizedChildrenHolderIsClosed) {
-            authorizedChildrenHolderIsClosed = true
-            emptyChildrenTextView.animate()
-                .alpha(0f)
-                .setDuration(500)
-                .withEndAction {
-                    emptyChildrenTextView.text = ""
-                    emptyChildrenTextView.gone()
-                    moreChildrenIcon.rotation = 0f
-                }
+        if (!viewModel.isChildrenHolderClose()) {
+            viewModel.setChildrenHolderState(shouldClose = true)
+            return@with
+        }
 
-            childrenListRecyclerview.animate()
-                .alpha(0f)
-                .setDuration(500)
-                .withEndAction {
-                    childrenListRecyclerview.children.forEach { item -> item.gone() }
-                    childrenListRecyclerview.gone()
-                    moreChildrenIcon.rotation = 0f
-                }
-        } else {
-            authorizedChildrenHolderIsClosed = false
-            childrenListRecyclerview.children.forEach { item -> item.show() }
-            moreChildrenIcon.rotation = 180f
-            viewModel.getAuthorizedChildren()
+        viewModel.getAuthorizedChildren()
+        viewModel.authorizedChildrenHolderIsClosed.observe(this@ProfileActivity) {
+            if (it) {
+                emptyChildrenTextView.animate()
+                    .alpha(0f)
+                    .setDuration(500)
+                    .withEndAction {
+                        emptyChildrenTextView.text = ""
+                        emptyChildrenTextView.gone()
+                        moreChildrenIcon.rotation = 180f
+                    }
+
+                childrenListRecyclerview.animate()
+                    .alpha(0f)
+                    .setDuration(500)
+                    .withEndAction {
+                        childrenListRecyclerview.children.forEach { item -> item.gone() }
+                        childrenListRecyclerview.gone()
+                        moreChildrenIcon.rotation = 180f
+                    }
+            } else {
+                childrenListRecyclerview.children.forEach { item -> item.show() }
+                moreChildrenIcon.rotation = 0f
+            }
         }
     }
 

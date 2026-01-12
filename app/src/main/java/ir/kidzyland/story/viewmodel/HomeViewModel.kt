@@ -8,11 +8,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
+import ir.kidzyland.domain.usecases.UpdateUserProfileUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
@@ -33,8 +35,10 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val eventManager: EventManager,
 ) :
@@ -62,6 +66,7 @@ class HomeViewModel @Inject constructor(
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
+        updateProfile()
         sendOpenHomePageScreenTimeEvent(getCurrentTime())
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
@@ -72,6 +77,14 @@ class HomeViewModel @Inject constructor(
 
     fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
 
+    private fun updateProfile() {
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
+            }
+        }
+    }
 
     fun getSliders() {
         startLoading()
@@ -154,28 +167,19 @@ class HomeViewModel @Inject constructor(
      */
 
     fun getProfile() {
-        profileRepositoryUseCase.getUserProfile(true).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    profileUpdated.value = result.data.toPresentation()
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) return@onEach
 
-                    // check children authorization
-                    if (!result.data.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
-                        getAuthorizedChildren()
-                    }
-                }
-
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn) {
-                    }
-                }
+            profileUpdated.value = result.toPresentation()
+            if (!result.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
+                getAuthorizedChildren()
             }
         }.launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            when (val response = authRepositoryUseCase.getAuthorizedChildren(false).also {
+            when (val response = getAuthorizedChildrenUseCase().also {
                 needToCheckAuthorizedChildren = false
             }) {
                 is Result.Success -> {
@@ -188,8 +192,6 @@ class HomeViewModel @Inject constructor(
                     //do nothing
                 }
             }
-
-
         }
     }
 

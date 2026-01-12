@@ -4,23 +4,24 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.*
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkInfo
+import android.net.NetworkRequest
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.LiveData
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import java.net.InetAddress
 import java.net.UnknownHostException
-import java.util.concurrent.Callable
-import java.util.concurrent.Executors
-import java.util.concurrent.Future
-import java.util.concurrent.TimeUnit
 
 
-/** check an Internet connection.
- * @author javad shirkhani
- * @version 1.0
- */
 object CheckConnectivityModule {
 
 
@@ -34,15 +35,20 @@ object CheckConnectivityModule {
      */
     fun initialize(context: Context) {
         val connectionLiveData = ConnectionLiveData(context)
-        connectionLiveData.observeForever {
-            Log.d("CheckConnectivityModule", "hasConnection :  $it")
-            hasConnection = it
-            hasInternet = if (it) {
-                googlePingTest() || internetConnectionAvailable(1000)
-            } else {
-                false
+        val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        connectionLiveData.observeForever { hasConnection ->
+            Log.d("CheckConnectivityModule", "hasConnection :  $hasConnection")
+            this.hasConnection = hasConnection
+
+            coroutineScope.launch {
+                hasInternet = if (hasConnection) {
+                    googlePingTest() || internetConnectionAvailable(1000)
+                } else {
+                    false
+                }
+                Log.d("CheckConnectivityModule", "hasInternet : $hasInternet")
             }
-            Log.d("CheckConnectivityModule", "hasInternet :  $hasInternet")
         }
     }
 
@@ -65,7 +71,7 @@ object CheckConnectivityModule {
 
     class ConnectionLiveData(val context: Context) : LiveData<Boolean>() {
 
-        var intentFilter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
+        private var intentFilter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
         private var connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         private lateinit var networkCallback: NetworkCallback
@@ -83,6 +89,7 @@ object CheckConnectivityModule {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.N -> connectivityManager.registerDefaultNetworkCallback(
                     networkCallback
                 )
+
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP -> {
                     val builder = NetworkRequest.Builder()
                         .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addTransportType(
@@ -90,6 +97,7 @@ object CheckConnectivityModule {
                         )
                     connectivityManager.registerNetworkCallback(builder.build(), networkCallback)
                 }
+
                 else -> {
                     context.registerReceiver(networkReceiver, intentFilter)
                 }
@@ -147,26 +155,18 @@ object CheckConnectivityModule {
         NOCONNECTION, HASINTERNET, NOINTERNET
     }
 
-    private fun internetConnectionAvailable(timeOut: Int): Boolean {
-        var inetAddress: InetAddress? = null
-        try {
-            val future: Future<InetAddress?>? =
-                Executors.newSingleThreadExecutor().submit(object : Callable<InetAddress?> {
-                    override fun call(): InetAddress? {
-                        return try {
-                            InetAddress.getByName("radar.arvancloud.com")
-                        } catch (e: UnknownHostException) {
-                            null
-                        }
-                    }
-                })
-            if (future != null) {
-                inetAddress = future.get(timeOut.toLong(), TimeUnit.MILLISECONDS)
+    private suspend fun internetConnectionAvailable(timeOut: Int): Boolean {
+        return try {
+            withTimeout(timeOut.toLong()) {
+                try {
+                    val inetAddress = InetAddress.getByName("radar.arvancloud.ir")
+                    inetAddress.hostAddress?.isNotEmpty() == true
+                } catch (e: UnknownHostException) {
+                    false
+                }
             }
-            future?.cancel(true)
         } catch (e: Exception) {
-            return true
+            false
         }
-        return inetAddress != null && !inetAddress.equals("")
     }
 }

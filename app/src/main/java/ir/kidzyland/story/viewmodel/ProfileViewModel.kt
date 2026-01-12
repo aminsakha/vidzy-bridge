@@ -15,6 +15,8 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
@@ -40,6 +43,8 @@ class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel(), FetchListener {
@@ -60,8 +65,13 @@ class ProfileViewModel @Inject constructor(
 
     var authorizedChildrenList: MutableLiveData<List<UserModel>> = MutableLiveData()
     var childrenIsLoading = MutableLiveData<Boolean>()
+    var authorizedChildrenHolderIsClosed = MutableLiveData<Boolean>(true)
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
+    fun isChildrenHolderClose() = authorizedChildrenHolderIsClosed.value ?: true
+    fun setChildrenHolderState(shouldClose: Boolean) {
+        authorizedChildrenHolderIsClosed.value = shouldClose
+    }
 
     private var deviceId: String? = null
 
@@ -107,23 +117,20 @@ class ProfileViewModel @Inject constructor(
     fun getUserPhoneNumber() = profile?.phoneNumber
 
     fun getChildProfile() {
-        profileRepositoryUseCase.getUserProfile(false)
+        getUserProfileUseCase()
             .onStart { startLoading() }
             .onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    profile = result.data.toPresentation()
-                    handlePageStateBaseOnProfileData(result.data.toPresentation())
-                    getStoriesOfUser()
+                if (result == null) {
+                    setPageState(ProfileState.NOT_LOGIN)
+                    return@onEach
                 }
 
-                is Result.Error -> {
-                    stopLoading()
-                    if (result.error is Error.NotLoggedIn)
-                        setPageState(ProfileState.NOT_LOGIN)
-                }
+                profile = result.toPresentation()
+                handlePageStateBaseOnProfileData(result.toPresentation())
+                getStoriesOfUser()
             }
-        }.launchIn(viewModelScope)
+            .onCompletion { stopLoading() }
+            .launchIn(viewModelScope)
     }
 
     private fun handlePageStateBaseOnProfileData(userModel: UserModel) {
@@ -139,6 +146,8 @@ class ProfileViewModel @Inject constructor(
     fun getUserAge(): Int = profile?.age ?: 0
 
     fun getUserAvatar(): String? = profile?.avatar
+
+    fun getChildSsoId() = profile?.ssoId
 
     private fun isAgeOk(): Boolean {
         profile?.let {
@@ -175,41 +184,43 @@ class ProfileViewModel @Inject constructor(
      */
 
     fun getAuthorizedChildren() {
-
         if (childrenIsLoading.value == true)
             return
 
         childrenIsLoading.value = true
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)
-                    .also { childrenIsLoading.value = false }) {
+                getAuthorizedChildrenUseCase().also { childrenIsLoading.value = false }) {
                 is Result.Success -> {
-                    if (result.data.isEmpty()) {
-                        //there is not authorized children
-                        authorizedChildrenList.value = emptyList<UserModel>()
-                    } else {
-                        //check is child logged in or not, if not , must login with first child
-                        authorizedChildrenList.value = result.data.map { dependentUser ->
-                            dependentUser.toPresentation()
-                        }.toMutableList()
-                    }
+                    //check is child logged in or not, if not , must login with first child
+                    authorizedChildrenList.value = result.data
+                        .map { dependentUser -> dependentUser.toPresentation() }
+                        .toMutableList()
+
+                    authorizedChildrenHolderIsClosed.value = false
                 }
 
                 is Result.Error -> {
                     stopLoading()
-                    when (result.error) {
-                        Error.NotLoggedIn -> {
-                            setPageState(ProfileState.NOT_LOGIN)
-                        }
-
-                        else -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
-                    }
+                    handleGetAuthorizedChildError(result.error)
                 }
+            }
+        }
+    }
 
-                else -> {}
+    private fun handleGetAuthorizedChildError(error: Error) {
+        when (error) {
+            Error.NotLoggedIn -> {
+                setPageState(ProfileState.NOT_LOGIN)
+            }
+
+            Error.EmptyResult -> {
+                messageEvent.value =
+                    MessageEvent(textRes = R.string.activity_profile_empty_authorized_child)
+            }
+
+            else -> {
+                errorEvent.value = error.toEvent()
             }
         }
     }
@@ -227,6 +238,7 @@ class ProfileViewModel @Inject constructor(
                     getChildProfile()
                     childSwitchedSuccessfulEvent()
                     userSwitched.value = true
+                    authorizedChildrenHolderIsClosed.value = true
                 }
 
                 is Result.Error -> {

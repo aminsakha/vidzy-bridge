@@ -8,7 +8,6 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class ProfileDataSource @Inject constructor(
@@ -25,20 +24,9 @@ class ProfileDataSource @Inject constructor(
     /**
      * Profile
      */
-    fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {
-        return flow {
-            val cachedData = cachedProfileDataSource.getUserProfile()
-            emit(cachedData)
-            if (updateFromServer) {
-                if (isLoggedIn()) {
-                    val remoteData = remoteProfileDataSource.getUserProfile()
-                    emit(remoteData)
-                } else {
-                    emit(Result.Error(Error.NotLoggedIn))
-                }
-            }
-        }
-    }
+    fun getProfile(): Flow<User?> = cachedProfileDataSource.getUserProfile()
+
+    suspend fun updateUserProfile(): Result<Unit> = remoteProfileDataSource.updateUserProfile()
 
 
     /**

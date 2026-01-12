@@ -15,9 +15,12 @@ class ProfileRepository @Inject constructor(
         return profileDataSource.isLoggedIn()
     }
 
-    override fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {
-        return profileDataSource.getProfile(updateFromServer)
+    override fun getProfile(): Flow<User?> {
+        return profileDataSource.getProfile()
     }
+
+    override suspend fun updateUserProfile(): Result<Unit> =
+        profileDataSource.updateUserProfile()
 
     override suspend fun logout(): Result<Unit> {
         return profileDataSource.logout()
