@@ -2,7 +2,7 @@ package ir.kidzyland.story.viewmodel
 
 import android.os.Build
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.usecases.CrashRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
@@ -38,7 +38,7 @@ class CrashViewModel @Inject constructor(
         deviceBrand: String?
     ) {
         CoroutineScope(Dispatchers.IO).launch {
-            Logger.d("send crash's data to the server")
+            AppLog.d("send crash's data to the server")
             crashRepositoryUseCase.reportCrash(
                 title,
                 stacktrace,

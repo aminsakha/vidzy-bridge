@@ -9,7 +9,7 @@ import com.tonyodev.fetch2.Fetch
 import com.tonyodev.fetch2.FetchListener
 import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -315,11 +315,10 @@ class ProfileViewModel @Inject constructor(
                     _downloadsState.value = UiState.NotLoading
                 }
             } catch (exception: Exception) {
-                Logger.e("$TAG -> getDownloadedStories failed: ${exception.message}")
+                AppLog.e("$TAG -> getDownloadedStories failed: ${exception.message}")
                 _downloadsState.value = UiState.Error(Error.Unknown)
                 _downloadsState.value = UiState.NotLoading
             }
-
         }
     }
 
@@ -393,19 +392,19 @@ class ProfileViewModel @Inject constructor(
      * fetch callbacks
      */
     override fun onAdded(download: Download) {
-        Logger.d(TAG, "onAdded")
+        AppLog.d("${TAG} =>> onAdded")
     }
 
     override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d(TAG, "onQueued")
+        AppLog.d("${TAG} =>> onQueued")
     }
 
     override fun onWaitingNetwork(download: Download) {
-        Logger.d(TAG, "onWaitingNetwork")
+        AppLog.d("${TAG} =>> onWaitingNetwork")
     }
 
     override fun onCompleted(download: Download) {
-        Logger.d(TAG, "onCompleted")
+        AppLog.d("${TAG} =>> onCompleted")
         getDownloadedStories()
     }
 
@@ -414,7 +413,7 @@ class ProfileViewModel @Inject constructor(
         error: com.tonyodev.fetch2.Error,
         throwable: Throwable?
     ) {
-        Logger.d(TAG, "onError")
+        AppLog.d("${TAG} =>> onError")
         _downloadsState.value = UiState.Error(Error.Unknown)
         _downloadsState.value = UiState.NotLoading
     }
@@ -424,7 +423,7 @@ class ProfileViewModel @Inject constructor(
         downloadBlock: DownloadBlock,
         totalBlocks: Int
     ) {
-        Logger.d(TAG, "onDownloadBlockUpdated")
+        AppLog.d("${TAG} =>> onDownloadBlockUpdated")
     }
 
     override fun onStarted(
@@ -432,7 +431,7 @@ class ProfileViewModel @Inject constructor(
         downloadBlocks: List<DownloadBlock>,
         totalBlocks: Int
     ) {
-        Logger.d(TAG, "onStarted")
+        AppLog.d("${TAG} =>> onStarted")
         getDownloadedStories()
     }
 
@@ -441,29 +440,29 @@ class ProfileViewModel @Inject constructor(
         etaInMilliSeconds: Long,
         downloadedBytesPerSecond: Long
     ) {
-        Logger.d(TAG, "onProgress")
+        AppLog.d("${TAG} =>> onProgress")
         downloadingStory.value = download
     }
 
     override fun onPaused(download: Download) {
-        Logger.d(TAG, "onPaused")
+        AppLog.d("${TAG} =>> onPaused")
         getDownloadedStories()
     }
 
     override fun onResumed(download: Download) {
-        Logger.d(TAG, "onResumed")
+        AppLog.d("${TAG} =>> onResumed")
     }
 
     override fun onCancelled(download: Download) {
-        Logger.d(TAG, "onCancelled")
+        AppLog.d("${TAG} =>> onCancelled")
     }
 
     override fun onRemoved(download: Download) {
-        Logger.d(TAG, "onRemoved")
+        AppLog.d("${TAG} =>> onRemoved")
     }
 
     override fun onDeleted(download: Download) {
-        Logger.d(TAG, "onDeleted")
+        AppLog.d("${TAG} =>> onDeleted")
     }
 
 

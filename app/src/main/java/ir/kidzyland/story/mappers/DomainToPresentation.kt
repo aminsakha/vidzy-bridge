@@ -48,7 +48,6 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         newFeatures,
         podBoxLink,
         adminMobileNumber,
-        freeDownloadLimitCount,
         userChangedSliderTimerCount
     )
 }
@@ -111,10 +110,10 @@ internal fun SearchedStoryState.toPresentation():SearchedStoryStateModel{
 internal fun HomeTagTree.toPresentation(): TagTreeModel {
     return TagTreeModel(
         id,
-        name,
-        displayName,
-        image,
-        iconSquare,
+        name ?: "", // Provide a default empty string for nullable fields
+        displayName ?: "",
+        image ?: "",
+        iconSquare ?: "",
         children?.map { it.toPresentation() },
         level,
         order,

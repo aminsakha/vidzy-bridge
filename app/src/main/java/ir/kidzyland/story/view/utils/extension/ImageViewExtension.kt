@@ -332,6 +332,7 @@ fun ImageView.loadCircleImage(
     hash: String?,
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
 ) {
+    //todo we should care about if the image is http or not
     Glide
         .with(context)
         .load(hash)

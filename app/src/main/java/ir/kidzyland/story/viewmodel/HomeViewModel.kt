@@ -1,6 +1,7 @@
 package ir.kidzyland.story.viewmodel
 
 import android.content.Context
+import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -317,5 +318,23 @@ class HomeViewModel @Inject constructor(
 
     fun sendUserChangedNightModeEvent(mode: String) {
         eventManager.userChangedNightMode(mode)
+    }
+
+    fun makeTagTreeModelFromUri(uri: String): TagTreeModel? {
+        val parts = uri.split("?")
+        val categoryId = parts[0].toUri().lastPathSegment?.toLongOrNull()
+
+        if (parts.size > 1) {
+            val queryParams = parts[1].split("&")
+
+            val title = queryParams[0].split("=").getOrNull(1)
+            val imageHash = queryParams[1].split("=").getOrNull(1)
+            return TagTreeModel(
+                tagTreeCode = categoryId ?: 0,
+                categoryTitle = title,
+                imageHash = imageHash,
+            )
+        }
+        return null
     }
 }

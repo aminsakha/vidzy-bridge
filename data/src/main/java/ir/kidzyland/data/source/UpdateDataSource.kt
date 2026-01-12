@@ -6,16 +6,15 @@ import ir.kidzyland.data.api.UpdateApiService
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.models.UpdateInfo
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import javax.inject.Inject
 
 class UpdateDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
-    private val updateApiService: UpdateApiService,
-    private val cacher: Cacher
+    private val updateApiService: UpdateApiService
 ) {
+
+    private var cachedUpdateInfo: UpdateInfo? = null
 
     /**
      * Get last app version data from server and check to see is there an update exist or not?
@@ -23,33 +22,25 @@ class UpdateDataSource @Inject constructor(
      */
 
     suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
-        return if (storyPreferences.updateCheckedOnce) {
-            if (cacher.updateResponseCacheExists())
-                cacher.getUpdateResponse()?.let {
-                    if (it.isForceUpdate)
-                        return Result.Success(it)
-                }
+        cachedUpdateInfo?.let {
+            return Result.Success(it)
+        }
 
-            return Result.Error(Error.CheckedOnce)
-        } else {
-            when (val response = updateApiService.checkForUpdate()) {
-                is NetworkResponse.Success -> {
-                    storyPreferences.updateCheckedOnce = true
-                    val item = response.body.result?.get(0)
-                    item?.let {
-                        val info = it.toDomain(currentVersionCode)
-                        updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
-                        cacher.saveUpdateResponse(info)
-                        return Result.Success(info)
-                    }
+        return when (val response = updateApiService.checkForUpdate()) {
+            is NetworkResponse.Success -> {
+                val item = response.body.result?.get(0)
+                if (item != null) {
+                    val info = item.toDomain(currentVersionCode)
+                    updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
+                    cachedUpdateInfo = info
+                    Result.Success(info)
 
-                    return Result.Error(Error.Unknown)
-                }
-
-                else -> {
+                } else {
                     Result.Error(Error.Unknown)
                 }
             }
+
+            else -> Result.Error(Error.Unknown)
         }
     }
 
@@ -59,11 +50,4 @@ class UpdateDataSource @Inject constructor(
             storyPreferences.userChangedSliderWaitingTimerCount = timerCount
         }
     }
-
-
-    fun resetUpdateCheckFlag() {
-        storyPreferences.updateCheckedOnce = false
-    }
-
-
 }

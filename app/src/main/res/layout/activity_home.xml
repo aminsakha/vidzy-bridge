@@ -131,14 +131,13 @@
         app:layout_constraintTop_toTopOf="parent" />
 
 
-    <com.gigamole.library.ShadowLayout
+    <FrameLayout
         android:id="@+id/userAvatarParent"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_marginTop="@dimen/content_top_padding"
-        android:layout_marginBottom="@dimen/margin_padding_small"
-        app:layout_constraintBottom_toBottomOf="@+id/btnProfileParent"
-        app:layout_constraintEnd_toEndOf="@+id/btnProfileParent"
-        app:layout_constraintStart_toStartOf="@+id/btnProfileParent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:padding="@dimen/shadow_inset_default"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -153,42 +152,35 @@
             android:layout_height="@dimen/home_icons_size"
             android:padding="4dp"
             app:srcCompat="@drawable/ic_placeholder_avatar" />
-    </com.gigamole.library.ShadowLayout>
+    </FrameLayout>
 
 
     <!-- Search-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnSearch"
         style="@style/ImageButton.Big"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-        android:layout_marginTop="@dimen/margin_padding_small"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_search"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btnProfileParent" />
+        app:layout_constraintEnd_toEndOf="@+id/userAvatarParent"
+        app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
 
 
     <!-- Mute/ unMute-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/playMute"
         style="@style/ImageButton.Big"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-        android:layout_marginTop="@dimen/margin_padding_small"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_play_music"
-        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/btnNightMode"
         app:layout_constraintTop_toBottomOf="@+id/btnNightMode" />
     
     <!-- NightMode-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnNightMode"
         style="@style/ImageButton.Big"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-        android:layout_marginTop="@dimen/margin_padding_small"
-        android:layout_marginRight="@dimen/margin_padding_small"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_nm_sun_moon"
-        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintEnd_toEndOf="@+id/btnSearch"
         app:layout_constraintTop_toBottomOf="@+id/btnSearch" />
 
 

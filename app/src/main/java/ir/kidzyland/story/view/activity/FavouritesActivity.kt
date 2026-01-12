@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
@@ -142,7 +142,7 @@ class FavouritesActivity : BaseActivity() {
         }
 
         viewModel.unFavSuccess.observe(this) {
-            Logger.d(ProfileActivity.SECTION_FAVOURITES, "unfav success, sending result")
+            AppLog.d("${ProfileActivity.SECTION_FAVOURITES} =>> unfav success, sending result")
             setResult(
                 RESULT_OK,
                 Intent().apply {

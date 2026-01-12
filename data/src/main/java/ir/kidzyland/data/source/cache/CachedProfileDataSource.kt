@@ -4,7 +4,6 @@ import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
@@ -13,8 +12,7 @@ import javax.inject.Inject
 class CachedProfileDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
-    private val favDAO: FavDAO,
-    private val cacher: Cacher
+    private val favDAO: FavDAO
 ) {
 
     suspend fun getUserProfile(): Result<User> {
@@ -56,7 +54,6 @@ class CachedProfileDataSource @Inject constructor(
         userDAO.removeTable()
         favDAO.removeAll()
         storyPreferences.clearAll()
-        cacher.clearDiskCache()
     }
 
 }

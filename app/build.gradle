@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 3
 def versionMinor = 9
 def versionPatch = 0
-def versionDebug = 18
+def versionDebug = 19
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -143,9 +143,7 @@ dependencies {
 
     implementation project(path: ':data')
     implementation project(path: ':slider')
-    implementation project(path: ':shadowLayout')
     implementation project(path: ':keyboardvisibility')
-    implementation project(path: ':logger')
     implementation project(path: ':blurDialog')
     implementation project(path: ':PagingRecyclerView')
     implementation project(path: ':fetch2')
@@ -176,7 +174,6 @@ dependencies {
     implementation deps.browser
     implementation deps.otp_view
     implementation deps.lottie
-    implementation deps.shadow_layout
     implementation deps.carousel_recyclerview
     implementation deps.wheel_view
 

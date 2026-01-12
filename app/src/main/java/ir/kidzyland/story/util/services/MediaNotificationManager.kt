@@ -1,6 +1,5 @@
 package ir.kidzyland.story.util.services
 
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
@@ -39,8 +38,6 @@ internal class MediaNotificationManager(
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
     private val notificationManager: PlayerNotificationManager
-    private val platformNotificationManager: NotificationManager =
-        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     init {
         val mediaController = MediaControllerCompat(context, sessionToken)
@@ -58,7 +55,7 @@ internal class MediaNotificationManager(
         }
         notificationManager = builder.build()
         notificationManager.setMediaSessionToken(sessionToken)
-        notificationManager.setSmallIcon(R.drawable.ic_parande_64)
+        //notificationManager.setSmallIcon(R.drawable.ic_parande_64)
         notificationManager.setUseRewindAction(false)
         notificationManager.setUseFastForwardAction(false)
     }
@@ -125,7 +122,6 @@ internal class MediaNotificationManager(
                 null
             }
         }
-
     }
 
     fun release() {

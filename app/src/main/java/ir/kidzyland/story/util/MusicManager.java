@@ -114,13 +114,6 @@ public class MusicManager {
         }
     }
 
-    public void stop() {
-        if (audioTitlePlayer != null) {
-            audioTitlePlayer.release();
-            audioTitlePlayer = null;
-        }
-    }
-
     public void stopStoryTitleSound(Boolean allowBackgroundMusic) {
         // if there's an existing stream playing already
         if (audioTitlePlayer != null) {

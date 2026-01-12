@@ -2,7 +2,7 @@ package ir.kidzyland.story.view.fragment
 
 import androidx.annotation.StringRes
 import androidx.fragment.app.Fragment
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.util.messageHandler.PopupEvent
 import ir.kidzyland.story.view.widget.Toaster
 
@@ -37,21 +37,21 @@ abstract class BaseFragment : Fragment() {
         super.setMenuVisibility(menuVisible)
 
         isSelected = menuVisible
-        Logger.d("$tag is selected ? $isSelected")
+        AppLog.d("$tag is selected ? $isSelected")
     }
 
     override fun onResume() {
         super.onResume()
 
         isUp = true
-        Logger.d("$tag onResumed")
+        AppLog.d("$tag onResumed")
     }
 
     override fun onPause() {
         super.onPause()
 
         isUp = false
-        Logger.d("$tag onPaused")
+        AppLog.d("$tag onPaused")
     }
 
 

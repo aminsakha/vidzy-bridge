@@ -119,11 +119,13 @@
             tools:visibility="visible" />
 
 
-        <com.gigamole.library.ShadowLayout
+        <FrameLayout
             android:id="@+id/childrenAvatarHolder"
-            style="@style/ShadowLayout.Bottom.Wrap"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
+            android:padding="@dimen/shadow_inset_default"
             app:layout_constraintRight_toRightOf="@id/childInfoHolder"
             app:layout_constraintTop_toTopOf="@id/childInfoHolder">
 
@@ -139,7 +141,7 @@
                 android:layout_height="@dimen/edit_profile_avatar_size"
                 android:padding="4dp"
                 app:srcCompat="@drawable/ic_placeholder_avatar" />
-        </com.gigamole.library.ShadowLayout>
+        </FrameLayout>
 
 
         <TextView
