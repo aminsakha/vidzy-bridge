@@ -8,8 +8,6 @@ data class UpdateInfoModel(
     val link: String,
     val newFeatures: MutableList<String>,
     val podBoxLink: String,
-    val startDay: String?,
-    val endDay: String?,
     val adminMobileNumber: String?,
     val userChangedSliderTimerCount: Int?
 )

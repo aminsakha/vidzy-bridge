@@ -1,5 +1,3 @@
-import com.ncorti.ktfmt.gradle.KtfmtExtension
-import org.gradle.api.tasks.Delete
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -10,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.parcelize) apply false
     alias(libs.plugins.hilt.android) apply false
     alias(libs.plugins.google.services) apply false
-    alias(libs.plugins.ktfmt) apply false
+//    alias(libs.plugins.ktfmt) apply false
 }
 
 val buildVersions = mapOf(
@@ -20,10 +18,10 @@ val buildVersions = mapOf(
 )
 
 extra["buildVersions"] = buildVersions
-
-subprojects {
-    pluginManager.apply("com.ncorti.ktfmt.gradle")
-    extensions.configure<KtfmtExtension>("ktfmt") {
-        kotlinLangStyle()
-    }
-}
+//
+//subprojects {
+//    pluginManager.apply("com.ncorti.ktfmt.gradle")
+//    extensions.configure<KtfmtExtension>("ktfmt") {
+//        kotlinLangStyle()
+//    }
+//}

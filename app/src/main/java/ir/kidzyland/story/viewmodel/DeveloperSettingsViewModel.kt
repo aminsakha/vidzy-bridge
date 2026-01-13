@@ -5,15 +5,17 @@ import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.runtime.EnvironmentType
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.repositories.IAuthRepository
+import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.AppLog
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import javax.inject.Inject
@@ -22,8 +24,8 @@ import javax.inject.Inject
 class DeveloperSettingsViewModel
 @Inject
 constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val profileRepository: IAuthRepository
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase
 ) : BaseViewModel() {
 
     val isProduction: MutableLiveData<Boolean> = MutableLiveData(RuntimeConfig.env.isProduction)
@@ -65,9 +67,9 @@ constructor(
 
     fun setAccessToken(accessToken: String) {
         RuntimeConfig.accessToken = accessToken.ifBlank { null }
-        Logger.d("inside of setAccessToken ${RuntimeConfig.accessToken}")
+        AppLog.d("inside of setAccessToken ${RuntimeConfig.accessToken}")
         if (!RuntimeConfig.accessToken.isNullOrBlank()) {
-            Logger.d("inside if of setAccessToken")
+            AppLog.d("inside if of setAccessToken")
         }
     }
 
@@ -102,11 +104,9 @@ constructor(
     }
 
     private suspend fun handleManualRefreshTokenLogin(token: String) {
-        val result = profileRepository.loginUserWithManualRefreshToken(token)
-
-        when (result) {
+        when (val result = authRepositoryUseCase.loginUserWithManualRefreshToken(token)) {
             is Result.Error -> {
-                Logger.e("Manual refresh token login failed: ${result.error}")
+                AppLog.e("Manual refresh token login failed: ${result.error}")
                 accessToken.postValue(null)
                 val errorMessage = when (val error = result.error) {
                     is ir.kidzyland.domain.base.Error.ServerError -> error.errorMessage
@@ -127,7 +127,7 @@ constructor(
                 getProfileInfo()
                 delay(3000)
                 restartEventFromScratch.postValue(true)
-                Logger.d("DeveloperSettings", "Manual refresh token login succeeded")
+                AppLog.d("DeveloperSettings", "Manual refresh token login succeeded")
             }
         }
     }
@@ -159,20 +159,16 @@ constructor(
 
     private fun getProfileInfo() {
         viewModelScope.launch {
-            profileRepositoryUseCase.getUserProfile(true).collectLatest { result ->
-                when (result) {
-                    is Result.Error -> Unit
-                    is Result.Success -> {
-                        val user = result.data
-                        currentUserName = user.name
-                        val info = buildString {
-                            append(buildDeviceInfo())
-                            append("\nName: ${user.name ?: "-"}")
-                            append("\nSSO ID: ${user.ssoId}")
-                            user.phoneNumber?.let { append("\nPhone: $it") }
-                        }
-                        userAndDeviceInfo.postValue(info)
+            getUserProfileUseCase().collectLatest { user ->
+                user?.let {
+                    currentUserName = user.name
+                    val info = buildString {
+                        append(buildDeviceInfo())
+                        append("\nName: ${user.name ?: "-"}")
+                        append("\nSSO ID: ${user.ssoId}")
+                        user.phoneNumber?.let { append("\nPhone: $it") }
                     }
+                    userAndDeviceInfo.postValue(info)
                 }
             }
         }

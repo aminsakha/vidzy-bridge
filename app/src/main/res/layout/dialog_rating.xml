@@ -16,20 +16,6 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.Bottom.Dialog.Medium" />
 
-<!--    <View
-        android:layout_width="0dp"
-        android:layout_height="24dp"
-<<<<<<<< HEAD:app/src/main/res/layout/dialog_rating.xml
-========
-        android:layout_marginHorizontal="6dp"
-        android:layout_marginBottom="3dp"
->>>>>>>> master:app/src/main/res/layout/dialog_enter_age.xml
-        android:background="@drawable/shadow_bottom_round"
-        android:layout_marginHorizontal="6dp"
-        android:layout_marginBottom="3dp"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
-        app:layout_constraintBottom_toBottomOf="@+id/bgDialogUpdate"/>-->
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bgDialogUpdate"
@@ -67,19 +53,13 @@
 
             android:gravity="center"
             android:paddingTop="@dimen/margin_padding_tiny"
-<<<<<<<< HEAD:app/src/main/res/layout/dialog_rating.xml
             android:text="@string/rating_dialog_text"
             android:textColor="@color/primary_color_600"
             android:textSize="@dimen/text_size_xNormal"
-========
-            android:text="@string/login_write_your_age"
-            android:textSize="@dimen/text_size_header"
->>>>>>>> master:app/src/main/res/layout/dialog_enter_age.xml
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-<<<<<<<< HEAD:app/src/main/res/layout/dialog_rating.xml
         <androidx.appcompat.widget.AppCompatRatingBar
             android:id="@+id/ratingbar"
             style="?android:attr/ratingBarStyle"
@@ -88,37 +68,13 @@
             android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:stepSize="1"
             android:numStars="5"
-========
-
-        <!--age-->
-        <EditText
-            android:id="@+id/edtEnterAge"
-            style="@style/EditText"
-            android:layout_width="@dimen/login_mobile_field_width"
-            android:layout_marginTop="@dimen/margin_padding_xSmall"
-            android:background="@drawable/bg_login_input"
-            android:hint="@string/login_enter_age_hint"
-            android:imeOptions="flagNoExtractUi|flagNoFullscreen|actionDone"
-            android:inputType="numberSigned"
-            android:maxLength="2"
-            android:maxLines="1"
-            android:singleLine="true"
-            android:text="@={loginViewModel.nickname}"
-            android:textColor="@color/white"
-            android:textColorHint="@color/white_transparent_50"
->>>>>>>> master:app/src/main/res/layout/dialog_enter_age.xml
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintDimensionRatio="H,355:74"
             android:progressTint="@color/rating_progress_color"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/description"
-<<<<<<<< HEAD:app/src/main/res/layout/dialog_rating.xml
             app:layout_constraintVertical_bias="0.5" />
-========
-            app:layout_constraintVertical_bias="0.0"
-            app:layout_constraintWidth_percent="0.75" />
->>>>>>>> master:app/src/main/res/layout/dialog_enter_age.xml
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

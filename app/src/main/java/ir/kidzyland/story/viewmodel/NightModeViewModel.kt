@@ -25,15 +25,11 @@ class NightModeViewModel @Inject constructor(
         nightModeSwitch.value = profileRepositoryUseCase.getNightMode()
         checkIsNightMode(
             nightModeSwitch.value!!,
-//            profileRepositoryUseCase.getStartDay(),
-//            profileRepositoryUseCase.getEndDay()
         )
     }
 
     private fun checkIsNightMode(
-        mode: String,
-//                                 , startDay: String
-//                                 , endDay: String
+        mode: String
     ) {
         current = if (mode == NightMode.AUTO.name) {
             val currentTimeSec = getDayTimeInSeconds(System.currentTimeMillis())

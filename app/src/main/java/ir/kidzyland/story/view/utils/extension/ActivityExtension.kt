@@ -13,7 +13,6 @@ import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -171,7 +170,6 @@ fun Activity.isVpnActive(): Boolean {
     try {
         for (networkInterface in Collections.list(NetworkInterface.getNetworkInterfaces())) {
             if (networkInterface.isUp) iface = networkInterface.name
-            Logger.d("IFACE NAME: $iface")
 
             if (iface.contains("tun") || iface.contains("ppp") || iface.contains("pptp")) {
                 return true

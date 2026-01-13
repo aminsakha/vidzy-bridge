@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -15,7 +14,6 @@ import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.SMSReceiver
@@ -25,6 +23,7 @@ import ir.kidzyland.story.view.fragment.LoginDependentUsersFragment
 import ir.kidzyland.story.view.fragment.LoginEnterMobileFragment
 import ir.kidzyland.story.view.fragment.LoginPrivacyFragment
 import ir.kidzyland.story.view.fragment.LoginValidateCodeFragment
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
@@ -206,16 +205,16 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             val task: Task<Void> = client.startSmsRetriever()
             task.addOnSuccessListener(
                 OnSuccessListener<Void?> {
-                    Logger.d("SmsRetriever start successfully")
+                    AppLog.d("SmsRetriever start successfully")
                 }
             )
             task.addOnFailureListener(
                 OnFailureListener {
-                    Logger.d("SmsRetriever start has error, ${it.stackTrace}")
+                    AppLog.d("SmsRetriever start has error, ${it.stackTrace}")
                 }
             )
         } catch (e: java.lang.Exception) {
-            Logger.d("SmsRetriever start has error, ${e.stackTrace}")
+            AppLog.d("SmsRetriever start has error, ${e.stackTrace}")
         }
     }
 
@@ -227,7 +226,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     override fun onOTPReceived(otp: String?) {
-        Logger.d("otp received, $otp")
+        AppLog.d("otp received, $otp")
 
         otp?.let {
             extractSixDigitNumber(it)?.let { code ->
@@ -242,11 +241,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     override fun onOTPTimeOut() {
-        Logger.d("Otp retirver timeout")
+        AppLog.d("Otp retirver timeout")
     }
 
     override fun onOTPReceivedError(error: String?) {
-        Logger.d("Otp retirver has an error, $error")
+        AppLog.d("Otp retirver has an error, $error")
     }
 
     private fun extractSixDigitNumber(input: String): String? {

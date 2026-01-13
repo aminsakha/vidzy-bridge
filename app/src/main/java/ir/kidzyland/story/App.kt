@@ -3,25 +3,18 @@ package ir.kidzyland.story
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
-import dagger.hilt.android.HiltAndroidApp
-import ir.kidzy.logger.Logger
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.runtime.EnvironmentType
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.env.ParandeEnvironmentProduction
 import ir.kidzyland.story.env.ParandeEnvironmentSandbox
-import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.getImageSizeBaseOnDensity
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import ru.beryukhov.reactivenetwork.ReactiveNetwork
 import javax.inject.Inject
 
 @HiltAndroidApp
