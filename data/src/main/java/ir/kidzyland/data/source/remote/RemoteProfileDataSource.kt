@@ -1,6 +1,5 @@
 package ir.kidzyland.data.source.remote
 
-import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
@@ -46,12 +45,6 @@ class RemoteProfileDataSource @Inject constructor(
      * Revoke user access token on logout
      */
     suspend fun revokeToken(): Result<Unit> {
-
-        // DO NOT REVOKE TESTER REFRESH TOKEN
-        if (storyPreferences.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
-            cachedProfileDataSource.afterLogOutWorks()
-            return Result.Success(Unit)
-        }
 
         val accessToken = storyPreferences.userToken
         val refreshToken = storyPreferences.refreshToken

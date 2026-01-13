@@ -20,7 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
-import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
@@ -188,7 +188,7 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun buildDownloadRequest(storyModel: StoryModel): Request {
-        val url = BuildConfig.STORY_BASE_URL + storyModel.audioFile
+        val url = RuntimeConfig.env.fileBaseUrl + storyModel.audioFile
         val filePath = "${applicationContext.filesDir}/${storyModel.audioFile}"
 
         return Request(url, filePath).apply {

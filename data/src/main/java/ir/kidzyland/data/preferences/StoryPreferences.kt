@@ -51,13 +51,13 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
     var userToken: String?
         get() = sharedPreferences.getString(PREF_USER_TOKEN, null)
-        private set(value) = sharedPreferences.edit {
+        set(value) = sharedPreferences.edit {
             it.putString(PREF_USER_TOKEN, value)
         }
 
     var refreshToken: String?
         get() = sharedPreferences.getString(PREF_REFRESH_TOKEN, null)
-        private set(value) = sharedPreferences.edit {
+        set(value) = sharedPreferences.edit {
             it.putString(PREF_REFRESH_TOKEN, value)
         }
 

@@ -1,9 +1,12 @@
 package ir.kidzyland.story.view.activity
 
+import android.Manifest
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.support.v4.media.MediaBrowserCompat
@@ -12,7 +15,9 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
@@ -22,11 +27,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -55,6 +62,7 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -79,7 +87,29 @@ class HomeActivity : BaseActivity() {
         }
     }
 
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
 
+    private fun maybeShowDeveloperToolsNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasPermission) {
+                DeveloperToolsNotifier.show(this)
+            } else {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            DeveloperToolsNotifier.show(this)
+        }
+    }
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
 
@@ -106,6 +136,12 @@ class HomeActivity : BaseActivity() {
                 handleBackPressed()
             }
         })
+
+        if (BuildConfig.DEBUG) {
+            maybeShowDeveloperToolsNotification()
+        }
+
+
     }
 
     private fun handleIntentData(intent: Intent?) {

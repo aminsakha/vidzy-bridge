@@ -35,7 +35,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result.Success
 import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
-import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
@@ -422,7 +422,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
     fun getStoryCoverUrl(): String? {
         if (storyModel?.coverImage == null) return null
-        return BuildConfig.IMAGE_BASE_URL + storyModel?.coverImage
+        return RuntimeConfig.env.imageBaseUrl + storyModel?.coverImage
     }
 
 
