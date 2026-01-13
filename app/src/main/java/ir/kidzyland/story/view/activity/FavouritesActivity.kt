@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
@@ -21,6 +20,7 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -232,7 +232,7 @@ class FavouritesActivity : BaseActivity() {
     private fun clickOnRemoveFavouriteStory(storyModel: StoryModel) {
         DialogManager.showConfirmationDialogNewDesign(
             this,
-            getString(R.string.delete_story),
+            message = getString(R.string.delete_story),
             onPositive = {
                 viewModel.unFaveStory(storyModel)
             },

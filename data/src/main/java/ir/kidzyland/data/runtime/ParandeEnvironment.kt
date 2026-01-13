@@ -6,6 +6,7 @@ interface ParandeEnvironment {
     val apiBaseUrl: String
     val imageBaseUrl: String
     val fileBaseUrl: String
+    val podSpaceBaseUrl: String
     val deepLinkBaseUrl: String
     val deepLinkMarketUrl: String
     val marketPage: String

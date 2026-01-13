@@ -10,6 +10,7 @@ class ParandeEnvironmentProduction(
     override val apiBaseUrl: String = "https://kidzystory.podland.ir/story/"
     override val imageBaseUrl: String = "https://podspace.pod.ir/api/images/"
     override val fileBaseUrl: String = "https://podspace.pod.ir/api/files/"
+    override val podSpaceBaseUrl: String = "https://podspace.pod.ir/"
     override val deepLinkBaseUrl: String = "https://kidzy.land/deeplink"
     override val deepLinkMarketUrl: String = "https://kidzy.land/parandeh"
 }

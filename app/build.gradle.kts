@@ -1,4 +1,5 @@
 import com.android.build.gradle.api.ApkVariantOutput
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 
 plugins {
     alias(libs.plugins.android.application)
@@ -7,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.compose.compiler)
 }
 
 val buildVersions = rootProject.extra["buildVersions"] as Map<String, Int>
@@ -99,14 +101,22 @@ android {
         viewBinding = true
         dataBinding = true
         buildConfig = true
+        compose = true
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(JVM_17)
+        }
+    }
+
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.0"
     }
 }
 
@@ -127,6 +137,8 @@ dependencies {
     implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
     implementation(project(":fetch2"))
+    implementation(project(":fetch2"))
+    implementation(project(":storyProgress"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
@@ -150,6 +162,18 @@ dependencies {
     implementation(libs.lottie)
     implementation(libs.shadow.layout)
     implementation(libs.onboarding)
+
+    //Compose
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.ui.tooling)
+    implementation(libs.compose.ui.graphics)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.bom)
+    implementation(libs.activity.compose)
+    implementation(libs.compose.navigation)
+    implementation(libs.hilt.navigation.compose)
 
     implementation(libs.retrofit.converter.gson)
 
@@ -195,4 +219,11 @@ dependencies {
     implementation(libs.play.services.ads.identifier)
 
     implementation(libs.paging.runtime)
+
+
+    //data
+    implementation(libs.persian.date)
+
+    //audio waveform
+    implementation(libs.audio.waveform)
 }

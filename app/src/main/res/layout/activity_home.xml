@@ -121,8 +121,7 @@
     <!-- Profile-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnProfileParent"
-        style="@style/ImageButton.Big"
-        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        style="@style/ImageButton.Small"
         android:layout_marginTop="@dimen/content_top_padding"
         android:padding="0dp"
         android:visibility="invisible"
@@ -135,7 +134,8 @@
         android:id="@+id/userAvatarParent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginStart="@dimen/margin_padding_xTiny"
+        android:layout_marginTop="@dimen/margin_padding_small"
         android:padding="@dimen/shadow_inset_default"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -158,18 +158,27 @@
     <!-- Search-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnSearch"
-        style="@style/ImageButton.Big"
-        android:padding="0dp"
+        style="@style/ImageButton.Small"
         app:ib_icon="@drawable/ic_search"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
         app:layout_constraintEnd_toEndOf="@+id/userAvatarParent"
+        app:layout_constraintStart_toStartOf="@+id/userAvatarParent"
         app:layout_constraintTop_toBottomOf="@+id/userAvatarParent" />
 
+    <!--Challenge-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnChallenge"
+        style="@style/ImageButton.Small"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
+        app:ib_icon="@drawable/ic_challenge"
+        app:layout_constraintEnd_toEndOf="@+id/btnSearch"
+        app:layout_constraintTop_toBottomOf="@+id/btnSearch" />
 
     <!-- Mute/ unMute-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/playMute"
-        style="@style/ImageButton.Big"
-        android:padding="0dp"
+        style="@style/ImageButton.Small"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
         app:ib_icon="@drawable/ic_play_music"
         app:layout_constraintEnd_toEndOf="@+id/btnNightMode"
         app:layout_constraintTop_toBottomOf="@+id/btnNightMode" />
@@ -177,11 +186,11 @@
     <!-- NightMode-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnNightMode"
-        style="@style/ImageButton.Big"
-        android:padding="0dp"
+        style="@style/ImageButton.Small"
+        android:layout_marginTop="@dimen/margin_padding_xTiny"
         app:ib_icon="@drawable/ic_nm_sun_moon"
-        app:layout_constraintEnd_toEndOf="@+id/btnSearch"
-        app:layout_constraintTop_toBottomOf="@+id/btnSearch" />
+        app:layout_constraintEnd_toEndOf="@+id/btnChallenge"
+        app:layout_constraintTop_toBottomOf="@+id/btnChallenge" />
 
 
     <ir.kidzyland.story.view.widget.NoData

@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/button_primary_color" />
+
+    <gradient
+        android:angle="90"
+        android:endColor="@color/secondary_color_300"
+        android:startColor="@color/button_primary_color" />
+
     <stroke android:color="@color/white"
         android:width="2dp"
         />
-    <corners android:radius="@dimen/primary_btn_corner_radius" />
+    <corners android:radius="@dimen/corner_radius_xNormal" />
 </shape>

@@ -311,21 +311,21 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun showDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialogNewDesign(
-            this@StoryDetailsActivity,
-            resources.getString(R.string.want_to_download_story),
+            context = this@StoryDetailsActivity,
+            message = getString(R.string.want_to_download_story),
             onPositive = {
                 handleClickOnStartDownload()
             },
             onNegative = {},
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }
 
     private fun showContinueDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.single_activity_is_downloading_description),
+            context = this,
+            message = getString(R.string.single_activity_is_downloading_description),
             onPositive = {
                 viewModel.getStoryModel()
                     ?.let {
@@ -334,14 +334,16 @@ class StoryDetailsActivity : BaseActivity() {
                     }
             },
             onNegative = {
-            }, closeDialogWhenClickOutside = false, viewModel.isNightMode()
+            },
+            closeDialogWhenClickOutside = false,
+            nightMode = viewModel.isNightMode()
         )
     }
 
     private fun showStopDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialog(
-            this,
-            getString(R.string.single_activity_is_paused_description),
+            context = this,
+            message = getString(R.string.single_activity_is_paused_description),
             onPositive = {
                 viewModel.getStoryModel()
                     ?.let { DownloadForegroundService.pauseDownloadingStory(this, it) }

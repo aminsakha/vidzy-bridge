@@ -255,13 +255,13 @@ class DownloadActivity : BaseActivity() {
             return
         }
         DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.activity_download_remove_story),
+            context = this,
+            message = getString(R.string.activity_download_remove_story),
             onPositive = {
                 removeDownloadStory(storyModel)
             },
             onNegative = {},
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }

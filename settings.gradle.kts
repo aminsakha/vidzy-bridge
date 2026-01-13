@@ -1,5 +1,3 @@
-import org.gradle.api.initialization.resolve.RepositoriesMode
-
 pluginManagement {
     repositories {
         maven("https://maven.myket.ir")
@@ -34,5 +32,6 @@ include(
     ":PagingRecyclerView",
     ":objectcache",
     ":fetch2",
-    ":fetch2core"
+    ":fetch2core",
+    ":storyProgress"
 )

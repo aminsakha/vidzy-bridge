@@ -19,7 +19,11 @@
             <option value="$PROJECT_DIR$/fetch2" />
             <option value="$PROJECT_DIR$/fetch2core" />
             <option value="$PROJECT_DIR$/keyboardvisibility" />
+            <option value="$PROJECT_DIR$/logger" />
+            <option value="$PROJECT_DIR$/objectcache" />
+            <option value="$PROJECT_DIR$/shadowLayout" />
             <option value="$PROJECT_DIR$/slider" />
+            <option value="$PROJECT_DIR$/storyProgress" />
           </set>
         </option>
       </GradleProjectSettings>

@@ -1,16 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <!--general-->
+    <dimen name="stroke_small">1dp</dimen>
+    <dimen name="stroke_normal">2dp</dimen>
+    <dimen name="stroke_large">3dp</dimen>
+
     <!-- Text Size -->
     <dimen name="text_size_tiny">6dp</dimen>
     <dimen name="text_size_xTiny">8dp</dimen>
     <dimen name="text_size_small">12dp</dimen>
+    <dimen name="text_size_xSmall">13dp</dimen>
     <dimen name="text_size_normal">14dp</dimen>
     <dimen name="text_size_xNormal">16dp</dimen>
     <dimen name="text_size_xxNormal">18dp</dimen>
     <dimen name="text_size_header">20dp</dimen>
     <dimen name="text_size_xHeader">22dp</dimen>
     <dimen name="text_size_large">24dp</dimen>
+    <dimen name="text_size_huge">32dp</dimen>
 
     <!-- Margin & padding -->
     <dimen name="margin_padding_zero">0dp</dimen>
@@ -28,6 +35,7 @@
     <dimen name="margin_padding_xxLarge">50dp</dimen>
     <dimen name="margin_padding_xxxLarge">60dp</dimen>
     <dimen name="margin_padding_huge">80dp</dimen>
+    <dimen name="margin_padding_xxxHuge">150dp</dimen>
     <dimen name="margin_padding_xLarge_app_intro">27dp</dimen>
     <dimen name="appintro_statusbar_height">0dp</dimen>
     <dimen name="divider_height">1dp</dimen>
@@ -44,6 +52,7 @@
 
     <!--Corner Radius-->
     <dimen name="corner_radius_tiny">2dp</dimen>
+    <dimen name="corner_radius_xTiny">5dp</dimen>
     <dimen name="corner_radius_normal">7dp</dimen>
     <dimen name="corner_radius_xNormal">10dp</dimen>
     <dimen name="corner_radius_cat">11dp</dimen>
@@ -65,7 +74,7 @@
     <dimen name="night_mode_btn_size">100dp</dimen>
 
     <!--dialog-->
-    <dimen name="dialog_content_bottom_padding">100dp</dimen>
+    <dimen name="dialog_content_bottom_padding">90dp</dimen>
 
     <!--Image button padding-->
     <dimen name="image_button_padding_tiny">5dp</dimen>
@@ -179,5 +188,18 @@
     <dimen name="single_story_retry_width">90dp</dimen>
     <dimen name="row_story_category_width">65dp</dimen>
     <dimen name="story_list_top_section_height">50dp</dimen>
+
+    <!--challenge-->
+    <dimen name="challenge_winner_button_height">42dp</dimen>
+    <dimen name="challenge_question_image_item_button_height">80dp</dimen>
+    <dimen name="challenge_bg_progress_stroke_width">3dp</dimen>
+    <dimen name="challenge_bg_image_item_width">6dp</dimen>
+    <dimen name="challenge_bg_progress_height">40dp</dimen>
+    <dimen name="progress_height">10dp</dimen>
+    <dimen name="challenge_percent_progress_text_width">58dp</dimen>
+    <dimen name="challenge_answer_button_stroke_width">2dp</dimen>
+    <string name="challenge_question_image_ratio" translatable="false">296:140</string>
+    <dimen name="challenge_file_action_size">130dp</dimen>
+    <dimen name="text_box_corner_radius">8dp</dimen>
 
 </resources>
