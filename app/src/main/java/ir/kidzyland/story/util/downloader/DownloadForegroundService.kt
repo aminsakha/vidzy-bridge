@@ -17,7 +17,6 @@ import com.tonyodev.fetch2.Status
 import com.tonyodev.fetch2core.DownloadBlock
 import com.tonyodev.fetch2core.Extras
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
@@ -32,6 +31,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAU
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.getParcelableCompat
 import ir.kidzyland.story.view.utils.extension.startDownloadService
 import ir.kidzyland.story.view.widget.Toaster
@@ -41,6 +41,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -260,7 +261,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
                 is Result.Error -> {
                     AppLog.d("${DOWNLOAD_TAG} =>> downloadRequest failed")
-                    stopDownloadService(true)
+                    withContext(Dispatchers.Main) { stopDownloadService(true) }
                 }
             }
         }
