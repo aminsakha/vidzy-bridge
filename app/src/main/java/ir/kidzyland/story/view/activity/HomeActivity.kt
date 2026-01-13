@@ -285,6 +285,10 @@ class HomeActivity : BaseActivity() {
             SearchActivity.showSearch(this@HomeActivity)
         }
 
+        btnChallenge.setStoryClickListener {
+            ChallengeActivity.showChallenge(this@HomeActivity)
+        }
+
         btnProfileParent.setStoryClickListener {
             if (viewModel.isUserLoggedIn())
                 ProfileActivity.showProfile(this@HomeActivity)

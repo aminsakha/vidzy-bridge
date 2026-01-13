@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layout_marginVertical="@dimen/margin_padding_small"
+    tools:context=".view.fragment.ChallengeFileQuestionFragment">
+
+    <!--title-->
+    <View
+        android:id="@+id/bgChallengeFile"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_challenge_file"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0" />
+
+    <TextView
+        android:id="@+id/txtTitle"
+        style="@style/Text.Bold.ParagraphLarge.PrimaryDark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xNormal"
+        android:text="@string/challenge_upload_file_title_text"
+        app:layout_constraintEnd_toEndOf="@id/bgChallengeFile"
+        app:layout_constraintStart_toStartOf="@id/bgChallengeFile"
+        app:layout_constraintTop_toTopOf="@id/bgChallengeFile" />
+
+    <TextView
+        android:id="@+id/txtDescription"
+        style="@style/Text.Medium.ParagraphMedium.PrimaryDark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:text="@string/challenge_upload_file_desc_text"
+        app:layout_constraintEnd_toEndOf="@id/bgChallengeFile"
+        app:layout_constraintStart_toStartOf="@id/bgChallengeFile"
+        app:layout_constraintTop_toBottomOf="@id/txtTitle" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/titleAndDescGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:constraint_referenced_ids="txtTitle,txtDescription" />
+
+
+    <!--rules-->
+    <TextView
+        android:id="@+id/txtRules"
+        style="@style/Text.Medium.ParagraphMedium.PrimaryDark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
+        android:text="@string/challenge_upload_file_rules_text"
+        app:layout_constraintEnd_toEndOf="@id/bgChallengeFile"
+        app:layout_constraintStart_toStartOf="@id/bgChallengeFile"
+        app:layout_constraintTop_toTopOf="@id/bgChallengeFile" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvRules"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/margin_padding_xxLarge"
+        app:layout_constraintEnd_toEndOf="@id/bgChallengeFile"
+        app:layout_constraintStart_toStartOf="@id/bgChallengeFile"
+        app:layout_constraintTop_toBottomOf="@id/txtRules" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/rulesGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:constraint_referenced_ids="txtRules,rvRules" />
+
+
+    <!--voice record-->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/btnRecordVoice"
+        android:layout_width="@dimen/challenge_file_action_size"
+        android:layout_height="@dimen/challenge_file_action_size"
+        android:layout_marginEnd="@dimen/text_size_small"
+        android:background="@drawable/bg_challenge_add_file"
+        app:layout_constraintBottom_toBottomOf="@id/bgChallengeFile"
+        app:layout_constraintEnd_toStartOf="@+id/btnUploadFile"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/uploadFileBarrier">
+
+        <ImageView
+            android:id="@+id/imgRecordVoice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_record_voice"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/txtRecordVoice" />
+
+        <TextView
+            android:id="@+id/txtRecordVoice"
+            style="@style/Text.Bold.ParagraphLarge.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/margin_padding_more_tiny"
+            android:text="@string/challenge_recorde_voice_text"
+            app:layout_constraintBottom_toTopOf="@id/imgRecordVoice"
+            app:layout_constraintEnd_toEndOf="@id/imgRecordVoice"
+            app:layout_constraintStart_toStartOf="@id/imgRecordVoice"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!--upload file-->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/btnUploadFile"
+        android:layout_width="@dimen/challenge_file_action_size"
+        android:layout_height="@dimen/challenge_file_action_size"
+        android:layout_marginStart="@dimen/text_size_small"
+        android:background="@drawable/bg_challenge_add_file"
+        app:layout_constraintBottom_toBottomOf="@id/bgChallengeFile"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/btnRecordVoice"
+        app:layout_constraintTop_toBottomOf="@+id/uploadFileBarrier">
+
+        <ImageView
+            android:id="@+id/imgUploadFile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_upload_file"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/txtUploadFile" />
+
+        <TextView
+            android:id="@+id/txtUploadFile"
+            style="@style/Text.Bold.ParagraphLarge.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/margin_padding_more_tiny"
+            android:text="@string/challenge_upload_file_text"
+            app:layout_constraintBottom_toTopOf="@id/imgUploadFile"
+            app:layout_constraintEnd_toEndOf="@id/imgUploadFile"
+            app:layout_constraintStart_toStartOf="@id/imgUploadFile"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <View
+        android:id="@+id/bgUploadFileStatus"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_margin="@dimen/margin_padding_xxNormal"
+        android:background="@drawable/bg_challenge_add_file_status"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/bgChallengeFile"
+        app:layout_constraintEnd_toEndOf="@id/bgChallengeFile"
+        app:layout_constraintStart_toStartOf="@id/bgChallengeFile"
+        app:layout_constraintTop_toBottomOf="@id/uploadFileBarrier" />
+
+    <!--record audio-->
+    <include
+        android:id="@+id/recorder"
+        layout="@layout/widget_challenge_recorder"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/btnSubmitAudio"
+        app:layout_constraintEnd_toEndOf="@+id/bgUploadFileStatus"
+        app:layout_constraintStart_toStartOf="@+id/bgUploadFileStatus"
+        app:layout_constraintTop_toTopOf="@+id/bgUploadFileStatus" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/recorderGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:constraint_referenced_ids="recorder" />
+
+    <!--listen audio-->
+    <include
+        android:id="@+id/audioPlayer"
+        layout="@layout/widget_challenge_player"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toTopOf="@id/btnSubmitAudio"
+        app:layout_constraintEnd_toEndOf="@+id/btnSubmitAudio"
+        app:layout_constraintStart_toStartOf="@+id/btnRerecordingAgain"
+        app:layout_constraintTop_toTopOf="@+id/bgUploadFileStatus" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/audioPlayerGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:constraint_referenced_ids="audioPlayer" />
+
+    <!--upload file-->
+    <TextView
+        android:id="@+id/txtUploadStatusTitle"
+        style="@style/Text.Bold.ParagraphLarge.Black"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_xxNormal"
+        android:layout_marginEnd="@dimen/margin_padding_xNormal"
+        android:textSize="@dimen/text_size_xxNormal"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toTopOf="@id/bgUploadFileStatus"
+        tools:text="لطفا کمی منتظر بمون" />
+
+    <ImageView
+        android:id="@+id/btnRemoveUploadedFile"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_padding_xNormal"
+        android:src="@drawable/ic_trashcan"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/txtUploadStatusTitle"
+        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toTopOf="@id/txtUploadStatusTitle" />
+
+    <ImageView
+        android:id="@+id/imgUploadStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/margin_padding_normal"
+        android:src="@drawable/ic_upload_status"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/txtUploadStatusTitle"
+        app:layout_constraintTop_toBottomOf="@id/txtUploadStatusTitle" />
+
+    <TextView
+        android:id="@+id/txtUploadStatus"
+        style="@style/Text.Medium.LabelMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/margin_padding_tiny"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/imgUploadStatus"
+        app:layout_constraintEnd_toStartOf="@id/imgUploadStatus"
+        app:layout_constraintTop_toTopOf="@id/imgUploadStatus"
+        tools:text="در حال بارگذاری" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRetryUploadFile"
+        style="@style/Button.Primary"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/challenge_winner_button_height"
+        android:layout_marginStart="@dimen/margin_padding_xNormal"
+        android:text="@string/challenge_resend_file_button_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
+        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toBottomOf="@id/imgUploadStatus"
+        app:layout_constraintWidth_percent="0.3" />
+
+    <TextView
+        android:id="@+id/txtResendDescription"
+        style="@style/Text.Medium.LabelMedium"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/challenge_resend_file_desc_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnRetryUploadFile"
+        app:layout_constraintEnd_toEndOf="@id/imgUploadStatus"
+        app:layout_constraintTop_toTopOf="@id/btnRetryUploadFile" />
+
+    <ir.vidzy.storyprogress.StoryProgressBar
+        android:id="@+id/uploadProgressbar"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/progress_height"
+        android:layout_marginStart="@dimen/margin_padding_xNormal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
+        app:layout_constraintEnd_toStartOf="@id/txtUploadProgressPercent"
+        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toBottomOf="@id/imgUploadStatus" />
+
+    <TextView
+        android:id="@+id/txtUploadProgressPercent"
+        style="@style/Text.Medium.Black"
+        android:layout_width="@dimen/challenge_percent_progress_text_width"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        android:text="0%"
+        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
+        app:layout_constraintEnd_toEndOf="@id/imgUploadStatus"
+        app:layout_constraintTop_toBottomOf="@id/imgUploadStatus"
+        tools:text="76%" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSendFile"
+        style="@style/Button.PrimaryGradient"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/challenge_winner_button_height"
+        android:layout_marginStart="@dimen/margin_padding_xNormal"
+        android:text="@string/challenge_send_file_button_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
+        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toBottomOf="@id/imgUploadStatus"
+        app:layout_constraintWidth_percent="0.3" />
+
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSubmitAudio"
+        style="@style/Button.PrimaryGradient"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/challenge_winner_button_height"
+        android:layout_marginEnd="@dimen/margin_padding_large"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:text="@string/challenge_send_audio_button_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
+        app:layout_constraintEnd_toEndOf="@id/bgUploadFileStatus"
+        app:layout_constraintStart_toEndOf="@id/btnRerecordingAgain"
+        app:layout_constraintWidth_percent="0.33" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRerecordingAgain"
+        style="@style/Button.Primary"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/challenge_winner_button_height"
+        android:layout_marginStart="@dimen/margin_padding_large"
+        android:text="@string/challenge_re_recoding_button_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnSubmitAudio"
+        app:layout_constraintEnd_toStartOf="@id/btnSubmitAudio"
+        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toTopOf="@id/btnSubmitAudio"
+        app:layout_constraintWidth_percent="0.33" />
+
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/uploadFileBarrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="txtDescription,rvRules" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -40,4 +40,12 @@ sealed class Error : Exception() {
 
     object NumberOnly : Error()
 
+    class UploadFileError(
+        val statusCode: Int?,
+        val refNumber: String?
+    ) : Error()
+
+    object NoFile : Error()
+
+
 }

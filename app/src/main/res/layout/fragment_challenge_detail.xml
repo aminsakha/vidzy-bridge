@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context=".view.fragment.ChallengeDetailFragment">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/margin_padding_normal">
+
+        <View
+            android:id="@+id/bgConditionsView"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_challenge_conditions"
+            app:layout_constraintBottom_toBottomOf="@id/txtConditions"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/imgStarRight"
+            android:layout_width="@dimen/iconSize_xxLarge"
+            android:layout_height="@dimen/iconSize_xxLarge"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
+            android:src="@drawable/ic_challenge_star_right"
+            app:layout_constraintEnd_toEndOf="@id/bgConditionsView"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toEndOf="@+id/txtChallengePrize"
+            app:layout_constraintTop_toTopOf="@id/bgConditionsView" />
+
+        <TextView
+            android:id="@+id/txtChallengePrize"
+            style="@style/Text.Bold.TitleMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/margin_padding_xSmall"
+            android:paddingVertical="@dimen/margin_padding_small"
+            app:layout_constraintBottom_toBottomOf="@+id/imgStarRight"
+            app:layout_constraintEnd_toStartOf="@+id/imgStarRight"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toEndOf="@+id/imgStarLeft"
+            app:layout_constraintTop_toTopOf="@+id/imgStarRight" />
+
+        <ImageView
+            android:id="@+id/imgStarLeft"
+            android:layout_width="@dimen/iconSize_xxLarge"
+            android:layout_height="@dimen/iconSize_xxLarge"
+            android:src="@drawable/ic_challenge_star_left"
+            app:layout_constraintBottom_toBottomOf="@+id/imgStarRight"
+            app:layout_constraintEnd_toStartOf="@+id/txtChallengePrize"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintHorizontal_chainStyle="packed"
+            app:layout_constraintStart_toStartOf="@id/bgConditionsView"
+            app:layout_constraintTop_toTopOf="@+id/imgStarRight" />
+
+        <TextView
+            android:id="@+id/txtConditions"
+            style="@style/Text.Medium.LabelMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/margin_padding_tiny"
+            android:paddingBottom="@dimen/margin_padding_xTiny"
+            android:layout_marginHorizontal="@dimen/margin_padding_small"
+            app:layout_constraintEnd_toEndOf="@id/bgConditionsView"
+            app:layout_constraintStart_toStartOf="@id/bgConditionsView"
+            app:layout_constraintTop_toBottomOf="@+id/imgStarRight" />
+
+        <ImageView
+            android:id="@+id/imgBanner"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:background="@drawable/bg_challenge_conditions"
+            android:padding="@dimen/margin_padding_more_tiny"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="245:163"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/bgConditionsView"
+            app:layout_constraintWidth_percent="0.5" />
+
+        <ir.kidzyland.story.view.widget.ImageButton
+            android:id="@+id/btnOpenStory"
+            style="@style/ImageButton.Small"
+            android:layout_marginStart="@dimen/margin_padding_normal"
+            app:ib_icon="@drawable/ic_play_story"
+            app:layout_constraintBottom_toBottomOf="@id/imgBanner"
+            app:layout_constraintStart_toStartOf="@id/imgBanner" />
+
+        <TextView
+            android:id="@+id/txtStartChallengeTitle"
+            style="@style/Text.Medium.ParagraphMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            android:gravity="center"
+            android:text="@string/challenge_start_time_text"
+            app:layout_constraintBottom_toTopOf="@+id/txtStartChallengeTimer"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="@+id/btnShowWinner" />
+
+        <TextView
+            android:id="@+id/txtStartChallengeTimer"
+            style="@style/Text.Bold.ChallengeTimer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_padding_tiny"
+            android:gravity="center"
+            app:layout_constraintBottom_toTopOf="@id/btnStartChallenge"
+            app:layout_constraintEnd_toEndOf="@+id/txtStartChallengeTitle"
+            app:layout_constraintStart_toStartOf="@+id/txtStartChallengeTitle"
+            tools:text="12:34:43" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/timerGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:constraint_referenced_ids="txtStartChallengeTimer, txtStartChallengeTitle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStartChallenge"
+            style="@style/Button.PrimaryGradient"
+            android:layout_width="0dp"
+            android:layout_marginTop="@dimen/margin_padding_small"
+            android:layout_marginEnd="@dimen/margin_padding_xSmall"
+            android:layout_marginBottom="@dimen/margin_padding_xTiny"
+            android:text="@string/challenge_start_challenge_button_text"
+            app:layout_constraintBottom_toTopOf="@+id/btnShowWinner"
+            app:layout_constraintEnd_toStartOf="@+id/imgBanner"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintVertical_bias="1.0" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShowWinner"
+            style="@style/Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/challenge_winner_button_height"
+            android:layout_marginEnd="@dimen/margin_padding_xSmall"
+            android:text="@string/challenge_last_winner_button_text"
+            app:layout_constraintBottom_toBottomOf="@+id/imgBanner"
+            app:layout_constraintEnd_toStartOf="@+id/imgBanner"
+            app:layout_constraintHorizontal_bias="0.0"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <TextView
+            android:id="@+id/txtStartEndChallengeTime"
+            style="@style/Text.Medium.LabelMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/margin_padding_xSmall"
+            android:layout_marginBottom="@dimen/margin_padding_xTiny"
+            app:layout_constraintEnd_toStartOf="@+id/imgBanner"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/btnStartChallenge"
+            tools:text="این مسابقه ساعت 24 روز چهارشنبه تموم میشه" />
+
+        <TextView
+            android:id="@+id/txtAnnouncementDate"
+            style="@style/Text.Medium.LabelMedium"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/margin_padding_small"
+            app:layout_constraintEnd_toEndOf="@+id/btnShowWinner"
+            app:layout_constraintStart_toStartOf="@id/btnShowWinner"
+            app:layout_constraintBottom_toTopOf="@+id/txtStartEndChallengeTime"
+            app:layout_constraintVertical_bias="0.80" />
+
+        <View
+            android:id="@+id/bgUserParticipated"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_user_participated"
+            app:layout_constraintBottom_toBottomOf="@+id/txtUserParticipated"
+            app:layout_constraintEnd_toEndOf="@id/btnShowWinner"
+            app:layout_constraintStart_toStartOf="@id/btnShowWinner"
+            app:layout_constraintTop_toTopOf="@id/imgBanner" />
+
+        <TextView
+            android:id="@+id/txtUserParticipated"
+            style="@style/Text.Regular.TitleSmall.DarkGray"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingVertical="@dimen/margin_padding_more_tiny"
+            android:text="@string/challenge_already_participated_text"
+            app:layout_constraintBottom_toBottomOf="@id/bgUserParticipated"
+            app:layout_constraintEnd_toEndOf="@id/bgUserParticipated"
+            app:layout_constraintStart_toStartOf="@id/bgUserParticipated"
+            app:layout_constraintTop_toTopOf="@id/bgUserParticipated" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/userParticipatedGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:constraint_referenced_ids="bgUserParticipated, txtUserParticipated" />
+
+        <androidx.constraintlayout.widget.Group
+            android:id="@+id/userNotParticipatedGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:constraint_referenced_ids="txtStartEndChallengeTime, btnStartChallenge" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
+

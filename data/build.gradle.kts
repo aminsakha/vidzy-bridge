@@ -60,7 +60,6 @@ dependencies {
     api(project(":domain"))
     api(project(":connectivitymanager"))
     implementation(project(":logger"))
-    implementation(project(":objectcache"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.adtrace)
@@ -87,4 +86,7 @@ dependencies {
     implementation(libs.gson)
 
     implementation(libs.paging.runtime)
+
+    api(libs.resumable.upload.java)
+    api(libs.resumable.upload.android)
 }

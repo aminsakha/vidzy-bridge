@@ -7,6 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.BaseApiService
+import ir.kidzyland.data.api.ChallengeApiService
 import ir.kidzyland.data.api.CrashApiService
 import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.api.PostApiService
@@ -210,5 +211,10 @@ object NetworkModule {
     fun provideDownloadApiService(@CommonRetrofit retrofit: Retrofit): DownloadApiService {
         return retrofit.create(DownloadApiService::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideChallengeApiService(@CommonRetrofit retrofit: Retrofit): ChallengeApiService =
+        retrofit.create(ChallengeApiService::class.java)
 
 }

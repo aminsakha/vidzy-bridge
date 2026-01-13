@@ -86,7 +86,7 @@
         <!-- Fav Story-->
         <ir.kidzyland.story.view.widget.ImageButton
             android:id="@+id/btnFavStory"
-            style="@style/ImageButton.Home"
+            style="@style/ImageButton.Small"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginEnd="@dimen/margin_padding_small"
@@ -100,7 +100,7 @@
         <!-- Share-->
         <ir.kidzyland.story.view.widget.ImageButton
             android:id="@+id/btnShareStory"
-            style="@style/ImageButton.Home"
+            style="@style/ImageButton.Small"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginEnd="@dimen/margin_padding_small"
             android:padding="0dp"
@@ -136,7 +136,7 @@
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnOpenStory"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Small"
         android:padding="0dp"
         app:ib_icon="@drawable/ic_play_story"
         android:layout_marginTop="4dp"

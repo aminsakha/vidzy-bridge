@@ -2,18 +2,29 @@ package ir.kidzyland.data.mappers
 
 import android.util.Log
 import ir.kidzyland.data.models.response.BannerItem
+import ir.kidzyland.data.models.response.ChallengeQuestionDto
+import ir.kidzyland.data.models.response.ChallengeResponseDto
 import ir.kidzyland.data.models.response.ChildLoginResponse
+import ir.kidzyland.data.models.response.ConfigDto
+import ir.kidzyland.data.models.response.FormOptionDto
 import ir.kidzyland.data.models.response.HLSItemResponse
 import ir.kidzyland.data.models.response.HomeTagTreeItem
 import ir.kidzyland.data.models.response.StoryItem
+import ir.kidzyland.data.models.response.TargetProductDto
 import ir.kidzyland.data.models.response.UpdateItem
 import ir.kidzyland.data.models.response.UserItem
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.Challenge
+import ir.kidzyland.domain.models.ChallengeQuestion
+import ir.kidzyland.domain.models.Config
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.FormOption
 import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
+import ir.kidzyland.domain.models.QuestionType
 import ir.kidzyland.domain.models.SearchedStoryState
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.TargetProduct
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserType
@@ -210,3 +221,58 @@ internal fun BannerItem.toDomain(): Banner {
         openWithWebView = openWithWebView,
     )
 }
+
+/**
+ * Challenge
+ */
+internal fun ChallengeResponseDto.toDomain(): Challenge = Challenge(
+    entityId = entityId,
+    name = name,
+    termsAndConditions = termsAndConditions,
+    fromDateTime = fromDateTime,
+    toDateTime = toDateTime,
+    winnersPageUrl = winnersPageUrl,
+    backgroundImage = backgroundImage,
+    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+    prize = prize,
+    targetProducts = targetProducts.map { it.toDomain() },
+    expired = expired
+)
+
+internal fun TargetProductDto.toDomain(): TargetProduct = TargetProduct(
+    entityId = entityId,
+    name = name,
+    imageHash = previewImage
+)
+
+internal fun ChallengeQuestionDto.toDomain(): ChallengeQuestion = ChallengeQuestion(
+    id = id,
+    title = title,
+    type = when (type) {
+        "TEXT_BOX" -> QuestionType.TEXT_BOX
+        "TEXT_AREA" -> QuestionType.TEXT_AREA
+        "RADIO" -> QuestionType.RADIO
+        "CHECK_BOX" -> QuestionType.CHECK_BOX
+        "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
+        "FILE" -> QuestionType.FILE
+        else -> QuestionType.NONE
+    },
+    order = order,
+    config = config?.toDomain(),
+    options = options?.map { it.toDomain() }
+)
+
+internal fun ConfigDto.toDomain(): Config = Config(
+    imageUrl = imageUrl,
+    maxFileSize = maxFileSize,
+    limitFileSize = limitFileSize,
+    helper = helper
+)
+
+internal fun FormOptionDto.toDomain(): FormOption = FormOption(
+    id = id,
+    title = title,
+    type = type,
+    order = order,
+    config = config?.toDomain()
+)

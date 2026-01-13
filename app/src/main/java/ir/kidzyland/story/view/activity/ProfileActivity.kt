@@ -158,14 +158,14 @@ class ProfileActivity : BaseActivity() {
 
     private fun showConfirmLogoutDialog() {
         DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.dialog_logout_message),
+            context = this,
+            message = getString(R.string.dialog_logout_message),
             onPositive = {
                 viewModel.logout()
             }, onNegative = {
                 // just dismiss dialog, do nothing
             },
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }
@@ -460,7 +460,7 @@ class ProfileActivity : BaseActivity() {
 
     private fun showSwitchAccountDialog(ssoId: Long, childName: String) {
         DialogManager.showConfirmationDialogNewDesign(
-            this,
+            context = this,
             message = getString(R.string.profile_activity_switch_confirm, childName),
             onNegative = {},
             onPositive = {
@@ -633,13 +633,13 @@ class ProfileActivity : BaseActivity() {
         onDeleteConfirmed: () -> Unit = { viewModel.deleteDownloadedStory(story) }
     ) {
         DialogManager.showConfirmationDialogNewDesign(
-            this@ProfileActivity,
-            resources.getString(R.string.delete_story),
+            context = this@ProfileActivity,
+            message = resources.getString(R.string.delete_story),
             onPositive = {
                 onDeleteConfirmed()
             },
             onNegative = {},
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }

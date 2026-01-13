@@ -1,0 +1,615 @@
+package ir.kidzyland.story.viewmodel
+
+import android.Manifest
+import android.content.Context
+import android.media.MediaPlayer
+import androidx.annotation.RequiresPermission
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
+import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
+import ir.kidzyland.domain.usecases.challenge.GetLastChallengeUseCase
+import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
+import ir.kidzyland.domain.usecases.challenge.RemindNextChallengeUseCase
+import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
+import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
+import ir.kidzyland.story.R
+import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.model.ChallengeAnswerItemModel
+import ir.kidzyland.story.model.ChallengeAnswerModel
+import ir.kidzyland.story.model.ChallengeModel
+import ir.kidzyland.story.model.ChallengeQuestionModel
+import ir.kidzyland.story.model.FileReadState
+import ir.kidzyland.story.model.QuestionOptionModel
+import ir.kidzyland.story.model.toDomain
+import ir.kidzyland.story.util.messageHandler.ErrorEvent
+import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
+
+@HiltViewModel
+class ChallengeViewModel @Inject constructor(
+    private val getLastChallengeUseCase: GetLastChallengeUseCase,
+    private val getChallengeDetailUseCase: GetChallengeDetailUseCase,
+    private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
+    private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
+    private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
+    private val submitAnswerUseCase: SubmitAnswerUseCase,
+    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    // record audio
+    private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
+    private val recorderManager: AudioRecorderManager
+): BaseViewModel() {
+
+    enum class ChallengeState {
+        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS, CHALLENGE_FILE
+    }
+
+    var currentState: MutableLiveData<ChallengeState> = MutableLiveData()
+    private var lastStates: MutableList<ChallengeState> = mutableListOf()
+
+    var challengeId: Long? = null
+        private set
+
+    private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
+    val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val toolbarName: MutableLiveData<String> = MutableLiveData()
+    var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
+    var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
+    var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
+    var hasUnverifiedChild: MutableLiveData<Boolean> = MutableLiveData(false)
+    var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
+    var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
+    var isAudioPlayed: MutableLiveData<Boolean> = MutableLiveData(false)
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+
+    // record audio
+    val isRecording = MutableLiveData(false)
+    private var isMediaPlayerPrepared = false
+    val audioPlayTimer: MutableLiveData<Int> = MutableLiveData()
+    val audioDuration: MutableLiveData<Int> = MutableLiveData()
+    private var pcmFile: File? = null
+    private var wavFile: File? = null
+    private var answerFile: File? = null
+    private var mediaPlayer: MediaPlayer? = null
+    var isFirstPlay: Boolean = true
+        private set
+    private var playTimerJob: Job? = null
+
+    //upload file
+    var fileReadState: MutableLiveData<FileReadState> = MutableLiveData()
+
+    fun getRecorderManager() = recorderManager
+
+    fun getSingleChallengeId() = singleChallengeQuestions.value?.id
+
+    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
+        1024
+    )) ?: (15 * 1024 * 1024)
+
+    /** Navigation */
+
+    private fun shouldCloseActivity() =
+        currentState.value == ChallengeState.CHALLENGE_DETAIL ||
+                currentState.value == ChallengeState.CHALLENGE_SUMMERY ||
+                lastStates.isEmpty()
+
+    fun isChallengeQuestionState() = currentState.value == ChallengeState.CHALLENGE_QUESTIONS
+
+    fun isChallengeDetailState() = currentState.value == ChallengeState.CHALLENGE_DETAIL
+
+    fun isChallengeFileState() = currentState.value == ChallengeState.CHALLENGE_FILE
+
+    private fun changeState(newState: ChallengeState) {
+        currentState.value?.let { lastStates.add(it) }
+        currentState.value = newState
+    }
+
+    fun backToTheLastState() {
+        try {
+            if (shouldCloseActivity()) {
+                closeActivity.value = true
+                return
+            }
+
+            if (isChallengeQuestionState()) {
+                questionNum.value = 0
+                answers.clear()
+            }
+
+            if (isChallengeFileState()) {
+                questionNum.value = 0
+                answers.clear()
+                stopAudio()
+                removeAudioAnswer()
+            }
+
+            currentState.value = lastStates.last()
+            lastStates.removeAt(lastStates.lastIndex)
+
+        } catch (e: Exception) {
+
+        }
+    }
+
+    fun showChallengeDetail() {
+        changeState(ChallengeState.CHALLENGE_DETAIL)
+    }
+
+    fun showChallengeSummery() {
+        changeState(ChallengeState.CHALLENGE_SUMMERY)
+    }
+
+    fun showChallengeQuestions() {
+        changeState(ChallengeState.CHALLENGE_QUESTIONS)
+    }
+
+    fun showChallengeFileQuestion() {
+        changeState(ChallengeState.CHALLENGE_FILE)
+    }
+
+
+    init {
+        getLastActiveChallenge()
+    }
+
+
+    /** Read file state*/
+    private fun setReadFileState(state: FileReadState) {
+        fileReadState.value = state
+    }
+
+    fun onFileReadCanceled() {
+        setReadFileState(FileReadState.Canceled)
+    }
+
+    fun onFileReadStart() {
+        setReadFileState(FileReadState.Start)
+    }
+
+    fun onFileReadError(message: String) {
+        setReadFileState(FileReadState.Error(message))
+    }
+
+    fun onFileReadCompleted(data: ByteArray) {
+        setReadFileState(FileReadState.Completed(data))
+    }
+
+    fun onFileReadProgress(percent: Int, bytesRead: Long, totalSize: Long) {
+        setReadFileState(FileReadState.Progress(percent, bytesRead, totalSize))
+    }
+
+    /** Set data*/
+    fun setChallengeId(entityId: Long) {
+        challengeId = entityId
+        getChallengeDetail()
+    }
+
+    fun setAnswerFile(audio: File) {
+        answerFile = audio
+    }
+
+    private fun updateChallengeState(challenge: ChallengeModel) {
+        challengeDetail.value = challenge
+        challengeId = challenge.entityId
+        toolbarName.value = challenge.name.orEmpty()
+    }
+
+    private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
+        if (challenge.expired) {
+            showChallengeSummery()
+        } else {
+            hasUserParticipatedInChallenge()
+            checkChallengeEndTime()
+        }
+    }
+
+    private fun checkChallengeEndTime() {
+        if (!isChallengeDetailState()) return
+
+        val targetTime = challengeDetail.value?.toDateTime ?: return
+
+        viewModelScope.launch {
+            while (true) {
+                val now = System.currentTimeMillis()
+
+                if (now >= targetTime) {
+                    isChallengeExpired.value = true
+                    break
+                }
+
+                delay(1000)
+            }
+        }
+    }
+
+    /**
+     * Api
+     */
+
+    private fun getLastActiveChallenge() {
+        viewModelScope.launch {
+            startLoading()
+            when(val result = getLastChallengeUseCase()) {
+                is Result.Success -> {
+                    val data = result.data.toPresentation()
+                    updateChallengeState(data)
+                    navigateBasedOnChallenge(data)
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    private fun getChallengeDetail() {
+        challengeId ?: return
+        viewModelScope.launch {
+            startLoading()
+            when (val result = getChallengeDetailUseCase(challengeId!!)) {
+                is Result.Success -> {
+                    val data = result.data.toPresentation()
+                    updateChallengeState(data)
+                    navigateBasedOnChallenge(data)
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    private fun hasUserParticipatedInChallenge(isAfterSubmitAnswer: Boolean = false) {
+        challengeId ?: return
+        viewModelScope.launch {
+            startLoading()
+            when (val result = hasUserParticipatedInChallengeUseCase(challengeId!!)) {
+                is Result.Success -> {
+                    hasUserParticipated.value = result.data
+                }
+
+                is Result.Error -> {}
+            }
+            stopLoading()
+            if (!isAfterSubmitAnswer) showChallengeDetail()
+        }
+    }
+
+    fun checkUserCanParticipateInChallenge() {
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                handleError(Error.NotLoggedIn)
+                return@onEach
+            }
+            val data = result.toPresentation()
+            when {
+                data.isParentLoggedIn() -> getAuthorizedChildren()
+                data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
+                    true
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            startLoading()
+            when (val result = getAuthorizedChildrenUseCase()) {
+                is Result.Success -> {
+                    if (result.data.isEmpty())
+                        hasUnverifiedChild.value = true
+                    else
+                        isChildLoginRequired.value = true
+                }
+
+                is Result.Error -> handleError(result.error)
+
+            }
+            stopLoading()
+        }
+    }
+
+    private fun getChallengeQuestions() {
+        challengeId ?: return
+        viewModelScope.launch {
+            startLoading()
+            when (val result = getChallengeQuestionsUseCase(challengeId!!)) {
+                is Result.Success -> {
+                    val data = result.data.map { it.toPresentation() }
+                    challengeQuestions.value = data
+                    singleChallengeQuestions.value = data.firstOrNull()
+                    questionNum.value = 0
+                    answers.clear()
+
+                    if (singleChallengeQuestions.value?.type == QuestionOptionModel.File) {
+                        onFileReadCanceled()
+                        showChallengeFileQuestion()
+                    } else {
+                        showChallengeQuestions()
+                    }
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+            stopLoading()
+        }
+    }
+
+    fun remindNextChallenge() {
+        viewModelScope.launch {
+            startLoading()
+            when (val result = remindNextChallengeUseCase()) {
+                is Result.Success -> {
+                    messageEvent.postValue(MessageEvent(text = result.data))
+                }
+
+                is Result.Error -> {
+                    handleError(result.error)
+                }
+            }
+            stopLoading()
+        }
+    }
+
+    fun uploadAnswerFile() {
+        answerFile ?: return
+        getSingleChallengeId() ?: return
+
+        viewModelScope.launch {
+            startLoading()
+            uploadChallengeFileUseCase(answerFile!!)
+                .collect { result ->
+                    when (result) {
+                        is Result.Success -> {
+                            result.data.hash?.let { hash ->
+                                answers.addFirst(
+                                    ChallengeAnswerItemModel(
+                                        questionId = getSingleChallengeId()!!,
+                                        answer = hash
+                                    )
+                                )
+                                submitAnswer()
+                            }
+                        }
+
+                        is Result.Error -> handleError(result.error)
+                    }
+                }
+            stopLoading()
+        }
+    }
+
+    fun submitAnswer() {
+        challengeId ?: return
+        if (answers.isEmpty()) return
+
+        viewModelScope.launch {
+            startLoading()
+            val answerData = ChallengeAnswerModel(
+                challengeEntityId = challengeId!!,
+                answers = answers
+            ).toDomain()
+
+            when (val result = submitAnswerUseCase(answerData)) {
+                is Result.Success -> {
+                    hasUserParticipatedInChallenge(true)
+                    messageEvent.postValue(MessageEvent(textRes = R.string.challenge_submit_answer_success_text))
+                    backToTheLastState()
+                }
+
+                is Result.Error -> handleError(result.error)
+
+            }
+            stopRecording()
+        }
+
+    }
+
+    fun handleNextQuestionClick(userAnswer: MutableList<String>) {
+        viewModelScope.launch {
+            if (challengeQuestions.value.isNullOrEmpty()) return@launch
+
+            val currentQuestion = challengeQuestions.value?.get(questionNum.value ?: 0)
+
+            userAnswer.forEach { answer ->
+                answers.add(
+                    ChallengeAnswerItemModel(
+                        questionId = currentQuestion!!.id,
+                        answer = answer
+                    )
+                )
+            }
+
+            if (questionNum.value!! >= challengeQuestions.value!!.lastIndex) {
+                return@launch
+            }
+
+            questionNum.value = questionNum.value?.plus(1)
+            checkQuestionPosition()
+            singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
+        }
+    }
+
+    fun handlePreviousQuestionClick() {
+        viewModelScope.launch {
+            if (questionNum.value == 0)
+                return@launch
+
+            if (answers.isEmpty())
+                return@launch
+
+            answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
+            questionNum.value = questionNum.value?.minus(1)
+            checkQuestionPosition()
+            singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
+            answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
+        }
+    }
+
+    private fun checkQuestionPosition() {
+        isFirstQuestion.value = questionNum.value == 0
+        isLastQuestion.value = questionNum.value == challengeQuestions.value!!.size - 1
+    }
+
+    fun logout() {
+        if (isLoading())
+            return
+
+        viewModelScope.launch {
+            startLoading()
+            when (val result = profileRepositoryUseCase.logout()) {
+                is Result.Success -> userLoggedOut.value = true
+
+                is Result.Error -> handleError(result.error)
+            }
+            stopLoading()
+        }
+    }
+
+    // record audio
+    @RequiresPermission(Manifest.permission.RECORD_AUDIO)
+    fun startRecording(context: Context) {
+        removeAudioAnswer()
+        stopAudio()
+        pcmFile = File(context.cacheDir, "rec_${System.currentTimeMillis()}.pcm")
+        pcmFile?.let { pcmFile ->
+            recorderManager.startRecording(
+                outputFile = pcmFile,
+                maxSizeBytes = getMaxSizeBytes()
+            ) { _ ->
+                errorEvent.value = ErrorEvent(textRes = R.string.error_server_unknown)
+            }
+            isRecording.value = true
+        }
+    }
+
+    fun stopRecording() {
+        pcmFile?.let {
+            wavFile = recorderManager.stopRecording(it)
+            wavFile?.let { wavFile ->
+                setAnswerFile(wavFile)
+                isRecording.value = false
+            }
+        }
+    }
+
+    fun pauseRecording() {
+        recorderManager.pauseRecording()
+    }
+
+    fun resumeRecording() {
+        recorderManager.resumeRecording()
+    }
+
+    private fun playAudio(onComplete: (() -> Unit)? = null) {
+        wavFile ?: return
+        stopAudio()
+        mediaPlayer = MediaPlayer().apply {
+            setDataSource(wavFile!!.absolutePath)
+            setOnPreparedListener { mp ->
+                isMediaPlayerPrepared = true
+                audioDuration.value = mp.duration
+                isFirstPlay = false
+                start()
+                startPlayTimer()
+                isAudioPlayed.value = true
+            }
+            setOnCompletionListener {
+                playTimerJob?.cancel()
+                isFirstPlay = true
+                isMediaPlayerPrepared = false
+                isAudioPlayed.value = false
+                onComplete?.invoke()
+            }
+            prepareAsync()
+        }
+    }
+
+    private fun startPlayTimer() {
+        playTimerJob?.cancel()
+        playTimerJob = viewModelScope.launch {
+            while (isActive && mediaPlayer?.isPlaying == true) {
+                audioPlayTimer.postValue(mediaPlayer?.currentPosition ?: 0)
+                delay(80)
+            }
+        }
+    }
+
+    private fun pauseAudio() {
+        if (isMediaPlayerPrepared && mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.pause()
+            playTimerJob?.cancel()
+            isAudioPlayed.value = false
+        }
+    }
+
+    fun seekToSelectedPosition(position: Float) {
+        val duration = mediaPlayer?.duration ?: return
+        val seekTo = (position * duration).toInt()
+        mediaPlayer?.seekTo(seekTo)
+    }
+
+    private fun resumeAudio() {
+        if (isMediaPlayerPrepared && mediaPlayer?.isPlaying == false) {
+            mediaPlayer?.start()
+            isAudioPlayed.value = true
+            startPlayTimer()
+        }
+    }
+
+    fun stopAudio() {
+        playTimerJob?.cancel()
+        playTimerJob = null
+        mediaPlayer?.stop()
+        mediaPlayer?.release()
+        mediaPlayer = null
+        isFirstPlay = true
+        isAudioPlayed.postValue(false)
+        isMediaPlayerPrepared = false
+    }
+
+    fun handlePlayOrPauseClick() {
+        if (isFirstPlay) {
+            playAudio()
+            return
+        }
+        mediaPlayer ?: return
+        if (mediaPlayer!!.isPlaying) pauseAudio()
+        else resumeAudio()
+    }
+
+    fun removeAudioAnswer() {
+        recorderManager.stopRecodingBeforeListening()
+        stopAudio()
+        wavFile = null
+        pcmFile = null
+        mediaPlayer = null
+        audioPlayTimer.value = 0
+        answerFile = null
+    }
+}

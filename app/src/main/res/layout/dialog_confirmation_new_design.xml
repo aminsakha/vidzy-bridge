@@ -37,18 +37,31 @@
         app:srcCompat="@drawable/bg_dialog_day" />
 
     <TextView
-        android:id="@+id/dialogDescription"
-        style="@style/Text.Medium.White"
+        android:id="@+id/dialogTitle"
+        style="@style/Text.Bold.Secondary"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/margin_padding_tiny"
         android:gravity="center"
-        android:textSize="@dimen/text_size_header"
-        tools:text="این قصه در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟"
-        app:layout_constraintTop_toTopOf="@+id/bg_dialog"
-        app:layout_constraintBottom_toTopOf="@+id/btnNegative"
+        android:textSize="@dimen/text_size_xxNormal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@+id/dialogDescription"
         app:layout_constraintEnd_toEndOf="@id/bg_dialog"
-        app:layout_constraintStart_toStartOf="@id/bg_dialog"/>
+        app:layout_constraintStart_toStartOf="@id/bg_dialog"
+        tools:text="به همین زودی می خوای بری ؟" />
+
+    <TextView
+        android:id="@+id/dialogDescription"
+        style="@style/Text.Medium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toTopOf="@+id/btnPositive"
+        app:layout_constraintEnd_toEndOf="@id/bg_dialog"
+        app:layout_constraintStart_toStartOf="@id/bg_dialog"
+        tools:text="به همین زودی می خوای بری ؟" />
 
     <RelativeLayout
         android:id="@+id/btnPositive"
@@ -77,7 +90,7 @@
         android:id="@+id/btnNegative"
         android:layout_width="0dp"
         android:layout_height="@dimen/iconSize_xxLarge"
-        android:layout_marginBottom="32dp"
+        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:background="@drawable/bg_accept_update"
         android:gravity="center"
         android:orientation="horizontal"

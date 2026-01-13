@@ -13,7 +13,9 @@
 
 
     <!--    Regular-->
-
+    <style name="Text.Regular">
+        <item name="android:fontFamily">@font/pelak_regular</item>
+    </style>
 
     <!-- Medium-->
     <style name="Text.Medium">
@@ -37,14 +39,33 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
+    <style name="Text.Medium.Gray">
+        <item name="android:textColor">@color/neutral_color_700</item>
+    </style>
+
+    <style name="Text.Medium.Gray.xNormal">
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+    </style>
+
     <style name="Text.Medium.small">
         <item name="android:textSize">@dimen/text_size_small</item>
     </style>
 
+    <style name="Text.Medium.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
 
     <!-- Bold -->
     <style name="Text.Bold">
         <item name="android:fontFamily">@font/pelak_bold</item>
+    </style>
+
+    <style name="Text.Bold.Secondary">
+        <item name="android:textColor">@color/secondaryText</item>
+    </style>
+
+    <style name="Text.Bold.Tertiary">
+        <item name="android:textColor">@color/tertiaryText</item>
     </style>
 
     <style name="Text.Bold.White">
@@ -55,6 +76,88 @@
         <item name="android:textSize">@dimen/text_size_xNormal</item>
     </style>
 
+    <style name="Text.Bold.White.Timer">
+        <item name="android:textSize">@dimen/text_size_huge</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Bold.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.Bold.TitleMedium">
+        <item name="android:fontWeight">700</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Bold.TitleMedium.Primary">
+        <item name="android:textColor">@color/primary_color_500</item>
+    </style>
+
+    <style name="Text.Regular.TitleSmall">
+        <item name="android:fontWeight">400</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Regular.TitleSmall.DarkGray">
+        <item name="android:textColor">@color/neutral_color_700</item>
+    </style>
+
+    <style name="Text.Medium.LabelMedium">
+        <item name="android:fontWeight">500</item>
+        <item name="android:textSize">@dimen/text_size_normal</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Medium.LabelMedium.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.Medium.ParagraphMedium">
+        <item name="android:fontWeight">500</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Medium.ParagraphMedium.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.Medium.ParagraphMedium.PrimaryDark">
+        <item name="android:textColor">@color/primary_color_700</item>
+    </style>
+
+    <style name="Text.Bold.ParagraphLarge">
+        <item name="android:fontWeight">700</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Bold.ParagraphLarge.PrimaryDark">
+        <item name="android:textColor">@color/primary_color_700</item>
+    </style>
+
+    <style name="Text.Bold.ParagraphLarge.Primary">
+        <item name="android:textColor">@color/primary_color_500</item>
+    </style>
+
+    <style name="Text.Bold.ParagraphLarge.Black">
+        <item name="android:textColor">@color/black</item>
+    </style>
+
+    <style name="Text.Bold.ChallengeTimer">
+        <item name="android:fontWeight">700</item>
+        <item name="android:textSize">@dimen/text_size_huge</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
 
     <style name="EditText">
         <item name="android:layout_height">@dimen/edit_text_height</item>
@@ -94,29 +197,57 @@
     </style>
 
     <style name="TextInputBoxLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-        <item name="boxBackgroundMode">outline</item>
-        <item name="boxStrokeColor">@color/primary_color_500</item>
-        <item name="boxStrokeWidth">1dp</item>
-        <item name="boxBackgroundColor">@color/white</item>
-        <item name="boxCornerRadiusTopStart">@dimen/corner_radius_normal</item>
-        <item name="boxCornerRadiusTopEnd">@dimen/corner_radius_normal</item>
-        <item name="boxCornerRadiusBottomStart">@dimen/corner_radius_normal</item>
-        <item name="boxCornerRadiusBottomEnd">@dimen/corner_radius_normal</item>
-        <item name="hintTextColor">@color/secondaryText</item>
-    </style>
-
-    <style name="TextBoxInputEditText" parent="Widget.MaterialComponents.TextInputEditText.OutlinedBox">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="boxCollapsedPaddingTop">-5dp</item>
+        <item name="android:paddingTop">@dimen/margin_padding_normal</item>
+        <item name="android:textColorHint">@color/primary_color_200</item>
+        <item name="android:gravity">right</item>
+        <item name="endIconMode">custom</item>
         <item name="android:fontFamily">@font/pelak_medium</item>
-        <item name="android:textSize">@dimen/text_size_normal</item>
-        <item name="android:textColor">@color/primaryText</item>
-        <item name="android:textColorHint">@color/secondaryText</item>
-        <item name="android:minHeight">@dimen/edit_text_height</item>
-        <item name="android:paddingStart">@dimen/margin_padding_normal</item>
-        <item name="android:paddingEnd">@dimen/margin_padding_normal</item>
-        <item name="android:paddingTop">@dimen/margin_padding_small</item>
-        <item name="android:paddingBottom">@dimen/margin_padding_small</item>
+        <item name="boxBackgroundColor">@color/white</item>
+        <item name="boxStrokeColor">@color/secondary_color_500</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/text_box_corner_radius</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/text_box_corner_radius</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/text_box_corner_radius</item>
+        <item name="boxCornerRadiusTopStart">@dimen/text_box_corner_radius</item>
+        <item name="boxStrokeWidth">@dimen/stroke_normal</item>
+        <item name="hintEnabled">false</item>
+        <item name="boxStrokeWidthFocused">@dimen/stroke_normal</item>
     </style>
 
+    <style name="TextInputBoxLayout.Answer">
+        <item name="android:gravity">top|right</item>
+        <item name="android:layout_gravity">top|right</item>
+        <item name="counterEnabled">true</item>
+        <item name="endIconMode">none</item>
+        <item name="boxStrokeColor">@color/secondary_color_500</item>
+    </style>
+
+    <style name="TextBoxInputEditText">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">@font/pelak_regular</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:imeOptions">flagNoExtractUi|flagNoFullscreen|actionDone</item>
+        <item name="android:inputType">textPersonName</item>
+        <item name="android:textColorHint">@color/primary_color_200</item>
+        <item name="android:textColor">@color/primary_color_500</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="TextBoxInputEditText.Answer">
+        <item name="android:layout_gravity">top</item>
+        <item name="android:gravity">top</item>
+        <item name="android:textDirection">rtl</item>
+        <item name="android:layoutDirection">rtl</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:maxLines">15</item>
+        <item name="singleLine">false</item>
+        <item name="android:inputType">textMultiLine</item>
+    </style>
 
 
     <!--    Icon-->
@@ -221,13 +352,43 @@
         <item name="android:minWidth">@dimen/primary_btn_minWidth</item>
         <item name="android:ellipsize">marquee</item>
         <item name="android:marqueeRepeatLimit">marquee_forever</item>
-        <item name="android:textSize">@dimen/text_size_header</item>
+        <item name="android:textSize">@dimen/text_size_normal</item>
         <item name="android:fontFamily">@font/pelak</item>
         <item name="android:textColor">@color/white</item>
         <item name="android:textStyle">bold</item>
         <item name="android:gravity">center</item>
         <item name="android:singleLine">true</item>
         <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/Text.Medium.White</item>
+    </style>
+
+    <style name="Button.PrimaryGradient">
+        <item name="backgroundTint">@null</item>
+        <item name="android:background">@drawable/bg_button_gradient_primary</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="iconTint">@color/white</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
+        <item name="android:textSize">@dimen/text_size_xxNormal</item>
+        <item name="android:fontStyle">normal</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetTop">0dp</item>
+    </style>
+
+    <style name="Button.Primary">
+        <item name="backgroundTint">@null</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="iconTint">@color/white</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:textSize">@dimen/text_size_xNormal</item>
+        <item name="android:fontFamily">@font/pelak_medium</item>
+        <item name="android:fontStyle">normal</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetTop">0dp</item>
     </style>
 
     <!--ButtonText-->
@@ -248,9 +409,9 @@
         <item name="android:maxLines">1</item>
     </style>
 
-    <style name="Button.Primary">
+    <!--<style name="Button.Primary">
         <item name="android:background">@drawable/bg_button_primary</item>
-    </style>
+    </style>-->
 
     <style name="Button.Primary.NoData">
         <item name="android:layout_height">@dimen/nodata_button_height</item>

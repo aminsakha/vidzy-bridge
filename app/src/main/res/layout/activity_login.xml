@@ -118,7 +118,7 @@
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnBack"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Small"
         android:layout_marginLeft="@dimen/margin_padding_xxNormal"
         android:layout_marginTop="@dimen/margin_padding_xLarge_app_intro"
         android:elevation="@dimen/cardview_default_elevation"
