@@ -12,10 +12,10 @@ plugins {
 }
 
 val buildVersions = rootProject.extra["buildVersions"] as Map<String, Int>
-val versionMajor = 3
-val versionMinor = 9
+val versionMajor = 4
+val versionMinor = 0
 val versionPatch = 0
-val versionDebug = 7
+val versionDebug = 1
 val adtraceKey = project.property("ADTRACE_KEY") as String
 
 fun String.asStringLiteral(): String = "\"${trim('"')}\""
