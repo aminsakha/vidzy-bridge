@@ -16,13 +16,15 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.base.Error.EmptyResult
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
+import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +43,9 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
@@ -93,17 +97,13 @@ class ProfileViewModel @Inject constructor(
 
     fun getChildProfile() {
         // no need to update from remote because updated in home page
-        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    loggedInChildProfile.value = result.data.toPresentation()
-                    handlePageStateBaseOnProfileData(result.data.toPresentation())
-                }
-
-                is Result.Error -> {
-                    setPageState(ProfileState.NOT_LOGIN)
-                }
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                setPageState(ProfileState.NOT_LOGIN)
+                return@onEach
             }
+            loggedInChildProfile.value = result.toPresentation()
+            handlePageStateBaseOnProfileData(result.toPresentation())
         }.launchIn(viewModelScope)
     }
 
@@ -143,7 +143,7 @@ class ProfileViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error == EmptyResult)
+                    if (result.error == Error.EmptyResult)
                         favouritesVideos.value = arrayListOf()
                 }
             }
@@ -208,14 +208,22 @@ class ProfileViewModel @Inject constructor(
         _childrenState.value = UiState.Loading
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
+                getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
                     _childrenState.value =
-                        UiState.Data(result.data.map { dependentUser -> dependentUser.toPresentation() })
+                        UiState.Data(
+                            result.data
+                                .map { dependentUser -> dependentUser.toPresentation() }
+                                .filter { it.ssoId != getChildSsoId() }
+                        )
                 }
 
                 is Result.Error -> {
-                    _childrenState.value = UiState.Error(result.error)
+                    if (result.error == Error.EmptyResult)
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.activity_profile_empty_authorized_child)
+                    else
+                        _childrenState.value = UiState.Error(result.error)
                 }
             }
         }

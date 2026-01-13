@@ -8,9 +8,11 @@ import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.mappers.toEntity
-import ir.vidzy.data.model.body.*
+import ir.vidzy.data.model.body.ChildLoginBodyDto
+import ir.vidzy.data.model.body.ConfirmOtpForParentBodyDto
+import ir.vidzy.data.model.body.RequestOtpParentBodyDto
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
+import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SubscriptionRepository
@@ -33,67 +35,11 @@ class AuthDataSource @Inject constructor(
     private val subscriptionRepository: SubscriptionRepository
 ) {
 
-    private var confirmOtpForParentResponse: ConfirmOtpForParentResponseDto? = null
+//    private var confirmOtpForParentResponse: ConfirmOtpForParentResponseDto? = null
 
     fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
 
     fun getSavedUserName(): String? = vidzyPreferences.loggedInUsername
-
-    suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>> {
-        val parentAccessToken = if (isLoginProcess) {
-            confirmOtpForParentResponse?.accessToken
-        } else {
-            vidzyPreferences.userToken
-        }
-
-        val phoneNumber = getSavedMobileNumber()
-
-        return parentAccessToken?.let {
-            when (val response = authApiService.getAuthorizedChildren(
-                accessToken = it
-            )) {
-                is NetworkResponse.Success -> {
-                    response.body.result?.let { children ->
-                        if (children.isEmpty()) {
-
-                            //execute only in login process
-                            if (isLoginProcess) {
-                                confirmOtpForParentResponse?.let {
-                                    saveUserInDatabase(it.toEntity(phoneNumber))
-                                    saveUserTokens(
-                                        it.accessToken,
-                                        it.refreshToken
-                                    )
-
-                                }
-                            }
-                        }
-
-                        // return children to choose one of them
-                        Result.Success(children.map { item -> item.toDomain(isCached = false) })
-                    } ?: run {
-                        Result.Error(Error.EmptyResult)
-                    }
-                }
-
-                is NetworkResponse.ApiError -> {
-                    Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-
-                is NetworkResponse.AuthenticationError -> {
-                    Result.Error(Error.TokenExpired)
-                }
-
-                is NetworkResponse.NetworkError -> {
-                    Result.Error(Error.Internet)
-                }
-
-                else -> {
-                    Result.Error(Error.Unknown)
-                }
-            }
-        } ?: Result.Error(Error.NotLoggedIn)
-    }
 
     suspend fun requestOTPForParent(parentPhoneNumber: String): Result<Unit> {
 
@@ -121,6 +67,84 @@ class AuthDataSource @Inject constructor(
             }
         }
     }
+
+    suspend fun confirmParentOtpCode(
+        otpCode: String,
+        phoneNumber: String
+    ): Result<ConfirmOtpForParent> {
+        val keyId: String = vidzyPreferences.keyId!!
+        return when (val response = authApiService.confirmParentOtpCode(
+            ConfirmOtpForParentBodyDto(
+                code = otpCode,
+                keyId = keyId,
+                mobileNumber = phoneNumber
+            )
+        )) {
+            is NetworkResponse.Success -> {
+                vidzyPreferences.userPhoneNumber = phoneNumber
+                response.body.singleResult?.let {
+                    vidzyPreferences.parentRefreshToken = it.refreshToken
+                    vidzyPreferences.parentIdToken = it.idToken
+                    saveUserInDatabase(it.toEntity(phoneNumber))
+                    saveUserTokens(it.accessToken, it.refreshToken)
+                    return Result.Success(it.toDomain())
+                }
+                Result.Error(Error.Unknown)
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.ServerError("کد وارد شده اشتباه است یا دیگر منقضی شده است"))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun getAuthorizedChildren(): Result<List<User>> {
+        val parentAccessToken =
+            getParentTokenData(vidzyPreferences.parentRefreshToken!!)?.accessToken
+                ?: return Result.Error(Error.NotLoggedIn)
+
+        return when (val response = authApiService.getAuthorizedChildren(
+            accessToken = parentAccessToken
+        )) {
+            is NetworkResponse.Success -> {
+                response.body.result?.let { children ->
+                    // return children to choose one of them
+                    Result.Success(children.map { item -> item.toDomain(isCached = false) })
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
 
     private suspend fun loginWithTestNumber(): Result<Unit> {
         // get user access token
@@ -150,47 +174,6 @@ class AuthDataSource @Inject constructor(
             else -> {}
         }
         return Result.Error(Error.Unknown)
-    }
-
-    suspend fun confirmParentOtpCode(
-        otpCode: String,
-        phoneNumber: String
-    ): Result<ConfirmOtpForParent> {
-        val keyId: String = vidzyPreferences.keyId!!
-        return when (val response = authApiService.confirmParentOtpCode(
-            ConfirmOtpForParentBodyDto(
-                code = otpCode,
-                keyId = keyId,
-                mobileNumber = phoneNumber
-            )
-        )) {
-            is NetworkResponse.Success -> {
-                vidzyPreferences.userPhoneNumber = phoneNumber
-                response.body.singleResult?.let {
-                    confirmOtpForParentResponse = it
-                    vidzyPreferences.parentRefreshToken = it.refreshToken
-                    vidzyPreferences.parentIdToken = it.idToken
-                    return Result.Success(it.toDomain())
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.ServerError("کد وارد شده اشتباه است یا دیگر منقضی شده است"))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
     }
 
     /**
@@ -247,18 +230,9 @@ class AuthDataSource @Inject constructor(
         deviceId: String?
     ): Result<String> {
         val keyId = vidzyPreferences.keyId!!
-        val parentRefreshToken = vidzyPreferences.parentRefreshToken!!
-
         // get idToken from  server , if it faced network error , return it to user
-        val parentIdToken = when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
-            is Result.Success -> {
-                idTokenResult.data
-            }
-
-            is Result.Error -> {
-                return idTokenResult
-            }
-        }
+        val parentIdToken = getParentTokenData(vidzyPreferences.parentRefreshToken!!)?.idToken
+            ?: return Result.Error(Error.NotLoggedIn)
         val phoneNumber = vidzyPreferences.userPhoneNumber ?: ""
 
         return when (val response = authApiService.loginAuthorizedChild(
@@ -407,10 +381,10 @@ class AuthDataSource @Inject constructor(
      * refresh token
      */
 
-    private suspend fun getParentIdToken(parentRefreshToken: String): Result<String> {
+    private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponseDto> {
         return when (val response = authApiService.refreshToken(parentRefreshToken)) {
             is NetworkResponse.Success -> {
-                Result.Success(response.body.singleResult!!.idToken)
+                Result.Success(response.body.singleResult!!)
             }
 
             is NetworkResponse.ApiError -> {
@@ -427,4 +401,10 @@ class AuthDataSource @Inject constructor(
 
         }
     }
+
+    private suspend fun getParentTokenData(parentRefreshToken: String): RefreshTokenResponseDto? =
+        when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
+            is Result.Success -> idTokenResult.data
+            is Result.Error -> null
+        }
 }

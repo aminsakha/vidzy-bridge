@@ -18,19 +18,20 @@ import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
+import ir.vidzy.domain.usecase.UpdateUserProfileUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -40,12 +41,15 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
     private val settingRepositoryUseCase: SettingRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -88,13 +92,10 @@ class MainViewModel @Inject constructor(
 
     init {
         // set initial value
+        updateProfile()
         isMute.value = true
         vpnIsConnected.value = false
-
         setMainPageState(MainPageState.HOME)
-
-
-        //TODO has not been tested , so it was commented.
     }
 
 
@@ -139,43 +140,44 @@ class MainViewModel @Inject constructor(
 
     }
 
+    private fun updateProfile() {
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
+            }
+        }
+    }
 
     fun getProfile() {
-        profileRepositoryUseCase.getUserProfile(true).flowOn(Dispatchers.IO).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    profileUpdated.value = result.data.toPresentation()
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                notLoggedIn.value = true
+                return@onEach
+            }
 
-                    // check children authorization
-                    val isNotCached = !result.data.isCached
-                    val isUnauthorized = profileUpdated.value?.isAuthorized == false
-                    val isChild = profileUpdated.value?.isChildLoggedIn() == true
+            notLoggedIn.value = false
+            profileUpdated.value = result.toPresentation()
 
-                    if (isNotCached && isUnauthorized && isChild) {
-                        logout()
-                        return@onEach
-                    }
+            // check children authorization
+            val isNotCached = !result.isCached
+            val isUnauthorized = profileUpdated.value?.isAuthorized == false
+            val isChild = profileUpdated.value?.isChildLoggedIn() == true
 
-                    if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
-                        getAuthorizedChildren()
-                    }
+            if (isNotCached && isUnauthorized && isChild) {
+                logout()
+                return@onEach
+            }
 
-                }
-
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
-                        notLoggedIn.value = true
-                }
-
-                else -> {}
+            if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
+                getAuthorizedChildren()
             }
         }.launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            when (val response = authRepositoryUseCase.getAuthorizedChildren(false).also {
+            when (val response = getAuthorizedChildrenUseCase().also {
                 needToCheckAuthorizedChildren = false
             }) {
                 is Result.Success -> {

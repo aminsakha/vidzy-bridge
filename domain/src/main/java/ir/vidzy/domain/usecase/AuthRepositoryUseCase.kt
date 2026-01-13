@@ -22,8 +22,8 @@ class AuthRepositoryUseCase @Inject constructor(private val iAuthRepository: IAu
     suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String) =
         iAuthRepository.confirmParentOtpCode(otpCode, phoneNumber)
 
-    suspend fun getAuthorizedChildren(isLoginProcess: Boolean) =
-        iAuthRepository.getAuthorizedChildren(isLoginProcess)
+    suspend fun getAuthorizedChildren() =
+        iAuthRepository.getAuthorizedChildren()
 
     suspend fun loginAuthorizedChild(
         childSSOId: Long,

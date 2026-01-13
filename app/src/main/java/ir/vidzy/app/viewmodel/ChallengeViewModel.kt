@@ -12,10 +12,12 @@ import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.DisplayType
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
@@ -35,7 +37,8 @@ class ChallengeViewModel @Inject constructor(
     private val registerAnswerUseCase: RegisterAnswerUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -232,19 +235,17 @@ class ChallengeViewModel @Inject constructor(
     }
 
     fun checkUserCanParticipateInChallenge() {
-        profileRepositoryUseCase.getUserProfile(false).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    val data = result.data.toPresentation()
-                    when {
-                        data.isParentLoggedIn() -> getAuthorizedChildren()
-                        data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
-                        data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
-                            true
-                    }
-                }
-
-                is Result.Error -> handleError(result.error)
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                handleError(Error.NotLoggedIn)
+                return@onEach
+            }
+            val data = result.toPresentation()
+            when {
+                data.isParentLoggedIn() -> getAuthorizedChildren()
+                data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
+                    true
             }
         }.launchIn(viewModelScope)
     }
@@ -252,8 +253,7 @@ class ChallengeViewModel @Inject constructor(
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
             startLoading()
-            when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
+            when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
                     if (result.data.isEmpty())
                         hasUnverifiedChild.value = true
