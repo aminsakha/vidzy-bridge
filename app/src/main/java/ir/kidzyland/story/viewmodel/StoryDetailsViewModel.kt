@@ -8,8 +8,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.GetStoryUsecase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
@@ -21,7 +21,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoryDetailsViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val getStoryUsecase: GetStoryUsecase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val fetch: Fetch,
@@ -67,25 +67,16 @@ class StoryDetailsViewModel @Inject constructor(
     }
 
     fun getOneStory(entityId: Long) {
-        startLoading()
-        storyDetailsLoading.value = true
         viewModelScope.launch {
-            val result = storyRepositoryUseCase.getSingleStory(entityId)
-            stopLoading()
-            storyDetailsLoading.value = false
-            when (result) {
-                is Result.Success -> {
-                    val storyModel = result.data.toPresentation()
-                    story.value = storyModel
-
-                    checkStoryModelDownloadState()
-
-                    sendNeededEvents()
+            getStoryUsecase(entityId).loadResult(
+                isLoading = {
+                    storyDetailsLoading.value = it
                 }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
+            ) {
+                val storyModel = it.data.toPresentation()
+                story.value = storyModel
+                checkStoryModelDownloadState()
+                sendNeededEvents()
             }
         }
     }

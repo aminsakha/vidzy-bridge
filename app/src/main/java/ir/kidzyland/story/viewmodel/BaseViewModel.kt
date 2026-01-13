@@ -3,6 +3,8 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.base.Result.Success
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -73,5 +75,30 @@ open class BaseViewModel() : ViewModel() {
     fun changeNighMode(nightMode: NightMode) {
         themeHelper.changeNightMode(nightMode)
         isNightMode.value = themeHelper.isNightMode
+    }
+
+    fun <DomainModel : Any> Result<DomainModel>?.loadResult(
+        isLoading:((Boolean)-> Unit)={},
+        isErrorHandled: ((Result.Error) -> Boolean) = { false },
+        handleRetry: (showRetry: Boolean) -> Unit = {},
+        onSuccess: (Success<DomainModel>) -> Unit
+    ) {
+        handleRetry(false)
+        isLoading(true)
+        startLoading()
+        when (val result = this@loadResult ?: Result.Error(error = Error.Unknown)) {
+            is Success<DomainModel> -> {
+                onSuccess(result)
+            }
+
+            is Result.Error -> {
+                handleRetry(true)
+                if (isErrorHandled(result).not()) {
+                    handleError(error = result.error)
+                }
+            }
+        }
+        stopLoading()
+        isLoading(false)
     }
 }
