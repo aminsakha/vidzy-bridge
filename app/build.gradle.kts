@@ -131,9 +131,7 @@ android.applicationVariants.all {
 dependencies {
     implementation(project(":data"))
     implementation(project(":slider"))
-    implementation(project(":shadowLayout"))
     implementation(project(":keyboardvisibility"))
-    implementation(project(":logger"))
     implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
     implementation(project(":fetch2"))

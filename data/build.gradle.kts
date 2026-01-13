@@ -59,7 +59,6 @@ android {
 dependencies {
     api(project(":domain"))
     api(project(":connectivitymanager"))
-    implementation(project(":logger"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.adtrace)
