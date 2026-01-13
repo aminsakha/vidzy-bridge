@@ -9,13 +9,21 @@ class TokenRefresher @Inject constructor(
     private val vidzyPreferences: VidzyPreferences
 ) {
 
-    private val RETRY_LIMIT = 3
+    private val RETRY_LIMIT = 2
     private var retryCounter = 0
 
     /**
      * Refresh token and save it in preferences then return new token, return null if can't refresh token
      */
+    @Synchronized
     fun refreshToken(): String? {
+        // token refreshed in another thread
+        if (!vidzyPreferences.isTokenExpired() && vidzyPreferences.userToken.isNullOrEmpty()
+                .not()
+        ) {
+            return vidzyPreferences.userToken
+        }
+
         retryCounter += 1
         val refreshToken = vidzyPreferences.refreshToken
         val ssoId = vidzyPreferences.userSsoId?.let {
@@ -64,7 +72,6 @@ class TokenRefresher @Inject constructor(
     private fun resetCounter() {
         retryCounter = 0
     }
-
     private fun counterHitLimit(): Boolean = retryCounter >= RETRY_LIMIT
 
 }

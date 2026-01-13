@@ -8,6 +8,8 @@ import javax.inject.Inject
 class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
 
     companion object {
+        private const val TOKEN_EXPIRE_TOLERANCE = 60 * 1000 // 1 min
+
         private const val PREF_KEY_ID = "Pref_key_id"
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_ID_TOKEN = "Pref_id_token"
@@ -134,9 +136,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000
     }
 
-    fun isTokenExpired(): Boolean {
-        return tokenExpireTimeStamp < System.currentTimeMillis()
-    }
+    fun isTokenExpired(): Boolean =
+        tokenExpireTimeStamp - TOKEN_EXPIRE_TOLERANCE < System.currentTimeMillis()
 
 
     fun isUserLoggedIn(): Boolean {
