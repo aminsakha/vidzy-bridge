@@ -56,8 +56,6 @@ versions.combine_livedata = "2.0.0"
 versions.retrofit = "2.9.0"
 versions.logging_interceptor = "4.9.3"
 versions.gson = "2.8.6"
-//Network connectivity
-versions.network_connection = "1.0"
 //Database
 versions.room = "2.7.2"
 //Async
@@ -198,8 +196,6 @@ deps.retrofit = retrofit
 deps.gson = "com.google.code.gson:gson:$versions.gson"
 
 deps.okhttp_logging_interceptor = "com.squareup.okhttp3:logging-interceptor:$versions.logging_interceptor"
-
-deps.network_connection = "com.github.kidzyland:connectivity:$versions.network_connection"
 
 def room = [:]
 room.runtime = "androidx.room:room-runtime:$versions.room"

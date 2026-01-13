@@ -9,7 +9,9 @@ interface IProfileRepository {
 
     fun isLoggedIn(): Boolean
 
-    fun getUserProfile(needUpdated: Boolean): Flow<Result<User>>
+    fun getUserProfile(): Flow<User?>
+
+    suspend fun updateUserProfile(): Result<Unit>
 
     fun getSavedMobileNumber():String?
 

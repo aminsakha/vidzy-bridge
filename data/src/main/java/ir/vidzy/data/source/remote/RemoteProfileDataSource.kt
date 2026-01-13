@@ -6,7 +6,6 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.cache.CachedProfileDataSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.User
 import javax.inject.Inject
 
 class RemoteProfileDataSource @Inject constructor(
@@ -16,11 +15,11 @@ class RemoteProfileDataSource @Inject constructor(
 ) {
 
 
-    suspend fun getUserProfile(): Result<User> {
+    suspend fun updateUserProfile(): Result<Unit> {
         return when (val response = profileApiService.getUserMetaData()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
-                    return cachedProfileDataSource.saveUserProfile(
+                    cachedProfileDataSource.saveUserProfile(
                         it.name,
                         it.age,
                         it.image,

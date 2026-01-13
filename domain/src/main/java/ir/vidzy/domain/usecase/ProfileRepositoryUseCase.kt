@@ -7,8 +7,6 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun isLoggedIn() = profileRepository.isLoggedIn()
 
-    fun getUserProfile(needUpdated: Boolean) = profileRepository.getUserProfile(needUpdated)
-
     fun getSavedMobileNumber() = profileRepository.getSavedMobileNumber()
 
     fun getSupportNumber() = profileRepository.getSupportNumber()
