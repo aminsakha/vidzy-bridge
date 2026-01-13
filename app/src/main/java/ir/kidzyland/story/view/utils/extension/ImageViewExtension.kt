@@ -21,8 +21,8 @@ import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzyland.story.App
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
@@ -49,16 +49,16 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size = ${App.imageSize}"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size = ${App.imageSize}"
 }
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
 }
 
 
 fun createThumbNailUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
 }
 
 

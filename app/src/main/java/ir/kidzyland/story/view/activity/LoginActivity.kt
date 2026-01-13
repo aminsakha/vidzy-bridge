@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -14,7 +15,7 @@ import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
+import ir.kidzy.logger.Logger
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.SMSReceiver
@@ -205,16 +206,16 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             val task: Task<Void> = client.startSmsRetriever()
             task.addOnSuccessListener(
                 OnSuccessListener<Void?> {
-                    AppLog.d("SmsRetriever start successfully")
+                    Logger.d("SmsRetriever start successfully")
                 }
             )
             task.addOnFailureListener(
                 OnFailureListener {
-                    AppLog.d("SmsRetriever start has error, ${it.stackTrace}")
+                    Logger.d("SmsRetriever start has error, ${it.stackTrace}")
                 }
             )
         } catch (e: java.lang.Exception) {
-            AppLog.d("SmsRetriever start has error, ${e.stackTrace}")
+            Logger.d("SmsRetriever start has error, ${e.stackTrace}")
         }
     }
 
@@ -226,7 +227,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     override fun onOTPReceived(otp: String?) {
-        AppLog.d("otp received, $otp")
+        Logger.d("otp received, $otp")
 
         otp?.let {
             extractSixDigitNumber(it)?.let { code ->
@@ -241,11 +242,11 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     override fun onOTPTimeOut() {
-        AppLog.d("Otp retirver timeout")
+        Logger.d("Otp retirver timeout")
     }
 
     override fun onOTPReceivedError(error: String?) {
-        AppLog.d("Otp retirver has an error, $error")
+        Logger.d("Otp retirver has an error, $error")
     }
 
     private fun extractSixDigitNumber(input: String): String? {

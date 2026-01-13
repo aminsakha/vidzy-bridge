@@ -25,6 +25,7 @@
 
     <!-- Warning -->
     <color name="warning_color_500">#D8EB00</color>
+    <color name="gray300">#E0E0E0</color>
 
     <!-- Success -->
 
