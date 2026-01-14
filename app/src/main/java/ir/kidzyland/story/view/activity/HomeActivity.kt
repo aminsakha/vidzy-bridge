@@ -11,8 +11,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
-import android.util.Log
-import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,7 +22,6 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
@@ -38,7 +35,7 @@ import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.dialog.DialogManager.showLoadingDialog
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
@@ -51,6 +48,7 @@ import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.fadeIn
 import ir.kidzyland.story.view.utils.extension.getCatGridSize
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatar
@@ -62,7 +60,6 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -471,10 +468,10 @@ class HomeActivity : BaseActivity() {
         viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
             if (viewModel.isUserLoggedIn()) {
-                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.hide()
                 binding.userAvatarParent.show()
             } else {
-                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.hide()
                 binding.btnProfileParent.show()
             }
 

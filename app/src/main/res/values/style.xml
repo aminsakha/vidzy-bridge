@@ -365,7 +365,7 @@
     <style name="Button.PrimaryGradient">
         <item name="backgroundTint">@null</item>
         <item name="android:background">@drawable/bg_button_gradient_primary</item>
-        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_height">50dp</item>
         <item name="iconTint">@color/white</item>
         <item name="android:fontWeight">500</item>
         <item name="android:fontFamily">@font/pelak_medium</item>

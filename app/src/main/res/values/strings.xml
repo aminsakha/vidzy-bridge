@@ -225,7 +225,7 @@
     <string name="challenge_upload_file_desc_text">از راه بارگذاری فایل صدات یا از راه  ضبط مستقیم صدا، توی مسابقه شرکت کن</string>
     <string name="challenge_recorde_voice_text">ضبط صدا</string>
     <string name="challenge_start_recorde_voice_text">شروع ضبط صدا</string>
-    <string name="challenge_upload_file_text">بارگزاری فایل</string>
+    <string name="challenge_upload_file_text">بارگذاری فایل</string>
     <string name="challenge_start_upload_file_text">شروع بارگذاری فایل</string>
     <string name="challenge_send_audio_button_text">ارسال صدا</string>
     <string name="challenge_re_recoding_button_text">ضبط مجدد</string>

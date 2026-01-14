@@ -15,6 +15,9 @@ android {
     defaultConfig {
         minSdk = buildVersions.getValue("minSdk")
         targetSdk = buildVersions.getValue("targetSdk")
+
+        buildConfigField("String", "AUTH_KEY", project.property("AUTH_KEY") as String)
+        buildConfigField("String", "AUTH_VALUE", project.property("AUTH_VALUE") as String)
     }
 
     flavorDimensions += "version"

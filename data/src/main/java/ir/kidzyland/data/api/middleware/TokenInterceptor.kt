@@ -1,5 +1,6 @@
 package ir.kidzyland.data.api.middleware
 
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -10,7 +11,7 @@ import retrofit2.Invocation
  */
 annotation class NeedAuthentication
 
-
+annotation class PodSpaceNeedAuthentication
 
 
 /**
@@ -33,11 +34,19 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
         val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
             ?.getAnnotation(NeedAuthentication::class.java)
 
+        val podSpaceNeedAuthAnnotation = original.tag(Invocation::class.java)?.method()
+            ?.getAnnotation(PodSpaceNeedAuthentication::class.java)
+
 
         val userToken = storyPreferences.userToken
         if (needAuthAnnotation != null)
             userToken?.let {
                 requestBuilder.header("accessToken", it)
+            }
+
+        if (podSpaceNeedAuthAnnotation != null)
+            userToken?.let {
+                requestBuilder.addHeader(BuildConfig.AUTH_KEY, "${BuildConfig.AUTH_VALUE} $it")
             }
 
 

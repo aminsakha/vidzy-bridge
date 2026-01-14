@@ -140,7 +140,7 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showChallengeDetailFragment() {
-        MusicManager.getInstance().unMuteMusic()
+        binding.bgChallenge.setImageResource(R.drawable.bg_login_info)
         showFragment(
             ChallengeDetailFragment().setValue(
                 challengeDetail = vm.challengeDetail,
@@ -159,7 +159,6 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showChallengeQuestionFragment() {
-        MusicManager.getInstance().unMuteMusic()
         showFragment(
             ChallengeQuestionsFragment().setValue(
                 challengeQuestionsList = vm.challengeQuestions,
@@ -179,7 +178,6 @@ class ChallengeActivity : BaseActivity() {
 
     @SuppressLint("MissingPermission")
     private fun showChallengeFileQuestionFragment() {
-        MusicManager.getInstance().muteMusic()
         binding.bgChallenge.setImageResource(R.drawable.bg_challenge)
         showFragment(
             ChallengeFileQuestionFragment().setValue(
@@ -190,6 +188,7 @@ class ChallengeActivity : BaseActivity() {
                 isAudioPlayed = vm.isAudioPlayed,
                 fileReadState = vm.fileReadState,
                 onStartRecordVoiceClick = {
+                    MusicManager.getInstance().muteMusic()
                     checkAudioPermissionAndStart(this) {
                         vm.startRecording(this@ChallengeActivity)
                     }
@@ -231,7 +230,6 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showChallengeSummeryFragment() {
-        MusicManager.getInstance().unMuteMusic()
         showFragment(
             ChallengeSummeryFragment().setValue(
                 challengeSummery = vm.challengeDetail,

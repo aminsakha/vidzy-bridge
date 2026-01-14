@@ -3,6 +3,7 @@ package ir.kidzyland.data.podspace
 import io.tus.java.client.TusClient
 import io.tus.java.client.TusUpload
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -45,7 +46,7 @@ constructor(
             val uploader =
                 try {
                     tusClient.headers =
-                        mapOf(Pair("Authorization", "Bearer $accessToken"))
+                        mapOf(Pair(BuildConfig.AUTH_KEY, "${BuildConfig.AUTH_VALUE} $accessToken"))
 
                     val tusUpload =
                         TusUpload(file).apply {

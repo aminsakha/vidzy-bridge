@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -51,7 +50,6 @@ class ChallengeViewModel @Inject constructor(
     private val submitAnswerUseCase: SubmitAnswerUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
@@ -218,6 +216,7 @@ class ChallengeViewModel @Inject constructor(
     private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
         if (challenge.expired) {
             showChallengeSummery()
+            stopLoading()
         } else {
             hasUserParticipatedInChallenge()
             checkChallengeEndTime()
@@ -258,10 +257,10 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     handleError(result.error)
                 }
             }
-            stopLoading()
         }
     }
 
@@ -277,17 +276,16 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     handleError(result.error)
                 }
             }
-            stopLoading()
         }
     }
 
     private fun hasUserParticipatedInChallenge(isAfterSubmitAnswer: Boolean = false) {
         challengeId ?: return
         viewModelScope.launch {
-            startLoading()
             when (val result = hasUserParticipatedInChallengeUseCase(challengeId!!)) {
                 is Result.Success -> {
                     hasUserParticipated.value = result.data
@@ -295,8 +293,8 @@ class ChallengeViewModel @Inject constructor(
 
                 is Result.Error -> {}
             }
-            stopLoading()
             if (!isAfterSubmitAnswer) showChallengeDetail()
+            stopLoading()
         }
     }
 
