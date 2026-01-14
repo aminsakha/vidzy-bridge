@@ -65,12 +65,10 @@ class HomeViewModel @Inject constructor(
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
         eventManager.sendFromEnterToFirstPlaySession()
-
         notLoggedIn.value = !isUserLoggedIn()
     }
 
     fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
 
     fun getSliders() {
         startLoading()
@@ -164,10 +162,7 @@ class HomeViewModel @Inject constructor(
                     }
                 }
 
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn) {
-                    }
-                }
+                is Result.Error -> {}
             }
         }.launchIn(viewModelScope)
     }
@@ -184,18 +179,15 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    //do nothing
                 }
             }
-
-
         }
     }
 
     /**
      * start playing song
      */
-    fun playMainIntro(context: Context) {
+    fun playMainIntroSong(context: Context) {
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
                 MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
@@ -206,7 +198,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun stopMainInto() {
+    fun stopMainIntoSong() {
         MusicManager.getInstance().stopMusic()
     }
 
@@ -258,22 +250,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * send events
-     */
-    private fun sendOpenHomePageErrorEvent() {
-        eventManager.openHomePageErrorEvent()
-    }
-
-    private fun sendOpenHomePageScreenTimeEvent(screenTime: String) {
-        eventManager.openHomePageScreenTimeEvent(screenTime)
-    }
-
-
-    private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
-        val muteState = if (isMute == true) "unMute" else "mute"
-        eventManager.clickOnMuteUnMuteButtonEvent(muteState)
-    }
 
     fun checkForUpdate() {
         viewModelScope.launch {
@@ -291,8 +267,25 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * send events
+     */
+
+    private fun sendOpenHomePageErrorEvent() {
+        eventManager.openHomePageErrorEvent()
+    }
+
+    private fun sendOpenHomePageScreenTimeEvent(screenTime: String) {
+        eventManager.openHomePageScreenTimeEvent(screenTime)
+    }
+
     fun sendSearchFromHomePageEvent() {
         eventManager.searchFromHomePage()
+    }
+
+    private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
+        val muteState = if (isMute == true) "unMute" else "mute"
+        eventManager.clickOnMuteUnMuteButtonEvent(muteState)
     }
 
     private fun setMusicMute(mute: Boolean) {
