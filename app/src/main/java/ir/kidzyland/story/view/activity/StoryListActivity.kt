@@ -328,5 +328,4 @@ class StoryListActivity : BaseActivity() {
             }
         }
     }
-
 }

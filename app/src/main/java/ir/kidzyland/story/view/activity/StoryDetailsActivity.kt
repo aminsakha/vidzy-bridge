@@ -141,7 +141,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.isNightMode.observe(this) { nightMode ->
-             if (nightMode) {
+            if (nightMode) {
                 binding.bgDetails.setImageResource(
                     if (viewModel.submitted) {
                         R.drawable.bg_details_submitted_night
@@ -213,11 +213,25 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
         viewModel.storyDetailsLoading.observe(this) { isLoading ->
+            val duration = 300L
+
             if (isLoading) {
-                // Hide rating while loading to avoid flashing empty stars before data arrives
-                binding.ratingGroup.gone()
+                // Hide with fade out
+                binding.ratingGroup.animate().alpha(0f).setDuration(duration).start()
+                binding.btnPlayStory.animate().alpha(0f).setDuration(duration).start()
+                binding.btnDownload.animate().alpha(0f).setDuration(duration).start()
+                binding.btnShareStory.animate().alpha(0f).setDuration(duration).start()
+                binding.btnFavStory.animate().alpha(0f).setDuration(duration).start()
+            } else {
+                // Show with fade in
+                binding.ratingGroup.animate().alpha(1f).setDuration(duration).start()
+                binding.btnPlayStory.animate().alpha(1f).setDuration(duration).start()
+                binding.btnDownload.animate().alpha(1f).setDuration(duration).start()
+                binding.btnShareStory.animate().alpha(1f).setDuration(duration).start()
+                binding.btnFavStory.animate().alpha(1f).setDuration(duration).start()
             }
         }
+
 
         viewModel.needDownloadConformation.observe(this) {
             if (it)
@@ -426,12 +440,13 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun setRateView(rate: Float, totalStoryRate: Int) {
-            if (totalStoryRate == 0) {
-                binding.ratingGroup.gone()
-            } else {
-                binding.ratingGroup.show()
-                binding.rateUserCount.text = "  $totalStoryRate  " + getString(R.string.rating_user_count)
-            }
+        if (totalStoryRate == 0) {
+            binding.ratingGroup.gone()
+        } else {
+            binding.ratingGroup.show()
+            binding.rateUserCount.text =
+                "  $totalStoryRate  " + getString(R.string.rating_user_count)
+        }
 
 
 
