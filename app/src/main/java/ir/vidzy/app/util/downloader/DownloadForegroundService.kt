@@ -38,6 +38,7 @@ import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -275,7 +276,7 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun buildDownloadRequest(video: VideoModel): Request {
-        val url = BuildConfig.VIDEO_BASE_URL + video.videoHash
+        val url = RuntimeConfig.env.videoBaseUrl + video.videoHash
         val filePath = "${applicationContext.filesDir}/${video.videoHash}"
 
         return Request(url, filePath).apply {

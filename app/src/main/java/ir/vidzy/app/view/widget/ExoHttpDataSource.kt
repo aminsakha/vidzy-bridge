@@ -21,7 +21,6 @@ import com.google.android.exoplayer2.util.Util
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.TokenRefresher

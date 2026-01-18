@@ -23,8 +23,9 @@ import ir.vidzy.app.viewmodel.MainViewModel
 object NotificationManager {
 
     private const val CHANNEL_NAME = "Vidzy Notification"
-    private const val CHANNEL_ID = BuildConfig.APPLICATION_ID + ".Notification"
     private const val CHANNEL_DESCRIPTION = "Vidzy Notification channel"
+    private val channelId: String
+        get() = BuildConfig.APPLICATION_ID + ".Notification"
 
     private const val DAILY_NOTIFICATION_ID = 1
     private const val DOWNLOAD_STATUS_NOTIFICATION_ID = 20
@@ -42,13 +43,13 @@ object NotificationManager {
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = notificationManager.getNotificationChannel(CHANNEL_ID)
+            val channel = notificationManager.getNotificationChannel(channelId)
             // check channel already build or not
             if (channel != null)
                 return
 
             val notificationChannel = NotificationChannel(
-                CHANNEL_ID,
+                channelId,
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH
             )
@@ -78,7 +79,7 @@ object NotificationManager {
             notificationIcon = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
         }
 
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        return NotificationCompat.Builder(context, channelId)
             .setSmallIcon(smallIcon)
             .setLargeIcon(notificationIcon)
             .setContentTitle(title)

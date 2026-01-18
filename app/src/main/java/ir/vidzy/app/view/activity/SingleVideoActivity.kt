@@ -43,6 +43,7 @@ import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
+import ir.vidzy.data.runtime.RuntimeConfig
 import koleton.api.hideSkeleton
 import koleton.api.loadSkeleton
 import kotlinx.coroutines.delay
@@ -489,7 +490,7 @@ class SingleVideoActivity : BaseActivity() {
 
 
     private fun shareUrl() =
-        BuildConfig.DEEP_LINK_BASE_URL + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
+        RuntimeConfig.env.deepLinkBaseUrl + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
 
     private fun setVideoDetail(video: VideoModel?) {
         video?.let {

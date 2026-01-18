@@ -19,7 +19,6 @@ import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
 import com.google.android.exoplayer2.ui.PlayerView
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionModel
@@ -30,6 +29,7 @@ import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.PromotionType
+import ir.vidzy.data.runtime.RuntimeConfig
 
 
 class PromotionDialog : BaseDialog() {
@@ -153,7 +153,7 @@ class PromotionDialog : BaseDialog() {
         playerView.clipToOutline = true
         binding.promotionContent.addView(playerView)
         val mediaItem: MediaItem =
-            MediaItem.fromUri(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
+            MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionModel?.hash)
         exoPlayer = SimpleExoPlayer.Builder(binding.promotionContent.context).build()
         exoPlayer?.addListener(object : Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -207,7 +207,7 @@ class PromotionDialog : BaseDialog() {
         }
         lottieView.clipToOutline = true
         binding.promotionContent.addView(lottieView)
-        lottieView.setAnimationFromUrl(BuildConfig.VIDEO_BASE_URL + promotionModel?.hash)
+        lottieView.setAnimationFromUrl(RuntimeConfig.env.videoBaseUrl + promotionModel?.hash)
         lottieView.playAnimation()
     }
 

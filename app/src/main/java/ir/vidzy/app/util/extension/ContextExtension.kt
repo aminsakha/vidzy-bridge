@@ -276,7 +276,7 @@ fun Context.giveMarketRate() {
             "bazaar" -> {
                 startActivity(Intent(Intent.ACTION_EDIT).apply {
                     data = Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}")
-                    setPackage("com.farsitel.bazaar")
+                    setPackage(BuildConfig.BAZAAR_PACKAGE)
                 })
             }
 
@@ -311,4 +311,3 @@ fun Context.startDownloadService(intent: Intent) {
         startService(intent)
     }
 }
-

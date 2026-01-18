@@ -2,7 +2,8 @@ package ir.vidzy.data.preferences
 
 import android.content.SharedPreferences
 import android.text.TextUtils
-import ir.vidzy.data.BuildConfig
+import android.util.Log
+import ir.vidzy.data.runtime.RuntimeConfig
 import javax.inject.Inject
 
 class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
@@ -141,6 +142,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
 
     fun isUserLoggedIn(): Boolean {
+        Log.d("saveUserTokens", "isUserLoggedIn: $userToken ")
         return !TextUtils.isEmpty(userToken)
     }
 
@@ -176,8 +178,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
 
     var defaultVideoQuality: String
-        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
-            ?: run { BuildConfig.DEFAULT_QUALITY }
+        get() = sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, RuntimeConfig.defaultVideoQuality)
+            ?: run { RuntimeConfig.defaultVideoQuality }
         set(value) = sharedPreferences.edit {
             it.putString(PREF_DEFAULT_VIDEO_QUALITY, value)
         }

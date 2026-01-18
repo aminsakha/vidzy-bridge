@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
 import ir.vidzy.app.mappers.toPresentation
@@ -34,6 +33,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.ProfileViewModel
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
 

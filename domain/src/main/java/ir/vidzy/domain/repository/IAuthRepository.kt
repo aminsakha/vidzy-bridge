@@ -11,6 +11,7 @@ interface IAuthRepository {
     suspend fun getSavesUserName(): String?
 
     suspend fun revokeToken(): Result<Unit>
+    suspend fun loginUserWithManualRefreshToken(refreshToken: String): Result<String>
 
 
     /**

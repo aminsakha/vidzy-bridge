@@ -67,8 +67,8 @@ class SubscriptionActivity : BaseActivity() {
         const val MYKET_VERSION = "myket"
         const val TV_VERSION = "tv"
 
-        const val isIranianMarket =
-            BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
+        val isIranianMarket: Boolean
+            get() = BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
 
         private const val MARKET_IS_NOT_INSTALLED_CODE = "3"
 

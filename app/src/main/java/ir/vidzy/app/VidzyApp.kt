@@ -1,29 +1,45 @@
 package ir.vidzy.app
 
+import android.Manifest
 import android.app.Activity
 import android.app.Application
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.example.checkconnectivity.CheckConnectivityModule
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.util.extension.ImageSize
-import ir.vidzy.data.util.CheckConnectivityModule
+import ir.vidzy.app.env.VidzyEnvironmentProduction
+import ir.vidzy.app.env.VidzyEnvironmentSandbox
+import ir.vidzy.app.util.DeveloperToolsNotifier
+import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.runtime.EnvironmentType
+import ir.vidzy.data.runtime.RuntimeConfig
+import javax.inject.Inject
 
 
 @HiltAndroidApp
 class VidzyApp : Application() {
 
-    companion object {
-        var imageSize = ImageSize.ACTUAL
-    }
+    @Inject lateinit var vidzyPreferences: VidzyPreferences
 
     override fun onCreate() {
         super.onCreate()
 
         CheckConnectivityModule.initialize(applicationContext)
 
+        RuntimeConfig.initialize(
+            context = this,
+            preferences = vidzyPreferences,
+            productionEnv = VidzyEnvironmentProduction(BuildConfig.MARKET_PAGE),
+            sandboxEnv = VidzyEnvironmentSandbox(BuildConfig.MARKET_PAGE),
+            defaultEnvironment = EnvironmentType.PRODUCTION,
+        )
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
@@ -69,6 +85,7 @@ class VidzyApp : Application() {
             Logger.d("AdTraceLifecycleCallbacks : onActivityDestroyed")
         }
     }
+
 
 
 }

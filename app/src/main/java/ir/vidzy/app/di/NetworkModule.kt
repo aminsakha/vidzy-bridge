@@ -6,13 +6,13 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.api.*
 import ir.vidzy.data.api.middleware.HeaderInterceptor
 import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.TokenRefresher
+import ir.vidzy.data.runtime.RuntimeConfig
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -101,7 +101,7 @@ object NetworkModule {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(RuntimeConfig.env.apiBaseUrl)
             .client(okHttpClient)
             .build()
     }
@@ -113,7 +113,7 @@ object NetworkModule {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(RuntimeConfig.env.apiBaseUrl)
             .client(okHttpClient)
             .build()
     }
@@ -148,7 +148,7 @@ object NetworkModule {
 
         val retrofit = Retrofit.Builder()
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(RuntimeConfig.env.apiBaseUrl)
             .client(okHttpClient)
             .build()
 
