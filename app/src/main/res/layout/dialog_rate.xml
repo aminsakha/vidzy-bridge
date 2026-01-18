@@ -30,21 +30,13 @@
         android:orientation="horizontal"
         app:layout_constraintGuide_percent=".85" />
 
-    <include
-        layout="@layout/bg_dialog_layout"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
-        app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
-        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
-        app:layout_constraintTop_toTopOf="@+id/topGuideline" />
-
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/promotionContent"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:background="@drawable/bg_dialog_layered"
         android:padding="@dimen/dialog_stroke_width"
+        android:clipToOutline="true"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@+id/rightGuideline"
         app:layout_constraintStart_toStartOf="@+id/leftGuideline"
@@ -60,17 +52,14 @@
 
         <TextView
             android:id="@+id/dialogTitle"
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.Bold.XNormal"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginLeft="@dimen/margin_padding_dialog"
             android:layout_marginTop="@dimen/margin_padding_xTiny"
             android:layout_marginRight="@dimen/margin_padding_dialog"
-            android:fontFamily="@font/pelak_bold"
-            android:gravity="center|center_vertical"
             android:orientation="vertical"
             android:text="@string/dialog_rate_tittle"
-            android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btnClose" />
@@ -84,7 +73,6 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginTop="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
-            android:gravity="center"
             android:orientation="vertical"
             android:text="@string/dialog_rate_description"
             app:layout_constraintLeft_toLeftOf="parent"
@@ -116,12 +104,11 @@
             app:layout_constraintTop_toBottomOf="@+id/dialogDescription" />
 
         <TextView
-            style="@style/Text.Purple"
+            style="@style/Text.Purple.Small"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginRight="@dimen/margin_padding_tiny"
             android:text="@string/dialog_rate_dont_show"
-            android:textSize="@dimen/text_size_small"
             app:layout_constraintBottom_toBottomOf="@+id/dontShowCheckBox"
             app:layout_constraintRight_toLeftOf="@+id/dontShowCheckBox"
             app:layout_constraintTop_toTopOf="@+id/dontShowCheckBox" />
@@ -133,9 +120,8 @@
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
-            android:elevation="5dp"
+            android:elevation="@dimen/elevation_level_5"
             android:text="@string/dialog_remember_me_btn"
-            android:textSize="@dimen/text_size_dialog"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toLeftOf="@+id/btnAction" />
@@ -148,10 +134,8 @@
             android:layout_marginLeft="@dimen/margin_padding_xSmall"
             android:layout_marginRight="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xSmall"
-            android:elevation="5dp"
-            android:fontFamily="@font/pelak_bold"
-            android:text="@string/dialog_action_go_btn"
-            android:textSize="@dimen/text_size_dialog"
+            android:elevation="@dimen/elevation_level_5"
+            android:text="@string/login_confirm_button"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toRightOf="@+id/btnRememberMe"
             app:layout_constraintRight_toRightOf="parent" />
@@ -160,7 +144,4 @@
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-
 

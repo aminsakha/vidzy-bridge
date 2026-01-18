@@ -52,7 +52,6 @@
                         android:layout_height="match_parent"
                         android:elevation="1dp"
                         android:text="@string/film_page_title"
-                        android:textSize="@dimen/text_size_normal"
                         android:padding="@dimen/margin_padding_small"
                         android:layout_marginRight="@dimen/margin_padding_small"
                         android:background="@drawable/bg_page_title"
@@ -63,7 +62,7 @@
 
                     <org.imaginativeworld.whynotimagecarousel.ImageCarousel
                         android:id="@+id/bannersList"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="0dp"
                         app:layout_constraintDimensionRatio="2.18:1"
                         android:visibility="visible"

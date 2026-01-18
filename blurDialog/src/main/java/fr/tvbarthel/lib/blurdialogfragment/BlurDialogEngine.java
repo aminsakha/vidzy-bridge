@@ -173,19 +173,19 @@ public class BlurDialogEngine {
                 mBluringTask.execute();
             } else {
                 mHoldingActivity.getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(
-                    new ViewTreeObserver.OnPreDrawListener() {
-                        @Override
-                        public boolean onPreDraw() {
-                            // dialog can have been closed before being drawn
-                            if (mHoldingActivity != null) {
-                                mHoldingActivity.getWindow().getDecorView()
-                                    .getViewTreeObserver().removeOnPreDrawListener(this);
-                                mBluringTask = new BlurAsyncTask();
-                                mBluringTask.execute();
+                        new ViewTreeObserver.OnPreDrawListener() {
+                            @Override
+                            public boolean onPreDraw() {
+                                // dialog can have been closed before being drawn
+                                if (mHoldingActivity != null) {
+                                    mHoldingActivity.getWindow().getDecorView()
+                                            .getViewTreeObserver().removeOnPreDrawListener(this);
+                                    mBluringTask = new BlurAsyncTask();
+                                    mBluringTask.execute();
+                                }
+                                return true;
                             }
-                            return true;
                         }
-                    }
                 );
             }
         }
@@ -205,23 +205,23 @@ public class BlurDialogEngine {
         if (mBlurredBackgroundView != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
                 mBlurredBackgroundView
-                    .animate()
-                    .alpha(0f)
-                    .setDuration(mAnimationDuration)
-                    .setInterpolator(new AccelerateInterpolator())
-                    .setListener(new AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(Animator animation) {
-                            super.onAnimationEnd(animation);
-                            removeBlurredView();
-                        }
+                        .animate()
+                        .alpha(0f)
+                        .setDuration(mAnimationDuration)
+                        .setInterpolator(new AccelerateInterpolator())
+                        .setListener(new AnimatorListenerAdapter() {
+                            @Override
+                            public void onAnimationEnd(Animator animation) {
+                                super.onAnimationEnd(animation);
+                                removeBlurredView();
+                            }
 
-                        @Override
-                        public void onAnimationCancel(Animator animation) {
-                            super.onAnimationCancel(animation);
-                            removeBlurredView();
-                        }
-                    }).start();
+                            @Override
+                            public void onAnimationCancel(Animator animation) {
+                                super.onAnimationCancel(animation);
+                                removeBlurredView();
+                            }
+                        }).start();
             } else {
                 removeBlurredView();
             }
@@ -319,6 +319,7 @@ public class BlurDialogEngine {
 
     /**
      * Background blur Color.
+     *
      * @param color
      */
     public void setColor(int color) {
@@ -344,12 +345,13 @@ public class BlurDialogEngine {
         long startMs = System.currentTimeMillis();
         //define layout params to the previous imageView in order to match its parent
         mBlurredBackgroundLayoutParams = new FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.MATCH_PARENT
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
         );
 
         //overlay used to build scaled preview and blur background
         Bitmap overlay = null;
+
 
         //evaluate top offset due to action bar, 0 if the actionBar should be blurred.
         int actionBarHeight;
@@ -360,21 +362,10 @@ public class BlurDialogEngine {
         }
 
         //evaluate top offset due to status bar
-        int statusBarHeight = 0;
-        if ((mHoldingActivity.getWindow().getAttributes().flags
-            & WindowManager.LayoutParams.FLAG_FULLSCREEN) == 0) {
-            //not in fullscreen mode
-            statusBarHeight = getStatusBarHeight();
-        }
+        int statusBarHeight = getStatusBarHeight();
 
-        // check if status bar is translucent to remove status bar offset in order to provide blur
-        // on content bellow the status.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT
-            && isStatusBarTranslucent()) {
-            statusBarHeight = 0;
-        }
 
-        final int topOffset = actionBarHeight + statusBarHeight;
+        int topOffset = actionBarHeight + statusBarHeight;
         // evaluate bottom or right offset due to navigation bar.
         int bottomOffset = 0;
         int rightOffset = 0;
@@ -388,17 +379,21 @@ public class BlurDialogEngine {
 
         //add offset to the source boundaries since we don't want to blur actionBar pixels
         Rect srcRect = new Rect(
-            0,
-            topOffset,
-            bkg.getWidth() - rightOffset,
-            bkg.getHeight() - bottomOffset
+                0,
+                topOffset,
+                bkg.getWidth() - rightOffset,
+                bkg.getHeight() - bottomOffset
         );
+
 
         //in order to keep the same ratio as the one which will be used for rendering, also
         //add the offset to the overlay.
-        double height = Math.ceil((view.getHeight() - topOffset - bottomOffset) / mDownScaleFactor);
-        double width = Math.ceil(((view.getWidth() - rightOffset) * height
-            / (view.getHeight() - topOffset - bottomOffset)));
+        double height = Math.ceil((view.getHeight() - topOffset /*- bottomOffset*/) / mDownScaleFactor);
+        double width = Math.ceil((view.getWidth() - rightOffset) / mDownScaleFactor);
+
+
+        int mBlurredBackgroundLayoutParamsTopMargin = actionBarHeight;
+
 
         // Render script doesn't work with RGB_565
         if (mUseRenderScript) {
@@ -406,17 +401,20 @@ public class BlurDialogEngine {
         } else {
             overlay = Bitmap.createBitmap((int) width, (int) height, Bitmap.Config.RGB_565);
         }
+
         try {
             if (mHoldingActivity instanceof AppCompatActivity) {
                 //add offset as top margin since actionBar height must also considered when we display
                 // the blurred background. Don't want to draw on the actionBar.
-                mBlurredBackgroundLayoutParams.setMargins(0, actionBarHeight, 0, 0);
+                mBlurredBackgroundLayoutParams.setMargins(0, mBlurredBackgroundLayoutParamsTopMargin, 0, mBlurredBackgroundLayoutParamsTopMargin);
                 mBlurredBackgroundLayoutParams.gravity = Gravity.TOP;
             }
         } catch (NoClassDefFoundError e) {
             // no dependency to appcompat, that means no additional top offset due to actionBar.
             mBlurredBackgroundLayoutParams.setMargins(0, 0, 0, 0);
         }
+
+
         //scale and draw background view on the canvas overlay
         Canvas canvas = new Canvas(overlay);
         Paint paint = new Paint();
@@ -436,6 +434,25 @@ public class BlurDialogEngine {
         } else {
             overlay = FastBlurHelper.doBlur(overlay, mBlurRadius, true);
         }
+
+
+        // get screen aspect ratio, the aspect ratio of the screen and background should be the same.
+        float ratio = (float) view.getWidth() / view.getHeight();
+        float overlayHeight = (overlay.getWidth() / ratio); // new height based on width * ratio
+
+
+        overlay = Bitmap.createScaledBitmap(overlay, overlay.getWidth(), (int) overlayHeight, true);
+
+
+        Log.d("javadView", "view width is :" + view.getWidth());
+        Log.d("javadView", "view height is :" + view.getHeight());
+        Log.d("javadView", "view ratio is :" + (float) view.getWidth() / view.getHeight());
+
+        Log.d("javadView", "overlay width is :" + overlay.getWidth());
+        Log.d("javadView", "overlay height is :" + overlay.getHeight());
+        Log.d("javadView", "overlay ratio is :" + (float) overlay.getWidth() / overlay.getHeight());
+
+
         if (mDebugEnable) {
             String blurTime = (System.currentTimeMillis() - startMs) + " ms";
             Log.d(TAG, "Blur method : " + (mUseRenderScript ? "RenderScript" : "FastBlur"));
@@ -443,8 +460,8 @@ public class BlurDialogEngine {
             Log.d(TAG, "Down Scale Factor : " + mDownScaleFactor);
             Log.d(TAG, "Blurred achieved in : " + blurTime);
             Log.d(TAG, "Allocation : " + bkg.getRowBytes() + "ko (screen capture) + "
-                + overlay.getRowBytes() + "ko (blurred bitmap)"
-                + (!mUseRenderScript ? " + temp buff " + overlay.getRowBytes() + "ko." : "."));
+                    + overlay.getRowBytes() + "ko (blurred bitmap)"
+                    + (!mUseRenderScript ? " + temp buff " + overlay.getRowBytes() + "ko." : "."));
             Rect bounds = new Rect();
             Canvas canvas1 = new Canvas(overlay);
             paint.setColor(Color.BLACK);
@@ -455,7 +472,7 @@ public class BlurDialogEngine {
         }
         //set bitmap in an image view for final rendering
         mBlurredBackgroundView = new ImageView(mHoldingActivity);
-        mBlurredBackgroundView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        mBlurredBackgroundView.setScaleType(ImageView.ScaleType.FIT_XY);
         mBlurredBackgroundView.setImageDrawable(new BitmapDrawable(mHoldingActivity.getResources(), overlay));
     }
 
@@ -467,19 +484,25 @@ public class BlurDialogEngine {
     private int getActionBarHeight() {
         int actionBarHeight = 0;
 
-        try {
-            if (mToolbar != null) {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.TIRAMISU) {
+            if (mToolbar != null && mToolbar.getHeight() > 0) {
                 actionBarHeight = mToolbar.getHeight();
             } else if (mHoldingActivity instanceof AppCompatActivity) {
-                ActionBar supportActionBar
-                    = ((AppCompatActivity) mHoldingActivity).getSupportActionBar();
-                if (supportActionBar != null) {
+                ActionBar supportActionBar = ((AppCompatActivity) mHoldingActivity).getSupportActionBar();
+                if (supportActionBar != null && supportActionBar.getHeight() > 0) {
                     actionBarHeight = supportActionBar.getHeight();
                 }
             }
-        } catch (NoClassDefFoundError e) {
 
+            if (actionBarHeight == 0) {
+                // Fallback to default action bar size
+                TypedValue tv = new TypedValue();
+                if (mHoldingActivity.getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
+                    actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data, mHoldingActivity.getResources().getDisplayMetrics());
+                }
+            }
         }
+
         return actionBarHeight;
     }
 
@@ -490,10 +513,12 @@ public class BlurDialogEngine {
      */
     private int getStatusBarHeight() {
         int result = 0;
-        int resourceId = mHoldingActivity.getResources()
-            .getIdentifier("status_bar_height", "dimen", "android");
-        if (resourceId > 0) {
-            result = mHoldingActivity.getResources().getDimensionPixelSize(resourceId);
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.TIRAMISU) {
+            int resourceId = mHoldingActivity.getResources()
+                    .getIdentifier("status_bar_height", "dimen", "android");
+            if (resourceId > 0) {
+                result = mHoldingActivity.getResources().getDimensionPixelSize(resourceId);
+            }
         }
         return result;
     }
@@ -505,11 +530,13 @@ public class BlurDialogEngine {
      */
     private int getNavigationBarOffset() {
         int result = 0;
-        Resources resources = mHoldingActivity.getResources();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            int resourceId = resources.getIdentifier("navigation_bar_height", "dimen", "android");
-            if (resourceId > 0) {
-                result = resources.getDimensionPixelSize(resourceId);
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.TIRAMISU) {
+            Resources resources = mHoldingActivity.getResources();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                int resourceId = resources.getIdentifier("navigation_bar_height", "dimen", "android");
+                if (resourceId > 0) {
+                    result = resources.getDimensionPixelSize(resourceId);
+                }
             }
         }
         return result;
@@ -574,11 +601,11 @@ public class BlurDialogEngine {
                  */
                 if (mBackground == null) {
                     mBackgroundView.measure(
-                        View.MeasureSpec.makeMeasureSpec(rect.width(), View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(rect.height(), View.MeasureSpec.EXACTLY)
+                            View.MeasureSpec.makeMeasureSpec(rect.width(), View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(rect.height(), View.MeasureSpec.EXACTLY)
                     );
                     mBackgroundView.layout(0, 0, mBackgroundView.getMeasuredWidth(),
-                        mBackgroundView.getMeasuredHeight());
+                            mBackgroundView.getMeasuredHeight());
                     mBackgroundView.destroyDrawingCache();
                     mBackgroundView.setDrawingCacheEnabled(true);
                     mBackgroundView.buildDrawingCache(true);

@@ -22,13 +22,12 @@
         <!--text-->
         <TextView
             android:id="@+id/toastMessage"
-            style="@style/Text.White"
+            style="@style/Text.White.XNormal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginRight="@dimen/margin_padding_normal"
             android:layout_weight="1"
             android:gravity="center"
-            android:textSize="@dimen/text_size_xNormal"
             tools:text="gh" />
 
         <androidx.appcompat.widget.AppCompatImageView

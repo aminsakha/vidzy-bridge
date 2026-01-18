@@ -17,4 +17,7 @@ dependencies {
 
     //DI
     implementation deps.hilt.core
+
+    // Paging
+    implementation(libs.paging.common)
 }

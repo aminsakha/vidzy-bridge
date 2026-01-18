@@ -41,15 +41,13 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            style="@style/Text.Purple"
             android:layout_below="@+id/firstDigitDays"
             android:layout_centerInParent="true"
             android:layout_gravity="center"
-            android:layout_marginTop="@dimen/margin_padding_xTiny"
-            android:gravity="center"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:includeFontPadding="false"
-            android:text="@string/layout_count_down_timer_day"
-            android:textColor="@color/primary_color_purple_500"
-            android:textSize="@dimen/text_size_normal" />
+            android:text="@string/layout_count_down_timer_day" />
 
     </RelativeLayout>
 
@@ -79,15 +77,13 @@
             android:id="@+id/ddd"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            style="@style/Text.Purple"
             android:layout_below="@+id/firstDigitHours"
             android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:layout_gravity="center"
-            android:gravity="center"
             android:includeFontPadding="false"
-            android:text="@string/layout_count_down_timer_hour"
-            android:textColor="@color/primary_color_purple_500"
-            android:textSize="@dimen/text_size_normal" />
+            android:text="@string/layout_count_down_timer_hour" />
 
     </RelativeLayout>
 
@@ -117,15 +113,13 @@
             android:id="@+id/ds"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            style="@style/Text.Purple"
             android:layout_below="@+id/firstDigitMinute"
             android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:layout_gravity="center"
-            android:gravity="center"
             android:includeFontPadding="false"
-            android:text="@string/layout_count_down_timer_minute"
-            android:textColor="@color/primary_color_purple_500"
-            android:textSize="@dimen/text_size_normal" />
+            android:text="@string/layout_count_down_timer_minute" />
 
     </RelativeLayout>
 
@@ -156,15 +150,13 @@
             android:id="@+id/sssk"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            style="@style/Text.Purple"
             android:layout_below="@+id/firstDigitSecond"
             android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/margin_padding_xTiny"
+            android:layout_marginTop="@dimen/margin_padding_tiny"
             android:layout_gravity="center"
-            android:gravity="center"
             android:includeFontPadding="false"
-            android:text="@string/layout_count_down_timer_second"
-            android:textColor="@color/primary_color_purple_500"
-            android:textSize="@dimen/text_size_normal" />
+            android:text="@string/layout_count_down_timer_second" />
 
     </RelativeLayout>
 

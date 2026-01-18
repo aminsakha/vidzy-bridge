@@ -1,11 +1,11 @@
 package ir.vidzy.domain.base
 
-sealed class Error {
+sealed class Error : Throwable() {
 
     // server
     object Internet : Error() // retrofit timeout
 
-    data class ServerError(val message: String?) : Error() // 4xx
+    data class ServerError(override val message: String?) : Error() // 4xx
 
     object Unknown : Error() // 5xx
 
@@ -32,13 +32,4 @@ sealed class Error {
 
     // voucher
     object AlreadyUsed : Error()
-
-    // upgrade need
-    object UpgradeNeed : Error()
-
-    // create child error
-    object CreateChild : Error()
-
-    // finish foreground service
-    object FinishDownload :Error()
 }

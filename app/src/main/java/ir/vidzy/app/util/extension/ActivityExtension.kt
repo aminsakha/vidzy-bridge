@@ -16,15 +16,15 @@ import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SettingActivity
-import ir.vidzy.app.view.activity.SettingActivity.Companion.SETTING_TYPE_WITH_PASS
 import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -50,9 +50,6 @@ private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
 private const val ACTION_OPEN_TAG_DATA = "tag-data"
 
 private const val REDIRECT_URL_KEY = "redirectUrl"
-
-private const val TOAST_DELAY_TIME: Long = 1000
-private const val DEEPLINK_DOMAIN = "kidzy.land"
 
 
 /**
@@ -81,6 +78,41 @@ fun FragmentActivity.showFragment(
     )
     fragmentTransition.commit()
 }
+
+
+fun FragmentActivity.switchFragment(
+    fragment: Fragment,
+    @IdRes containerViewId: Int,
+    hasAnim: Boolean = true,
+    tag: String = fragment::class.java.simpleName
+) {
+    val transaction = supportFragmentManager.beginTransaction()
+
+    if (hasAnim) {
+        transaction.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+    }
+
+    // Hide all fragments in the container
+    supportFragmentManager.fragments.forEach { f ->
+        if (f.isAdded && f.id == containerViewId) {
+            transaction.setMaxLifecycle(f, Lifecycle.State.STARTED)
+            transaction.hide(f)
+        }
+    }
+
+    // Show or add the target fragment
+    val existingFragment = supportFragmentManager.findFragmentByTag(tag)
+    if (existingFragment == null) {
+        transaction.add(containerViewId, fragment, tag)
+    } else {
+        transaction.show(existingFragment)
+        transaction.setMaxLifecycle(existingFragment, Lifecycle.State.RESUMED)
+    }
+
+    transaction.commit()
+}
+
+
 
 
 /**
@@ -190,26 +222,6 @@ fun Activity.askSpeechInput() {
 }
 
 /**
- * Avatars Grid size
- **/
-
-fun Activity.getAvatarGridSize(): Int {
-    return when (getDeviceSizeCategory()) {
-        DeviceSize.TABLET -> 5
-        DeviceSize.PHONE_SMALL -> 3
-        else -> 4
-    }
-}
-
-fun Activity.getListsGridSize(): Int {
-    return when (getDeviceSizeCategory()) {
-        DeviceSize.TABLET -> 4
-        DeviceSize.PHONE_SMALL -> 2
-        else -> 3
-    }
-}
-
-/**
  * soft key
  */
 
@@ -233,22 +245,13 @@ fun Activity.disableKeepScreenOn() {
 }
 
 fun Activity.initializeUsageTimerLocker(
-    renewalView: View,
     exitView: View,
-    onRenewalClick: () -> Unit,
     onExitClick: () -> Unit
 ) {
-
-    renewalView.setVidzyClickListener {
-        onRenewalClick()
-        SettingActivity.showSettingActivity(this, SETTING_TYPE_WITH_PASS)
-    }
-
     exitView.setVidzyClickListener {
         onExitClick()
         finishAffinity()
     }
-
 }
 
 /**

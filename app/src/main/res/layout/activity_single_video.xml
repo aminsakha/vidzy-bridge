@@ -32,15 +32,6 @@
             android:paddingBottom="@dimen/margin_padding_normal"
             android:animateLayoutChanges="false">
 
-            <include
-                layout="@layout/bg_page_layout"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
             <!--top buttons-->
             <ir.vidzy.app.view.widget.ImageButton
                 android:id="@+id/btnBack"
@@ -87,7 +78,6 @@
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
-                android:gravity="center"
                 android:justificationMode="inter_word"
                 android:maxLines="5"
                 android:text="@string/single_add_to_favourite_video"
@@ -115,7 +105,6 @@
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
-                android:gravity="center"
                 android:justificationMode="inter_word"
                 android:maxLines="5"
                 android:text="@string/single_download_video"
@@ -142,7 +131,6 @@
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:ellipsize="end"
-                android:gravity="center"
                 android:justificationMode="inter_word"
                 android:maxLines="5"
                 android:text="@string/single_share_video"
@@ -186,6 +174,7 @@
                 android:id="@+id/playVideoLoading"
                 style="@style/LottieLoadingView"
                 android:visibility="visible"
+                android:elevation="@dimen/margin_padding_tiny"
                 app:layout_constraintBottom_toBottomOf="@+id/videoImage"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -199,7 +188,6 @@
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
                 android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:elevation="2dp"
-                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent" />
@@ -211,7 +199,7 @@
                 android:layout_marginLeft="@dimen/margin_padding_xNormal"
                 android:layout_marginRight="@dimen/margin_padding_xNormal"
                 android:elevation="2dp"
-                android:text="@string/dialog_buy_subscription_button"
+                android:text="@string/dialog_update_buy_subscription"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/videoImage"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -222,7 +210,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:elevation="3dp"
-                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/playVideoButton"
                 app:layout_constraintLeft_toLeftOf="@+id/playVideoButton"
                 app:layout_constraintRight_toRightOf="@+id/playVideoButton"
@@ -288,13 +275,12 @@
 
             <TextView
                 android:id="@+id/videoDescriptionTextView"
-                style="@style/Text.White"
+                style="@style/Text.White.Right"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_xSmall"
                 android:ellipsize="end"
-                android:gravity="right"
                 android:justificationMode="inter_word"
                 android:maxLines="5"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -310,7 +296,7 @@
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:background="@drawable/bg_age_rage_text_view_yellow"
                 android:padding="@dimen/margin_padding_tiny"
-                android:text="+ 12 "
+                tools:text="+ 12 "
                 android:visibility="gone"
                 app:layout_constraintRight_toRightOf="@id/videoTitle"
                 app:layout_constraintTop_toBottomOf="@id/videoDescriptionTextView" />
@@ -341,7 +327,6 @@
                 android:paddingRight="@dimen/margin_padding_small"
                 android:paddingBottom="@dimen/margin_padding_xTiny"
                 android:text="@string/single_play_trailer"
-                android:textSize="@dimen/text_size_normal"
                 android:visibility="gone"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"

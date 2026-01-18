@@ -10,19 +10,28 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
-import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.usecase.*
+import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
+import ir.vidzy.domain.usecase.SettingRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
+import ir.vidzy.domain.usecase.UpdateUserProfileUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -32,12 +41,15 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
     private val settingRepositoryUseCase: SettingRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
@@ -69,21 +81,21 @@ class MainViewModel @Inject constructor(
 
     val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
 
+    val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
+    val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
+    var selectedPlane: SubscriptionModel? = null
+
     enum class MainPageState {
-        PROFILE, HOME, DOWNLOAD
+        PROFILE, HOME, DOWNLOAD, CHALLENGE
     }
 
 
     init {
         // set initial value
-        isMute.value = false
+        updateProfile()
+        isMute.value = true
         vpnIsConnected.value = false
-
         setMainPageState(MainPageState.HOME)
-
-
-        //TODO has not been tested , so it was commented.
-//        getUsageSubscriptionStatus()
     }
 
 
@@ -97,6 +109,7 @@ class MainViewModel @Inject constructor(
     fun isHomePageState() = mainPageState.value == MainPageState.HOME
     fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
     fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
+    fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
 
     fun checkProgressiveDownloaderFiles(context: Context) {
@@ -127,34 +140,44 @@ class MainViewModel @Inject constructor(
 
     }
 
+    private fun updateProfile() {
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
+            }
+        }
+    }
 
     fun getProfile() {
-        profileRepositoryUseCase.getChildProfile(true).flowOn(Dispatchers.IO).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    notLoggedIn.value = false
-                    profileUpdated.value = result.data.toPresentation()
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                notLoggedIn.value = true
+                return@onEach
+            }
 
-                    // check children authorization
-                    if (!result.data.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
-                        getAuthorizedChildren()
-                    }
+            notLoggedIn.value = false
+            profileUpdated.value = result.toPresentation()
 
-                }
+            // check children authorization
+            val isNotCached = !result.isCached
+            val isUnauthorized = profileUpdated.value?.isAuthorized == false
+            val isChild = profileUpdated.value?.isChildLoggedIn() == true
 
-                is Result.Error -> {
-                    if (result.error is Error.NotLoggedIn)
-                        notLoggedIn.value = true
-                }
+            if (isNotCached && isUnauthorized && isChild) {
+                logout()
+                return@onEach
+            }
 
-                else -> {}
+            if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
+                getAuthorizedChildren()
             }
         }.launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            when (val response = authRepositoryUseCase.getAuthorizedChildren(false).also {
+            when (val response = getAuthorizedChildrenUseCase().also {
                 needToCheckAuthorizedChildren = false
             }) {
                 is Result.Success -> {
@@ -208,15 +231,36 @@ class MainViewModel @Inject constructor(
         val paid = paymentUri?.getQueryParameter("paid")
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        val productName = paymentUri?.getQueryParameter("name")
+        val price = paymentUri?.getQueryParameter("price")
+        val trackingId = paymentUri?.getQueryParameter("trackingId")
+
+        selectedPlane = SubscriptionModel(
+            name = productName ?: "",
+            price = price?.toInt() ?: 0,
+            voucher = trackingId,
+            id = 0,
+            periodType = PeriodType.DAILY,
+            periodCount = 0,
+            taxRate = 0f,
+            seconds = 0L,
+            cafeBazarProductId = "",
+            myketProductId = "",
+            productId = 0L,
+            imageHash = null,
+            beforeDiscountPrice = 0,
+            discountPrice = 0
+        )
+
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let { seconds ->
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
+            isPaymentSuccess.value = true
         } else {
             sendPaymentIsNotSuccessful()
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
+            isPaymentFailed.value = true
         }
     }
 
@@ -362,6 +406,9 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnYesUpdateDialog()
     }
 
+    fun clickOnChallengeIconHomePage() {
+        eventManager.clickOnChallengeTabEvent()
+    }
 
     /**
      * Media player initialization
@@ -463,4 +510,3 @@ class MainViewModel @Inject constructor(
         }
     }
 }
-

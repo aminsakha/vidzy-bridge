@@ -43,14 +43,11 @@
 
         <TextView
             android:id="@+id/nameTextView"
+            style="@style/Text.White.Bold.Small"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_tiny"
-            android:textColor="@color/white"
-            android:fontFamily="@font/pelak_bold"
-            android:gravity="center"
             android:text="@{film.title}"
-            android:textSize="12sp"
             android:ellipsize="marquee"
             android:elevation="2dp"
             android:marqueeRepeatLimit="5"

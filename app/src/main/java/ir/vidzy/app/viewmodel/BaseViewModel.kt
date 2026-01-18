@@ -6,7 +6,6 @@ import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 
 open class BaseViewModel() :
     ViewModel() {
@@ -15,12 +14,9 @@ open class BaseViewModel() :
     val notLoggedIn = MutableLiveData<Boolean>()
     val errorEvent = MutableLiveData<ErrorEvent>()
     val messageEvent = MutableLiveData<MessageEvent>()
+    val closeActivity = MutableLiveData<Boolean>()
 
     private val internetDisconnected = MutableLiveData<Boolean>()
-
-
-
-
     fun setNoInternet() {
         internetDisconnected.value = true
     }
@@ -45,6 +41,4 @@ open class BaseViewModel() :
         else
             errorEvent.value = error.toEvent()
     }
-
-
 }

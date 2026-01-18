@@ -15,16 +15,8 @@
         android:id="@+id/otpParent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:animateLayoutChanges="true">
-
-        <include
-            layout="@layout/bg_dialog_layout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        android:animateLayoutChanges="true"
+        android:background="@drawable/bg_dialog_layered">
 
 
         <androidx.constraintlayout.widget.Guideline
@@ -72,7 +64,6 @@
             android:layout_marginTop="@dimen/margin_padding_small"
             android:layout_marginBottom="@dimen/margin_padding_small"
             android:text="@{String.format(@string/login_validate_send_code_again_timer, String.valueOf(viewModel.secondsToSendCodeAgain))}"
-            android:textSize="@dimen/text_size_normal"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/otpCodeView" />
@@ -96,13 +87,12 @@
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_normal"
             android:layout_marginBottom="@dimen/margin_padding_small"
-            android:elevation="5dp"
+            android:elevation="@dimen/elevation_level_5"
             android:paddingLeft="@dimen/margin_padding_small"
             android:paddingTop="@dimen/margin_padding_xTiny"
             android:paddingRight="@dimen/margin_padding_small"
             android:paddingBottom="@dimen/margin_padding_xTiny"
             android:text="@string/dialog_update_profile_confirm_button"
-            android:textSize="@dimen/text_size_xNormal"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent" />

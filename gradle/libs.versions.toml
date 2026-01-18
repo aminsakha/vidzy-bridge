@@ -1,0 +1,23 @@
+[versions]
+coreKtx = "1.7.0"
+
+# UI
+appcompat = "1.7.1"
+material = "1.12.0"
+
+# Paging
+paging = "3.3.6"
+
+
+[libraries]
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+app-compat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+
+
+# Paging
+paging-runtime = { group = "androidx.paging", name = "paging-runtime", version.ref = "paging" }
+paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
+
+
+[plugins]

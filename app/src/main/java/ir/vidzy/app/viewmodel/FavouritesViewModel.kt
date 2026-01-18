@@ -69,9 +69,6 @@ class FavouritesViewModel @Inject constructor(
                 )
                     .also { stopLoading() }) {
                 is Result.Success -> {
-                    withContext(Dispatchers.IO) {
-                        favouriteRepositoryUseCase.deleteFav(postId)
-                    }
 
                     // delete
                     messageEvent.value =
@@ -85,17 +82,6 @@ class FavouritesViewModel @Inject constructor(
         }
     }
 
-
-    /**
-     * event
-     */
-    fun sendOpenSubscriptionFromProfilePage() {
-        eventManager.openSubscriptionFromProfilePage()
-    }
-
-    fun sendClickOnSetting() {
-        eventManager.clickOnSettingIconProfilePage()
-    }
 
     /**
      * setting

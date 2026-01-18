@@ -33,8 +33,8 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         return authDataSource.confirmParentOtpCode(otpCode, phoneNumber)
     }
 
-    override suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>> {
-        return authDataSource.getAuthorizedChildren(isLoginProcess)
+    override suspend fun getAuthorizedChildren(): Result<List<User>> {
+        return authDataSource.getAuthorizedChildren()
     }
 
     override suspend fun loginAuthorizedChild(

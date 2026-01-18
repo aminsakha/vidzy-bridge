@@ -10,7 +10,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
@@ -27,8 +26,8 @@ class SubscriptionDataSource @Inject constructor(
             subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
             is NetworkResponse.Success -> {
                 Logger.d(
-                    "getUserSubscriptionHistory",
-                    " getUserSubscriptionHistory is :${response.body.result?.size}"
+                    "getAllPlans",
+                    " received plans count :${response.body.result?.size}"
                 )
                 response.body.result?.let {
                     return Result.Success(it.map { item -> item.toDomain() })
@@ -50,10 +49,10 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    fun hasSubscription(): Boolean {
+    fun subscriptionStatusIsConfirm(): Boolean {
         if (!vidzyPreferences.isUserLoggedIn())
             return false
-        return vidzyPreferences.hasSubscription()
+        return vidzyPreferences.subscriptionIsConfirm()
     }
 
     fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds
@@ -155,6 +154,12 @@ class SubscriptionDataSource @Inject constructor(
         return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {
+                    setSubscriptionParameters(
+                        it.remained,
+                        it.status,
+                        it.usedSubscriptionPercentage,
+                        it.plan.name
+                    )
                     Result.Success(it.toDomain())
                 } ?: kotlin.run {
                     Result.Error(Error.Unknown)
@@ -426,38 +431,6 @@ class SubscriptionDataSource @Inject constructor(
     }
 
     /**
-     * History
-     */
-
-    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> {
-        return when (val response = subscriptionApiService.getUserSubscriptionHistory()) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { histories ->
-                    if (histories.size > 0) {
-                        Result.Success(histories.map { item -> item.toDomain() })
-                    } else {
-                        Result.Error(Error.EmptyResult)
-                    }
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    /**
      * zypod collaboration
      */
 
@@ -516,5 +489,19 @@ class SubscriptionDataSource @Inject constructor(
     }
 
 
-}
+    fun getCachedSubscriptionStatus(): Result<PurchasedSubscription> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
 
+        // TODO: temporary , must be replace with room
+        val isConfirm = vidzyPreferences.subscriptionIsConfirm()
+        val name = vidzyPreferences.subscriptionName
+        val remainedTimeMillis = vidzyPreferences.subscriptionTimeEnds - System.currentTimeMillis()
+
+        if (!isConfirm || name.isEmpty() || remainedTimeMillis < 1)
+            return Result.Error(Error.EmptyResult)
+
+        return Result.Success(PurchasedSubscription(isConfirm, remainedTimeMillis, name))
+    }
+
+}

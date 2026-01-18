@@ -4,20 +4,15 @@ plugins {
     id 'kotlin-kapt'
     id 'com.google.gms.google-services'
     id 'dagger.hilt.android.plugin'
-    id 'org.sonarqube'
     id 'kotlin-parcelize'
 }
 
 //app versioning
 def versionMajor = 5
-def versionMinor = 3
+def versionMinor = 5
 def versionPatch = 0
-def versionDebug = 10
-tv versioning
-//def versionMajor = 1
-//def versionMinor = 9
-//def versionPatch = 0
-//def versionDebug = 3
+def versionDebug = 11
+
 
 android {
     compileSdkVersion build_versions.compile_sdk
@@ -44,7 +39,7 @@ android {
             useSupportLibrary = true
         }
 
-        renderscriptTargetApi 31
+        renderscriptTargetApi build_versions.target_sdk
         renderscriptSupportModeEnabled true
 
     }
@@ -72,7 +67,7 @@ android {
 //            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
-             buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
             buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
             buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
             buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
@@ -115,11 +110,6 @@ android {
                                     marketPermission   : "${marketApplicationId}.BILLING"]
             buildConfigField "String", "IAB_PUBLIC_KEY", MYKET_RSA_KEY
         }
-        podbox {
-            dimension "version"
-            versionNameSuffix ".podbox"
-            buildConfigField "String", "MARKET_PAGE", 'null'
-        }
         playstore {
             dimension "version"
             versionNameSuffix ".playstore"
@@ -140,13 +130,10 @@ android {
 
 
     buildFeatures {
+        buildConfig = true
         dataBinding = true
         viewBinding = true
         aidl true
-    }
-
-    viewBinding {
-        enabled = true
     }
 
     compileOptions {
@@ -154,10 +141,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-
-    testOptions.unitTests {
-        includeAndroidResources = true
-    }
     namespace 'ir.vidzy.app'
 }
 
@@ -170,6 +153,8 @@ dependencies {
     implementation project(path: ':blurDialog')
     implementation project(path: ':shadowLayout')
     implementation project(path: ':fetch2')
+    implementation project(path: ':vidzyProgress')
+    implementation project(path: ':vidzyDotsIndicator')
 
 
     //kotlin
@@ -187,7 +172,6 @@ dependencies {
     implementation deps.playservice_auth
 
     //Crash Reporter && analytics
-//    implementation deps.metrix
     implementation deps.adtrace
     implementation deps.install_referrer
 
@@ -205,7 +189,6 @@ dependencies {
     implementation deps.browser
     implementation deps.otp_view
     implementation deps.lottie
-//    implementation deps.emptyState
 
     //Animation
     implementation deps.yoyo
@@ -240,8 +223,6 @@ dependencies {
     implementation deps.exo_player
     implementation deps.exo_player_hls
 
-    implementation deps.eventbus
-
 
     // bazaar in app billing
     bazaarImplementation deps.bazaar
@@ -250,11 +231,6 @@ dependencies {
     //myket in app billing
     myketImplementation deps.myket
 
-    //rx java adapter
-    implementation deps.rxjava_adapter
-
-    // event bus
-    implementation deps.event_bus
 
     //play store review
     implementation deps.play_store_review
@@ -263,37 +239,18 @@ dependencies {
 
     implementation deps.persian_date
 
-
-//    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.12'
-
-
     //slider
-    implementation deps.indicator
     implementation deps.slider
 
     implementation deps.qr_generator
 
-
     // Skeleton
     implementation deps.skeleton
-
     implementation deps.shimmer
-}
 
+    // Paging
+    implementation(libs.paging.runtime)
 
-sonarqube {
-    properties {
-        def activeFlavor = "bazaar"
-        def libraries = project.android.sdkDirectory.getPath() + "/platforms/android-31/android.jar"
-
-        property "sonar.language", "kotlin"
-        property "sonar.sources", "src/main/java"
-        property "sonar.binaries", "build/intermediates/classes/$activeFlavor/debug"
-        property "sonar.libraries", libraries
-        property "sonar.java.libraries", libraries
-        property "sonar.log.level ", "DEBUG"
-        property "sonar.android.lint.report", "build/outputs/lint-results.xml"
-    }
 }
 
 // set apk name for different variants

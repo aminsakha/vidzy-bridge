@@ -24,6 +24,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
+        android:id="@+id/scrollView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margin_padding_normal"
@@ -52,7 +53,7 @@
 
             <TextView
                 android:id="@+id/title"
-                style="@style/Text.Title.fragment"
+                style="@style/Text.Title.fragment.WhiteCenter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
@@ -60,15 +61,14 @@
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:paddingLeft="@dimen/margin_padding_normal"
                 android:paddingRight="@dimen/margin_padding_normal"
-                android:gravity="center"
                 android:text="@string/subscription_premium_services_title"
-                android:textColor="@color/white"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/subscriptionIcon" />
 
             <TextView
                 android:id="@+id/subTitle"
+                style="@style/Text.White"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
@@ -76,10 +76,6 @@
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:paddingLeft="@dimen/margin_padding_small"
                 android:paddingRight="@dimen/margin_padding_small"
-                android:fontFamily="@font/pelak"
-                android:gravity="center"
-                android:textColor="@color/white"
-                android:textSize="@dimen/text_size_normal"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/title" />
@@ -96,8 +92,7 @@
 
             <TextView
                 android:id="@+id/adsFreeText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:text="@string/subscription_premium_service_no_ads"
                 app:layout_constraintLeft_toLeftOf="@id/adsFreeIcon"
@@ -117,8 +112,7 @@
 
             <TextView
                 android:id="@+id/unlimitedWatchingText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:text="@string/subscription_premium_service_watch_unlimited"
                 app:layout_constraintLeft_toLeftOf="@id/unlimitedWatchingIcon"
@@ -137,8 +131,7 @@
 
             <TextView
                 android:id="@+id/offlineWatchingText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                style="@style/Text.White"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:text="@string/subscription_premium_service_download_and_watch"
                 app:layout_constraintLeft_toLeftOf="@id/offlineWatchingIcon"
@@ -147,15 +140,13 @@
 
             <TextView
                 android:id="@+id/subscriptionList"
-                style="@style/Text.Title.fragment"
+                style="@style/Text.Title.fragment.WhiteCenter"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
                 android:layout_marginTop="@dimen/margin_padding_dialog"
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
-                android:gravity="center"
-                android:text="اشتراک های ویدزی "
-                android:textColor="@color/white"
+                android:text="@string/subscription_list_title"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/adsFreeText" />
@@ -239,5 +230,24 @@
         android:layout_height="match_parent"
         android:elevation="@dimen/margin_padding_tiny"
         android:visibility="gone" />
+
+    <androidx.constraintlayout.widget.Group
+        android:id="@+id/hideScreenGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="visible"
+        app:constraint_referenced_ids="scrollView,btnSetVoucher,edtVoucher" />
+
+
+    <FrameLayout
+        android:id="@+id/subscriptionContainer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/margin_padding_tiny"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btnBack" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -17,9 +17,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
@@ -108,10 +106,18 @@ class PlayVideoViewModel @Inject constructor(
 
     val playerType: MutableLiveData<PlayerType> = MutableLiveData()
 
+    var challengeVideoId: Long? = null
+
+    val isVideoModelInitialized get() = ::videoModel.isInitialized
+
     enum class PlayerType {
         ONLINE, OFFLINE
     }
 
+    fun setChallengeVideoId(challengeVideoId: Long) {
+        this.challengeVideoId = challengeVideoId
+        registerVideo(challengeVideoId)
+    }
 
     init {
         videoIsDownloading.value = false
@@ -132,7 +138,7 @@ class PlayVideoViewModel @Inject constructor(
     private fun isUsingIranianIp() {
         if (isOnlinePlayer())
             viewModelScope.launch {
-                when (val result = ipAddressRepositoryUseCase.isUsingIranianIp()) {
+                when (val result = ipAddressRepositoryUseCase()) {
                     is Result.Success -> {
                         isUsingIranianIp.value = result.data
                     }
@@ -157,9 +163,9 @@ class PlayVideoViewModel @Inject constructor(
     }
 
 
-    fun getVideoTitle(): String = videoModel.title
+    fun getVideoTitle(): String = if (isVideoModelInitialized) videoModel.title else ""
 
-    fun getVideoImage(): String? = videoModel.image
+    fun getVideoImage(): String? = if (isVideoModelInitialized) videoModel.image else ""
 
     fun isVideoLocked(): Boolean = videoModel.videoHash.isNullOrBlank()
 
@@ -212,7 +218,6 @@ class PlayVideoViewModel @Inject constructor(
             when (val result =
                 videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
                 is Result.Success -> {
-//                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
                 }
 
@@ -238,7 +243,7 @@ class PlayVideoViewModel @Inject constructor(
         Logger.d("javad", "desiredWatchTime is $desiredWatchTime")
         viewModelScope.launch {
             when (val result = videoRepositoryUseCase.saveWatchTime(
-                videoModel.entityId,
+                if (isVideoModelInitialized) videoModel.entityId else challengeVideoId ?: 0,
                 desiredWatchTime, BuildConfig.FLAVOR
             )
             ) {
@@ -277,7 +282,7 @@ class PlayVideoViewModel @Inject constructor(
             false
         }
         lastRegisterJob?.let {
-            if (::videoModel.isInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
+            if (isVideoModelInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
                 registerVideo(videoModel.entityId)
             }
         }
@@ -420,15 +425,15 @@ class PlayVideoViewModel @Inject constructor(
                                         "durationEvents",
                                         "currentPosition is : ${currentPosition / 1000} and halfDurationOfVideo is : $halfDurationOfVideo"
                                     )
-                                    if (halfDurationOfVideo / 2 == currentPosition / 1000) {
+                                    if (halfDurationOfVideo / 2 == currentPosition / 1000 && isVideoModelInitialized) {
                                         send25PercentIsWatched(videoModel.title)
                                     }
 
-                                    if (halfDurationOfVideo == currentPosition / 1000) {
+                                    if (halfDurationOfVideo == currentPosition / 1000 && isVideoModelInitialized) {
                                         send50PercentIsWatched(videoModel.title)
                                     }
 
-                                    if ((halfDurationOfVideo * 1.5).toLong() == currentPosition / 1000) {
+                                    if ((halfDurationOfVideo * 1.5).toLong() == currentPosition / 1000 && isVideoModelInitialized) {
                                         send75PercentIsWatched(videoModel.title)
                                     }
                                 }
@@ -462,7 +467,7 @@ class PlayVideoViewModel @Inject constructor(
                 subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
-            if (::videoModel.isInitialized) {
+            if (isVideoModelInitialized) {
                 setVideo(videoModel)
                 setVideo(videoModel)
             } else {
@@ -487,8 +492,18 @@ class PlayVideoViewModel @Inject constructor(
 
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
+
+        val entityId = if (isVideoModelInitialized) videoModel.entityId
+        else challengeVideoId ?: 0
+
+        val postId = if (isVideoModelInitialized) videoModel.postId
+        else 0
+
         viewModelScope.launch {
-            videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
+            videoRepositoryUseCase.createPlayEvent(
+                entityId = entityId,
+                postId = postId
+            )
         }
     }
 
@@ -552,7 +567,6 @@ class PlayVideoViewModel @Inject constructor(
                     sendEndAdsEvent(it)
                 }
                 viewModelScope.launch {
-//                            delay(1500)
                     isAdVideo = false
                 }
                 hlsStream.value = videoStream

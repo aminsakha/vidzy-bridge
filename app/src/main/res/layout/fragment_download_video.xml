@@ -22,8 +22,8 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/margin_padding_normal"
         android:layout_marginBottom="@dimen/margin_padding_small"
-        android:paddingBottom="@dimen/margin_padding_large"
-        android:padding="@dimen/margin_padding_tiny"
+        android:paddingLeft="@dimen/margin_padding_tiny"
+        android:paddingRight="@dimen/margin_padding_tiny"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -53,7 +53,6 @@
         style="@style/Text.White.Bold"
         android:elevation="2dp"
         android:visibility="gone"
-        android:gravity="center"
         android:text="@string/activity_download_no_downloaded_vidzy_title"
         android:paddingBottom="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/margin_padding_normal"

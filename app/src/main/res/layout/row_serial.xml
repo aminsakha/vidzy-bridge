@@ -34,11 +34,10 @@
 
         <TextView
             android:id="@+id/serialNameTextView"
-            style="@style/Text.Purple.Bold"
+            style="@style/Text.Purple.Bold.Right"
             android:layout_width="0dp"
             android:layout_marginLeft="@dimen/margin_padding_normal"
             android:layout_marginRight="@dimen/margin_padding_xTiny"
-            android:gravity="right"
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="marquee_forever"
             android:scrollHorizontally="true"

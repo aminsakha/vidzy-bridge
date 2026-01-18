@@ -15,6 +15,8 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.RateRepositoryUseCase
+import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import kotlinx.coroutines.launch
@@ -27,8 +29,9 @@ class CollectionViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val eventManager: EventManager,
     private val rateRepositoryUseCase: RateRepositoryUseCase,
-
-    ) : BaseViewModel() {
+    private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
+    private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
+) : BaseViewModel() {
     private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -185,7 +188,6 @@ class CollectionViewModel @Inject constructor(
                         val result = response.data.map { it.toPresentation() }
                         searchedSerials.value?.addAll(result)
                         updatedSearchedSerials.value = result.toMutableList()
-//                        pageNumSearch += 1
                     }
                 }
 
@@ -258,7 +260,7 @@ class CollectionViewModel @Inject constructor(
 
     private fun isUserAllowedToRate() {
         viewModelScope.launch {
-            when (val result = rateRepositoryUseCase.isUserAllowedToRate(BuildConfig.FLAVOR)) {
+            when (val result = rateRepositoryUseCase(BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     showRateDialog.value = result.data
                 }
@@ -272,10 +274,10 @@ class CollectionViewModel @Inject constructor(
     }
 
     fun setDontShowDate() {
-        rateRepositoryUseCase.setDontShowDate(Calendar.getInstance().time)
+        setRateDontShowDateUseCase(Calendar.getInstance().time)
     }
 
     fun setRememberMeDate() {
-        rateRepositoryUseCase.setRememberMeDate(Calendar.getInstance().time)
+        setRateRememberMeDateUseCase(Calendar.getInstance().time)
     }
 }

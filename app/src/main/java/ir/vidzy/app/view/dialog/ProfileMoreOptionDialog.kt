@@ -14,8 +14,6 @@ class ProfileMoreOptionDialog : BaseDialog() {
 
 
     private lateinit var binding: DialogProfileMoreOptionBinding
-    private lateinit var onSettingClick: () -> Unit
-    private lateinit var onCloseClick: () -> Unit
     private lateinit var onPrivacyClick: () -> Unit
     private lateinit var onAboutUsClick: () -> Unit
     private lateinit var onLogOutClick: () -> Unit
@@ -43,15 +41,6 @@ class ProfileMoreOptionDialog : BaseDialog() {
             binding.apply {
 
                 btnClose.setVidzyClickListener {
-                    if (::onCloseClick.isInitialized)
-                        onCloseClick()
-                    dismiss()
-                }
-
-                parentSettingTextView.setVidzyClickListener { parentSettingIcon.performClick() }
-                parentSettingIcon.setVidzyClickListener {
-                    if (::onSettingClick.isInitialized)
-                        onSettingClick()
                     dismiss()
                 }
 
@@ -81,16 +70,12 @@ class ProfileMoreOptionDialog : BaseDialog() {
     }
 
     fun setValues(
-        onSettingClick: () -> Unit,
         onLogOutClick: () -> Unit,
         onAboutUsClick: () -> Unit,
-        onPrivacyClick: () -> Unit,
-        onCloseClick: () -> Unit
+        onPrivacyClick: () -> Unit
     ): ProfileMoreOptionDialog {
-        this.onSettingClick = onSettingClick
         this.onAboutUsClick = onAboutUsClick
         this.onPrivacyClick = onPrivacyClick
-        this.onCloseClick = onCloseClick
         this.onLogOutClick = onLogOutClick
         return this
     }

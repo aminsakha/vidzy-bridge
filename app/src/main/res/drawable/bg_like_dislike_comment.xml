@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/primary_color_purple_400" />
-    <corners android:radius="@dimen/home_video_row_image_corner_radius" />
-    <stroke android:width="@dimen/margin_padding_very_tiny" android:color="@color/primary_color_purple_300"/>
-</shape>

@@ -54,10 +54,6 @@ class UsageTimerViewModel @Inject constructor(
         eventManager.showFinishTimerDialog()
     }
 
-    fun clickOnRenewalTimerDialog() {
-        eventManager.clickOnRenewalTimerDialog()
-    }
-
     fun clickOnExitTimerDialog() {
         eventManager.clickOnExitTimerDialog()
     }

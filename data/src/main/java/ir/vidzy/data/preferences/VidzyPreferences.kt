@@ -8,6 +8,8 @@ import javax.inject.Inject
 class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
 
     companion object {
+        private const val TOKEN_EXPIRE_TOLERANCE = 60 * 1000 // 1 min
+
         private const val PREF_KEY_ID = "Pref_key_id"
         private const val PREF_USER_TOKEN = "Pref_user_token"
         private const val PREF_ID_TOKEN = "Pref_id_token"
@@ -134,9 +136,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000
     }
 
-    fun isTokenExpired(): Boolean {
-        return tokenExpireTimeStamp < System.currentTimeMillis()
-    }
+    fun isTokenExpired(): Boolean =
+        tokenExpireTimeStamp - TOKEN_EXPIRE_TOLERANCE < System.currentTimeMillis()
 
 
     fun isUserLoggedIn(): Boolean {
@@ -222,12 +223,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         }
 
 
-    private fun subscriptionStatusIsConfirm(): Boolean {
+    fun subscriptionIsConfirm(): Boolean {
         return subscriptionStatus == "SUBSCRIPTION_CONFIRM"
     }
-
-    fun hasSubscription(): Boolean =
-        isUserLoggedIn() && subscriptionStatusIsConfirm()
 
 
     var voucherHash: String?
@@ -334,7 +332,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
      * Background Music
      */
     var backgroundMusicState: Boolean
-        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_MUSIC_STATE, false)
+        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_MUSIC_STATE, true)
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_BACKGROUND_MUSIC_STATE, value)
         }
