@@ -6,12 +6,10 @@ import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.response.StoryItem
-import ir.kidzyland.data.models.response.adapter.GenericResponse
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.source.paging.AllStoriesPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
 import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
@@ -27,63 +25,32 @@ class RemoteStoryDataSource @Inject constructor(
     private val bannerApiService: BannerApiService,
 ) {
 
-
-    /**
-     * Get stories list page by page
-     * @param page page number
-     */
-
     suspend fun getStory(
         entityId: Long,
     ): Result<SingleStory> {
-        return when (val response = getSingleStory(entityId)) {
-            is NetworkResponse.Success -> {
 
-                val storyItem = response.body.singleResult ?: return Result.Error(Error.NotFound)
-                if (storyItem.customFields?.audioFile == null) return Result.Error(Error.NotFound)
-
-
-                return Result.Success(storyItem.toDomain())
-
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return storyApiService.getSingleStory(entityId = entityId).mapEntityOrError(
+            getOne = {
+                val storyItem = it.singleResult
+                storyItem?.customFields?.audioFile?.let { storyItem }
+            },
+            mapOne = { it.toDomain() },
+        )
     }
 
     suspend fun registerStoryHLS(
         entityId: Long,
     ): Result<HLSItem> {
-        return when (
-            val response = storyApiService.registerStoryHLS(entityId)
-
-        ) {
-            is NetworkResponse.Success -> {
-
-                val singleResult =
-                    response.body.singleResult ?: return Result.Error(Error.EmptyResult)
-                if (singleResult.m3u8Link == null) return Result.Error(Error.EmptyResult)
-
-                return Result.Success(singleResult.toDomain())
-            }
-
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
+        return storyApiService.registerStoryHLS(entityId = entityId)
+            .mapEntityOrError(
+                getOne = {
+                    val hLSItemResponse = it.singleResult
+                    hLSItemResponse?.m3u8Link?.let {
+                        hLSItemResponse
+                    }
+                },
+                mapOne = { it.toDomain() }, nullError = Error.EmptyResult
+            )
     }
 
     suspend fun getSuggestedStories(
@@ -92,7 +59,7 @@ class RemoteStoryDataSource @Inject constructor(
         return storyApiService.getSuggestedStories(storyId)
             .mapEntitiesOrError(
                 getList = { it.result },
-                mapItem = { it.toDomain() }
+                mapItem = { it.toDomain() },
             )
     }
 
@@ -102,82 +69,26 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getSearchedStories(pageSize: Int, name: String): Pager<Int, SearchedStoryState> {
         return Pager(
             config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = {
+                pageSize = pageSize, initialLoadSize = pageSize, enablePlaceholders = false
+            ), pagingSourceFactory = {
                 SearchedStoriesPagingSource(
-                    storyName = name,
-                    api = storyApiService
+                    storyName = name, api = storyApiService
                 )
-            }
-        )
-    }
-
-    private suspend fun getSingleStory(
-        entityId: Long,
-    ): GenericResponse<StoryItem> {
-        return storyApiService.getSingleStory(entityId)
+            })
     }
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<HomeTagTree>> {
-        return when (val response =
-            tagTreeApiService.getAllStoryDynamicTagTree()) {
-            is NetworkResponse.Success -> {
-                val tagTrees = response.body.result
-                tagTrees?.let { items ->
-                    return Result.Success(items.map { it.toDomain() })
-                } ?: kotlin.run {
-                    Result.Error(Error.NotFound)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return tagTreeApiService.getAllStoryDynamicTagTree().mapEntitiesOrError(
+            getList = { it.result },
+            mapItem = { it.toDomain() },
+        )
     }
 
     suspend fun getAllBanners(): Result<List<Banner>> {
-        return when (val response = bannerApiService.getAllBanners()) {
-            is NetworkResponse.Success -> {
-                val banners = response.body.result
-                banners?.let { items ->
-                    return Result.Success(items.map { it.toDomain() })
-                } ?: kotlin.run {
-                    Result.Error(Error.NotFound)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return bannerApiService.getAllBanners().mapEntitiesOrError(
+            getList = { it.result },
+            mapItem = { it.toDomain() },
+        )
     }
 
     suspend fun getAllProductsOfCategory(
@@ -186,46 +97,20 @@ class RemoteStoryDataSource @Inject constructor(
     ): Pager<Int, SingleStory> {
         return Pager(
             config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = {
+                pageSize = pageSize, initialLoadSize = pageSize, enablePlaceholders = false
+            ), pagingSourceFactory = {
                 AllStoriesPagingSource(
-                    tagTreeCode = tagTreeCode,
-                    api = storyApiService
+                    tagTreeCode = tagTreeCode, api = storyApiService
                 )
-            }
-        )
+            })
     }
 
-
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
-        return when (val response = storyApiService.rateStory(postId, rate)) {
-            is NetworkResponse.Success -> {
-                response.body?.singleResult?.let {
-                    Result.Success(true)
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return storyApiService.rateStory(postId = postId, rate = rate).mapEntityOrError(
+            getOne = { it.singleResult },
+            mapOne = { true },
+            nullError = Error.EmptyResult,
+        )
     }
 
 }

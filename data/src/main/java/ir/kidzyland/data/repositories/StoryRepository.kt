@@ -2,7 +2,7 @@ package ir.kidzyland.data.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.source.StoryDataSource
+import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepository @Inject constructor(
-    private val storyDataSource: StoryDataSource,
+    private val remoteStoryDataSource: RemoteStoryDataSource,
     private val storyPreferences: StoryPreferences
 ) :
     IStoryRepository {
@@ -24,16 +24,16 @@ class StoryRepository @Inject constructor(
         pageSize: Int,
         storyName: String
     ): Flow<PagingData<SearchedStoryState>> {
-        return storyDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
+        return remoteStoryDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
     }
 
     override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
-        return storyDataSource.getStory(entityId)
+        return remoteStoryDataSource.getStory(entityId)
     }
 
     override suspend fun registerStoryHLS(entityId: Long): Result<HLSItem> {
         return if (storyPreferences.isUserLoggedIn()) {
-            storyDataSource.registerStoryHLS(entityId)
+            remoteStoryDataSource.registerStoryHLS(entityId)
         } else {
             Result.Error(error = Error.NotLoggedIn)
         }
@@ -42,29 +42,29 @@ class StoryRepository @Inject constructor(
     override suspend fun getSuggestedStories(
         storyId: Long,
     ): Result<List<SingleStory>> {
-        return storyDataSource.getSuggestedStories(storyId)
+        return remoteStoryDataSource.getSuggestedStories(storyId)
     }
 
     override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>> {
-        return storyDataSource.getAllStoryDynamicTagTree()
+        return remoteStoryDataSource.getAllStoryDynamicTagTree()
     }
 
     override suspend fun getBanners(): Result<List<Banner>> {
-        return storyDataSource.getAllBanners()
+        return remoteStoryDataSource.getAllBanners()
     }
 
     override suspend fun getAllProductsOfCategory(
         tagTreeCode: Long,
         pageSize: Int
     ): Flow<PagingData<SingleStory>> {
-        return storyDataSource.getAllProductsOfCategory(tagTreeCode, pageSize).flow
+        return remoteStoryDataSource.getAllProductsOfCategory(tagTreeCode, pageSize).flow
     }
 
     override fun getUserChangedSliderTimerCount(): Int {
-        return storyDataSource.getUserChangedSliderTimerCount()
+        return storyPreferences.userChangedSliderWaitingTimerCount
     }
 
     override suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
-        return storyDataSource.rateStory(postId, rate)
+        return remoteStoryDataSource.rateStory(postId, rate)
     }
 }
