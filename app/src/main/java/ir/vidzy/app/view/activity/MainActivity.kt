@@ -1,5 +1,12 @@
 package ir.vidzy.app.view.activity
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import ir.vidzy.app.util.DeveloperToolsNotifier
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -85,6 +92,13 @@ class MainActivity : BaseActivity() {
 
     private var backedOnce = false
 
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
+
     private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
 
 
@@ -104,6 +118,10 @@ class MainActivity : BaseActivity() {
 
         initView()
         initObservers()
+
+        if (BuildConfig.DEBUG) {
+            maybeShowDeveloperToolsNotification()
+        }
 
         onBackPressedDispatcher.addCallback(this) {
             onMainBackPressed()
@@ -175,6 +193,23 @@ class MainActivity : BaseActivity() {
     override fun onDestroy() {
         viewModel.stopMainInto()
         super.onDestroy()
+    }
+
+    private fun maybeShowDeveloperToolsNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasPermission) {
+                DeveloperToolsNotifier.show(this)
+            } else {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            DeveloperToolsNotifier.show(this)
+        }
     }
 
     private fun onMainBackPressed() {

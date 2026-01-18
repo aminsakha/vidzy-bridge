@@ -41,6 +41,7 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.FilmsViewModel
+import ir.vidzy.data.runtime.RuntimeConfig
 import org.imaginativeworld.whynotimagecarousel.ImageCarousel
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
@@ -336,7 +337,7 @@ class FilmsActivity : BaseActivity() {
             for (banner in banners)
                 list.add(
                     CarouselItem(
-                        imageUrl = BuildConfig.IMAGE_BASE_URL + banner.imageHash,
+                        imageUrl = RuntimeConfig.env.imageBaseUrl + banner.imageHash,
                         caption = banner.link
                     )
                 )

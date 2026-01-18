@@ -15,6 +15,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.glide.RoundedCornersTransformations.CornerType
+import ir.vidzy.data.runtime.RuntimeConfig
 
 
 @GlideModule
@@ -50,12 +51,12 @@ fun createImageUrl(image: String?): String {
     return if (image?.contains("http") == true)
         image
     else
-        BuildConfig.IMAGE_BASE_URL + image
+        RuntimeConfig.env.imageBaseUrl + image
 
 }
 
 fun createFileUrlFromHash(fileHash: String?): String {
-    return BuildConfig.VIDEO_BASE_URL + fileHash
+    return RuntimeConfig.env.videoBaseUrl + fileHash
 }
 
 

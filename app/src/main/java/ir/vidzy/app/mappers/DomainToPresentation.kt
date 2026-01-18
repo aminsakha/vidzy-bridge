@@ -2,7 +2,6 @@ package ir.vidzy.app.mappers
 
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Status
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.model.ChallengeQuestionModel
@@ -25,6 +24,7 @@ import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.model.VideoGroupModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.downloader.DownloadForegroundService
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.model.ActivityInfo
 import ir.vidzy.domain.model.Challenge
 import ir.vidzy.domain.model.ChallengeQuestion
@@ -347,7 +347,7 @@ internal fun TargetProduct.toPresentation(): TargetProductModel = TargetProductM
 )
 
 internal fun TargetProductModel.toSlider(): CarouselItem = CarouselItem(
-    imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
+    imageUrl = RuntimeConfig.env.imageBaseUrl + imageHash,
     caption = entityId
 )
 

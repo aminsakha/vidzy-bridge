@@ -1,6 +1,6 @@
 package ir.vidzy.data.source
 
-import ir.vidzy.data.BuildConfig
+import android.util.Log
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.FavDAO
@@ -15,8 +15,10 @@ import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.util.Cacher
+import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ConfirmOtpForParent
@@ -43,7 +45,7 @@ class AuthDataSource @Inject constructor(
 
     suspend fun requestOTPForParent(parentPhoneNumber: String): Result<Unit> {
 
-        if (parentPhoneNumber == BuildConfig.TESTER_MOBILE_NUMBER) {
+        if (parentPhoneNumber == RuntimeConfig.testerMobileNumber) {
             loginWithTestNumber()
         }
 
@@ -66,6 +68,117 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
+    }
+
+    suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String> {
+        return when (val response = authApiService.refreshToken(refreshToken)) {
+            is NetworkResponse.Success -> {
+                val tokenResponse = response.body.singleResult
+                    ?: return Result.Error(Error.Unknown)
+
+                // Step 2: persist new tokens (access + refresh + time)
+                saveUserTokens(
+                    accessToken = tokenResponse.accessToken,
+                    refreshToken = refreshToken
+                )
+
+                // Step 3: fetch & build real UserEntity from profile
+                when (val profileResponse = profileApiService.getUserMetaData()) {
+                    is NetworkResponse.Success -> {
+                        val metaData = profileResponse.body.singleResult
+                            ?: return Result.Error(Error.EmptyResult)
+
+                        val userEntity = UserEntity(
+                            metaData.ssoId.toLongOrNull() ?: -1,
+                            tokenResponse.accessToken,
+                            metaData.name,
+                            metaData.image,
+                            metaData.age,
+                            metaData.gender ?: 0,
+                            false,
+                            metaData.isChild,
+                            phoneNumber = ""
+                        )
+
+                        // Save profile + update subscription using existing helper
+                        when (val profileResult =
+                            saveProfileDataAndUpdateSubscription(userEntity)) {
+                            is Result.Error -> {
+                                profileResult
+                            }
+
+                            is Result.Success -> {
+                                // Step 4: sync cached data (favorites)
+                                favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+                                Result.Success(tokenResponse.accessToken)
+                            }
+                        }
+                    }
+
+                    is NetworkResponse.ApiError -> {
+                        Result.Error(Error.ServerError(profileResponse.body?.getErrorMessage()))
+                    }
+
+                    is NetworkResponse.AuthenticationError -> {
+                        Result.Error(Error.TokenExpired)
+                    }
+
+                    is NetworkResponse.NetworkError -> {
+                        Result.Error(Error.Internet)
+                    }
+
+                    else -> {
+                        Result.Error(Error.Unknown)
+                    }
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    private suspend fun loginWithTestNumber(): Result<Unit> {
+        // get user access token
+        when (val response = authApiService.refreshToken(RuntimeConfig.testerRefreshToken)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let { tokenResponse ->
+                    saveUserTokens(
+                        tokenResponse.accessToken,
+                        RuntimeConfig.testerRefreshToken
+                    )
+                    val userEntity = UserEntity(
+                        RuntimeConfig.testerUserId.toLong(),
+                        tokenResponse.accessToken,
+                        RuntimeConfig.testerUsername,
+                        null,
+                        0,
+                        0,
+                        false,
+                        true,
+                        phoneNumber = ""
+                    )
+                    getProfile(userEntity)
+                    return Result.Error(Error.TestUser)
+                }
+            }
+
+            else -> {}
+        }
+        return Result.Error(Error.Unknown)
     }
 
     suspend fun confirmParentOtpCode(
@@ -320,7 +433,7 @@ class AuthDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
 
         // DO NOT REVOKE TESTER REFRESH TOKEN
-        if (vidzyPreferences.refreshToken!! == BuildConfig.TESTER_REFRESH_TOKEN) {
+        if (vidzyPreferences.refreshToken!! == RuntimeConfig.testerRefreshToken) {
             afterLogOutWorks()
             return Result.Success(Unit)
         }
@@ -374,6 +487,7 @@ class AuthDataSource @Inject constructor(
         vidzyPreferences.userToken = accessToken
         vidzyPreferences.refreshToken = refreshToken
         vidzyPreferences.updateTokenTime()
+        Log.d("saveUserTokens", "saveUserTokens: saved successfully")
     }
 
 

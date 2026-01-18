@@ -39,6 +39,7 @@ import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.app.util.extension.topToBottomOf
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.activity.CollectionActivity
@@ -473,8 +474,9 @@ class HomeFragment : BaseFragment() {
             val imageHash =
                 if (!videoGroup.image.isNullOrEmpty()) videoGroup.image else videoGroup.gifHash
             bannerList.add(
+                //FIXME: مپ بنر به کروسل آیتم بره تو مپر فانشن تو خود مدل
                 CarouselItem(
-                    imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
+                    imageUrl = RuntimeConfig.env.imageBaseUrl + imageHash,
                     caption = videoGroup.link
                 )
             )

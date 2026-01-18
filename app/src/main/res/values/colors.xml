@@ -107,5 +107,6 @@
     <color name="color_white_25_percent">@color/primary_color_purple_25</color>
     <color name="color_error_red">#F04438</color>
     <color name="color_success_green">#12B76A</color>
+    <color name="gray300">#E0E0E0</color>
     <color name="secondary_transparent_50">#80FFC738</color>
 </resources>

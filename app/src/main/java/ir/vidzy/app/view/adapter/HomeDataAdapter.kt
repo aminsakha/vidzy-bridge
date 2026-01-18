@@ -4,7 +4,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.databinding.RowHomeBannersBinding
 import ir.vidzy.app.databinding.RowHomeVideosBinding
 import ir.vidzy.app.mappers.toCharacter
@@ -18,6 +17,7 @@ import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.HomeProductType
+import ir.vidzy.data.runtime.RuntimeConfig
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
@@ -87,8 +87,9 @@ class HomeDataAdapter(
                     if (!videoGroup.image.isNullOrEmpty()) videoGroup.image else videoGroup.gifHash
                 if (isPlayable(videoGroup.link))
                     bannerList.add(
+                        //FIXME: مپ در مدل تو فانشن مپر
                         CarouselItem(
-                            imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
+                            imageUrl = RuntimeConfig.env.imageBaseUrl + imageHash,
                             caption = videoGroup.link
                         )
                     )

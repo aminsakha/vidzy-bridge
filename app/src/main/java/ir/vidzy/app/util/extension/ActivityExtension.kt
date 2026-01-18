@@ -29,15 +29,20 @@ import ir.vidzy.app.view.activity.SingleVideoActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.data.runtime.RuntimeConfig
 
 
 /**
  * App Flavors
  */
-const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
-const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
-const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
-const val isDirectVersion = BuildConfig.FLAVOR == "direct"
+val isBazaarVersion: Boolean
+    get() = BuildConfig.FLAVOR == "bazaar"
+val isPodBoxVersion: Boolean
+    get() = BuildConfig.FLAVOR == "podbox"
+val isPlayStoreVersion: Boolean
+    get() = BuildConfig.FLAVOR == "playstore"
+val isDirectVersion: Boolean
+    get() = BuildConfig.FLAVOR == "direct"
 
 const val RQ_SPEECH_REC = 102
 
@@ -154,7 +159,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
                 openUrlInBrowser(directLink)
             }
 
-            else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
+            else -> openUrlInBrowser(RuntimeConfig.env.marketPage)
         }
     } catch (e: ActivityNotFoundException) {
         val marketUrl = when {

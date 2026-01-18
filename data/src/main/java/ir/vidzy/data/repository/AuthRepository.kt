@@ -22,6 +22,10 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         return authDataSource.revokeToken()
     }
 
+    override suspend fun loginUserWithManualRefreshToken(refreshToken: String): Result<String> {
+        return authDataSource.loginWithTestRefreshToken(refreshToken)
+    }
+
     override suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Unit> {
         return authDataSource.requestOTPForParent(parentPhoneNumber)
     }

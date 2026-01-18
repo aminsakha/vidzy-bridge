@@ -21,6 +21,7 @@ interface ISubscriptionRepository {
 
     suspend fun activeFreeSubscriptionPlan(): Result<Boolean>
 
+    //this is used in direct variant
     suspend fun activeSubscriptionPlan(
         planId: Long,
         voucherHash: String?,

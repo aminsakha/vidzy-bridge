@@ -10,6 +10,7 @@ import ir.cafebazaar.poolakey.config.SecurityCheck
 import ir.cafebazaar.poolakey.entity.PurchaseInfo
 import ir.cafebazaar.poolakey.request.PurchaseRequest
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
@@ -25,7 +26,7 @@ class BuySubscription @Inject constructor(
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : IBuySubscription {
 
-    private val bazaarRSAKey = ir.vidzy.app.BuildConfig.BAZAAR_RSA_KEY
+    private val bazaarRSAKey = BuildConfig.BAZAAR_RSA_KEY
     private var paymentConnection: Connection? = null
     var payment: Payment? = null
 
@@ -53,7 +54,7 @@ class BuySubscription @Inject constructor(
         if (voucher.isNotEmpty()) {
             dynamicPriceToken = subscriptionRepositoryUseCase.getBazaarJWT(
                 selectedPlan.id,
-                selectedPlan.cafeBazarProductId,
+                selectedPlan.cafeBazarProductId?:"",
                 voucher
             )
         }
@@ -65,13 +66,13 @@ class BuySubscription @Inject constructor(
                 Logger.d("bazaar connection successful")
                 val purchaseRequest = dynamicPriceToken?.let {
                     PurchaseRequest(
-                        productId = selectedPlan.cafeBazarProductId,
+                        productId = selectedPlan.cafeBazarProductId?:"",
                         payload = "kidzy_vidzy",
                         dynamicPriceToken = it
                     )
                 } ?: kotlin.run {
                     PurchaseRequest(
-                        productId = selectedPlan.cafeBazarProductId,
+                        productId = selectedPlan.cafeBazarProductId?:"",
                         payload = "kidzy_vidzy"
                     )
                 }
