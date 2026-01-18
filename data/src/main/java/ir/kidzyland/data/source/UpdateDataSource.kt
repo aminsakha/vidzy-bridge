@@ -1,14 +1,13 @@
 package ir.kidzyland.data.source
 
-import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.data.api.UpdateApiService
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
+import ir.kidzyland.data.util.mapFirstOrError
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.UpdateInfo
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import javax.inject.Inject
 
 class UpdateDataSource @Inject constructor(
@@ -32,27 +31,18 @@ class UpdateDataSource @Inject constructor(
 
             return Result.Error(Error.CheckedOnce)
         } else {
-            when (val response = updateApiService.checkForUpdate()) {
-                is NetworkResponse.Success -> {
+            updateApiService.checkForUpdate().mapFirstOrError(
+                getList = { it.result },
+                mapOne = {
                     storyPreferences.updateCheckedOnce = true
-                    val item = response.body.result?.get(0)
-                    item?.let {
-                        val info = it.toDomain(currentVersionCode)
-                        updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
-                        cacher.saveUpdateResponse(info)
-                        return Result.Success(info)
-                    }
-
-                    return Result.Error(Error.Unknown)
+                    val info = it.toDomain(currentVersionCode)
+                    updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
+                    cacher.saveUpdateResponse(info)
+                    info
                 }
-
-                else -> {
-                    Result.Error(Error.Unknown)
-                }
-            }
+            )
         }
     }
-
 
     private fun updateUserChangedSliderTimerCount(timerCount: Int?) {
         timerCount?.let {
@@ -60,10 +50,8 @@ class UpdateDataSource @Inject constructor(
         }
     }
 
-
     fun resetUpdateCheckFlag() {
         storyPreferences.updateCheckedOnce = false
     }
-
 
 }

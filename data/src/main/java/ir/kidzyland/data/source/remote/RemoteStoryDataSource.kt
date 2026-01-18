@@ -11,6 +11,7 @@ import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.source.paging.AllStoriesPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
+import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
@@ -88,35 +89,11 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getSuggestedStories(
         storyId: Long,
     ): Result<List<SingleStory>> {
-        return when (
-            val response = storyApiService.getSuggestedStories(storyId)
-
-        ) {
-            is NetworkResponse.Success -> {
-                val stories = response.body.result
-                stories?.let { items ->
-                    return Result.Success(items.map { it.toDomain() })
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return storyApiService.getSuggestedStories(storyId)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() }
+            )
     }
 
     /**

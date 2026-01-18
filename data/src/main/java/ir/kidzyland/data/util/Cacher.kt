@@ -62,7 +62,7 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
         return null
     }
 
-    suspend fun saveUpdateResponse(updateInfo: UpdateInfo) {
+    fun saveUpdateResponse(updateInfo: UpdateInfo) {
         saveInCache(UPDATE_RESPONSE, updateInfo)
     }
 }
