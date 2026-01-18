@@ -11,7 +11,7 @@ plugins {
 def versionMajor = 5
 def versionMinor = 5
 def versionPatch = 0
-def versionDebug = 10
+def versionDebug = 11
 
 
 android {
@@ -61,16 +61,16 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}"
 
-            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
-            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
-            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
-            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
+//            buildConfigField "String", "BASE_URL", DEBUG_BASE_URL
+//            buildConfigField "String", "IMAGE_BASE_URL", DEBUG_IMAGE_BASE_URL
+//            buildConfigField "String", "VIDEO_BASE_URL", DEBUG_FILE_BASE_URL
+//            buildConfigField "String", "DEEP_LINK_BASE_URL", DEBUG_DEEP_LINK_BASE_URL
 
 
-//             buildConfigField "String", "BASE_URL", BASE_URL
-//            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
-//            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
-//            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
+            buildConfigField "String", "BASE_URL", BASE_URL
+            buildConfigField "String", "IMAGE_BASE_URL", IMAGE_BASE_URL
+            buildConfigField "String", "VIDEO_BASE_URL", FILE_BASE_URL
+            buildConfigField "String", "DEEP_LINK_BASE_URL", DEEP_LINK_BASE_URL
         }
 
         release {

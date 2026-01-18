@@ -24,7 +24,7 @@ interface IAuthRepository {
         phoneNumber: String
     ): Result<ConfirmOtpForParent>
 
-    suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>>
+    suspend fun getAuthorizedChildren(): Result<List<User>>
 
     suspend fun loginAuthorizedChild(
         childSSOId: Long,

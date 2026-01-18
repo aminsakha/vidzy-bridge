@@ -23,7 +23,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
+import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,9 +32,9 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -245,21 +245,23 @@ class LoginViewModel @Inject constructor(
     private fun getParentChildren() {
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = true)) {
+            when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
                     sendGetChildrenEvent()
                     handleAuthorizedChildrenBasedOnDataSize(result.data)
                 }
 
                 is Result.Error -> {
-                    stopLoading()
-                    if (result.error is Error.TestUser) {
-                        // show successful login
-                        showSuccessLogin()
-                    } else {
-                        handleLoginErrorForDownloadDialog(result.error)
+                    when (result.error) {
+                        Error.TestUser -> showSuccessLogin()
+                        Error.EmptyResult -> {
+                            loginAsAdultEvent()
+                            showSuccessLogin()
+                        }
+
+                        else -> handleLoginErrorForDownloadDialog(result.error)
                     }
+                    stopLoading()
                 }
             }
         }
@@ -337,13 +339,6 @@ class LoginViewModel @Inject constructor(
 
     fun handleAuthorizedChildrenBasedOnDataSize(childrenList: List<User>) {
         when {
-            //there is no children , login as parent
-            childrenList.isEmpty() -> {
-                stopLoading()
-                loginAsAdultEvent()
-                showSuccessLogin()
-            }
-
             // show children list to select one of them
             childrenList.size > 1 -> {
                 stopLoading()
@@ -352,7 +347,6 @@ class LoginViewModel @Inject constructor(
                 }.toMutableList()
                 showDependentUsersLogin()
             }
-
             // there is only one child, login with that child
             else -> {
                 loginAsOnlyChildEvent()

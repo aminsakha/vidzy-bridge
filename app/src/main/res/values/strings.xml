@@ -93,6 +93,8 @@
     <string name="activity_profile_no_other_authorized_children">شما فرزند زیپادی دیگری ندارید!</string>
     <string name="profile_activity_subscription_status_active">فعال</string>
     <string name="activity_profile_user_age_suffix">" ساله "</string>
+    ]
+    <string name="activity_profile_empty_authorized_child">فرزند احراز شده ی دیگه ای نداری</string>
     <!--Search-->
     <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
     <!--Season and serial-->

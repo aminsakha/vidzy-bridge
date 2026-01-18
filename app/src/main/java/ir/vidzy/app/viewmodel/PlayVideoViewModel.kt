@@ -108,7 +108,7 @@ class PlayVideoViewModel @Inject constructor(
 
     var challengeVideoId: Long? = null
 
-    val isVideoModelInitialized = ::videoModel.isInitialized
+    val isVideoModelInitialized get() = ::videoModel.isInitialized
 
     enum class PlayerType {
         ONLINE, OFFLINE
@@ -492,9 +492,18 @@ class PlayVideoViewModel @Inject constructor(
 
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
+
+        val entityId = if (isVideoModelInitialized) videoModel.entityId
+        else challengeVideoId ?: 0
+
+        val postId = if (isVideoModelInitialized) videoModel.postId
+        else 0
+
         viewModelScope.launch {
-            if (isVideoModelInitialized)
-                videoRepositoryUseCase.createPlayEvent(videoModel.entityId, videoModel.postId)
+            videoRepositoryUseCase.createPlayEvent(
+                entityId = entityId,
+                postId = postId
+            )
         }
     }
 
