@@ -53,17 +53,19 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
 
         // otp width and height initialization
-        val screenWidth =
-            if (requireActivity().isLandscapeDevice()) requireActivity().windowManager.defaultDisplay.height else requireActivity().windowManager.defaultDisplay.width
-        val itemWidth =
-            (screenWidth - 10 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_tiny
-            ) - 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_normal
-            )) / 6
+        binding.root.post {
+            val screenWidth =
+                binding.root.width
+            val itemWidth =
+                (screenWidth - 10 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_tiny
+                ) - 2 * resources.getDimensionPixelSize(
+                    R.dimen.margin_padding_normal
+                )) / 6
 
-        binding.otpCodeView.itemWidth = itemWidth
-        binding.otpCodeView.itemHeight = itemWidth
+            binding.otpCodeView.itemWidth = itemWidth
+            binding.otpCodeView.itemHeight = itemWidth
+        }
 
         binding.confirmButton.setVidzyClickListener {
             activity?.hideKeyboard(requireView())

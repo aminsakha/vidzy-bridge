@@ -29,6 +29,10 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -64,15 +68,16 @@ dependencies {
     api deps.retrofit.runtime
     api deps.retrofit.gson
     api deps.okhttp_logging_interceptor
-    api deps.network_connection
 
     //Database
     implementation deps.room.runtime
     kapt deps.room.compiler
     implementation deps.room.ktx
 
-    implementation deps.eventbus
 
     // cache
-    implementation deps.cache
+    implementation project(':objectcache')
+
+    // Paging
+    implementation(libs.paging.runtime)
 }

@@ -1,17 +1,17 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Vidzy</string>
-
     <!--General-->
     <string name="exit_description">یه بار دیگه بازگشت رو بزنی خارج میشی</string>
     <string name="share_menu_title">ارسال به ...</string>
-    <string name="not_available">این امکان فعلا در دسترس نیست</string>
     <string name="login">ورود به حساب کاربری</string>
-    <string name="default_username">کاربر جدید</string>
     <string name="please_wait">لطفا چند لحظه صبر کن ...</string>
     <string name="retry">تلاش دوباره</string>
     <string name="ok">باشه</string>
-    <string name="currency">تومن</string>
-
+    <string name="button_confirm_text">بله</string>
+    <string name="button_cancel_text">خیر</string>
+    <string name="Button_back_text">بازگشت</string>
+    <string name="Button_retry_text">تلاش مجدد</string>
+    <string name="Button_login_text">وارد شدن</string>
     <!--errors-->
     <string name="error_no_network">ای بابا، انگار اینترنت قطع شد!!</string>
     <string name="error_server_timeout">
@@ -22,168 +22,94 @@
          لطفا دوباره امتحان کن\n
         </br>
     </string>
-    <string name="error_download_is_empty">
-        <br>
-         هنوز کارتونی رو توی ویدزی دانلود نکردی، \n
-        </br>
-        <br>
-         میتونی اولین دانلودت رو انجام بدی\n
-        </br>
-    </string>
     <string name="error_token_expired">توکن شما منقضی شده</string>
     <string name="error_not_login">برای استفاده از ویدزی باید وارد حساب کاربریت بشی</string>
     <string name="error_access_denied">دسترسی نداری</string>
     <string name="error_server_unknown">یه مشکلی برامون پیش اومده!</string>
-    <string name="error_no_network_try_again">اتصال به اینترنت رو بررسی کن!</string>
-
-
     <!--Date-->
     <string name="some_minutes_ago" formatted="false">‏%s دقیقه قبل</string>
     <string name="some_hours_ago" formatted="false">‏%s ساعت قبل</string>
     <string name="some_days_ago" formatted="false">‏%s روز قبل</string>
     <string name="right_now">همین الان</string>
     <string name="yesterday">دیروز</string>
-
-    <string name="some_minutes_later" formatted="false">‏%s دقیقه</string>
     <string name="some_hours_later" formatted="false">‏%s ساعت</string>
     <string name="some_days_later" formatted="false">‏%s روز</string>
     <string name="some_month_later" formatted="false">‏%s ماه</string>
-
     <!--Daily Notification-->
     <string name="daily_notification_title">کجایی؟</string>
     <string name="daily_notification_message">کجایی خبری ازت نیست؟ نمیخوای کارتون ببینی!</string>
-
     <!--dialog update app-->
     <string name="dialog_update_app_default_title">بروزرسانی</string>
     <string name="dialog_update_app_default_description">نسخه جدید ویدزی ویژگی های زیر آماده ست</string>
     <string name="activity_main_must_logout_authorized_children">
-    فرزند زیپادی داری.\nبرای استفاده از پرنده، باید از برنامه خارج و دوباره وارد بشی!
+    فرزند زیپادی داری.\nبرای استفاده از ویدزی، باید از برنامه خارج و دوباره وارد بشی!
     </string>
-
-
     <string name="dialog_logout_message">میخوای از ویدزی خارج بشی ؟</string>
-
     <string name="exception_catch_detail">خطایی در برنامه رخ داده، سعی می کنیم زود برطرفش کنیم. می‌خوای ویدزی را دوباره اجرا کنی؟ </string>
-
     <!--Splash-->
     <string name="splash_version" formatted="false">Version : %s</string>
-
     <!--Login-->
-    <string name="login_otp_page_title">ورود با شماره موبایل</string>
-    <string name="login_sso_loading_error">مشکل در بارگذاری صفحه لاگین، لطفا دوباره تلاش کنید</string>
-    <string name="login_mobile_field_description">شماره موبایل خود را وارد کنید</string>
-    <string name="login_enter_name_hint">اسمت چیه</string>
     <string name="login_mobile_number_hint">۰۹................</string>
-    <string name="login_btn_send_otp_code">ثبت و دریافت کد</string>
     <string name="login_confirm_button">برو بریم</string>
     <string name="login_validate_code_description">لطفا کد پیامک شده رو وارد کن</string>
     <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده</string>
     <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال دوباره</string>
     <string name="login_validate_send_code_again">ارسال دوباره</string>
-    <string name="login_successful_page_title">ورود موفقیت آمیز</string>
     <string name="login_successful_page_description">به ویدزی خوش اومدی</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
-    <string name="login_choose_parent_my_dad">بابام</string>
-    <string name="login_choose_parent_my_mom">مامانم</string>
-    <string name="login_lets_go_next_step">برو بریم</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
-    <string name="login_in_new_user">ایجاد حساب کاربری جدید</string>
-    <string name="login_in_new_user_dialog">خرید اشتراک ویدزی</string>
-    <string name="max_dependent_user_count">بیشتر از 2 تا حساب نمی تونی داشته باشی :( </string>
     <string name="login_enter_mobile_title">شماره همراهت رو وارد کن</string>
-    <string name="login_username_field_title">اسم فرزندت رو وارد کن</string>
-    <string name="login_avatar_list_title">تصویر مورد علاقه کودک رو انتخاب کن</string>
-    <string name="login_your_child_name">نام فرزند شما</string>
-
-
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایلت رو وارد کن</string>
     <string name="login_mobile_error_short">لطفا شماره موبایلت رو کامل وارد کن</string>
     <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشه</string>
     <string name="login_mobile_error_without_zero">لطفا شماره موبایلت رو با 09 وارد کن</string>
-    <string name="login_username_error_empty">یادت رفت اسمت رو وارد کنی!</string>
-    <string name="login_username_error_short">اسمت باید بیشتر از دو حرف داشته باشه!</string>
-    <string name="login_user_age_error">لطفا سنت رو وارد کن</string>
-    <string name="login_user_avatar_error">لطفا آواتار رو انتخاب کن</string>
     <string name="login_otp_code_error_empty">لطفا کد ارسال شده در پیامک دریافتی را وارد کن</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
-    <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
-    <string name="activity_login_empty_otp_error">"وارد کردن کد پیامک شده اجباری است! "</string>
-
-
+    <string name="login_go_to_download_dialog_text">متاسفانه در ورود به ویدزی با خطا مواجه شدیم \n \nمیتونی کارتون‌های دانلود شده رو به صورت آفلاین ببینی</string>
+    <string name="login_go_to_download_positive_button_text">رفتن به دانلودها</string>
     <!--Home-->
     <string name="home_page_edit_text_hint">نام کارتون</string>
     <string name="fragment_home_not_found_search">"نتیجه ای یافت نشد. "</string>
-
-
+    <string name="fragment_home_serial_searched_prefix">"مجموعه : "</string>
+    <string name="fragment_home_movie_searched_prefix">سینمایی :</string>
+    <string name="activity_main_downloads_tittle">دانلودها</string>
+    <string name="activity_main_home_tittle">خانه</string>
+    <string name="activity_main_profile_tittle">پروفایل</string>
+    <string name="activity_main_challenge_tittle">چالش</string>
+    <string name="home_activity_search_not_found">کارتونی پیدا نشد /:</string>
     <!-- profile-->
     <string name="dialog_update_buy_subscription">خرید اشتراک</string>
-    <string name="dialog_update_profile_avatar_title">یه عکس قشنگ برای خودت انتخاب کن</string>
-    <string name="dialog_update_avatar_confirm_button">انتخاب</string>
     <string name="dialog_update_profile_confirm_button">تایید</string>
-    <string name="dialog_update_profile_no_name">یادت رفت اسمت رو وارد کنی!</string>
-    <string name="dialog_update_profile_no_age">لطفا سنت رو وارد کن</string>
-    <string name="dialog_update_profile_number_error">نمی تونی عدد رو به جای اسمت وارد کنی</string>
-    <string name="dialog_update_profile_mobile_number_error">نمی تونی شماره‌ت رو تو اسم وارد کنی</string>
-    <string name="dialog_update_profile_admin_error">نمی تونی این اسم رو وارد کنی</string>
     <string name="dialog_update_profile_no_subscription">اشتراک ویدزی بخر، یه دنیا کارتون ببین</string>
-    <string name="profile_updated_successfully">‏%s عزیز، اطلاعات کاربریت به روز شد</string>
     <string name="profile_you_have_subscription">اشتراک فعال داری</string>
-    <string name="profile_single_timer_day">روز</string>
-    <string name="profile_single_timer_hour">ساعت</string>
-    <string name="profile_single_timer_minute">دقیقه</string>
-    <string name="profile_single_timer_seconds">ثانیه</string>
     <string name="activity_profile_log_out_title">خروج از ویدزی</string>
-    <string name="activity_edit_profile_title">ویرایش پروفایل</string>
     <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
+    <string name="dialog_zypod_subscription_description">زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن</string>
     <string name="activity_profile_switch_children_confirm">"می‌خوای با %1$s وارد بشی ؟ "</string>
     <string name="fragment_profile_phone_number">"شماره همراه : "</string>
     <string name="activity_profile_login_with_other_children">ورود با سایر فرزندان</string>
     <string name="activity_profile_no_other_authorized_children">شما فرزند زیپادی دیگری ندارید!</string>
-
-
-
-
-
-
+    <string name="profile_activity_subscription_status_active">فعال</string>
+    <string name="activity_profile_user_age_suffix">" ساله "</string>
+    ]
+    <string name="activity_profile_empty_authorized_child">فرزند احراز شده ی دیگه ای نداری</string>
     <!--Search-->
-    <string name="search_text_hint">دنبال چی میگردی؟</string>
     <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
-    <string name="search_not_found_error">درست نوشتی؟ هیچی پیدا نشد!</string>
-
     <!--Season and serial-->
-    <string name="season_id_failure">مشکل در نمایش فصل ها</string>
     <string name="season_not_found_error">برای این سریال کاتونی ثبت نشده</string>
     <string name="season_there_is_problem">مشکلی پیش اومده! نمی تونی این صفحه رو ببینی. </string>
     <string name="serial_age_rage_description">این محتوا برای سنین بالای %1$s سال مناسب است</string>
     <string name="serial_page_season_count">"تعداد فصل : "</string>
     <string name="serial_must_login">باید ورود یا ثبت نام کنی ):</string>
-
-
     <!--Single Video-->
     <string name="video_added_to_favourite">رفت تو لیست علاقه مندی ها </string>
     <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
     <string name="video_share_description" formatted="false">سلام. من دارم یه کارتون می‌بینم که خیلی باحاله. اسمش اینه: %s. تو هم ویدزی رو نصب کن و بیا با هم ببینیم. تازه کلی کارتون دیگه هم اینجا هست.زودی بیاااا.</string>
     <string name="video_play_source_error">مشکلی در دریافت کارتون بوجود اومده</string>
-    <string name="video_player_is_not_ready">پخش کننده آماده نیست … </string>
     <string name="video_play_source_error_not_found">کارتون پیدا نشد!</string>
-    <string name="video_play_player_type_error_not_found">ویدیو آماده پخش نیست !</string>
-    <string name="video_play_source_error_forbidden"> به این ویدیو دسترسی نداری!</string>
-    <string name="video_play_unknown_error">مشکلی در پخش ویدیو بوجود اومده</string>
-    <string name="video_play_access_denied_error">اول باید اشتراک بخری!</string>
-    <string name="video_related_not_found">اینترنتت قطع شد؟ دوباره تلاش کن</string>
-    <string name="video_need_to_login">برای دیدن این ویدیو باید اشتراک ویدزی رو داشته باشی. روی دکمه زیر کلیک کن تا وارد صفحه خرید اشتراک بشی و بتونی از امکانات ویژه اون استفاده کنی.</string>
-    <string name="video_need_to_subscription">در حال حاضر بسته اشتراک فعالی نداری! </string>
-    <string name="go_to_free_videos">مشاهده ویدیوهای رایگان</string>
-    <string name="enter_to_login">اشتراک هدیه</string>
-    <string name="enter_to_subscription">مشاهده بسته های اشتراکی</string>
-    <string name="video_internet_is_connected">اینترنتت دوباره متصل شده، میتونی ادامه کارتون رو ببینی (: </string>
     <string name="video_qualitySelector">"کیفیت : "</string>
-    <string name="single_video_is_downloaded">کارتونی که میخواستی دانلود شد.</string>
-    <string name="single_video_video_is_exist">این وبدیو قبلا به لیست دانلود ها اضافه شده! \n برای دیدن جزئیات به صفحه دانلودها برو. </string>
-    <string name="video_premium_yes">بله</string>
-    <string name="video_premium_no">خیر</string>
     <string name="video_downloaded_is_playing">چون این کارتون رو دانلود کردی، بدون مصرف اینترنت میتونی تماشا کنی</string>
     <string name="single_ads"> تبلیغات</string>
     <string name="single_action_link">لینک تبلیغ</string>
@@ -197,229 +123,177 @@
     <string name="single_is_download_video">دانلود شده</string>
     <string name="single_add_to_favourite_video">افزودن به علاقه مندی</string>
     <string name="single_related_video"> کارتون های پیشنهادی :</string>
-
-
+    <string name="single_activity_is_downloading">در حال دانلود</string>
+    <string name="activity_single_already_download">این ویدیو رو قبلا دانلود کردی!</string>
+    <string name="single_activity_is_downloading_description">این ویدیو در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
+    <string name="single_activity_is_paused_description">این ویدیو در حال دانلوده \n  میخوای دانلود رو متوقف کنی؟</string>
+    <string name="single_activity_need_subscription">برای دیدن ویدیو، باید اشتراک بخری!</string>
     <!--play activity-->
     <string name="activity_play_skip_ads">رد کردن تبلیغ</string>
     <string name="play_activity_seconds">"%1$s ثانیه "</string>
     <string name="play_activity_offline">پخش آفلاین</string>
     <string name="activity_play_half_price">اینترنت نیم بها</string>
     <string name="activity_play_full_pirce">اینترنت تمام بها</string>
-
-
-
     <!--Subscription-->
-    <string name="subscription_plan_dialog_title">خرید اشتراک</string>
-    <string name="subscription_plan_button_title">خرید اشتراک</string>
     <string name="subscription_plan_price" formatted="false">%s تومان</string>
-    <string name="subscription_plan_selected" formatted="false">خرید %s</string>
     <string name="subscription_plan_not_selected_error">هنوز اشتراکت رو انتخاب نکردی</string>
     <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیزه و تا دقایقی دیگر فعال میشه</string>
     <string name="subscription_payment_link_send_to_parent">لینک پرداخت به شماره پدر یا مادرت پیامک شد</string>
     <string name="subscription_plan_canceled">خرید اشتراک موفقیت آمیز نبود :(</string>
     <string name="subscription_voucher_applied">کدتخفیف اعمال شد</string>
-    <string name="subscription_plan_not_activated">خرید اشتراک شما موفقیت آمیز نبود</string>
-    <string name="subscription_time_less_than_hour">کمتر از یک ساعت از زمان اشتراکت مونده</string>
-    <string name="subscription_time_less_than_day">کمتر از یک روز از زمان اشتراکت مونده</string>
-    <string name="subscription_time_days_left" formatted="false">%s روز </string>
     <string name="subscription_time_left">  %s مانده تا پایان اشتراک </string>
     <string name="subscription_voucher_title"><font size="13">کد تخفیفت رو وارد کن. </font></string>
     <string name="subscription_voucher_button">ثبت کد</string>
     <string name="subscription_voucher_button_delete">حذف کد</string>
-    <string name="subscription_voucher_price_title">قیمت : </string>
     <string name="subscription_voucher_tax_title">مالیات : </string>
-    <string name="subscription_voucher_total_title">مبلغ قابل پرداخت : </string>
     <string name="subscription_voucher_action_button">پرداخت</string>
     <string name="subscription_voucher_not_set_error">کد تخفیفت رو وارد کن</string>
     <string name="subscription_voucher_not_found_error">کد تخفیف درست نیست</string>
     <string name="subscription_voucher_already_used_error">کد تخفیف قبلا استفاده شده</string>
     <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
-    <string name="subscription_credit_wallet" formatted="false">%s تومان</string>
-    <string name="subscription_not_end">شما اشتراک فعال دارید</string>
-    <string name="free_subscription_plan_activated">اشتراک یک ماهه رایگان برای شما فعال گردید :)</string>
-    <string name="subscription_purchase_successful">خرید با موفقیت انجام شد :)</string>
-    <string name="subscription_purchase_not_successful">مشکلی در فرایند خرید اشتراک به وجود اومده ! </string>
     <string name="subscription_must_login_to_bazaar">"برای ادامه باید وارد بازار بشی! "</string>
     <string name="subscription_must_install_bazaar_application">به نظر میرسه برنامه بازار رو گوشیت نصب نیست، دوست داری رو گوشیت نصبش کنی؟ </string>
     <string name="subscription_is_bought_not_active">اشتراکت تا دقایقی دیگه فعال میشه و میتونی کارتون رو ببینی (: </string>
     <string name="subscription_do_not_use_myket_market">مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کن.</string>
     <string name="subscription_premium_services_title">با تهیه اشتراک ویدزی میتونی از امکانات ویژه زیر استفاده کنی</string>
-    <string name="subscription_show_sub_list">مشاهده طرح های اشتراک</string>
     <string name="subscription_premium_service_has_subscription_title">با اشتراک ویژه ای که داری، میتونی از امکانات زیر استفاده کنی</string>
     <string name="subscription_premium_service_download_and_watch">دانلود و تماشای آفلاین</string>
     <string name="subscription_premium_service_watch_unlimited">تماشای نامحدود</string>
-    <string name="subscription_premium_service_high_quality">بالاترین کیفیت تصویر</string>
     <string name="subscription_premium_service_no_ads">عدم نمایش تبلیغات</string>
     <string name="subscription_activity_toman">"  تومان "</string>
     <string name="subscription_activity_dont_need_sub">نیازی به خرید اشتراک نیست!</string>
+    <string name="dialog_has_subscription_title">اشتراک </string>
+    <string name="dialog_has_subscription_description">از اشتراکت باقی مونده</string>
     <string name="subscription_activity_scan_code">برای پرداخت کد زیر را اسکن کن! </string>
-
+    <string name="subscription_invoice_plan_label">اشتراک سه ماهه : </string>
+    <string name="subscription_invoice_discount_label">مبلغ تخفیف : </string>
+    <string name="subscription_invoice_total_label">مبلغ نهایی پرداخت : </string>
+    <string name="subscription_list_title">اشتراک های ویدزی </string>
+    <string name="activity_subscription_sub_title">در غیر این صورت می تونی روزانه به صورت رایگان   %1$s دقیقه کارتون ببینی</string>
+    <string name="subscription_payment_failed_text">توی خرید اشتراکت مشکلی پیش اومده، اگر پول از حسابت کم شده طی 72 ساعت به کارتت بازگشت داده میشه.</string>
+    <string name="subscription_payment_failed_status_message_text">متاسفانه در خرید اشتراک مشکلی پیش اومده!</string>
+    <string name="subscription_payment_success_status_message_text">خرید اشتراک با موفقیت انجام شد</string>
+    <string name="subscription_payment_tracking_code_text">کد رهگیری :</string>
+    <string name="subscription_payment_amount_paid_text">مبلغ پرداختی شده :</string>
+    <string name="subscription_payment_product_type_text">نوع اشتراک :</string>
+    <string name="subscription_activate_time_text">اشتراکت تا چند لحظه دیگه فعال میشه</string>
+    <string name="subscription_navigate_after_7_second_text">بعد از ۷ ثانیه به ویدزی منتقل میشی </string>
+    <string name="subscription_product_price_text" formatted="false">%s تومن</string>
 
     <!--grid video list activity -->
-    <string name="favourites_title">. علاقه مندی ها</string>
-    <string name="favourites_not_found_error">هنوز کارتونی رو انتخاب نکردی</string>
-    <string name="subscription_plan_wallet_credit">موجودی کیف پول:</string>
-    <string name="finished_subscription">اتمام اشتراک</string>
-    <string name="gift_subscription">یه لحظه صبر کن </string>
-    <string name="video_list_not_found">هیچ کارتونی یافت نشد ): </string>
-    <string name="video_list_not_downloaded_found">هنوز کارتونی را دانلود نکرده ای ): </string>
-    <string name="video_downloaded_list_page_name">. کارتونهای دانلود شده </string>
     <string name="page_title_character_name" formatted="false"> کارتونهای %s</string>
-
     <!--free videos-->
-    <string name="free_videos_title">. ویدیوهای رایگان</string>
-    <string name="need_to_install_browser">به نظر برنامه مرور گر وب بر روی گوشی نصب نیست!</string>
-    <string name="downloads_tittle">. دانلود ها</string>
-    <string name="app_describe">"ویدیو برای کودکان "</string>
     <string name="must_install_market">"به نظر میرسه که مایکت رو گوشیت نصب نیست! "</string>
-    <string name="download_dialog_title">ای بابا، انگار اینترنت قطع شد!!</string>
     <string name="dialog_download_description_text">ولی میتونی کارتون های دانلود شده رو ببینی یا تلاش کنی دوباره به اینترنت وصل بشی !</string>
-
-
     <!--download activity-->
-    <string name="dialog_download_try_again">تلاش مجدد</string>
-    <string name="dialog_download_downloads"> دانلودها</string>
+    <string name="dialog_download_downloads"> صفحه دانلودها</string>
     <string name="activity_download_remove_impossible">این کارتون در حال دانلوده، اول متوقفش کن!</string>
     <string name="activity_download_remove_video">"میخوای این ویدیو رو پاک کنی ؟ "</string>
     <string name="service_download_internet_is_connected">به نظر میرسه اینترنتت وصل شده</string>
     <string name="activity_download_no_downloaded_vidzy_title">هنوز کارتونی رو تو ویدزی دانلود نکردی</string>
-
-
     <!--film videos-->
     <string name="film_page_title"> سینمایی ها</string>
     <string name="film_page_edit_text_hint">نام فیلم سینمایی</string>
-
-
     <!--collection videos-->
     <string name="collection_page_title">سریال ها</string>
     <string name="collection_page_edit_text_hint">نام سریال</string>
-
     <!-- reservation dialog -->
     <string name="dialog_reservation_subscription_button">رزرو اشتراک</string>
-    <string name="dialog_reservation_subscription_tittle">اشتراکت تا دو روز دیگه تموم میشه.</string>
-    <string name="dialog_reservation_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو رزرو کن.</string>
-    <string name="dialog_buy_subscription_button">خرید اشتراک</string>
     <string name="dialog_buy_subscription_tittle">اشتراکت تموم شده.</string>
     <string name="dialog_buy_subscription_description">اگر دوست داری بازم تو ویدزی کارتون ببینی، اشتراکی که دوست داری رو بخر.</string>
-
     <!--need premium dialog-->
     <string name="dialog_need_premium_tittle">ای بابا، تماشای رایگان روزانه تو تموم شد!! </string>
     <string name="dialog_need_premium_description">می خوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی؟</string>
     <string name="dialog_need_premium_tittle_download">دانلود کارتون فقط با اشتراک ویژه</string>
     <string name="dialog_need_premium_tittle_resume_download">میتونی ادامه این کارتون رو دانلود کنی.</string>
     <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی، اونم بدون اینترنت؟</string>
-
+    <string name="home_banner_watch">تماشا</string>
     <!--foreground service -->
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
-    <string name="foreground_download_error_notification">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
-
-
     <!--vpn dialog -->
     <string name="dialog_vpn_tittle">فیلترشکنت وصله ):</string>
     <string name="dialog_vpn_description">برای استفاده از اینترنت نیم بها باید فیلتر شکنتو قطع کنی</string>
-
     <!--support dialog -->
     <string name="dialog_support_tittle">پشتیبانی</string>
     <string name="dialog_support_description">هر سوالی داری از ما بپرس</string>
     <string name="dialog_support_call_support">تماس با پشتیبانی</string>
-
     <!--rate dialog-->
     <string name="dialog_rate_tittle">از ویدزی خوشت اومده (:</string>
     <string name="dialog_rate_description">نظرت درباره ویدزی برای ما خیلی ارزشمنده. منتظر امتیاز دادنت هستیم</string>
     <string name="dialog_remember_me_btn">الان نه </string>
-    <string name="dialog_action_go_btn">برو بریم</string>
     <string name="dialog_rate_dont_show">فعلا به من نشون نده</string>
-
-
     <!--setting dialog-->
     <string name="activity_profile_parent_setting_title">تنظیمات والد</string>
-    <string name="dialog_setting_confirm">ادامه</string>
-    <string name="dialog_setting_go">برو بریم</string>
-    <string name="dialog_setting_ok">تایید</string>
     <string name="dialog_setting_enter">ورود</string>
-    <string name="activity_setting_header"> تنظیمات </string>
-    <string name="activity_setting_report_header">گزارش کارتون های دیده شده</string>
-    <string name="activity_setting_password_header">رمز عبور </string>
-    <string name="activity_setting_report_description">آیا تمایل دارید از کارتون های دیده شده فرزندتان در ویدزی آگاه شوید؟ </string>
-    <string name="activity_setting_usage_timer_description">شما می توانید مشخص کنید فرزندتان چه مقدار از زمانش را به مشاهده در ویدزی بپردازد.</string>
-    <string name="activity_setting_password_description">رمز عبور شما باید حداقل شش کاراکتر باشد.</string>
     <string name="setting_dialog_enter_password">رمز عبور خود را وارد کنید ..</string>
-    <string name="setting_dialog_wrong_password">رمز عبور اشتباه وارد شده است!</string>
     <string name="setting_dialog_forget_password">رمز عبور خود را فراموش کرده اید؟</string>
-    <string name="setting_dialog_forgetPassword_send">رمز عبور برای شما پیامک شد.</string>
-    <string name="setting_dialog_forgetPassword_not_send">مشکلی در ارسال رمز عبور پیش آمده</string>
-    <string name="setting_dialog_enter_sms_password">لطفا رمز عبور پیامک شده را وارد کنید.</string>
-    <string name="setting_dialog_password_saved">ایجاد رمز عبور با موفقیت ثبت شد.</string>
-    <string name="setting_activity_save">تایید نهایی</string>
-    <string name="setting_activity_current_password">رمز عبور فعلی</string>
-    <string name="setting_activity_new_password">رمز عبور جدید</string>
-    <string name="setting_activity_new_password_confirm">تکرار رمز عبور جدید</string>
-    <string name="setting_activity_changes_saved">تغییرات با موفقیت ذخیره شد.</string>
-    <string name="setting_activity_setting_failure">دریافت اطلاعات با شکست مواجه شد.</string>
-    <string name="setting_activity_changes_not_saved">ذخیره تغییرات با شکست مواجه شد.</string>
-    <string name="setting_activity_wrong_previous_password">رمز عبور قبلی اشتباه وارد شده است.</string>
-    <string name="activity_setting_usage_timer_header">سقف استفاده روزانه</string>
-    <string name="setting_usage_timer_whole_time">سقف استفاده روزانه : %s ساعت</string>
-    <string name="setting_usage_timer_remain_time"> %s ساعت</string>
     <string name="setting_usage_timer_is_coming">حواست باشه، فقط چند دقیقه از زمان قابل استقاده ات مونده ! </string>
     <string name="activity_setting_timer_for_parent">برای پدرو مادرها</string>
-    <string name="activity_setting_report_weekly_header">گزارش هفتگی </string>
-    <string name="activity_setting_report_monthly_header">گزارش ماهانه </string>
-    <string name="activity_setting_report_weekly_description">شنبه هر هفته، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
-    <string name="activity_setting_report_monthly_description">ماهی یک بار، فهرست کارتون های دیده شده برایتان پیامک خواهد شد.</string>
     <string name="activity_setting_enter_correct_answer">لطفا برای وارد شدن پاسخ صحیح خود را وارد نمایید</string>
     <string name="dialog_end_episode_freemium_title">سقف مشاهده رایگان مجموعه ها تمام شده</string>
-    <string name="dialog_end_movie_freemium_title">سقف مشاهده رایگان سینمایی ها تمام شده</string>
     <string name="dialog_end_freemium_description">برای ادامه باید اشتراک بخری</string>
-
-
-    <!--edit profile -->
-    <string name="activity_edit_profile_confirm">تایید</string>
-
+    <string name="timer_finished_description">زمان مشاهده ات به پایان رسیده است ... </string>
+    <string name="timer_finished_exit_button">خروج از برنامه </string>
+    <string name="dialog_end_watch_prompt">برای مشاهده کارتون لطفا وارد شو</string>
     <!--favourite activity-->
     <string name="activity_favourites_text_description">کارتون های محبوبت رو به اینجا اضافه کن.</string>
     <string name="activity_favourites_un_fav_description">دیگه این انیمیشن رو دوست نداری ؟</string>
     <string name="activity_favourites_confirm_remove">حذف بشه</string>
     <string name="activity_favourites_title">"لیست علاقه مندی ها "</string>
     <string name="activity_profile_more_item">بیشتر</string>
-
     <!--login layout-->
     <string name="layout_must_login_description">برای استفاده از این بخش باید لاگین کنی</string>
-    <string name="layout_must_login_comment">برای نظر دادن وارد بشو!</string>
-    <string name="layout_must_login_comment_action">برای استقاده از این بخش وارد بشو!</string>
     <string name="layout_must_login_watch">برای مشاهده کارتون وارد بشو!</string>
     <string name="layout_login_register_or_login">ورود/ثبت نام</string>
-
-
-    <!--purchase history-->
-    <string name="activity_purchase_history_title">تاریخچه خرید اشتراک</string>
-    <string name="activity_purchase_history_title_simple"><u>تاریخچه خرید اشتراک</u></string>
-    <string name="activity_purchase_history_not_found">هنوز اشتراکی نخریدی !</string>
     <string name="activity_purchase_from_date">" از تاریخ : "</string>
     <string name="activity_purchase_to_date">" تا تاریخ : "</string>
     <string name="activity_purchase_paid">"پرداخت شده : "</string>
-    <string name="activity_purchase_toman">" تومان "</string>
-    <string name="activity_purchase_discount_code">"کد تخفیف : "</string>
-    <string name="activity_purchase_payment_num">"شماره تراکنش : "</string>
-    <string name="activity_purchase_family_id">"شناسه خانواده : "</string>
-
-
+    <string name="server_error_layout_description">مشکلی پیش اومده، دوباره تلاش کن</string>
     <!--count down timer -->
     <string name="layout_count_down_timer_day">روز</string>
     <string name="layout_count_down_timer_hour">ساعت</string>
     <string name="layout_count_down_timer_minute">دقیقه</string>
     <string name="layout_count_down_timer_second">ثانیه</string>
     <string name="layout_count_down_timer_preview">-</string>
-
     <!--voice detection-->
     <string name="voice_detection_not_active">تشخیص صدا فعال نیست</string>
     <string name="voice_detection_video_name">اسم ویدیو رو بگو</string>
-
     <!--must login -->
     <string name="must_login_dialog_action">ورود / ثبت نام</string>
-    <string name="must_login_description">برای مشاهده کارتون لطفا وارد شو</string>
-
+    <!--challenge-->
+    <string name="challenge_is_not_active_item_text">تموم شده</string>
+    <string name="challenge_already_participated_text">قبلا در مسابقه شرکت کردی</string>
+    <string name="challenge_start_time_text">شمارش معکوس تا شروع مسابقه</string>
+    <string name="challenge_start_challenge_button_text">ورود به مسابقه</string>
+    <string name="challenge_announcement_date_title">اعلام برندگان:</string>
+    <string name="challenge_announcement_date_text" formatted="false">%s از طریق پیامک اطلاع‌رسانی می‌شه.</string>
+    <string name="challenge_end_date_text" formatted="false">پایان چالش : ساعت %s</string>
+    <string name="challenge_start_date_text" formatted="false">شروع چالش : ساعت %s</string>
+    <string name="challenge_announcement_winner_date_text" formatted="false">برنده های این مسابقه %s اعلام میشه.</string>
+    <string name="challenge_who_is_winner_title">میخوای بدونی کیا برنده شدن؟</string>
+    <string name="challenge_show_winner_list_button_text">مشاهده برنده‌ها</string>
+    <string name="challenge_reminder_sms_button_text">بعدی رو بهم خبر بده</string>
+    <string name="challenge_reminder_sms_text">اگر می‌خوای دوره بعدی رو از دست ندی، روی دکمه زیر کلیک کن تا چالش بعدی رو با پیامک بهت خبر بدیم.</string>
+    <string name="challenge_next_question_button_text">بعدی</string>
+    <string name="challenge_previous_question_button_text">قبلی</string>
+    <string name="challenge_register_question_button_text">ارسال نهایی</string>
+    <string name="challenge_submit_question_button_text">ارسال نهایی پاسخ‌ها</string>
+    <string name="challenge_question_input_hilt_text">نوشتن</string>
+    <string name="challenge_question_input_classic_type_hilt_text" formatted="false">کلمه %s</string>
+    <string name="challenge_submit_answer_dialog_text">مطمئنی می‌خوای جواب‌ها رو ارسال کنی؟</string>
+    <string name="challenge_submit_answer_success_text">پاسخ‌هات با موفقیت ثبت شد</string>
+    <string name="challenge_submit_answer_positive_button_text">مطمئنم</string>
+    <string name="challenge_back_to_last_state_positive_button_text">خارج میشم</string>
+    <string name="challenge_back_to_last_state_dialog_text">میخوای از مسابقه خارج بشی؟ \n اگر خارج بشی باید از اول به سوال‌ها پاسخ بدی</string>
+    <string name="challenge_negative_button_text">نه</string>
+    <string name="challenge_film_number_text" formatted="false">فیلم شماره %s</string>
+    <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
+    <string name="challenge_need_login_dialog_text">برای شرکت در چالش‌ها لطفا وارد ویدزی بشو</string>
+    <string name="challenge_need_login_button_text">وارد شدن</string>
+    <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
+    <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
+    <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
 
 </resources>

@@ -1,86 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <color name="primary_color">#FCB213</color>
     <color name="primary_color_dark">#D56872</color>
     <color name="color_accent">#3A54EA</color>
-    <color name="ripple_color">@color/black_transparent_20</color>
-    <color name="app_background_color">#F3F3F7</color>
-
     <color name="primaryText">#2E005E</color>
     <color name="secondaryText">@color/gray400</color>
     <color name="transparent">#00000000</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="shadow">@color/black_transparent_30</color>
-
-
     <!--toaster-->
-
-    <color name="toaster_background_color">#F04438</color>
+    <color name="toaster_background_color">@color/color_error_red</color>
     <color name="toaster_border_color">#ffffff</color>
-
     <!--    dialogs-->
     <color name="dialog_back_color">@color/black_transparent_50</color>
     <color name="dialog_bg_color">#801679EF</color>
     <color name="dialog_bg_color_light">#b08A1AFB</color>
     <color name="dialog_bg_color_light_setting">#8A1AFB</color>
     <color name="dialog_stroke_color">#FFFFFF</color>
-
-
     <!--    buttons-->
-    <color name="button_primary_color">#FFC738</color>
+    <color name="button_primary_color">@color/secondary_color_yellow_500</color>
     <color name="button_green_color">#6EC622</color>
-    <color name="button_primary_text_color">#2E005E</color>
+    <color name="button_primary_text_color">@color/primaryText</color>
     <color name="switch_button_grey">#C3C3C3</color>
-
     <!--player-->
     <color name="player_played_seek_bar">#FF2D3A</color>
-
-
     <!--    Home-->
     <color name="home_search_box_bg">#0075FF</color>
     <color name="home_main_menu_bg">#711CFD</color>
     <color name="scroll_bar_track">#9900057C</color>
-
     <!--subscription-->
     <color name="subscription_bg_purple">#A145FF</color>
-    <color name="subscription_bg_blue">#2FBEFC</color>
-    <color name="subscription_bg_green">#70CA50</color>
-    <color name="subscription_bg_yellow">#F3C728</color>
-    <color name="subscription_bg_red">#F20D6D</color>
     <color name="subscription_plan_bg_yellow">#F2B745</color>
     <color name="subscription_plan_bg_pink">#FC54B9</color>
     <color name="subscription_plan_bg_blue">#20B5CC</color>
-
-
-
-
     <!--    EditProfile-->
     <color name="fields_bg">#8C38E0</color>
-    <color name="edit_profile_age_selected">#FFC738</color>
-    <color name="edit_profile_divider">#9B38FF</color>
-
-    <color name="avatars_dialog_pager_bg">#5047B8</color>
-
     <!--    SearchBox-->
     <color name="search_box_bg">#3893FF</color>
-
     <!--    Collection-->
     <color name="collection_age_range_cyan">#17EECD</color>
     <color name="collection_age_range_pink">#FF75C4</color>
     <color name="collection_age_range_purple">#B43BFF</color>
-    <color name="collection_age_range_yellow">#FFC738</color>
-
-
+    <color name="collection_age_range_yellow">@color/secondary_color_yellow_500</color>
     <!--  Download Activity  -->
-    <color name="download_item_bg">#FFFFFF</color>
+    <color name="download_item_bg">@color/dialog_stroke_color</color>
     <color name="download_progress_color">#36A9E1</color>
-
-    <!--*** Default material pallet ****-->
-
     <!--Black Transparent-->
-    <color name="black_transparent_90">#E6000000</color>
     <color name="black_transparent_80">#cc000000</color>
     <color name="black_transparent_60">#99000000</color>
     <color name="black_transparent_50">#80000000</color>
@@ -88,148 +54,40 @@
     <color name="black_transparent_30">#4D000000</color>
     <color name="black_transparent_20">#33000000</color>
     <color name="black_transparent_10">#1A000000</color>
-
     <!--White Transparent-->
     <color name="white_transparent_80">#CCFFFFFF</color>
     <color name="white_transparent_60">#99FFFFFF</color>
-    <color name="white_transparent_50">#80FFFFFF</color>
-    <color name="white_transparent_40">#66FFFFFF</color>
     <color name="white_transparent_30">#4DFFFFFF</color>
-    <color name="white_transparent_20">#33FFFFFF</color>
     <color name="white_transparent_10">#1AFFFFFF</color>
-
     <!--Purple Transparent-->
     <color name="purple_transparent_40">#996126C1</color>
-
-
     <!--Gray-->
-    <color name="gray900">#212121</color>
-    <color name="gray800">#424242</color>
     <color name="gray700">#616161</color>
-    <color name="gray650">#707070</color>
     <color name="gray600">#757575</color>
-    <color name="gray550">#949495</color>
-    <color name="gray500">#9E9E9E</color>
     <color name="gray400">#BDBDBD</color>
-    <color name="gray300">#E0E0E0</color>
     <color name="gray200">#EEEEEE</color>
-    <color name="gray100">#F5F5F5</color>
-    <color name="gray50">#FAFAFA</color>
-
-    <!--Cyan-->
-    <color name="cyan_300">#4DD0E1</color>
-    <color name="cyan_500">#00BCD4</color>
-    <color name="cyan_700">#0097A7</color>
-    <color name="cyan_900">#006064</color>
-
-    <!--Light Blue-->
-    <color name="light_blue_300">#4FC3F7</color>
-    <color name="light_blue_500">#03A9F4</color>
-    <color name="light_blue_700">#0288D1</color>
-    <color name="light_blue_900">#01579B</color>
-
-
-    <!--Blue-->
-    <color name="blue_300">#64B5F6</color>
-    <color name="blue_500">#2196F3</color>
-    <color name="blue_700">#1976D2</color>
-    <color name="blue_900">#0D47A1</color>
-
-    <!--Indigo-->
-    <color name="indigo_300">#7986CB</color>
-    <color name="indigo_500">#3F51B5</color>
-    <color name="indigo_700">#303F9F</color>
-    <color name="indigo_900">#1A237E</color>
-
+    <color name="gray_disable">#9EA2AE</color>
     <!--Purple-->
     <color name="purple_100">#B374BD</color>
-    <color name="purple_300">#BA68C8</color>
     <color name="purple_500">#9C27B0</color>
-    <color name="purple_700">#7B1FA2</color>
     <color name="purple_900">#4A148C</color>
-
-    <!--Deep Purple-->
-    <color name="deep_purple_300">#9575CD</color>
-    <color name="deep_purple_500">#673AB7</color>
-    <color name="deep_purple_700">#512DA8</color>
-    <color name="deep_purple_900">#311B92</color>
-
-    <!--Lime-->
-    <color name="lime_300">#DCE775</color>
-    <color name="lime_500">#CDDC39</color>
-    <color name="lime_700">#AFB42B</color>
-    <color name="lime_900">#827717</color>
-
-    <!--Light Green-->
-    <color name="light_green_300">#AED581</color>
-    <color name="light_green_500">#8BC34A</color>
-    <color name="light_green_700">#689F38</color>
-    <color name="light_green_900">#33691E</color>
-
     <!--Green-->
-    <color name="green_100">#ADC9AF</color>
     <color name="green_300">#81C784</color>
     <color name="green_500">#4CAF50</color>
     <color name="green_700">#388E3C</color>
-    <color name="green_900">#1B5E20</color>
-
-    <!--Teal-->
-    <color name="teal_300">#4DB6AC</color>
-    <color name="teal_500">#009688</color>
-    <color name="teal_700">#00796B</color>
-    <color name="teal_900">#004D40</color>
-
     <!--Yellow-->
     <color name="yellow_300">#FFF176</color>
     <color name="yellow_500">#FFEB3B</color>
-    <color name="yellow_700">#FBC02D</color>
-    <color name="yellow_900">#F57F17</color>
-
-    <!--Amber-->
-    <color name="amber_300">#FFD54F</color>
-    <color name="amber_500">#FFC107</color>
-    <color name="amber_700">#FFA000</color>
-    <color name="amber_900">#FF6F00</color>
-
     <!--Orange-->
-    <color name="orange_300">#FFB74D</color>
     <color name="orange_500">#FF9800</color>
-    <color name="orange_700">#F57C00</color>
-    <color name="orange_900">#E65100</color>
-
-    <!--Deep Orange-->
-    <color name="deep_orange_300">#FF8A65</color>
-    <color name="deep_orange_500">#FF5722</color>
-    <color name="deep_orange_700">#E64A19</color>
-    <color name="deep_orange_900">#BF360C</color>
-
     <!--Red-->
-    <color name="red_300">#e57373</color>
     <color name="red_500">#f44336</color>
-    <color name="red_700">#d32f2f</color>
     <color name="red_900">#b71c1c</color>
-
     <!--Pink-->
     <color name="pink_300">#F06292</color>
-    <color name="pink_500">#E91E63</color>
-    <color name="pink_700">#C2185B</color>
-    <color name="pink_900">#880E4F</color>
-
     <!--Blue Gray-->
-    <color name="blue_gray_300">#90A4AE</color>
-    <color name="blue_gray_500">#607D8B</color>
-    <color name="blue_gray_700">#455A64</color>
-    <color name="blue_gray_900">#263238</color>
-
-    <color name="bg_profile_avatar">#f1f1f5</color>
-    <color name="row_fav_game_card_border">#FFCD2B</color>
-    <color name="row_fav_game_card_shadow">#FF8B17</color>
-
-    <color name="profile_price_text">#6e6e6e</color>
-    <color name="about_us_desc_text">#7e7e7e</color>
     <color name="home_main_menu_end">#48B2FF</color>
     <color name="home_main_menu_start">#4417C2</color>
-
     <!--design language-->
     <color name="primary_color_purple_500">#6126C1</color>
     <color name="primary_color_purple_600">#491D91</color>
@@ -240,19 +98,14 @@
     <color name="primary_color_purple_200">#A37AE5</color>
     <color name="primary_color_purple_25">#E8DEF8</color>
     <color name="primary_color_purple_50">#D1BCF2</color>
+    <color name="primary_color_purple_100">#BA9BEB</color>
     <color name="primary_color_blue_500">#302FED</color>
     <color name="secondary_color_yellow_500">#FFC738</color>
     <color name="warning_color_yellow">#D8EB00</color>
     <color name="secondary_color_yellow_50">#FBF5D8</color>
     <color name="color_orange_50">#FFEDD7</color>
-    <color name="color_white_25_percent">#E8DEF8</color>
+    <color name="color_white_25_percent">@color/primary_color_purple_25</color>
     <color name="color_error_red">#F04438</color>
+    <color name="color_success_green">#12B76A</color>
     <color name="secondary_transparent_50">#80FFC738</color>
-
-
-
-
-
-
-
 </resources>

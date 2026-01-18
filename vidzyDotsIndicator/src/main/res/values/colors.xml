@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="dot_unselected">#BA9BEB</color>
+    <color name="dot_selected">#E8DEF8</color>
+
+</resources>

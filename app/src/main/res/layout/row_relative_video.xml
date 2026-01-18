@@ -40,7 +40,7 @@
 
             <TextView
                 android:id="@+id/txtTitle"
-                style="@style/Text.White"
+                style="@style/Text.White.XNormal.Right"
                 selectable="@{true}"
                 android:layout_width="0dp"
                 android:layout_alignRight="@+id/videoLockParent"
@@ -52,11 +52,9 @@
                 android:layout_marginBottom="@dimen/margin_padding_tiny"
                 android:elevation="2dp"
                 android:ellipsize="marquee"
-                android:gravity="right"
                 android:marqueeRepeatLimit="5"
                 android:singleLine="true"
                 android:text="@{video.title}"
-                android:textSize="@dimen/text_size_xNormal"
                 app:layout_constraintBottom_toBottomOf="@id/videoLockParent"
                 app:layout_constraintRight_toRightOf="@id/videoLockParent"
                 tools:text="خوک صورتی" />

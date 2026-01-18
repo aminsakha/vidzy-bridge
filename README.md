@@ -1,24 +1,86 @@
-# Vidzy📽
-ویدزی سرزمین کارتون‌ها و انیمیشن‌ها و فیلم‌ها و سریال‌های جذاب مخصوص بچه‌هاست! اینجا کسی حوصله‌ش سر نمیره و همه حسابی بهشون خوش میگذره. پس بزن بریم!
+
+
+## 🔗 راهنمای لینک‌دهی Vidzy
+
+برای هدایت کاربر به بخش‌های مختلف Vidzy، از لینک‌های زیر استفاده کنید.  
+کافی است به‌جای `{entityId}` یا `{tag}` مقدار درست را قرار دهید.
 
 ---
 
-## DeepLink:
-برای استفاده از دیپ لینک میتوانید از راهنمای زیر استفاده کنید
+## ✅ لینک های پیشنهادی
+**(برای SMS، بنر، کمپین)**
 
+### 📌 Base URL
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=
+```
 
+### 🎬 باز کردن فیلم
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films/{entityId}
+```
 
-- ==**Direct:**==
-  *Open a video*: <https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/films/[entityId]>
-  *Open a season*: <https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/episodes/[entityId]>
-  *Open a serial*: <https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/[entityId]>
-  *Open subscription page(or a subscription)*: <https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/users/subscription/[entityId]>
-  *Open tag videos*: <https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/tag-data/[tag]>
+### 📺 باز کردن سریال
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/seasons/{entityId}
+```
 
-- ==**Podbox:**==
-  *Open a video*: vidzy://web.vidzy.ir/films/[entityId]
-  *Open a season*: vidzy://web.vidzy.ir/episodes/[entityId]
-  *Open a serial*: vidzy://web.vidzy.ir/seasons/[entityId]
-  *Open subscription page(or a subscription)*: vidzy://web.vidzy.ir/users/subscription/[entityId]
-  *Open tag videos*: vidzy://web.vidzy.ir/tag-data/[tag]
+### 📂 باز کردن فصل یا اپیزود
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/episodes/{entityId}
+```
+
+### 🧾 صفحه اشتراک یا پلن
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/users/subscription/{entityId}
+```
+
+### 🏷 لیست محتوا بر اساس تگ
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/tag-data/{tag}
+```
+
 ---
+
+## ⚙️ دیپ‌لینک داخلی اپ
+**(فقط برای استفاده داخل اپ)**
+
+> ⚠️ این لینک‌ها برای SMS و مارکتینگ استفاده نشوند.
+
+### 📌 Base URL
+```text
+vidzy://web.vidzy.ir
+```
+
+### 🎬 فیلم
+```text
+vidzy://web.vidzy.ir/films/{entityId}
+```
+
+### 📺 سریال
+```text
+vidzy://web.vidzy.ir/seasons/{entityId}
+```
+
+### 📂 فصل یا اپیزود
+```text
+vidzy://web.vidzy.ir/episodes/{entityId}
+```
+
+### 🧾 اشتراک
+```text
+vidzy://web.vidzy.ir/users/subscription/{entityId}
+```
+
+### 🏷 تگ
+```text
+vidzy://web.vidzy.ir/tag-data/{tag}
+```
+
+---
+
+## ℹ️ نکته مهم
+
+- `{entityId}` عدد است (از تیم محتوا بگیرید)
+- `{tag}` نام انگلیسی تگ است
+- برای کمپین‌ها **همیشه** از لینک‌های بخش اول استفاده کنید

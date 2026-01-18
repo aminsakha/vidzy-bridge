@@ -1,6 +1,7 @@
 package ir.vidzy.app.view.dialog
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
@@ -21,12 +22,23 @@ object DialogManager {
     }
 
     fun showConfirmationDialog(
-        context: Context?, message: String, onPositive: () -> Unit, onNegative: () -> Unit
+        context: Context?,
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        @StringRes negativeButtonTextRes: Int? = null,
+        onPositive: () -> Unit,
+        onNegative: () -> Unit,
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialog().setValues(message, onPositive, onNegative),
+                ConfirmationDialog().setValues(
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    negativeButtonTextRes = negativeButtonTextRes,
+                    onPositive = onPositive,
+                    onNegative = onNegative
+                ),
                 "ConfirmationDialogFragment"
             )
         }
@@ -45,12 +57,21 @@ object DialogManager {
     }
 
     fun showInformationDialog(
-        context: Context?, message: String, onPositive: () -> Unit
+        context: Context?,
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        onDismiss: (() -> Unit)? = null,
+        onPositive: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                InformationDialog().setValues(message, onPositive),
+                InformationDialog().setValues(
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    onDismiss = onDismiss,
+                    onPositive = onPositive
+                ),
                 "InformationDialogFragment"
             )
         }
@@ -211,20 +232,16 @@ object DialogManager {
 
     fun showProfileMoreOptions(
         context: Context,
-        onSettingClick: () -> Unit,
         onLogOutClick: () -> Unit,
         onAboutUsClick: () -> Unit,
-        onPrivacyClick: () -> Unit,
-        onCloseClick: () -> Unit
+        onPrivacyClick: () -> Unit
     ) {
         showDialogFragment(
             context,
             ProfileMoreOptionDialog().setValues(
-                onSettingClick,
                 onLogOutClick,
                 onAboutUsClick,
-                onPrivacyClick,
-                onCloseClick
+                onPrivacyClick
             ),
             "showProfileMoreOptions"
         )

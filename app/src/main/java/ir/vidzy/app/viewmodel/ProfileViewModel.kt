@@ -2,6 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import UiState
 import android.content.Context
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
@@ -9,21 +10,26 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.base.Error.EmptyResult
+import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
+import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,7 +43,9 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val baseRepositoryUseCase: BaseRepositoryUseCase,
@@ -51,11 +59,11 @@ class ProfileViewModel @Inject constructor(
     val favouritesVideos: MutableLiveData<MutableList<Video>> = MutableLiveData()
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
-    val subscriptionTimeEnds: MutableLiveData<Long> = MutableLiveData()
 
-    val remainTimer: MutableLiveData<TimerModel> = MutableLiveData()
-
-    val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
+    val remainTimerModel: MutableLiveData<TimerModel> = MutableLiveData()
+    private val _subscriptionState =
+        MutableLiveData<UiState<PurchasedSubscriptionModel>>(UiState.NotLoading)
+    val subscriptionState: LiveData<UiState<PurchasedSubscriptionModel>> = _subscriptionState
 
 
     var authorizedChildrenList: List<UserModel> = emptyList()
@@ -76,6 +84,9 @@ class ProfileViewModel @Inject constructor(
         pageState.value = profileState
     }
 
+    private var subscriptionTimerJob: Job? = null
+
+
 
     init {
         enterProfilePage()
@@ -86,17 +97,13 @@ class ProfileViewModel @Inject constructor(
 
     fun getChildProfile() {
         // no need to update from remote because updated in home page
-        profileRepositoryUseCase.getChildProfile(false).onEach { result ->
-            when (result) {
-                is Result.Success -> {
-                    loggedInChildProfile.value = result.data.toPresentation()
-                    handlePageStateBaseOnProfileData(result.data.toPresentation())
-                }
-
-                is Result.Error -> {
-                    setPageState(ProfileState.NOT_LOGIN)
-                }
+        getUserProfileUseCase().onEach { result ->
+            if (result == null) {
+                setPageState(ProfileState.NOT_LOGIN)
+                return@onEach
             }
+            loggedInChildProfile.value = result.toPresentation()
+            handlePageStateBaseOnProfileData(result.toPresentation())
         }.launchIn(viewModelScope)
     }
 
@@ -136,7 +143,7 @@ class ProfileViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error == EmptyResult)
+                    if (result.error == Error.EmptyResult)
                         favouritesVideos.value = arrayListOf()
                 }
             }
@@ -144,23 +151,22 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun removeFromFavourites(entityId: Long, postId: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            withContext(Dispatchers.Main) { startLoading() }
+        viewModelScope.launch {
+            startLoading()
             when (val result =
                 favouriteRepositoryUseCase.removeFromFavourites(
                     entityId,
                     postId
                 )
-                    .also { withContext(Dispatchers.Main) { stopLoading() } }) {
+                    .also { stopLoading() }) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCase.deleteFav(postId)
-                    // delete
                     messageEvent.postValue(MessageEvent(textRes = R.string.video_remove_from_favourite))
-
                     getFavourites()
                 }
 
-                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
+                is Result.Error -> {
+                    handleError(result.error)
+                }
             }
         }
     }
@@ -202,27 +208,35 @@ class ProfileViewModel @Inject constructor(
         _childrenState.value = UiState.Loading
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.getAuthorizedChildren(isLoginProcess = false)) {
+                getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
                     _childrenState.value =
-                        UiState.Data(result.data.map { dependentUser -> dependentUser.toPresentation() })
+                        UiState.Data(
+                            result.data
+                                .map { dependentUser -> dependentUser.toPresentation() }
+                                .filter { it.ssoId != getChildSsoId() }
+                        )
                 }
 
                 is Result.Error -> {
-                    _childrenState.value = UiState.Error(result.error)
+                    if (result.error == Error.EmptyResult)
+                        messageEvent.value =
+                            MessageEvent(textRes = R.string.activity_profile_empty_authorized_child)
+                    else
+                        _childrenState.value = UiState.Error(result.error)
                 }
             }
         }
     }
 
-
     fun switchAuthorizedChild(ssoId: Long) {
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.switchAuthorizedChild( ssoId, deviceId)
+            when (val result = authRepositoryUseCase.switchAuthorizedChild(ssoId, deviceId)
                 .also { setPageState(ProfileState.NOT_LOADING) }) {
                 is Result.Success -> {
                     getChildProfile()
+                    childSwitchedSuccessfulEvent()
                     userSwitched.value = true
                 }
 
@@ -233,7 +247,6 @@ class ProfileViewModel @Inject constructor(
 
         }
     }
-
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
@@ -297,63 +310,48 @@ class ProfileViewModel @Inject constructor(
      */
 
     fun updateActiveSubscriptionStatus() {
-        viewModelScope.launch {
-            getLastActiveSubscriptionOfUserRemainedTime()
-            getSubscriptionTimeEnds()
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
-            getSubscriptionTimeEnds()
-        }
-    }
+        subscriptionRepositoryUseCase.getActiveSubscriptionOfUser(needUpdate = true)
+            .onEach { result ->
+                when (result) {
+                    is Result.Success -> {
+                        _subscriptionState.value = UiState.Data(result.data.toPresentation())
+                        startSubscriptionTimer(result.data.remained / 1000)
+                    }
 
-    private fun getLastActiveSubscriptionOfUserRemainedTime() {
-        viewModelScope.launch {
-            when (val result =
-                subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo()) {
-                is Result.Success -> {
-                    val purchasedSubscription = result.data
-                    calculateSubscriptionTimer(purchasedSubscription.remained / 1000)
-                    purchasedSubscriptionName.value = purchasedSubscription.name
+                    is Result.Error -> {
+                        _subscriptionState.value = UiState.Error(result.error)
+                    }
                 }
-
-                else -> {
-
-                }
-            }
-        }
+            }.launchIn(viewModelScope)
     }
-
-    private fun getSubscriptionTimeEnds() {
-        subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
-    }
-
-    fun isZypodCollaborationSubscription() =
-        subscriptionRepositoryUseCase.isZypodCollaborationSubscription()
-
-
-    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.hasSubscription()
 
     fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
 
     /**
      * Timer calculator
      */
-    private fun calculateSubscriptionTimer(seconds: Long) {
-        val day = TimeUnit.SECONDS.toDays(seconds).toInt()
-        val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
-        val minute =
-            TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
-        val second =
-            TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        remainTimer.value = TimerModel(day, hours, minute, second)
-    }
 
-    fun decreaseRemainingTimer() {
-        val decreasedRemainingTimeSeconds = remainTimer.value?.getTimeSec()?.minus(1)
-        decreasedRemainingTimeSeconds?.let {
-            calculateSubscriptionTimer(decreasedRemainingTimeSeconds)
+    private fun startSubscriptionTimer(seconds: Long) {
+        subscriptionTimerJob?.cancel()
+
+        subscriptionTimerJob =viewModelScope.launch {
+            var remaining = seconds
+            while (remaining >= 0) {
+                Logger.d("TimerModel", "TimerModel is : $remaining")
+                val day = TimeUnit.SECONDS.toDays(remaining).toInt()
+                val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
+                val minute =
+                    TimeUnit.SECONDS.toMinutes(remaining) - TimeUnit.SECONDS.toHours(remaining) * 60
+                val second =
+                    TimeUnit.SECONDS.toSeconds(remaining) - TimeUnit.SECONDS.toMinutes(remaining) * 60
+                remainTimerModel.value = TimerModel(day, hours, minute, second)
+
+                delay(1000)
+                remaining--
+            }
         }
-
     }
+
 
     /**
      * event
@@ -367,17 +365,16 @@ class ProfileViewModel @Inject constructor(
         eventManager.openSubscriptionFromProfilePage()
     }
 
-    fun sendClickOnSetting() {
-        eventManager.clickOnSettingIconProfilePage()
-    }
-
-    fun sendClickOnSettingParent() {
-        eventManager.clickOnParentSettingIconProfilePage()
-    }
-
-
     fun clickOnMenuProfileEvent() {
         eventManager.clickOnMenuProfileEvent()
+    }
+
+    fun clickOnSwitchAccountEvent() {
+        eventManager.clickOnSwitchAccount()
+    }
+
+    fun childSwitchedSuccessfulEvent() {
+        eventManager.childSwitchedSuccessful()
     }
 
 

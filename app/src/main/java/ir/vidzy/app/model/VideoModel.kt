@@ -5,9 +5,12 @@ import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
 import ir.vidzy.domain.model.ProductType
 import kotlinx.parcelize.Parcelize
 
-/**
- * Could be a season's episode or a film
- */
+enum class DownloadState(val value: Int) {
+    DOWNLOAD_COMPLETED(0),
+    IS_DOWNLOADING(1),
+    IS_PAUSED(2),
+    HAS_ERROR(3)
+}
 
 @Parcelize
 data class VideoModel(
@@ -17,17 +20,18 @@ data class VideoModel(
     val title: String,
     val image: String?,
     var videoHash: String?,
-    val price: Int,
     var isFaved: Boolean,
     val ageRange: Int?,
     val publishYear: Long?,
     val order: Long,
     val duration: Int?,
-    var offlineUrl: String?,
-    val description:String?
+    val description:String?,
+    var downloadLink: String?,
+    val downloadState: DownloadState?,
+    var downloadedBytes: Long? = 0,
+    val size: Long? = 0,
+    var downloadId: Int? = 0
 ) : Parcelable {
-
-    fun isPremium(): Boolean = price > 0
 
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
@@ -40,8 +44,6 @@ data class VideoModel(
 
     fun isSerial(): Boolean = type == ProductType.Serial
 
-    fun isEpisodeOrSeason() = type == ProductType.Season || type == ProductType.Episode
-
     fun getVideoName(): String = title.substringBefore("فصل").replace("-", " ")
 
     fun getVideoDetail(): String = title.keepSubstringAfterDelimiter("فصل").replace("-", " ")
@@ -52,4 +54,3 @@ data class VideoModel(
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)
 
-class VideoErrorModel(val errorMessage: String, val errorCode: Int)

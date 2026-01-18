@@ -9,8 +9,8 @@ data class Subscription(
     val price: Int,
     val taxRate: Float,
     val seconds: Long,
-    val cafeBazarProductId: String = "",
-    val myketProductId: String = "",
+    val cafeBazarProductId: String? = "",
+    val myketProductId: String? = "",
     val imageHash: String?,
     val beforeDiscountPrice: Int
 )
@@ -35,9 +35,7 @@ data class SubscriptionRequest(
     val seconds: Long,
     val paymentURL: String?,
     val purchaseBazaarToken: String = ""
-) {
-    fun isConfirmed(): Boolean = status == "SUBSCRIPTION_CONFIRM"
-}
+)
 
 
 data class UsageSubscriptionStatus(
@@ -46,45 +44,7 @@ data class UsageSubscriptionStatus(
 )
 
 data class PurchasedSubscription(
-    val status: String,
+    val isConfirm: Boolean,
     val remained: Long,
     val name: String
-)
-
-
-data class PurchaseHistory(
-    val id: Long,
-    val plan: Purchase,
-    val status: String,
-    val fromDate: Long,
-    val toDate: Long,
-    val invoiceInfo: InvoiceInfo?,
-    val parentSsoId: Long
-)
-
-data class Purchase(
-    val id: Long,
-    val productId: Long,
-    val periodTypeCode: String,
-    val periodCount: Int,
-    val name: String,
-    val price: Int,
-    val taxRate: Float,
-    val cafeBazarProductId: String?,
-    val myketProductId: String?,
-    val imageHash: String?,
-    val description: String?
-)
-
-data class InvoiceInfo(
-    val invoiceId: Long,
-    val paymentBillNumber: String,
-    val paymentDate: Long,
-    val totalAmount: Long,
-    val payableAmount: Long,
-    val totalAmountWithoutDiscount: Long,
-    val payed: Boolean,
-    val canceled: Boolean,
-    val voucherHash: String?,
-    val canceledDate: Long?
 )

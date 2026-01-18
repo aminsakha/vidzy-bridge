@@ -62,13 +62,15 @@ class SplashActivity : BaseActivity() {
         viewModel.sendDeviceTypeEvent(getUserDeviceType().name)
 
         lifecycleScope.launch {
-            MusicManager.getInstance().playSplashSound(this@SplashActivity)
+            if (!viewModel.isBackgroundMusicMuted()) {
+                MusicManager.getInstance().playSplashSound(this@SplashActivity)
+            }
 
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.txtVersions)
 
             viewModel.startFinishTimer()
-            delay(6000)
+            delay(5000)
             MusicManager.getInstance().stopSplashSound()
             startMainActivityFromSplash()
         }

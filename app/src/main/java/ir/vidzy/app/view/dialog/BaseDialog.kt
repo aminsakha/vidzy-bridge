@@ -73,7 +73,6 @@ open class BaseDialog : DialogFragment() {
         try {
             dialog?.let {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-//                it.window?.getAttributes().windowAnimations = R.style.DialogAnimation
             }
 
         } catch (e: Exception) {
@@ -92,7 +91,7 @@ open class BaseDialog : DialogFragment() {
             dialog?.let {
                 it.window?.setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    (resources.displayMetrics.heightPixels * 0.99).toInt()
+                    ViewGroup.LayoutParams.MATCH_PARENT
                 )
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                 it.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))

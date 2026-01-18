@@ -61,7 +61,7 @@
         android:paddingLeft="@dimen/margin_padding_large"
         android:paddingTop="@dimen/margin_padding_tiny"
         android:paddingBottom="@dimen/margin_padding_tiny"
-        android:text="تماشا"
+        android:text="@string/home_banner_watch"
         app:layout_constraintBottom_toBottomOf="@id/playBannerIcon"
         app:layout_constraintLeft_toLeftOf="@id/bannersList"
         app:layout_constraintTop_toTopOf="@id/playBannerIcon" />

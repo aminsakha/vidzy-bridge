@@ -17,24 +17,12 @@ class FavouriteRepositoryUseCase @Inject constructor(private val iFavouriteRepos
 
     suspend fun removeFromFavourites(entityId: Long, postId: Long) =
         iFavouriteRepository.removeFromFavourites(entityId, postId)
-
-    fun getFavouritesFromServerAndSaveInDb () = iFavouriteRepository.getFavouritesFromServerAndSaveInDb()
-
     /**
      * Room database
      */
 
-    suspend fun insertFav(postId: Long) = iFavouriteRepository.insertFav(postId)
-
-    suspend fun deleteFav(postId: Long) = iFavouriteRepository.deleteFav(postId)
-
-    suspend fun insertAllFav(postIds: List<Long>) = iFavouriteRepository.insertAllFav(postIds)
-
-    suspend fun getAllFavFromDb() = iFavouriteRepository.getAllFavFromDb()
-
     suspend fun isFav(postId: Long) = iFavouriteRepository.isFav(postId)
 
-    suspend fun deleteAllFav() = iFavouriteRepository.deleteAllFav()
 
 
 }

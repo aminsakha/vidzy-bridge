@@ -1,11 +1,11 @@
 package ir.vidzy.app.view.widget
 
 import androidx.recyclerview.widget.DiffUtil
-import ir.vidzy.domain.model.Video
+import ir.vidzy.app.model.VideoModel
 
 class DownloadDiffCallBack(
-    private val oldEmployeeList: List<Video>,
-    private val newEmployeeList: List<Video>
+    private val oldEmployeeList: List<VideoModel>,
+    private val newEmployeeList: List<VideoModel>
 ) :
     DiffUtil.Callback() {
 

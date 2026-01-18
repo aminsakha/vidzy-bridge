@@ -51,13 +51,11 @@
 
             <TextView
                 android:id="@+id/serialTitleTextView"
-                style="@style/Text.White.Bold"
+                style="@style/Text.White.Bold.Header"
                 android:layout_width="wrap_content"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:layout_marginRight="@dimen/margin_padding_normal"
-                android:gravity="center"
-                android:text="باب اسفنجی"
-                android:textSize="@dimen/text_size_header"
+                tools:text="باب اسفنجی"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/serialImageView" />
 
@@ -98,13 +96,12 @@
 
             <TextView
                 android:id="@+id/serialDescriptionTextView"
-                style="@style/Text.White"
+                style="@style/Text.White.Right"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/margin_padding_small"
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:ellipsize="end"
-                android:gravity="right"
                 android:justificationMode="inter_word"
                 android:maxLines="6"
                 app:layout_constraintLeft_toLeftOf="parent"
@@ -120,7 +117,7 @@
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:background="@drawable/bg_season_count_purple"
                 android:padding="@dimen/margin_padding_tiny"
-                android:text="تعداد فصل : "
+                android:text="@string/serial_page_season_count"
                 app:layout_constraintRight_toRightOf="@id/serialTitleTextView"
                 app:layout_constraintTop_toBottomOf="@id/serialDescriptionTextView" />
 
@@ -132,7 +129,7 @@
                 android:layout_marginTop="@dimen/margin_padding_small"
                 android:background="@drawable/bg_age_rage_text_view_yellow"
                 android:padding="@dimen/margin_padding_tiny"
-                android:text="+ 12 "
+                tools:text="+ 12 "
                 app:layout_constraintRight_toRightOf="@id/serialTitleTextView"
                 app:layout_constraintTop_toBottomOf="@id/serialCountTextView" />
 

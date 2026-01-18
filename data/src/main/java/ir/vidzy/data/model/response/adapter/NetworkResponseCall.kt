@@ -1,6 +1,6 @@
 package ir.vidzy.data.model.response.adapter
 
-import com.example.checkconnectivity.CheckConnectivityModule
+import ir.vidzy.data.util.CheckConnectivityModule
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.Timeout
@@ -8,7 +8,6 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Converter
 import retrofit2.Response
-import java.io.IOException
 import java.net.HttpURLConnection
 
 internal class NetworkResponseCall<S : Any, E : Any>(

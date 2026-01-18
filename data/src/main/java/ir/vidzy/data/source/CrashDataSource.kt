@@ -2,7 +2,7 @@ package ir.vidzy.data.source
 
 import ir.vidzy.data.api.CrashApiService
 import ir.vidzy.data.db.dao.UserDAO
-import ir.vidzy.data.model.body.CrashReportBody
+import ir.vidzy.data.model.body.CrashReportBodyDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -24,7 +24,7 @@ class CrashDataSource @Inject constructor(
         deviceBrand: String?
     ): Result<Unit> {
         return when (crashApiService.reportCrash(
-            CrashReportBody(
+            CrashReportBodyDto(
                 title = title,
                 body = stacktrace,
                 appVersion = appVersion,

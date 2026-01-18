@@ -16,11 +16,11 @@ data class Home(
     val order: Long,
     val ageRange: Int?,
     val publishYear: Long?,
-
     ) : Product()
 
 data class HomeGroup(
     val title: String,
+    val englishTagName: String,
     val categoryImageHash: String?,
     val items: List<Home>,
     val type: HomeProductType

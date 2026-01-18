@@ -5,10 +5,6 @@ import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import kotlinx.parcelize.Parcelize
 
-/**
- * Could be a season's episode or a film
- */
-
 @Parcelize
 data class HomeModel(
     val entityId: Long,
@@ -26,37 +22,37 @@ data class HomeModel(
     val ageRange: Int?,
     val publishYear: Long?,
     val description: String?
-) : Parcelable {
-
-
-    fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
-
-    fun isSeason(): Boolean = type == ProductType.Season
-
-    fun isSerial(): Boolean = type == ProductType.Serial
-
-}
+) : Parcelable
 
 data class HomeGroupModel(
     val title: String,
+    val englishTagName: String,
     val categoryImageHash: String?,
     val items: MutableList<HomeModel>,
     val type: HomeProductType
 ) {
 
-    fun isBannerGroup(): Boolean = type == HomeProductType.Banners
+    private fun hasItems() = items.isNotEmpty()
 
     fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
-
-    fun isFilmOrSerialGroup(): Boolean =
-        type == HomeProductType.Films || type == HomeProductType.Serials
 
     fun isFilmGroup() = type == HomeProductType.Films
 
     fun isSerialGroup() = type == HomeProductType.Serials
 
+    fun isBannerGroup() = type == HomeProductType.Banners
 
+    fun isOtherGroup() = type == HomeProductType.Others
+
+    fun showMoreTags(): List<String> =
+        englishTagName.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
+
+    fun supportsShowMore(): Boolean = when {
+        !hasItems() -> false
+        isCharacterGroup() -> false
+        isBannerGroup() -> false
+        isFilmGroup() || isSerialGroup() -> true
+        isOtherGroup() -> showMoreTags().isNotEmpty()
+        else -> false
+    }
 }
-
-
-class HomeErrorModel(val errorMessage: String, val errorCode: Int)

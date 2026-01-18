@@ -15,19 +15,8 @@ data class Video(
     val publishYear: Long?,
     val order: Long,
     val duration: Int?,
-    val downloadState: DownloadState?,
-    var downloadedBytes: Long? = 0,
-    val size: Long? = 0,
-    var downloadLink: String? = null,
-    val phoneNumber: String? = null,
-    val downloadId: Int = 0
-) : Product(), java.io.Serializable
+) : Product(), java.io.Serializable {
 
-enum class DownloadState(val value: Int) {
-    DOWNLOAD_COMPLETED(0),
-    IS_DOWNLOADING(1),
-    IS_PAUSED(2),
-    HAS_ERROR(3)
 }
 
 

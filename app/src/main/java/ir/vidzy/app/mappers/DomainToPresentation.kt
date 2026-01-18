@@ -2,9 +2,51 @@ package ir.vidzy.app.mappers
 
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Status
-import ir.vidzy.app.model.*
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.model.ActivityInfoModel
+import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeQuestionModel
+import ir.vidzy.app.model.CharacterModel
+import ir.vidzy.app.model.ConfigModel
+import ir.vidzy.app.model.DownloadState
+import ir.vidzy.app.model.FilmBannerModel
+import ir.vidzy.app.model.FormOptionModel
+import ir.vidzy.app.model.HomeGroupModel
+import ir.vidzy.app.model.HomeModel
+import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.PurchasedSubscriptionModel
+import ir.vidzy.app.model.QuestionOptionModel
+import ir.vidzy.app.model.SeasonModel
+import ir.vidzy.app.model.SerialModel
+import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.TargetProductModel
+import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.VideoGroupModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.downloader.DownloadForegroundService
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.Challenge
+import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.Character
+import ir.vidzy.domain.model.Config
+import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.FormOption
+import ir.vidzy.domain.model.Home
+import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.Promotion
+import ir.vidzy.domain.model.PurchasedSubscription
+import ir.vidzy.domain.model.QuestionType
+import ir.vidzy.domain.model.Season
+import ir.vidzy.domain.model.Serial
+import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.TargetProduct
+import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.User
+import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.VideoGroup
+import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 /**
  * User
@@ -21,22 +63,6 @@ fun User.toPresentation(): UserModel {
     )
 }
 
-
-/**
- * Avatars
- */
-
-fun AvatarCategory.toPresentation(): AvatarsModel {
-    return AvatarsModel(
-        categoryName = name,
-        categoryIcon = imageHash,
-        categoryAvatars = avatars.map { it.toPresentation() }.toMutableList()
-    )
-}
-
-fun Avatar.toPresentation(): String {
-    return this.imageHash
-}
 
 /**
  * Serial
@@ -67,42 +93,15 @@ fun Video.toPresentation(): VideoModel {
         title = name,
         image = thumbnail,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
         ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
-        offlineUrl = downloadLink,
-        description = description
-    )
-}
-
-fun VideoModel.toDomain(
-    downloadState: DownloadState,
-    downloadedBytes: Long,
-    size: Long,
-    link: String
-): Video {
-    return Video(
-        postId = postId,
-        entityId = entityId,
-        type = type,
-        name = title,
         description = description,
-        price = price,
-        thumbnail = image,
-        isFaved = isFaved,
-        videoHash = videoHash,
-        ageRange = ageRange,
-        publishYear = publishYear,
-        order = order,
-        duration = duration,
-        downloadState = downloadState,
-        downloadedBytes = downloadedBytes,
-        size = size,
-        downloadLink = link
+        downloadId = null,
+        size = null, downloadedBytes = null, downloadState = null, downloadLink = null
     )
 }
 
-fun Download.toDomain(): Video {
+fun Download.toPresentation(): VideoModel {
     val extras = this.extras
     val state = when (this.status) {
         Status.DOWNLOADING -> {
@@ -129,25 +128,24 @@ fun Download.toDomain(): Video {
             DownloadState.IS_PAUSED
         }
     }
-    return Video(
-        1,
-        extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
-        ProductType.Film,
-        tag!!,
-        null,
-        0,
-        extras.getString(DownloadForegroundService.THUMBNAIL, ""),
-        true,
-        extras.getString(DownloadForegroundService.VIDEO_HASH, ""),
-        0,
-        0,
-        0,
-        0,
-        state,
+    return VideoModel(
+        postId = 0,
+        entityId = extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
+        type = ProductType.Film,
+        image = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
+        videoHash = extras.getString(DownloadForegroundService.VIDEO_HASH, ""),
+        title = tag ?: "",
+        isFaved = false,
+        ageRange = null,
+        publishYear = null,
+        order = 0,
+        duration = null,
+        description = null,
+        downloadState = state,
         downloadedBytes = downloaded,
         size = total,
         downloadLink = url,
-        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt()
+        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt(),
     )
 }
 
@@ -177,10 +175,17 @@ fun HomeModel.toVideoModel(): VideoModel {
         title = title,
         image = image,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
-        ageRange, publishYear, order, null,
-        offlineUrl = null, description = null
+        ageRange,
+        publishYear,
+        order,
+        null,
+        downloadLink = null,
+        description = null,
+        downloadState = null,
+        downloadedBytes = null,
+        size = null,
+        downloadId = null,
     )
 }
 
@@ -194,6 +199,7 @@ fun VideoGroup.toPresentation(): VideoGroupModel {
 fun HomeGroup.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
+        englishTagName = englishTagName,
         categoryImageHash = categoryImageHash,
         items = items.map { it.toPresentation() }.toMutableList(),
         type = type
@@ -213,51 +219,15 @@ fun Subscription.toPresentation(): SubscriptionModel {
         price,
         taxRate,
         seconds,
-        cafeBazarProductId,
-        myketProductId,
+        cafeBazarProductId ?: "",
+        myketProductId ?: "",
         productId, imageHash, beforeDiscountPrice
     )
 }
 
-fun SubscriptionModel.toDomain(): Subscription {
-    return Subscription(
-        id,
-        productId,
-        periodType,
-        periodCount,
-        name,
-        price,
-        taxRate,
-        seconds,
-        cafeBazarProductId,
-        myketProductId, imageHash, beforeDiscountPrice
-    )
-}
 
-fun PurchaseHistory.toPresentation(): PurchaseHistoryModel {
-    val purchaseStatus = when (status) {
-        "SUBSCRIPTION_CONFIRM" -> "فعال"
-        "SUBSCRIPTION_EXPIRED" -> "اتمام"
-        else -> "نامشخص"
-    }
-    val isActive = when (status) {
-        "SUBSCRIPTION_CONFIRM" -> true
-        "SUBSCRIPTION_EXPIRED" -> false
-        else -> null
-    }
-    return PurchaseHistoryModel(
-        status = purchaseStatus,
-        name = plan.name,
-        fromDate = fromDate,
-        toDate = toDate,
-        priceBeforeCountToman = invoiceInfo?.totalAmountWithoutDiscount?.div(10),
-        priceAfterCountToman = invoiceInfo?.totalAmount?.div(10),
-        voucherHash = invoiceInfo?.voucherHash,
-        paymentDate = invoiceInfo?.paymentDate,
-        paymentBillNumber = invoiceInfo?.paymentBillNumber,
-        parentSsoId = parentSsoId,
-        isActive = isActive
-    )
+fun PurchasedSubscription.toPresentation(): PurchasedSubscriptionModel {
+    return PurchasedSubscriptionModel(isConfirm, remained, name)
 }
 
 
@@ -336,3 +306,87 @@ internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
 internal fun ActivityInfoModel.toDomain(): ActivityInfo {
     return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
+
+fun SubscriptionModel.toDomain(): Subscription {
+    return Subscription(
+        id,
+        productId,
+        periodType,
+        periodCount,
+        name,
+        price,
+        taxRate,
+        seconds,
+        cafeBazarProductId,
+        myketProductId, imageHash, beforeDiscountPrice
+    )
+}
+
+/**
+ * challenge
+ */
+internal fun Challenge.toPresentation(): ChallengeModel = ChallengeModel(
+    entityId = entityId,
+    name = name,
+    termsAndConditions = termsAndConditions,
+    fromDateTime = fromDateTime,
+    toDateTime = toDateTime,
+    winnersPageUrl = winnersPageUrl,
+    backgroundImage = backgroundImage,
+    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+    prize = prize,
+    targetProducts = targetProducts.map { it.toPresentation() },
+    expired = expired,
+    displayType = displayType
+)
+
+internal fun TargetProduct.toPresentation(): TargetProductModel = TargetProductModel(
+    entityId = entityId,
+    name = name,
+    imageHash = imageHash
+)
+
+internal fun TargetProductModel.toSlider(): CarouselItem = CarouselItem(
+    imageUrl = BuildConfig.IMAGE_BASE_URL + imageHash,
+    caption = entityId
+)
+
+internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel =
+    ChallengeQuestionModel(
+        id = id,
+        title = title,
+        type = when (type) {
+            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            QuestionType.RADIO -> QuestionOptionModel.Radio
+            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            else -> QuestionOptionModel.None
+        },
+        order = order,
+        config = config?.toPresentation(),
+        options = options?.map { it.toPresentation(type) }
+    )
+
+internal fun Config.toPresentation(): ConfigModel = ConfigModel(
+    imageUrl = imageUrl,
+    maxFileSize = maxFileSize,
+    limitFileSize = limitFileSize,
+    helper = helper
+)
+
+internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionModel =
+    FormOptionModel(
+        id = id,
+        title = title,
+        type = when (questionType) {
+            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            QuestionType.RADIO -> QuestionOptionModel.Radio
+            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            else -> QuestionOptionModel.None
+        },
+        order = order,
+        config = config?.toPresentation()
+    )

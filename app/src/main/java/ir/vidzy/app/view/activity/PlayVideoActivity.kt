@@ -42,7 +42,6 @@ import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
-import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ExoHttpDataSource
@@ -63,6 +62,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         private const val EXTRA_VIDEO = "video_extra"
         private const val EXTRA_VIDEO_ID = "video_extra_id"
+        private const val EXTRA_CHALLENGE_VIDEO_ID = "challenge_video_extra_id"
         private const val EXTRA_IS_OFFLINE_PLAYER_TYPE = "extra_is_offline_player_type"
 
 
@@ -75,6 +75,12 @@ class PlayVideoActivity : BaseActivity(), Listener {
         fun showVideo(context: Context, videoId: Long) {
             val intent = Intent(context, PlayVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO_ID, videoId)
+            context.startActivity(intent)
+        }
+
+        fun showChallengeVideo(context: Context, videoId: Long) {
+            val intent = Intent(context, PlayVideoActivity::class.java)
+            intent.putExtra(EXTRA_CHALLENGE_VIDEO_ID, videoId)
             context.startActivity(intent)
         }
 
@@ -218,7 +224,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             if (isFinished) {
                 videoPlayer?.pause()
                 binding.usageTimerLockView.root.show()
-                binding.usageTimerLockView.renewalButton.requestFocus()
+                binding.usageTimerLockView.exitButton.requestFocus()
             } else {
                 binding.usageTimerLockView.root.gone()
             }
@@ -417,11 +423,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         initializeControllerViewsForTv()
 
 
-        initializeUsageTimerLocker(binding.usageTimerLockView.renewalButton,
+        initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onRenewalClick = {
-                usageTimerViewModel.clickOnRenewalTimerDialog()
-            },
             onExitClick = {
                 usageTimerViewModel.clickOnExitTimerDialog()
             })
@@ -487,7 +490,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch {
-                        //                        delay(1000)
                         isAdVideo = false
                     }
 
@@ -529,20 +531,27 @@ class PlayVideoActivity : BaseActivity(), Listener {
         // get game data from intent
         intent?.extras?.apply {
 
-            if (containsKey(EXTRA_VIDEO)) {
-                if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(
-                        EXTRA_IS_OFFLINE_PLAYER_TYPE
+            when {
+                containsKey(EXTRA_VIDEO) -> {
+                    if (containsKey(EXTRA_IS_OFFLINE_PLAYER_TYPE) && getBoolean(
+                            EXTRA_IS_OFFLINE_PLAYER_TYPE
+                        )
                     )
-                )
-                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
-                else
-                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
-                setVideo(getParcelable(EXTRA_VIDEO))
-            } else if (containsKey(EXTRA_VIDEO_ID)) {
-                viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
-                viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
-            }
+                        viewModel.setPlayerType(PlayVideoViewModel.PlayerType.OFFLINE)
+                    else
+                        viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
+                    setVideo(getParcelable(EXTRA_VIDEO))
+                }
 
+                containsKey(EXTRA_VIDEO_ID) -> {
+                    viewModel.setPlayerType(PlayVideoViewModel.PlayerType.ONLINE)
+                    viewModel.getVideoData(getLong(EXTRA_VIDEO_ID))
+                }
+
+                containsKey(EXTRA_CHALLENGE_VIDEO_ID) -> {
+                    viewModel.setChallengeVideoId(getLong(EXTRA_CHALLENGE_VIDEO_ID))
+                }
+            }
         }
 
         // check for payment or deep link data
@@ -661,7 +670,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
             )
             findViewById<LinearLayout>(R.id.playerHolder).gone()
             progressBar.hideScrubber(false)
-//            resources.getDimension(R.dimen.margin_padding_tiny).toInt()
             binding.lockController.show()
             binding.skippButton.show()
             shakeSkipButton()

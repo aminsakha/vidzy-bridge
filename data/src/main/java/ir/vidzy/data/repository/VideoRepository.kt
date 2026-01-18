@@ -18,8 +18,6 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.refreshToken()
     }
 
-    override fun getDefaultQuality(): String = videoDataSource.getDefaultQuality()
-
 
     override suspend fun getVideo(videoId: Long): Result<Video> {
         return videoDataSource.getVideo(videoId)
@@ -33,17 +31,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.createPlayedEvent(entityId, postId)
     }
 
-    override suspend fun publishMiddleViewEvent(entityId: Long) {
-        videoDataSource.publishMiddleViewEvent(entityId)
-    }
-
 
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
         return videoDataSource.getRelatedVideos(videoId, page)
     }
-
-    override suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> =
-        videoDataSource.getHomePageVideos(page)
 
     override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchForVideo(page, videoName)
@@ -51,10 +42,6 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
 
     override suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchFilm(page, videoName)
-    }
-
-    override suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>> {
-        return videoDataSource.getFreeVideos(page, pageSize)
     }
 
     override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
@@ -100,6 +87,10 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         flavor: String
     ): Result<Stream> {
         return videoDataSource.registerVideoForStream(videoId, flavor)
+    }
+
+    override suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> {
+        return videoDataSource.userCanWatch(entityId,flavor)
     }
 
 

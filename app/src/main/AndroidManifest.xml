@@ -41,10 +41,9 @@
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic"
         tools:targetApi="n">
         <activity
-            android:name=".view.activity.PurchaseHistoryActivity"
+            android:name=".view.activity.ChallengeActivity"
             android:exported="false"
-            android:theme="@style/Vidzy.Activity"
-            />
+            android:theme="@style/Vidzy" />
         <activity
             android:name=".view.activity.PlayVideoActivity"
             android:exported="false"
@@ -69,11 +68,6 @@
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
-        <activity
-            android:name=".view.activity.SettingActivity"
-            android:exported="false"
-            android:theme="@style/Vidzy.Activity"
-            />
         <activity
             android:name=".view.activity.SplashActivity"
             android:exported="true"

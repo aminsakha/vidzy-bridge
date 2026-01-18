@@ -52,7 +52,6 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-
     fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
@@ -129,40 +128,7 @@ class VideoDataSource @Inject constructor(
         videoApiService.createPlayEvent(entityId, postId)
     }
 
-    suspend fun publishMiddleViewEvent(entityId: Long) {
-        videoApiService.publishMiddleViewEvent(entityId)
-    }
-
     fun getAllowedEpisodeNumber() = vidzyPreferences.allowedEpisodeNumber
-
-    /**
-     * Get the home page's videos
-     */
-    suspend fun getHomePageVideos(page: Int): Result<List<VideoGroup>> {
-        return when (val response =
-            videoApiService.getHomePageVideos(calculateOffsetFromPageNum(page))) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { listItem ->
-                    if (listItem.isNotEmpty()) {
-                        return Result.Success(listItem.map { it.toDomain() })
-                    }
-                }
-                return Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
 
     /**
      * Get the home page's data (banners and videos)
@@ -297,37 +263,6 @@ class VideoDataSource @Inject constructor(
             0
         } else {
             (page - 1) * pageSize
-        }
-    }
-
-    suspend fun getFreeVideos(page: Int, pageSize: Int): Result<List<Video>> {
-        return when (val response = videoApiService.getFreeVideos(
-            calculateOffsetFromPageNum(page, pageSize),
-            pageSize,
-            0,
-            0
-        )) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    if (it.isNotEmpty()) {
-                        return Result.Success(it.map { item -> item.toDomain() })
-                    }
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-
         }
     }
 
@@ -619,6 +554,28 @@ class VideoDataSource @Inject constructor(
 
             else -> {
                 Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+    suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> {
+        when (val response = videoApiService.userCanWatch(entityId, flavor)) {
+            is NetworkResponse.Success -> {
+                val singleResult =
+                    response.body.singleResult ?: return Result.Error(Error.Unknown)
+                return Result.Success(singleResult)
+            }
+
+            is NetworkResponse.ApiError -> {
+                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            }
+
+            is NetworkResponse.NetworkError -> {
+                return Result.Error(Error.Internet)
+            }
+
+            else -> {
+                return Result.Error(Error.Unknown)
             }
         }
     }
