@@ -497,7 +497,7 @@ class ChallengeActivity : BaseActivity() {
             }
 
             vm.onFileReadCompleted(output.toByteArray())
-            vm.setAnswerFile(byteArrayToFile(output.toByteArray(), "audio", this))
+            vm.setAnswerFile(byteArrayToFile(output.toByteArray(), "challenge.mp3", this))
 
         } catch (e: Exception) {
             vm.onFileReadError(e.message ?: "Unknown error")
