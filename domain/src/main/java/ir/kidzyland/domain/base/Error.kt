@@ -23,8 +23,6 @@ sealed class Error : Exception() {
 
     object CheckedOnce : Error()
 
-    object TestUser : Error()
-
 
     // local
 

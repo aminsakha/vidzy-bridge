@@ -8,7 +8,7 @@ import ir.kidzyland.data.models.response.adapter.ResponseError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 
-fun handleError(response: GenericResponse<*>) = when (response) {
+fun getGenericError(response: GenericResponse<*>) = when (response) {
     is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
     is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
     is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -23,54 +23,62 @@ suspend inline fun <T : Any> requireLogin(
     return block()
 }
 
-fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesOrError(
-    getList: (Response<DTO>) -> List<ITEM>?,
-    mapItem: (ITEM) -> DOMAIN,
-    emptyError: Error = Error.NotFound,
+suspend fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesOrError(
+    onSuccess: suspend (Response<DTO>) -> List<ITEM>?,
+    toDomain: (ITEM) -> DOMAIN,
+    defaultError: Error = Error.NotFound,
 ): Result<List<DOMAIN>> = when (this) {
     is NetworkResponse.Success -> {
-        val items = getList(body)
-        if (items.isNullOrEmpty()) Result.Error(emptyError)
-        else Result.Success(items.map(mapItem))
+        val items = onSuccess(body)
+        if (items.isNullOrEmpty()) Result.Error(defaultError)
+        else Result.Success(items.map(toDomain))
     }
 
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(emptyError)
-    else -> handleError(this)
+    is NetworkResponse.SuccessWithOutBody -> Result.Error(defaultError)
+    else -> getGenericError(this)
 }
 
 fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapFirstOrError(
     getList: (Response<DTO>) -> List<ITEM>?,
-    mapOne: (ITEM) -> DOMAIN,
+    mapDomain: (ITEM) -> DOMAIN?,
     emptyError: Error = Error.NotFound,
 ): Result<DOMAIN> = when (this) {
     is NetworkResponse.Success -> {
         val first = getList(body)?.firstOrNull() ?: return Result.Error(emptyError)
-        Result.Success(mapOne(first))
+        val domain = mapDomain(first) ?: return Result.Error(emptyError)
+        Result.Success(domain)
     }
 
     is NetworkResponse.SuccessWithOutBody -> Result.Error(emptyError)
-    else -> handleError(this)
+    else -> getGenericError(this)
 }
 
-fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapEntityOrError(
-    getOne: (Response<DTO>) -> ENTITY?,
-    mapOne: (ENTITY) -> DOMAIN,
-    nullError: Error = Error.NotFound,
+suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapEntityOrError(
+    toDomain: suspend (ENTITY) -> DOMAIN?,
+    onSuccess: suspend (Response<DTO>) -> ENTITY?,
+    customizeGenericError: ((Result.Error) -> Result.Error)? = null,
+    defaultError: Error = Error.NotFound
 ): Result<DOMAIN> = when (this) {
     is NetworkResponse.Success -> {
-        val e = getOne(body) ?: return Result.Error(nullError)
-        Result.Success(mapOne(e))
+        val entity = onSuccess(body) ?: return Result.Error(defaultError)
+        val domain = toDomain(entity) ?: return Result.Error(defaultError)
+        Result.Success(domain)
     }
 
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(nullError)
-    else -> handleError(this)
+    is NetworkResponse.SuccessWithOutBody -> Result.Error(defaultError)
+    else -> {
+        val error = getGenericError(this)
+        customizeGenericError?.invoke(error) ?: error
+    }
 }
 
-fun <DTO : Response<Any>> NetworkResponse<DTO, ResponseError>.mapSuccessOrError(): Result<Unit> =
+suspend fun <DTO : Any> NetworkResponse<Response<DTO>, ResponseError>.mapSuccessOrError(
+    onSuccess: suspend () -> Unit,
+): Result<Unit> =
     when (this) {
-        is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(Unit)
+        is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(onSuccess())
 
-        else -> handleError(this)
+        else -> getGenericError(this)
     }
 
 fun <DOMAIN : Any> Result<DOMAIN>.getOrThrow(): DOMAIN {

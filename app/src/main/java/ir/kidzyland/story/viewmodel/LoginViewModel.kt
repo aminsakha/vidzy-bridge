@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
@@ -259,13 +258,7 @@ class LoginViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error is Error.TestUser) {
-                        // show successful login
-                        stopLoading()
-                        showSuccessLogin()
-                    } else {
-                        errorEvent.value = result.error.toEvent()
-                    }
+                    errorEvent.value = result.error.toEvent()
                 }
             }
         }

@@ -30,11 +30,11 @@ class RemoteStoryDataSource @Inject constructor(
     ): Result<SingleStory> {
 
         return storyApiService.getSingleStory(entityId = entityId).mapEntityOrError(
-            getOne = {
+            onSuccess = {
                 val storyItem = it.singleResult
                 storyItem?.customFields?.audioFile?.let { storyItem }
             },
-            mapOne = { it.toDomain() },
+            toDomain = { it.toDomain() },
         )
     }
 
@@ -43,13 +43,13 @@ class RemoteStoryDataSource @Inject constructor(
     ): Result<HLSItem> {
         return storyApiService.registerStoryHLS(entityId = entityId)
             .mapEntityOrError(
-                getOne = {
+                onSuccess = {
                     val hLSItemResponse = it.singleResult
                     hLSItemResponse?.m3u8Link?.let {
                         hLSItemResponse
                     }
                 },
-                mapOne = { it.toDomain() }, nullError = Error.EmptyResult
+                toDomain = { it.toDomain() }, defaultError = Error.EmptyResult
             )
     }
 
@@ -58,8 +58,8 @@ class RemoteStoryDataSource @Inject constructor(
     ): Result<List<SingleStory>> {
         return storyApiService.getSuggestedStories(storyId)
             .mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() },
+                onSuccess = { it.result },
+                toDomain = { it.toDomain() },
             )
     }
 
@@ -79,15 +79,15 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<HomeTagTree>> {
         return tagTreeApiService.getAllStoryDynamicTagTree().mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
+            onSuccess = { it.result },
+            toDomain = { it.toDomain() },
         )
     }
 
     suspend fun getAllBanners(): Result<List<Banner>> {
         return bannerApiService.getAllBanners().mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
+            onSuccess = { it.result },
+            toDomain = { it.toDomain() },
         )
     }
 
@@ -107,9 +107,9 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
         return storyApiService.rateStory(postId = postId, rate = rate).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { true },
-            nullError = Error.EmptyResult,
+            onSuccess = { it.singleResult },
+            toDomain = { true },
+            defaultError = Error.EmptyResult,
         )
     }
 

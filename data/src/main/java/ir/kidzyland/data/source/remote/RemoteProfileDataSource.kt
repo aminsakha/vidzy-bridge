@@ -2,9 +2,10 @@ package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.ProfileApiService
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
+import ir.kidzyland.data.util.mapEntityOrError
+import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
@@ -23,24 +24,21 @@ class RemoteProfileDataSource @Inject constructor(
      *
      */
     suspend fun getUserProfile(): Result<User> {
-        return when (val response = profileApiService.getUserMetaData()) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    return cachedProfileDataSource.saveUserProfile(
-                        it.age,
-                        it.image,
-                        it.authorized,
-                        it.isChild
-                    )
+        return profileApiService.getUserMetaData().mapEntityOrError(
+            onSuccess = { it.singleResult },
+            toDomain = { metaData ->
+                val result = cachedProfileDataSource.saveUserProfile(
+                    newAge = metaData.age,
+                    newAvatar = metaData.image,
+                    isAuthorized = metaData.authorized,
+                    isChild = metaData.isChild
+                )
+                (result as? Result.Success<*>)?.let {
+                    result.data as? User
                 }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
-        }
+            },
+            defaultError = Error.Unknown,
+        )
     }
 
 
@@ -58,34 +56,14 @@ class RemoteProfileDataSource @Inject constructor(
         val accessToken = storyPreferences.userToken
         val refreshToken = storyPreferences.refreshToken
 
-        refreshToken?.let {
-            return when (val response =
-                profileApiService.revokeToken(accessToken ?: "", refreshToken)) {
-                is NetworkResponse.Success -> {
-                    cachedProfileDataSource.afterLogOutWorks()
-                    return Result.Success(Unit)
-                }
-
-                is NetworkResponse.ApiError -> {
-                    Result.Error(Error.ServerError(response.body.getErrorMessage()))
-                }
-
-                is NetworkResponse.AuthenticationError -> {
-                    Result.Error(Error.TokenExpired)
-                }
-
-                is NetworkResponse.NetworkError -> {
-                    Result.Error(Error.Internet)
-                }
-
-                else -> {
-                    Result.Error(Error.Unknown)
-                }
-            }
-        } ?: run {
+        return if (refreshToken == null) {
             cachedProfileDataSource.afterLogOutWorks()
-            return Result.Success(Unit)
+            Result.Success(Unit)
+        } else {
+            profileApiService.revokeToken(accessToken ?: "", refreshToken)
+                .mapSuccessOrError(onSuccess = {
+                    cachedProfileDataSource.afterLogOutWorks()
+                })
         }
     }
-
 }
