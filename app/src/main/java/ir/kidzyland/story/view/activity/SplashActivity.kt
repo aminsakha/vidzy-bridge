@@ -32,7 +32,6 @@ class SplashActivity : BaseActivity() {
 
     override fun onStart() {
         super.onStart()
-
         viewModel.resetUpdateCheckFlag()
     }
 
@@ -58,7 +57,6 @@ class SplashActivity : BaseActivity() {
                 MusicManager.getInstance().playSplashSound(this@SplashActivity)
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
-
                 delay(2300)
                 startHomeActivityFromSplash()
             }

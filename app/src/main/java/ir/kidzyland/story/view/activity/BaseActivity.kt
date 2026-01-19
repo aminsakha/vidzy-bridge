@@ -23,10 +23,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     private var loadingDialog: DialogFragment? = null
 
-    companion object {
-        const val DEEPLINK_DOMAIN = "kidzy.land"
-    }
-
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
         loadingDialog = DialogManager.showLoadingDialog(this)

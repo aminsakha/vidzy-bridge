@@ -15,6 +15,7 @@ import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzygame.slider.model.Slide
@@ -120,7 +121,7 @@ class SliderAdapter(
                         0,
                         RoundedCornersTransformations.CornerType.ALL
                     )
-                )
+                ).transition(DrawableTransitionOptions.withCrossFade())
                 .placeholder(R.drawable.ic_image_placeholder)
                 .into(imageView)
         }

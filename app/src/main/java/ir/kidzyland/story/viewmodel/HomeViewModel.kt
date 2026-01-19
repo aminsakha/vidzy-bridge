@@ -233,22 +233,7 @@ class HomeViewModel @Inject constructor(
     /**
      * Log out
      */
-    fun logout() {
 
-        loading.value = true
-        viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.logout()) {
-                is Result.Success -> {
-                    favouriteRepositoryUseCases.deleteAllFav()
-                    resetNightMode()
-                    userLoggedOut.value = true
-                }
-
-                is Result.Error -> handleError(result.error)
-            }
-            loading.value = false
-        }
-    }
 
 
     fun checkForUpdate() {
@@ -267,6 +252,22 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun logout() {
+
+        loading.value = true
+        viewModelScope.launch {
+            when (val result = profileRepositoryUseCase.logout()) {
+                is Result.Success -> {
+                    favouriteRepositoryUseCases.deleteAllFav()
+                    resetNightMode()
+                    userLoggedOut.value = true
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+            loading.value = false
+        }
+    }
     /**
      * send events
      */

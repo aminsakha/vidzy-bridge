@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import ir.kidzyland.story.model.StoryModel
 
 
 object DialogManager {
@@ -161,51 +160,6 @@ object DialogManager {
                 "RateStoryDialogFragment"
             )
         }
-    }
-
-    fun showInformationDialog(
-        context: Context?, message: String, onPositive: () -> Unit
-    ) {
-        context?.let {
-            showDialogFragment(
-                context,
-                InformationDialog().setValues(message, onPositive),
-                "InformationDialogFragment"
-            )
-        }
-    }
-
-    fun showStoryDetailsDialog(
-        context: Context?,
-        storyModel: StoryModel,
-        isLogin: Boolean,
-        isFav: Boolean,
-        isDownloaded: Boolean,
-        onFavClick: (Long) -> Unit,
-        onShareClick: (Long, String) -> Unit,
-        onOpenClick: (Long, String) -> Unit,
-        closeDialogWhenClickOutside: Boolean
-
-    ): StoryDetailsDialog? {
-        context?.let {
-            val storyDetailsDialog = StoryDetailsDialog()
-            showDialogFragment(
-                context,
-                storyDetailsDialog.setValues(
-                    storyModel,
-                    isLogin = isLogin,
-                    isFav = isFav,
-                    isDownloaded = isDownloaded,
-                    onFavClick = onFavClick,
-                    onShareClick = onShareClick,
-                    onPlayClick = onOpenClick,
-                    closeDialogWhenClickOutside = closeDialogWhenClickOutside
-                ),
-                "StoryDetailsDialogFragment"
-            )
-            return storyDetailsDialog
-        }
-        return null
     }
 
 

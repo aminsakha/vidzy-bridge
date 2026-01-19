@@ -1,8 +1,6 @@
 package ir.kidzyland.story.view.activity
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -23,9 +21,7 @@ import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
@@ -36,20 +32,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.animateImageChange
-import ir.kidzyland.story.view.utils.extension.animateSun
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.fadeIn
-import ir.kidzyland.story.view.utils.extension.getCatGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.isVpnActive
-import ir.kidzyland.story.view.utils.extension.loadAvatar
-import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -225,8 +208,14 @@ class HomeActivity : BaseActivity() {
         }
 
         btnSearch.setStoryClickListener {
-            viewModel.sendSearchFromHomePageEvent()
-            SearchActivity.showSearch(this@HomeActivity)
+//            viewModel.sendSearchFromHomePageEvent()
+//            SearchActivity.showSearch(this@HomeActivity)
+
+            val intent = Intent(applicationContext, HomeActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+            finish()
+            startActivity(intent)
+
         }
 
         btnProfileParent.setStoryClickListener {
@@ -243,15 +232,9 @@ class HomeActivity : BaseActivity() {
         categoryList.layoutManager = layoutManager
         categoryList.itemAnimator = DefaultItemAnimator()
         categoryList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_small
-            ) - 2 * resources.getDimensionPixelOffset(
-                R.dimen.margin_padding_xxxLarge
-            )) / rowCount
 
         categoryList.adapter =
-            GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
+            GridCategoriesAdapter(arrayListOf(), onClick = { category ->
                 StoryListActivity.showList(this@HomeActivity, category)
                 category.name?.let {
                     viewModel.sendSelectCategoryEvent(category.name)
@@ -272,8 +255,7 @@ class HomeActivity : BaseActivity() {
                     Slide(createImageUrlFromHash(bannerModel.image))
                 })
                 binding.slider.setAutoSlide(true)
-                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                    .playOn(binding.slider)
+
                 binding.slider.unFade()
             }
         }
