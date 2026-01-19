@@ -51,14 +51,14 @@ class ProfileModule {
 
     @Provides
     fun provideRemoteProfileDataSource(
+        storyPreferences: StoryPreferences,
         cachedProfileDataSource: CachedProfileDataSource,
         profileApiService: ProfileApiService,
-        preferences: StoryPreferences
     ): RemoteProfileDataSource =
         RemoteProfileDataSource(
-            cachedProfileDataSource,
-            profileApiService,
-            preferences
+            storyPreferences = storyPreferences,
+            cachedProfileDataSource = cachedProfileDataSource,
+            profileApiService = profileApiService,
         )
 
     @Provides

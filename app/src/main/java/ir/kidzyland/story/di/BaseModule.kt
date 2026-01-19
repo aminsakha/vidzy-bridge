@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.BaseApiService
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.BaseInfoRepository
 import ir.kidzyland.data.source.BaseInfoDataSource
 import ir.kidzyland.domain.repositories.IBaseInfoRepository
@@ -30,5 +31,11 @@ class BaseModule {
         BaseInfoRepositoryUseCase(baseRepository)
 
     @Provides
-    fun provideBaseDataSource(baseApiService: BaseApiService) = BaseInfoDataSource(baseApiService)
+    fun provideBaseDataSource(
+        storyPreferences: StoryPreferences,
+        baseApiService: BaseApiService,
+    ) = BaseInfoDataSource(
+        storyPreferences = storyPreferences,
+        baseApiService = baseApiService,
+    )
 }

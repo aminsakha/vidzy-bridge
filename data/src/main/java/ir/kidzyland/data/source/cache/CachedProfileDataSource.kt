@@ -4,6 +4,8 @@ import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.BaseDataSource
+import ir.kidzyland.data.source.requireLogin
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -11,24 +13,27 @@ import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
 class CachedProfileDataSource @Inject constructor(
-    private val storyPreferences: StoryPreferences,
+    override val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
     private val cacher: Cacher
-) {
+) : BaseDataSource {
 
     suspend fun getUserProfile(): Result<User> {
-        if (!storyPreferences.isUserLoggedIn()) {
-            userDAO.removeTable()
-            return Result.Error(Error.NotLoggedIn)
+        val result = requireLogin {
+            userDAO.getUser()?.let {
+                Result.Success(it.toDomain(isCached = true))
+            } ?: run {
+                Result.Error(Error.NotLoggedIn)
+            }
         }
 
-        val user = userDAO.getUser()
-        user?.let {
-            return Result.Success(it.toDomain(isCached = true))
-        } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
+        if (result is Result.Error) {
+            if (result.error == Error.NotLoggedIn) {
+                userDAO.removeTable()
+            }
         }
+        return result
     }
 
     suspend fun saveUserProfile(
@@ -49,7 +54,6 @@ class CachedProfileDataSource @Inject constructor(
             return Result.Error(Error.NotLoggedIn)
         }
     }
-
 
 
     suspend fun afterLogOutWorks() {

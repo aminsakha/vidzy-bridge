@@ -7,10 +7,11 @@ import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.entity.FavEntity
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.paging.AllFavouritesStoriesPagingSource
 import ir.kidzyland.data.source.paging.ErrorPagingSource
+import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.SingleStory
@@ -20,11 +21,11 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class FavouriteDataSource @Inject constructor(
-    private val storyPreferences: StoryPreferences,
+    override val storyPreferences: StoryPreferences,
     private val postApiService: PostApiService,
     private val storyApiService: StoryApiService,
     private val favDAO: FavDAO
-) {
+) : BaseDataSource {
 
     private fun isUserLoggedIn() = storyPreferences.isUserLoggedIn()
 
@@ -69,31 +70,15 @@ class FavouriteDataSource @Inject constructor(
 
 
     suspend fun getFavStories(): Result<List<SingleStory>> {
-        return when (val response = storyApiService.getMyFavoriteStories()) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
-                }
-                Result.Success(emptyList<SingleStory>())
+        return storyApiService.getMyFavoriteStories().mapEntitiesOrError(
+            onSuccess = {
+                it.result ?: emptyList()
+            },
+            toDomain = {
+                it.toDomain()
             }
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-
-        }
+        )
     }
 
 
@@ -132,27 +117,8 @@ class FavouriteDataSource @Inject constructor(
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return when (val response =
-            postApiService.favPost(postId)) {
-            is NetworkResponse.Success -> {
-                Result.Success(Unit)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+        return postApiService.favPost(postId).mapSuccessOrError {
+            // Ignore
         }
     }
 
@@ -160,28 +126,8 @@ class FavouriteDataSource @Inject constructor(
     suspend fun unFavPost(postId: Long): Result<Unit> {
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
-
-        return when (val response =
-            postApiService.unFavPost(postId)) {
-            is NetworkResponse.Success -> {
-                Result.Success(Unit)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+        return postApiService.unFavPost(postId).mapSuccessOrError {
+            // Ignore
         }
     }
 

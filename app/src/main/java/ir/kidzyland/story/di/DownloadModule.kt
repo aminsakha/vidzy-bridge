@@ -34,13 +34,13 @@ class DownloadModule {
 
     @Provides
     fun provideDownloadDataSource(
-        downloadApiService: DownloadApiService,
         storyPreferences: StoryPreferences,
+        downloadApiService: DownloadApiService,
         refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
     ): DownloadDataSource =
         DownloadDataSource(
-            downloadApiService,
-            storyPreferences,
-            refreshUserTokenRepositoryUseCase
+            storyPreferences = storyPreferences,
+            downloadApiService = downloadApiService,
+            refreshUserTokenRepositoryUseCase = refreshUserTokenRepositoryUseCase,
         )
 }

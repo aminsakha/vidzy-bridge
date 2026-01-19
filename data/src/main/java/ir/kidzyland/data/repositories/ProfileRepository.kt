@@ -12,7 +12,7 @@ class ProfileRepository @Inject constructor(
 ) : IProfileRepository {
 
     override fun isLoggedIn(): Boolean {
-        return profileDataSource.isLoggedIn()
+        return profileDataSource.userNotLoggedIn().not()
     }
 
     override fun getProfile(updateFromServer: Boolean): Flow<Result<User>> {

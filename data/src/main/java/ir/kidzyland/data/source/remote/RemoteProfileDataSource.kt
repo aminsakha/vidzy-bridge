@@ -3,6 +3,7 @@ package ir.kidzyland.data.source.remote
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.BaseDataSource
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapSuccessOrError
@@ -12,10 +13,10 @@ import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
 class RemoteProfileDataSource @Inject constructor(
+    override val storyPreferences: StoryPreferences,
     private val cachedProfileDataSource: CachedProfileDataSource,
-    private val profileApiService: ProfileApiService,
-    private val storyPreferences: StoryPreferences
-) {
+    private val profileApiService: ProfileApiService
+) : BaseDataSource {
 
     /**
      * Send accessToken to the api and get user profile data
@@ -61,7 +62,7 @@ class RemoteProfileDataSource @Inject constructor(
             Result.Success(Unit)
         } else {
             profileApiService.revokeToken(accessToken ?: "", refreshToken)
-                .mapSuccessOrError(onSuccess = {
+                .mapSuccessOrError(onSuccessData = {
                     cachedProfileDataSource.afterLogOutWorks()
                 })
         }

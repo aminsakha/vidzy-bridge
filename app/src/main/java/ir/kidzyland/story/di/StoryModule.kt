@@ -8,6 +8,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -34,13 +35,16 @@ class StoryModule {
 
     @Provides
     fun provideRemoteStoryDataSource(
+        storyPreferences: StoryPreferences,
         storyApiService: StoryApiService,
         tagTreeApiService: TagTreeApiService,
         bannerApiService: BannerApiService
     ): RemoteStoryDataSource =
         RemoteStoryDataSource(
-            storyApiService,
-            tagTreeApiService,
-            bannerApiService
+            storyPreferences = storyPreferences,
+            storyApiService = storyApiService,
+            tagTreeApiService = tagTreeApiService,
+            bannerApiService = bannerApiService,
         )
 }
+

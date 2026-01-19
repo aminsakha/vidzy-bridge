@@ -8,6 +8,7 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.CrashApiService
 import ir.kidzyland.data.db.dao.UserDAO
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.CrashRepository
 import ir.kidzyland.data.source.CrashDataSource
 import ir.kidzyland.domain.repositories.ICrashRepository
@@ -35,8 +36,9 @@ class CrashModule {
 
     @Provides
     fun provideCrashDataSource(
+        storyPreferences: StoryPreferences,
         crashApiService: CrashApiService,
         userDAO: UserDAO
     ): CrashDataSource =
-        CrashDataSource(crashApiService, userDAO)
+        CrashDataSource(storyPreferences = storyPreferences, crashApiService = crashApiService)
 }

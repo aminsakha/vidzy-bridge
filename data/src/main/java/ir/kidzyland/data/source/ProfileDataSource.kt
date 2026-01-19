@@ -4,7 +4,6 @@ import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
 import ir.kidzyland.data.source.remote.RemoteProfileDataSource
-import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.flow.Flow
@@ -12,15 +11,11 @@ import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class ProfileDataSource @Inject constructor(
-    private val storyPreferences: StoryPreferences,
+    override val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
     private val remoteProfileDataSource: RemoteProfileDataSource,
     private val cachedProfileDataSource: CachedProfileDataSource,
-) {
-
-    fun isLoggedIn(): Boolean {
-        return storyPreferences.isUserLoggedIn()
-    }
+) : BaseDataSource {
 
     /**
      * Profile
@@ -30,12 +25,10 @@ class ProfileDataSource @Inject constructor(
             val cachedData = cachedProfileDataSource.getUserProfile()
             emit(cachedData)
             if (updateFromServer) {
-                if (isLoggedIn()) {
-                    val remoteData = remoteProfileDataSource.getUserProfile()
-                    emit(remoteData)
-                } else {
-                    emit(Result.Error(Error.NotLoggedIn))
+                val result = requireLogin {
+                    remoteProfileDataSource.getUserProfile()
                 }
+                emit(result)
             }
         }
     }
@@ -46,14 +39,13 @@ class ProfileDataSource @Inject constructor(
      */
 
     suspend fun logout(): Result<Unit> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        val response = remoteProfileDataSource.revokeToken()
-        if (response is Result.Success) {
+        val result = requireLogin {
+            remoteProfileDataSource.revokeToken()
+        }
+        if (result is Result.Success) {
             removeUserData()
         }
-        return response
+        return result
     }
 
     /**

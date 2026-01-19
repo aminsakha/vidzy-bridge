@@ -1,12 +1,23 @@
 package ir.kidzyland.data.source
 
 import ir.kidzyland.data.preferences.StoryPreferences
-import javax.inject.Inject
+import ir.kidzyland.domain.base.Error
+import ir.kidzyland.domain.base.Result
 
-open class BaseDataSource {
+interface BaseDataSource {
 
-    @Inject
-    open lateinit var storyPreferences: StoryPreferences
+    val storyPreferences: StoryPreferences
 
-    fun userNotLoggedIn() = !storyPreferences.isUserLoggedIn()
+    fun userNotLoggedIn() = storyPreferences.isUserLoggedIn().not()
+
+}
+
+suspend inline fun <T : Any> BaseDataSource.requireLogin(
+    crossinline block: suspend () -> Result<T>,
+): Result<T> {
+    return if (userNotLoggedIn()) {
+        Result.Error(Error.NotLoggedIn)
+    } else {
+        block()
+    }
 }

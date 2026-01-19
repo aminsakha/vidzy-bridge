@@ -22,13 +22,14 @@ import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
+    override val storyPreferences: StoryPreferences,
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
     private val favouriteDataSource: FavouriteDataSource,
+    // FIXME: Move Local dependencies to Repository
     private val userDAO: UserDAO,
-    private val storyPreferences: StoryPreferences,
     private val eventManager: EventManager
-) {
+) : BaseDataSource {
 
     private var verifyOtpForParentBody: VerifyOtpForParentResponse? = null
 

@@ -7,20 +7,22 @@ import ir.kidzyland.data.models.response.adapter.Response
 import ir.kidzyland.data.models.response.adapter.ResponseError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import java.net.HttpURLConnection
 
 fun getGenericError(response: GenericResponse<*>) = when (response) {
-    is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-    is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-    is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-    else -> Result.Error(Error.Unknown)
-}
+    is NetworkResponse.ApiError -> {
+        when (response.code) {
+            HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+            HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+            else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+        }
+    }
 
-suspend inline fun <T : Any> requireLogin(
-    crossinline userNotLoggedIn: () -> Boolean,
-    crossinline block: suspend () -> Result<T>,
-): Result<T> {
-    if (userNotLoggedIn()) return Result.Error(Error.NotLoggedIn)
-    return block()
+    is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+
+    is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+
+    else -> Result.Error(Error.Unknown)
 }
 
 suspend fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesOrError(
@@ -40,16 +42,16 @@ suspend fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseErr
 
 fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapFirstOrError(
     getList: (Response<DTO>) -> List<ITEM>?,
-    mapDomain: (ITEM) -> DOMAIN?,
-    emptyError: Error = Error.NotFound,
+    toDomain: (ITEM) -> DOMAIN?,
+    defaultError: Error = Error.NotFound,
 ): Result<DOMAIN> = when (this) {
     is NetworkResponse.Success -> {
-        val first = getList(body)?.firstOrNull() ?: return Result.Error(emptyError)
-        val domain = mapDomain(first) ?: return Result.Error(emptyError)
+        val first = getList(body)?.firstOrNull() ?: return Result.Error(defaultError)
+        val domain = toDomain(first) ?: return Result.Error(defaultError)
         Result.Success(domain)
     }
 
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(emptyError)
+    is NetworkResponse.SuccessWithOutBody -> Result.Error(defaultError)
     else -> getGenericError(this)
 }
 
@@ -73,10 +75,12 @@ suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<Response<DTO>, Res
 }
 
 suspend fun <DTO : Any> NetworkResponse<Response<DTO>, ResponseError>.mapSuccessOrError(
-    onSuccess: suspend () -> Unit,
+    onSuccessData: suspend () -> Unit,
 ): Result<Unit> =
     when (this) {
-        is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(onSuccess())
+        is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(
+            onSuccessData()
+        )
 
         else -> getGenericError(this)
     }

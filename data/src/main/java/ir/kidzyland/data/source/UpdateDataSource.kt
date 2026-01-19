@@ -11,10 +11,10 @@ import ir.kidzyland.domain.models.UpdateInfo
 import javax.inject.Inject
 
 class UpdateDataSource @Inject constructor(
-    private val storyPreferences: StoryPreferences,
+    override val storyPreferences: StoryPreferences,
     private val updateApiService: UpdateApiService,
     private val cacher: Cacher
-) {
+) : BaseDataSource {
 
     /**
      * Get last app version data from server and check to see is there an update exist or not?
@@ -33,7 +33,7 @@ class UpdateDataSource @Inject constructor(
         } else {
             updateApiService.checkForUpdate().mapFirstOrError(
                 getList = { it.result },
-                mapDomain = {
+                toDomain = {
                     storyPreferences.updateCheckedOnce = true
                     val info = it.toDomain(currentVersionCode)
                     updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
