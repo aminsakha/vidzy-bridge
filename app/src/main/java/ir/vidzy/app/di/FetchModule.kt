@@ -2,13 +2,13 @@ package ir.vidzy.app.di
 
 
 import android.content.Context
-import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchConfiguration
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import ir.tonyodev.fetch2.Fetch
+import ir.tonyodev.fetch2.FetchConfiguration
 import ir.vidzy.app.BuildConfig
 import javax.inject.Singleton
 

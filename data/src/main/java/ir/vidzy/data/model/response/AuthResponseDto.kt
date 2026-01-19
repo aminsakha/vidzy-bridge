@@ -2,7 +2,8 @@ package ir.vidzy.data.model.response
 
 
 data class RequestOTPResponseDto(
-    val keyId: String
+    val keyId: String,
+    val expires_in: Int
 )
 
 data class RefreshTokenResponseDto(

@@ -15,17 +15,6 @@ import ir.vidzy.domain.usecase.RateRepositoryUseCase
 import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class RateBindingModule() {
-
-    @Binds
-    abstract fun bindRateRepository(rateRepository: RateRepository): IRateRepository
-
-}
-
-
 @Module
 @InstallIn(ActivityComponent::class)
 class RateModule() {

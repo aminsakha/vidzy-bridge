@@ -14,15 +14,6 @@ import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class SubscriptionBindingModule {
-    @Binds
-    abstract fun bindSubscriptionRepository(subscriptionRepository: SubscriptionRepository): ISubscriptionRepository
-}
-
-
 @Module
 @InstallIn(ActivityComponent::class)
 class SubscriptionModule {

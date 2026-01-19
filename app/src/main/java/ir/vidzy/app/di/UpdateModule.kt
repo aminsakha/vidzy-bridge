@@ -15,16 +15,6 @@ import ir.vidzy.domain.repository.IUpdateRepository
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class UpdateBindingModule {
-
-    @Binds
-    abstract fun bindUpdateRepository(updateRepository: UpdateRepository): IUpdateRepository
-
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class UpdateModule {

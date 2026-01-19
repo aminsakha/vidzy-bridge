@@ -1,8 +1,13 @@
 package ir.vidzy.data.repository
 
+import androidx.paging.PagingData
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -36,9 +41,15 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getRelatedVideos(videoId, page)
     }
 
+    override fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Flow<PagingData<Video>> =
+        videoDataSource.getRelatedVideosPaging(videoId, pageSize).flow
+
     override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchForVideo(page, videoName)
     }
+
+    override fun searchForVideoPaging(pageSize: Int, name: String): Flow<PagingData<Video>> =
+        videoDataSource.searchForVideoPaging(pageSize, name).flow
 
     override suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>> {
         return videoDataSource.searchFilm(page, videoName)
@@ -73,6 +84,9 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     ): Result<List<Video>> {
         return videoDataSource.getAllFilms(filmName, page, pageSize)
     }
+
+    override fun getAllFilmsPaging(pageSize: Int): Flow<PagingData<Video>> =
+        videoDataSource.getAllFilmsPaging(pageSize).flow
 
     override fun getAllowedWatchTimeFilm(): String? {
         return videoDataSource.getAllowedWatchTimeFilm()
@@ -138,6 +152,12 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     ): Result<List<Video>> {
         return videoDataSource.getVideoListByTag(tags, page, pageSize)
     }
+
+    override fun getVideoListByTagPaging(
+        tags: List<String>,
+        pageSize: Int
+    ): Flow<PagingData<Video>> =
+        videoDataSource.getVideoListByTagPaging(tags, pageSize).flow
 
 
 }

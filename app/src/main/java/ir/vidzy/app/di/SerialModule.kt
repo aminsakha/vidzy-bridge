@@ -15,16 +15,6 @@ import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.repository.ISerialRepository
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class SerialBindingModule {
-
-    @Binds
-    abstract fun bindSerialRepository(serialRepository: SerialRepository): ISerialRepository
-
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class SerialModule {

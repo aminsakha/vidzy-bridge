@@ -1,9 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.PurchaseHistory
 import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import javax.inject.Inject
@@ -84,8 +82,6 @@ class SubscriptionRepositoryUseCase @Inject constructor(private val iSubscriptio
     suspend fun getActiveSubscriptionOfUserInfo() =
         iSubscriptionRepository.getActiveSubscriptionOfUserInfo()
 
-    suspend fun getUserSubscriptionHistory(): Result<List<PurchaseHistory>> =
-        iSubscriptionRepository.getUserSubscriptionHistory()
 
     suspend fun checkAndActiveZypodCollaborationSubscription() =
         iSubscriptionRepository.checkAndActiveZypodCollaborationSubscription()

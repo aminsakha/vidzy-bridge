@@ -27,6 +27,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getRelatedVideos(videoId: Long, page: Int) =
         iVideoRepository.getRelatedVideos(videoId, page)
 
+    fun getRelatedVideosPaging(videoId: Long, pageSize: Int = 8) =
+        iVideoRepository.getRelatedVideosPaging(videoId, pageSize)
+
     suspend fun getHomeData(page: Int) = iVideoRepository.getHomeData(page)
 
     suspend fun searchForVideo(page: Int, videoName: String) =
@@ -34,6 +37,9 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun searchFilm(page: Int, videoName: String) =
         iVideoRepository.searchFilm(page, videoName)
+
+    fun searchForVideoPaging(pageSize: Int = 15, name: String) =
+        iVideoRepository.searchForVideoPaging(pageSize, name)
 
     fun getAllowedEpisodeNumber() = iVideoRepository.getAllowedEpisodeNumber()
 
@@ -60,6 +66,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int) =
         iVideoRepository.getAllFilms(filmName, page, pageSize)
 
+    fun getAllFilmsPaging(pageSize: Int = 15) = iVideoRepository.getAllFilmsPaging(pageSize)
 
     fun getAllowedWatchTimeFilm() = iVideoRepository.getAllowedWatchTimeFilm()
 

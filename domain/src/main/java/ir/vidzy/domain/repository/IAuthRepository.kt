@@ -18,7 +18,7 @@ interface IAuthRepository {
      * New login flow
      */
 
-    suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Unit>
+    suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Int>
 
     suspend fun confirmParentOtpCode(
         otpCode: String,

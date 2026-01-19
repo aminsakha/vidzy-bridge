@@ -16,7 +16,6 @@ import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 class SingleVideoModule {

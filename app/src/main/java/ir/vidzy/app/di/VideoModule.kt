@@ -19,18 +19,6 @@ import ir.vidzy.domain.repository.IVideoRepository
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class BindingVideoModule {
-
-    @Binds
-    abstract fun bindVideoRepository(videoRepository: VideoRepository): IVideoRepository
-    @Binds
-    abstract fun bindFavRepository(favouriteRepository: FavouriteRepository): IFavouriteRepository
-
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class VideoModule {

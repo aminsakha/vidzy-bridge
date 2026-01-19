@@ -1,8 +1,11 @@
 package ir.vidzy.data.source.remote
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
+import ir.vidzy.data.source.paging.GetAllSerialsPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
@@ -40,6 +43,15 @@ class RemoteSerialDataSource @Inject constructor(
             }
         }
     }
+
+    fun getAllSerialsPaging(pageSize: Int): Pager<Int, Serial> = Pager(
+        config = PagingConfig(
+            pageSize = pageSize,
+            initialLoadSize = pageSize,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = { GetAllSerialsPagingSource(serialApiService) }
+    )
 
     suspend fun searchSerial(page: Int, name: String): Result<List<Serial>> {
         return when (val response =

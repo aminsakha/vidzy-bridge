@@ -15,15 +15,6 @@ import ir.vidzy.data.source.remote.RemoteProfileDataSource
 import ir.vidzy.domain.repository.IProfileRepository
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class ProfileBindingModule {
-
-    @Binds
-    abstract fun bindProfileRepository(profileRepository: ProfileRepository) : IProfileRepository
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class ProfileModule {

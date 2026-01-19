@@ -13,16 +13,6 @@ import ir.vidzy.data.source.SettingDataSource
 import ir.vidzy.domain.repository.ISettingRepository
 import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class SettingBindingModule {
-
-    @Binds
-    abstract fun bindSettingRepository(settingRepository: SettingRepository): ISettingRepository
-
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class SettingModule {

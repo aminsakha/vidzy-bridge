@@ -13,15 +13,6 @@ import ir.vidzy.domain.repository.IIpAddressRepository
 import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
 import javax.inject.Named
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class BindingIpAddressModule {
-
-    @Binds
-    abstract fun bindIpAddressRepository(ipAddressRepository: IpAddressRepository): IIpAddressRepository
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class IpAddressModule {

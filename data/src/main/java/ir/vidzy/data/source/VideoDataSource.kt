@@ -1,14 +1,24 @@
 package ir.vidzy.data.source
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.source.paging.GetAllFilmPagingSource
+import ir.vidzy.data.source.paging.GetRelatedVideosPagingSource
+import ir.vidzy.data.source.paging.GetVideoListByTagPagingSource
+import ir.vidzy.data.source.paging.SearchVideoPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
@@ -77,6 +87,20 @@ class VideoDataSource @Inject constructor(
             }
         }
     }
+
+    fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Pager<Int, Video> = Pager(
+        config = PagingConfig(
+            pageSize = pageSize,
+            initialLoadSize = pageSize,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = {
+            GetRelatedVideosPagingSource(
+                api = videoApiService,
+                videoId = videoId
+            )
+        }
+    )
 
     suspend fun getVideo(videoId: Long): Result<Video> {
         return when (val response = videoApiService.getVideoHash(videoId)) {
@@ -187,6 +211,15 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    fun searchForVideoPaging(pageSize: Int, name: String): Pager<Int, Video> = Pager(
+        config = PagingConfig(
+            pageSize = pageSize,
+            initialLoadSize = pageSize,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = { SearchVideoPagingSource(videoApiService, name) }
+    )
+
 
     suspend fun searchFilm(page: Int, name: String): Result<List<Video>> {
         return when (val response =
@@ -271,6 +304,9 @@ class VideoDataSource @Inject constructor(
      */
 
     suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> {
+        if (!vidzyPreferences.isUserLoggedIn())
+            return Result.Error(Error.NotLoggedIn)
+
         return when (val response =
             videoApiService.downloadRequest(entityId, marketType)) {
             is NetworkResponse.Success -> {
@@ -350,6 +386,15 @@ class VideoDataSource @Inject constructor(
             }
         }
     }
+
+    fun getAllFilmsPaging(pageSize: Int): Pager<Int, Video> = Pager(
+        config = PagingConfig(
+            pageSize = pageSize,
+            initialLoadSize = pageSize,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = { GetAllFilmPagingSource(videoApiService) }
+    )
 
     suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
         return when (val response = videoApiService.getFilmsBanners()) {
@@ -557,6 +602,19 @@ class VideoDataSource @Inject constructor(
             }
         }
     }
+
+    fun getVideoListByTagPaging(
+        tags: List<String>,
+        pageSize: Int
+    ): Pager<Int, Video> =
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { GetVideoListByTagPagingSource(videoApiService, tags) }
+        )
 
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> {
         when (val response = videoApiService.userCanWatch(entityId, flavor)) {
