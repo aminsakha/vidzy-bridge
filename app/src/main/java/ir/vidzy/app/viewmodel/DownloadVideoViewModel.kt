@@ -1,9 +1,9 @@
 package ir.vidzy.app.viewmodel
 
 import androidx.lifecycle.MutableLiveData
-import com.tonyodev.fetch2.Fetch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.tonyodev.fetch2.Fetch
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager

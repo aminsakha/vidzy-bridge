@@ -1,7 +1,7 @@
 package ir.vidzy.app.mappers
 
-import com.tonyodev.fetch2.Download
-import com.tonyodev.fetch2.Status
+import ir.tonyodev.fetch2.Download
+import ir.tonyodev.fetch2.Status
 import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.model.ChallengeQuestionModel

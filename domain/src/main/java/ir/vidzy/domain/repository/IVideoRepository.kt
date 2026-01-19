@@ -1,7 +1,12 @@
 package ir.vidzy.domain.repository
 
+import androidx.paging.PagingData
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.model.Video
 import kotlinx.coroutines.flow.Flow
 
 
@@ -17,7 +22,6 @@ interface IVideoRepository {
     /**
      * Video
      */
-
     suspend fun getVideo(videoId: Long): Result<Video>
 
     suspend fun getNextVideo(videoId: Long): Result<Video>
@@ -26,7 +30,11 @@ interface IVideoRepository {
 
     suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>>
 
+    fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Flow<PagingData<Video>>
+
     suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
+
+    fun searchForVideoPaging(pageSize: Int, name: String): Flow<PagingData<Video>>
 
     suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>>
 
@@ -65,6 +73,8 @@ interface IVideoRepository {
 
     suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>>
 
+    fun getAllFilmsPaging(pageSize: Int): Flow<PagingData<Video>>
+
     fun getAllowedWatchTimeFilm(): String?
 
     suspend fun saveWatchTime(
@@ -96,5 +106,10 @@ interface IVideoRepository {
         page: Int,
         pageSize: Int = 50
     ): Result<List<Video>>
+
+    fun getVideoListByTagPaging(
+        tags: List<String>,
+        pageSize: Int = 30
+    ): Flow<PagingData<Video>>
 
 }

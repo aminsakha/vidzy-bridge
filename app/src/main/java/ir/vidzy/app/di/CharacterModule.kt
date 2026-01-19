@@ -13,16 +13,6 @@ import ir.vidzy.domain.repository.ICharacterRepository
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
 import ir.vidzy.domain.usecase.GetCharacterDataListUseCase
 
-
-@Module
-@InstallIn(ViewModelComponent::class)
-abstract class CharacterBindingModule {
-
-    @Binds
-    abstract fun bindCharacterRepository(serialRepository: CharacterRepository): ICharacterRepository
-
-}
-
 @Module
 @InstallIn(ActivityComponent::class)
 class CharacterModule {

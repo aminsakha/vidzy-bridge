@@ -15,15 +15,6 @@ import ir.vidzy.domain.usecase.CrashRepositoryUseCase
 import javax.inject.Singleton
 
 @Module
-@InstallIn(ViewModelComponent::class)
-abstract class CrashBindingModule {
-
-    @Binds
-    abstract fun bindCrashRepository(crashRepository: CrashRepository): ICrashRepository
-
-}
-
-@Module
 @InstallIn(ActivityComponent::class)
 class CrashModule {
     @Provides

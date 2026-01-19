@@ -6,13 +6,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.tonyodev.fetch2.Download
-import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchListener
-import com.tonyodev.fetch2.Status
-import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.tonyodev.fetch2.Download
+import ir.tonyodev.fetch2.Fetch
+import ir.tonyodev.fetch2.FetchListener
+import ir.tonyodev.fetch2.Status
+import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
@@ -700,7 +700,7 @@ class SingleVideoViewModel @Inject constructor(
 
     override fun onError(
         download: Download,
-        error: com.tonyodev.fetch2.Error,
+        error: ir.tonyodev.fetch2.Error,
         throwable: Throwable?
     ) {
         Logger.d("single_download", "onError")

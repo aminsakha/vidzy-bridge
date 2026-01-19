@@ -17,6 +17,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_PARENT_REFRESH_TOKEN = "Pref_parent_refresh_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
+        private const val PREF_CONFIRM_OTP_FOR_PARENT_RESPONSE =
+            "Pref_confirm_otp_for_parent_response"
 
         // token expiration interval time
         private const val EXPIRE_TIME_INTERVAL = 870
@@ -132,6 +134,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private set(value) = sharedPreferences.edit {
             it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
         }
+
+    var confirmOtpForParentResponse: String?
+        get() = sharedPreferences.getString(PREF_CONFIRM_OTP_FOR_PARENT_RESPONSE, null)
+        set(value) = sharedPreferences.edit().putString(PREF_CONFIRM_OTP_FOR_PARENT_RESPONSE, value)
+            .apply()
+
 
     fun updateTokenTime() {
         tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000

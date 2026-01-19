@@ -1,0 +1,35 @@
+package ir.vidzy.tv
+
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.UpdateUserProfileUseCase
+import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase
+) : BaseViewModel<MainViewModel.State, MainViewModel.Event>(State()) {
+
+    data class State(
+        val loading: Boolean = false
+    )
+
+    sealed interface Event
+
+    fun onLaunch() {
+        updateProfile()
+    }
+
+    private fun updateProfile() {
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
+            }
+        }
+    }
+
+}

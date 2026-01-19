@@ -12,7 +12,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
@@ -113,7 +112,6 @@ class ProfileFragment : BaseFragment() {
         }
 
         supportBtn.gone()
-        supportImage.gone()
         supportBtn.setVidzyClickListener {
             showSupportLogin()
         }
@@ -331,7 +329,7 @@ class ProfileFragment : BaseFragment() {
     }
 
     private fun initParentData() = with(binding) {
-        userAvatarParent.gone()
+        userAvatar.gone()
         moreChildrenGroup.gone()
         userNameTextView.text = getString(R.string.fragment_profile_phone_number)
         userAgeTextView.text = viewModel.getParentPhoneNumber()

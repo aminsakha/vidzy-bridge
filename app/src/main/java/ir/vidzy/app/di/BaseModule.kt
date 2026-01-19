@@ -15,14 +15,6 @@ import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 
 
 @Module
-@InstallIn(ViewModelComponent::class)
-abstract class BindingBaseModule{
-
-    @Binds
-    abstract fun bindBaseRepository(baseRepository: BaseRepository) : IBaseRepository
-}
-
-@Module
 @InstallIn(ActivityComponent::class)
 class BaseModule {
 

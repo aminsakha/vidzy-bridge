@@ -23,13 +23,6 @@ import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import javax.inject.Singleton
 
 @Module
-@InstallIn(ViewModelComponent::class)
-abstract class AuthBindingModule {
-    @Binds
-    abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
-}
-
-@Module
 @InstallIn(ActivityComponent::class)
 class AuthModule {
 

@@ -1,10 +1,11 @@
 package ir.vidzy.data.source
 
-import android.util.Log
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import ir.vidzy.data.api.CharacterApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.source.paging.GetCharacterListPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Character
@@ -84,4 +85,20 @@ class CharacterDataSource @Inject constructor(
 
         }
     }
+
+    fun getCharacterDataListPaging(
+        characterName: String, pageSize: Int
+    ): Pager<Int, Video> = Pager(
+        config = PagingConfig(
+            pageSize = pageSize,
+            initialLoadSize = pageSize,
+            enablePlaceholders = false
+        ),
+        pagingSourceFactory = {
+            GetCharacterListPagingSource(
+                api = characterApiService,
+                charName = characterName
+            )
+        }
+    )
 }
