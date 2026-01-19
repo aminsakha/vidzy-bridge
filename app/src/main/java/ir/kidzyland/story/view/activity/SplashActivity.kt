@@ -64,9 +64,10 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun startHomeActivityFromSplash() {
-        val intent = Intent(this@SplashActivity, HomeActivity::class.java)
-        intent.putExtra(HomeActivity.IS_FROM_SPLASH_SCREEN, true)
+        val intent = Intent(this@SplashActivity, HomeActivity::class.java).apply {
+            putExtra(HomeActivity.IS_FROM_SPLASH_SCREEN, true)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
         startActivity(intent)
-        finish()
     }
 }

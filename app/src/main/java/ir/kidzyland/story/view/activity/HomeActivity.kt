@@ -210,7 +210,7 @@ class HomeActivity : BaseActivity() {
         btnSearch.setStoryClickListener {
 //            viewModel.sendSearchFromHomePageEvent()
 //            SearchActivity.showSearch(this@HomeActivity)
-
+            //todo
             val intent = Intent(applicationContext, HomeActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
             finish()
