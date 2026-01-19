@@ -26,8 +26,8 @@ class RemoteProfileDataSource @Inject constructor(
      */
     suspend fun getUserProfile(): Result<User> {
         return profileApiService.getUserMetaData().mapEntityOrError(
-            onSuccess = { it.singleResult },
-            toDomain = { metaData ->
+            getOne = { it.singleResult },
+            mapOne = { metaData ->
                 val result = cachedProfileDataSource.saveUserProfile(
                     newAge = metaData.age,
                     newAvatar = metaData.image,
@@ -38,7 +38,7 @@ class RemoteProfileDataSource @Inject constructor(
                     result.data as? User
                 }
             },
-            defaultError = Error.Unknown,
+            nullError = Error.Unknown,
         )
     }
 

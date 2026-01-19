@@ -52,7 +52,7 @@ class AuthDataSource @Inject constructor(
             authApiService.getAuthorizedChildren(
                 accessToken = it
             ).mapEntitiesOrError(
-                onSuccess = { response ->
+                getList = { response ->
                     val children = response.result
                     if (children?.isEmpty() == true) {
                         storyPreferences.loggedInMobileNumber = mobileNumber
@@ -69,10 +69,10 @@ class AuthDataSource @Inject constructor(
                     }
                     children
                 },
-                toDomain = { item ->
+                mapItem = { item ->
                     item.toDomain(false)
                 },
-                defaultError = Error.EmptyResult,
+                emptyError = Error.EmptyResult,
             )
         } ?: Result.Error(Error.NotLoggedIn)
     }
@@ -80,7 +80,7 @@ class AuthDataSource @Inject constructor(
     private suspend fun loginWithTestNumber(mobileNumber: String?) {
         authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)
             .mapEntityOrError(
-                onSuccess = { tokenResponse ->
+                getOne = { tokenResponse ->
                     storyPreferences.updateToken(
                         tokenResponse.singleResult?.accessToken,
                         BuildConfig.TESTER_REFRESH_TOKEN,
@@ -99,7 +99,7 @@ class AuthDataSource @Inject constructor(
                     getUserMetaDataAndUpdateUser(userEntity)
                     userEntity
                 },
-                toDomain = {
+                mapOne = {
                     //no need to return domain model
                 },
             )
@@ -118,17 +118,17 @@ class AuthDataSource @Inject constructor(
             Result.Error(Error.Unknown)
         } else {
             authApiService.refreshToken(refreshToken = refreshToken).mapEntityOrError(
-                onSuccess = { response ->
+                getOne = { response ->
                     storyPreferences.updateToken(
                         userToken = response.singleResult?.accessToken,
                         refreshToken = response.singleResult?.refreshToken
                     )
                     response.singleResult?.accessToken
                 },
-                toDomain = { accessToken ->
+                mapOne = { accessToken ->
                     accessToken
                 },
-                defaultError = Error.EmptyResult,
+                nullError = Error.EmptyResult,
             )
         }
 
@@ -146,15 +146,15 @@ class AuthDataSource @Inject constructor(
                 mobileNumber = mobileNumber
             )
         ).mapEntityOrError(
-            onSuccess = { otpResponse ->
+            getOne = { otpResponse ->
                 storyPreferences.keyId = otpResponse.singleResult?.keyId
                 val expireInSecond = otpResponse.singleResult?.expires_in
                 expireInSecond ?: 120
             },
-            toDomain = { seconds ->
+            mapOne = { seconds ->
                 seconds
             },
-            defaultError = Error.Unknown,
+            nullError = Error.Unknown,
         )
     }
 
@@ -175,7 +175,7 @@ class AuthDataSource @Inject constructor(
                     mobileNumber = mobileNumber
                 )
             ).mapEntityOrError(
-                onSuccess = { response ->
+                getOne = { response ->
                     verifyOtpForParentBody = response.singleResult
                     storyPreferences.apply {
                         parentIdToken = verifyOtpForParentBody?.idToken
@@ -184,7 +184,7 @@ class AuthDataSource @Inject constructor(
                     }
                     Result.Success(Unit)
                 },
-                toDomain = {
+                mapOne = {
                     // Unit is returning
                 }
             )
@@ -223,7 +223,7 @@ class AuthDataSource @Inject constructor(
                 parentIdToken = parentIdToken
             )
         ).mapEntityOrError(
-            onSuccess = { response ->
+            getOne = { response ->
                 response.singleResult.let { userEntity ->
                     storyPreferences.updateToken(
                         userToken = userEntity?.accessToken,
@@ -236,7 +236,7 @@ class AuthDataSource @Inject constructor(
                     Unit
                 }
             },
-            toDomain = { unit ->
+            mapOne = { unit ->
                 unit
             }
         )
@@ -247,7 +247,7 @@ class AuthDataSource @Inject constructor(
 
         return profileApiService.getUserMetaData()
             .mapEntityOrError(
-                onSuccess = { response ->
+                getOne = { response ->
                     eventManager.loginAsDependentUser()
                     response.singleResult?.let { metaData ->
                         userEntity?.name = metaData.name
@@ -258,7 +258,7 @@ class AuthDataSource @Inject constructor(
                         saveUserInDatabase(userEntity)
                     }
                 },
-                toDomain = { unit ->
+                mapOne = { unit ->
                     unit
                 },
                 customizeGenericError = { error ->
@@ -284,10 +284,10 @@ class AuthDataSource @Inject constructor(
 
     private suspend fun getParentIdToken(parentRefreshToken: String): Result<String> {
         return authApiService.refreshToken(parentRefreshToken).mapEntityOrError(
-            onSuccess = { response ->
+            getOne = { response ->
                 response.singleResult?.idToken
             },
-            toDomain = { idToken ->
+            mapOne = { idToken ->
                 idToken
             }
         )

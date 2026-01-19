@@ -26,48 +26,48 @@ fun getGenericError(response: GenericResponse<*>) = when (response) {
 }
 
 suspend fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesOrError(
-    onSuccess: suspend (Response<DTO>) -> List<ITEM>?,
-    toDomain: (ITEM) -> DOMAIN,
-    defaultError: Error = Error.NotFound,
+    getList: suspend (Response<DTO>) -> List<ITEM>?,
+    mapItem: (ITEM) -> DOMAIN,
+    emptyError: Error = Error.NotFound,
 ): Result<List<DOMAIN>> = when (this) {
     is NetworkResponse.Success -> {
-        val items = onSuccess(body)
-        if (items.isNullOrEmpty()) Result.Error(defaultError)
-        else Result.Success(items.map(toDomain))
+        val items = getList(body)
+        if (items.isNullOrEmpty()) Result.Error(emptyError)
+        else Result.Success(items.map(mapItem))
     }
 
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(defaultError)
+    is NetworkResponse.SuccessWithOutBody -> Result.Error(emptyError)
     else -> getGenericError(this)
 }
 
 fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapFirstOrError(
     getList: (Response<DTO>) -> List<ITEM>?,
-    toDomain: (ITEM) -> DOMAIN?,
-    defaultError: Error = Error.NotFound,
+    mapOne: (ITEM) -> DOMAIN?,
+    emptyError: Error = Error.NotFound,
 ): Result<DOMAIN> = when (this) {
     is NetworkResponse.Success -> {
-        val first = getList(body)?.firstOrNull() ?: return Result.Error(defaultError)
-        val domain = toDomain(first) ?: return Result.Error(defaultError)
+        val first = getList(body)?.firstOrNull() ?: return Result.Error(emptyError)
+        val domain = mapOne(first) ?: return Result.Error(emptyError)
         Result.Success(domain)
     }
 
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(defaultError)
+    is NetworkResponse.SuccessWithOutBody -> Result.Error(emptyError)
     else -> getGenericError(this)
 }
 
 suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapEntityOrError(
-    toDomain: suspend (ENTITY) -> DOMAIN?,
-    onSuccess: suspend (Response<DTO>) -> ENTITY?,
+    getOne: suspend (Response<DTO>) -> ENTITY?,
+    mapOne: suspend (ENTITY) -> DOMAIN?,
     customizeGenericError: ((Result.Error) -> Result.Error)? = null,
-    defaultError: Error = Error.NotFound
+    nullError: Error = Error.NotFound
 ): Result<DOMAIN> = when (this) {
     is NetworkResponse.Success -> {
-        val entity = onSuccess(body) ?: return Result.Error(defaultError)
-        val domain = toDomain(entity) ?: return Result.Error(defaultError)
+        val entity = getOne(body) ?: return Result.Error(nullError)
+        val domain = mapOne(entity) ?: return Result.Error(nullError)
         Result.Success(domain)
     }
 
-    is NetworkResponse.SuccessWithOutBody -> Result.Error(defaultError)
+    is NetworkResponse.SuccessWithOutBody -> Result.Error(nullError)
     else -> {
         val error = getGenericError(this)
         customizeGenericError?.invoke(error) ?: error
@@ -89,42 +89,5 @@ fun <DOMAIN : Any> Result<DOMAIN>.getOrThrow(): DOMAIN {
     return when (this) {
         is Result.Success -> data
         is Result.Error -> throw kotlin.Exception("Error: $error")
-    }
-}
-
-
-fun <JsonModel : Any, DomainModel : Any> GenericResponse<JsonModel>.getApiResult(
-    successWithoutBodyMapper: () -> Result<DomainModel> = { Result.Error(Error.EmptyResult) },
-    successMapper: (response: Response<JsonModel>) -> Result<DomainModel>,
-): Result<DomainModel> {
-
-    return when (this) {
-        is NetworkResponse.Success<Response<JsonModel>> -> {
-            this.body.let { response ->
-                successMapper(response)
-            } ?: run {
-                Result.Error(Error.EmptyResult)
-            }
-        }
-
-        NetworkResponse.SuccessWithOutBody -> {
-            successWithoutBodyMapper()
-        }
-
-        is NetworkResponse.ApiError<ResponseError> -> {
-            Result.Error(Error.ServerError(body.getErrorMessage()))
-        }
-
-        is NetworkResponse.AuthenticationError<ResponseError> -> {
-            Result.Error(Error.TokenExpired)
-        }
-
-        is NetworkResponse.NetworkError -> {
-            Result.Error(Error.Internet)
-        }
-
-        is NetworkResponse.UnknownError -> {
-            Result.Error(Error.Unknown)
-        }
     }
 }

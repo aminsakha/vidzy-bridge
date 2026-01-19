@@ -19,10 +19,10 @@ class DownloadDataSource @Inject constructor(
         if (!storyPreferences.isUserLoggedIn()) return Result.Error(Error.NotLoggedIn)
 
         return downloadApiService.downloadRequest(entityId).mapEntityOrError(
-            onSuccess = {
+            getOne = {
                 it.singleResult
             },
-            toDomain = {
+            mapOne = {
                 it
             },
         )

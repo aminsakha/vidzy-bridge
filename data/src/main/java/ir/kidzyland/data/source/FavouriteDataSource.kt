@@ -71,10 +71,10 @@ class FavouriteDataSource @Inject constructor(
 
     suspend fun getFavStories(): Result<List<SingleStory>> {
         return storyApiService.getMyFavoriteStories().mapEntitiesOrError(
-            onSuccess = {
+            getList = {
                 it.result ?: emptyList()
             },
-            toDomain = {
+            mapItem = {
                 it.toDomain()
             }
 

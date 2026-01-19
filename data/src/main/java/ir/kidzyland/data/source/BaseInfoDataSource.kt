@@ -21,10 +21,10 @@ class BaseInfoDataSource @Inject constructor(
             getList = {
                 it.result
             },
-            toDomain = {
+            mapOne = {
                 it.content
             },
-            defaultError = Error.Empty
+            emptyError = Error.Empty
         )
     }
 
@@ -36,10 +36,10 @@ class BaseInfoDataSource @Inject constructor(
             getList = {
                 it.result
             },
-            toDomain = {
+            mapOne = {
                 it.content
             },
-            defaultError = Error.EmptyResult
+            emptyError = Error.EmptyResult
         )
     }
 

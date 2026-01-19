@@ -33,7 +33,7 @@ class UpdateDataSource @Inject constructor(
         } else {
             updateApiService.checkForUpdate().mapFirstOrError(
                 getList = { it.result },
-                toDomain = {
+                mapOne = {
                     storyPreferences.updateCheckedOnce = true
                     val info = it.toDomain(currentVersionCode)
                     updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
