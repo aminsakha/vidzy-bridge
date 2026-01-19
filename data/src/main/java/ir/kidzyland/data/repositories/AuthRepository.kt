@@ -1,17 +1,17 @@
 package ir.kidzyland.data.repositories
 
-import ir.kidzyland.data.source.AuthDataSource
+import ir.kidzyland.data.source.AuthRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
 
-class AuthRepository @Inject constructor(private val authDataSource: AuthDataSource) :
+class AuthRepository @Inject constructor(private val authRemoteDataSource: AuthRemoteDataSource) :
     IAuthRepository {
-    override suspend fun getSavesMobileNumber(): String? = authDataSource.getSavedMobileNumber()
+    override suspend fun getSavesMobileNumber(): String? = authRemoteDataSource.getSavedMobileNumber()
 
     override suspend fun requestOTPForParent(mobileNumber: String): Result<Int> {
-        return authDataSource.requestOTPForParent(mobileNumber)
+        return authRemoteDataSource.requestOTPForParent(mobileNumber)
     }
 
 
@@ -19,14 +19,14 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         code: String,
         mobileNumber: String
     ): Result<Unit> {
-        return authDataSource.verifyOtpForParent(code, mobileNumber)
+        return authRemoteDataSource.verifyOtpForParent(code, mobileNumber)
     }
 
     override suspend fun loginAuthorizedChild(
         ssoId: Long,
         deviceId: String
     ): Result<Unit> {
-        return authDataSource.loginAuthorizedChild(
+        return authRemoteDataSource.loginAuthorizedChild(
             ssoId,
             deviceId
         )
@@ -35,14 +35,14 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
     override suspend fun getAuthorizedChildren(
         isLoginProcess: Boolean
     ): Result<List<User>> {
-        return authDataSource.getAuthorizedChildren(isLoginProcess)
+        return authRemoteDataSource.getAuthorizedChildren(isLoginProcess)
     }
 
     override fun getToken(): String? {
-        return authDataSource.getToken()
+        return authRemoteDataSource.getToken()
     }
 
     override suspend fun refreshToken(): Result<String> {
-        return authDataSource.refreshToken()
+        return authRemoteDataSource.refreshToken()
     }
 }

@@ -16,12 +16,14 @@ import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
+import ir.kidzyland.data.util.mapSuccessOrError
+import ir.kidzyland.data.util.onResponse
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
-class AuthDataSource @Inject constructor(
+class AuthRemoteDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
@@ -49,11 +51,9 @@ class AuthDataSource @Inject constructor(
         }
 
         return parentAccessToken?.let {
-            authApiService.getAuthorizedChildren(
-                accessToken = it
-            ).mapEntitiesOrError(
-                getList = { response ->
-                    val children = response.result
+            authApiService.getAuthorizedChildren(accessToken = it)
+                .onResponse { response ->
+                    val children = response?.result
                     if (children?.isEmpty() == true) {
                         storyPreferences.loggedInMobileNumber = mobileNumber
                         //execute only in login process
@@ -67,42 +67,40 @@ class AuthDataSource @Inject constructor(
                             }
                         }
                     }
-                    children
-                },
-                mapItem = { item ->
-                    item.toDomain(false)
-                },
-                emptyError = Error.EmptyResult,
-            )
+                }
+                .mapEntitiesOrError(
+                    getList = { response ->
+                        response.result
+                    },
+                    mapItem = { item ->
+                        item.toDomain(false)
+                    },
+                    emptyError = Error.EmptyResult,
+                )
         } ?: Result.Error(Error.NotLoggedIn)
     }
 
     private suspend fun loginWithTestNumber(mobileNumber: String?) {
         authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)
-            .mapEntityOrError(
-                getOne = { tokenResponse ->
-                    storyPreferences.updateToken(
-                        tokenResponse.singleResult?.accessToken,
-                        BuildConfig.TESTER_REFRESH_TOKEN,
-                    )
-                    val userEntity = UserEntity(
-                        id = BuildConfig.TESTER_USER_ID.toLong(),
-                        username = BuildConfig.TESTER_SSO_ID,
-                        name = tokenResponse.singleResult?.accessToken,
-                        image = BuildConfig.TESTER_USERNAME,
-                        age = 0,
-                        gender = 0,
-                        isAuthorized = false,
-                        isChild = false,
-                        phoneNumber = mobileNumber
-                    )
-                    getUserMetaDataAndUpdateUser(userEntity)
-                    userEntity
-                },
-                mapOne = {
-                    //no need to return domain model
-                },
-            )
+            .onResponse { tokenResponse ->
+                storyPreferences.updateToken(
+                    tokenResponse?.singleResult?.accessToken,
+                    BuildConfig.TESTER_REFRESH_TOKEN,
+                )
+                val userEntity = UserEntity(
+                    id = BuildConfig.TESTER_USER_ID.toLong(),
+                    username = BuildConfig.TESTER_SSO_ID,
+                    name = tokenResponse?.singleResult?.accessToken,
+                    image = BuildConfig.TESTER_USERNAME,
+                    age = 0,
+                    gender = 0,
+                    isAuthorized = false,
+                    isChild = false,
+                    phoneNumber = mobileNumber
+                )
+                getUserMetaDataAndUpdateUser(userEntity)
+            }
+            .mapSuccessOrError()
 
     }
 
@@ -117,19 +115,23 @@ class AuthDataSource @Inject constructor(
         return if (refreshToken.isNullOrEmpty()) {
             Result.Error(Error.Unknown)
         } else {
-            authApiService.refreshToken(refreshToken = refreshToken).mapEntityOrError(
-                getOne = { response ->
+            authApiService.refreshToken(refreshToken = refreshToken)
+                .onResponse { response ->
                     storyPreferences.updateToken(
-                        userToken = response.singleResult?.accessToken,
-                        refreshToken = response.singleResult?.refreshToken
+                        userToken = response?.singleResult?.accessToken,
+                        refreshToken = response?.singleResult?.refreshToken
                     )
-                    response.singleResult?.accessToken
-                },
-                mapOne = { accessToken ->
-                    accessToken
-                },
-                nullError = Error.EmptyResult,
-            )
+                    response?.singleResult?.accessToken
+                }
+                .mapEntityOrError(
+                    getOne = {
+                        it.singleResult
+                    },
+                    mapOne = { accessToken ->
+                        accessToken.accessToken
+                    },
+                    nullError = Error.EmptyResult,
+                )
         }
 
     }
@@ -145,17 +147,19 @@ class AuthDataSource @Inject constructor(
             RequestOTPBodyForParent(
                 mobileNumber = mobileNumber
             )
-        ).mapEntityOrError(
-            getOne = { otpResponse ->
-                storyPreferences.keyId = otpResponse.singleResult?.keyId
-                val expireInSecond = otpResponse.singleResult?.expires_in
-                expireInSecond ?: 120
-            },
-            mapOne = { seconds ->
-                seconds
-            },
-            nullError = Error.Unknown,
         )
+            .onResponse { otpResponse ->
+                storyPreferences.keyId = otpResponse?.singleResult?.keyId
+            }
+            .mapEntityOrError(
+                getOne = { otpResponse ->
+                    otpResponse.singleResult?.expires_in ?: 120
+                },
+                mapOne = { seconds ->
+                    seconds
+                },
+                nullError = Error.Unknown,
+            )
     }
 
     /**
@@ -166,28 +170,23 @@ class AuthDataSource @Inject constructor(
      *
      */
     suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<Unit> {
-        // get key id from preferences
         return storyPreferences.keyId?.let { keyId ->
-            authApiService.verifyOtpForParent(
-                VerifyOtpForParentBody(
-                    code = code,
-                    keyId = keyId,
-                    mobileNumber = mobileNumber
-                )
-            ).mapEntityOrError(
-                getOne = { response ->
-                    verifyOtpForParentBody = response.singleResult
-                    storyPreferences.apply {
-                        parentIdToken = verifyOtpForParentBody?.idToken
-                        loggedInMobileNumber = mobileNumber
-                        parentRefreshToken = verifyOtpForParentBody?.refreshToken
-                    }
-                    Result.Success(Unit)
-                },
-                mapOne = {
-                    // Unit is returning
-                }
+            val verifyOtpForParentBodyRequest = VerifyOtpForParentBody(
+                code = code,
+                keyId = keyId,
+                mobileNumber = mobileNumber
             )
+            authApiService.verifyOtpForParent(verifyOtpForParentBodyRequest)
+                .onResponse(
+                    onSuccess = { response ->
+                        verifyOtpForParentBody = response?.singleResult
+                        storyPreferences.apply {
+                            parentIdToken = verifyOtpForParentBody?.idToken
+                            loggedInMobileNumber = mobileNumber
+                            parentRefreshToken = verifyOtpForParentBody?.refreshToken
+                        }
+                    }
+                ).mapSuccessOrError()
         } ?: Result.Error(Error.Unknown)
     }
 
@@ -198,33 +197,34 @@ class AuthDataSource @Inject constructor(
     ): Result<Unit> {
 
         // get key id from preferences
-        val keyId = storyPreferences.keyId!!
-        val parentRefreshToken = storyPreferences.parentRefreshToken!!
+        val keyId = storyPreferences.keyId
+        val parentRefreshToken = storyPreferences.parentRefreshToken
+        if (keyId == null || parentRefreshToken == null) {
+            return Result.Error(Error.Unknown)
+        } else {
+            // get idToken from  server , if it faced network error , return it to user
+            val parentIdToken = when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
+                is Result.Success -> {
+                    idTokenResult.data
+                }
 
-        // get idToken from  server , if it faced network error , return it to user
-        val parentIdToken = when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
-            is Result.Success -> {
-                idTokenResult.data
+                is Result.Error -> {
+                    return idTokenResult
+                }
             }
 
-            is Result.Error -> {
-                return idTokenResult
-            }
-        }
+            val phoneNumber = storyPreferences.loggedInMobileNumber ?: ""
 
-        val phoneNumber = storyPreferences.loggedInMobileNumber ?: ""
-
-        return authApiService.loginAuthorizedChild(
-            ChildLoginBody(
-                mobile = phoneNumber,
-                keyId = keyId,
-                childSSOId = ssoId,
-                deviceId = deviceId,
-                parentIdToken = parentIdToken
-            )
-        ).mapEntityOrError(
-            getOne = { response ->
-                response.singleResult.let { userEntity ->
+            return authApiService.loginAuthorizedChild(
+                ChildLoginBody(
+                    mobile = phoneNumber,
+                    keyId = keyId,
+                    childSSOId = ssoId,
+                    deviceId = deviceId,
+                    parentIdToken = parentIdToken
+                )
+            ).onResponse { response ->
+                response?.singleResult.let { userEntity ->
                     storyPreferences.updateToken(
                         userToken = userEntity?.accessToken,
                         refreshToken = userEntity?.refreshToken,
@@ -233,23 +233,19 @@ class AuthDataSource @Inject constructor(
                         userEntity?.toDomain(isAuthorized = true, phoneNumber)?.toEntity()
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     userEntity?.let { saveUserInDatabase(userEntity) }
-                    Unit
                 }
-            },
-            mapOne = { unit ->
-                unit
-            }
-        )
+            }.mapSuccessOrError()
+        }
     }
 
 
     private suspend fun getUserMetaDataAndUpdateUser(userEntity: UserEntity?): Result<Unit> {
 
         return profileApiService.getUserMetaData()
-            .mapEntityOrError(
-                getOne = { response ->
+            .onResponse(
+                onSuccess = { response ->
                     eventManager.loginAsDependentUser()
-                    response.singleResult?.let { metaData ->
+                    response?.singleResult?.let { metaData ->
                         userEntity?.name = metaData.name
                         userEntity?.age = metaData.age
                         userEntity?.image = metaData.image
@@ -257,15 +253,13 @@ class AuthDataSource @Inject constructor(
                     userEntity?.let {
                         saveUserInDatabase(userEntity)
                     }
+
                 },
-                mapOne = { unit ->
-                    unit
-                },
-                customizeGenericError = { error ->
+                onError = {
                     eventManager.userLoginError()
-                    error
-                }
+                },
             )
+            .mapSuccessOrError()
     }
 
     /**

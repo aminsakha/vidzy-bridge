@@ -8,14 +8,12 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.ProfileApiService
-import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.AuthRepository
-import ir.kidzyland.data.source.AuthDataSource
+import ir.kidzyland.data.source.AuthRemoteDataSource
 import ir.kidzyland.data.source.FavouriteDataSource
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 
@@ -42,7 +40,7 @@ class AuthModule {
         userDAO: UserDAO,
         storyPreferences: StoryPreferences,
         eventManager: EventManager
-    ) = AuthDataSource(
+    ) = AuthRemoteDataSource(
         storyPreferences = storyPreferences,
         authApiService = authApiService,
         profileApiService = profileApiService,

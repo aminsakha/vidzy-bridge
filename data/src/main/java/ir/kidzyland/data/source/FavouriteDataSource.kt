@@ -77,7 +77,6 @@ class FavouriteDataSource @Inject constructor(
             mapItem = {
                 it.toDomain()
             }
-
         )
     }
 
@@ -117,18 +116,14 @@ class FavouriteDataSource @Inject constructor(
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
-        return postApiService.favPost(postId).mapSuccessOrError {
-            // Ignore
-        }
+        return postApiService.favPost(postId).mapSuccessOrError()
     }
 
 
     suspend fun unFavPost(postId: Long): Result<Unit> {
         if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
-        return postApiService.unFavPost(postId).mapSuccessOrError {
-            // Ignore
-        }
+        return postApiService.unFavPost(postId).mapSuccessOrError()
     }
 
 }

@@ -17,30 +17,32 @@ class BaseInfoDataSource @Inject constructor(
      * get about us content
      */
     suspend fun getAboutUsContent(): Result<String> {
-        return baseApiService.getAboutContent().mapFirstOrError(
-            getList = {
-                it.result
-            },
-            mapOne = {
-                it.content
-            },
-            emptyError = Error.Empty
-        )
+        return baseApiService.getAboutContent()
+            .mapFirstOrError(
+                getList = {
+                    it.result
+                },
+                mapOne = {
+                    it.content
+                },
+                emptyError = Error.Empty
+            )
     }
 
     /**
      * get privacy policy content
      */
     suspend fun getPrivacyPolicyContent(): Result<String> {
-        return baseApiService.getPrivacyContent().mapFirstOrError(
-            getList = {
-                it.result
-            },
-            mapOne = {
-                it.content
-            },
-            emptyError = Error.EmptyResult
-        )
+        return baseApiService.getPrivacyContent()
+            .mapFirstOrError(
+                getList = {
+                    it.result
+                },
+                mapOne = {
+                    it.content
+                },
+                emptyError = Error.EmptyResult
+            )
     }
 
 }

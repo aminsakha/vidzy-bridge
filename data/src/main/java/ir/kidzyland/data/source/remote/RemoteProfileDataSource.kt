@@ -7,6 +7,7 @@ import ir.kidzyland.data.source.BaseDataSource
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapSuccessOrError
+import ir.kidzyland.data.util.onResponse
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
@@ -25,21 +26,33 @@ class RemoteProfileDataSource @Inject constructor(
      *
      */
     suspend fun getUserProfile(): Result<User> {
-        return profileApiService.getUserMetaData().mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { metaData ->
-                val result = cachedProfileDataSource.saveUserProfile(
-                    newAge = metaData.age,
-                    newAvatar = metaData.image,
-                    isAuthorized = metaData.authorized,
-                    isChild = metaData.isChild
-                )
-                (result as? Result.Success<*>)?.let {
-                    result.data as? User
+        return profileApiService.getUserMetaData()
+            .onResponse { response ->
+                response?.singleResult?.let { metaData ->
+                    cachedProfileDataSource.saveUserProfile(
+                        newAge = metaData.age,
+                        newAvatar = metaData.image,
+                        isAuthorized = metaData.authorized,
+                        isChild = metaData.isChild
+                    )
                 }
-            },
-            nullError = Error.Unknown,
-        )
+            }
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { metaData ->
+                    // FIXME: Move these to Repository.
+                    val result = cachedProfileDataSource.saveUserProfile(
+                        newAge = metaData.age,
+                        newAvatar = metaData.image,
+                        isAuthorized = metaData.authorized,
+                        isChild = metaData.isChild
+                    )
+                    (result as? Result.Success<*>)?.let {
+                        result.data as? User
+                    }
+                },
+                nullError = Error.Unknown,
+            )
     }
 
 
@@ -62,9 +75,8 @@ class RemoteProfileDataSource @Inject constructor(
             Result.Success(Unit)
         } else {
             profileApiService.revokeToken(accessToken ?: "", refreshToken)
-                .mapSuccessOrError(onSuccessData = {
-                    cachedProfileDataSource.afterLogOutWorks()
-                })
+                .onResponse { cachedProfileDataSource.afterLogOutWorks() }
+                .mapSuccessOrError()
         }
     }
 }

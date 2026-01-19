@@ -9,24 +9,8 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import java.net.HttpURLConnection
 
-fun getGenericError(response: GenericResponse<*>) = when (response) {
-    is NetworkResponse.ApiError -> {
-        when (response.code) {
-            HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-            HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-            else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
-        }
-    }
-
-    is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
-
-    is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-
-    else -> Result.Error(Error.Unknown)
-}
-
-suspend fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesOrError(
-    getList: suspend (Response<DTO>) -> List<ITEM>?,
+fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesOrError(
+    getList: (Response<DTO>) -> List<ITEM>?,
     mapItem: (ITEM) -> DOMAIN,
     emptyError: Error = Error.NotFound,
 ): Result<List<DOMAIN>> = when (this) {
@@ -56,9 +40,8 @@ fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError
 }
 
 suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapEntityOrError(
-    getOne: suspend (Response<DTO>) -> ENTITY?,
+    getOne: (Response<DTO>) -> ENTITY?,
     mapOne: suspend (ENTITY) -> DOMAIN?,
-    customizeGenericError: ((Result.Error) -> Result.Error)? = null,
     nullError: Error = Error.NotFound
 ): Result<DOMAIN> = when (this) {
     is NetworkResponse.Success -> {
@@ -68,19 +51,14 @@ suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<Response<DTO>, Res
     }
 
     is NetworkResponse.SuccessWithOutBody -> Result.Error(nullError)
-    else -> {
-        val error = getGenericError(this)
-        customizeGenericError?.invoke(error) ?: error
-    }
+    else -> getGenericError(this)
+
 }
 
-suspend fun <DTO : Any> NetworkResponse<Response<DTO>, ResponseError>.mapSuccessOrError(
-    onSuccessData: suspend () -> Unit,
+fun <DTO : Any> NetworkResponse<Response<DTO>, ResponseError>.mapSuccessOrError(
 ): Result<Unit> =
     when (this) {
-        is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(
-            onSuccessData()
-        )
+        is NetworkResponse.Success, NetworkResponse.SuccessWithOutBody -> Result.Success(Unit)
 
         else -> getGenericError(this)
     }
@@ -90,4 +68,38 @@ fun <DOMAIN : Any> Result<DOMAIN>.getOrThrow(): DOMAIN {
         is Result.Success -> data
         is Result.Error -> throw kotlin.Exception("Error: $error")
     }
+}
+
+
+suspend fun <DTO : Any> NetworkResponse<Response<DTO>, ResponseError>.onResponse(
+    onError: () -> Unit = {},
+    onSuccess: suspend (Response<DTO>?) -> Unit = {}
+): NetworkResponse<Response<DTO>, ResponseError> {
+    when (this) {
+        is NetworkResponse.Success -> onSuccess(this.body)
+        NetworkResponse.SuccessWithOutBody -> onSuccess(null)
+
+        is NetworkResponse.ApiError<*>,
+        is NetworkResponse.AuthenticationError<*>,
+        is NetworkResponse.NetworkError,
+        is NetworkResponse.UnknownError -> onError()
+    }
+    return this
+}
+
+
+private fun getGenericError(response: GenericResponse<*>) = when (response) {
+    is NetworkResponse.ApiError -> {
+        when (response.code) {
+            HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
+            HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
+            else -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
+        }
+    }
+
+    is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+
+    is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+
+    else -> Result.Error(Error.Unknown)
 }

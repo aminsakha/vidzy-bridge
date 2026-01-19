@@ -5,6 +5,7 @@ import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.data.util.mapFirstOrError
+import ir.kidzyland.data.util.onResponse
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.UpdateInfo
@@ -31,16 +32,21 @@ class UpdateDataSource @Inject constructor(
 
             return Result.Error(Error.CheckedOnce)
         } else {
-            updateApiService.checkForUpdate().mapFirstOrError(
-                getList = { it.result },
-                mapOne = {
+            updateApiService.checkForUpdate()
+                .onResponse {
                     storyPreferences.updateCheckedOnce = true
-                    val info = it.toDomain(currentVersionCode)
-                    updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
-                    cacher.saveUpdateResponse(info)
-                    info
+                    val info = it?.result?.first()?.toDomain(currentVersionCode)
+                    info?.let {
+                        updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
+                        cacher.saveUpdateResponse(info)
+                    }
                 }
-            )
+                .mapFirstOrError(
+                    getList = { it.result },
+                    mapOne = {
+                        it.toDomain(currentVersionCode)
+                    }
+                )
         }
     }
 

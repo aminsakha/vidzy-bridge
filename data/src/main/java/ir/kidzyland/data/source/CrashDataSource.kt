@@ -31,9 +31,8 @@ class CrashDataSource @Inject constructor(
             deviceModel = deviceModel,
             deviceBrand = deviceBrand
         )
-        return crashApiService.reportCrash(crashReportBody).mapSuccessOrError {
-            // Ignore
-        }
+        return crashApiService.reportCrash(crashReportBody)
+            .mapSuccessOrError()
     }
 
 }
