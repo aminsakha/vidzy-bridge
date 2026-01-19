@@ -227,7 +227,6 @@ play-review = { module = "com.google.android.play:review", version.ref = "playRe
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 playservice-ads = { module = "com.google.android.gms:play-services-ads-identifier", version.ref = "playservice-ads" }
-playservice-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playservice-auth" }
 
 # --- Monetization & Tracking --------------------------------------------------
 adtrace = { module = "io.adtrace:android-sdk", version.ref = "adtrace" }
