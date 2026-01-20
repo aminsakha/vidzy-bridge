@@ -1,13 +1,13 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
-import ir.vidzy.domain.model.PeriodType
+import ir.vidzy.domain.model.SubscriptionDuration
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class SubscriptionModel(
     val id: Long,
-    val periodType: PeriodType,
+    val periodType: SubscriptionDuration,
     val periodCount: Int,
     val name: String,
     var price: Int,

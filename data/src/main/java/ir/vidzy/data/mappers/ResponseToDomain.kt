@@ -37,7 +37,6 @@ import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.PurchasedSubscription
@@ -46,6 +45,7 @@ import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.StreamAds
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.UsageSubscriptionStatus
@@ -267,16 +267,16 @@ internal fun GeneralSettingResponseDto.toDomain(
 
 internal fun SubscriptionItemDto.toDomain(): Subscription {
 
-    val periodType: PeriodType = when (periodTypeCode) {
-        "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> PeriodType.DAILY
-        "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> PeriodType.YEARLY
-        else -> PeriodType.MONTHLY
+    val periodType: SubscriptionDuration = when (periodTypeCode) {
+        "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> SubscriptionDuration.DAILY
+        "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> SubscriptionDuration.YEARLY
+        else -> SubscriptionDuration.MONTHLY
     }
 
     val seconds: Long = periodCount.toLong() * when (periodType) {
-        PeriodType.DAILY -> 24 * 3600
-        PeriodType.MONTHLY -> 30 * 24 * 3600
-        PeriodType.YEARLY -> 365 * 24 * 3600
+        SubscriptionDuration.DAILY -> 24 * 3600
+        SubscriptionDuration.MONTHLY -> 30 * 24 * 3600
+        SubscriptionDuration.YEARLY -> 365 * 24 * 3600
     }
 
     return Subscription(

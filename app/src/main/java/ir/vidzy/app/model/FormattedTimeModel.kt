@@ -1,6 +1,6 @@
-package ir.vidzy.domain.model
+package ir.vidzy.app.model
 
-data class TimerModel(
+data class FormattedTimeModel(
     var day: Int,
     var hour: Long,
     var minute: Long,

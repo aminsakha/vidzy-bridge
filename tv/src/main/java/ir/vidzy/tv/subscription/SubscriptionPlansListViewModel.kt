@@ -11,9 +11,9 @@ import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.model.PeriodType
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Voucher
@@ -491,19 +491,19 @@ class SubscriptionPlansListViewModel @Inject constructor(
     }
 
     private fun calculateRemainedTime(selectedPlan: SubscriptionModel): Long {
-        val periodType: PeriodType = selectedPlan.periodType
+        val periodType: SubscriptionDuration = selectedPlan.periodType
         val periodCount: Int = selectedPlan.periodCount
 
         val weight: Long = when (periodType) {
-            PeriodType.DAILY -> {
+            SubscriptionDuration.DAILY -> {
                 24 * 60 * 60 * 1000L
             }
 
-            PeriodType.MONTHLY -> {
+            SubscriptionDuration.MONTHLY -> {
                 30 * 24 * 60 * 60 * 1000L
             }
 
-            PeriodType.YEARLY -> {
+            SubscriptionDuration.YEARLY -> {
                 12 * 30 * 24 * 60 * 60 * 1000L
             }
         }

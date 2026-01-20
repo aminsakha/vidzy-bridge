@@ -6,14 +6,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.databinding.DialogHasSubscriptionBinding
+import ir.vidzy.app.model.FormattedTimeModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import ir.vidzy.domain.model.TimerModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 class HasSubscriptionDialog : BaseDialog() {
@@ -57,7 +54,7 @@ class HasSubscriptionDialog : BaseDialog() {
         }
     }
 
-    private fun updateLeagueTimerView(timer: TimerModel) {
+    private fun updateLeagueTimerView(timer: FormattedTimeModel) {
         /*        binding.timerWidget.day.text = timer.day.toString()
                 binding.timerWidget.hour.text = timer.getHour()
                 binding.timerWidget.minute.text = timer.getMinute()
