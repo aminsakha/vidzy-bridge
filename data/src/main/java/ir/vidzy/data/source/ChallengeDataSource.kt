@@ -12,8 +12,8 @@ import ir.vidzy.data.source.paging.GetAllChallengePagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Challenge
-import ir.vidzy.domain.model.ChallengeAnswer
 import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.ChallengeSubmission
 import javax.inject.Inject
 
 class ChallengeDataSource @Inject constructor(
@@ -90,7 +90,7 @@ class ChallengeDataSource @Inject constructor(
         }
     }
 
-    suspend fun registerAnswers(answers: ChallengeAnswer): Result<String> {
+    suspend fun registerAnswers(answers: ChallengeSubmission): Result<String> {
         if (!preferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 

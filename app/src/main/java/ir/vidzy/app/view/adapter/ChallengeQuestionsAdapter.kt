@@ -44,7 +44,7 @@ class ChallengeQuestionsAdapter(
 
             txtQuestionTitle.text = item.title
 
-            item.config?.imageUrl?.let { imageHash ->
+            item.imageUrl?.let { imageHash ->
                 imgQuestion.apply {
                     bindImageUrl(
                         imageUrl = imageHash,
@@ -117,7 +117,7 @@ private fun RecyclerView.initAnswerItem(
 ) {
     val emptyData = listOf(
         FormOptionModel(
-            0L, "", item.type, 0, null
+            0L, "", item.type, null
         )
     ).toMutableList()
     val adapter = ChallengeAnswersAdapter(

@@ -4,8 +4,7 @@ data class ChallengeQuestionModel(
     val id: Long,
     val title: String,
     val type: QuestionOptionModel,
-    val order: Int,
-    val config: ConfigModel? = null,
+    val imageUrl: String? = null,
     val options: List<FormOptionModel>? = null
 )
 
@@ -13,17 +12,10 @@ data class FormOptionModel(
     val id: Long,
     val title: String,
     val type: QuestionOptionModel,
-    val order: Int,
-    val config: ConfigModel? = null
-)
-
-data class ConfigModel(
     val imageUrl: String? = null,
     val maxFileSize: Long? = null,
     val limitFileSize: Boolean? = null,
-    val helper: String? = null
 )
-
 
 sealed class QuestionOptionModel {
     data object None : QuestionOptionModel()

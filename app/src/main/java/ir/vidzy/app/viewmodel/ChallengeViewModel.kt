@@ -14,7 +14,7 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.DisplayType
+import ir.vidzy.domain.model.ChallengeDisplayType
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.GetUserProfileUseCase
@@ -71,7 +71,7 @@ class ChallengeViewModel @Inject constructor(
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
-    private var displayType: DisplayType? = null
+    private var displayType: ChallengeDisplayType? = null
 
 
     /** Navigation */
@@ -280,7 +280,7 @@ class ChallengeViewModel @Inject constructor(
                     questionNum.value = 0
                     answers.clear()
 
-                    if (displayType == DisplayType.CARD)
+                    if (displayType == ChallengeDisplayType.CARD)
                         showChallengeQuestionsCard()
                     else
                         showChallengeQuestionsClassic()
