@@ -1,7 +1,7 @@
 package ir.vidzy.domain.usecase
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -79,7 +79,7 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
     /**
      * activity info
      */
-    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> =
+    suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
         iVideoRepository.getUserActivityInfo(entityId)
 
     suspend fun dislikeProduct(postId: Long): Result<Unit> =
