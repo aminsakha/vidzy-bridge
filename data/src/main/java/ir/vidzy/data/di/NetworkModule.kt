@@ -16,7 +16,6 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.api.RateApiService
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.api.SerialApiService
-import ir.vidzy.data.api.SettingApiService
 import ir.vidzy.data.api.SubscriptionApiService
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.api.VideoApiService
@@ -222,12 +221,6 @@ object NetworkModule {
     @Singleton
     fun provideRateApiService(@CommonRetrofit retrofit: Retrofit): RateApiService {
         return retrofit.create(RateApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideSettingApiService(@CommonRetrofit retrofit: Retrofit): SettingApiService {
-        return retrofit.create(SettingApiService::class.java)
     }
 
     @Provides

@@ -10,6 +10,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.mappers.toPromotionModel
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.model.UpdateInfoModel
@@ -200,12 +201,6 @@ class MainViewModel @Inject constructor(
     }
 
 
-    fun checkFirstTimeGettingPatentSetting() {
-        viewModelScope.launch(Dispatchers.IO) {
-            settingRepositoryUseCase.checkFirstTimeGettingPatentSetting()
-        }
-    }
-
     //TODO has not been tested , so it was commented.
     private fun getUsageSubscriptionStatus() {
         viewModelScope.launch {
@@ -332,7 +327,7 @@ class MainViewModel @Inject constructor(
         viewModelScope.launch {
             val result = baseRepositoryUseCase.checkForPromotion().also { isVpnConnected(context) }
             if (result is Result.Success) {
-                promotionReady.value = result.data.toPresentation()
+                promotionReady.value = result.data.toPromotionModel()
             }
         }
     }

@@ -1,7 +1,5 @@
 package ir.vidzy.domain.usecase
 
-import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.UserSetting
 import ir.vidzy.domain.repository.ISettingRepository
 import javax.inject.Inject
 
@@ -16,5 +14,4 @@ class SettingRepositoryUseCase @Inject constructor(
 
     fun calculateUsedUsageTime(usageTime: Long) = iSettingRepository.calculateUsedUsageTime(usageTime)
 
-    suspend fun checkFirstTimeGettingPatentSetting() = iSettingRepository.checkFirstTimeGettingPatentSetting()
 }
