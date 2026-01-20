@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.HomeGroup
 import ir.vidzy.domain.model.HomeProductType
+import ir.vidzy.domain.model.HomeSection
 import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -36,7 +36,7 @@ class HomeViewModel @Inject constructor(
 
     data class State(
         val searchText: String = "",
-        val videosListState: UiState<List<HomeGroup>> = UiState.NotLoaded,
+        val videosListState: UiState<List<HomeSection>> = UiState.NotLoaded,
         val videoList: UiState<List<HomeGroupModel>> = UiState.NotLoaded,
         val banners: ImmutableList<BannerSliderModel> = persistentListOf(),
         var pageNumber: Int = 1,
