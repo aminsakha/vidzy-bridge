@@ -1,6 +1,6 @@
 package ir.vidzy.tv.coreUi.component.model
 
-import ir.vidzy.domain.model.FilmBanner
+import ir.vidzy.domain.model.Banner
 
 data class BannerSliderModel(
     val id: Long,
@@ -14,7 +14,7 @@ fun VideoItemModel.toSliderModel(): BannerSliderModel = BannerSliderModel(
     videoHash = videoHash
 )
 
-fun FilmBanner.toSliderModel(): BannerSliderModel = BannerSliderModel(
+fun Banner.toSliderModel(): BannerSliderModel = BannerSliderModel(
     id = -1,
     image = imageHash,
     videoHash = link

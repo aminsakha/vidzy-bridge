@@ -6,7 +6,7 @@ import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Promotion
+import ir.vidzy.domain.model.Banner
 import javax.inject.Inject
 
 class BaseDataSource @Inject constructor(
@@ -53,7 +53,7 @@ class BaseDataSource @Inject constructor(
         }
     }
 
-    suspend fun getPromotion(): Result<Promotion> {
+    suspend fun getPromotion(): Result<Banner> {
         return when (val response = baseApiService.getPromotionBanner()) {
             is NetworkResponse.Success -> {
                 response.body.result.let {

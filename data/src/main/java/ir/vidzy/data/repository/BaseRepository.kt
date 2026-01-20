@@ -2,7 +2,7 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.BaseDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Promotion
+import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.repository.IBaseRepository
 import javax.inject.Inject
 
@@ -17,7 +17,7 @@ class BaseRepository @Inject constructor(private val baseDataSource: BaseDataSou
         return baseDataSource.getPrivacyText()
     }
 
-    override suspend fun checkForPromotion(): Result<Promotion> {
+    override suspend fun checkForPromotion(): Result<Banner> {
         return baseDataSource.getPromotion()
     }
 

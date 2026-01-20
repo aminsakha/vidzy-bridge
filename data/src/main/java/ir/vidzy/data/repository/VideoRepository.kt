@@ -3,9 +3,9 @@ package ir.vidzy.data.repository
 import androidx.paging.PagingData
 import ir.vidzy.data.source.VideoDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ActivityInfo
-import ir.vidzy.domain.model.FilmBanner
-import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
@@ -55,7 +55,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.searchFilm(page, videoName)
     }
 
-    override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
+    override suspend fun getHomeData(page: Int): Result<List<HomeSection>> =
         videoDataSource.getHomePageData(page)
 
     override fun getAllowedEpisodeNumber(): String? {
@@ -73,7 +73,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.publishDownloadEvent(entityId)
     }
 
-    override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
+    override suspend fun getFilmsBanners(): Result<List<Banner>> {
         return videoDataSource.getFilmsBanners()
     }
 
@@ -117,7 +117,7 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     }
 
 
-    override suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> {
+    override suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> {
         return videoDataSource.getUserActivityInfo(entityId)
     }
 

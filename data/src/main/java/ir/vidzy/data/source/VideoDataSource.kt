@@ -14,9 +14,9 @@ import ir.vidzy.data.source.paging.GetVideoListByTagPagingSource
 import ir.vidzy.data.source.paging.SearchVideoPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ActivityInfo
-import ir.vidzy.domain.model.FilmBanner
-import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import java.net.HttpURLConnection
@@ -157,7 +157,7 @@ class VideoDataSource @Inject constructor(
     /**
      * Get the home page's data (banners and videos)
      */
-    suspend fun getHomePageData(page: Int): Result<List<HomeGroup>> {
+    suspend fun getHomePageData(page: Int): Result<List<HomeSection>> {
         return when (val response =
             videoApiService.getHomePageData(calculateOffsetFromPageNum(page))) {
             is NetworkResponse.Success -> {
@@ -396,7 +396,7 @@ class VideoDataSource @Inject constructor(
         pagingSourceFactory = { GetAllFilmPagingSource(videoApiService) }
     )
 
-    suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
+    suspend fun getFilmsBanners(): Result<List<Banner>> {
         return when (val response = videoApiService.getFilmsBanners()) {
             is NetworkResponse.Success -> {
                 response.body.result?.let {
@@ -457,7 +457,7 @@ class VideoDataSource @Inject constructor(
      * activity info
      */
 
-    suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> {
+    suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> {
         return when (val response = videoApiService.getUserActivityInfo(entityId)) {
             is NetworkResponse.Success -> {
                 response.body.singleResult?.let {

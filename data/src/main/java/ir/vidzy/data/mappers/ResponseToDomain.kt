@@ -6,9 +6,6 @@ import ir.vidzy.data.model.response.ChallengeQuestionResponseDto
 import ir.vidzy.data.model.response.ChallengeResponseDto
 import ir.vidzy.data.model.response.CharacterItemResponseDto
 import ir.vidzy.data.model.response.ChildLoginResponseDto
-import ir.vidzy.data.model.response.ConfigDto
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
-import ir.vidzy.data.model.response.DownloadItemDto
 import ir.vidzy.data.model.response.FilmBannerItemResponseDto
 import ir.vidzy.data.model.response.FormOptionDto
 import ir.vidzy.data.model.response.GeneralSettingResponseDto
@@ -18,7 +15,6 @@ import ir.vidzy.data.model.response.HomePageListItemDto
 import ir.vidzy.data.model.response.PromotionResponseDto
 import ir.vidzy.data.model.response.SeasonItemResponseDto
 import ir.vidzy.data.model.response.SerialItemResponseDto
-import ir.vidzy.data.model.response.SettingItemResponseDto
 import ir.vidzy.data.model.response.StreamAdsItemDto
 import ir.vidzy.data.model.response.StreamItemResponseDto
 import ir.vidzy.data.model.response.SubscriptionItemDto
@@ -29,36 +25,31 @@ import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
 import ir.vidzy.data.model.response.UserResponseDto
 import ir.vidzy.data.model.response.VideoItemResponseDto
 import ir.vidzy.data.model.response.VoucherItemDto
-import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.BannerType
 import ir.vidzy.domain.model.Challenge
+import ir.vidzy.domain.model.ChallengeDisplayType
+import ir.vidzy.domain.model.ChallengeOption
 import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.ChallengeQuestionType
+import ir.vidzy.domain.model.ChallengeVideo
 import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.Config
-import ir.vidzy.domain.model.ConfirmOtpForParent
-import ir.vidzy.domain.model.DisplayType
-import ir.vidzy.domain.model.DownloadStream
-import ir.vidzy.domain.model.FilmBanner
-import ir.vidzy.domain.model.FormOption
-import ir.vidzy.domain.model.Home
-import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.HomeProductType
+import ir.vidzy.domain.model.HomeSection
 import ir.vidzy.domain.model.PeriodType
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Promotion
-import ir.vidzy.domain.model.PromotionType
 import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.model.QuestionType
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.StreamAds
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.TargetProduct
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.model.UserSetting
 import ir.vidzy.domain.model.UserType
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.model.VideoGroup
@@ -95,14 +86,6 @@ internal fun UserResponseDto.toDomain(isCached: Boolean): User {
         isAuthorized = authorized,
         isCached = isCached,
         phoneNumber = null
-    )
-}
-
-internal fun ConfirmOtpForParentResponseDto.toDomain(): ConfirmOtpForParent {
-    return ConfirmOtpForParent(
-        parentAccessToken = accessToken,
-        parentRefreshToken = refreshToken,
-        parentTokenId = idToken
     )
 }
 
@@ -148,10 +131,11 @@ internal fun VideoItemResponseDto.toDomain(): Video {
         type = productType,
         name = name,
         description = description,
-        price = price,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
-        videoHash = videoHash, ageRange, publishYear, order, duration,
+        videoHash = videoHash,
+        ageRange = ageRange,
+        duration = duration
     )
 }
 
@@ -161,8 +145,8 @@ internal fun HomePageListItemDto.toDomain(): VideoGroup {
         items = videos?.map { it.toDomain() } ?: kotlin.run { arrayListOf() })
 }
 
-internal fun HomePageItemResponseDto.toDomain(): HomeGroup {
-    return HomeGroup(
+internal fun HomePageItemResponseDto.toDomain(): HomeSection {
+    return HomeSection(
         title = persianTitle,
         englishTagName = englishTitle,
         categoryImageHash = categoryImageHash,
@@ -177,7 +161,7 @@ internal fun HomePageItemResponseDto.toDomain(): HomeGroup {
     )
 }
 
-internal fun HomeItemDto.toDomain(): Home {
+internal fun HomeItemDto.toDomain(): HomeProduct {
     var productType: ProductType = ProductType.Banner
     if (!cmsProductTypeUniqueId.isNullOrBlank()) {
         productType = when (cmsProductTypeUniqueId) {
@@ -188,21 +172,19 @@ internal fun HomeItemDto.toDomain(): Home {
         }
     }
 
-    return Home(
-        postId = postId,
+    return HomeProduct(
         entityId = entityId,
         type = productType,
         name = name,
         description = description,
-        price = price,
         thumbnail = imageHash,
         isFaved = userPostInfo?.favorite ?: kotlin.run { false },
         videoHash = videoHash,
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        order = order,
-        ageRange = ageRange, publishYear
+        ageRange = ageRange,
+        postId = postId
     )
 }
 
@@ -227,10 +209,6 @@ internal fun StreamAdsItemDto.toDomain(): StreamAds {
         imageHash,
         name
     )
-}
-
-internal fun DownloadItemDto.toDomain(token: String): DownloadStream {
-    return DownloadStream(progressiveLink, videoHash, size, token)
 }
 
 /**
@@ -352,34 +330,41 @@ internal fun ActiveSubscriptionItemDto.toDomain(): PurchasedSubscription {
  * Promotion
  */
 
-internal fun PromotionResponseDto.toDomain(): Promotion? {
-    var promotionType = PromotionType.IMAGE
+internal fun PromotionResponseDto.toDomain(): Banner? {
+    var promotionType = BannerType.IMAGE
     var hash: String? = null
 
     if (!imageHash.isNullOrBlank()) {
-        promotionType = PromotionType.IMAGE
+        promotionType = BannerType.IMAGE
         hash = imageHash
     }
 
     if (!gifHash.isNullOrBlank()) {
-        promotionType = PromotionType.GIF
+        promotionType = BannerType.GIF
         hash = gifHash
     }
 
     if (!videoHash.isNullOrBlank()) {
-        promotionType = PromotionType.VIDEO
+        promotionType = BannerType.VIDEO
         hash = videoHash
     }
 
     if (!jsonAnimationHash.isNullOrBlank()) {
-        promotionType = PromotionType.LOTTIE
+        promotionType = BannerType.LOTTIE
         hash = jsonAnimationHash
     }
 
     if (hash.isNullOrBlank())
         return null
 
-    return Promotion(entityId, name, description, link, hash, promotionType)
+    return Banner(
+        id = entityId,
+        imageHash = hash,
+        gifHash = gifHash,
+        link = link,
+        jsonAnimationHash = jsonAnimationHash,
+        type = promotionType
+    )
 
 }
 
@@ -394,29 +379,14 @@ internal fun CharacterItemResponseDto.toDomain(): Character {
  * Movies
  */
 
-internal fun FilmBannerItemResponseDto.toDomain(): FilmBanner {
-    return FilmBanner(imageHash, gifHash, jsonAnimationHash, link)
-}
-
-/**
- * Setting
- */
-
-internal fun SettingItemResponseDto.toDomain(): UserSetting {
-    return UserSetting(
-        inAppPresenceLimitationHourPerDay,
-        enableSendSMS,
-        periodTypeSendingSMS,
-        password
-    )
-}
-
-internal fun UserSetting.toData(): SettingItemResponseDto {
-    return SettingItemResponseDto(
-        inAppPresenceLimitationHourPerDay,
-        enableSendSMS,
-        periodTypeSendingSMS,
-        password
+internal fun FilmBannerItemResponseDto.toDomain(): Banner {
+    return Banner(
+        id = entityId.toString(),
+        imageHash = imageHash,
+        gifHash = gifHash,
+        link = link,
+        jsonAnimationHash = jsonAnimationHash,
+        type = BannerType.IMAGE
     )
 }
 
@@ -424,8 +394,8 @@ internal fun UserSetting.toData(): SettingItemResponseDto {
  * Activity info
  */
 
-internal fun ActivityInfoResponseDto.toDomain(): ActivityInfo {
-    return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
+internal fun ActivityInfoResponseDto.toDomain(): ProductInfo {
+    return ProductInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
 
 /**
@@ -441,16 +411,16 @@ internal fun ChallengeResponseDto.toDomain(): Challenge = Challenge(
     backgroundImage = backgroundImage,
     winnersAnnouncementDateTime = winnersAnnouncementDateTime,
     prize = prize,
-    targetProducts = targetProducts.map { it.toDomain() },
+    challengeVideos = targetProducts.map { it.toDomain() },
     expired = expired,
     displayType = when (displayType) {
-        "CLASSIC" -> DisplayType.CLASSIC
-        "CARD" -> DisplayType.CARD
-        else -> DisplayType.CARD
+        "CLASSIC" -> ChallengeDisplayType.CLASSIC
+        "CARD" -> ChallengeDisplayType.CARD
+        else -> ChallengeDisplayType.CARD
     }
 )
 
-internal fun TargetProductDto.toDomain(): TargetProduct = TargetProduct(
+internal fun TargetProductDto.toDomain(): ChallengeVideo = ChallengeVideo(
     entityId = entityId,
     name = name,
     imageHash = imageHash
@@ -460,30 +430,23 @@ internal fun ChallengeQuestionResponseDto.toDomain(): ChallengeQuestion = Challe
     id = id,
     title = title,
     type = when (type) {
-        "TEXT_BOX" -> QuestionType.TEXT_BOX
-        "TEXT_AREA" -> QuestionType.TEXT_AREA
-        "RADIO" -> QuestionType.RADIO
-        "CHECK_BOX" -> QuestionType.CHECK_BOX
-        "IMAGE_CHOICE" -> QuestionType.IMAGE_CHOICE
-        "FILE" -> QuestionType.FILE
-        else -> QuestionType.NONE
+        "TEXT_BOX" -> ChallengeQuestionType.TEXT_BOX
+        "TEXT_AREA" -> ChallengeQuestionType.TEXT_AREA
+        "RADIO" -> ChallengeQuestionType.RADIO
+        "CHECK_BOX" -> ChallengeQuestionType.CHECK_BOX
+        "IMAGE_CHOICE" -> ChallengeQuestionType.IMAGE_CHOICE
+        "FILE" -> ChallengeQuestionType.FILE
+        else -> ChallengeQuestionType.NONE
     },
-    order = order,
-    config = config?.toDomain(),
+    imageUrl = config?.imageUrl,
     options = options?.map { it.toDomain() }
 )
 
-internal fun ConfigDto.toDomain(): Config = Config(
-    imageUrl = imageUrl,
-    maxFileSize = maxFileSize,
-    limitFileSize = limitFileSize,
-    helper = helper
-)
-
-internal fun FormOptionDto.toDomain(): FormOption = FormOption(
+internal fun FormOptionDto.toDomain(): ChallengeOption = ChallengeOption(
     id = id,
     title = title,
     type = type,
-    order = order,
-    config = config?.toDomain()
+    imageUrl = config?.imageUrl,
+    maxFileSize = config?.maxFileSize,
+    limitFileSize = config?.limitFileSize
 )

@@ -1,7 +1,7 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Promotion
+import ir.vidzy.domain.model.Banner
 
 interface IBaseRepository {
 
@@ -9,7 +9,7 @@ interface IBaseRepository {
 
     suspend fun getPrivacyText(): Result<String>
 
-    suspend fun checkForPromotion(): Result<Promotion>
+    suspend fun checkForPromotion(): Result<Banner>
 
     fun seeThePromotion(id: String)
 
