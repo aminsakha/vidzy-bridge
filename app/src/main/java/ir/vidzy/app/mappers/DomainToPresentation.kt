@@ -42,7 +42,7 @@ import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.VideoSection
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 /**
@@ -181,7 +181,7 @@ fun HomeModel.toVideoModel(): VideoModel {
     )
 }
 
-fun VideoGroup.toPresentation(): VideoGroupModel {
+fun VideoSection.toPresentation(): VideoGroupModel {
     return VideoGroupModel(
         title = title,
         items = items.map { it.toPresentation() }.toMutableList()

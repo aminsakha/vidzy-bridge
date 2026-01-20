@@ -3,7 +3,10 @@ package ir.vidzy.data.util
 import com.google.gson.reflect.TypeToken
 import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.Season
+import ir.vidzy.domain.model.Serial
+import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.VideoSection
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -57,32 +60,32 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
 
     fun homeTagCacheExists(): Boolean = cacheManager.exists(HOME_TAG)
 
-    suspend fun saveHomeQuery(videoGroup: List<VideoGroup>) {
+    suspend fun saveHomeQuery(videoGroup: List<VideoSection>) {
         saveInCache(HOME_QUERY, videoGroup)
     }
 
-    suspend fun saveHomeTag(videoGroup: List<VideoGroup>) {
+    suspend fun saveHomeTag(videoGroup: List<VideoSection>) {
         saveInCache(HOME_TAG, videoGroup)
     }
 
-    suspend fun getHomeQueryVideo(): List<VideoGroup>? {
+    suspend fun getHomeQueryVideo(): List<VideoSection>? {
         try {
-            val type = object : TypeToken<List<VideoGroup>>() {}.type
-            val avatars = cacheManager.get(HOME_QUERY, VideoGroup::class.java, type)
+            val type = object : TypeToken<List<VideoSection>>() {}.type
+            val avatars = cacheManager.get(HOME_QUERY, VideoSection::class.java, type)
             avatars?.let {
-                return it as List<VideoGroup>
+                return it as List<VideoSection>
             }
         } catch (e: Exception) {
         }
         return null
     }
 
-    suspend fun getHomeTagsVideo(): List<VideoGroup>? {
+    suspend fun getHomeTagsVideo(): List<VideoSection>? {
         try {
-            val type = object : TypeToken<List<VideoGroup>>() {}.type
-            val avatars = cacheManager.get(HOME_TAG, VideoGroup::class.java, type)
+            val type = object : TypeToken<List<VideoSection>>() {}.type
+            val avatars = cacheManager.get(HOME_TAG, VideoSection::class.java, type)
             avatars?.let {
-                return it as List<VideoGroup>
+                return it as List<VideoSection>
             }
         } catch (e: Exception) {
         }

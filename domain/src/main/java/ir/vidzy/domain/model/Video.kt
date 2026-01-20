@@ -1,6 +1,5 @@
 package ir.vidzy.domain.model
 
-
 data class Video(
     val postId: Long,
     val entityId: Long,
@@ -13,6 +12,3 @@ data class Video(
     val ageRange: Int?,
     val duration: Int?,
 )
-
-
-data class VideoGroup(val title: String, val items: List<Video>)

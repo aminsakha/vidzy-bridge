@@ -1,14 +1,9 @@
 package ir.vidzy.data.source.remote
 
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.api.BaseApiService
 import ir.vidzy.data.api.IpAddressApiService
-import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Promotion
 import javax.inject.Inject
 
 class IpAddressDataSource @Inject constructor(

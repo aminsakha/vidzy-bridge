@@ -52,7 +52,7 @@ import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.VideoSection
 import ir.vidzy.domain.model.Voucher
 
 /**
@@ -139,8 +139,8 @@ internal fun VideoItemResponseDto.toDomain(): Video {
     )
 }
 
-internal fun HomePageListItemDto.toDomain(): VideoGroup {
-    return VideoGroup(
+internal fun HomePageListItemDto.toDomain(): VideoSection {
+    return VideoSection(
         title,
         items = videos?.map { it.toDomain() } ?: kotlin.run { arrayListOf() })
 }
