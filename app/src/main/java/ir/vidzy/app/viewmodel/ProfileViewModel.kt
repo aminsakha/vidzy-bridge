@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.FormattedTimeModel
 import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
@@ -18,7 +19,6 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
@@ -60,7 +60,7 @@ class ProfileViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    val remainTimerModel: MutableLiveData<TimerModel> = MutableLiveData()
+    val remainTimerModel: MutableLiveData<FormattedTimeModel> = MutableLiveData()
     private val _subscriptionState =
         MutableLiveData<UiState<PurchasedSubscriptionModel>>(UiState.NotLoading)
     val subscriptionState: LiveData<UiState<PurchasedSubscriptionModel>> = _subscriptionState
@@ -337,14 +337,14 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimerJob =viewModelScope.launch {
             var remaining = seconds
             while (remaining >= 0) {
-                Logger.d("TimerModel", "TimerModel is : $remaining")
+                Logger.d("FormattedTimeModel", "FormattedTimeModel is : $remaining")
                 val day = TimeUnit.SECONDS.toDays(remaining).toInt()
                 val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
                 val minute =
                     TimeUnit.SECONDS.toMinutes(remaining) - TimeUnit.SECONDS.toHours(remaining) * 60
                 val second =
                     TimeUnit.SECONDS.toSeconds(remaining) - TimeUnit.SECONDS.toMinutes(remaining) * 60
-                remainTimerModel.value = TimerModel(day, hours, minute, second)
+                remainTimerModel.value = FormattedTimeModel(day, hours, minute, second)
 
                 delay(1000)
                 remaining--

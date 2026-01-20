@@ -20,7 +20,7 @@ import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.PeriodType
+import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
@@ -235,7 +235,7 @@ class MainViewModel @Inject constructor(
             price = price?.toInt() ?: 0,
             voucher = trackingId,
             id = 0,
-            periodType = PeriodType.DAILY,
+            periodType = SubscriptionDuration.DAILY,
             periodCount = 0,
             taxRate = 0f,
             seconds = 0L,
