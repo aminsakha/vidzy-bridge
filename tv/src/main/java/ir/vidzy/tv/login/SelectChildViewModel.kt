@@ -69,11 +69,10 @@ class SelectChildViewModel @Inject constructor(
                     handleAuthorizedChildrenBasedOnDataSize(data)
                 }
                 it.onError { e ->
-                    if (e.error is Error.TestUser) {
-                        // show successful login
-                        sendEvent(Event.NavigateToProfileScreen)
-                    } else {
-                        sendEvent(
+                    when (e.error) {
+                        is Error.EmptyResult -> sendEvent(Event.NavigateToProfileScreen)
+                        is Error.TestUser -> sendEvent(Event.NavigateToProfileScreen)
+                        else -> sendEvent(
                             Event.Toast(
                                 KidzyToastModel(
                                     text = e.error.message,
@@ -114,11 +113,6 @@ class SelectChildViewModel @Inject constructor(
 
     fun handleAuthorizedChildrenBasedOnDataSize(childrenList: List<User>) {
         when {
-            //there is no children , login as parent
-            childrenList.isEmpty() -> {
-                sendEvent(Event.NavigateToProfileScreen)
-            }
-
             // show children list to select one of them
             childrenList.size > 1 -> {
                 setState {

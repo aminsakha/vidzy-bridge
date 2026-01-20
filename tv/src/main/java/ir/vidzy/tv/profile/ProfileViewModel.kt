@@ -71,7 +71,8 @@ class ProfileViewModel @Inject constructor(
         val showSelectChild: Boolean = false,
         val showLogoutDialog: Boolean = false,
         var deviceId: String? = null,
-        var removeFavouritesState: UiState<Unit> = UiState.NotLoaded
+        var removeFavouritesState: UiState<Unit> = UiState.NotLoaded,
+        val isLogoutState: Boolean = false
     )
 
     sealed interface Event {
@@ -101,7 +102,7 @@ class ProfileViewModel @Inject constructor(
         // no need to update from remote because updated in home page
         getUserProfileUseCase().onEach { result ->
             if (result == null) {
-                handleError(Error.NotLoggedIn)
+                if (!currentState.isLogoutState) handleError(Error.NotLoggedIn)
                 return@onEach
             }
             setState {
@@ -185,13 +186,14 @@ class ProfileViewModel @Inject constructor(
      * Log out
      */
     fun logout() {
+        hideLogoutDialog()
         loadNoResult(
             call = { authRepositoryUseCase.revokeToken() },
             result = { result ->
                 when (result) {
                     is Result.Success -> {
-                        hideLogoutDialog()
                         sendEvent(Event.UserLoggedOut)
+                        setState { copy(isLogoutState = true) }
                     }
 
                     is Result.Error -> {
