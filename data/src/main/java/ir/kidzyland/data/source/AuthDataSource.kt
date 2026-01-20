@@ -23,7 +23,7 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
-class AuthRemoteDataSource @Inject constructor(
+class AuthDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
