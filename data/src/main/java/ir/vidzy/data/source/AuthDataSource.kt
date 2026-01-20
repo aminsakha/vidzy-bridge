@@ -1,6 +1,5 @@
 package ir.vidzy.data.source
 
-import com.google.gson.Gson
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.FavDAO
@@ -15,13 +14,11 @@ import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.data.repository.SubscriptionRepository
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.data.util.Cacher
-import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ConfirmOtpForParent
 import ir.vidzy.domain.model.User
 import javax.inject.Inject
 
@@ -71,7 +68,7 @@ class AuthDataSource @Inject constructor(
     suspend fun confirmParentOtpCode(
         otpCode: String,
         phoneNumber: String
-    ): Result<ConfirmOtpForParent> {
+    ): Result<Unit> {
         val keyId: String = vidzyPreferences.keyId!!
         return when (val response = authApiService.confirmParentOtpCode(
             ConfirmOtpForParentBodyDto(
@@ -87,7 +84,7 @@ class AuthDataSource @Inject constructor(
                     vidzyPreferences.parentIdToken = it.idToken
                     saveUserInDatabase(it.toEntity(phoneNumber))
                     saveUserTokens(it.accessToken, it.refreshToken)
-                    return Result.Success(it.toDomain())
+                    return Result.Success(Unit)
                 }
                 Result.Error(Error.Unknown)
             }

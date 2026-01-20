@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.model.ConfirmOtpForParent
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
@@ -31,7 +30,7 @@ class EnterOtpViewModel @Inject constructor(
     }
 
     data class State(
-        val confirmOtpState: UiState<ConfirmOtpForParent> = UiState.NotLoaded,
+        val confirmOtpState: UiState<Unit> = UiState.NotLoaded,
         val requestOtpState: UiState<Int> = UiState.NotLoaded,
         val mobileNumber: String = "",
         val otpCode: String = "",
