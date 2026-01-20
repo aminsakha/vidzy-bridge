@@ -16,19 +16,13 @@ data class VideoModel(
     val title: String,
     val image: String?,
     var videoHash: String?,
-    val price: Int,
     var isFaved: Boolean,
     val ageRange: Int?,
-    val publishYear: Long?,
-    val order: Long,
     val duration: Int?,
     var offlineUrl: String?,
     val description: String?,
     var downloadId: Int? = 0
 ) : Parcelable {
-
-    fun isPremium(): Boolean = price > 0
-
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 

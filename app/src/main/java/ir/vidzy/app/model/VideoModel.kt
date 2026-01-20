@@ -22,8 +22,6 @@ data class VideoModel(
     var videoHash: String?,
     var isFaved: Boolean,
     val ageRange: Int?,
-    val publishYear: Long?,
-    val order: Long,
     val duration: Int?,
     val description:String?,
     var downloadLink: String?,

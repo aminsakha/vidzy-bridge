@@ -1,12 +1,12 @@
 package ir.vidzy.domain.model
 
 data class Serial(
-    override val postId: Long,
-    override val entityId: Long,
-    override val type: ProductType = ProductType.Serial,
-    override val name: String,
-    override val description: String?,
-    override val price: Int,
-    override val thumbnail: String?,
+    val postId: Long,
+    val entityId: Long,
+    val type: ProductType = ProductType.Serial,
+    val name: String,
+    val description: String?,
+    val price: Int,
+    val thumbnail: String?,
     val ageRange:Int
-) : Product()
+)
