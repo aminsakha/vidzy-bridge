@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import androidx.cardview.widget.CardView
 import androidx.viewpager.widget.PagerAdapter
 import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
@@ -57,10 +58,10 @@ class SliderAdapter(
             container,
             false
         )
-        val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
+        val sliderImage: ImageView = view.findViewById(R.id.sliderImage)
         loadImage(sliderImage, items[position].imageUrl)
         container.addView(view)
-        val parent = view.findViewById(R.id.parent) as RelativeLayout
+        val parent: CardView = view.findViewById(R.id.parent)
         parent.setOnClickListener { itemClickListener?.onItemClick(null, null, position, 0) }
         return view
     }
@@ -113,7 +114,7 @@ class SliderAdapter(
                         return false
                     }
 
-                })
+                }).centerCrop()
                 .transforms(
                     RoundedCornersTransformations(
                         imageView.context,
