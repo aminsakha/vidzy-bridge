@@ -15,7 +15,6 @@ import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
@@ -23,6 +22,7 @@ import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
+import ir.vidzy.tv.coreUi.model.FormattedTimeModel
 import ir.vidzy.tv.coreUi.model.SubscriptionModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -53,7 +53,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
         val paymentUrl: String? = null,
         val subscriptionTimeEnds: Long = 0,
         val redirectUrl: String? = null,
-        val remainTimer: TimerModel? = null,
+        val remainTimer: FormattedTimeModel? = null,
         val purchasedSubscriptionName: String? = "",
         val voucherIsSet: Boolean = false,
         val entityId: String? = "",
@@ -142,7 +142,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
 
         setState {
             copy(
-                remainTimer = TimerModel(day, hours, minute, second)
+                remainTimer = FormattedTimeModel(day, hours, minute, second)
             )
         }
     }

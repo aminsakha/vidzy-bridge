@@ -10,7 +10,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.BaseRepositoryUseCase
@@ -26,6 +25,7 @@ import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
+import ir.vidzy.tv.coreUi.model.FormattedTimeModel
 import ir.vidzy.tv.coreUi.model.UserModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -61,7 +61,7 @@ class ProfileViewModel @Inject constructor(
         val favouritesVideos: ImmutableList<VideoItemModel> = persistentListOf(),
         val isMute: Boolean = false,
         val subscriptionTimeEnds: Long = 0,
-        val remainTimer: TimerModel? = null,
+        val remainTimer: FormattedTimeModel? = null,
         val purchasedSubscriptionName: String? = null,
         var authorizedChildrenList: ImmutableList<UserModel> = persistentListOf(),
         var authorizedChildrenState: UiState<List<User>> = UiState.NotLoaded,
@@ -361,7 +361,7 @@ class ProfileViewModel @Inject constructor(
             TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
         val second =
             TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        setState { copy(remainTimer = TimerModel(day, hours, minute, second)) }
+        setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
     }
 
     fun decreaseRemainingTimer() {

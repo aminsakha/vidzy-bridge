@@ -3,13 +3,13 @@ package ir.vidzy.tv.subscription
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
+import ir.vidzy.tv.coreUi.model.FormattedTimeModel
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
@@ -26,7 +26,7 @@ class SubscriptionProfileViewModel @Inject constructor(
     data class State(
         val purchasedSubscriptionName: String? = null,
         val subscriptionTimeEnds: Long = 0,
-        val remainTimer: TimerModel? = null,
+        val remainTimer: FormattedTimeModel? = null,
         val activeSubscriptionState: UiState<PurchasedSubscription> = UiState.NotLoaded
     )
 
@@ -89,6 +89,6 @@ class SubscriptionProfileViewModel @Inject constructor(
             TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
         val second =
             TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        setState { copy(remainTimer = TimerModel(day, hours, minute, second)) }
+        setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
     }
 }
