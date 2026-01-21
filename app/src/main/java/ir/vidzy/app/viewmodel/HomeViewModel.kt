@@ -8,15 +8,18 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toHome
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.HomeGroupModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.usecase.*
-import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
+import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -25,7 +28,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val characterRepositoryUseCase: CharacterRepositoryUseCase,
+    private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel() {
 
@@ -124,7 +127,7 @@ class HomeViewModel @Inject constructor(
                         )
                         val videoList = response.data.map { it.toPresentation() }.toMutableList()
                         val characterListResult = async {
-                            characterRepositoryUseCase(1, 50)
+                            getCollectionCharacterUseCase(1, 50)
                         }.await()
                         when (characterListResult) {
                             is Result.Success -> {

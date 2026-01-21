@@ -3,7 +3,7 @@ package ir.vidzy.domain.usecase
 import ir.vidzy.domain.repository.ICrashRepository
 import javax.inject.Inject
 
-class CrashRepositoryUseCase @Inject constructor(private val crashRepository: ICrashRepository) {
+class ReportCrashUseCase @Inject constructor(private val crashRepository: ICrashRepository) {
 
     suspend operator fun invoke(
         title: String,

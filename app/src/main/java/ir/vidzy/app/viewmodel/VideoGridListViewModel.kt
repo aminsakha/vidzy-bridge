@@ -10,9 +10,9 @@ import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.GetCharacterDataListUseCase
 import ir.vidzy.domain.usecase.GetVideoListByTagUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.character.GetCharacterDataListUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
