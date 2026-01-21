@@ -1,6 +1,5 @@
 package ir.vidzy.data.source
 
-import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
@@ -11,7 +10,6 @@ import ir.vidzy.data.model.body.ChildLoginBodyDto
 import ir.vidzy.data.model.body.ConfirmOtpForParentBodyDto
 import ir.vidzy.data.model.body.RequestOtpParentBodyDto
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SubscriptionRepository
@@ -19,11 +17,9 @@ import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.User
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
-    private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
@@ -32,7 +28,7 @@ class AuthDataSource @Inject constructor(
     private val cacher: Cacher,
     private val eventManager: EventManager,
     private val subscriptionRepository: SubscriptionRepository
-) {
+) : BaseDataSource() {
 
     fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
 
@@ -95,41 +91,6 @@ class AuthDataSource @Inject constructor(
 
             is NetworkResponse.AuthenticationError -> {
                 Result.Error(Error.ServerError("کد وارد شده اشتباه است یا دیگر منقضی شده است"))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun getAuthorizedChildren(): Result<List<User>> {
-        val parentAccessToken =
-            getParentTokenData(vidzyPreferences.parentRefreshToken!!)?.accessToken
-                ?: return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = authApiService.getAuthorizedChildren(
-            accessToken = parentAccessToken
-        )) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { children ->
-                    // return children to choose one of them
-                    Result.Success(children.map { item -> item.toDomain(isCached = false) })
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
             }
 
             is NetworkResponse.NetworkError -> {
@@ -453,36 +414,4 @@ class AuthDataSource @Inject constructor(
         vidzyPreferences.refreshToken = refreshToken
         vidzyPreferences.updateTokenTime()
     }
-
-
-    /**
-     * refresh token
-     */
-
-    private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponseDto> {
-        return when (val response = authApiService.refreshToken(parentRefreshToken)) {
-            is NetworkResponse.Success -> {
-                Result.Success(response.body.singleResult!!)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-
-        }
-    }
-
-    private suspend fun getParentTokenData(parentRefreshToken: String): RefreshTokenResponseDto? =
-        when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
-            is Result.Success -> idTokenResult.data
-            is Result.Error -> null
-        }
 }

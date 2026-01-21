@@ -11,8 +11,7 @@ import javax.inject.Inject
 class ProfileRepository @Inject constructor(
     private val remoteProfileDataSource: RemoteProfileDataSource,
     private val cachedProfileDataSource: CachedProfileDataSource
-) :
-    IProfileRepository {
+) : IProfileRepository {
 
 
     override fun isLoggedIn(): Boolean {
@@ -27,6 +26,10 @@ class ProfileRepository @Inject constructor(
     override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
 
     override fun getSupportNumber(): String = cachedProfileDataSource.getSupportNumber()
+
+    override suspend fun getAuthorizedChildren(): Result<List<User>> {
+        return remoteProfileDataSource.getAuthorizedChildren()
+    }
 
     /**
      * setting

@@ -11,6 +11,8 @@ interface IProfileRepository {
 
     fun getUserProfile(): Flow<User?>
 
+    suspend fun getAuthorizedChildren(): Result<List<User>>
+
     suspend fun updateUserProfile(): Result<Unit>
 
     fun getSavedMobileNumber():String?

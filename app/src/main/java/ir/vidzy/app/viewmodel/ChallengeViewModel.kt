@@ -15,9 +15,9 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ChallengeDisplayType
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
@@ -36,7 +36,7 @@ class ChallengeViewModel @Inject constructor(
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
     private val registerAnswerUseCase: RegisterAnswerUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val eventManager: EventManager
@@ -393,7 +393,7 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            when (val result = authRepositoryUseCase.revokeToken()) {
+            when (val result = logoutUseCase()) {
                 is Result.Success -> userLoggedOut.value = true
 
                 is Result.Error -> handleError(result.error)

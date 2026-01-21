@@ -11,13 +11,15 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
+import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.tv.coreUi.component.model.ProfileDetailModel
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toProfileDetailModel
@@ -48,10 +50,12 @@ class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val setMusicStateUseCase: SetMusicStateUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
 
@@ -188,7 +192,7 @@ class ProfileViewModel @Inject constructor(
     fun logout() {
         hideLogoutDialog()
         loadNoResult(
-            call = { authRepositoryUseCase.revokeToken() },
+            call = { logoutUseCase() },
             result = { result ->
                 when (result) {
                     is Result.Success -> {
@@ -241,7 +245,7 @@ class ProfileViewModel @Inject constructor(
     fun switchAuthorizedChild(ssoId: Long) {
         loadResult(
             state = currentState.switchAuthorizedChildState,
-            call = { authRepositoryUseCase.switchAuthorizedChild(ssoId, currentState.deviceId) },
+            call = { switchAuthorizedChildUseCase(ssoId, currentState.deviceId) },
             result = {
                 setState { copy(switchAuthorizedChildState = it) }
                 it.onData {
@@ -280,11 +284,11 @@ class ProfileViewModel @Inject constructor(
         if (!currentState.isMute) {
             muteBackgroundMusic()
             setState { copy(isMute = true) }
-            baseRepositoryUseCase.setMusicState(true)
+            setMusicStateUseCase(true)
         } else {
             unMuteBackgroundMusic()
             setState { copy(isMute = false) }
-            baseRepositoryUseCase.setMusicState(false)
+            setMusicStateUseCase(false)
         }
     }
 
@@ -294,7 +298,7 @@ class ProfileViewModel @Inject constructor(
     fun initializeBackgroundMusicState(context: Context?) {
         context?.let {
             initializeMediaPlayer(it)
-            setState { copy(isMute = baseRepositoryUseCase.readMusicState()) }
+            setState { copy(isMute = readMusicStateUseCase()) }
             if (currentState.isMute)
                 muteBackgroundMusic()
             else

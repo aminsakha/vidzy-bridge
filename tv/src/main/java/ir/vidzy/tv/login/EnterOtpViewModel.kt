@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData

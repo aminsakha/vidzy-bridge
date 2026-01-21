@@ -2,7 +2,6 @@ package ir.vidzy.data.repository
 
 import ir.vidzy.data.source.AuthDataSource
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.User
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
 
@@ -34,10 +33,6 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         phoneNumber: String
     ): Result<Unit> {
         return authDataSource.confirmParentOtpCode(otpCode, phoneNumber)
-    }
-
-    override suspend fun getAuthorizedChildren(): Result<List<User>> {
-        return authDataSource.getAuthorizedChildren()
     }
 
     override suspend fun loginAuthorizedChild(

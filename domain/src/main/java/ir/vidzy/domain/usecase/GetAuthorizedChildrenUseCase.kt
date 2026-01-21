@@ -3,11 +3,12 @@ package ir.vidzy.domain.usecase
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
+import ir.vidzy.domain.repository.IProfileRepository
 import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
 
 class GetAuthorizedChildrenUseCase @Inject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val profileRepository: IProfileRepository,
     private val getUserProfileUseCase: GetUserProfileUseCase,
 ) {
 
@@ -19,7 +20,7 @@ class GetAuthorizedChildrenUseCase @Inject constructor(
 
     private suspend fun getAuthorizedChildren(): Result<List<User>> {
         getProfile()
-        return when (val response = authRepositoryUseCase.getAuthorizedChildren()) {
+        return when (val response = profileRepository.getAuthorizedChildren()) {
             is Result.Success -> {
                 if (response.data.isEmpty())
                     return Result.Error(Error.EmptyResult)

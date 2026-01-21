@@ -22,15 +22,16 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
 import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import ir.vidzy.domain.usecase.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
+import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -45,11 +46,12 @@ class MainViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
+    private val setMusicStateUseCase: SetMusicStateUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
+    private val checkPromotionUseCase: CheckPromotionUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager,
-    private val settingRepositoryUseCase: SettingRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
 ) : BaseViewModel() {
 
@@ -325,7 +327,7 @@ class MainViewModel @Inject constructor(
 
     private fun getPromotionBanner(context: Context) {
         viewModelScope.launch {
-            val result = baseRepositoryUseCase.checkForPromotion().also { isVpnConnected(context) }
+            val result = checkPromotionUseCase().also { isVpnConnected(context) }
             if (result is Result.Success) {
                 promotionReady.value = result.data.toPromotionModel()
             }
@@ -343,8 +345,6 @@ class MainViewModel @Inject constructor(
     fun endPromotionVideoBannerEvent() {
         eventManager.endPromotionVideoBannerEvent()
     }
-
-    fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
     /**
      * start playing song
@@ -369,11 +369,11 @@ class MainViewModel @Inject constructor(
         if (isMute.value == false) {
             muteBackgroundMusic()
             isMute.value = true
-            baseRepositoryUseCase.setMusicState(true)
+            setMusicStateUseCase(true)
         } else {
             unMuteBackgroundMusic()
             isMute.value = false
-            baseRepositoryUseCase.setMusicState(false)
+            setMusicStateUseCase(false)
         }
     }
 
@@ -417,7 +417,7 @@ class MainViewModel @Inject constructor(
      */
     fun initializeBackgroundMusicState(context: Context) {
         initializeMediaPlayer(context)
-        isMute.value = baseRepositoryUseCase.readMusicState()
+        isMute.value = readMusicStateUseCase()
         if (isMute.value!!)
             muteBackgroundMusic()
         else
@@ -426,7 +426,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun resumeBackgroundMusicState() {
-        isMute.value = baseRepositoryUseCase.readMusicState()
+        isMute.value = readMusicStateUseCase()
         if (isMute.value!!)
             muteBackgroundMusic()
         else
@@ -489,7 +489,7 @@ class MainViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = authRepositoryUseCase.revokeToken().also {
+            when (val result = logoutUseCase().also {
                 withContext(Dispatchers.Main) {
                     loading.value = false
                 }
