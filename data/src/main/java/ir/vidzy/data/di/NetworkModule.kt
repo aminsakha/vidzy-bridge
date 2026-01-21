@@ -7,10 +7,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.api.AuthApiService
-import ir.vidzy.data.api.BaseApiService
 import ir.vidzy.data.api.ChallengeApiService
 import ir.vidzy.data.api.CharacterApiService
 import ir.vidzy.data.api.CrashApiService
+import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.IpAddressApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.api.RateApiService
@@ -181,8 +181,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideBaseApiService(@CommonRetrofit retrofit: Retrofit): BaseApiService {
-        return retrofit.create(BaseApiService::class.java)
+    fun provideBaseApiService(@CommonRetrofit retrofit: Retrofit): GeneralApiService {
+        return retrofit.create(GeneralApiService::class.java)
     }
 
     @Provides

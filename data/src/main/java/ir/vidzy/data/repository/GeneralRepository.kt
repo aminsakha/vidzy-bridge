@@ -1,13 +1,13 @@
 package ir.vidzy.data.repository
 
-import ir.vidzy.data.source.BaseDataSource
+import ir.vidzy.data.source.GeneralDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.repository.IBaseRepository
+import ir.vidzy.domain.repository.IGeneralRepository
 import javax.inject.Inject
 
-class BaseRepository @Inject constructor(private val baseDataSource: BaseDataSource) :
-    IBaseRepository {
+class GeneralRepository @Inject constructor(private val baseDataSource: GeneralDataSource) :
+    IGeneralRepository {
 
     override suspend fun getAboutUsText(): Result<String> {
         return baseDataSource.getAboutUsText()

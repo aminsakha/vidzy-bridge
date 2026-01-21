@@ -6,7 +6,7 @@ import ir.vidzy.data.model.response.PromotionResponseDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.GET
 
-interface BaseApiService {
+interface GeneralApiService {
 
     @GET("api/content/getAboutUs")
     suspend fun getAboutUs() : GenericResponse<AboutUsResponseDto>

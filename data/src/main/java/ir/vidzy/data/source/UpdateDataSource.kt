@@ -4,14 +4,13 @@ import android.util.Log
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.GeneralSettingResponseDto
-import ir.vidzy.data.model.response.UpdateInfoResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UpdateInfo
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import javax.inject.Inject
 
 
@@ -19,7 +18,7 @@ class UpdateDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences,
     private val cacher: Cacher,
     private val updateApiService: UpdateApiService,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val logoutUseCase: LogoutUseCase
 ) {
 
     /**
@@ -67,7 +66,7 @@ class UpdateDataSource @Inject constructor(
                     }
 
                     if (needForceLogout)
-                        authRepositoryUseCase.revokeToken()
+                        logoutUseCase()
 
                     return handleUpdateResponse(it, currentVersionCode, needForceLogout)
                 }
@@ -96,7 +95,7 @@ class UpdateDataSource @Inject constructor(
 
             if (currentVersionCode < clearDataVersion) {
                 // remove data
-                authRepositoryUseCase.revokeToken()
+                logoutUseCase()
                 isForceUpdate = true
             }
         }

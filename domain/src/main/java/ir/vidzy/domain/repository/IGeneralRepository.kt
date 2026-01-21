@@ -3,7 +3,7 @@ package ir.vidzy.domain.repository
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
 
-interface IBaseRepository {
+interface IGeneralRepository {
 
     suspend fun getAboutUsText(): Result<String>
 

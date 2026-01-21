@@ -5,10 +5,10 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.repository.AuthRepository
-import ir.vidzy.data.repository.BaseRepository
 import ir.vidzy.data.repository.CharacterRepository
 import ir.vidzy.data.repository.CrashRepository
 import ir.vidzy.data.repository.FavouriteRepository
+import ir.vidzy.data.repository.GeneralRepository
 import ir.vidzy.data.repository.IpAddressRepository
 import ir.vidzy.data.repository.ProfileRepository
 import ir.vidzy.data.repository.RateRepository
@@ -18,10 +18,10 @@ import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.repository.UpdateRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.domain.repository.IAuthRepository
-import ir.vidzy.domain.repository.IBaseRepository
 import ir.vidzy.domain.repository.ICharacterRepository
 import ir.vidzy.domain.repository.ICrashRepository
 import ir.vidzy.domain.repository.IFavouriteRepository
+import ir.vidzy.domain.repository.IGeneralRepository
 import ir.vidzy.domain.repository.IIpAddressRepository
 import ir.vidzy.domain.repository.IProfileRepository
 import ir.vidzy.domain.repository.IRateRepository
@@ -39,7 +39,7 @@ abstract class BindRepositoryModule {
     abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
 
     @Binds
-    abstract fun bindBaseRepository(baseRepository: BaseRepository) : IBaseRepository
+    abstract fun bindGeneralRepository(generalRepository: GeneralRepository): IGeneralRepository
 
     @Binds
     abstract fun bindCharacterRepository(serialRepository: CharacterRepository): ICharacterRepository

@@ -1,89 +1,45 @@
 package ir.vidzy.data.source
 
-import ir.vidzy.data.api.BaseApiService
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
 import javax.inject.Inject
 
-class BaseDataSource @Inject constructor(
-    private val vidzyPreferences: VidzyPreferences,
-    private val baseApiService: BaseApiService
-) {
+open class BaseDataSource {
 
-    suspend fun getAboutUsText(): Result<String> {
-        return when (val response = baseApiService.getAboutUs()) {
+    /**
+     * parent refresh token
+     */
+    @Inject
+    lateinit var authApiService: AuthApiService
+
+    private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponseDto> {
+        return when (val response = authApiService.refreshToken(parentRefreshToken)) {
             is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.last().description.toString())
-                }
-                Result.Error(Error.Unknown)
+                Result.Success(response.body.singleResult!!)
             }
 
             is NetworkResponse.ApiError -> {
                 Result.Error(Error.ServerError(response.body?.getErrorMessage()))
             }
 
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-
-    suspend fun getPrivacyText(): Result<String> {
-        return when (val response = baseApiService.getPrivacyPolicy()) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.last().description.toString())
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
             }
 
             else -> {
                 Result.Error(Error.Unknown)
             }
+
         }
     }
 
-    suspend fun getPromotion(): Result<Banner> {
-        return when (val response = baseApiService.getPromotionBanner()) {
-            is NetworkResponse.Success -> {
-                response.body.result.let {
-                    if (!it.isNullOrEmpty())
-                        it[0].toDomain()?.let { promotion ->
-                            return Result.Success(promotion)
-                        }
-                }
-                return Result.Error(Error.CheckedOnce)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+    suspend fun getParentTokenData(parentRefreshToken: String): RefreshTokenResponseDto? =
+        when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
+            is Result.Success -> idTokenResult.data
+            is Result.Error -> null
         }
-    }
 
-    fun seenPromotion(id: String) {
-        vidzyPreferences.lastSeenPromotion = id
-    }
-
-    fun setMusicState(isMute: Boolean) {
-        vidzyPreferences.backgroundMusicState = isMute
-    }
-
-    fun readMusicState(): Boolean {
-        return vidzyPreferences.backgroundMusicState
-    }
 }
