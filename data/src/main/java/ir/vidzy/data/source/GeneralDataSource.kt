@@ -1,7 +1,9 @@
 package ir.vidzy.data.source
 
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.body.CrashReportBodyDto
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
@@ -85,5 +87,67 @@ class GeneralDataSource @Inject constructor(
 
     fun readMusicState(): Boolean {
         return vidzyPreferences.backgroundMusicState
+    }
+
+    /**
+     * Send Crash data to the server
+     */
+    suspend fun reportCrash(
+        title: String,
+        stacktrace: String,
+        appVersion: String,
+        androidVersion: Int?,
+        deviceModel: String?,
+        deviceBrand: String?
+    ): Result<Unit> {
+        return when (generalApiService.reportCrash(
+            CrashReportBodyDto(
+                title = title,
+                body = stacktrace,
+                appVersion = appVersion,
+                androidVersion = androidVersion,
+                deviceModel = deviceModel,
+                deviceBrand = deviceBrand
+            )
+        )) {
+            is NetworkResponse.Success -> {
+                Result.Success(Unit)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
+    /**
+     * get user ip
+     */
+    suspend fun getUserPublicIpAddress(): Result<String> {
+
+        try {
+            val ip = generalApiService.getPublicIpAddress()
+            Logger.d("getUserPublicIpAddress", "user ip is  $ip")
+            return Result.Success(ip)
+        } catch (e: Exception) {
+            Logger.d("getUserPublicIpAddress", "Exception  is  ${e.message}")
+            return Result.Error(Error.NotFound)
+        }
+
+    }
+
+    suspend fun isUsingIranianIp(): Result<Boolean> {
+        try {
+            val ip = generalApiService.getPublicIpAddress()
+            Logger.d("getUserPublicIpAddress", "user ip is  $ip")
+            val countryCode =
+                generalApiService.isUsingIranianIp(baseUrl = "https://api.ipbase.com/v1/json/$ip").country_code
+            Logger.d("getUserPublicIpAddress", "countryCode is  $countryCode")
+            return Result.Success(countryCode == "IR")
+        } catch (e: Exception) {
+            Logger.d("getUserPublicIpAddress", "Exception  is  ${e.message}")
+            return Result.Error(Error.NotFound)
+        }
     }
 }

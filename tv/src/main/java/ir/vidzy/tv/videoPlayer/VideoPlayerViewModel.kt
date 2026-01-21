@@ -11,10 +11,10 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
@@ -33,7 +33,7 @@ class VideoPlayerViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val ipAddressRepositoryUseCase: IpAddressRepositoryUseCase,
+    private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
 
@@ -121,7 +121,7 @@ class VideoPlayerViewModel @Inject constructor(
         if (isOnlinePlayer())
             loadResult(
                 state = UiState.NotLoaded,
-                call = { ipAddressRepositoryUseCase() },
+                call = { isUsingIranianIpUseCase() },
                 result = {
                     it.onData { data ->
                         setState {

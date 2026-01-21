@@ -6,30 +6,52 @@ import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.repository.IGeneralRepository
 import javax.inject.Inject
 
-class GeneralRepository @Inject constructor(private val baseDataSource: GeneralDataSource) :
+class GeneralRepository @Inject constructor(private val generalDataSource: GeneralDataSource) :
     IGeneralRepository {
 
     override suspend fun getAboutUsText(): Result<String> {
-        return baseDataSource.getAboutUsText()
+        return generalDataSource.getAboutUsText()
     }
 
     override suspend fun getPrivacyText(): Result<String> {
-        return baseDataSource.getPrivacyText()
+        return generalDataSource.getPrivacyText()
     }
 
     override suspend fun checkForPromotion(): Result<Banner> {
-        return baseDataSource.getPromotion()
+        return generalDataSource.getPromotion()
     }
 
     override fun seeThePromotion(id: String) {
-        baseDataSource.seenPromotion(id)
+        generalDataSource.seenPromotion(id)
     }
 
     override fun setMusicState(isMute: Boolean) {
-        baseDataSource.setMusicState(isMute)
+        generalDataSource.setMusicState(isMute)
     }
 
     override fun readMusicState(): Boolean {
-        return baseDataSource.readMusicState()
+        return generalDataSource.readMusicState()
+    }
+
+    override suspend fun reportCrash(
+        title: String,
+        stacktrace: String,
+        appVersion: String,
+        androidVersion: Int?,
+        deviceModel: String?,
+        deviceBrand: String?
+    ): Result<Unit> {
+        return generalDataSource.reportCrash(
+            title,
+            stacktrace,
+            appVersion,
+            androidVersion,
+            deviceModel,
+            deviceBrand
+        )
+    }
+
+    override suspend fun isUsingIranianIp(): Result<Boolean> {
+        return generalDataSource.isUsingIranianIp()
     }
 }

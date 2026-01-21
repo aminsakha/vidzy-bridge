@@ -1,7 +1,6 @@
 package ir.vidzy.data.di
 
 
-import com.google.gson.GsonBuilder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -9,9 +8,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ChallengeApiService
 import ir.vidzy.data.api.CharacterApiService
-import ir.vidzy.data.api.CrashApiService
 import ir.vidzy.data.api.GeneralApiService
-import ir.vidzy.data.api.IpAddressApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.api.RateApiService
 import ir.vidzy.data.api.RefreshTokenApiService
@@ -132,18 +129,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideIpAddressApiService(): IpAddressApiService {
-        val gson = GsonBuilder().setLenient().create()
-        val retrofit = Retrofit.Builder()
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .baseUrl("https://google.com/")
-            .build()
-        return retrofit.create(IpAddressApiService::class.java)
-    }
-
-
-    @Provides
-    @Singleton
     fun provideAuthApiService(@AuthRetrofit retrofit: Retrofit): AuthApiService {
         return retrofit.create(AuthApiService::class.java)
     }
@@ -201,14 +186,6 @@ object NetworkModule {
     @Singleton
     fun provideSubscriptionApiService(@CommonRetrofit retrofit: Retrofit): SubscriptionApiService {
         return retrofit.create(SubscriptionApiService::class.java)
-    }
-
-
-
-    @Provides
-    @Singleton
-    fun provideCrashApiService(@CommonRetrofit retrofit: Retrofit): CrashApiService {
-        return retrofit.create(CrashApiService::class.java)
     }
 
     @Provides

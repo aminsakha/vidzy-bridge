@@ -17,4 +17,14 @@ interface IGeneralRepository {
 
     fun readMusicState(): Boolean
 
+    suspend fun reportCrash(
+        title: String,
+        stacktrace: String,
+        appVersion: String,
+        androidVersion: Int?,
+        deviceModel: String?,
+        deviceBrand: String?
+    ): Result<Unit>
+
+    suspend fun isUsingIranianIp(): Result<Boolean>
 }

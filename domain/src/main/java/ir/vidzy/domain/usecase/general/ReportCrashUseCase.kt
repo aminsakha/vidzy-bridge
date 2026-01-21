@@ -1,9 +1,9 @@
-package ir.vidzy.domain.usecase
+package ir.vidzy.domain.usecase.general
 
-import ir.vidzy.domain.repository.ICrashRepository
+import ir.vidzy.domain.repository.IGeneralRepository
 import javax.inject.Inject
 
-class ReportCrashUseCase @Inject constructor(private val crashRepository: ICrashRepository) {
+class ReportCrashUseCase @Inject constructor(private val crashRepository: IGeneralRepository) {
 
     suspend operator fun invoke(
         title: String,
