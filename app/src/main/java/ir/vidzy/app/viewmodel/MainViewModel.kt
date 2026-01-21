@@ -32,6 +32,7 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.update.CheckUpdateUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -46,6 +47,7 @@ class MainViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val checkUpdateUseCase: CheckUpdateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val checkPromotionUseCase: CheckPromotionUseCase,
@@ -290,14 +292,11 @@ class MainViewModel @Inject constructor(
 
     fun checkForSubscriptionAndAppUpdate(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = updateRepositoryUseCases.checkForUpdate(
+            when (val result = checkUpdateUseCase(
                 BuildConfig.VERSION_CODE,
                 BuildConfig.FLAVOR
             )) {
                 is Result.Success -> {
-                    if (result.data.needForceLogout && isUserLoggedIn()) {
-                        userLoggedOut.postValue(true)
-                    }
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.postValue(updateInfoModel)
@@ -439,10 +438,6 @@ class MainViewModel @Inject constructor(
 
     private fun unMuteBackgroundMusic() {
         MusicManager.getInstance().unMuteMusic()
-    }
-
-    private fun isUserLoggedIn(): Boolean {
-        return profileRepositoryUseCase.isLoggedIn()
     }
 
     fun isVpnConnected(context: Context) {

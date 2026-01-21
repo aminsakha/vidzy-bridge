@@ -49,9 +49,7 @@ class VideoPlayerViewModel @Inject constructor(
         val sentWatchTime: Long = 0,
         val remainedSkippTime: Int? = null,
         val playerType: PlayerType = PlayerType.ONLINE,
-
         val videoIsPlaying: Boolean = false,
-
         val needRegisterAgain: Boolean = false,
         val needWatchingPremiumService: Boolean = false,
         val needRegisterPremiumService: Boolean = false,
@@ -154,9 +152,6 @@ class VideoPlayerViewModel @Inject constructor(
     fun isVideoLocked(): Boolean = getVideo().videoHash.isNullOrBlank()
 
     fun isVideoFaved(): Boolean = getVideo().isFaved
-
-
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
 
     /**
      * Video player
@@ -277,18 +272,6 @@ class VideoPlayerViewModel @Inject constructor(
     }
 
     private fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
-
-        if (!isLoggedIn()) {
-            setState { copy(needRegisterAgain = true) }
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
-        getHlsVideoPlayer()?.release()
-
-        setState { copy(publishMiddleSent = false) }
-
-        newVideoIsReady.value = false
         lastRegisterJob = loadResult(
             state = currentState.registerVideoState,
             call = {
@@ -300,6 +283,9 @@ class VideoPlayerViewModel @Inject constructor(
             result = {
                 setState { copy(registerVideoState = it) }
                 it.onData { data ->
+                    getHlsVideoPlayer()?.release()
+                    setState { copy(publishMiddleSent = false) }
+                    newVideoIsReady.value = false
                     isUsingIranianIp()
                     if (secondRegister) {
                         setState {
@@ -378,9 +364,8 @@ class VideoPlayerViewModel @Inject constructor(
                         }
 
                         Error.NotLoggedIn, Error.TokenExpired -> {
-                            sendEvent(
-                                Event.NotLoggedIn
-                            )
+                            setState { copy(needRegisterAgain = true) }
+                            sendEvent(Event.NotLoggedIn)
                         }
 
                         else -> {

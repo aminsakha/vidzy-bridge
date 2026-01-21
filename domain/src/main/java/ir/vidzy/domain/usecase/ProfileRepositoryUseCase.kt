@@ -5,8 +5,6 @@ import javax.inject.Inject
 
 class ProfileRepositoryUseCase @Inject constructor(private val profileRepository: IProfileRepository) {
 
-    fun isLoggedIn() = profileRepository.isLoggedIn()
-
     fun getSavedMobileNumber() = profileRepository.getSavedMobileNumber()
 
     fun getSupportNumber() = profileRepository.getSupportNumber()

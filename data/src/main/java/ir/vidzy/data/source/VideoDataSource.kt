@@ -483,6 +483,9 @@ class VideoDataSource @Inject constructor(
 
 
     suspend fun likeProduct(postId: Long): Result<Unit> {
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         when (val response = videoApiService.likeProduct(postId)) {
             is NetworkResponse.Success -> {
                 return Result.Success(Unit)
@@ -505,6 +508,9 @@ class VideoDataSource @Inject constructor(
     suspend fun removeLikeProduct(
         postId: Long
     ): Result<Unit> {
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         when (val response = videoApiService.removeLikeProduct(postId)) {
             is NetworkResponse.Success -> {
                 return Result.Success(Unit)
@@ -527,6 +533,9 @@ class VideoDataSource @Inject constructor(
     suspend fun dislikeProduct(
         postId: Long
     ): Result<Unit> {
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         when (val response = videoApiService.dislikeProduct(postId)) {
             is NetworkResponse.Success -> {
 
@@ -551,6 +560,9 @@ class VideoDataSource @Inject constructor(
     suspend fun removeDislikeProduct(
         postId: Long
     ): Result<Unit> {
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         when (val response = videoApiService.removeDislikeProduct(postId)) {
             is NetworkResponse.Success -> {
                 return Result.Success(Unit)
@@ -617,6 +629,9 @@ class VideoDataSource @Inject constructor(
         )
 
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> {
+        if (!isUserLogin())
+            return Result.Error(Error.NotLoggedIn)
+
         when (val response = videoApiService.userCanWatch(entityId, flavor)) {
             is NetworkResponse.Success -> {
                 val singleResult =

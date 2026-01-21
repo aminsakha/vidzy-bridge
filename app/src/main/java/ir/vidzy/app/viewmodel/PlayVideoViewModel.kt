@@ -171,9 +171,6 @@ class PlayVideoViewModel @Inject constructor(
 
     fun isVideoFaved(): Boolean = videoModel.isFaved
 
-
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
     /**
      * Video player
      */
@@ -295,17 +292,6 @@ class PlayVideoViewModel @Inject constructor(
 
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
-
-        if (!isLoggedIn()) {
-            stopLoading()
-            videoIsLoading.value = false
-            needRegisterAgain.postValue(true)
-            return
-        }
-
-        hlsVideoPlayer?.release()
-        publishMiddleSent = false
-        newVideoIsReady.value = false
         startLoading()
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
@@ -317,6 +303,9 @@ class PlayVideoViewModel @Inject constructor(
                 stopLoading()
             }) {
                 is Result.Success -> {
+                    hlsVideoPlayer?.release()
+                    publishMiddleSent = false
+                    newVideoIsReady.value = false
                     isUsingIranianIp()
                     if (secondRegister) {
                         isAdVideo = false
@@ -359,6 +348,12 @@ class PlayVideoViewModel @Inject constructor(
 
                             needRegisterPremiumService.value = true
 
+                        }
+
+                        Error.NotLoggedIn, Error.TokenExpired -> {
+                            stopLoading()
+                            videoIsLoading.value = false
+                            needRegisterAgain.postValue(true)
                         }
 
                         else -> {

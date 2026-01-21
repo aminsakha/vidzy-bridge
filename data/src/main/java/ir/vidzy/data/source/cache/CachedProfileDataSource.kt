@@ -13,10 +13,6 @@ class CachedProfileDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences,
     private val userDAO: UserDAO) {
 
-    fun isLoggedIn(): Boolean {
-        return vidzyPreferences.isUserLoggedIn()
-    }
-
     fun getChildProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
 
     suspend fun saveUserProfile(

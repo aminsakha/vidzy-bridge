@@ -143,8 +143,6 @@ class MoviesDetailViewModel @Inject constructor(
                 initialValue = false to false
             )
 
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
     private var lastRegisterJob: Job? = null
 
     fun onLaunch() {
@@ -309,12 +307,6 @@ class MoviesDetailViewModel @Inject constructor(
      * Fav & unFav
      */
     fun switchFavStatus() {
-
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.favoriteState.isLoading) {
             sendEvent(
                 Event.Toast(
@@ -444,11 +436,6 @@ class MoviesDetailViewModel @Inject constructor(
     }
 
     fun handleClickOnDownloadButton() {
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.isDownloadedVideo) {
             sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download)))
             return

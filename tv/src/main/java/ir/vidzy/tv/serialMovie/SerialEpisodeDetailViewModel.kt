@@ -126,8 +126,6 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         getVideoData()
     }
 
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
     fun onLaunch() {
         clearErrorState()
         getEpisodeVideoList()
@@ -188,12 +186,6 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private fun isVideoFaved(): Boolean = currentState.video!!.isFaved
 
     fun switchFavStatus() {
-
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.favoriteState.isLoading) {
             sendEvent(
                 Event.Toast(
@@ -323,11 +315,6 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     }
 
     fun handleClickOnDownloadButton() {
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.isDownloadedVideo) {
             sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download)))
             return

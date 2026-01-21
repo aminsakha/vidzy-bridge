@@ -62,13 +62,6 @@ class DownloadVideoViewModel @Inject constructor(
         }
     }
 
-    fun canDoDownloadActions(): Boolean {
-        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
-        if (notLoggedIn.value == true) return false
-        if (userHasPremium() == false) return false
-        return true
-    }
-
     fun userHasPremium(): Boolean? {
         hasPremiumService.value =
             subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0

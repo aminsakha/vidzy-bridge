@@ -6,9 +6,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {
 
-
-    fun isLoggedIn(): Boolean
-
     fun getUserProfile(): Flow<User?>
 
     suspend fun getAuthorizedChildren(): Result<List<User>>

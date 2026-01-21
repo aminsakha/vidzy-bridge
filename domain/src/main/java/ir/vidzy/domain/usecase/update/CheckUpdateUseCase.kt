@@ -1,0 +1,34 @@
+package ir.vidzy.domain.usecase.update
+
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.repository.IUpdateRepository
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
+import javax.inject.Inject
+
+class CheckUpdateUseCase @Inject constructor(
+    private val iUpdateRepository: IUpdateRepository,
+    private val logoutUseCase: LogoutUseCase
+) {
+
+    suspend operator fun invoke(currentVersionCode: Int, flavor: String): Result<UpdateInfo> {
+        return checkForceLogout(currentVersionCode, flavor)
+    }
+
+    private suspend fun checkForceLogout(
+        currentVersionCode: Int,
+        flavor: String
+    ): Result<UpdateInfo> {
+        when (val result = iUpdateRepository.checkForUpdate(currentVersionCode, flavor)) {
+            is Result.Success -> {
+                if (result.data.needForceLogout) logoutUseCase()
+
+                return Result.Success(result.data)
+            }
+
+            is Result.Error -> return Result.Error(result.error)
+        }
+    }
+
+
+}

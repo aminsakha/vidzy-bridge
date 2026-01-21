@@ -62,9 +62,6 @@ class SerialViewModel @Inject constructor(
         getAllSeasonsAndEpisodes()
     }
 
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
-
     private fun getAllSeasonsAndEpisodes() {
         if (isLoading())
             return
@@ -158,65 +155,64 @@ class SerialViewModel @Inject constructor(
 
 
     fun likeOrRemoveProduct() {
-        if (isLoggedIn()) {
-            activityInfoModel.value?.let { activityInfoModel ->
-                viewModelScope.launch {
-                    when (val result =
-                        if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
-                            activityInfoModel.postId
-                        ) else videoRepositoryUseCase.likeProduct(
-                            activityInfoModel.postId
-                        ).also { isActivityInfoIsLoading.value = false }) {
-                        is Result.Success -> {
-                            if (activityInfoModel.liked)
-                                activityInfoModel.removeLike()
-                            else
-                                activityInfoModel.like()
+        activityInfoModel.value?.let { activityInfoModel ->
+            viewModelScope.launch {
+                when (val result =
+                    if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
+                        activityInfoModel.postId
+                    ) else videoRepositoryUseCase.likeProduct(
+                        activityInfoModel.postId
+                    ).also { isActivityInfoIsLoading.value = false }) {
+                    is Result.Success -> {
+                        if (activityInfoModel.liked)
+                            activityInfoModel.removeLike()
+                        else
+                            activityInfoModel.like()
 
-                            this@SerialViewModel.activityInfoModel.value = activityInfoModel
-                        }
+                        this@SerialViewModel.activityInfoModel.value = activityInfoModel
+                    }
 
-                        is Result.Error -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
+                    is Result.Error -> {
+                        likeDislikeHandelError(result.error)
                     }
                 }
             }
-        } else {
-            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
     }
 
 
     fun dislikeOrRemoveProduct() {
-        if (isLoggedIn()) {
-            activityInfoModel.value?.let { activityInfoModel ->
-                viewModelScope.launch {
-                    when (val result =
-                        if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
-                            activityInfoModel.postId
-                        ) else videoRepositoryUseCase.dislikeProduct(
-                            activityInfoModel.postId
-                        )
-                            .also { isActivityInfoIsLoading.value = false }) {
-                        is Result.Success -> {
-                            if (activityInfoModel.disliked)
-                                activityInfoModel.removeDisLike()
-                            else
-                                activityInfoModel.disLike()
+        activityInfoModel.value?.let { activityInfoModel ->
+            viewModelScope.launch {
+                when (val result =
+                    if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
+                        activityInfoModel.postId
+                    ) else videoRepositoryUseCase.dislikeProduct(
+                        activityInfoModel.postId
+                    )
+                        .also { isActivityInfoIsLoading.value = false }) {
+                    is Result.Success -> {
+                        if (activityInfoModel.disliked)
+                            activityInfoModel.removeDisLike()
+                        else
+                            activityInfoModel.disLike()
 
-                            this@SerialViewModel.activityInfoModel.value = activityInfoModel
-                        }
+                        this@SerialViewModel.activityInfoModel.value = activityInfoModel
+                    }
 
-                        is Result.Error -> {
-                            errorEvent.value = result.error.toEvent()
-                        }
+                    is Result.Error -> {
+                        likeDislikeHandelError(result.error)
                     }
                 }
             }
-        } else {
-            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
         }
+    }
+
+    private fun likeDislikeHandelError(e: Error) {
+        if (e == Error.NotLoggedIn)
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
+        else
+            errorEvent.value = e.toEvent()
     }
 
 }

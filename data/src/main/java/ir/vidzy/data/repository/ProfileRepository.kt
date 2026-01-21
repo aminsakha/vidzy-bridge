@@ -13,11 +13,6 @@ class ProfileRepository @Inject constructor(
     private val cachedProfileDataSource: CachedProfileDataSource
 ) : IProfileRepository {
 
-
-    override fun isLoggedIn(): Boolean {
-        return cachedProfileDataSource.isLoggedIn()
-    }
-
     override fun getUserProfile(): Flow<User?> = cachedProfileDataSource.getChildProfile()
 
     override suspend fun updateUserProfile(): Result<Unit> =

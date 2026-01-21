@@ -136,12 +136,6 @@ class SingleVideoViewModel @Inject constructor(
 
     fun isVideoFaved(): Boolean = videoModel?.isFaved ?: false
 
-
-    fun isNotUserLoggedIn(): Boolean {
-        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
-        return notLoggedIn.value ?: true
-    }
-
     fun isUserActivityDataLoaded() = this.activityInfoModel.value != null
 
     /**
@@ -256,7 +250,6 @@ class SingleVideoViewModel @Inject constructor(
      * play
      */
     private fun userCanWatch() {
-
         startLoading()
         videoModel?.let { videoModel ->
             registerVideoJob = viewModelScope.launch {
@@ -279,6 +272,8 @@ class SingleVideoViewModel @Inject constructor(
                                 needPremiumSubscriptionToWatch.value = true
                             }
 
+                            Error.NotLoggedIn -> notLoggedIn.value = true
+
                             else -> {
                                 eventManager.videoErrorEvent()
                                 needTryAgainToWatch.value = true
@@ -291,8 +286,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun handleNextStepAfterClickingOnPlayButton() {
-        if (isNotUserLoggedIn()) return
-
         val shouldRetry = needTryAgainToWatch.value == true
         if (shouldRetry) {
             userCanWatch()
@@ -379,6 +372,8 @@ class SingleVideoViewModel @Inject constructor(
                                 needDownloadPremiumService.postValue(true)
                             }
 
+                            Error.NotLoggedIn -> notLoggedIn.value = true
+
                             else -> {
                                 errorEvent.postValue(result.error.toEvent())
                             }
@@ -413,10 +408,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun handleClickOnDownloadButton() {
-        if (isNotUserLoggedIn()) {
-            return
-        }
-
         if (isDownloadedVideo()) {
             errorEvent.value = ErrorEvent(textRes = R.string.activity_single_already_download)
             return
@@ -441,10 +432,6 @@ class SingleVideoViewModel @Inject constructor(
      */
 
     fun switchFavStatus() {
-
-        if (isNotUserLoggedIn())
-            return
-
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.please_wait)
             return
@@ -547,10 +534,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun likeOrRemoveProduct() {
-
-        if (isNotUserLoggedIn())
-            return
-
         activityInfoModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
                 when (val result =
@@ -569,7 +552,7 @@ class SingleVideoViewModel @Inject constructor(
                     }
 
                     is Result.Error -> {
-                        errorEvent.value = result.error.toEvent()
+                        likeDislikeHandelError(result.error)
                     }
                 }
             }
@@ -577,10 +560,6 @@ class SingleVideoViewModel @Inject constructor(
     }
 
     fun dislikeOrRemoveProduct() {
-
-        if (isNotUserLoggedIn())
-            return
-
         activityInfoModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
                 when (val result =
@@ -600,11 +579,18 @@ class SingleVideoViewModel @Inject constructor(
                     }
 
                     is Result.Error -> {
-                        errorEvent.value = result.error.toEvent()
+                        likeDislikeHandelError(result.error)
                     }
                 }
             }
         }
+    }
+
+    private fun likeDislikeHandelError(e: Error) {
+        if (e == Error.NotLoggedIn)
+            errorEvent.value = ErrorEvent(textRes = R.string.serial_must_login)
+        else
+            errorEvent.value = e.toEvent()
     }
 
     /**
