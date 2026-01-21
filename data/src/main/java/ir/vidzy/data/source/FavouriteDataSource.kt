@@ -120,17 +120,8 @@ class FavouriteDataSource @Inject constructor(
         favDAO.remove(postId)
     }
 
-    suspend fun getAllFavFromDb(): List<Long>? {
-        return favDAO.getAll()?.map { it.postId }
-    }
-
     suspend fun isFav(postId: Long): Boolean {
         return favDAO.isFav(postId)
     }
-
-    suspend fun deleteAll() {
-        favDAO.removeAll()
-    }
-
 
 }

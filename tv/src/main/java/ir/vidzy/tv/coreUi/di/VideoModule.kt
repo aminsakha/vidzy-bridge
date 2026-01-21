@@ -12,7 +12,6 @@ import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
 @Module

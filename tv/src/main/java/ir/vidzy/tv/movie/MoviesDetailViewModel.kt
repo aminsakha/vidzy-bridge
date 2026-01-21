@@ -16,7 +16,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel

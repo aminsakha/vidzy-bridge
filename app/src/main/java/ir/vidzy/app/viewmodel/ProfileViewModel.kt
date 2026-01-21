@@ -20,13 +20,14 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
 import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +51,8 @@ class ProfileViewModel @Inject constructor(
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
+    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
+    private val getFavouritesUseCase: GetFavouritesUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val eventManager: EventManager
@@ -134,7 +136,7 @@ class ProfileViewModel @Inject constructor(
     // favourites
     fun getFavourites() {
         viewModelScope.launch {
-            when (val result = favouriteRepositoryUseCase.getFavourites(1, 3)) {
+            when (val result = getFavouritesUseCase(1, 3)) {
                 is Result.Success -> {
                     val list = result.data
                     Logger.d("favourites", "getFavourites size is : ${list.size} ")
@@ -158,7 +160,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavouritesUseCase(
                     entityId,
                     postId
                 )

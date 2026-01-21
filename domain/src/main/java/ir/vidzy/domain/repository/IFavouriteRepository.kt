@@ -15,14 +15,9 @@ interface IFavouriteRepository {
 
     suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit>
 
-    fun getFavouritesFromServerAndSaveInDb ()
-
     /**
      * Room database
      */
 
     suspend fun isFav (postId: Long) : Boolean
-
-    suspend fun deleteAllFav()
-
 }
