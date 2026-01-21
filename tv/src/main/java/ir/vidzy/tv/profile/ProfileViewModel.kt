@@ -17,6 +17,8 @@ import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.tv.coreUi.component.model.ProfileDetailModel
@@ -52,8 +54,9 @@ class ProfileViewModel @Inject constructor(
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
+    private val getFavouritesUseCase: GetFavouritesUseCase,
+    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
@@ -135,7 +138,7 @@ class ProfileViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                favouriteRepositoryUseCase.getFavourites(1, 50)
+                getFavouritesUseCase(1, 50)
             },
             result = {
                 it.onData { data ->
@@ -161,7 +164,7 @@ class ProfileViewModel @Inject constructor(
         loadResult(
             state = currentState.removeFavouritesState,
             call = {
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavouritesUseCase(
                     entityId,
                     postId
                 )

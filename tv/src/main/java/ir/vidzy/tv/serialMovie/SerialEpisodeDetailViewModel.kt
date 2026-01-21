@@ -14,6 +14,9 @@ import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.IsFavUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -40,7 +43,9 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
+    private val addToFavouritesUseCase: AddToFavouritesUseCase,
+    private val isFavUseCase: IsFavUseCase,
+    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
     private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase
 ) : BaseViewModel<SerialEpisodeDetailViewModel.State, SerialEpisodeDetailViewModel.Event>(State()),
     FetchListener {
@@ -211,7 +216,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.addToFavourites(
+                addToFavouritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -247,7 +252,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
 
     private fun getFavFromDb() {
         viewModelScope.launch(Dispatchers.IO) {
-            when (favouriteRepositoryUseCase.isFav(currentState.video!!.postId)) {
+            when (isFavUseCase(currentState.video!!.postId)) {
                 true -> {
                     setState {
                         copy(
@@ -282,7 +287,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavouritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )

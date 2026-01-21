@@ -9,6 +9,9 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
+import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
+import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -26,7 +29,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EnterPhoneNumberViewModel @Inject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val requestParentOtpUseCase: RequestParentOtpUseCase,
+    private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
+    private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
     private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val eventManager: EventManager
 ) : BaseViewModel<EnterPhoneNumberViewModel.State, EnterPhoneNumberViewModel.Event>(State()) {
@@ -77,7 +82,7 @@ class EnterPhoneNumberViewModel @Inject constructor(
         loadResult(
             state = currentState.requestOtpState,
             call = {
-                authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)
+                requestParentOtpUseCase(parentPhoneNumber)
             },
             result = {
                 setState { copy(requestOtpState = it) }
@@ -116,11 +121,11 @@ class EnterPhoneNumberViewModel @Inject constructor(
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
-            authRepositoryUseCase.getSavesMobileNumber()?.let {
+            getSavesMobileNumberUseCase()?.let {
                 setState { copy(mobileNumber = it) }
             }
 
-            authRepositoryUseCase.getSavesUserName()?.let {
+            getSavesUserNameUseCase()?.let {
                 setState { copy(username = it) }
             }
         }

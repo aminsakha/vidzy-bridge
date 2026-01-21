@@ -6,6 +6,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
 import ir.vidzy.tv.coreUi.component.model.SelectChildModel
 import ir.vidzy.tv.coreUi.component.model.toSelectChildModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -22,7 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SelectChildViewModel @Inject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<SelectChildViewModel.State, SelectChildViewModel.Event>(State()) {
@@ -90,7 +91,7 @@ class SelectChildViewModel @Inject constructor(
         loadResult(
             state = currentState.authorizedChildState,
             call = {
-                authRepositoryUseCase.loginAuthorizedChild(ssoId, currentState.deviceId)
+                loginAuthorizedChildUseCase(ssoId, currentState.deviceId)
             },
             result = {
                 it.onData {

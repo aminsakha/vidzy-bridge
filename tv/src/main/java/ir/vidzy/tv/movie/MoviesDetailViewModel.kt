@@ -18,6 +18,9 @@ import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.IsFavUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.download.DownloadForegroundService
@@ -45,8 +48,10 @@ import javax.inject.Inject
 @HiltViewModel
 class MoviesDetailViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val addToFavouritesUseCase: AddToFavouritesUseCase,
+    private val isFavUseCase: IsFavUseCase,
+    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
     private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
@@ -332,7 +337,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.addToFavourites(
+                addToFavouritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -368,7 +373,7 @@ class MoviesDetailViewModel @Inject constructor(
 
     private fun getFavFromDb() {
         viewModelScope.launch(Dispatchers.IO) {
-            when (favouriteRepositoryUseCase.isFav(currentState.video!!.postId)) {
+            when (isFavUseCase(currentState.video!!.postId)) {
                 true -> {
                     setState {
                         copy(
@@ -403,7 +408,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavouritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )

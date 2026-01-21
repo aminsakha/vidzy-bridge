@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
+import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -20,7 +22,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EnterOtpViewModel @Inject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val requestParentOtpUseCase: RequestParentOtpUseCase,
+    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<EnterOtpViewModel.State, EnterOtpViewModel.Event>(State()) {
 
@@ -127,7 +130,7 @@ class EnterOtpViewModel @Inject constructor(
         loadResult(
             state = currentState.confirmOtpState,
             call = {
-                authRepositoryUseCase.confirmParentOtpCode(
+                confirmParentOtpCodeUseCase(
                     currentState.otpCode, currentState.mobileNumber
                 )
             },
@@ -159,7 +162,7 @@ class EnterOtpViewModel @Inject constructor(
         loadResult(
             state = currentState.requestOtpState,
             call = {
-                authRepositoryUseCase.requestOtpForParent(currentState.mobileNumber)
+                requestParentOtpUseCase(currentState.mobileNumber)
             },
             result = {
                 setState { copy(requestOtpState = it) }

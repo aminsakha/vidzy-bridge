@@ -8,7 +8,6 @@ import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
@@ -28,13 +27,6 @@ class VideoModule {
         authApiService: AuthApiService,
         vidzyPreferences: VidzyPreferences,
     ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences)
-
-
-
-    @Provides
-    fun provideFavouriteRepositoryUseCase(favouriteRepository: FavouriteRepository) =
-        FavouriteRepositoryUseCase(favouriteRepository)
-
 
     @Provides
     fun providesFavouriteDataSource(
