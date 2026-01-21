@@ -1,14 +1,8 @@
 package ir.vidzy.app
 
-import android.Manifest
 import android.app.Activity
 import android.app.Application
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import com.example.checkconnectivity.CheckConnectivityModule
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
@@ -16,10 +10,10 @@ import io.adtrace.sdk.LogLevel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.env.VidzyEnvironmentProduction
 import ir.vidzy.app.env.VidzyEnvironmentSandbox
-import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.runtime.EnvironmentType
 import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.data.util.CheckConnectivityModule
 import javax.inject.Inject
 
 
