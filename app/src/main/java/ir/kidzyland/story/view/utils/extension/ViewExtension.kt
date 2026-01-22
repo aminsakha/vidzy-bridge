@@ -5,10 +5,11 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.util.Log
 import android.util.TypedValue
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
@@ -123,17 +124,9 @@ fun View.setStoryClickListener(onClick: () -> Unit) {
             scaleDown.start()
         } catch (e: Exception) {
             e.printStackTrace()
+            Log.e("AppLog", "setStoryClickListener failed", e)
         }
     }
-}
-
-fun HorizontalScrollView.scrollToRight() {
-    val lastChild = getChildAt(childCount - 1)
-    val right = lastChild.right + paddingRight
-    val animator = ObjectAnimator.ofInt(this, "scrollX", right)
-    animator.duration = 10000
-    animator.startDelay = 1000
-    animator.start()
 }
 
 @BindingAdapter("selectable")

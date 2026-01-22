@@ -11,7 +11,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.R
@@ -255,13 +255,13 @@ class DownloadActivity : BaseActivity() {
             return
         }
         DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.activity_download_remove_story),
+            context = this,
+            message = getString(R.string.activity_download_remove_story),
             onPositive = {
                 removeDownloadStory(storyModel)
             },
             onNegative = {},
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }
@@ -270,7 +270,7 @@ class DownloadActivity : BaseActivity() {
         deleteFile(storyModel.audioFile)
         viewModel.removeDownloadStory(storyModel)
         hasChanges = true
-        Logger.d(ProfileActivity.SECTION_DOWNLOADS, "set result changed=true from DownloadActivity")
+        AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> set result changed=true from DownloadActivity")
         setResult(
             RESULT_OK,
             Intent().apply {
@@ -282,7 +282,7 @@ class DownloadActivity : BaseActivity() {
 
     override fun finish() {
         if (hasChanges) {
-            Logger.d(ProfileActivity.SECTION_DOWNLOADS, "finishing with changes")
+            AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> finishing with changes")
         }
         super.finish()
     }

@@ -14,7 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
@@ -312,21 +312,21 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun showDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialogNewDesign(
-            this@StoryDetailsActivity,
-            resources.getString(R.string.want_to_download_story),
+            context = this@StoryDetailsActivity,
+            message = getString(R.string.want_to_download_story),
             onPositive = {
                 handleClickOnStartDownload()
             },
             onNegative = {},
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }
 
     private fun showContinueDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.single_activity_is_downloading_description),
+            context = this,
+            message = getString(R.string.single_activity_is_downloading_description),
             onPositive = {
                 viewModel.getStoryModel()
                     ?.let {
@@ -335,14 +335,16 @@ class StoryDetailsActivity : BaseActivity() {
                     }
             },
             onNegative = {
-            }, closeDialogWhenClickOutside = false, viewModel.isNightMode()
+            },
+            closeDialogWhenClickOutside = false,
+            nightMode = viewModel.isNightMode()
         )
     }
 
     private fun showStopDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialog(
-            this,
-            getString(R.string.single_activity_is_paused_description),
+            context = this,
+            message = getString(R.string.single_activity_is_paused_description),
             onPositive = {
                 viewModel.getStoryModel()
                     ?.let { DownloadForegroundService.pauseDownloadingStory(this, it) }
@@ -422,10 +424,6 @@ class StoryDetailsActivity : BaseActivity() {
         binding.storyDetailsNoData.show()
     }
 
-    private fun initOpenStoryButton() {
-
-    }
-
     private fun setRateView(rate: Float, totalStoryRate: Int) {
         if (totalStoryRate == 0) {
             binding.ratingGroup.gone()
@@ -473,17 +471,8 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun shareUrl(): String {
-        val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
-        return if (BuildConfig.DEBUG) {
-            getString(
-                R.string.story_deep_link_url_debug,
-                marketUrl
-            ) + viewModel.story.value?.entityId
-        } else {
-            getString(
-                R.string.story_deep_link_url,
-                marketUrl
-            ) + viewModel.story.value?.entityId
-        }
+        val marketUrl: String = URLEncoder.encode(RuntimeConfig.env.deepLinkMarketUrl, "utf-8")
+        return "${RuntimeConfig.env.deepLinkBaseUrl}?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
+            viewModel.story.value?.entityId
     }
 }

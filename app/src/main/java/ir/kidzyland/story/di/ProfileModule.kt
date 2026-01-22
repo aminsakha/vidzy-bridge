@@ -13,7 +13,6 @@ import ir.kidzyland.data.repositories.ProfileRepository
 import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.data.source.cache.CachedProfileDataSource
 import ir.kidzyland.data.source.remote.RemoteProfileDataSource
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.domain.repositories.IProfileRepository
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 
@@ -65,8 +64,7 @@ class ProfileModule {
     fun provideCachedProfileDataSource(
         storyPreferences: StoryPreferences,
         userDAO: UserDAO,
-        favDAO: FavDAO,
-        cacher: Cacher
+        favDAO: FavDAO
     ): CachedProfileDataSource =
-        CachedProfileDataSource(storyPreferences, userDAO, favDAO, cacher)
+        CachedProfileDataSource(storyPreferences, userDAO, favDAO)
 }

@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.dialog
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
@@ -20,7 +21,10 @@ object DialogManager {
 
     fun showConfirmationDialogNewDesign(
         context: Context?,
+        @StringRes titleRes: Int? = null,
         message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        @StringRes negativeButtonTextRes: Int? = null,
         onPositive: () -> Unit,
         onNegative: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
@@ -30,11 +34,14 @@ object DialogManager {
             showDialogFragment(
                 context,
                 ConfirmationDialogNewDesign().setValues(
-                    message,
-                    onPositive,
-                    onNegative,
-                    closeDialogWhenClickOutside,
-                    nightMode
+                    titleRes = titleRes,
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    negativeButtonTextRes = negativeButtonTextRes,
+                    onPositive = onPositive,
+                    onNegative = onNegative,
+                    closeDialogWhenClickOutside = closeDialogWhenClickOutside,
+                    nightMode = nightMode
                 ),
                 "ConfirmationDialogFragment"
             )
@@ -175,12 +182,23 @@ object DialogManager {
     }
 
     fun showInformationDialog(
-        context: Context?, message: String, onPositive: () -> Unit
+        context: Context?,
+        @StringRes titleRes: Int? = null,
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        onDismiss: (() -> Unit)? = null,
+        onPositive: () -> Unit
     ) {
         context?.let {
             showDialogFragment(
                 context,
-                InformationDialog().setValues(message, onPositive),
+                InformationDialog().setValues(
+                    titleRes = titleRes,
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    onDismiss = onDismiss,
+                    onPositive = onPositive
+                ),
                 "InformationDialogFragment"
             )
         }

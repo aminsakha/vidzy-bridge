@@ -11,7 +11,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityWebViewBinding
 import ir.kidzyland.story.view.utils.extension.gone
@@ -32,7 +32,7 @@ class WebViewActivity : BaseActivity() {
 
         val url = intent.getStringExtra(EXTRA_URL)?.trim()
         if (url.isNullOrBlank()) {
-            Logger.e("WebViewActivity -> Empty url")
+            AppLog.e("WebViewActivity -> Empty url")
             Toaster.error(this, R.string.error_server_unknown)
             finish()
             return
@@ -72,7 +72,7 @@ class WebViewActivity : BaseActivity() {
             ) {
                 if (request?.isForMainFrame == false) return
                 loading.gone()
-                Logger.e("WebViewActivity -> onReceivedError: ${error?.description}")
+                AppLog.e("WebViewActivity -> onReceivedError: ${error?.description}")
                 Toaster.error(this@WebViewActivity, R.string.error_no_network_try_again)
             }
 
@@ -83,7 +83,7 @@ class WebViewActivity : BaseActivity() {
             ) {
                 if (request?.isForMainFrame == false) return
                 loading.gone()
-                Logger.e(
+                AppLog.e(
                     "WebViewActivity -> onReceivedHttpError: ${
                         errorResponse?.reasonPhrase ?: errorResponse?.statusCode
                     }"
@@ -96,7 +96,7 @@ class WebViewActivity : BaseActivity() {
             webView.loadUrl(url)
         } catch (throwable: Throwable) {
             loading.gone()
-            Logger.e("WebViewActivity -> loadUrl failed: ${throwable.message}")
+            AppLog.e("WebViewActivity -> loadUrl failed: ${throwable.message}")
             Toaster.error(this@WebViewActivity, R.string.error_server_unknown)
             finish()
         }

@@ -1,14 +1,18 @@
 package ir.kidzyland.story.view.dialog
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogBaseBinding
 import ir.kidzyland.story.databinding.DialogConfirmationBinding
 import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.show
 
 class InformationDialog : BaseDialog() {
 
@@ -16,9 +20,25 @@ class InformationDialog : BaseDialog() {
     private lateinit var baseBinding: DialogBaseBinding
     private lateinit var message: String
     private lateinit var onPositive: () -> Unit
+    private var onDismiss: (() -> Unit)? = null
 
-    fun setValues(message: String, onPositive: () -> Unit) : InformationDialog {
+    @StringRes
+    private var positiveButtonTextRes: Int? = null
+
+    @StringRes
+    private var titleRes: Int? = null
+
+    fun setValues(
+        @StringRes titleRes: Int? = null,
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = R.string.button_confirm_text,
+        onDismiss: (() -> Unit)?,
+        onPositive: () -> Unit,
+    ): InformationDialog {
+        this.titleRes = titleRes
         this.message = message
+        this.positiveButtonTextRes = positiveButtonTextRes
+        this.onDismiss = onDismiss
         this.onPositive = onPositive
         return this
     }
@@ -46,6 +66,16 @@ class InformationDialog : BaseDialog() {
                 YoYo.with(Techniques.BounceInUp).duration(700).playOn(it)
             }, 500)
         }
+        positiveButtonTextRes?.let {
+            binding.baseDialog.btnPositive.text = getString(it)
+        }
+
+        titleRes?.let {
+            binding.dialogTitle.apply {
+                text = getString(it)
+                show()
+            }
+        }
 
         //click listeners
         baseBinding.btnPositive.setOnClickListener {
@@ -55,4 +85,8 @@ class InformationDialog : BaseDialog() {
 
     }
 
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        onDismiss?.invoke()
+    }
 }

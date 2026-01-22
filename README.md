@@ -1,1 +1,92 @@
-### Parande
+
+
+## 🔗 راهنمای Deep Link پرنده (Parandeh)
+
+
+## 🌐 لینک‌های مارکتینگ / وب
+**(برای کمپین، SMS، ایمیل، بنر و وب)**
+
+### 📌 Base URL (محیط اصلی - Production)
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=
+```
+
+### 📌 Base URL (محیط تست - Sandbox)
+```text
+https://kidzy-land.sandpod.ir/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=
+```
+
+### ▶️ پخش قصه
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/stories?productId={productId}
+```
+
+### 📖 صفحه جزئیات قصه
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/details?productId={productId}
+```
+
+### 🗂 باز کردن دسته‌بندی
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/category/{categoryId}
+```
+
+### 👤 پروفایل کاربر
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/profile
+```
+
+### ❤️ علاقه‌مندی‌ها
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/faves
+```
+
+---
+
+## ⚙️ دیپ‌لینک داخلی اپ
+**(فقط برای استفاده داخل اپ)**  
+⚠️ برای SMS و مارکتینگ استفاده نشود.
+
+### 📌 Base URL (محیط اصلی - Production)
+```text
+parandeh://web.parandehapp.ir
+```
+
+### 📌 Base URL (محیط تست - Sandbox)
+```text
+parandeh://web-sandbox.parandehapp.ir
+```
+
+### ▶️ پخش قصه
+```text
+parandeh://web.parandehapp.ir/stories?productId={productId}
+```
+
+### 📖 صفحه جزئیات قصه
+```text
+parandeh://web.parandehapp.ir/details?productId={productId}
+```
+
+### 🗂 باز کردن دسته‌بندی
+```text
+parandeh://web.parandehapp.ir/category/{categoryId}
+```
+
+### 👤 پروفایل کاربر
+```text
+parandeh://web.parandehapp.ir/profile
+```
+
+### ❤️ علاقه‌مندی‌ها
+```text
+parandeh://web.parandehapp.ir/faves
+```
+
+---
+
+## ℹ️ نکات مهم
+
+- `{productId}` شناسه قصه است (از تیم محتوا بگیرید)
+- `{categoryId}` شناسه دسته‌بندی است
+- لینک‌های بخش «دیپ‌لینک داخلی اپ» فقط مخصوص استفاده داخل اپ هستند
+```

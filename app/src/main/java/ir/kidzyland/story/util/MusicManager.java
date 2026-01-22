@@ -4,7 +4,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 
-import ir.kidzyland.story.BuildConfig;
+import ir.kidzyland.data.runtime.RuntimeConfig;
 import ir.kidzyland.story.R;
 
 
@@ -79,7 +79,7 @@ public class MusicManager {
     }
 
     private String createStoryUrlFromHash(String storyHash) {
-        return BuildConfig.STORY_BASE_URL + storyHash;
+        return RuntimeConfig.INSTANCE.getEnv().getFileBaseUrl() + storyHash;
     }
 
     public void playStoryTitle(String storyTitleHash) {
@@ -111,13 +111,6 @@ public class MusicManager {
 
         } catch (Exception e) {
             e.printStackTrace();
-        }
-    }
-
-    public void stop() {
-        if (audioTitlePlayer != null) {
-            audioTitlePlayer.release();
-            audioTitlePlayer = null;
         }
     }
 

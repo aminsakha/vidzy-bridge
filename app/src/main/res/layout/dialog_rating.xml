@@ -16,15 +16,6 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.Bottom.Dialog.Medium" />
 
-<!--    <View
-        android:layout_width="0dp"
-        android:layout_height="24dp"
-        android:background="@drawable/shadow_bottom_round"
-        android:layout_marginHorizontal="6dp"
-        android:layout_marginBottom="3dp"
-        app:layout_constraintEnd_toEndOf="@id/bgDialogUpdate"
-        app:layout_constraintStart_toStartOf="@id/bgDialogUpdate"
-        app:layout_constraintBottom_toBottomOf="@+id/bgDialogUpdate"/>-->
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bgDialogUpdate"

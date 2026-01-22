@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <application
         android:name=".App"
@@ -26,10 +28,15 @@
         android:usesCleartextTraffic="true"
         tools:ignore="LockedOrientationActivity"
         tools:replace="android:supportsRtl,android:icon,android:usesCleartextTraffic">
+        <activity
+            android:name=".view.activity.ChallengeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_launcher_notification" />
+            android:resource="@drawable/notif_small_icon" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
@@ -63,7 +70,6 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape">
-
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
 
@@ -75,7 +81,6 @@
                     android:scheme="parandeh" />
             </intent-filter>
         </activity>
-
         <activity
             android:name=".view.activity.DownloadActivity"
             android:exported="false"
@@ -91,9 +96,7 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
-
         <activity
             android:name=".view.activity.SearchActivity"
             android:screenOrientation="landscape" />
@@ -120,7 +123,6 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="landscape" />
-
         <activity
             android:name=".view.activity.FavouritesActivity"
             android:screenOrientation="landscape" />
@@ -132,10 +134,8 @@
 
         <service
             android:name=".util.downloader.DownloadForegroundService"
-            android:foregroundServiceType="shortService"
-            android:exported="false">
-        </service>
-
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
         <service
             android:name=".util.services.MediaPlaybackService"
             android:exported="true"
@@ -165,7 +165,6 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
         <!-- AdTrace -->
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"

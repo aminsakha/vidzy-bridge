@@ -1,19 +1,30 @@
 package ir.kidzyland.story.mappers
 
-import android.util.Log
 import com.tonyodev.fetch2.Download
 import com.tonyodev.fetch2.Status
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.Challenge
+import ir.kidzyland.domain.models.ChallengeQuestion
+import ir.kidzyland.domain.models.Config
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.FormOption
 import ir.kidzyland.domain.models.HomeTagTree
+import ir.kidzyland.domain.models.QuestionType
 import ir.kidzyland.domain.models.SearchedStoryState
 import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.TargetProduct
 import ir.kidzyland.domain.models.UpdateInfo
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.story.model.BannerModel
+import ir.kidzyland.story.model.ChallengeModel
+import ir.kidzyland.story.model.ChallengeQuestionModel
+import ir.kidzyland.story.model.ConfigModel
+import ir.kidzyland.story.model.FormOptionModel
+import ir.kidzyland.story.model.QuestionOptionModel
 import ir.kidzyland.story.model.SearchedStoryStateModel
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.TargetProductModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
@@ -48,7 +59,6 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         newFeatures,
         podBoxLink,
         adminMobileNumber,
-        freeDownloadLimitCount,
         userChangedSliderTimerCount
     )
 }
@@ -111,10 +121,10 @@ internal fun SearchedStoryState.toPresentation():SearchedStoryStateModel{
 internal fun HomeTagTree.toPresentation(): TagTreeModel {
     return TagTreeModel(
         id,
-        name,
-        displayName,
-        image,
-        iconSquare,
+        name ?: "", // Provide a default empty string for nullable fields
+        displayName ?: "",
+        image ?: "",
+        iconSquare ?: "",
         children?.map { it.toPresentation() },
         level,
         order,
@@ -209,3 +219,67 @@ internal fun Download.toPresentation(): StoryModel {
     )
 
 }
+
+/**
+ * challenge
+ */
+internal fun Challenge.toPresentation(): ChallengeModel = ChallengeModel(
+    entityId = entityId,
+    name = name,
+    termsAndConditions = termsAndConditions,
+    fromDateTime = fromDateTime,
+    toDateTime = toDateTime,
+    winnersPageUrl = winnersPageUrl,
+    backgroundImage = backgroundImage,
+    winnersAnnouncementDateTime = winnersAnnouncementDateTime,
+    prize = prize,
+    targetProducts = targetProducts.map { it.toPresentation() },
+    expired = expired
+)
+
+internal fun TargetProduct.toPresentation(): TargetProductModel = TargetProductModel(
+    entityId = entityId,
+    name = name,
+    imageHash = imageHash
+)
+
+internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = ChallengeQuestionModel(
+    id = id,
+    title = title,
+    type = when (type) {
+        QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+        QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+        QuestionType.RADIO -> QuestionOptionModel.Radio
+        QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+        QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+        QuestionType.FILE -> QuestionOptionModel.File
+        else -> QuestionOptionModel.None
+    },
+    order = order,
+    config = config?.toPresentation(),
+    options = options?.map { it.toPresentation(type) }
+)
+
+internal fun Config.toPresentation(): ConfigModel = ConfigModel(
+    imageUrl = imageUrl,
+    maxFileSize = maxFileSize,
+    limitFileSize = limitFileSize,
+    helper = helper
+)
+
+internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionModel =
+    FormOptionModel(
+        id = id,
+        title = title,
+        type = when (questionType) {
+            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            QuestionType.RADIO -> QuestionOptionModel.Radio
+            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            QuestionType.FILE -> QuestionOptionModel.File
+            else -> QuestionOptionModel.None
+        },
+        order = order,
+        config = config?.toPresentation()
+    )

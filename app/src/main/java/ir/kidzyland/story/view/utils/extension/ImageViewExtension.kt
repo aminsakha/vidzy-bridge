@@ -24,8 +24,8 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.story.App
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -55,16 +55,16 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size = ${App.imageSize}"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size = ${App.imageSize}"
 }
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
 }
 
 
 fun createThumbNailUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
 }
 
 
@@ -395,6 +395,7 @@ fun ImageView.loadCircleImage(
     hash: String?,
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
 ) {
+    //todo we should care about if the image is http or not
     Glide
         .with(context)
         .load(hash)

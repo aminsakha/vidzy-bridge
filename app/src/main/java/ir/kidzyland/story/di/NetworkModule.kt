@@ -7,6 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.BaseApiService
+import ir.kidzyland.data.api.ChallengeApiService
 import ir.kidzyland.data.api.CrashApiService
 import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.api.PostApiService
@@ -19,8 +20,8 @@ import ir.kidzyland.data.api.middleware.HeaderInterceptor
 import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.util.TokenRefresher
-import ir.kidzyland.story.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -112,7 +113,7 @@ object NetworkModule {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(RuntimeConfig.env.apiBaseUrl)
             .client(okHttpClient)
             .build()
     }
@@ -124,7 +125,7 @@ object NetworkModule {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(RuntimeConfig.env.apiBaseUrl)
             .client(okHttpClient)
             .build()
     }
@@ -140,13 +141,13 @@ object NetworkModule {
     @Singleton
     fun provideRefreshTokenApiService(): RefreshTokenApiService {
         // because of circular dependency, have to create another retrofit instance for refreshing token
-        val okHttpClient = OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS)
+        val okHttpClient = OkHttpClient.Builder()        .readTimeout(60, TimeUnit.SECONDS)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .build()
 
         val retrofit = Retrofit.Builder()
             .addConverterFactory(MoshiConverterFactory.create())
-            .baseUrl(BuildConfig.BASE_URL)
+            .baseUrl(RuntimeConfig.env.apiBaseUrl)
             .client(okHttpClient)
             .build()
 
@@ -209,5 +210,10 @@ object NetworkModule {
     fun provideDownloadApiService(@CommonRetrofit retrofit: Retrofit): DownloadApiService {
         return retrofit.create(DownloadApiService::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideChallengeApiService(@CommonRetrofit retrofit: Retrofit): ChallengeApiService =
+        retrofit.create(ChallengeApiService::class.java)
 
 }

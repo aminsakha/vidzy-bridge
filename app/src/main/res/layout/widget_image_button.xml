@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.gigamole.library.ShadowLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/iconParent"
-    style="@style/ShadowLayout.Bottom"
     android:layout_width="@dimen/image_button_size"
     android:layout_height="@dimen/image_button_size">
 
@@ -18,4 +17,4 @@
         android:padding="@dimen/image_button_padding_normal"
         android:background="?attr/selectableItemBackgroundBorderless" />
 
-</com.gigamole.library.ShadowLayout>
+</FrameLayout>

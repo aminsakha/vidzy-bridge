@@ -2,6 +2,7 @@ package ir.kidzyland.data.source
 
 import ir.kidzyland.data.api.UpdateApiService
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.data.util.mapFirstOrError
@@ -14,39 +15,34 @@ import javax.inject.Inject
 class UpdateDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val updateApiService: UpdateApiService,
-    private val cacher: Cacher
 ) : BaseDataSource {
 
+    private var cachedUpdateInfo: UpdateInfo? = null
     /**
      * Get last app version data from server and check to see is there an update exist or not?
      *
      */
 
     suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
-        return if (storyPreferences.updateCheckedOnce) {
-            if (cacher.updateResponseCacheExists())
-                cacher.getUpdateResponse()?.let {
-                    if (it.isForceUpdate)
-                        return Result.Success(it)
-                }
+        cachedUpdateInfo?.let {
+            return Result.Success(it)
+        }
 
-            return Result.Error(Error.CheckedOnce)
-        } else {
-            updateApiService.checkForUpdate()
-                .onResponse {
-                    storyPreferences.updateCheckedOnce = true
-                    val info = it?.result?.first()?.toDomain(currentVersionCode)
-                    info?.let {
-                        updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
-                        cacher.saveUpdateResponse(info)
-                    }
+        return when (val response = updateApiService.checkForUpdate()) {
+            is NetworkResponse.Success -> {
+                val item = response.body.result?.get(0)
+                if (item != null) {
+                    val info = item.toDomain(currentVersionCode)
+                    updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
+                    cachedUpdateInfo = info
+                    Result.Success(info)
+
+                } else {
+                    Result.Error(Error.Unknown)
                 }
-                .mapFirstOrError(
-                    getList = { it.result },
-                    mapOne = {
-                        it.toDomain(currentVersionCode)
-                    }
-                )
+            }
+
+            else -> Result.Error(Error.Unknown)
         }
     }
 
@@ -55,9 +51,4 @@ class UpdateDataSource @Inject constructor(
             storyPreferences.userChangedSliderWaitingTimerCount = timerCount
         }
     }
-
-    fun resetUpdateCheckFlag() {
-        storyPreferences.updateCheckedOnce = false
-    }
-
 }

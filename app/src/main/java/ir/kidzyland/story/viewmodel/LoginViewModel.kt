@@ -10,6 +10,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
+import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.UserModel
@@ -26,6 +27,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -226,20 +228,11 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result = mobileNumber.let {
-                    authRepositoryUseCase.getAuthorizedChildren(
-                        isLoginProcess = true
-                    )
+                    getAuthorizedChildrenUseCase()
                 }) {
                 is Result.Success -> {
                     resetAndStartTimer()
                     when {
-                        result.data.isEmpty() -> {
-                            // show successful login
-                            stopLoading()
-                            loginAsAdultEvent()
-                            showSuccessLogin()
-                        }
-
                         result.data.size == 1 -> {
                             val child = result.data[0]
                             ssoId = child.ssoId
@@ -258,7 +251,16 @@ class LoginViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    errorEvent.value = result.error.toEvent()
+                    stopLoading()
+                    when (result.error) {
+                        Error.TestUser -> showSuccessLogin()
+                        Error.EmptyResult -> {
+                            loginAsAdultEvent()
+                            showSuccessLogin()
+                        }
+
+                        else -> errorEvent.value = result.error.toEvent()
+                    }
                 }
             }
         }

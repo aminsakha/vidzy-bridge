@@ -12,10 +12,4 @@ class UpdateRepository @Inject constructor(private val updateDataSource: UpdateD
     override suspend fun checkForUpdate(currentVersionCode: Int): Result<UpdateInfo> {
         return updateDataSource.checkForUpdate(currentVersionCode)
     }
-
-    override fun resetCheckUpdateFlag() {
-        updateDataSource.resetUpdateCheckFlag()
-    }
-
-
 }

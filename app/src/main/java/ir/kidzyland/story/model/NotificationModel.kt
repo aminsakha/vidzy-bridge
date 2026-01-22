@@ -8,8 +8,7 @@ class NotificationModel(
     val title: String,
     val message: String,
     val link: String?,
-    val image: Bitmap?,
-    val messageId: Long
+    val image: Bitmap?
 )
 
 enum class NotificationType {

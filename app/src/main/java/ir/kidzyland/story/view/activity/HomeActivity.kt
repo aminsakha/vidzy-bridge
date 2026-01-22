@@ -1,9 +1,14 @@
 package ir.kidzyland.story.view.activity
 
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.session.MediaControllerCompat
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -14,9 +19,10 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
@@ -24,8 +30,12 @@ import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
+import ir.kidzyland.story.util.DeveloperToolsNotifier
+import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.dialog.DialogManager.showLoadingDialog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
@@ -49,6 +59,7 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -62,7 +73,29 @@ class HomeActivity : BaseActivity() {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
     }
 
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
 
+    private fun maybeShowDeveloperToolsNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasPermission) {
+                DeveloperToolsNotifier.show(this)
+            } else {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            DeveloperToolsNotifier.show(this)
+        }
+    }
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
 
@@ -80,12 +113,19 @@ class HomeActivity : BaseActivity() {
 
         initView()
         initObservers()
+        viewModel.checkForUpdate()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 handleBackPressed()
             }
         })
+
+        if (BuildConfig.DEBUG) {
+            maybeShowDeveloperToolsNotification()
+        }
+
+
     }
 
     private fun handleIntentData(intent: Intent?) {
@@ -107,7 +147,6 @@ class HomeActivity : BaseActivity() {
 
     private fun handleDeepLink(dataUri: Uri) {
         when {
-
             dataUri.toString().contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
@@ -144,22 +183,20 @@ class HomeActivity : BaseActivity() {
             }
 
             dataUri.toString().contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
-
-                dataUri?.lastPathSegment?.let {
-                    try {
-                        StoryListActivity.showList(
-                            this@HomeActivity, it,
-                        )
-                    } catch (e: NumberFormatException) {
-                        e.printStackTrace()
-                    }
+                viewModel.makeTagTreeModelFromUri(uri = dataUri.toString())?.let {
+                    StoryListActivity.showList(
+                        context = this@HomeActivity,
+                        category = it
+                    )
                 }
+
             }
 
             dataUri.toString().contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
 
+            else -> {}
         }
     }
 
@@ -178,7 +215,6 @@ class HomeActivity : BaseActivity() {
         }
 
         viewModel.getProfile()
-        viewModel.checkForUpdate()
         loadData()
         viewModel.sendScreenViewEvent(activityName())
 
@@ -228,6 +264,10 @@ class HomeActivity : BaseActivity() {
             SearchActivity.showSearch(this@HomeActivity)
         }
 
+        btnChallenge.setStoryClickListener {
+            ChallengeActivity.showChallenge(this@HomeActivity)
+        }
+
         btnProfileParent.setStoryClickListener {
             if (viewModel.isUserLoggedIn())
                 ProfileActivity.showProfile(this@HomeActivity)
@@ -239,6 +279,8 @@ class HomeActivity : BaseActivity() {
         }
 
         userAvatarParent.setStoryClickListener {
+            AppLog.d("user login clicked $applicationContext")
+            AppLog.e("user error")
             if (viewModel.isUserLoggedIn())
                 ProfileActivity.showProfile(this@HomeActivity)
             else
@@ -275,13 +317,13 @@ class HomeActivity : BaseActivity() {
 
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(index)
-            ?: return Logger.e("HomeActivity -> No banner found for index: $index")
+            ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
 
         val link = banner.link?.trim()
-            ?: return Logger.e("HomeActivity -> Invalid banner link for index: $index")
+            ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
 
         if (link.isBlank())
-            return Logger.e("HomeActivity -> Blank banner link for index: $index")
+            return AppLog.e("HomeActivity -> Blank banner link for index: $index")
 
         viewModel.sendBannerClickedEvent(link)
 
@@ -296,7 +338,7 @@ class HomeActivity : BaseActivity() {
         try {
             handleDeepLink(link.toUri())
         } catch (e: Exception) {
-            Logger.e("HomeActivity -> Unable to handle deep link: ${e.message}")
+            AppLog.e("HomeActivity -> Unable to handle deep link: ${e.message}")
         }
     }
 
@@ -549,15 +591,6 @@ class HomeActivity : BaseActivity() {
         binding.btnSearch.show()
     }
 
-    private fun hideSystemUi() {
-        binding.root.systemUiVisibility = (View.SYSTEM_UI_FLAG_LOW_PROFILE
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION)
-    }
-
     private fun changeStateOfBgSongImage(isMute: Boolean) {
         if (isMute)
             binding.playMute.setIcon(R.drawable.ic_mute_music)
@@ -578,7 +611,7 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun checkVPN() {
-        if (this.isVpnActive())
+        if (isVpnActive())
             DialogManager.showVPNisOnDialog(
                 this,
                 getString(R.string.dialog_vpn_is_on_title),
