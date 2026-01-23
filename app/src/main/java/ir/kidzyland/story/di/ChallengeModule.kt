@@ -35,7 +35,7 @@ class ChallengeModule {
     ): ChallengeDataSource =
         ChallengeDataSource(
             challengeApiService = apiService,
-            preferences = preferences,
+            storyPreferences = preferences,
             uploadFileToPodSpaceUseCase = uploadFileToPodSpaceUseCase
         )
 

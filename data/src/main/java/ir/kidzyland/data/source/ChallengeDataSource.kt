@@ -19,10 +19,10 @@ import java.io.File
 import javax.inject.Inject
 
 class ChallengeDataSource @Inject constructor(
+    override val storyPreferences: StoryPreferences,
     private val challengeApiService: ChallengeApiService,
-    private val uploadFileToPodSpaceUseCase: UploadFileToPodSpaceUseCase,
-    private val preferences: StoryPreferences
-): BaseDataSource() {
+    private val uploadFileToPodSpaceUseCase: UploadFileToPodSpaceUseCase
+) : BaseDataSource {
 
     suspend fun getLastChallenge(): Result<Challenge> {
         return when(val response = challengeApiService.getAllChallenges(offset = 0, pageSize = 1)) {
@@ -50,7 +50,7 @@ class ChallengeDataSource @Inject constructor(
     }
 
     suspend fun remindNextChallenge(): Result<String> {
-        if (!preferences.isUserLoggedIn())
+        if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response = challengeApiService.remindNextChallenge()) {
@@ -63,7 +63,7 @@ class ChallengeDataSource @Inject constructor(
     }
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> {
-        if (!preferences.isUserLoggedIn())
+        if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response = challengeApiService.getChallengeQuestions(challengeId)) {
@@ -85,7 +85,7 @@ class ChallengeDataSource @Inject constructor(
     }
 
     suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> {
-        if (!preferences.isUserLoggedIn())
+        if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         val data = answers.toBody()
@@ -101,7 +101,7 @@ class ChallengeDataSource @Inject constructor(
     }
 
     suspend fun hasUserParticipatedInChallenge(challengeId: Long): Result<Boolean> {
-        if (!preferences.isUserLoggedIn())
+        if (!storyPreferences.isUserLoggedIn())
             return Result.Error(Error.NotLoggedIn)
 
         return when (val response =

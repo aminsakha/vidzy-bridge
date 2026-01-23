@@ -2,9 +2,7 @@ package ir.kidzyland.data.source
 
 import ir.kidzyland.data.api.UpdateApiService
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.util.Cacher
 import ir.kidzyland.data.util.mapFirstOrError
 import ir.kidzyland.data.util.onResponse
 import ir.kidzyland.domain.base.Error
@@ -18,6 +16,7 @@ class UpdateDataSource @Inject constructor(
 ) : BaseDataSource {
 
     private var cachedUpdateInfo: UpdateInfo? = null
+
     /**
      * Get last app version data from server and check to see is there an update exist or not?
      *
@@ -27,23 +26,20 @@ class UpdateDataSource @Inject constructor(
         cachedUpdateInfo?.let {
             return Result.Success(it)
         }
-
-        return when (val response = updateApiService.checkForUpdate()) {
-            is NetworkResponse.Success -> {
-                val item = response.body.result?.get(0)
-                if (item != null) {
+        return updateApiService.checkForUpdate()
+            .onResponse {
+                val item = it?.result?.get(0)
+                item?.let { item ->
                     val info = item.toDomain(currentVersionCode)
                     updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
                     cachedUpdateInfo = info
-                    Result.Success(info)
-
-                } else {
-                    Result.Error(Error.Unknown)
                 }
             }
-
-            else -> Result.Error(Error.Unknown)
-        }
+            .mapFirstOrError(
+                getList = { it.result },
+                mapOne = { item -> item.toDomain(currentVersionCode) },
+                emptyError = Error.Unknown,
+            )
     }
 
     private fun updateUserChangedSliderTimerCount(timerCount: Int?) {

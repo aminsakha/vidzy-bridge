@@ -1,25 +1,24 @@
 package ir.kidzyland.story.view.activity
 
-import android.content.ComponentName
-import android.content.Context
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.support.v4.media.MediaBrowserCompat
-import android.support.v4.media.session.MediaControllerCompat
-import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
@@ -31,11 +30,9 @@ import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
-import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
-import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.dialog.DialogManager.showLoadingDialog
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
@@ -59,7 +56,6 @@ import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -96,6 +92,7 @@ class HomeActivity : BaseActivity() {
             DeveloperToolsNotifier.show(this)
         }
     }
+
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
 

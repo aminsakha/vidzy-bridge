@@ -6,10 +6,6 @@ import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.BaseDataSource
-import ir.kidzyland.data.source.requireLogin
-import ir.kidzyland.data.util.Cacher
-import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -19,7 +15,7 @@ class CachedProfileDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO
-): BaseDataSource {
+) : BaseDataSource {
 
     fun getUserProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
 

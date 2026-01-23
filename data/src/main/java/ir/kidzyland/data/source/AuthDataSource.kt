@@ -19,12 +19,12 @@ import ir.kidzyland.domain.models.User
 import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
+    override val storyPreferences: StoryPreferences,
     private val authApiService: AuthApiService,
     private val profileApiService: ProfileApiService,
     private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
-    private val storyPreferences: StoryPreferences,
-) {
+) : BaseDataSource {
 
     fun getSavedMobileNumber(): String? = storyPreferences.loggedInMobileNumber
 
@@ -107,7 +107,8 @@ class AuthDataSource @Inject constructor(
         }
     }
 
-    suspend fun getAuthorizedChildren(): Result<List<User>> { val mobileNumber = getSavedMobileNumber()
+    suspend fun getAuthorizedChildren(): Result<List<User>> {
+        val mobileNumber = getSavedMobileNumber()
         val parentAccessToken =
             getParentTokenData(storyPreferences.parentRefreshToken!!)?.accessToken
                 ?: return Result.Error(Error.NotLoggedIn)
@@ -141,41 +142,6 @@ class AuthDataSource @Inject constructor(
                 Result.Error(Error.Unknown)
             }
         }
-    }
-
-    private suspend fun loginWithTestNumber(mobileNumber: String?): Result<List<User>> {
-
-        // get user access token
-        when (val response =
-            authApiService.refreshToken(BuildConfig.TESTER_REFRESH_TOKEN)) {
-            is NetworkResponse.Success -> {
-                response.body.let { tokenResponse ->
-                    storyPreferences.updateToken(
-                        tokenResponse.singleResult?.accessToken,
-                        BuildConfig.TESTER_REFRESH_TOKEN,
-                    )
-                    val userEntity = UserEntity(
-                        BuildConfig.TESTER_USER_ID.toLong(),
-                        BuildConfig.TESTER_SSO_ID,
-                        tokenResponse.singleResult?.accessToken,
-                        BuildConfig.TESTER_USERNAME,
-                        0,
-                        0,
-                        isAuthorized = false,
-                        isChild = false,
-                        phoneNumber = mobileNumber
-                    )
-                    getProfile(userEntity)
-                    return Result.Error(Error.TestUser)
-                }
-            }
-
-            else -> {
-                return Result.Error(Error.Unknown)
-            }
-        }
-
-
     }
 
     /**
@@ -241,7 +207,7 @@ class AuthDataSource @Inject constructor(
                             metaData.gender ?: 0,
                             false,
                             metaData.isChild,
-                            phoneNumber =  ""
+                            phoneNumber = ""
                         )
 
                         saveUserInDatabase(userEntity)
