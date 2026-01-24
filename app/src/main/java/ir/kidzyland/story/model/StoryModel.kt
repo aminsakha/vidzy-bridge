@@ -1,7 +1,9 @@
 package ir.kidzyland.story.model
 
+import android.content.Context
 import android.os.Parcelable
 import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.story.R
 import kotlinx.android.parcel.Parcelize
 
 @Parcelize
@@ -52,7 +54,40 @@ data class StoryModel(
 
     fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED
 
-    fun isSubmitted() = submitted?:false
+    fun getStoryInfo(context: Context): String {
+        val infoBuilder = StringBuilder().apply {
+            if (author.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_author_name))
+                appendLine(author)
+            }
+            if (editor.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_editor_name))
+                appendLine(editor)
+            }
+            if (translator.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_translator_name))
+                appendLine(translator)
+            }
+            if (illustrator.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_illustrator))
+                appendLine(illustrator)
+            }
+            if (soundDesigner.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_soundDesigner))
+                appendLine(soundDesigner)
+            }
+            if (narrators.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_narrators))
+                appendLine(narrators)
+            }
+            if (aboutStory.isNullOrBlank().not()) {
+                append(context.getString(R.string.single_activity_about_story))
+                appendLine(aboutStory)
+            }
+
+        }
+        return infoBuilder.toString()
+    }
 }
 
 typealias IsSearched = Boolean

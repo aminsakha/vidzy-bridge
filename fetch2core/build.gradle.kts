@@ -3,15 +3,14 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
-val buildVersions = rootProject.extra["buildVersions"] as Map<String, Int>
 
 android {
     namespace = "com.tonyodev.fetch2core"
-    compileSdk = buildVersions.getValue("compileSdk")
+    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        minSdk = buildVersions.getValue("minSdk")
-        targetSdk = buildVersions.getValue("targetSdk")
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
     }
 
     buildTypes {
@@ -26,8 +25,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    kotlin {
+        jvmToolchain(17)
     }
 
     sourceSets {

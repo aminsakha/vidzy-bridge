@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_background_color"
+    android:orientation="vertical"
+    tools:context=".playback.ui.activity.StoryPlaybackActivity">
+
+    <eightbitlab.com.blurview.BlurTarget
+        android:id="@+id/blur_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/cover_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:visibility="visible" />
+    </eightbitlab.com.blurview.BlurTarget>
+
+    <eightbitlab.com.blurview.BlurView
+        android:id="@+id/blur_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:blurOverlayColor="@color/black_transparent_40"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        style="@style/ExoPlayerViewStyle"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/transparent"
+        app:auto_show="false"
+        app:controller_layout_id="@layout/exo_player_controller"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shutter_background_color="@color/transparent"
+        app:use_artwork="false"
+        app:use_controller="true" />
+
+    <ir.kidzygame.slider.ui.Slider
+        android:id="@+id/slider"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:alpha="0"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="visible"
+        app:animateIndicators="false"
+        app:hideIndicators="true"
+        app:intervalSecond="10"
+        app:layOutType="round_corner"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintHeight_percent=".6"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:loopSlides="true" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/suggestions_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/black_transparent_80"
+        android:clickable="true"
+        android:elevation="5dp"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="gone">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/close_suggestion"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginLeft="18dp"
+            android:layout_marginTop="18dp"
+            android:adjustViewBounds="true"
+            android:elevation="5dp"
+            android:scaleType="fitXY"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_close_narrow" />
+
+
+        <View
+            android:id="@+id/repeat_background"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_accept_confirm_dialog"
+            android:elevation="5dp"
+            app:layout_constraintBottom_toBottomOf="@id/repeat_icon"
+            app:layout_constraintLeft_toLeftOf="@id/repeat_icon"
+            app:layout_constraintRight_toRightOf="@id/repeat_text"
+            app:layout_constraintTop_toTopOf="@id/repeat_icon"
+            app:layout_constraintWidth_percent=".25" />
+
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/repeat_icon"
+            style="@style/ExoMediaButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_padding_normal"
+            android:adjustViewBounds="true"
+            android:elevation="5dp"
+            android:paddingLeft="@dimen/margin_padding_xSmall"
+            android:paddingTop="@dimen/margin_padding_small"
+            android:paddingBottom="@dimen/margin_padding_small"
+            android:scaleType="fitXY"
+            app:layout_constraintRight_toLeftOf="@id/repeat_text"
+            app:layout_constraintTop_toBottomOf="@id/close_suggestion"
+            app:srcCompat="@drawable/ic_repeat_story" />
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/repeat_text"
+            style="@style/Text.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="5dp"
+            android:ellipsize="none"
+            android:fadingEdge="vertical"
+            android:gravity="right"
+            android:paddingLeft="@dimen/margin_padding_small"
+            android:paddingEnd="@dimen/margin_padding_xSmall"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="vertical"
+            android:text="@string/activity_single_repeat"
+            android:textColor="@color/white"
+            app:layout_constraintBottom_toBottomOf="@id/repeat_icon"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/repeat_icon" />
+
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/suggestions_title"
+            style="@style/Text.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:elevation="5dp"
+            android:ellipsize="none"
+            android:fadingEdge="vertical"
+            android:gravity="right"
+            android:paddingLeft="@dimen/margin_padding_xxNormal"
+            android:paddingTop="@dimen/margin_padding_normal"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="vertical"
+            android:text="@string/activity_single_suggested"
+            android:textColor="@color/white"
+            app:layout_constraintRight_toRightOf="@id/suggestions_list"
+            app:layout_constraintTop_toBottomOf="@id/repeat_icon" />
+
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/suggestions_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/margin_padding_xxLarge"
+            android:layout_marginRight="@dimen/margin_padding_xxxLarge"
+            android:elevation="5dp"
+            android:paddingTop="@dimen/margin_padding_xSmall"
+            android:paddingBottom="@dimen/margin_padding_xNormal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/suggestions_title" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/sentence"
+        style="@style/Text.Bold"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0"
+        android:background="@color/white_transparent_60"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:ellipsize="none"
+        android:fadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_huge"
+        android:paddingLeft="@dimen/margin_padding_xxNormal"
+        android:paddingTop="@dimen/margin_padding_xxLarge"
+        android:paddingRight="@dimen/margin_padding_xxNormal"
+        android:paddingBottom="@dimen/margin_padding_xLarge"
+        android:requiresFadingEdge="vertical"
+        android:scrollbars="vertical"
+        android:textColor="@color/single_story_page_story_text_color"
+        android:textSize="@dimen/text_size_large"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="@string/text_story_text"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/title"
+        style="@style/Text.Bold.White"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_large"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:gravity="right"
+        android:shadowColor="@color/black_transparent_25"
+        android:shadowDy="5"
+        android:shadowRadius="2"
+        android:textSize="@dimen/text_size_header"
+        app:layout_constraintEnd_toStartOf="@+id/show_info"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/show_info"
+        style="@style/ImageButton.Home"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        android:visibility="gone"
+        app:ib_icon="@drawable/ic_info"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/show_sentence"
+        style="@style/ImageButton.Home"
+        android:layout_marginRight="@dimen/margin_padding_normal"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        android:visibility="invisible"
+        app:ib_icon="@drawable/ic_story_text"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintRight_toRightOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/retry_root"
+        android:layout_width="@dimen/single_story_retry_width"
+        android:layout_height="@dimen/single_story_retry_width"
+        android:background="@drawable/bg_retry"
+        android:visibility="gone"
+        app:blurOverlayColor="@color/transparent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/single_story_retry_width"
+            android:layout_height="@dimen/single_story_retry_width"
+            app:srcCompat="@drawable/ic_retry" />
+    </FrameLayout>
+
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/back"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:elevation="@dimen/cardview_default_elevation"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <FrameLayout
+        android:id="@+id/loading_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/loading"
+            style="@style/LottieLoadingView"
+            android:layout_gravity="center" />
+
+    </FrameLayout>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

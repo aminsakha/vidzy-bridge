@@ -9,12 +9,6 @@
     android:alpha="0"
     tools:alpha="1">
 
-    <eightbitlab.com.blurview.BlurView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        tools:layout_editor_absoluteX="0dp"
-        tools:layout_editor_absoluteY="0dp" />
-
     <androidx.constraintlayout.widget.Guideline
         android:id="@+id/topGuideline"
         style="@style/GuideLine.Top.Dialog.Medium" />

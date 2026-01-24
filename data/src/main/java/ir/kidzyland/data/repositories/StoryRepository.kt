@@ -1,9 +1,12 @@
 package ir.kidzyland.data.repositories
 
 import androidx.paging.PagingData
+import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.StoryDataSource
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
+import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SearchedStoryState
 import ir.kidzyland.domain.models.SingleStory
@@ -11,7 +14,10 @@ import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-class StoryRepository @Inject constructor(private val storyDataSource: StoryDataSource) :
+class StoryRepository @Inject constructor(
+    private val storyDataSource: StoryDataSource,
+    private val storyPreferences: StoryPreferences
+) :
     IStoryRepository {
 
     override suspend fun getSearchedStories(
@@ -25,8 +31,13 @@ class StoryRepository @Inject constructor(private val storyDataSource: StoryData
         return storyDataSource.getStory(entityId)
     }
 
-    override suspend fun registerStoryHLS(entityId: Long) =
-        storyDataSource.registerStoryHLS(entityId)
+    override suspend fun registerStoryHLS(entityId: Long): Result<HLSItem> {
+        return if (storyPreferences.isUserLoggedIn()) {
+            storyDataSource.registerStoryHLS(entityId)
+        } else {
+            Result.Error(error = Error.NotLoggedIn)
+        }
+    }
 
     override suspend fun getSuggestedStories(
         storyId: Long,

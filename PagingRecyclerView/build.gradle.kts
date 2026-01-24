@@ -4,15 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
 }
 
-val buildVersions = rootProject.extra["buildVersions"] as Map<String, Int>
-
 android {
     namespace = "ir.androidcoder.pagingrecyclerviewlibrary"
-    compileSdk = buildVersions.getValue("compileSdk")
+    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        minSdk = buildVersions.getValue("minSdk")
-        targetSdk = buildVersions.getValue("targetSdk")
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
         consumerProguardFiles("consumer-rules.pro")
     }
 
@@ -31,8 +29,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
+
+    kotlin {
+        jvmToolchain(17)
     }
 }
 

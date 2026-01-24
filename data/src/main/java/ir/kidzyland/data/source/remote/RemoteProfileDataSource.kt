@@ -49,30 +49,34 @@ class RemoteProfileDataSource @Inject constructor(
         val accessToken = storyPreferences.userToken
         val refreshToken = storyPreferences.refreshToken
 
-        refreshToken?.let {
-            return when (val response =
-                profileApiService.revokeToken(accessToken ?: "", refreshToken)) {
-                is NetworkResponse.Success -> {
-                    cachedProfileDataSource.afterLogOutWorks()
-                    return Result.Success(Unit)
-                }
+        if (refreshToken.isNullOrBlank()) {
+            cachedProfileDataSource.afterLogOutWorks()
+            return Result.Success(Unit)
+        }
 
-                is NetworkResponse.ApiError -> {
-                    Result.Error(Error.ServerError(response.body.getErrorMessage()))
-                }
-
-                is NetworkResponse.AuthenticationError -> {
-                    Result.Error(Error.TokenExpired)
-                }
-
-                is NetworkResponse.NetworkError -> {
-                    Result.Error(Error.Internet)
-                }
-
-                else -> {
-                    Result.Error(Error.Unknown)
-                }
+        return when (val response =
+            profileApiService.revokeToken(accessToken ?: "", refreshToken)) {
+            is NetworkResponse.Success -> {
+                cachedProfileDataSource.afterLogOutWorks()
+                return Result.Success(Unit)
             }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+
         } ?: run {
             cachedProfileDataSource.afterLogOutWorks()
             return Result.Success(Unit)

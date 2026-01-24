@@ -9,9 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.support.v4.media.MediaBrowserCompat
-import android.support.v4.media.session.MediaControllerCompat
-import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -33,6 +30,8 @@ import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackService
@@ -74,17 +73,6 @@ class HomeActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
-        const val SHOW_PLAYER = "showPlayer"
-
-        fun createPlayerIntent(context: Context): Intent {
-            return Intent(
-                context,
-                HomeActivity::class.java
-            ).apply {
-                putExtra(SHOW_PLAYER, "showPlayer")
-            }
-
-        }
     }
 
     private val requestNotificationPermission =
@@ -117,8 +105,6 @@ class HomeActivity : BaseActivity() {
 
     private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
 
-    private lateinit var mediaBrowser: MediaBrowserCompat
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,11 +133,6 @@ class HomeActivity : BaseActivity() {
     private fun handleIntentData(intent: Intent?) {
 
         intent?.let { intent ->
-            intent.getStringExtra(SHOW_PLAYER)?.let {
-                if (it == "showPlayer") {
-                    initMediaBrowserCompat()
-                }
-            }
 
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
                 if (this)
@@ -171,7 +152,7 @@ class HomeActivity : BaseActivity() {
             dataUri.toString().contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
-                        SingleStoryActivity.playStory(this, productId.toLong())
+                        StoryPlaybackActivity.playStory(this, productId.toLong())
                     } catch (e: NumberFormatException) {
                     }
                 }
@@ -663,38 +644,4 @@ class HomeActivity : BaseActivity() {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }
-
-    /**
-     * background player classes
-     */
-    private fun initMediaBrowserCompat() {
-
-        mediaBrowser = MediaBrowserCompat(
-            this,
-            ComponentName(this, MediaPlaybackService::class.java),
-            MediaBrowserConnectionCallback(this), null
-        ).apply {
-            connect()
-        }
-    }
-
-    private inner class MediaBrowserConnectionCallback(private val context: Context) :
-        MediaBrowserCompat.ConnectionCallback() {
-        override fun onConnected() {
-
-            handleMediaBrowserConnected(context)
-
-        }
-
-        private fun handleMediaBrowserConnected(context: Context) {
-            val mediaControllerCompat = MediaControllerCompat(context, mediaBrowser.sessionToken)
-            val entityId = mediaControllerCompat.metadata?.getLong(EXTRA_ENTITY_ID) ?: return
-            SingleStoryActivity.playStory(context, entityId)
-        }
-
-        override fun onConnectionSuspended() {}
-
-        override fun onConnectionFailed() {}
-    }
-
 }

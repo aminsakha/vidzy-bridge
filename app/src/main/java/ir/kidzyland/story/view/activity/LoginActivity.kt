@@ -1,5 +1,6 @@
 package ir.kidzyland.story.view.activity
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -183,6 +184,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
      * Read Otp code from sms
      * Start listening for SMS User Consent broadcasts from senderPhoneNumber
      */
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private fun listenForOtpCode() {
         try {
             smsReceiver = SMSReceiver()
@@ -195,7 +197,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 registerReceiver(
                     smsReceiver,
                     intentFilter,
-                    Context.RECEIVER_EXPORTED
+                    RECEIVER_EXPORTED
                 )
             } else {
                 registerReceiver(smsReceiver, intentFilter)
