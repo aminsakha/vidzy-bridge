@@ -11,7 +11,7 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogLoadingBinding
 
-class LoadingDialog : DialogFragment(){
+class LoadingDialog : DialogFragment() {
 
     private lateinit var binding: DialogLoadingBinding
 
@@ -44,8 +44,14 @@ class LoadingDialog : DialogFragment(){
                 // 2. If you want to change the dialog's *container* background (which might be what you want):
                 // This sets the background of the content view *inside* the window frame.
                 // This is usually where your XML layout sits.
-                binding.root.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.transparent))
+                binding.root.setBackgroundColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        R.color.transparent
+                    )
+                )
             }
         }
+        dialog?.setCanceledOnTouchOutside(false)
     }
 }

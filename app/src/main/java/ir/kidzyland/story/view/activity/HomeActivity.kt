@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
@@ -36,6 +37,7 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class HomeActivity : BaseActivity() {
@@ -179,19 +181,12 @@ class HomeActivity : BaseActivity() {
 
         viewModel.getProfile()
         viewModel.checkForUpdate()
-        loadData()
+        viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
     }
 
-    private fun loadData() {
-        if (!viewModel.isSlidersLoaded())
-            viewModel.getSliders()
-        else if (!viewModel.isCategoriesLoaded()) {
-            viewModel.getCategories()
-        }
-    }
 
     private fun initView() = with(binding) {
         binding.slider.setSlidePadding(0)
@@ -439,8 +434,6 @@ class HomeActivity : BaseActivity() {
     }
 
 
-
-
     private fun updateListNightMode() {
         // apply nightMode on every categories to change title color
         if (filteredCategories.isNotEmpty()) {
@@ -479,7 +472,9 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            viewModel.getCategories()
+            lifecycleScope.launch {
+                viewModel.getCategories()
+            }
         }
         binding.btnSearch.gone()
         binding.homeNoData.show()
@@ -494,7 +489,9 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            viewModel.getCategories()
+            lifecycleScope.launch{
+                viewModel.getCategories()
+            }
         }
         binding.homeNoData.show()
         binding.btnSearch.gone()
@@ -508,7 +505,9 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            viewModel.getCategories()
+            lifecycleScope.launch{
+                viewModel.getCategories()
+            }
         }
         binding.homeNoData.show()
         binding.btnSearch.gone()
