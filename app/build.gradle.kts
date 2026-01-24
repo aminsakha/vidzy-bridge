@@ -211,7 +211,7 @@ dependencies {
     implementation(libs.media3.common.ktx)
     implementation(libs.media3.ui)
     //Guava
-    implementation(libs.kotlinx.coroutines.guava)
+    implementation(libs.coroutines.guava)
 
     //data
     implementation(libs.persian.date)

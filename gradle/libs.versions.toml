@@ -35,7 +35,7 @@ skeleton = "1.0.0-beta01"
 shimmer = "0.5.0"
 yoyo = "2.4"
 # EXO
-media3 = "2.18.7"
+media3 = "1.8.0"
 
 # Retrofit
 persianDate = "1.7.1"
