@@ -13,6 +13,10 @@ import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.RefreshTokenResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.util.mapEntityOrError
+import ir.kidzyland.data.util.mapSuccessOrError
+import ir.kidzyland.data.util.onResponse
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
@@ -35,30 +39,14 @@ class AuthDataSource @Inject constructor(
      *
      */
     suspend fun requestOTPForParent(mobileNumber: String): Result<Int> {
-        return when (val response =
-            authApiService.requestOTPForParent(
-                RequestOTPBodyForParent(
-                    mobileNumber = mobileNumber
-                )
-            )) {
-            is NetworkResponse.Success -> {
-                storyPreferences.keyId = response.body.singleResult?.keyId
-                val expireInSecond = response.body.singleResult?.expires_in
-                Result.Success(expireInSecond ?: 120)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return authApiService.requestOTPForParent(RequestOTPBodyForParent(mobileNumber = mobileNumber))
+            .onResponse { otpResponse ->
+                storyPreferences.keyId = otpResponse?.singleResult?.keyId
+            }.mapEntityOrError(
+                getOne = { otpResponse -> otpResponse.singleResult?.expires_in ?: 120 },
+                mapOne = { seconds -> seconds },
+                nullError = Error.Unknown,
+            )
     }
 
     /**
@@ -70,78 +58,42 @@ class AuthDataSource @Inject constructor(
      */
     suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<Unit> {
         // get key id from preferences
-        val keyId = storyPreferences.keyId!!
-        return when (val response =
-            authApiService.verifyOtpForParent(
-                VerifyOtpForParentBody(
-                    code = code,
-                    keyId = keyId,
-                    mobileNumber = mobileNumber
-                )
-            )) {
-            is NetworkResponse.Success -> {
-                val data = response.body.singleResult
-                data?.let {
-                    storyPreferences.apply {
-                        parentIdToken = data.idToken
-                        loggedInMobileNumber = mobileNumber
-                        parentRefreshToken = data.refreshToken
-                        updateToken(data.accessToken, data.refreshToken)
+        return storyPreferences.keyId?.let { keyId ->
+            val verifyOtpForParentRequestBody = VerifyOtpForParentBody(
+                code = code,
+                keyId = keyId,
+                mobileNumber = mobileNumber,
+            )
+            authApiService.verifyOtpForParent(verifyOtpForParentBody = verifyOtpForParentRequestBody)
+                .onResponse { response ->
+                    val data = response?.singleResult
+                    data?.let {
+                        storyPreferences.apply {
+                            parentIdToken = data.idToken
+                            loggedInMobileNumber = mobileNumber
+                            parentRefreshToken = data.refreshToken
+                            updateToken(data.accessToken, data.refreshToken)
+                        }
+                        saveUserInDatabase(data.toEntity(mobileNumber))
                     }
-                    saveUserInDatabase(data.toEntity(mobileNumber))
                 }
-                Result.Success(Unit)
-            }
+                .mapSuccessOrError()
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        } ?: Result.Error(Error.Unknown)
     }
 
     suspend fun getAuthorizedChildren(): Result<List<User>> {
-        val mobileNumber = getSavedMobileNumber()
-        val parentAccessToken =
-            getParentTokenData(storyPreferences.parentRefreshToken!!)?.accessToken
-                ?: return Result.Error(Error.NotLoggedIn)
+        val parentAccessToken = storyPreferences.parentRefreshToken?.let {
+            getParentTokenData(parentRefreshToken = it)
+        }?.accessToken ?: return Result.Error(Error.NotLoggedIn)
 
-        return when (val response =
-            authApiService.getAuthorizedChildren(
-                accessToken = parentAccessToken
-            )) {
-            is NetworkResponse.Success -> {
-                val children = response.body.result
-                return children?.let {
-                    Result.Success(it.map { item -> item.toDomain(false) })
-                } ?: run {
-                    Result.Error(Error.EmptyResult)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+        return authApiService.getAuthorizedChildren(
+            accessToken = parentAccessToken
+        ).mapEntitiesOrError(
+            getList = { it.result },
+            mapItem = { it.toDomain(false) },
+            emptyError = Error.EmptyResult,
+        )
     }
 
     /**
@@ -151,35 +103,32 @@ class AuthDataSource @Inject constructor(
     fun getToken() = storyPreferences.userToken
 
     suspend fun refreshToken(): Result<String> {
-        if (storyPreferences.refreshToken.isNullOrEmpty()) {
+        val refreshToken = storyPreferences.refreshToken
+        return if (refreshToken.isNullOrEmpty()) {
             return Result.Error(Error.Unknown)
-        }
-
-        return when (
-            val response =
-                storyPreferences.refreshToken?.let { authApiService.refreshToken(it) }
-        ) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult.let {
-                    storyPreferences.apply {
-                        updateToken(it?.accessToken, it?.refreshToken)
+        } else {
+            requireLogin {
+                authApiService.refreshToken(refreshToken)
+                    .onResponse { response ->
+                        response?.singleResult?.let {
+                            storyPreferences.apply {
+                                updateToken(
+                                    userToken = it.accessToken,
+                                    refreshToken = it.refreshToken
+                                )
+                            }
+                        }
                     }
-                    return it?.let {
-                        Result.Success(it.accessToken)
-                    } ?: kotlin.run {
-                        Result.Error(Error.EmptyResult)
-                    }
-
-
-                }
-            }
-
-            else -> {
-                Result.Error(Error.NotLoggedIn)
+                    .mapEntityOrError(
+                        getOne = { response -> response.singleResult },
+                        mapOne = { it.accessToken },
+                        nullError = Error.EmptyResult,
+                    )
             }
         }
     }
 
+    // FIXME: couldn't handle by current mappers. Result of second api call should be returned.
     suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String> {
         return when (val response = authApiService.refreshToken(refreshToken)) {
             is NetworkResponse.Success -> {
@@ -255,17 +204,14 @@ class AuthDataSource @Inject constructor(
         ssoId: Long,
         deviceId: String,
     ): Result<Unit> {
-
-        // get key id from preferences
-        val keyId = storyPreferences.keyId!!
-        val parentIdToken = getParentTokenData(storyPreferences.parentRefreshToken!!)?.idToken
-            ?: return Result.Error(Error.NotLoggedIn)
-
-        val phoneNumber = storyPreferences.loggedInMobileNumber ?: ""
-
-
-        return when (val response =
-            authApiService.loginAuthorizedChild(
+        val keyId = storyPreferences.keyId
+        val parentIdToken =
+            storyPreferences.parentRefreshToken?.let { getParentTokenData(parentRefreshToken = it)?.idToken }
+        return if (keyId == null || parentIdToken == null) {
+            Result.Error(Error.NotLoggedIn)
+        } else {
+            val phoneNumber = storyPreferences.loggedInMobileNumber ?: ""
+            return authApiService.loginAuthorizedChild(
                 ChildLoginBody(
                     mobile = phoneNumber,
                     keyId = keyId,
@@ -273,37 +219,19 @@ class AuthDataSource @Inject constructor(
                     deviceId = deviceId,
                     parentIdToken = parentIdToken
                 )
-            )) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult.let {
+            ).onResponse { response ->
+                response?.singleResult?.let {
                     storyPreferences.apply {
                         updateToken(
-                            it?.accessToken,
-                            it?.refreshToken
+                            userToken = it.accessToken,
+                            refreshToken = it.refreshToken,
                         )
                     }
-                    val userEntity = it?.toDomain(isAuthorized = true, phoneNumber)?.toEntity()
+                    val userEntity = it.toDomain(isAuthorized = true, phoneNumber).toEntity()
                     favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                    userEntity?.let { saveUserInDatabase(it) }
-                    Result.Success(Unit)
+                    saveUserInDatabase(userEntity)
                 }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            is NetworkResponse.AuthenticationError -> {
-                Result.Error(Error.TokenExpired)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+            }.mapSuccessOrError()
         }
     }
 
@@ -323,24 +251,11 @@ class AuthDataSource @Inject constructor(
      */
 
     private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponse> {
-        return when (val response = authApiService.refreshToken(parentRefreshToken)) {
-            is NetworkResponse.Success -> {
-                Result.Success(response.body.singleResult!!)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-
-        }
+        return authApiService.refreshToken(parentRefreshToken)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+            )
     }
 
     private suspend fun getParentTokenData(parentRefreshToken: String): RefreshTokenResponse? =
