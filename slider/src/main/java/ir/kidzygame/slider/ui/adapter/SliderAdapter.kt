@@ -24,6 +24,7 @@ import ir.kidzygame.slider.ui.Slider
 import ir.kidzygame.slider.ui.Slider.LayOutType
 import ir.kidzygame.slider.ui.widget.RoundedCornersTransformations
 import ir.kidzygame.sliderlibrary.R
+import kotlinx.coroutines.NonDisposableHandle.parent
 
 
 class SliderAdapter(
@@ -61,7 +62,11 @@ class SliderAdapter(
         val sliderImage: ImageView = view.findViewById(R.id.sliderImage)
         loadImage(sliderImage, items[position].imageUrl)
         container.addView(view)
-        val parent: CardView = view.findViewById(R.id.parent)
+
+        val parent: View = when (cornerType) {
+            LayOutType.SQUARE -> view.findViewById<RelativeLayout>(R.id.parent)
+            else -> view.findViewById<CardView>(R.id.parent)
+        }
         parent.setOnClickListener { itemClickListener?.onItemClick(null, null, position, 0) }
         return view
     }
