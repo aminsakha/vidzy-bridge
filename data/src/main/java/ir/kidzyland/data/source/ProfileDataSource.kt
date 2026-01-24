@@ -2,7 +2,7 @@ package ir.kidzyland.data.source
 
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.source.cache.CachedProfileDataSource
+import ir.kidzyland.data.source.cache.ProfileLocalDataSource
 import ir.kidzyland.data.source.remote.RemoteProfileDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
@@ -13,13 +13,13 @@ class ProfileDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
     private val remoteProfileDataSource: RemoteProfileDataSource,
-    private val cachedProfileDataSource: CachedProfileDataSource,
+    private val profileLocalDataSource: ProfileLocalDataSource,
 ) : BaseDataSource {
 
     /**
      * Profile
      */
-    fun getProfile(): Flow<User?> = cachedProfileDataSource.getUserProfile()
+    fun getProfile(): Flow<User?> = profileLocalDataSource.getUserProfile()
 
     suspend fun updateUserProfile(): Result<Unit> = remoteProfileDataSource.updateUserProfile()
 

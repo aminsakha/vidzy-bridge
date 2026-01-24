@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class CachedProfileDataSource @Inject constructor(
+class ProfileLocalDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO

@@ -11,7 +11,7 @@ import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.ProfileRepository
 import ir.kidzyland.data.source.ProfileDataSource
-import ir.kidzyland.data.source.cache.CachedProfileDataSource
+import ir.kidzyland.data.source.cache.ProfileLocalDataSource
 import ir.kidzyland.data.source.remote.RemoteProfileDataSource
 import ir.kidzyland.domain.repositories.IProfileRepository
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -39,24 +39,24 @@ class ProfileModule {
         storyPreferences: StoryPreferences,
         userDAO: UserDAO,
         remoteProfileDataSource: RemoteProfileDataSource,
-        cachedProfileDataSource: CachedProfileDataSource,
+        profileLocalDataSource: ProfileLocalDataSource,
     ): ProfileDataSource =
         ProfileDataSource(
             storyPreferences,
             userDAO,
             remoteProfileDataSource,
-            cachedProfileDataSource,
+            profileLocalDataSource,
         )
 
     @Provides
     fun provideRemoteProfileDataSource(
         storyPreferences: StoryPreferences,
-        cachedProfileDataSource: CachedProfileDataSource,
+        profileLocalDataSource: ProfileLocalDataSource,
         profileApiService: ProfileApiService,
     ): RemoteProfileDataSource =
         RemoteProfileDataSource(
             storyPreferences = storyPreferences,
-            cachedProfileDataSource = cachedProfileDataSource,
+            profileLocalDataSource = profileLocalDataSource,
             profileApiService = profileApiService,
         )
 
@@ -65,6 +65,6 @@ class ProfileModule {
         storyPreferences: StoryPreferences,
         userDAO: UserDAO,
         favDAO: FavDAO
-    ): CachedProfileDataSource =
-        CachedProfileDataSource(storyPreferences, userDAO, favDAO)
+    ): ProfileLocalDataSource =
+        ProfileLocalDataSource(storyPreferences, userDAO, favDAO)
 }

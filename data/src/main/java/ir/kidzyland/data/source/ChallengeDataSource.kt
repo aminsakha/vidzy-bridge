@@ -54,22 +54,27 @@ class ChallengeDataSource @Inject constructor(
     }
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> {
-        return requireLogin {
+        val result = requireLogin {
             challengeApiService.getChallengeQuestions(challengeId).mapEntitiesOrError(
-                getList = {
-                    val data = it.result?.map { item -> item.toDomain() }
-                    val isFileTypeNotValid =
-                        data?.any { item -> item.type == QuestionType.FILE } ?: false && data.size > 1
-                    return@mapEntitiesOrError if (isFileTypeNotValid) {
-                        emptyList()
-                    } else {
-                        it.result
-                    }
-                },
+                getList = { it.result },
                 mapItem = { it.toDomain() },
                 emptyError = Error.EmptyResult,
             )
         }
+        // FIXME: We can move these check to repository layer because it is business related ration
+        return when (result) {
+            is Result.Success<*> -> {
+                val list = result.data as? List<*>
+                (list)?.onEach { item ->
+                    if (((item as? ChallengeQuestion)?.type == QuestionType.FILE) && list.size > 1) {
+                        return Result.Error(error = Error.EmptyResult)
+                    }
+                } ?: result
+            }
+
+            is Result.Error -> result
+
+        } as Result<List<ChallengeQuestion>>
     }
 
     suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> {

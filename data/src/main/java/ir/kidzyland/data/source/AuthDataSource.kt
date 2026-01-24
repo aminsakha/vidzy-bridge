@@ -10,7 +10,9 @@ import ir.kidzyland.data.models.body.ChildLoginBody
 import ir.kidzyland.data.models.body.RequestOTPBodyForParent
 import ir.kidzyland.data.models.body.VerifyOtpForParentBody
 import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.models.response.ChildLoginResponse
 import ir.kidzyland.data.models.response.RefreshTokenResponse
+import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.util.mapEntitiesOrError
@@ -68,18 +70,25 @@ class AuthDataSource @Inject constructor(
                 .onResponse { response ->
                     val data = response?.singleResult
                     data?.let {
-                        storyPreferences.apply {
-                            parentIdToken = data.idToken
-                            loggedInMobileNumber = mobileNumber
-                            parentRefreshToken = data.refreshToken
-                            updateToken(data.accessToken, data.refreshToken)
-                        }
-                        saveUserInDatabase(data.toEntity(mobileNumber))
+                        saveMobileAndVerifiedData(data, mobileNumber)
                     }
                 }
                 .mapSuccessOrError()
 
         } ?: Result.Error(Error.Unknown)
+    }
+
+    private suspend fun saveMobileAndVerifiedData(
+        data: VerifyOtpForParentResponse,
+        mobileNumber: String
+    ) {
+        storyPreferences.apply {
+            parentIdToken = data.idToken
+            loggedInMobileNumber = mobileNumber
+            parentRefreshToken = data.refreshToken
+            updateToken(data.accessToken, data.refreshToken)
+        }
+        saveUserInDatabase(data.toEntity(mobileNumber))
     }
 
     suspend fun getAuthorizedChildren(): Result<List<User>> {
@@ -111,12 +120,10 @@ class AuthDataSource @Inject constructor(
                 authApiService.refreshToken(refreshToken)
                     .onResponse { response ->
                         response?.singleResult?.let {
-                            storyPreferences.apply {
-                                updateToken(
-                                    userToken = it.accessToken,
-                                    refreshToken = it.refreshToken
-                                )
-                            }
+                            storyPreferences.updateToken(
+                                userToken = it.accessToken,
+                                refreshToken = it.refreshToken
+                            )
                         }
                     }
                     .mapEntityOrError(
@@ -221,18 +228,23 @@ class AuthDataSource @Inject constructor(
                 )
             ).onResponse { response ->
                 response?.singleResult?.let {
-                    storyPreferences.apply {
-                        updateToken(
-                            userToken = it.accessToken,
-                            refreshToken = it.refreshToken,
-                        )
-                    }
-                    val userEntity = it.toDomain(isAuthorized = true, phoneNumber).toEntity()
-                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                    saveUserInDatabase(userEntity)
+                    saveChildLoginConfig(response = it, phoneNumber)
                 }
             }.mapSuccessOrError()
         }
+    }
+
+    private suspend fun saveChildLoginConfig(
+        response: ChildLoginResponse,
+        phoneNumber: String
+    ) {
+        storyPreferences.updateToken(
+            userToken = response.accessToken,
+            refreshToken = response.refreshToken,
+        )
+        val userEntity = response.toDomain(isAuthorized = true, phoneNumber).toEntity()
+        favouriteDataSource.getFavouritesFromServerAndSaveInDb()
+        saveUserInDatabase(userEntity)
     }
 
 
