@@ -15,6 +15,7 @@ import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzygame.slider.model.Slide
@@ -56,7 +57,7 @@ class SliderAdapter(
             container,
             false
         )
-        val sliderImage = view.findViewById(R.id.sliderImage) as ImageView
+        val sliderImage: ImageView = view.findViewById(R.id.sliderImage) as ImageView
         loadImage(sliderImage, items[position].imageUrl)
         container.addView(view)
         val parent = view.findViewById(R.id.parent) as RelativeLayout
@@ -114,6 +115,7 @@ class SliderAdapter(
 
                 })
                 .transforms(
+                    CenterCrop(),
                     RoundedCornersTransformations(
                         imageView.context,
                         imageCorner,

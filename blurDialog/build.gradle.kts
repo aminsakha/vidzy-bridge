@@ -4,16 +4,15 @@ plugins {
 
 group = "com.github.amanzan"
 
-val buildVersions = rootProject.extra["buildVersions"] as Map<String, Int>
 
 android {
     namespace = "fr.tvbarthel.lib.blurdialogfragment"
-    compileSdk = buildVersions.getValue("compileSdk")
+    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
-        minSdk = buildVersions.getValue("minSdk")
-        targetSdk = buildVersions.getValue("targetSdk")
-        renderscriptTargetApi = buildVersions.getValue("targetSdk")
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
+        renderscriptTargetApi = libs.versions.compileSdk.get().toInt()
         renderscriptSupportModeEnabled = true
     }
 

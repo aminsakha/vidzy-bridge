@@ -19,6 +19,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -141,7 +142,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     private fun initObservers() {
         viewModel.isNightMode.observe(this) { nightMode ->
-             if (nightMode) {
+            if (nightMode) {
                 binding.bgDetails.setImageResource(
                     if (viewModel.submitted) {
                         R.drawable.bg_details_submitted_night
@@ -173,7 +174,7 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.storyIsReadyForPlaying.observe(this) { showPlayerActivity ->
             if (showPlayerActivity)
-                showSingleStoryActivity()
+                showStoryPlaybackActivity()
         }
 
         viewModel.story.observe(this) { story ->
@@ -254,11 +255,11 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-    private fun showSingleStoryActivity() {
-        viewModel.getStoryModel()?.let {
-            SingleStoryActivity.playStory(
+    private fun showStoryPlaybackActivity() {
+        viewModel.getStoryModel()?.let { storyModel ->
+            StoryPlaybackActivity.playStory(
                 context = this@StoryDetailsActivity,
-                it
+                storyModel,
             )
         }
     }
@@ -424,12 +425,13 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun setRateView(rate: Float, totalStoryRate: Int) {
-            if (totalStoryRate == 0) {
-                binding.ratingGroup.gone()
-            } else {
-                binding.ratingGroup.show()
-                binding.rateUserCount.text = "  $totalStoryRate  " + getString(R.string.rating_user_count)
-            }
+        if (totalStoryRate == 0) {
+            binding.ratingGroup.gone()
+        } else {
+            binding.ratingGroup.show()
+            binding.rateUserCount.text =
+                "  $totalStoryRate  " + getString(R.string.rating_user_count)
+        }
 
 
 
