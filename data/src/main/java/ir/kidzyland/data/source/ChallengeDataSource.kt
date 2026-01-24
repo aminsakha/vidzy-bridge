@@ -5,6 +5,9 @@ import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.body.toBody
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.util.mapEntitiesOrError
+import ir.kidzyland.data.util.mapEntityOrError
+import ir.kidzyland.data.util.mapFirstOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Challenge
@@ -25,96 +28,66 @@ class ChallengeDataSource @Inject constructor(
 ) : BaseDataSource {
 
     suspend fun getLastChallenge(): Result<Challenge> {
-        return when(val response = challengeApiService.getAllChallenges(offset = 0, pageSize = 1)) {
-            is NetworkResponse.Success -> {
-                if (response.body.result.isNullOrEmpty())
-                    return Result.Error(Error.EmptyResult)
 
-                return Result.Success(response.body.result.map { it.toDomain() }.first())
-            }
-            else -> handleError(response)
-        }
+        return challengeApiService.getAllChallenges(offset = 0, pageSize = 1).mapFirstOrError(
+            getList = { it.result },
+            mapOne = { it.toDomain() },
+            emptyError = Error.EmptyResult,
+        )
     }
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> {
-        return when (val response = challengeApiService.getChallengeDetail(challengeId)) {
-            is NetworkResponse.Success -> {
-                if (response.body.singleResult == null)
-                    return Result.Error(Error.EmptyResult)
-
-                return Result.Success(response.body.singleResult.toDomain())
-            }
-
-            else -> handleError(response)
-        }
+        return challengeApiService.getChallengeDetail(challengeId).mapEntityOrError(
+            getOne = { it.singleResult },
+            mapOne = { it.toDomain() },
+            nullError = Error.EmptyResult,
+        )
     }
 
     suspend fun remindNextChallenge(): Result<String> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = challengeApiService.remindNextChallenge()) {
-            is NetworkResponse.Success -> {
-                Result.Success(response.body.message ?: "")
-            }
-
-            else -> handleError(response)
+        return requireLogin {
+            challengeApiService.remindNextChallenge().mapEntityOrError(
+                getOne = { it.message ?: "" },
+                mapOne = { it }
+            )
         }
     }
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = challengeApiService.getChallengeQuestions(challengeId)) {
-            is NetworkResponse.Success -> {
-                val data = response.body.result?.map { it.toDomain() }
-                if (data.isNullOrEmpty())
-                    return Result.Error(Error.EmptyResult)
-
-                val isFileTypeNotValid = data.any { it.type == QuestionType.FILE } && data.size > 1
-
-                if (isFileTypeNotValid)
-                    return Result.Error(Error.NotFound)
-
-                return Result.Success(response.body.result.map { it.toDomain() })
-            }
-
-            else -> handleError(response)
+        return requireLogin {
+            challengeApiService.getChallengeQuestions(challengeId).mapEntitiesOrError(
+                getList = {
+                    val data = it.result?.map { item -> item.toDomain() }
+                    val isFileTypeNotValid =
+                        data?.any { item -> item.type == QuestionType.FILE } ?: false && data.size > 1
+                    return@mapEntitiesOrError if (isFileTypeNotValid) {
+                        emptyList()
+                    } else {
+                        it.result
+                    }
+                },
+                mapItem = { it.toDomain() },
+                emptyError = Error.EmptyResult,
+            )
         }
     }
 
     suspend fun submitAnswers(answers: ChallengeAnswer): Result<String> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        val data = answers.toBody()
-
-        return when (val response = challengeApiService.submitChallengeAnswer(data)) {
-            is NetworkResponse.Success -> {
-
-                return Result.Success(response.body.message ?: "")
-            }
-
-            else -> handleError(response)
+        return requireLogin {
+            val data = answers.toBody()
+            challengeApiService.submitChallengeAnswer(data).mapEntityOrError(
+                getOne = { it.message ?: "" },
+                mapOne = { it }
+            )
         }
     }
 
     suspend fun hasUserParticipatedInChallenge(challengeId: Long): Result<Boolean> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response =
-            challengeApiService.hasUserParticipatedInChallenge(challengeId)) {
-            is NetworkResponse.Success -> {
-                val data = response.body.singleResult
-                if (data == null)
-                    return Result.Error(Error.NotFound)
-
-                return Result.Success(data)
-            }
-
-            else -> handleError(response)
+        return requireLogin {
+            challengeApiService.hasUserParticipatedInChallenge(challengeId).mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+            )
         }
     }
 
