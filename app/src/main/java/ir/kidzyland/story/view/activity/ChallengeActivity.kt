@@ -43,6 +43,7 @@ class ChallengeActivity : BaseActivity() {
     private lateinit var binding: ActivityChallengeBinding
     private val vm: ChallengeViewModel by viewModels()
     private val isCancelled = AtomicBoolean(false)
+    private var dialogManager: DialogManager? = null
 
     companion object {
         fun showChallenge(context: Context) {
@@ -122,6 +123,8 @@ class ChallengeActivity : BaseActivity() {
         vm.isChildLoginRequired.observe(this) { isChildLoginRequired ->
             if (isChildLoginRequired)
                 showMustLogoutDialog()
+            else
+                dialogManager = null
         }
 
         vm.loading.observe(this) { isLoading ->
@@ -136,6 +139,11 @@ class ChallengeActivity : BaseActivity() {
         vm.isChallengeExpired.observe(this) { hasEnded ->
             if (hasEnded)
                 showEndChallengeDialog()
+        }
+
+        vm.isChallengeListEmpty.observe(this) { isEmpty ->
+            if (isEmpty)
+                showNoChallengeDialog()
         }
     }
 
@@ -318,7 +326,8 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showMustLogoutDialog() {
-        DialogManager.showLogOutDialog(
+        dialogManager = DialogManager
+        dialogManager?.showLogOutDialog(
             this,
             getString(R.string.activity_home_must_logout_authorized_children),
             onPositive = {},
@@ -331,7 +340,8 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showNeedLoginDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        dialogManager = DialogManager
+        dialogManager?.showConfirmationDialogNewDesign(
             context = this,
             message = getString(R.string.challenge_need_login_text),
             positiveButtonTextRes = R.string.button_login_text,
@@ -350,6 +360,19 @@ class ChallengeActivity : BaseActivity() {
             context = this@ChallengeActivity,
             titleRes = R.string.challenge_has_ended_title_text,
             message = getString(R.string.challenge_has_ended_desc_text),
+            onPositive = {
+                finish()
+            },
+            onDismiss = {
+                finish()
+            }
+        )
+    }
+
+    private fun showNoChallengeDialog() {
+        DialogManager.showInformationDialog(
+            context = this@ChallengeActivity,
+            message = getString(R.string.challenge_empty_list_text),
             onPositive = {
                 finish()
             },
@@ -415,7 +438,7 @@ class ChallengeActivity : BaseActivity() {
         val fileSize = getFileSize(uri)
 
         if (fileSize > vm.getMaxSizeBytes()) {
-            vm.onFileReadError("file size error")
+            vm.onFileReadError(getString(R.string.challenge_file_size_error_text))
             return@registerForActivityResult
         }
 
@@ -453,7 +476,7 @@ class ChallengeActivity : BaseActivity() {
 
             val inputStream = contentResolver.openInputStream(uri)
                 ?: run {
-                    vm.onFileReadError("Cannot open input stream")
+                    vm.onFileReadError(getString(R.string.challenge_open_file_error_text))
                     return
                 }
 
@@ -500,7 +523,7 @@ class ChallengeActivity : BaseActivity() {
             vm.setAnswerFile(byteArrayToFile(output.toByteArray(), "challenge.mp3", this))
 
         } catch (e: Exception) {
-            vm.onFileReadError(e.message ?: "Unknown error")
+            vm.onFileReadError(getString(R.string.challenge_resend_file_text))
         }
     }
 

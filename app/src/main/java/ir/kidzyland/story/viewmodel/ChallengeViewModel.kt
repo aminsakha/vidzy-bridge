@@ -72,6 +72,7 @@ class ChallengeViewModel @Inject constructor(
     val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    val isChallengeListEmpty: MutableLiveData<Boolean> = MutableLiveData(false)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
     var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -101,10 +102,10 @@ class ChallengeViewModel @Inject constructor(
 
     fun getSingleChallengeId() = singleChallengeQuestions.value?.id
 
-    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
-        1024
-    )) ?: (15 * 1024 * 1024)
-
+    fun getMaxSizeBytes() = (3 * 1024 * 1024).toLong()
+//    (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
+//    1024
+//    )) ?:
     /** Navigation */
 
     private fun shouldCloseActivity() =
@@ -258,7 +259,10 @@ class ChallengeViewModel @Inject constructor(
 
                 is Result.Error -> {
                     stopLoading()
-                    handleError(result.error)
+                    if (result.error == Error.EmptyResult)
+                        isChallengeListEmpty.value = true
+                    else
+                        handleError(result.error)
                 }
             }
         }
@@ -307,7 +311,10 @@ class ChallengeViewModel @Inject constructor(
             val data = result.toPresentation()
             when {
                 data.isParentLoggedIn() -> getAuthorizedChildren()
-                data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                data.isChildLoggedIn() && data.isAuthorized -> {
+                    isChildLoginRequired.value = false
+                    getChallengeQuestions()
+                }
                 data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
                     true
             }

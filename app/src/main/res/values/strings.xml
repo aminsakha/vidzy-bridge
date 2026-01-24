@@ -231,7 +231,7 @@
     <string name="challenge_re_recoding_button_text">ضبط مجدد</string>
     <string name="challenge_resend_file_title_text">متاسفانه با خطا مواجه شدیم</string>
     <string name="challenge_resend_file_text">خطا در بارگذاری</string>
-    <string name="challenge_resend_file_button_text">ارسال مجدد</string>
+    <string name="challenge_resend_file_button_text">بارگزاری مجدد</string>
     <string name="challenge_send_file_button_text">ارسال فایل</string>
     <string name="challenge_resend_file_desc_text">لطفا دوباره صدات رو برامون بفرست</string>
     <string name="challenge_uploading_file_title_text">لطفا کمی منتظر بمون</string>
@@ -241,12 +241,14 @@
     <string name="challenge_listen_audio_text">شنیدن صدا</string>
     <string-array name="challenge_file_rules">
         <item>جای خلوت باشی</item>
-        <item>زمان صدای ضبط شده کمتر از 4 دقیقه باشه</item>
-        <item>حجم فایلت کمتر از 5 مگابایت باشه</item>
+        <item>زمان صدای ضبط شده کمتر از 5 دقیقه باشه</item>
+        <item>حجم فایلت کمتر از 15 مگابایت باشه</item>
         <item>درباره موضوع مسابقه صحبت کنی</item>
     </string-array>
     <string name="challenge_submit_answer_success_text">پاسخ‌هات با موفقیت ثبت شد</string>
-
+    <string name="challenge_empty_list_text">متاسفانه چالشی پیدا نشد!</string>
+    <string name="challenge_file_size_error_text">اندازه فایلی که انتخاب کردی از حد مجاز بیشتره</string>
+    <string name="challenge_open_file_error_text">متاسفانه امکان باز کردن فایل وجود نداره</string>
 
     <!--media playback-->
     <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>
