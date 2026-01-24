@@ -17,6 +17,7 @@ import com.tonyodev.fetch2.Status
 import com.tonyodev.fetch2core.DownloadBlock
 import com.tonyodev.fetch2core.Extras
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
@@ -124,7 +125,13 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        AppLog.d("${DOWNLOAD_TAG} =>> onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}")
+        AppLog.d(
+            "${DOWNLOAD_TAG} =>> onStartCommand is called  , command is :  ${
+                intent?.getStringExtra(
+                    DOWNLOAD_COMMAND_KEY
+                )
+            }"
+        )
 
         handleServiceOnStartCommand(intent)
 
@@ -207,7 +214,12 @@ class DownloadForegroundService : Service(), FetchListener {
                 )
             )
             addHeader("Authorization", "Bearer ${downloadRepositoryUseCase.getToken()}")
-            Log.d("buildDownloadRequest", "buildDownloadRequest: ${downloadRepositoryUseCase.getToken()}")
+            addHeader("App-Version", BuildConfig.VERSION_NAME)
+            addHeader("Origin", "Android App")
+            Log.d(
+                "buildDownloadRequest",
+                "buildDownloadRequest: ${downloadRepositoryUseCase.getToken()}"
+            )
         }
     }
 

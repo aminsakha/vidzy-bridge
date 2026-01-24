@@ -1,6 +1,3 @@
-import com.android.build.gradle.api.ApkVariantOutput
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -11,33 +8,31 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val buildVersions = rootProject.extra["buildVersions"] as Map<String, Int>
-val versionMajor = 4
-val versionMinor = 0
-val versionPatch = 0
-val versionDebug = 1
+
 val adtraceKey = project.property("ADTRACE_KEY") as String
 
 fun String.asStringLiteral(): String = "\"${trim('"')}\""
 
 android {
     namespace = "ir.kidzyland.story"
-    compileSdk = buildVersions.getValue("compileSdk")
+    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "ir.kidzyland.story"
-        minSdk = buildVersions.getValue("minSdk")
-        targetSdk = buildVersions.getValue("targetSdk")
-        versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
-        versionName = "Parandeh_${versionMajor}.${versionMinor}.${versionPatch}"
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
+        versionCode = rootProject.extra["version_code"] as Int
+        versionName = rootProject.extra["version_name"] as String
+
         setProperty("archivesBaseName", versionName)
+
         buildConfigField("String", "ADTRACE_KEY", adtraceKey.asStringLiteral())
 
         vectorDrawables {
             useSupportLibrary = true
         }
 
-        renderscriptTargetApi = 34
+        renderscriptTargetApi = libs.versions.targetSdk.get().toInt()
         renderscriptSupportModeEnabled = true
         multiDexEnabled = true
     }
@@ -55,16 +50,20 @@ android {
 
     buildTypes {
         getByName("debug") {
-            versionNameSuffix = ".${versionDebug}.debug"
+            versionNameSuffix = ".${rootProject.extra["version_debug"] as Int}.debug"
             applicationIdSuffix = ".debug"
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
+
             manifestPlaceholders["deepLinkRouterHost"] = "web-sandbox.parandehapp.ir"
+
             isMinifyEnabled = false
             isDebuggable = true
         }
         getByName("release") {
             manifestPlaceholders["deepLinkRouterHost"] = "web.parandehapp.ir"
+
             isMinifyEnabled = true
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -110,9 +109,7 @@ android {
     }
 
     kotlin {
-        compilerOptions {
-            jvmTarget.set(JVM_17)
-        }
+        jvmToolchain(17)
     }
 
     composeOptions {
@@ -120,21 +117,11 @@ android {
     }
 }
 
-android.applicationVariants.all {
-    outputs
-        .filterIsInstance<ApkVariantOutput>()
-        .forEach { output ->
-            output.outputFileName = "${versionName}_${versionCode}.apk"
-        }
-}
-
 dependencies {
     implementation(project(":data"))
     implementation(project(":slider"))
-    implementation(project(":keyboardvisibility"))
     implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
-    implementation(project(":fetch2"))
     implementation(project(":fetch2"))
     implementation(project(":storyProgress"))
 
@@ -203,10 +190,7 @@ dependencies {
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)
 
-    implementation(libs.exo.player)
-    implementation(libs.exo.player.extension.mediasession)
-    implementation(libs.exo.player.core)
-    implementation(libs.exo.player.hls)
+    implementation(libs.bundles.media3)
 
     implementation(libs.glide)
     kapt(libs.glide.compiler)
@@ -234,4 +218,13 @@ dependencies {
 
     //audio waveform
     implementation(libs.audio.waveform)
+}
+
+android.applicationVariants.all {
+    outputs.all {
+        val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+        val versionName = versionName
+        val versionCode = versionCode
+        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
+    }
 }

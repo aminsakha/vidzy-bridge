@@ -546,7 +546,12 @@
         <item name="android:alpha">0</item>
     </style>
 
-    <!--Dev-->
+    <style name="ExoPlayerViewStyle">
+        <item name="play_icon">@drawable/ic_play</item>
+        <item name="pause_icon">@drawable/ic_pause</item>
+        <item name="rewind_icon">@drawable/ic_backward_white</item>
+        <item name="fastforward_icon">@drawable/ic_forward_white</item>
+    </style>
 
     <style name="ExoPlayerViewStyle">
         <item name="play_icon">@drawable/ic_play</item>

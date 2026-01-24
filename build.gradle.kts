@@ -1,3 +1,6 @@
+buildscript {
+    apply(from = "versions.gradle")
+}
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -11,14 +14,6 @@ plugins {
 //    alias(libs.plugins.ktfmt) apply false
 }
 
-val buildVersions = mapOf(
-    "minSdk" to 21,
-    "compileSdk" to 36,
-    "targetSdk" to 36
-)
-
-extra["buildVersions"] = buildVersions
-//
 //subprojects {
 //    pluginManager.apply("com.ncorti.ktfmt.gradle")
 //    extensions.configure<KtfmtExtension>("ktfmt") {
