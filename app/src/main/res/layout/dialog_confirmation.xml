@@ -29,28 +29,45 @@
         layout="@layout/dialog_base"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toBottomOf="@+id/dialogDescription"
-        app:layout_constraintEnd_toEndOf="@+id/dialogDescription"
-        app:layout_constraintStart_toStartOf="@+id/dialogDescription"
-        app:layout_constraintTop_toTopOf="@+id/dialogDescription" />
-
-    <TextView
-        android:id="@+id/dialogDescription"
-        style="@style/Text.Medium.White"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingLeft="@dimen/margin_padding_large"
-        android:paddingTop="@dimen/margin_padding_large"
-        android:paddingRight="@dimen/margin_padding_large"
-        android:paddingBottom="@dimen/dialog_content_bottom_padding"
-        android:textSize="@dimen/text_size_xNormal"
-        tools:text="به همین زودی می خوای بری ؟"
         app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
         app:layout_constraintEnd_toEndOf="@id/rightGuideline"
         app:layout_constraintStart_toStartOf="@id/leftGuideline"
         app:layout_constraintTop_toTopOf="@+id/topGuideline" />
+
+    <TextView
+        android:id="@+id/dialogDescription"
+        style="@style/Text.Medium"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/margin_padding_large"
+        android:paddingRight="@dimen/margin_padding_large"
+        android:paddingBottom="@dimen/dialog_content_bottom_padding"
+        android:textSize="@dimen/text_size_normal"
+        app:layout_constraintBottom_toTopOf="@+id/bottomGuideline"
+        app:layout_constraintEnd_toStartOf="@+id/rightGuideline"
+        app:layout_constraintStart_toStartOf="@+id/leftGuideline"
+        app:layout_constraintTop_toBottomOf="@+id/dialogTitle"
+        tools:text="به همین زودی می خوای بری ؟" />
+
+    <TextView
+        android:id="@+id/dialogTitle"
+        style="@style/Text.Bold.Secondary"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:paddingLeft="@dimen/margin_padding_large"
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingRight="@dimen/margin_padding_large"
+        android:textSize="@dimen/text_size_xNormal"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toStartOf="@+id/rightGuideline"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toEndOf="@+id/leftGuideline"
+        app:layout_constraintTop_toTopOf="@+id/topGuideline"
+        tools:text="به همین زودی می خوای بری ؟" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

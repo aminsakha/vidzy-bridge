@@ -3,60 +3,44 @@ package ir.kidzyland.data.source.cache
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.util.Cacher
-import ir.kidzyland.domain.base.Error
-import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.User
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class CachedProfileDataSource @Inject constructor(
     private val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
-    private val favDAO: FavDAO,
-    private val cacher: Cacher
+    private val favDAO: FavDAO
 ) {
 
-    suspend fun getUserProfile(): Result<User> {
-        if (!storyPreferences.isUserLoggedIn()) {
-            userDAO.removeTable()
-            return Result.Error(Error.NotLoggedIn)
-        }
-
-        val user = userDAO.getUser()
-        user?.let {
-            return Result.Success(it.toDomain(isCached = true))
-        } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
-        }
-    }
+    fun getUserProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
 
     suspend fun saveUserProfile(
         newAge: Int,
         newAvatar: String?,
         isAuthorized: Boolean,
         isChild: Boolean
-    ): Result<User> {
-        val user = userDAO.getUser()
+    ) {
+        var user: UserEntity? = null
+        userDAO.getUser().collect {
+            user = it
+        }
         user?.let {
             it.age = newAge
             it.image = newAvatar
             it.isAuthorized = isAuthorized
             it.isChild = isChild
-            userDAO.saveUser(user)
-            return Result.Success(user.toDomain(false))
-        } ?: kotlin.run {
-            return Result.Error(Error.NotLoggedIn)
+            userDAO.saveUser(it)
         }
     }
-
-
 
     suspend fun afterLogOutWorks() {
         userDAO.removeTable()
         favDAO.removeAll()
         storyPreferences.clearAll()
-        cacher.clearDiskCache()
     }
 
 }

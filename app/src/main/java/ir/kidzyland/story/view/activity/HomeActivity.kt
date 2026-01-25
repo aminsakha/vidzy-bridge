@@ -1,7 +1,13 @@
 package ir.kidzyland.story.view.activity
 
 import android.content.*
+import android.Manifest
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.support.v4.media.MediaBrowserCompat
@@ -9,7 +15,9 @@ import android.support.v4.media.session.MediaControllerCompat
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -17,16 +25,24 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
+import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
 import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.dialog.DialogManager.showLoadingDialog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
@@ -38,26 +54,43 @@ import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.launch
+
 
 @AndroidEntryPoint
 class HomeActivity : BaseActivity() {
 
     override fun activityName(): String = "HomeActivity"
 
-    // Deep Link Actions
+
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
-        const val SHOW_PLAYER = "showPlayer"
+    }
 
-        fun createPlayerIntent(context: Context): Intent {
-            return Intent(
-                context,
-                HomeActivity::class.java
-            ).apply {
-                putExtra(SHOW_PLAYER, "showPlayer")
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
             }
         }
+
+    private fun maybeShowDeveloperToolsNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasPermission) {
+                DeveloperToolsNotifier.show(this)
+            } else {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            DeveloperToolsNotifier.show(this)
+        }
     }
+
 
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
@@ -65,8 +98,6 @@ class HomeActivity : BaseActivity() {
     private val viewModel: HomeViewModel by viewModels()
 
     private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
-
-    private lateinit var mediaBrowser: MediaBrowserCompat
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,22 +109,24 @@ class HomeActivity : BaseActivity() {
 
         initView()
         initObservers()
+        viewModel.checkForUpdate()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 handleBackPressed()
             }
         })
+
+        if (BuildConfig.DEBUG) {
+            maybeShowDeveloperToolsNotification()
+        }
+
+
     }
 
     private fun handleIntentData(intent: Intent?) {
 
         intent?.let { intent ->
-            intent.getStringExtra(SHOW_PLAYER)?.let {
-                if (it == "showPlayer") {
-                    initMediaBrowserCompat()
-                }
-            }
 
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
                 if (this)
@@ -110,11 +143,10 @@ class HomeActivity : BaseActivity() {
 
     private fun handleDeepLink(dataUri: Uri) {
         when {
-
             dataUri.toString().contains(ACTION_OPEN_STORY, ignoreCase = true) -> {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
-                        SingleStoryActivity.playStory(this, productId.toLong())
+                        StoryPlaybackActivity.playStory(this, productId.toLong())
                     } catch (e: NumberFormatException) {
                     }
                 }
@@ -147,22 +179,20 @@ class HomeActivity : BaseActivity() {
             }
 
             dataUri.toString().contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
-
-                dataUri?.lastPathSegment?.let {
-                    try {
-                        StoryListActivity.showList(
-                            this@HomeActivity, it,
-                        )
-                    } catch (e: NumberFormatException) {
-                        e.printStackTrace()
-                    }
+                viewModel.makeTagTreeModelFromUri(uri = dataUri.toString())?.let {
+                    StoryListActivity.showList(
+                        context = this@HomeActivity,
+                        category = it
+                    )
                 }
+
             }
 
             dataUri.toString().contains(ACTION_FAV_LIST, ignoreCase = true) -> {
                 FavouritesActivity.showFaves(this)
             }
 
+            else -> {}
         }
     }
 
@@ -180,6 +210,7 @@ class HomeActivity : BaseActivity() {
             viewModel.updateMusicSettingWithPlayer()
 
         viewModel.getProfile()
+        loadData()
         viewModel.checkForUpdate()
         viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
@@ -207,12 +238,26 @@ class HomeActivity : BaseActivity() {
             SearchActivity.showSearch(this@HomeActivity)
         }
 
+        btnChallenge.setStoryClickListener {
+            ChallengeActivity.showChallenge(this@HomeActivity)
+        }
+
         btnProfileParent.setStoryClickListener {
             onProfileClickHandler()
         }
 
         userAvatarParent.setStoryClickListener {
             onProfileClickHandler()
+            AppLog.d("user login clicked $applicationContext")
+            AppLog.e("user error")
+            if (viewModel.isUserLoggedIn())
+                ProfileActivity.showProfile(this@HomeActivity)
+            else
+                showLoginActivity(
+                    true,
+                    notLoginText = getString(R.string.error_not_login_profile)
+                )
+
         }
 
         // category list
@@ -532,7 +577,7 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun checkVPN() {
-        if (this.isVpnActive())
+        if (isVpnActive())
             DialogManager.showVPNisOnDialog(
                 this,
                 getString(R.string.dialog_vpn_is_on_title),
@@ -564,50 +609,6 @@ class HomeActivity : BaseActivity() {
         handleIntentData(intent)
     }
 
-    /**
-     * background player classes
-     */
-    private fun initMediaBrowserCompat() {
-
-        mediaBrowser = MediaBrowserCompat(
-            this,
-            ComponentName(this, MediaPlaybackService::class.java),
-            MediaBrowserConnectionCallback(this), null
-        ).apply {
-            connect()
-        }
-    }
-
-    private inner class MediaBrowserConnectionCallback(private val context: Context) :
-        MediaBrowserCompat.ConnectionCallback() {
-        override fun onConnected() {
-
-            handleMediaBrowserConnected(context)
-
-        }
-
-        private fun handleMediaBrowserConnected(context: Context) {
-            val mediaControllerCompat = MediaControllerCompat(context, mediaBrowser.sessionToken)
-            val entityId = mediaControllerCompat.metadata?.getLong(EXTRA_ENTITY_ID) ?: return
-            SingleStoryActivity.playStory(context, entityId)
-        }
-
-        override fun onConnectionSuspended() {}
-
-        override fun onConnectionFailed() {}
-    }
-
-
-    private fun onProfileClickHandler() {
-        if (viewModel.isUserLoggedIn())
-            ProfileActivity.showProfile(this)
-        else
-            showLoginActivity(
-                true,
-                notLoginText = getString(R.string.error_not_login_profile)
-            )
-    }
-
     override fun onDestroy() {
         if (applicationContext.isMyServiceRunning(
                 MediaPlaybackService::class.java
@@ -619,6 +620,8 @@ class HomeActivity : BaseActivity() {
         super.onDestroy()
         viewModel.stopMainIntoSong()
     }
+
 }
+
 
 

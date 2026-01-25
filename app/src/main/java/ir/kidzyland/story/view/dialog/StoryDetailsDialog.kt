@@ -9,13 +9,13 @@ import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
-import ir.kidzyland.story.view.activity.SingleStoryActivity
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -126,7 +126,7 @@ class StoryDetailsDialog : BaseDialog() {
                         }
 
                         if (isLogin) {
-                            SingleStoryActivity.playStory(activity, story)
+                            StoryPlaybackActivity.playStory(activity, story)
                         } else
                             showLoginActivity(
                                 true,
@@ -205,17 +205,9 @@ class StoryDetailsDialog : BaseDialog() {
 
 
     private fun shareUrl(): String {
-        val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
-        return if (BuildConfig.DEBUG)
-            getString(
-                R.string.story_deep_link_url_debug,
-                marketUrl
-            ) + storyModel?.entityId
-        else
-            getString(
-                R.string.story_deep_link_url,
-                marketUrl
-            ) + storyModel?.entityId
+        val marketUrl: String = URLEncoder.encode(RuntimeConfig.env.deepLinkMarketUrl, "utf-8")
+        return "${RuntimeConfig.env.deepLinkBaseUrl}?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
+            storyModel?.entityId
     }
 
     private fun showLoginActivity(

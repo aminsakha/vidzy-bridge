@@ -12,141 +12,126 @@
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
         android:scaleType="centerCrop"
-        app:srcCompat="@drawable/bg_list_page_liberary_day" />
+        app:srcCompat="@drawable/bg_list_page_library_day" />
 
-    <eightbitlab.com.blurview.BlurView
-        android:id="@+id/listPageBlurView"
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/bgStoryCategories"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/story_list_top_section_height"
+        android:layout_marginLeft="@dimen/margin_padding_large"
+        android:layout_marginTop="@dimen/content_top_padding"
+        android:layout_marginRight="@dimen/margin_padding_large"
+        android:adjustViewBounds="true"
+        android:paddingRight="4dp"
+        android:scaleType="fitXY"
+        app:layout_constraintLeft_toRightOf="@id/btnBack"
+        app:layout_constraintRight_toLeftOf="@id/btnSearch"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/bg_rectangle" />
+
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/categoryImage"
+        android:layout_width="@dimen/row_story_category_width"
+        android:layout_height="@dimen/row_story_category_width"
+        android:background="@drawable/bg_home_item_white"
+        android:padding="2dp"
+        app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
+        app:layout_constraintRight_toRightOf="@id/bgStoryCategories"
+        app:layout_constraintTop_toTopOf="@id/bgStoryCategories"
+        tools:src="@drawable/ic_all_stories_circle" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/title"
+        style="@style/Text.Bold.White"
+        android:layout_width="0dp"
+        android:layout_marginRight="@dimen/margin_padding_xTiny"
+        android:ellipsize="marquee"
+        android:gravity="center"
+        android:marqueeRepeatLimit="marquee_forever"
+        android:singleLine="true"
+        android:textSize="@dimen/text_size_xNormal"
+        app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
+        app:layout_constraintRight_toLeftOf="@+id/categoryImage"
+        app:layout_constraintTop_toTopOf="@+id/bgStoryCategories"
+        tools:text="خوک صورتی" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/subTagsList"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="@dimen/margin_padding_xTiny"
+        android:layout_marginRight="@dimen/margin_padding_xTiny"
+        android:fadingEdge="horizontal"
+        android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
+        android:requiresFadingEdge="horizontal"
+        app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
+        app:layout_constraintLeft_toLeftOf="@+id/bgStoryCategories"
+        app:layout_constraintRight_toLeftOf="@id/title"
+        app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
+
+    <!-- Search-->
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnSearch"
+        style="@style/ImageButton.Home"
+        android:layout_marginRight="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_search"
+        app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
+
+    <ir.androidcoder.pagingrecyclerviewlibrary.PagingRecyclerView
+        android:id="@+id/storyList"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_blur"
-        app:blurOverlayColor="@color/transparent">
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:fadingEdge="vertical"
+        android:fadingEdgeLength="@dimen/margin_padding_large"
+        android:paddingLeft="@dimen/margin_padding_xxxLarge"
+        android:paddingRight="@dimen/margin_padding_xxxLarge"
+        android:requiresFadingEdge="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/categoryImage"
+        tools:listitem="@layout/row_grid_story" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/loading"
+        style="@style/LottieLoadingView"
+        android:elevation="@dimen/margin_padding_more_tiny"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/subTagsList" />
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/bgStoryCategories"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/story_list_top_section_height"
-                android:layout_marginLeft="@dimen/margin_padding_large"
-                android:layout_marginTop="@dimen/content_top_padding"
-                android:layout_marginRight="@dimen/margin_padding_large"
-                android:adjustViewBounds="true"
-                android:paddingRight="4dp"
-                android:scaleType="fitXY"
-                app:layout_constraintLeft_toRightOf="@id/btnBack"
-                app:layout_constraintRight_toLeftOf="@id/btnSearch"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/bg_rectangle" />
+    <com.airbnb.lottie.LottieAnimationView
+        android:id="@+id/moreLoading"
+        style="@style/Lottie.MoreItem"
+        android:layout_marginBottom="@dimen/margin_padding_small"
+        android:elevation="@dimen/margin_padding_more_tiny"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
+    <ir.kidzyland.story.view.widget.NoData
+        android:id="@+id/storyListNoData"
+        style="@style/NoData"
+        android:alpha="1"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/categoryImage"
-                android:layout_width="@dimen/row_story_category_width"
-                android:layout_height="@dimen/row_story_category_width"
-                android:background="@drawable/bg_home_item_white"
-                android:padding="2dp"
-                app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
-                app:layout_constraintRight_toRightOf="@id/bgStoryCategories"
-                app:layout_constraintTop_toTopOf="@id/bgStoryCategories"
-                tools:src="@drawable/ic_all_stories_circle" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/title"
-                style="@style/Text.Bold.White"
-                android:layout_width="0dp"
-                android:layout_marginRight="@dimen/margin_padding_xTiny"
-                android:ellipsize="marquee"
-                android:gravity="center"
-                android:marqueeRepeatLimit="marquee_forever"
-                android:singleLine="true"
-                android:textSize="@dimen/text_size_xNormal"
-                app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
-                app:layout_constraintRight_toLeftOf="@+id/categoryImage"
-                app:layout_constraintTop_toTopOf="@+id/bgStoryCategories"
-                tools:text="خوک صورتی" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/subTagsList"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/margin_padding_xTiny"
-                android:layout_marginRight="@dimen/margin_padding_xTiny"
-                android:fadingEdge="horizontal"
-                android:fadingEdgeLength="@dimen/margin_padding_xxNormal"
-                android:requiresFadingEdge="horizontal"
-                app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
-                app:layout_constraintLeft_toLeftOf="@+id/bgStoryCategories"
-                app:layout_constraintRight_toLeftOf="@id/title"
-                app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
-
-            <!-- Search-->
-            <ir.kidzyland.story.view.widget.ImageButton
-                android:id="@+id/btnSearch"
-                style="@style/ImageButton.Home"
-                android:layout_marginRight="@dimen/margin_padding_xxNormal"
-                android:padding="0dp"
-                app:ib_icon="@drawable/ic_search"
-                app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
-
-            <ir.androidcoder.pagingrecyclerviewlibrary.PagingRecyclerView
-                android:id="@+id/storyList"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:clipToPadding="false"
-                android:fadingEdge="vertical"
-                android:fadingEdgeLength="@dimen/margin_padding_large"
-                android:requiresFadingEdge="vertical"
-                android:paddingLeft="@dimen/margin_padding_xxxLarge"
-                android:paddingRight="@dimen/margin_padding_xxxLarge"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/categoryImage"
-                tools:listitem="@layout/row_grid_story" />
-
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/loading"
-                style="@style/LottieLoadingView"
-                android:elevation="@dimen/margin_padding_more_tiny"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/subTagsList" />
-
-            <com.airbnb.lottie.LottieAnimationView
-                android:id="@+id/moreLoading"
-                style="@style/Lottie.MoreItem"
-                android:layout_marginBottom="@dimen/margin_padding_small"
-                android:elevation="@dimen/margin_padding_more_tiny"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                />
-
-            <ir.kidzyland.story.view.widget.NoData
-                android:id="@+id/storyListNoData"
-                style="@style/NoData"
-                android:alpha="1"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <ir.kidzyland.story.view.widget.ImageButton
-                android:id="@+id/btnBack"
-                style="@style/ImageButton.Home"
-                android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-                android:padding="0dp"
-                app:ib_icon="@drawable/ic_back"
-                app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </eightbitlab.com.blurview.BlurView>
+    <ir.kidzyland.story.view.widget.ImageButton
+        android:id="@+id/btnBack"
+        style="@style/ImageButton.Home"
+        android:layout_marginLeft="@dimen/margin_padding_xxNormal"
+        android:padding="0dp"
+        app:ib_icon="@drawable/ic_back"
+        app:layout_constraintBottom_toBottomOf="@id/bgStoryCategories"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="@id/bgStoryCategories" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

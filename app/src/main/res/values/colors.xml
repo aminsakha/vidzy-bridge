@@ -17,14 +17,18 @@
     <!-- Secondary -->
     <color name="secondary_color_500">#DC429E</color>
     <color name="secondary_color_700">#911B61</color>
+    <color name="secondary_color_300">#E678BA</color>
+    <color name="secondary_color_100">#F0AED5</color>
 
     <!-- Neutral -->
     <color name="neutral_color_200">#DDDDDD</color>
+    <color name="neutral_color_700">#404040</color>
 
     <!-- Error -->
 
     <!-- Warning -->
     <color name="warning_color_500">#D8EB00</color>
+    <color name="gray300">#E0E0E0</color>
 
     <!-- Success -->
 
@@ -41,6 +45,9 @@
 
     <color name="transparent">#00000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="helper_error">#FFF04438</color>
+    <color name="helper_success">#FF12B76A</color>
     <!-- new design color -->
 
     <!--theme-->
@@ -81,6 +88,7 @@
 
     <!--buttons-->
     <color name="button_primary_color">@color/secondary_color_500</color>
+    <color name="button_disable_color">#D2D2D2</color>
 
     <!--NoData-->
 

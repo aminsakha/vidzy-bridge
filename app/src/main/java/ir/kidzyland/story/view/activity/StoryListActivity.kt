@@ -12,24 +12,23 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
 import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
 import ir.kidzyland.story.view.adapter.SubCategoryAdapter
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.changeState
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
 import ir.kidzyland.story.view.utils.extension.getParcelableCompat
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
+import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
@@ -45,23 +44,11 @@ class StoryListActivity : BaseActivity() {
 
     companion object {
         private const val EXTRA_TAG_TREE_MODEL = "extra_tag_tree_model"
-        private const val EXTRA_TAG_TREE_CODE = "extra_tag_tree_code"
 
         fun showList(context: Context, category: TagTreeModel) {
             context.let {
                 val intent = Intent(context, StoryListActivity::class.java)
                 intent.putExtra(EXTRA_TAG_TREE_MODEL, category)
-                it.startActivity(intent)
-            }
-        }
-
-        fun showList(
-            context: Context,
-            tagTreeCode: String,
-        ) {
-            context.let {
-                val intent = Intent(context, StoryListActivity::class.java)
-                intent.putExtra(EXTRA_TAG_TREE_CODE, tagTreeCode)
                 it.startActivity(intent)
             }
         }
@@ -107,7 +94,6 @@ class StoryListActivity : BaseActivity() {
 
     private fun initViews() {
         initStoryList()
-        setupBlurView()
 
         binding.btnBack.setStoryClickListener {
             showHomeActivity()
@@ -127,10 +113,10 @@ class StoryListActivity : BaseActivity() {
 
         viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
-                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_night)
+                binding.bgList.setImageResource(R.drawable.bg_list_page_library_night)
                 binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle_night)
             } else {
-                binding.bgList.setImageResource(R.drawable.bg_list_page_liberary_day)
+                binding.bgList.setImageResource(R.drawable.bg_list_page_library_day)
                 binding.bgStoryCategories.setImageResource(R.drawable.bg_rectangle)
             }
         }
@@ -155,6 +141,7 @@ class StoryListActivity : BaseActivity() {
 
         if (tagTreeModel.children.isNullOrEmpty()) {
             subTagsList.gone()
+
             tagTreeModel.id.let { viewModel.getStories(it) }
             return@with
         }
@@ -256,19 +243,11 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private fun setupBlurView() {
-        binding.listPageBlurView.setupWith(binding.rootParent)
-            .setBlurAlgorithm(RenderScriptBlur(this))
-            .setBlurRadius(0.5f)
-            .setBlurAutoUpdate(true)
-    }
-
     private fun initTagTreeModel(category: TagTreeModel) {
         binding.title.text = category.name
         category.image?.let {
-            binding.categoryImage.loadImageWithRoundedCornersLargeForList(
-                category.image,
-                binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
+            binding.categoryImage.loadCircleImage(
+                createImageUrlFromHash(category.image),
                 R.drawable.ic_all_stories_circle
             )
         }
@@ -318,10 +297,6 @@ class StoryListActivity : BaseActivity() {
                     tagTreeModel?.let {
                         viewModel.setTagTreeModel(it)
                     }
-                }
-
-                extras.containsKey(EXTRA_TAG_TREE_CODE) -> {
-                    viewModel.getStories(extras.getString(EXTRA_TAG_TREE_CODE)?.toLong() ?: 0)
                 }
 
                 else -> {}

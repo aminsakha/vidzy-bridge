@@ -9,6 +9,5 @@ data class UpdateInfo(
     val newFeatures: MutableList<String>,
     val podBoxLink : String,
     val adminMobileNumber : String?,
-    val freeDownloadLimitCount : Int?,
     val userChangedSliderTimerCount: Int?
 )

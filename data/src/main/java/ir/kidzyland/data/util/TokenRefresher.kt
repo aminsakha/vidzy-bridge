@@ -1,6 +1,5 @@
 package ir.kidzyland.data.util
 
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.api.RefreshTokenApiService
 import ir.kidzyland.data.preferences.StoryPreferences
 import javax.inject.Inject
@@ -10,7 +9,7 @@ class TokenRefresher @Inject constructor(
     private val storyPreferences: StoryPreferences
 ) {
 
-    private val RETRY_LIMIT = 3
+    private val RETRY_LIMIT = 2
     private var retryCounter = 0
 
     /**
@@ -18,7 +17,9 @@ class TokenRefresher @Inject constructor(
      */
     @Synchronized
     fun refreshToken(): String? {
-        if (!storyPreferences.isTokenExpired()) {
+        if (!storyPreferences.isTokenExpired() && storyPreferences.userToken.isNullOrEmpty()
+                .not()
+        ) {
             return storyPreferences.userToken
         }
         retryCounter += 1
@@ -52,7 +53,6 @@ class TokenRefresher @Inject constructor(
     private fun resetCounter() {
         retryCounter = 0
     }
-
     private fun counterHitLimit(): Boolean = retryCounter >= RETRY_LIMIT
 
 }

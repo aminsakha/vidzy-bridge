@@ -16,6 +16,7 @@ import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
@@ -121,6 +122,7 @@ class SliderAdapter(
 
                 }).centerCrop()
                 .transforms(
+                    CenterCrop(),
                     RoundedCornersTransformations(
                         imageView.context,
                         imageCorner,

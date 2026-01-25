@@ -3,16 +3,21 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
+import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.NightModeViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
@@ -60,8 +65,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        if (!BuildConfig.DEBUG)
             Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
                 try {
                     startActivity(
@@ -76,20 +79,23 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                     exitProcess(0)
                 }
             }
-
     }
 
     override fun onResume() {
         super.onResume()
         App.isApplicationUp = true
-        lifecycleScope.launch {
-            MusicManager.getInstance().resumeMusic()
+        if (!applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            MusicManager.getInstance().unMuteMusic()
         }
 
         if (this.javaClass.simpleName != "SingleStoryActivity") {
             removeSystemUi(window)
         }
 
+        nightModeViewModel.updateNightMode()
     }
 
     override fun onPause() {
@@ -106,6 +112,14 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             startActivity(Intent(this, HomeActivity::class.java))
         }
         finish()
+    }
+
+    fun isNightMode(): Boolean {
+        return nightModeViewModel.isNightMode.value == true
+    }
+
+    fun changeNighMode(nightMode: NightMode) {
+        nightModeViewModel.changeNighMode(nightMode)
     }
 
     /**

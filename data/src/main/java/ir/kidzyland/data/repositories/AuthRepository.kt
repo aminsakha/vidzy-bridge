@@ -22,6 +22,10 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         return authDataSource.verifyOtpForParent(code, mobileNumber)
     }
 
+    override suspend fun loginUserWithManualRefreshToken(refreshToken: String): Result<String> {
+        return authDataSource.loginWithTestRefreshToken(refreshToken)
+    }
+
     override suspend fun loginAuthorizedChild(
         ssoId: Long,
         deviceId: String
@@ -32,10 +36,8 @@ class AuthRepository @Inject constructor(private val authDataSource: AuthDataSou
         )
     }
 
-    override suspend fun getAuthorizedChildren(
-        isLoginProcess: Boolean
-    ): Result<List<User>> {
-        return authDataSource.getAuthorizedChildren(isLoginProcess)
+    override suspend fun getAuthorizedChildren(): Result<List<User>> {
+        return authDataSource.getAuthorizedChildren()
     }
 
     override fun getToken(): String? {

@@ -15,7 +15,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 
 class ProfileDownloadedStoriesAdapter(
-    val objects: MutableList<StoryModel>,
+    objects: MutableList<StoryModel>,
     val onClick: (StoryModel) -> Unit,
     val onDeleteClicked: (StoryModel) -> Unit,
     val onPauseDownloadClicked: (StoryModel) -> Unit,
@@ -49,10 +49,15 @@ class ProfileDownloadedStoriesAdapter(
         position: Int
     ) {
         if (getItemViewType(position) == REAL_ITEM_VIEW_TYPE) {
-            holder.bindStory(objects[position])
+            holder.bindStory(getItem(position))
         } else {
             holder.bindPlaceHolder()
         }
+    }
+
+    fun replaceItems(newStories: List<StoryModel>) {
+        clear()
+        addAll(newStories)
     }
 
     inner class DownloadListViewHolder(private val binding: RowGridDownloadCardBinding) :

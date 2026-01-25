@@ -1,5 +1,6 @@
 package ir.kidzyland.domain.usecases
 
+import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
 
@@ -21,6 +22,9 @@ class AuthRepositoryUseCase @Inject constructor(private val authRepository: IAut
         deviceId,
     )
 
-    suspend fun getAuthorizedChildren(isLoginProcess: Boolean) =
-        authRepository.getAuthorizedChildren(isLoginProcess)
+    suspend fun getAuthorizedChildren() =
+        authRepository.getAuthorizedChildren()
+
+    suspend fun loginUserWithManualRefreshToken(refreshToken: String) =
+        authRepository.loginUserWithManualRefreshToken(refreshToken)
 }

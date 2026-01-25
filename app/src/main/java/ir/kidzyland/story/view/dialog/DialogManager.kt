@@ -1,6 +1,7 @@
 package ir.kidzyland.story.view.dialog
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
@@ -19,7 +20,10 @@ object DialogManager {
 
     fun showConfirmationDialogNewDesign(
         context: Context?,
+        @StringRes titleRes: Int? = null,
         message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        @StringRes negativeButtonTextRes: Int? = null,
         onPositive: () -> Unit,
         onNegative: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
@@ -29,11 +33,14 @@ object DialogManager {
             showDialogFragment(
                 context,
                 ConfirmationDialogNewDesign().setValues(
-                    message,
-                    onPositive,
-                    onNegative,
-                    closeDialogWhenClickOutside,
-                    nightMode
+                    titleRes = titleRes,
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    negativeButtonTextRes = negativeButtonTextRes,
+                    onPositive = onPositive,
+                    onNegative = onNegative,
+                    closeDialogWhenClickOutside = closeDialogWhenClickOutside,
+                    nightMode = nightMode
                 ),
                 "ConfirmationDialogFragment"
             )
@@ -148,6 +155,9 @@ object DialogManager {
         nightMode: Boolean
     ) {
         context?.let {
+            if (isRateStoryDialogShowing(context)) {
+                return
+            }
             showDialogFragment(
                 context,
                 RateStoryDialog().setValues(
@@ -160,6 +170,70 @@ object DialogManager {
                 "RateStoryDialogFragment"
             )
         }
+    }
+
+    fun isRateStoryDialogShowing(
+        context: Context?,
+    ): Boolean {
+        val fm: FragmentManager? = (context as? AppCompatActivity)?.supportFragmentManager
+        val findFragmentByTag = fm?.findFragmentByTag("RateStoryDialogFragment")
+        return findFragmentByTag != null
+    }
+
+    fun showInformationDialog(
+        context: Context?,
+        @StringRes titleRes: Int? = null,
+        message: String,
+        @StringRes positiveButtonTextRes: Int? = null,
+        onDismiss: (() -> Unit)? = null,
+        onPositive: () -> Unit
+    ) {
+        context?.let {
+            showDialogFragment(
+                context,
+                InformationDialog().setValues(
+                    titleRes = titleRes,
+                    message = message,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    onDismiss = onDismiss,
+                    onPositive = onPositive
+                ),
+                "InformationDialogFragment"
+            )
+        }
+    }
+
+    fun showStoryDetailsDialog(
+        context: Context?,
+        storyModel: StoryModel,
+        isLogin: Boolean,
+        isFav: Boolean,
+        isDownloaded: Boolean,
+        onFavClick: (Long) -> Unit,
+        onShareClick: (Long, String) -> Unit,
+        onOpenClick: (Long, String) -> Unit,
+        closeDialogWhenClickOutside: Boolean
+
+    ): StoryDetailsDialog? {
+        context?.let {
+            val storyDetailsDialog = StoryDetailsDialog()
+            showDialogFragment(
+                context,
+                storyDetailsDialog.setValues(
+                    storyModel,
+                    isLogin = isLogin,
+                    isFav = isFav,
+                    isDownloaded = isDownloaded,
+                    onFavClick = onFavClick,
+                    onShareClick = onShareClick,
+                    onPlayClick = onOpenClick,
+                    closeDialogWhenClickOutside = closeDialogWhenClickOutside
+                ),
+                "StoryDetailsDialogFragment"
+            )
+            return storyDetailsDialog
+        }
+        return null
     }
 
 

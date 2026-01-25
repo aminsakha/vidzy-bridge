@@ -8,7 +8,7 @@ import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
@@ -23,20 +23,15 @@ import javax.inject.Inject
 class FirebaseMessagingService(
 ) : FirebaseMessagingService() {
 
-//    @Inject
-//    lateinit var profileRepositoryUseCase: ProfileRepositoryUseCase
-
     @Inject
     lateinit var notificationManager: NotificationManager
 
     companion object {
         // Types
         private const val NOTIFICATION_TYPE_LINK = "Link"
-        private const val NOTIFICATION_TYPE_ALERT = "Alarm"
 
         // Keys
         private const val NOTIFICATION_TYPE_KEY = "NotificationType"
-        private const val NOTIFICATION_USER_ID_KEY = "UserId"
         private const val NOTIFICATION_TITLE_KEY = "MessageTitle"
         private const val NOTIFICATION_BODY_KEY = "MessageBody"
         private const val NOTIFICATION_IMAGE_KEY = "ImageUrl"
@@ -47,25 +42,14 @@ class FirebaseMessagingService(
     }
 
     override fun onMessageReceived(newMessage: RemoteMessage) {
-        Logger.d("New Push Received : ${Gson().toJson(newMessage.data)}")
+        AppLog.d("New Push Received : ${Gson().toJson(newMessage.data)}")
 
         val extras = newMessage.data
 
-        if (extras.isNullOrEmpty())
+        if (extras.isEmpty())
             return
         CoroutineScope(Dispatchers.IO).launch {
             extras.apply {
-                var userId: Long = 0
-//                if (containsKey(NOTIFICATION_USER_ID_KEY)) {
-//                    userId = get(NOTIFICATION_USER_ID_KEY)!!.toLong()
-//                    //check it's this user or not
-//                    if (!::profileRepositoryUseCase.isInitialized || !profileRepositoryUseCase.isMe(
-//                            userId
-//                        )
-//                    )
-//                        return@launch
-//                }
-
                 val type: NotificationType
                 if (containsKey(NOTIFICATION_TYPE_KEY)) {
                     type = when (get(NOTIFICATION_TYPE_KEY)) {
@@ -110,7 +94,7 @@ class FirebaseMessagingService(
                     messageId = get(NOTIFICATION_MESSAGE_ID_KEY)!!.toLong()
 
                 val notificationModel = NotificationModel(
-                    type, notificationId, title, body, link, image, messageId
+                    type, notificationId, title, body, link, image
                 )
                 notificationManager.showNotification(notificationModel)
 
@@ -143,7 +127,7 @@ class FirebaseMessagingService(
      */
 
     override fun onNewToken(newToken: String) {
-        Logger.d("New Firebase token : $newToken")
+        AppLog.d("New Firebase token : $newToken")
         AdTrace.setPushToken(newToken, this)
     }
 

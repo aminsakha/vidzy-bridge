@@ -7,6 +7,10 @@
     <string name="share_menu_title">ارسال به ...</string>
     <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
     <string name="retry">تلاش مجدد</string>
+    <string name="button_confirm_text">بله</string>
+    <string name="button_cancel_text">خیر</string>
+    <string name="button_login_text">وارد شدن</string>
+    <string name="button_not_now_text">فعلا نه</string>
 
     <!--errors-->
     <string name="error_no_network">اینترنت رو چک کن</string>
@@ -75,6 +79,7 @@
     <string name="activity_profile_more_items_title">بیشتر</string>
     <string name="activity_profile_downloads_stories_titile">قصه های دانلود شده</string>
     <string name="activity_profile_try_again">تلاش مجدد</string>
+    <string name="activity_profile_empty_authorized_child">فرزند احراز شده ی دیگه ای نداری</string>
 
 
     <!--Login-->
@@ -181,8 +186,96 @@
     <string name="foreground_download_ltr_embed">&#x202A;</string>
 
 
+
+
+    <!--challenge-->
+    <string name="challenge_start_time_text">شمارش معکوس تا شروع مسابقه</string>
+    <string name="challenge_start_challenge_button_text">ورود به مسابقه</string>
+    <string name="challenge_last_winner_button_text">برنده‌های قبلی</string>
+    <string name="challenge_end_date_text" formatted="false">پایان چالش: ساعت %s</string>
+    <string name="challenge_announcement_winner_date_text" formatted="false">برنده های این چالش %s اعلام میشه.</string>
+    <string name="challenge_who_is_winner_title">میخوای بدونی کیا برنده شدن؟</string>
+    <string name="challenge_show_winner_list_button_text">مشاهده برنده‌ها</string>
+    <string name="challenge_description_text">اگر از این مسابقه پرنده‌بازی جا موندی، هنوز فرصت داری توی دوره‌های بعدی مسابقه شرکت کنی.</string>
+    <string name="challenge_reminder_sms_text">اگر می‌خوای دوره بعدی رو از دست ندی، روی دکمه زیر کلیک کن تا چالش بعدی رو با پیامک بهت خبر بدیم.</string>
+    <string name="challenge_reminder_sms_button_text">بعدی رو بهم خبر بده</string>
+    <string name="challenge_already_participated_text">قبلا توی این مسابقه شرکت کردی</string>
+    <string name="challenge_announcement_date_text" formatted="false">اعلام برندگان: \n%s از طریق پیامک اطلاع‌رسانی می‌شه.</string>
+    <string name="challenge_next_question_button_text">بعدی</string>
+    <string name="challenge_previous_question_button_text">قبلی</string>
+    <string name="challenge_register_question_button_text">ارسال نهایی پاسخ‌ها</string>
+    <string name="challenge_submit_answer_dialog_title_text">از ارسال پاسخ‌ها مطمئنی؟</string>
+    <string name="challenge_submit_audio_answer_dialog_title_text">میخوای صدات رو ارسال کنی؟</string>
+    <string name="challenge_submit_file_answer_dialog_title_text">میخوای فایلت رو ارسال کنی؟</string>
+    <string name="challenge_submit_answer_dialog_desc_text">بعد از ارسال پاسخ‌ها امکان ویرایش وجود نداره.</string>
+    <string name="challenge_submit_audio_answer_dialog_desc_text">بعد از ارسال صدا امکان ویرایشش رو نداری!</string>
+    <string name="challenge_submit_file_answer_dialog_desc_text">بعد از ارسال فایل امکان ویرایشش رو نداری!</string>
+    <string name="challenge_negative_button_text">نه</string>
+    <string name="challenge_submit_answer_positive_button_text">مطمئنم</string>
+    <string name="challenge_back_to_last_state_positive_button_text">خارج میشم</string>
+    <string name="challenge_back_to_last_state_dialog_text">میخوای از مسابقه خارج بشی؟ \n اگر خارج بشی باید از اول به سوال‌ها پاسخ بدی</string>
+    <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید  در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
+    <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
+    <string name="challenge_has_ended_title_text">متاسفانه وقت چالش تموم شده</string>
+    <string name="challenge_has_ended_desc_text">امکان شرکت در چالش وجود نداره</string>
+    <string name="challenge_need_login_text">برای شرکت در چالش‌ها لطفا وارد پرنده بشو</string>
+    <string name="challenge_question_input_hilt_text">نوشتن</string>
+    <string name="challenge_upload_file_title_text">قصه‌ای که شنیدی رو با صدای قشنگ خودت برامون بفرست.</string>
+    <string name="challenge_upload_file_rules_text">هنگام ضبط صدات حواست به موارد زیر باشه :</string>
+    <string name="challenge_upload_file_desc_text">از راه بارگذاری فایل صدات یا از راه  ضبط مستقیم صدا، توی مسابقه شرکت کن</string>
+    <string name="challenge_recorde_voice_text">ضبط صدا</string>
+    <string name="challenge_start_recorde_voice_text">شروع ضبط صدا</string>
+    <string name="challenge_upload_file_text">بارگزاری فایل</string>
+    <string name="challenge_start_upload_file_text">شروع بارگذاری فایل</string>
+    <string name="challenge_send_audio_button_text">ارسال صدا</string>
+    <string name="challenge_re_recoding_button_text">ضبط مجدد</string>
+    <string name="challenge_resend_file_title_text">متاسفانه با خطا مواجه شدیم</string>
+    <string name="challenge_resend_file_text">خطا در بارگذاری</string>
+    <string name="challenge_resend_file_button_text">ارسال مجدد</string>
+    <string name="challenge_send_file_button_text">ارسال فایل</string>
+    <string name="challenge_resend_file_desc_text">لطفا دوباره صدات رو برامون بفرست</string>
+    <string name="challenge_uploading_file_title_text">لطفا کمی منتظر بمون</string>
+    <string name="challenge_uploading_file_text">در حال بارگذاری</string>
+    <string name="challenge_file_ready_title_text">فایلت آماده ارساله</string>
+    <string name="challenge_file_ready_text">بارگذاری با موفقیت انجام شد</string>
+    <string name="challenge_listen_audio_text">شنیدن صدا</string>
+    <string-array name="challenge_file_rules">
+        <item>جای خلوت باشی</item>
+        <item>زمان صدای ضبط شده کمتر از 4 دقیقه باشه</item>
+        <item>حجم فایلت کمتر از 5 مگابایت باشه</item>
+        <item>درباره موضوع مسابقه صحبت کنی</item>
+    </string-array>
+    <string name="challenge_submit_answer_success_text">پاسخ‌هات با موفقیت ثبت شد</string>
+
+
     <!--media playback-->
     <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>
+    <string name="story_notification_channel_name">پخش ادامه قصه با خطا مواجه شد!</string>
+
+
+    <!--dev panne-->
+    <string name="dev_settings_environment_label">Environment:</string>
+    <string name="dev_settings_env_production">Production</string>
+    <string name="dev_settings_env_sandbox">Sandbox</string>
+    <string name="succeeded">succeeded</string>
+    <string name="dev_settings_tokens_label">User Tokens:</string>
+    <string name="dev_settings_access_token_hint">Access token</string>
+    <string name="dev_settings_refresh_token_hint">Refresh token</string>
+    <string name="dev_settings_should_expire">Force expire next request</string>
+    <string name="dev_settings_user_info_label">User Info:</string>
+    <string name="dev_settings_clear_data">Clear data and restart</string>
+    <string name="dev_settings_change_env_message">Switch to %1$s? Current data will be cleared and the app will restart.</string>
+    <string name="dev_settings_delete_token_message">Delete %1$s?</string>
+    <string name="dev_settings_clear_data_message">All cached data will be cleared and the app will restart.</string>
+    <string name="dev_settings_action_apply">Apply</string>
+    <string name="dev_settings_action_paste">Paste</string>
+    <string name="dev_settings_action_copy">Copy</string>
+    <string name="dev_settings_action_save_token">Save token</string>
+    <string name="dev_settings_refresh_token_error">Failed to update refresh token. Try again.</string>
+    <string name="dev_settings_notification_title">Developer Tools</string>
+    <string name="dev_settings_notification_message">Tap to open developer settings</string>
+    <string name="dev_settings_notification_channel">Developer Settings</string>
+
 
 
 </resources>

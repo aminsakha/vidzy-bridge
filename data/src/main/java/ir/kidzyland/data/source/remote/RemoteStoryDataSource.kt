@@ -9,8 +9,8 @@ import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
-import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
 import ir.kidzyland.data.source.paging.AllStoriesPagingSource
+import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
@@ -18,13 +18,13 @@ import ir.kidzyland.domain.models.HLSItem
 import ir.kidzyland.domain.models.HomeTagTree
 import ir.kidzyland.domain.models.SearchedStoryState
 import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
     private val tagTreeApiService: TagTreeApiService,
-    private val bannerApiService: BannerApiService, ) {
+    private val bannerApiService: BannerApiService,
+) {
 
 
     /**
@@ -76,6 +76,8 @@ class RemoteStoryDataSource @Inject constructor(
                 return Result.Success(singleResult.toDomain())
             }
 
+            is NetworkResponse.AuthenticationError -> Result.Error(Error.TokenExpired)
+
             is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body.getErrorMessage()))
 
             is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
@@ -120,7 +122,7 @@ class RemoteStoryDataSource @Inject constructor(
     /**
      * Search For stories
      */
-    suspend fun getSearchedStories( pageSize: Int, name: String) : Pager<Int, SearchedStoryState> {
+    suspend fun getSearchedStories(pageSize: Int, name: String): Pager<Int, SearchedStoryState> {
         return Pager(
             config = PagingConfig(
                 pageSize = pageSize,

@@ -5,7 +5,7 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceEvent
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.BuildConfig
 import javax.inject.Inject
 
@@ -207,19 +207,19 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
             sessions = sessions.minus(it)
             it.second
         } ?: kotlin.run {
-            Logger.d(ANALYTICS_EVENTS, "Event $eventKey is not started! Call startSession first.")
+            AppLog.d("${ANALYTICS_EVENTS} =>> Event $eventKey is not started! Call startSession first.")
             null
         }
     }
 
     fun loginReasonOpen() {
-        Logger.d(ANALYTICS_EVENTS, " :loginReasonOpen()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :loginReasonOpen()")
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_OPEN)
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_OPEN)
     }
 
     fun sendScreenViewEvent(screenName: String) {
-        Logger.d(ANALYTICS_EVENTS, " :sendScreenViewEvent() , screenName = $screenName")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :sendScreenViewEvent() , screenName = $screenName")
         if (!BuildConfig.DEBUG) {
             val bundle = Bundle()
             bundle.putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName)
@@ -229,71 +229,50 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun loginAsDependentUser() {
-        Logger.d(ANALYTICS_EVENTS, " :loginAsDependentUser()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :loginAsDependentUser()")
         sendFirebaseEvent(FIREBASE_LOGIN_DEPENDENT_USER)
         sendAdTraceEvent(AD_TRACE_LOGIN_DEPENDENT_USER)
     }
 
     fun loginAsAdult() {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            FIREBASE_LOGIN_AS_ADULT
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>> ${FIREBASE_LOGIN_AS_ADULT}")
         sendFirebaseEvent(FIREBASE_LOGIN_AS_ADULT)
     }
 
     fun loginAsOnlyChild() {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            FIREBASE_LOGIN_AS_ONLY_CHILD
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>> ${FIREBASE_LOGIN_AS_ONLY_CHILD}")
         sendFirebaseEvent(FIREBASE_LOGIN_AS_ONLY_CHILD)
     }
 
     fun selectFromChildren() {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            FIREBASE_SELECT_FROM_CHILDREN
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>> ${FIREBASE_SELECT_FROM_CHILDREN}")
         sendFirebaseEvent(FIREBASE_SELECT_FROM_CHILDREN)
     }
 
     fun clickOnSwitchAccount() {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            FIREBASE_CLICK_ON_SWITCH_ACCOUNT
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>> ${FIREBASE_CLICK_ON_SWITCH_ACCOUNT}")
         sendFirebaseEvent(Companion.FIREBASE_CLICK_ON_SWITCH_ACCOUNT)
     }
 
     fun childSwitchedSuccessful() {
-        Logger.d(
-            Companion.ANALYTICS_EVENTS,
-            Companion.FIREBASE_CHILD_SWITCHED_SUCCESSFUL
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>> ${FIREBASE_CHILD_SWITCHED_SUCCESSFUL}")
         sendFirebaseEvent(FIREBASE_CHILD_SWITCHED_SUCCESSFUL)
     }
 
     fun loginReasonDismissed() {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :loginReasonDismissed()"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :loginReasonDismissed()")
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_DISMISSED)
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_DISMISSED)
     }
 
     fun loginReasonRegisterClicked() {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :loginButtonClicked()"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :loginButtonClicked()")
         sendFirebaseEvent(FIREBASE_LOGIN_REASON_REGISTER_CLICKED)
         sendAdTraceEvent(AD_TRACE_LOGIN_REASON_REGISTER_CLICKED)
     }
 
     fun mobileNumberError(errorType: String) {
-        Logger.d(ANALYTICS_EVENTS, " :mobileNumberError() , error type : $errorType")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :mobileNumberError() , error type : $errorType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, errorType)
         }
@@ -305,85 +284,85 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun backPressedOnMobileEntryPage() {
-        Logger.d(ANALYTICS_EVENTS, " :backPressedOnMobileEntryPage()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :backPressedOnMobileEntryPage()")
         sendFirebaseEvent(FIREBASE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE)
         sendAdTraceEvent(AD_TRACE_BACK_PRESSED_ON_MOBIL_ENTRY_PAGE)
     }
 
     fun emptyOTPCodeError() {
-        Logger.d(ANALYTICS_EVENTS, " :emptyOTPCodeError()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :emptyOTPCodeError()")
         sendFirebaseEvent(FIREBASE_EMPTY_OTP_CODE_ERROR)
         sendAdTraceEvent(AD_TRACE_EMPTY_OTP_CODE_ERROR)
     }
 
     fun enterCompleteOTPCodeError() {
-        Logger.d(ANALYTICS_EVENTS, " :enterCompleteOTPCodeError()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :enterCompleteOTPCodeError()")
         sendFirebaseEvent(FIREBASE_ENTER_COMPLETE_OTP_CODE_ERROR)
         sendAdTraceEvent(AD_TRACE_ENTER_COMPLETE_OTP_CODE_ERROR)
     }
 
     fun wrongOrExpiredOTPCodeError() {
-        Logger.d(ANALYTICS_EVENTS, " :wrongOrExpiredOTPCodeError()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :wrongOrExpiredOTPCodeError()")
         sendFirebaseEvent(FIREBASE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
         sendAdTraceEvent(AD_TRACE_WRONG_OR_EXPIRED_OTP_CODE_ERROR)
     }
 
     fun userLoginError() {
-        Logger.d(ANALYTICS_EVENTS, " :loginError()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :loginError()")
         sendFirebaseEvent(FIREBASE_LOGIN_ERROR)
         sendAdTraceEvent(AD_TRACE_LOGIN_ERROR)
     }
 
     fun userSignUpError() {
-        Logger.d(ANALYTICS_EVENTS, " :userSignUpError()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :userSignUpError()")
         sendFirebaseEvent(FIREBASE_SIGN_UP_ERROR)
         sendAdTraceEvent(AD_TRACE_SIGN_UP_ERROR)
     }
 
     fun sendOTPCodeAgain() {
-        Logger.d(ANALYTICS_EVENTS, " :sendOTPCodeAgain()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :sendOTPCodeAgain()")
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE_AGAIN)
         sendAdTraceEvent(AD_TRACE_SEND_OTP_CODE_AGAIN)
     }
 
     fun confirmOTPCode() {
-        Logger.d(ANALYTICS_EVENTS, " :confirmOTPCode()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :confirmOTPCode()")
         sendFirebaseEvent(FIREBASE_CONFIRM_OTP_CODE)
         sendAdTraceEvent(AD_TRACE_CONFIRM_OTP_CODE)
     }
 
     fun searchFromCategory() {
-        Logger.d(ANALYTICS_EVENTS, " :searchFromCategory()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchFromCategory()")
         sendFirebaseEvent(FIREBASE_SEARCH_FROM_CATEGORY)
         sendAdTraceEvent(AD_TRACE_SEARCH_FROM_CATEGORY)
     }
 
     fun searchFromHomePage() {
-        Logger.d(ANALYTICS_EVENTS, " :searchFromHomePage()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchFromHomePage()")
         sendFirebaseEvent(FIREBASE_SEARCH_FROM_HOME_PAGE)
         sendAdTraceEvent(AD_TRACE_SEARCH_FROM_HOME_PAGE)
     }
 
     fun signupAsDependentUser() {
-        Logger.d(ANALYTICS_EVENTS, " :registerAsDependentUser()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :registerAsDependentUser()")
         sendFirebaseEvent(FIREBASE_SIGNUP_DEPENDENT_USER)
         sendAdTraceEvent(AD_TRACE_SIGNUP_DEPENDENT_USER)
     }
 
     fun clickOnAboutUs() {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnAboutUs()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnAboutUs()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_ABOUT_US)
         sendAdTraceEvent(AD_TRACE_CLICK_ON_ABOUT_US)
     }
 
     fun clickOnPrivacyPolicy() {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnPrivacyPolicy()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnPrivacyPolicy()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_PRIVACY)
         sendAdTraceEvent(AD_TRACE_CLICK_ON_PRIVACY)
     }
 
     fun playStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -397,7 +376,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openSubmittedStoryEvent(title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openSubmittedStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openSubmittedStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
@@ -409,7 +388,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playSubmittedStoryEvent(title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playSubmittedStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :playSubmittedStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }
@@ -421,10 +400,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openStoryByStationEvent(title: String, stationType: StoryStationType) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :openStoryByStationEvent(), title: String :$title: String, stationType: $stationType"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openStoryByStationEvent(), title: String :$title: String, stationType: $stationType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
@@ -438,10 +414,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryByStationEvent(title: String, stationType: StoryStationType) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :playStoryByStationEvent(), title: String :$title: String, stationType: $stationType"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryByStationEvent(), title: String :$title: String, stationType: $stationType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
@@ -455,7 +428,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openPlayerByNotification(storyName: String) {
-        Logger.d(ANALYTICS_EVENTS, " :openPlayerByNotification(), title :$storyName")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openPlayerByNotification(), title :$storyName")
 
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, storyName)
@@ -467,7 +440,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryErrorEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playStoryErrorEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryErrorEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -482,7 +455,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun registerStoryErrorEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :registerStoryErrorEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :registerStoryErrorEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -497,10 +470,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryScreenTimeEvent(entityId: Long, title: String, screenTimeInMillis: Long) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :playStoryScreenTimeEvent(), title :$title, screenTime = $screenTimeInMillis"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryScreenTimeEvent(), title :$title, screenTime = $screenTimeInMillis")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -515,7 +485,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun userChangedNightMode(mode: String) {
-        Logger.d(ANALYTICS_EVENTS, " :userChangedNightMode(), title :$mode")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :userChangedNightMode(), title :$mode")
 
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, mode)
@@ -527,14 +497,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openListPageEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :openListPageEvent()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openListPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
     }
 
 
     fun bannerClickedEvent(bannerLink: String) {
-        Logger.d(ANALYTICS_EVENTS, " :bannerClickedEvent() , bannerLink is :$bannerLink")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :bannerClickedEvent() , bannerLink is :$bannerLink")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, bannerLink)
         }
@@ -546,24 +516,21 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openListPageErrorEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :openListPageErrorEvent()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openListPageErrorEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE_ERROR)
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE_ERROR)
 
     }
 
     fun openHomePageErrorEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :openHomePageErrorEvent()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openHomePageErrorEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_HOME_PAGE_ERROR)
         sendAdTraceEvent(AD_TRACE_OPEN_HOME_PAGE_ERROR)
 
     }
 
     fun openHomePageScreenTimeEvent(time: String) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :openHomePageScreenTimeEvent(), screenTime = $time"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openHomePageScreenTimeEvent(), screenTime = $time")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, time)
         }
@@ -575,7 +542,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnShare(title: String, entityId: Long) {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnShare(), title : $title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnShare(), title : $title")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
@@ -589,51 +556,51 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun sendMobileNumber() {
-        Logger.d(ANALYTICS_EVENTS, " :sendMobileNumber()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :sendMobileNumber()")
         sendFirebaseEvent(FIREBASE_SEND_MOBILE_NUMBER)
         sendAdTraceEvent(AD_TRACE_SEND_MOBILE_NUMBER)
     }
 
     fun selectChildToLoginEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :selectChildToLoginEvent()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :selectChildToLoginEvent()")
         sendFirebaseEvent(FIREBASE_SELECT_CHILD_TO_LOGIN)
         sendAdTraceEvent(AD_TRACE_SELECT_CHILD_TO_LOGIN)
     }
 
     fun sendOtpCode() {
-        Logger.d(ANALYTICS_EVENTS, " :sendOtpCode()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :sendOtpCode()")
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE)
         sendAdTraceEvent(AD_TRACE_SEND_OTP_CODE)
 
     }
 
     fun getToken() {
-        Logger.d(ANALYTICS_EVENTS, " :getToken()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :getToken()")
         sendFirebaseEvent(FIREBASE_GET_TOKEN)
         sendAdTraceEvent(AD_TRACE_GET_TOKEN)
     }
 
     fun logOut() {
-        Logger.d(ANALYTICS_EVENTS, " :logOut()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :logOut()")
         sendFirebaseEvent(FIREBASE_LOG_OUT)
         sendAdTraceEvent(AD_TRACE_LOG_OUT)
     }
 
     fun openSearchPage() {
-        Logger.d(ANALYTICS_EVENTS, " :openSearchPage()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openSearchPage()")
         sendFirebaseEvent(FIREBASE_OPEN_SEARCH_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_SEARCH_PAGE)
     }
 
     fun clickOnVoiceSearch() {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnVoiceSearch()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnVoiceSearch()")
         sendFirebaseEvent(FIREBASE_CLICK_ON_VOICE_SEARCH)
         sendAdTraceEvent(AD_TRACE_CLICK_ON_VOICE_SEARCH)
     }
 
 
     fun arriveEndOfStoriesListEvent(category: String) {
-        Logger.d(ANALYTICS_EVENTS, " :arriveEndOfStoriesListEvent(), category :$category")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :arriveEndOfStoriesListEvent(), category :$category")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, category)
         }
@@ -645,13 +612,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openLoginFromClickOnFavePagePage() {
-        Logger.d(ANALYTICS_EVENTS, " :openLoginFromClickOnFavePagePage()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openLoginFromClickOnFavePagePage()")
         sendFirebaseEvent(FIREBASE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_LOGIN_FROM_CLICK_ON_FAVE_PAGE)
     }
 
     fun guestOpenLoginPageFromStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :guestOpenLoginPageFromStory(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :guestOpenLoginPageFromStory(), title :$title")
 
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
@@ -666,13 +633,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openFavePage() {
-        Logger.d(ANALYTICS_EVENTS, " :openFavePage()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openFavePage()")
         sendFirebaseEvent(FIREBASE_OPEN_FAVE_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_FAVE_PAGE)
     }
 
     fun sendPlayerWentBackgroundEvent(storyName: String) {
-        Logger.d(ANALYTICS_EVENTS, " :playerWentBackground(), title :$storyName")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :playerWentBackground(), title :$storyName")
 
         val bundle = Bundle()
         bundle.putString(FirebaseAnalytics.Param.ITEM_NAME, storyName)
@@ -684,7 +651,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun addFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {
-        Logger.d(ANALYTICS_EVENTS, " :addFavoriteStory()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :addFavoriteStory()")
 
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -705,7 +672,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun removeFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {
-        Logger.d(ANALYTICS_EVENTS, " :removeFavoriteStory()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :removeFavoriteStory()")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
@@ -724,7 +691,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnMuteUnMuteButtonEvent(muteState: String) {
-        Logger.d(ANALYTICS_EVENTS, " :clickOnMuteUnMuteButtonEvent() , mute state : $muteState")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnMuteUnMuteButtonEvent() , mute state : $muteState")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, muteState)
         }
@@ -736,10 +703,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryEvent(searchWord: String, searchType: String) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
@@ -753,10 +717,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryErrorEvent(searchWord: String, error: String, searchType: String) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :searchStoryErrorEvent(), searchWord :$searchWord, error: $error, searchType: $searchType"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryErrorEvent(), searchWord :$searchWord, error: $error, searchType: $searchType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
@@ -770,10 +731,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryResultEvent(searchWord: String, searchType: String) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :searchStoryResultEvent(), searchWord :$searchWord , searchType: $searchType"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryResultEvent(), searchWord :$searchWord , searchType: $searchType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
@@ -787,10 +745,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryResultByZeroValueEvent(searchWord: String, searchType: String) {
-        Logger.d(
-            ANALYTICS_EVENTS,
-            " :searchStoryResultByZeroValueEvent(), searchWord :$searchWord, searchType: $searchType"
-        )
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryResultByZeroValueEvent(), searchWord :$searchWord, searchType: $searchType")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
             putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
@@ -804,7 +759,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun userChangedStorySliderEvent(ssoId: String, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :userChangedStorySlider(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :userChangedStorySlider(), title :$title")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -820,7 +775,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
     fun storyEndedEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :storyEndedEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :storyEndedEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -834,7 +789,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun selectCategoryEvent(category: String) {
-        Logger.d(ANALYTICS_EVENTS, " :selectCategoryEvent(), category :$category")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :selectCategoryEvent(), category :$category")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, category)
         }
@@ -846,7 +801,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun selectSubCategoryEvent(subCategory: String) {
-        Logger.d(ANALYTICS_EVENTS, " :selectSubCategoryEvent(), subCategory :$subCategory")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :selectSubCategoryEvent(), subCategory :$subCategory")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, subCategory)
         }
@@ -858,25 +813,25 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openDownloadPageEvent() {
-        Logger.d(ANALYTICS_EVENTS, " :openDownloadPageEvent()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :openDownloadPageEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_DOWNLOAD_PAGE)
         sendAdTraceEvent(AD_TRACE_OPEN_DOWNLOAD_PAGE)
     }
 
     fun showStoryText() {
-        Logger.d(ANALYTICS_EVENTS, " :showStoryText()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :showStoryText()")
         sendFirebaseEvent(FIREBASE_SHOW_STORY_TEXT)
         sendAdTraceEvent(AD_TRACE_SHOW_STORY_TEXT)
     }
 
     fun showStoryInfo() {
-        Logger.d(ANALYTICS_EVENTS, " :showStoryInfo()")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :showStoryInfo()")
         sendFirebaseEvent(FIREBASE_SHOW_STORY_INFO)
         sendAdTraceEvent(AD_TRACE_SHOW_STORY_INFO)
     }
 
     fun startDownloadStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :startDownloadStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :startDownloadStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -890,7 +845,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :deleteDownloadStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :deleteDownloadStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -904,7 +859,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun pauseDownloadedStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :pauseDownloadedStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :pauseDownloadedStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -918,7 +873,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun resumeDownloadedStoryEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :resumeDownloadedStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :resumeDownloadedStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -932,7 +887,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun downloadStoryErrorEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :downloadStoryErrorEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :downloadStoryErrorEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -946,7 +901,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun downloadStoryDoneEvent(entityId: Long, title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :downloadStoryDoneEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :downloadStoryDoneEvent(), title :$title")
         val bundle = Bundle().apply {
             putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
@@ -983,7 +938,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         val startTime = getSession(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION) ?: return
         val durationSec = (System.currentTimeMillis() - startTime)/1000
 
-        Logger.d(ANALYTICS_EVENTS, " :fromEnterToFirstPlayDurationEvent(), duration :$durationSec")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :fromEnterToFirstPlayDurationEvent(), duration :$durationSec")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, durationSec.toString())
         }
@@ -995,7 +950,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun userRegisterDurationEvent(duration: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :userRegisterDurationEvent(), duration :$duration")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :userRegisterDurationEvent(), duration :$duration")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
         }
@@ -1007,7 +962,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun storyRegisterDurationEvent(duration: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :storyRegisterDurationEvent(), duration :$duration")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :storyRegisterDurationEvent(), duration :$duration")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
         }
@@ -1019,7 +974,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun storyPreparationDurationEvent(duration: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :storyPreparationDurationEvent(), duration :$duration")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :storyPreparationDurationEvent(), duration :$duration")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
         }
@@ -1031,7 +986,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun storyDownloadDurationEvent(duration: Int) {
-        Logger.d(ANALYTICS_EVENTS, " :storyDownloadDurationEvent(), duration :$duration")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :storyDownloadDurationEvent(), duration :$duration")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
         }
@@ -1043,7 +998,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun rateStoryEvent(title: String) {
-        Logger.d(ANALYTICS_EVENTS, " :rateStoryEvent(), title :$title")
+        AppLog.d("${ANALYTICS_EVENTS} =>>  :rateStoryEvent(), title :$title")
         val bundle = Bundle().apply {
             putString(FirebaseAnalytics.Param.ITEM_NAME, title)
         }

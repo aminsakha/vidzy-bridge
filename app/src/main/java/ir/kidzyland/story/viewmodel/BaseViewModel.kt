@@ -21,6 +21,7 @@ open class BaseViewModel() : ViewModel() {
     var notLoggedIn = MutableLiveData<Boolean>()
     var errorEvent = MutableLiveData<ErrorEvent>()
     var messageEvent = MutableLiveData<MessageEvent>()
+    val closeActivity = MutableLiveData<Boolean>()
 
     var isNightMode = MutableLiveData<Boolean>()
 
@@ -46,6 +47,9 @@ open class BaseViewModel() : ViewModel() {
         } ?: kotlin.run { return true }
     }
 
+    fun closeActivity() {
+        closeActivity.value = true
+    }
 
     fun handleError(error: Error) {
         stopLoading()

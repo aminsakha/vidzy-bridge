@@ -11,9 +11,6 @@ class ProfileRepositoryUseCase @Inject constructor(private val profileRepository
 
     fun isLoggedIn() = profileRepository.isLoggedIn()
 
-    fun getUserProfile(updateFromServer: Boolean = false) =
-        profileRepository.getProfile(updateFromServer)
-
     suspend fun logout() = profileRepository.logout()
 
     fun isMusicMute(): Boolean = profileRepository.isMusicMute()

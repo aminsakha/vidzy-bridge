@@ -11,16 +11,16 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.getListsGridSize
@@ -142,7 +142,7 @@ class FavouritesActivity : BaseActivity() {
         }
 
         viewModel.unFavSuccess.observe(this) {
-            Logger.d(ProfileActivity.SECTION_FAVOURITES, "unfav success, sending result")
+            AppLog.d("${ProfileActivity.SECTION_FAVOURITES} =>> unfav success, sending result")
             setResult(
                 RESULT_OK,
                 Intent().apply {
@@ -232,7 +232,7 @@ class FavouritesActivity : BaseActivity() {
     private fun clickOnRemoveFavouriteStory(storyModel: StoryModel) {
         DialogManager.showConfirmationDialogNewDesign(
             this,
-            getString(R.string.delete_story),
+            message = getString(R.string.delete_story),
             onPositive = {
                 viewModel.unFaveStory(storyModel)
             },

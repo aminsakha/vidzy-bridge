@@ -17,11 +17,11 @@ import com.tonyodev.fetch2.Status
 import com.tonyodev.fetch2core.DownloadBlock
 import com.tonyodev.fetch2core.Extras
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
-import ir.kidzyland.story.BuildConfig
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
@@ -32,6 +32,7 @@ import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAU
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_RESUME
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_START
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_STORY_MODEL_KEY
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.getParcelableCompat
 import ir.kidzyland.story.view.utils.extension.startDownloadService
 import ir.kidzyland.story.view.widget.Toaster
@@ -41,6 +42,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.random.Random
 
@@ -104,7 +106,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
     override fun onCreate() {
         super.onCreate()
-        Logger.d(DOWNLOAD_TAG, "onCreate called")
+        AppLog.d("${DOWNLOAD_TAG} =>> onCreate called")
 
         fetch.addListener(this)
 
@@ -114,7 +116,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 type = NotificationType.DOWNLOAD,
                 Random.nextLong(),
                 title = getString(R.string.foreground_is_downloading),
-                message = getString(R.string.foreground_is_downloading), null, null, -1
+                message = getString(R.string.foreground_is_downloading), null, null
             ), ongoing = true
         )
 
@@ -123,9 +125,12 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Logger.d(
-            DOWNLOAD_TAG,
-            "onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}"
+        AppLog.d(
+            "${DOWNLOAD_TAG} =>> onStartCommand is called  , command is :  ${
+                intent?.getStringExtra(
+                    DOWNLOAD_COMMAND_KEY
+                )
+            }"
         )
 
         handleServiceOnStartCommand(intent)
@@ -134,13 +139,13 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     override fun onBind(intent: Intent?): IBinder? {
-        Logger.d(DOWNLOAD_TAG, "onBind is called ")
+        AppLog.d("${DOWNLOAD_TAG} =>> onBind is called ")
         return null
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        Logger.d(DOWNLOAD_TAG, "onDestroy is called ")
+        AppLog.d("${DOWNLOAD_TAG} =>> onDestroy is called ")
         handleOnDestroyService()
     }
 
@@ -170,9 +175,9 @@ class DownloadForegroundService : Service(), FetchListener {
         //check is there another downloading story or not , if exist pause this request
         checkActiveDownloadIds { downloadIds ->
             fetch.enqueue(request, {
-                Logger.d(DOWNLOAD_TAG, "Request enqueued: ${request.id}")
+                AppLog.d("${DOWNLOAD_TAG} =>> Request enqueued: ${request.id}")
             }) { error ->
-                Logger.d(DOWNLOAD_TAG, "Error: ${error.throwable?.message}")
+                AppLog.d("${DOWNLOAD_TAG} =>> Error: ${error.throwable?.message}")
                 stopDownloadService(withError = true)
             }
 
@@ -190,7 +195,7 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun buildDownloadRequest(storyModel: StoryModel): Request {
-        val url = BuildConfig.STORY_BASE_URL + storyModel.audioFile
+        val url = RuntimeConfig.env.fileBaseUrl + storyModel.audioFile
         val filePath = "${applicationContext.filesDir}/${storyModel.audioFile}"
 
         return Request(url, filePath).apply {
@@ -209,7 +214,12 @@ class DownloadForegroundService : Service(), FetchListener {
                 )
             )
             addHeader("Authorization", "Bearer ${downloadRepositoryUseCase.getToken()}")
-            Log.d("buildDownloadRequest", "buildDownloadRequest: ${downloadRepositoryUseCase.getToken()}")
+            addHeader("App-Version", BuildConfig.VERSION_NAME)
+            addHeader("Origin", "Android App")
+            Log.d(
+                "buildDownloadRequest",
+                "buildDownloadRequest: ${downloadRepositoryUseCase.getToken()}"
+            )
         }
     }
 
@@ -251,7 +261,7 @@ class DownloadForegroundService : Service(), FetchListener {
                     storyModel.entityId
                 )) {
                 is Result.Success<*> -> {
-                    Logger.d(DOWNLOAD_TAG, "downloadRequest success")
+                    AppLog.d("${DOWNLOAD_TAG} =>> downloadRequest success")
                     if (hasError) {
                         delay(1500)
                         startDownloadStory(applicationContext, storyModel)
@@ -262,8 +272,8 @@ class DownloadForegroundService : Service(), FetchListener {
                 }
 
                 is Result.Error -> {
-                    Logger.d(DOWNLOAD_TAG, "downloadRequest failed")
-                    stopDownloadService(true)
+                    AppLog.d("${DOWNLOAD_TAG} =>> downloadRequest failed")
+                    withContext(Dispatchers.Main) { stopDownloadService(true) }
                 }
             }
         }
@@ -277,7 +287,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 title = getString(R.string.foreground_download_error),
                 message = "",
                 null,
-                null, -1
+                null
             ), ongoing = false
         )
 
@@ -291,7 +301,7 @@ class DownloadForegroundService : Service(), FetchListener {
             downloadStoryErrorEvent(it)
         }
 
-        Logger.d(DOWNLOAD_TAG, "Error handled: ${error.throwable?.javaClass?.simpleName}")
+        AppLog.d("${DOWNLOAD_TAG} =>> Error handled: ${error.throwable?.javaClass?.simpleName}")
 
         val response = error.httpResponse
 
@@ -332,8 +342,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 title = getString(R.string.download_complete),
                 message = download.tag ?: "",
                 null,
-                null,
-                -1
+                null
             ), ongoing = false
         )
 
@@ -374,7 +383,7 @@ class DownloadForegroundService : Service(), FetchListener {
                         speed
                     ),
                     null,
-                    null, -1
+                    null
                 ), progress, ongoing = true
             )
 
@@ -391,21 +400,21 @@ class DownloadForegroundService : Service(), FetchListener {
      * download listener callbacks
      */
     override fun onAdded(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onAdded , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onAdded , state : ${download.status}")
 
     }
 
     override fun onCancelled(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onCancelled  , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onCancelled  , state : ${download.status}")
     }
 
     override fun onCompleted(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onCompleted, state: ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onCompleted, state: ${download.status}")
         handleOnCompletedDownload(download)
     }
 
     override fun onDeleted(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onDeleted  , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onDeleted  , state : ${download.status}")
     }
 
     override fun onDownloadBlockUpdated(
@@ -413,20 +422,17 @@ class DownloadForegroundService : Service(), FetchListener {
         downloadBlock: DownloadBlock,
         totalBlocks: Int
     ) {
-        Logger.d(DOWNLOAD_TAG, "onDownloadBlockUpdated  , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onDownloadBlockUpdated  , state : ${download.status}")
     }
 
     override fun onError(download: Download, error: Error, throwable: Throwable?) {
-        Logger.d(
-            DOWNLOAD_TAG,
-            "onError ${throwable?.message}, errorResponse: ${error.httpResponse?.errorResponse}, code: ${error.httpResponse?.code}"
-        )
+        AppLog.d("${DOWNLOAD_TAG} =>> onError ${throwable?.message}, errorResponse: ${error.httpResponse?.errorResponse}, code: ${error.httpResponse?.code}")
 
         handleOnErrorDownload(error)
     }
 
     override fun onPaused(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onPaused  , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onPaused  , state : ${download.status}")
 
         checkActiveDownloadIds { downloadIds ->
             if (downloadIds.isNotEmpty()) {
@@ -442,25 +448,22 @@ class DownloadForegroundService : Service(), FetchListener {
         etaInMilliSeconds: Long,
         downloadedBytesPerSecond: Long
     ) {
-        Logger.d(
-            DOWNLOAD_TAG,
-            "onProgress : ${download.progress} , $downloadedBytesPerSecond , name : ${download.tag} , total :  ${download.total} , downloaded  : ${download.downloaded}"
-        )
+        AppLog.d("${DOWNLOAD_TAG} =>> onProgress : ${download.progress} , $downloadedBytesPerSecond , name : ${download.tag} , total :  ${download.total} , downloaded  : ${download.downloaded}")
 
         handleOnProgressDownload(download, downloadedBytesPerSecond)
 
     }
 
     override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d(DOWNLOAD_TAG, "onQueued  , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onQueued  , state : ${download.status}")
     }
 
     override fun onRemoved(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onRemoved   , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onRemoved   , state : ${download.status}")
     }
 
     override fun onResumed(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onResumed   , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onResumed   , state : ${download.status}")
     }
 
     override fun onStarted(
@@ -468,12 +471,12 @@ class DownloadForegroundService : Service(), FetchListener {
         downloadBlocks: List<DownloadBlock>,
         totalBlocks: Int
     ) {
-        Logger.d(DOWNLOAD_TAG, "onStarted  , state : ${download.status}")
+        AppLog.d("${DOWNLOAD_TAG} =>> onStarted  , state : ${download.status}")
         Toaster.message(applicationContext, getString(R.string.single_download_is_started))
     }
 
     override fun onWaitingNetwork(download: Download) {
-        Logger.d(DOWNLOAD_TAG, "onWaitingNetwork")
+        AppLog.d("${DOWNLOAD_TAG} =>> onWaitingNetwork")
     }
 
 

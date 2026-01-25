@@ -18,6 +18,8 @@ interface IAuthRepository {
 
     suspend fun requestOTPForParent(mobileNumber: String): Result<Int>
 
+    suspend fun loginUserWithManualRefreshToken(refreshToken: String):Result<String>
+
     suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<Unit>
 
     suspend fun loginAuthorizedChild(
@@ -25,6 +27,6 @@ interface IAuthRepository {
         deviceId: String,
     ): Result<Unit>
 
-    suspend fun getAuthorizedChildren(isLoginProcess: Boolean): Result<List<User>>
+    suspend fun getAuthorizedChildren(): Result<List<User>>
 
 }

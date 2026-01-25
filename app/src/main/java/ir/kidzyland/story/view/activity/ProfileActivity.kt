@@ -15,7 +15,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
@@ -66,9 +66,6 @@ class ProfileActivity : BaseActivity() {
         resources.getInteger(R.integer.profile_row_item_count)
     }
 
-
-    private var authorizedChildrenHolderIsClosed: Boolean = true
-
     private lateinit var downloadsLauncher: ActivityResultLauncher<Intent>
     private lateinit var favouritesLauncher: ActivityResultLauncher<Intent>
 
@@ -90,7 +87,7 @@ class ProfileActivity : BaseActivity() {
                 ) {
                     val section =
                         result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_DOWNLOADS
-                    Logger.d(SECTION_DOWNLOADS, "result received, refreshing $section")
+                    AppLog.d("${SECTION_DOWNLOADS} =>> result received, refreshing $section")
                     handleRefreshForSection(section)
                 }
             }
@@ -102,7 +99,7 @@ class ProfileActivity : BaseActivity() {
                 ) {
                     val section =
                         result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_FAVOURITES
-                    Logger.d(SECTION_FAVOURITES, "result received, refreshing $section")
+                    AppLog.d("${SECTION_FAVOURITES} =>> result received, refreshing $section")
                     handleRefreshForSection(section)
                 }
             }
@@ -161,14 +158,14 @@ class ProfileActivity : BaseActivity() {
 
     private fun showConfirmLogoutDialog() {
         DialogManager.showConfirmationDialogNewDesign(
-            this,
-            getString(R.string.dialog_logout_message),
+            context = this,
+            message = getString(R.string.dialog_logout_message),
             onPositive = {
                 viewModel.logout()
             }, onNegative = {
                 // just dismiss dialog, do nothing
             },
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }
@@ -305,12 +302,16 @@ class ProfileActivity : BaseActivity() {
                 }
 
                 UiState.Loading -> {
-                    binding.mainRoot.gone()
-                    showLoadingDialog()
+                    if (!hasFavouritesData()) {
+                        binding.mainRoot.gone()
+                        showLoadingDialog()
+                    }
                 }
 
                 UiState.NotLoading -> {
-                    binding.mainRoot.show()
+                    if (!hasFavouritesData()) {
+                        binding.mainRoot.show()
+                    }
                     hideLoadingDialog()
                 }
             }
@@ -338,12 +339,16 @@ class ProfileActivity : BaseActivity() {
                 }
 
                 UiState.Loading -> {
-                    binding.mainRoot.gone()
-                    showLoadingDialog()
+                    if (!hasDownloadsData()) {
+                        binding.mainRoot.gone()
+                        showLoadingDialog()
+                    }
                 }
 
                 UiState.NotLoading -> {
-                    binding.mainRoot.show()
+                    if (!hasDownloadsData()) {
+                        binding.mainRoot.show()
+                    }
                     hideLoadingDialog()
                 }
 
@@ -370,30 +375,35 @@ class ProfileActivity : BaseActivity() {
      */
 
     private fun handleMoreChildrenViewState() = with(binding) {
-        if (!authorizedChildrenHolderIsClosed) {
-            authorizedChildrenHolderIsClosed = true
-            emptyChildrenTextView.animate()
-                .alpha(0f)
-                .setDuration(500)
-                .withEndAction {
-                    emptyChildrenTextView.text = ""
-                    emptyChildrenTextView.gone()
-                    moreChildrenIcon.rotation = 0f
-                }
+        if (!viewModel.isChildrenHolderClose()) {
+            viewModel.setChildrenHolderState(shouldClose = true)
+            return@with
+        }
 
-            childrenListRecyclerview.animate()
-                .alpha(0f)
-                .setDuration(500)
-                .withEndAction {
-                    childrenListRecyclerview.children.forEach { item -> item.gone() }
-                    childrenListRecyclerview.gone()
-                    moreChildrenIcon.rotation = 0f
-                }
-        } else {
-            authorizedChildrenHolderIsClosed = false
-            childrenListRecyclerview.children.forEach { item -> item.show() }
-            moreChildrenIcon.rotation = 180f
-            viewModel.getAuthorizedChildren()
+        viewModel.getAuthorizedChildren()
+        viewModel.authorizedChildrenHolderIsClosed.observe(this@ProfileActivity) {
+            if (it) {
+                emptyChildrenTextView.animate()
+                    .alpha(0f)
+                    .setDuration(500)
+                    .withEndAction {
+                        emptyChildrenTextView.text = ""
+                        emptyChildrenTextView.gone()
+                        moreChildrenIcon.rotation = 180f
+                    }
+
+                childrenListRecyclerview.animate()
+                    .alpha(0f)
+                    .setDuration(500)
+                    .withEndAction {
+                        childrenListRecyclerview.children.forEach { item -> item.gone() }
+                        childrenListRecyclerview.gone()
+                        moreChildrenIcon.rotation = 180f
+                    }
+            } else {
+                childrenListRecyclerview.children.forEach { item -> item.show() }
+                moreChildrenIcon.rotation = 0f
+            }
         }
     }
 
@@ -450,7 +460,7 @@ class ProfileActivity : BaseActivity() {
 
     private fun showSwitchAccountDialog(ssoId: Long, childName: String) {
         DialogManager.showConfirmationDialogNewDesign(
-            this,
+            context = this,
             message = getString(R.string.profile_activity_switch_confirm, childName),
             onNegative = {},
             onPositive = {
@@ -509,7 +519,9 @@ class ProfileActivity : BaseActivity() {
         val layoutManager =
             LinearLayoutManager(this@ProfileActivity, LinearLayoutManager.HORIZONTAL, true)
         favouritesRecyclerView.layoutManager = layoutManager
-        favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
+        favouritesRecyclerView.itemAnimator = DefaultItemAnimator().apply {
+            supportsChangeAnimations = false
+        }
         favouritesRecyclerView.setHasFixedSize(true)
         favouritesRecyclerView.post {
 
@@ -540,6 +552,7 @@ class ProfileActivity : BaseActivity() {
         favouritesTryAgainGroup.gone()
 
         if (stories.isEmpty()) {
+            (favouritesRecyclerView.adapter as? ProfileGridFavListAdapter)?.clear()
             moreFavouritesIcon.gone()
             moreFavouritesTextView.gone()
             favouritesRecyclerView.fade()
@@ -576,6 +589,12 @@ class ProfileActivity : BaseActivity() {
         if ((binding.favouritesRecyclerView.adapter as ProfileGridFavListAdapter).allItems.isEmpty())
             handleFavouritesData(arrayListOf())
     }
+
+    private fun hasFavouritesData(): Boolean =
+        (binding.favouritesRecyclerView.adapter as? ProfileGridFavListAdapter)?.allItems?.isNotEmpty() == true
+
+    private fun hasDownloadsData(): Boolean =
+        (binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.getStories()?.isNotEmpty() == true
 
 
     /**
@@ -614,13 +633,13 @@ class ProfileActivity : BaseActivity() {
         onDeleteConfirmed: () -> Unit = { viewModel.deleteDownloadedStory(story) }
     ) {
         DialogManager.showConfirmationDialogNewDesign(
-            this@ProfileActivity,
-            resources.getString(R.string.delete_story),
+            context = this@ProfileActivity,
+            message = resources.getString(R.string.delete_story),
             onPositive = {
                 onDeleteConfirmed()
             },
             onNegative = {},
-            true,
+            closeDialogWhenClickOutside = true,
             nightMode = viewModel.isNightMode()
         )
     }
@@ -632,6 +651,9 @@ class ProfileActivity : BaseActivity() {
     private fun handleDownloadsData(stories: MutableList<StoryModel>) = with(binding) {
         if (stories.isEmpty()) {
             // Handle empty state
+            (downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.replaceItems(
+                emptyList()
+            )
             showEmptyDownloadsState()
             return@with
         }
@@ -643,23 +665,13 @@ class ProfileActivity : BaseActivity() {
             moreDownloadsGroup.show()
         }
 
+        if (downloadsRecyclerView.layoutManager == null) {
+            initDownloadsRecyclerView()
+        }
 
-        initDownloadsRecyclerView(stories)
-
-    }
-
-    private fun initDownloadsRecyclerView(stories: MutableList<StoryModel>) = with(binding) {
-        val layoutManager =
-            LinearLayoutManager(this@ProfileActivity, LinearLayoutManager.HORIZONTAL, true)
-        downloadsRecyclerView.layoutManager = layoutManager
-        downloadsRecyclerView.itemAnimator = DefaultItemAnimator()
-        downloadsRecyclerView.setHasFixedSize(true)
-
-        downloadsRecyclerView.post {
-            val itemWidth =
-                (binding.downloadsRecyclerView.width - rowItemCount * 2 * resources.getDimensionPixelOffset(
-                    R.dimen.margin_padding_small
-                )) / rowItemCount
+        downloadsRecyclerView.adapter?.let {
+            (it as ProfileDownloadedStoriesAdapter).replaceItems(stories)
+        } ?: run {
             downloadsRecyclerView.adapter =
                 ProfileDownloadedStoriesAdapter(
                     objects = stories, onClick = { story ->
@@ -680,6 +692,17 @@ class ProfileActivity : BaseActivity() {
                     }, totalSlots = rowItemCount
                 )
         }
+
+    }
+
+    private fun initDownloadsRecyclerView() = with(binding) {
+        val layoutManager =
+            LinearLayoutManager(this@ProfileActivity, LinearLayoutManager.HORIZONTAL, true)
+        downloadsRecyclerView.layoutManager = layoutManager
+        downloadsRecyclerView.itemAnimator = DefaultItemAnimator().apply {
+            supportsChangeAnimations = false
+        }
+        downloadsRecyclerView.setHasFixedSize(true)
     }
 
     private fun showEmptyDownloadsState() = with(binding) {

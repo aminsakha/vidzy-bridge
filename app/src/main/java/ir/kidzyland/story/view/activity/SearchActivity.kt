@@ -9,7 +9,6 @@ import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.KeyEvent
-import android.view.ViewOutlineProvider
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
@@ -19,8 +18,6 @@ import androidx.paging.LoadState
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import eightbitlab.com.blurview.RenderScriptBlur
-import ir.kidzy.logger.Logger
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
@@ -30,8 +27,6 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hideKeyboard
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.SearchViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -68,9 +63,6 @@ class SearchActivity : BaseActivity() {
     }
 
     private fun initViews() = with(binding) {
-
-        initBlurView()
-
         // search list
         initSearchedListLayout()
 
@@ -109,16 +101,6 @@ class SearchActivity : BaseActivity() {
                 return false
             }
         })
-    }
-
-    private fun initBlurView() = with(binding){
-        blurView.outlineProvider = ViewOutlineProvider.BACKGROUND
-        blurView.clipToOutline = true
-        blurView.setupWith(searchParent)
-            .setBlurAlgorithm(RenderScriptBlur(this@SearchActivity))
-            .setBlurRadius(4f)
-            .setBlurEnabled(true)
-            .setBlurAutoUpdate(true)
     }
 
     private fun handleClickOnSearchButton() = with(binding) {
@@ -182,14 +164,11 @@ class SearchActivity : BaseActivity() {
             setHasFixedSize(true)
         }
 
-
         lifecycleScope.launch {
             viewModel.allStoriesPaging.collectLatest { data ->
                 adapter.submitData(data)
             }
         }
-
-
     }
 
     private fun getActivityStationType() =

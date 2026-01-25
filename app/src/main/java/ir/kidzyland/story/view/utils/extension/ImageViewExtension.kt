@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.utils.extension
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.View
@@ -20,11 +21,16 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
+import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.story.App
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
@@ -50,16 +56,16 @@ fun getImageSizeBaseOnDensity(context: Context): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size = ${App.imageSize}"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size = ${App.imageSize}"
 }
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
 }
 
 
 fun createThumbNailUrlFromHash(imageHsh: String?): String {
-    return BuildConfig.IMAGE_BASE_URL + imageHsh + "?size=LARGE"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
 }
 
 
@@ -77,6 +83,63 @@ fun ImageView.loadImage(hash: String?) {
         //.placeholder(R.drawable.ic_story_placeholder)
         .into(this)
 
+}
+
+fun loadImageBitmap(
+    context: Context,
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
+    onResourceReady: (Bitmap) -> Unit
+) {
+    Glide
+        .with(context)
+        .asBitmap()
+        .load(createImageUrlFromHash(hash))
+        .centerCrop()
+        .placeholder(placeholder)
+        .into(object : CustomTarget<Bitmap>() {
+            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+                onResourceReady(resource)
+            }
+
+            override fun onLoadCleared(placeholder: Drawable?) = Unit
+        })
+
+}
+
+suspend fun loadBitmap(
+    context: Context,
+    hash: String?,
+    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
+): Bitmap = suspendCancellableCoroutine { cont ->
+    val target = Glide.with(context)
+        .asBitmap()
+        .load(createImageUrlFromHash(hash))
+        .centerCrop()
+        .placeholder(placeholder)
+        .into(object : CustomTarget<Bitmap>() {
+            override fun onResourceReady(
+                resource: Bitmap,
+                transition: Transition<in Bitmap>?
+            ) {
+                if (cont.isActive) cont.resume(resource)
+            }
+
+            override fun onLoadFailed(errorDrawable: Drawable?) {
+                if (cont.isActive)
+                    cont.resumeWithException(
+                        IllegalStateException("Glide load failed")
+                    )
+            }
+
+            override fun onLoadCleared(placeholder: Drawable?) {
+                // Called when cancelled
+            }
+        })
+
+    cont.invokeOnCancellation {
+        Glide.with(context).clear(target)
+    }
 }
 
 // Function to smoothly change the image resource with animation
@@ -333,6 +396,7 @@ fun ImageView.loadCircleImage(
     hash: String?,
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder
 ) {
+    //todo we should care about if the image is http or not
     Glide
         .with(context)
         .load(hash)

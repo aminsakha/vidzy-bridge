@@ -69,7 +69,6 @@ data class CustomFields(
     @SerializedName("displayMode") val displayMode: CustomFieldItem?,
     @SerializedName("audioTitle") val audioTitle: CustomFieldItem?,
     @SerializedName("audioFile") val audioFile: CustomFieldItem?,
-    @SerializedName("freeDownloadLimitCount") val freeDownloadLimitCount: CustomFieldItem?,
     @SerializedName("aboutStory") val aboutStory: CustomFieldItem?,
     @SerializedName("author") val author: CustomFieldItem?,
     @SerializedName("translator") val translator: CustomFieldItem?,

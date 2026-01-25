@@ -4,24 +4,17 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.util.Log
 import android.util.TypedValue
 import android.view.View
-import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.animation.AccelerateDecelerateInterpolator
-import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
-import eightbitlab.com.blurview.BlurView
-import eightbitlab.com.blurview.RenderEffectBlur
-import eightbitlab.com.blurview.RenderEffectPrecision
-import eightbitlab.com.blurview.RenderScriptBlur
 import ir.kidzyland.story.util.MusicManager
 
 fun View.show() {
@@ -41,6 +34,19 @@ fun View.hide() {
 fun View.gone() {
     try {
         this.visibility = View.GONE
+    } catch (e: Exception) {
+    }
+}
+
+fun View.visibleOrInvisible(isVisible: Boolean) {
+    try {
+        this.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
+    } catch (e: Exception) {
+    }
+}
+fun View.visibleOrGone(isVisible: Boolean) {
+    try {
+        this.visibility = if (isVisible) View.VISIBLE else View.GONE
     } catch (e: Exception) {
     }
 }
@@ -118,47 +124,12 @@ fun View.setStoryClickListener(onClick: () -> Unit) {
             scaleDown.start()
         } catch (e: Exception) {
             e.printStackTrace()
+            Log.e("AppLog", "setStoryClickListener failed", e)
         }
     }
-}
-
-fun HorizontalScrollView.scrollToRight() {
-    val lastChild = getChildAt(childCount - 1)
-    val right = lastChild.right + paddingRight
-    val animator = ObjectAnimator.ofInt(this, "scrollX", right)
-    animator.duration = 10000
-    animator.startDelay = 1000
-    animator.start()
 }
 
 @BindingAdapter("selectable")
 fun TextView.bindSelectable(selectable: Boolean) {
     isSelected = selectable
-}
-
-/**
- * BlurView
- */
-
-fun BlurView.applyBlur(
-    context: Context,
-    rootView: ViewGroup,
-    radius: Float = 20f,
-    autoUpdate: Boolean = true,
-    precision: RenderEffectPrecision = RenderEffectPrecision.DOWNSCALED
-) {
-    outlineProvider = ViewOutlineProvider.BACKGROUND
-    clipToOutline = true
-
-    val blurAlgorithm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        RenderEffectBlur(this, precision)
-    } else {
-        @Suppress("DEPRECATION")
-        RenderScriptBlur(context)
-    }
-
-    setupWith(rootView)
-        .setBlurAlgorithm(blurAlgorithm)
-        .setBlurRadius(radius)
-        .setBlurAutoUpdate(autoUpdate)
 }
