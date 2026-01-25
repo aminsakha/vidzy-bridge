@@ -249,6 +249,7 @@
     <string name="challenge_empty_list_text">متاسفانه چالشی پیدا نشد!</string>
     <string name="challenge_file_size_error_text">اندازه فایلی که انتخاب کردی از حد مجاز بیشتره</string>
     <string name="challenge_open_file_error_text">متاسفانه امکان باز کردن فایل وجود نداره</string>
+    <string name="challenge_submit_answer_warning_text">بعد از ارسال نهایی پاسخ‌ها امکان ویرایش وجود ندارد</string>
 
     <!--media playback-->
     <string name="media_playback_artist_tittle">قصه‌های صوتی پرنده</string>

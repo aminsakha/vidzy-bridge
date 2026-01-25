@@ -103,7 +103,6 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBeforeQuestion"
         style="@style/Button.Primary"
-        android:layout_height="50dp"
         android:layout_width="0dp"
         android:layout_marginEnd="@dimen/margin_padding_normal"
         android:textSize="@dimen/text_size_xxNormal"
@@ -130,7 +129,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/margin_padding_xTiny"
-        android:text="بعد از ارسال نهایی پاسخ‌ها امکان ویرایش وجود ندارد"
+        android:text="@string/challenge_submit_answer_warning_text"
         app:layout_constraintBottom_toBottomOf="@id/imgRegisterAnswerWarning"
         app:layout_constraintEnd_toStartOf="@id/imgRegisterAnswerWarning"
         app:layout_constraintTop_toTopOf="@+id/imgRegisterAnswerWarning" />
