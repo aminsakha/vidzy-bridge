@@ -1,17 +1,11 @@
 package ir.kidzyland.story.view.activity
 
-import android.content.*
 import android.Manifest
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
+import android.app.Service
+import android.content.*
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.Handler
-import android.support.v4.media.MediaBrowserCompat
-import android.support.v4.media.session.MediaControllerCompat
+import android.os.*
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -21,28 +15,20 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
 import ir.kidzyland.story.model.*
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
-import ir.kidzyland.story.util.services.MediaPlaybackConstants.EXTRA_ENTITY_ID
-import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.dialog.DialogManager.showLoadingDialog
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_EDIT_PROFILE
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_FAV_LIST
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
@@ -53,7 +39,6 @@ import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.launch
 
 
@@ -210,7 +195,6 @@ class HomeActivity : BaseActivity() {
             viewModel.updateMusicSettingWithPlayer()
 
         viewModel.getProfile()
-        loadData()
         viewModel.checkForUpdate()
         viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
@@ -248,16 +232,6 @@ class HomeActivity : BaseActivity() {
 
         userAvatarParent.setStoryClickListener {
             onProfileClickHandler()
-            AppLog.d("user login clicked $applicationContext")
-            AppLog.e("user error")
-            if (viewModel.isUserLoggedIn())
-                ProfileActivity.showProfile(this@HomeActivity)
-            else
-                showLoginActivity(
-                    true,
-                    notLoginText = getString(R.string.error_not_login_profile)
-                )
-
         }
 
         // category list
@@ -276,6 +250,16 @@ class HomeActivity : BaseActivity() {
             })
 
         setUpNightModeButton(viewModel.getNightModeState())
+    }
+
+    private fun onProfileClickHandler() {
+        if (viewModel.isUserLoggedIn())
+            ProfileActivity.showProfile(this@HomeActivity)
+        else
+            showLoginActivity(
+                true,
+                notLoginText = getString(R.string.error_not_login_profile)
+            )
     }
 
     private fun initObservers() {
@@ -402,13 +386,13 @@ class HomeActivity : BaseActivity() {
 
     private fun handleSliderAction(index: Int) {
         val banner = viewModel.getSelectedSlider(index)
-            ?: return Logger.e("HomeActivity -> No banner found for index: $index")
+            ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
 
         val link = banner.link?.trim()
-            ?: return Logger.e("HomeActivity -> Invalid banner link for index: $index")
+            ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
 
         if (link.isBlank())
-            return Logger.e("HomeActivity -> Blank banner link for index: $index")
+            return AppLog.e("HomeActivity -> Blank banner link for index: $index")
 
         viewModel.sendBannerClickedEvent(link)
 
@@ -423,7 +407,7 @@ class HomeActivity : BaseActivity() {
         try {
             handleDeepLink(link.toUri())
         } catch (e: Exception) {
-            Logger.e("HomeActivity -> Unable to handle deep link: ${e.message}")
+            AppLog.e("HomeActivity -> Unable to handle deep link: ${e.message}")
         }
     }
 
