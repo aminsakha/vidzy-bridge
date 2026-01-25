@@ -6,9 +6,9 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
-import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.component.model.toSliderModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel

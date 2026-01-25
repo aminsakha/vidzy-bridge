@@ -14,11 +14,11 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.RateRepositoryUseCase
-import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
-import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
+import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
@@ -28,7 +28,7 @@ class CollectionViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val eventManager: EventManager,
-    private val rateRepositoryUseCase: RateRepositoryUseCase,
+    private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
 ) : BaseViewModel() {
@@ -260,7 +260,7 @@ class CollectionViewModel @Inject constructor(
 
     private fun isUserAllowedToRate() {
         viewModelScope.launch {
-            when (val result = rateRepositoryUseCase(BuildConfig.FLAVOR)) {
+            when (val result = isUserAllowedToRateUseCase(BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     showRateDialog.value = result.data
                 }

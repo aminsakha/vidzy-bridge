@@ -4,6 +4,7 @@ import ir.vidzy.data.source.GeneralDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.repository.IGeneralRepository
+import java.util.Date
 import javax.inject.Inject
 
 class GeneralRepository @Inject constructor(private val generalDataSource: GeneralDataSource) :
@@ -56,4 +57,17 @@ class GeneralRepository @Inject constructor(private val generalDataSource: Gener
     }
 
     override fun getSupportNumber(): String = generalDataSource.getSupportNumber()
+
+    /** rate */
+    override fun setRememberMeDate(newDate: Date) {
+        generalDataSource.setRememberMeDate(newDate)
+    }
+
+    override fun setDontShowDate(newDate: Date) {
+        generalDataSource.setDontShowDate(newDate)
+    }
+
+    override suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> {
+        return generalDataSource.isUserAllowedToRate(marketType)
+    }
 }

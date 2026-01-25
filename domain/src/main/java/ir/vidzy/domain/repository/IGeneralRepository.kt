@@ -2,6 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
+import java.util.Date
 
 interface IGeneralRepository {
 
@@ -29,4 +30,11 @@ interface IGeneralRepository {
     suspend fun isUsingIranianIp(): Result<Boolean>
 
     fun getSupportNumber(): String
+
+    /** rate **/
+    fun setRememberMeDate(newDate: Date)
+
+    fun setDontShowDate(newDate: Date)
+
+    suspend fun isUserAllowedToRate(marketType: String): Result<Boolean>
 }

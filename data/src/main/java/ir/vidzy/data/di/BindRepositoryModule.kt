@@ -9,7 +9,6 @@ import ir.vidzy.data.repository.CharacterRepository
 import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.GeneralRepository
 import ir.vidzy.data.repository.ProfileRepository
-import ir.vidzy.data.repository.RateRepository
 import ir.vidzy.data.repository.SerialRepository
 import ir.vidzy.data.repository.SettingRepository
 import ir.vidzy.data.repository.SubscriptionRepository
@@ -20,7 +19,6 @@ import ir.vidzy.domain.repository.ICharacterRepository
 import ir.vidzy.domain.repository.IFavouriteRepository
 import ir.vidzy.domain.repository.IGeneralRepository
 import ir.vidzy.domain.repository.IProfileRepository
-import ir.vidzy.domain.repository.IRateRepository
 import ir.vidzy.domain.repository.ISerialRepository
 import ir.vidzy.domain.repository.ISettingRepository
 import ir.vidzy.domain.repository.ISubscriptionRepository
@@ -42,9 +40,6 @@ abstract class BindRepositoryModule {
 
     @Binds
     abstract fun bindProfileRepository(profileRepository: ProfileRepository) : IProfileRepository
-
-    @Binds
-    abstract fun bindRateRepository(rateRepository: RateRepository): IRateRepository
 
     @Binds
     abstract fun bindSerialRepository(serialRepository: SerialRepository): ISerialRepository

@@ -10,6 +10,7 @@ import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 import retrofit2.http.Url
 
 interface GeneralApiService {
@@ -42,5 +43,12 @@ interface GeneralApiService {
     suspend fun isUsingIranianIp(
         @Url baseUrl: String = "https://api.ipbase.com/v1/json/",
     ): IpAddressResponseResponseDto
+
+    /** rate */
+    @NeedAuthentication
+    @GET("api/product/isUserAllowedToRate")
+    suspend fun isUserAllowedToRate(
+        @Query("marketType") marketType: String
+    ): GenericResponse<Boolean>
 
 }

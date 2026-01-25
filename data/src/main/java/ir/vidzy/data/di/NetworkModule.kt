@@ -10,7 +10,6 @@ import ir.vidzy.data.api.ChallengeApiService
 import ir.vidzy.data.api.CharacterApiService
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.ProfileApiService
-import ir.vidzy.data.api.RateApiService
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.api.SubscriptionApiService
@@ -192,12 +191,6 @@ object NetworkModule {
     @Singleton
     fun provideCharacterApiService(@CommonRetrofit retrofit: Retrofit): CharacterApiService {
         return retrofit.create(CharacterApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideRateApiService(@CommonRetrofit retrofit: Retrofit): RateApiService {
-        return retrofit.create(RateApiService::class.java)
     }
 
     @Provides
