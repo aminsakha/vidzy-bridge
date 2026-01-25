@@ -1,5 +1,7 @@
 package ir.kidzyland.data.api.middleware
 
+import android.R.attr.versionName
+import android.os.Build
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.preferences.StoryPreferences
 import okhttp3.Interceptor
@@ -27,6 +29,8 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
         val requestBuilder = original.newBuilder()
             .addHeader("Content-Type", "application/json")
             .addHeader("Accept-Language", "fa")
+            .addHeader("App-Version", BuildConfig.VERSION_NAME)
+            .addHeader("Origin", "Android App")
             .url(originalHttpUrl)
 
 

@@ -156,6 +156,9 @@ object DialogManager {
         nightMode: Boolean
     ) {
         context?.let {
+            if (isRateStoryDialogShowing(context)) {
+                return
+            }
             showDialogFragment(
                 context,
                 RateStoryDialog().setValues(
@@ -168,6 +171,14 @@ object DialogManager {
                 "RateStoryDialogFragment"
             )
         }
+    }
+
+    fun isRateStoryDialogShowing(
+        context: Context?,
+    ): Boolean {
+        val fm: FragmentManager? = (context as? AppCompatActivity)?.supportFragmentManager
+        val findFragmentByTag = fm?.findFragmentByTag("RateStoryDialogFragment")
+        return findFragmentByTag != null
     }
 
     fun showInformationDialog(
