@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeSummeryBinding
 import ir.kidzyland.story.model.ChallengeModel
+import ir.kidzyland.story.view.utils.extension.currentTimeMillis
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -52,7 +53,7 @@ class ChallengeSummeryFragment : BaseFragment() {
 
         challengeSummery.observe(viewLifecycleOwner) {
 
-            if (true) {
+            if (it.winnersAnnouncementDateTime < currentTimeMillis) {
                 showCurrentChallengeWinner()
             } else {
                 showPreviousChallengeWinner(it.winnersAnnouncementDateTime)

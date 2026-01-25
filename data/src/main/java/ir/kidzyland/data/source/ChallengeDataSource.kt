@@ -25,7 +25,8 @@ class ChallengeDataSource @Inject constructor(
 ): BaseDataSource() {
 
     suspend fun getLastChallenge(): Result<Challenge> {
-        return when(val response = challengeApiService.getAllChallenges(offset = 0, pageSize = 1)) {
+        return when (val response =
+            challengeApiService.getAllChallenges(offset = 0, pageSize = 50)) {
             is NetworkResponse.Success -> {
                 if (response.body.result.isNullOrEmpty())
                     return Result.Error(Error.EmptyResult)
