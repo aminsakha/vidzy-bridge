@@ -179,6 +179,7 @@ dependencies {
 
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
+    implementation(libs.coroutines.guava)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
@@ -201,6 +202,14 @@ dependencies {
     implementation(libs.play.services.ads.identifier)
 
     implementation(libs.paging.runtime)
+
+    //media3
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
+    implementation(libs.media3.exoplayer.dash)
+    implementation(libs.media3.session)
+    implementation(libs.media3.common.ktx)
+    implementation(libs.media3.ui)
 
 
     //data

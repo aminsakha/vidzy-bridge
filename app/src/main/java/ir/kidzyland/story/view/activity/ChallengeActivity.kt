@@ -18,6 +18,7 @@ import androidx.core.app.ActivityCompat
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityChallengeBinding
+import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.fragment.BaseFragment
@@ -160,7 +161,7 @@ class ChallengeActivity : BaseActivity() {
                     openUrlInBrowser(link)
                 },
                 onOpenStoryClick = { id ->
-                    SingleStoryActivity.playStory(context = this@ChallengeActivity, entityId = id)
+                    StoryPlaybackActivity.playStory(context = this@ChallengeActivity, entityId = id)
                 }
             )
         )

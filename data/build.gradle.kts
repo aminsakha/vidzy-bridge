@@ -16,6 +16,8 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
 
         buildConfigField("String", "VERSION_NAME", "\"${rootProject.extra["version_name"]}\"")
+        buildConfigField("String", "AUTH_KEY", project.property("AUTH_KEY") as String)
+        buildConfigField("String", "AUTH_VALUE", project.property("AUTH_VALUE") as String)
     }
 
     flavorDimensions += "version"
