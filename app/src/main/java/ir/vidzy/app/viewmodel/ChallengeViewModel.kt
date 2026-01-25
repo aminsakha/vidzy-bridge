@@ -15,14 +15,14 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ChallengeDisplayType
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
 import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
 import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach

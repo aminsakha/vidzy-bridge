@@ -10,7 +10,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import kotlinx.coroutines.launch
@@ -18,7 +17,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
     private val getFavouritesUseCase: GetFavouritesUseCase,
     private val eventManager: EventManager
@@ -81,18 +79,5 @@ class FavouritesViewModel @Inject constructor(
             }
         }
     }
-
-
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
-    }
-
 
 }

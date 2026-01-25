@@ -106,16 +106,13 @@ fun MoviesDetailScreen(filmId: Long) {
         state = state,
         onBackPress = { navigation.popBackStack() },
         onVideoPlay = {
-            if (viewModel.isLoggedIn())
-                state.video?.let {
-                    navigation.navigate(
-                        Screen.VideoPlayer.withArg(
-                            it.entityId
-                        )
+            state.video?.let {
+                navigation.navigate(
+                    Screen.VideoPlayer.withArg(
+                        it.entityId
                     )
-                }
-            else
-                navigation.navigate(Screen.NeedLoginDialog.route)
+                )
+            }
         },
         onFavoriteClick = viewModel::switchFavStatus,
         onItemClick = viewModel::setVideoId,

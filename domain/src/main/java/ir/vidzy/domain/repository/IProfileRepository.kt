@@ -12,13 +12,4 @@ interface IProfileRepository {
 
     suspend fun updateUserProfile(): Result<Unit>
 
-    fun getSavedMobileNumber():String?
-
-    fun getSupportNumber():String
-
-    fun settingIconIsClicked(): Boolean
-
-    fun setSettingIconIsClicked()
-
-
 }

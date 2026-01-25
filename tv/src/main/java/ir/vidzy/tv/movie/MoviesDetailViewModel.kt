@@ -16,7 +16,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
@@ -48,7 +47,6 @@ import javax.inject.Inject
 @HiltViewModel
 class MoviesDetailViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,

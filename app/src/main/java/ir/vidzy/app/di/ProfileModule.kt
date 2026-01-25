@@ -1,28 +1,18 @@
 package ir.vidzy.app.di
 
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.repository.ProfileRepository
 import ir.vidzy.data.source.cache.CachedProfileDataSource
 import ir.vidzy.data.source.remote.RemoteProfileDataSource
-import ir.vidzy.domain.repository.IProfileRepository
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 
 @Module
 @InstallIn(ActivityComponent::class)
 class ProfileModule {
-    @Provides
-    fun provideProfileUseCases(
-        profileRepository: ProfileRepository
-    ): ProfileRepositoryUseCase =
-        ProfileRepositoryUseCase(profileRepository)
 
     @Provides
     fun provideRemoteProfileDataSource(
@@ -37,6 +27,6 @@ class ProfileModule {
         )
 
     @Provides
-    fun provideCachedProfileDataSource(vidzyPreferences: VidzyPreferences, userDAO: UserDAO): CachedProfileDataSource =
-        CachedProfileDataSource(vidzyPreferences, userDAO)
+    fun provideCachedProfileDataSource(userDAO: UserDAO): CachedProfileDataSource =
+        CachedProfileDataSource(userDAO)
 }

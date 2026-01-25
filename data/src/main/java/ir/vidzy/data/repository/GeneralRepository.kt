@@ -54,4 +54,6 @@ class GeneralRepository @Inject constructor(private val generalDataSource: Gener
     override suspend fun isUsingIranianIp(): Result<Boolean> {
         return generalDataSource.isUsingIranianIp()
     }
+
+    override fun getSupportNumber(): String = generalDataSource.getSupportNumber()
 }

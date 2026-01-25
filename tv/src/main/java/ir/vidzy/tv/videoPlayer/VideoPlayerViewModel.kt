@@ -11,7 +11,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
@@ -32,7 +31,6 @@ import javax.inject.Inject
 class VideoPlayerViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
@@ -511,9 +509,6 @@ class VideoPlayerViewModel @Inject constructor(
     fun releaseExo() {
         getHlsVideoPlayer()?.release()
     }
-
-
-    fun getSavedMobileNumber() = profileRepositoryUseCase.getSavedMobileNumber()
 
 
     fun getNextVideo() {

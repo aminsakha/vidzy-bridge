@@ -11,7 +11,6 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
@@ -41,7 +40,6 @@ import javax.inject.Inject
 @HiltViewModel
 class SerialEpisodeDetailViewModel @Inject constructor(
     private val serialRepositoryUseCase: SerialRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val isFavUseCase: IsFavUseCase,

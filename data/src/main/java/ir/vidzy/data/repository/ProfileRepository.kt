@@ -18,24 +18,7 @@ class ProfileRepository @Inject constructor(
     override suspend fun updateUserProfile(): Result<Unit> =
         remoteProfileDataSource.updateUserProfile()
 
-    override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
-
-    override fun getSupportNumber(): String = cachedProfileDataSource.getSupportNumber()
-
     override suspend fun getAuthorizedChildren(): Result<List<User>> {
         return remoteProfileDataSource.getAuthorizedChildren()
     }
-
-    /**
-     * setting
-     */
-    override fun settingIconIsClicked(): Boolean {
-        return remoteProfileDataSource.settingIconIsClicked()
-    }
-
-    override fun setSettingIconIsClicked() {
-        remoteProfileDataSource.setSettingIconIsClicked()
-    }
-
-
 }

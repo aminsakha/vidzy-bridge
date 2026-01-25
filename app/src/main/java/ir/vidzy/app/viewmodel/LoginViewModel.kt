@@ -21,7 +21,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
@@ -30,6 +29,7 @@ import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
 import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 

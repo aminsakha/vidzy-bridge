@@ -150,4 +150,12 @@ class GeneralDataSource @Inject constructor(
             return Result.Error(Error.NotFound)
         }
     }
+
+    fun getSupportNumber(): String {
+        return vidzyPreferences.supportNumber?.let {
+            it
+        } ?: kotlin.run {
+            ""
+        }
+    }
 }

@@ -1,4 +1,4 @@
-package ir.vidzy.domain.usecase
+package ir.vidzy.domain.usecase.profile
 
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.repository.IProfileRepository

@@ -27,4 +27,6 @@ interface IGeneralRepository {
     ): Result<Unit>
 
     suspend fun isUsingIranianIp(): Result<Boolean>
+
+    fun getSupportNumber(): String
 }

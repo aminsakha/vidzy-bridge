@@ -39,14 +39,6 @@ class RemoteProfileDataSource @Inject constructor(
         }
     }
 
-    fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
-
-    fun settingIconIsClicked(): Boolean = vidzyPreferences.settingIconIsClicked
-
-    fun setSettingIconIsClicked() {
-        vidzyPreferences.settingIconIsClicked = true
-    }
-
     suspend fun getAuthorizedChildren(): Result<List<User>> {
         val parentAccessToken =
             getParentTokenData(vidzyPreferences.parentRefreshToken!!)?.accessToken

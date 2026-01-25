@@ -102,7 +102,6 @@ fun ProfileScreen() {
 
     ProfileScreenContent(
         state = state,
-        parentPhone = viewModel.getParentPhoneNumber() ?: "",
         onBuySubscriptionClick = {
             navigation.navigate(Screen.SubscriptionPlansList.route)
         },
@@ -121,7 +120,6 @@ fun ProfileScreen() {
 @Composable
 fun ProfileScreenContent(
     state: ProfileViewModel.State,
-    parentPhone: String,
     onBuySubscriptionClick: () -> Unit,
     onAboutVidzyClick: (Int) -> Unit,
     onLogoutClick: () -> Unit,
@@ -143,7 +141,7 @@ fun ProfileScreenContent(
             state.profileDetail?.let {
                 ProfileDetail(
                     profileDetail = it,
-                    userPhoneNumber = parentPhone,
+                    userPhoneNumber = state.phoneNumber,
                     children = state.childrenList,
                     onItemClick = onItemClick
                 )

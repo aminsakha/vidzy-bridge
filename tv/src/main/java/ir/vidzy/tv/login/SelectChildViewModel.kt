@@ -5,8 +5,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.tv.coreUi.component.model.SelectChildModel
 import ir.vidzy.tv.coreUi.component.model.toSelectChildModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel

@@ -1,4 +1,4 @@
-package ir.vidzy.domain.usecase
+package ir.vidzy.domain.usecase.profile
 
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result

@@ -7,14 +7,12 @@ import ir.tonyodev.fetch2.Fetch
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
 @HiltViewModel
 class DownloadVideoViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {

@@ -102,23 +102,20 @@ fun SerialEpisodeDetailScreen(id: Long) {
         state = state,
         onBackPress = { navigation.popBackStack() },
         onPlayVideo = {
-            if (viewModel.isLoggedIn())
-                state.detail?.let {
-                    if (it.entityId != id)
-                        navigation.navigate(
-                            Screen.VideoPlayer.withArg(
-                                it.entityId
-                            )
+            state.detail?.let {
+                if (it.entityId != id)
+                    navigation.navigate(
+                        Screen.VideoPlayer.withArg(
+                            it.entityId
                         )
-                    else
-                        navigation.navigate(
-                            Screen.VideoPlayer.withArg(
-                                state.videosList[0].videoId
-                            )
+                    )
+                else
+                    navigation.navigate(
+                        Screen.VideoPlayer.withArg(
+                            state.videosList[0].videoId
                         )
-                }
-            else
-                navigation.navigate(Screen.NeedLoginDialog.route)
+                    )
+            }
         },
         onItemClick = viewModel::setSelectedEpisodeId,
         onFavoriteClick = viewModel::switchFavStatus,

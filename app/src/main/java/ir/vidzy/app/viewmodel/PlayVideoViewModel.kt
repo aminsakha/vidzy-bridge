@@ -18,7 +18,6 @@ import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
@@ -32,7 +31,6 @@ import javax.inject.Inject
 class PlayVideoViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
     private val eventManager: EventManager,
     val tokenRefresher: TokenRefresher
@@ -550,10 +548,6 @@ class PlayVideoViewModel @Inject constructor(
     fun releaseExo() {
         hlsVideoPlayer?.release()
     }
-
-
-    fun getSavedMobileNumber() = profileRepositoryUseCase.getSavedMobileNumber()
-
 
     fun getNextVideo(context: Context) {
         if (isAdVideo) {

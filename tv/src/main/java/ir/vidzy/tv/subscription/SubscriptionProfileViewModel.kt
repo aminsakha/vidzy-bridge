@@ -3,7 +3,6 @@ package ir.vidzy.tv.subscription
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
@@ -19,8 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionProfileViewModel @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase
+    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
 ) : BaseViewModel<SubscriptionProfileViewModel.State, SubscriptionProfileViewModel.Event>(State()) {
 
     data class State(
@@ -79,8 +77,6 @@ class SubscriptionProfileViewModel @Inject constructor(
     private fun getSubscriptionTimeEnds() {
         setState { copy(subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()) }
     }
-
-    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
 
     private fun calculateSubscriptionTimer(seconds: Long) {
         val day = TimeUnit.SECONDS.toDays(seconds).toInt()

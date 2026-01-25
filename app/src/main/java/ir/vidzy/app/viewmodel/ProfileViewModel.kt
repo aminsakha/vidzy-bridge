@@ -20,16 +20,16 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.general.GetSupportNumberUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,7 +45,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getSupportNumberUseCase: GetSupportNumberUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
@@ -80,6 +80,9 @@ class ProfileViewModel @Inject constructor(
 
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
 
+    var userPhoneNumber: String = ""
+        private set
+
 
     private var deviceId: String? = null
 
@@ -99,7 +102,7 @@ class ProfileViewModel @Inject constructor(
         getFirebaseToken()
     }
 
-    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
+//    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
 
     fun getChildProfile() {
         // no need to update from remote because updated in home page
@@ -108,6 +111,7 @@ class ProfileViewModel @Inject constructor(
                 setPageState(ProfileState.NOT_LOGIN)
                 return@onEach
             }
+            userPhoneNumber = result.phoneNumber ?: ""
             loggedInChildProfile.value = result.toPresentation()
             handlePageStateBaseOnProfileData(result.toPresentation())
         }.launchIn(viewModelScope)
@@ -331,7 +335,7 @@ class ProfileViewModel @Inject constructor(
             }.launchIn(viewModelScope)
     }
 
-    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
+    fun getSupportNumber() = getSupportNumberUseCase()
 
     /**
      * Timer calculator
@@ -382,18 +386,5 @@ class ProfileViewModel @Inject constructor(
     fun childSwitchedSuccessfulEvent() {
         eventManager.childSwitchedSuccessful()
     }
-
-
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
-    }
-
 
 }

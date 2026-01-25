@@ -14,7 +14,7 @@ import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result.Error
 import ir.vidzy.domain.base.Result.Success
 import ir.vidzy.domain.repository.IAuthRepository
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch

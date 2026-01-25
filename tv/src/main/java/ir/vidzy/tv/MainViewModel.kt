@@ -3,7 +3,7 @@ package ir.vidzy.tv
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

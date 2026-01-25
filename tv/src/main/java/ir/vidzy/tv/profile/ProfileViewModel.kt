@@ -11,9 +11,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
@@ -21,6 +18,8 @@ import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.tv.coreUi.component.model.ProfileDetailModel
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toProfileDetailModel
@@ -48,7 +47,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
@@ -64,6 +62,7 @@ class ProfileViewModel @Inject constructor(
     data class State(
         val loggedInChildProfile: UserModel? = null,
         val profileDetail: ProfileDetailModel? = null,
+        val phoneNumber: String = "",
         val favouritesVideos: ImmutableList<VideoItemModel> = persistentListOf(),
         val isMute: Boolean = false,
         val subscriptionTimeEnds: Long = 0,
@@ -102,8 +101,6 @@ class ProfileViewModel @Inject constructor(
         setState { copy(showLogoutDialog = false) }
     }
 
-    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
-
     fun getChildProfile() {
         // no need to update from remote because updated in home page
         getUserProfileUseCase().onEach { result ->
@@ -114,7 +111,8 @@ class ProfileViewModel @Inject constructor(
             setState {
                 copy(
                     loggedInChildProfile = result.toPresentation(),
-                    profileDetail = result.toProfileDetailModel()
+                    profileDetail = result.toProfileDetailModel(),
+                    phoneNumber = result.phoneNumber ?: ""
                 )
             }
             getAuthorizedChildren()
@@ -355,8 +353,6 @@ class ProfileViewModel @Inject constructor(
         setState { copy(subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()) }
     }
 
-    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
-
     /**
      * Timer calculator
      */
@@ -392,18 +388,6 @@ class ProfileViewModel @Inject constructor(
 
     fun clickOnMenuProfileEvent() {
         eventManager.clickOnMenuProfileEvent()
-    }
-
-
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
     }
 
     private fun handleError(error: Error) {
