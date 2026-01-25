@@ -3,17 +3,17 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
-import ir.kidzyland.story.util.services.MediaPlaybackService
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
@@ -30,6 +30,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     companion object {
         const val DEEPLINK_DOMAIN = "kidzy.land"
+        const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
     }
 
     val nightModeViewModel: NightModeViewModel by viewModels()
@@ -84,6 +85,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                 } catch (e: Exception) {
                     exitProcess(0)
                 }
+                Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
             }
     }
 
