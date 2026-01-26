@@ -5,7 +5,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.serial.GetAllSerialsPagingUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.model.toPresentation
@@ -17,7 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SerialMovieListViewModel @Inject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase
+    private val getAllSerialsPagingUseCase: GetAllSerialsPagingUseCase
 ) : BaseViewModel<SerialMovieListViewModel.State, SerialMovieListViewModel.Event>(State()) {
 
     data class State(
@@ -38,7 +38,7 @@ class SerialMovieListViewModel @Inject constructor(
     fun getAllSerials() {
 
         viewModelScope.launch {
-            serialRepositoryUseCase.getAllSerialsPaging()
+            getAllSerialsPagingUseCase()
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     setState {

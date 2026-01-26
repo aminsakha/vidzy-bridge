@@ -15,15 +15,15 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.serial.GetSeasonsOfSerialWithEpisodesUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class SerialViewModel @Inject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val getSeasonsOfSerialWithEpisodesUseCase: GetSeasonsOfSerialWithEpisodesUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -69,7 +69,7 @@ class SerialViewModel @Inject constructor(
             viewModelScope.launch {
                 delay(2000)
                 when (val response =
-                    serialRepositoryUseCase.getSeasonsOfSerialWithEpisodes(it)
+                    getSeasonsOfSerialWithEpisodesUseCase(it)
                         .also { stopLoading() }) {
                     is Result.Success -> {
                         seasons.value =

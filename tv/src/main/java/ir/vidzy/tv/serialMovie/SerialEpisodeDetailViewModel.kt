@@ -11,11 +11,11 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -39,7 +39,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SerialEpisodeDetailViewModel @Inject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val isFavUseCase: IsFavUseCase,
@@ -157,7 +157,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private fun getEpisodeVideoList() {
         loadResult(
             state = currentState.videosListState,
-            call = { serialRepositoryUseCase.getEpisodesOfSeason(currentState.seasonId!!) },
+            call = { getEpisodesOfSeasonUseCase(currentState.seasonId!!) },
             result = {
                 setState { copy(videosListState = it) }
                 it.onData { data ->

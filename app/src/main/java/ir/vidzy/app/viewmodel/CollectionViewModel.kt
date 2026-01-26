@@ -15,18 +15,18 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.serial.GetAllSerialsUseCase
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val getAllSerialsUseCase: GetAllSerialsUseCase,
     private val searchVideoUseCase: SearchVideoUseCase,
     private val eventManager: EventManager,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
@@ -107,7 +107,7 @@ class CollectionViewModel @Inject constructor(
         loading.value = true
         viewModelScope.launch {
             when (val response =
-                serialRepositoryUseCase.getAllSerials(page = serialPageNum, pageSize = itemsSize)
+                getAllSerialsUseCase(page = serialPageNum, pageSize = itemsSize)
                     .also { loading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
