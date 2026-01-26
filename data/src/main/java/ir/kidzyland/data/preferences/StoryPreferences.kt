@@ -31,6 +31,9 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
 
         private val expireTolerance = 60 * 1000 // 1 min
+
+        // token expiration interval time
+        private const val EXPIRE_TIME_INTERVAL = 870
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -82,6 +85,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
     fun updateToken(userToken: String?, refreshToken: String?) {
         this.userToken = userToken
         this.refreshToken = refreshToken
+        updateTokenTime()
     }
 
 
@@ -142,6 +146,10 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
             remove(PREF_PARENT_REFRESH_TOKEN)
             remove(PREF_TOKEN_EXPIRE_TIME)
         }.apply()
+    }
+
+    fun updateTokenTime() {
+        tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000
     }
 
     fun isTokenExpired(): Boolean {

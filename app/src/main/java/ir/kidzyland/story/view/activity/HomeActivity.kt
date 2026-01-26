@@ -3,10 +3,11 @@ package ir.kidzyland.story.view.activity
 import android.Manifest
 import android.app.Service
 import android.content.*
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.*
-import android.view.View
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,10 +37,24 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.fadeIn
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVpnActive
+import ir.kidzyland.story.view.utils.extension.loadAvatar
+import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
-import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -321,16 +336,16 @@ class HomeActivity : BaseActivity() {
         viewModel.profileUpdated.observe(this) { user ->
             binding.userAvatar.loadAvatar(user.avatar)
             if (viewModel.isUserLoggedIn()) {
-                binding.btnProfileParent.visibility = View.INVISIBLE
+                binding.btnProfileParent.hide()
                 binding.userAvatarParent.show()
             } else {
-                binding.userAvatarParent.visibility = View.INVISIBLE
+                binding.userAvatarParent.hide()
                 binding.btnProfileParent.show()
             }
         }
 
         viewModel.updateReady.observe(this) { updateModel ->
-
+            Log.v("testUpdate", updateModel.toString())
             if (updateModel.isUpdateReady) {
                 DialogManager.showUpdateAppDialog(
                     this,

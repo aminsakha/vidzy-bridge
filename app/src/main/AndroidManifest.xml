@@ -57,7 +57,7 @@
             android:launchMode="singleTop"
             android:screenOrientation="landscape" />
         <activity
-            android:name=".view.activity.SingleStoryActivity"
+            android:name=".playback.ui.activity.StoryPlaybackActivity"
             android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="landscape" /> <!-- support very long phone -->

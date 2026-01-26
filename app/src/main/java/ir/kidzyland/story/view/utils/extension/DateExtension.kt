@@ -50,7 +50,7 @@ fun dayNumberToWord(day: Int): String {
     return words[day] ?: day.toString()
 }
 
-val getCurrentTimeMillis = System.currentTimeMillis()
+val currentTimeMillis get() = System.currentTimeMillis()
 
 val oneDayMillis = 24 * 60 * 60 * 1000L
 

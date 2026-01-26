@@ -48,6 +48,7 @@ class ChallengeFileQuestionFragment : BaseFragment() {
 
     private lateinit var binding: FragmentChallengeFileQuestionBinding
     private var counterClick: Int = 0
+    private var isFirstRecordingAction: Boolean = true
     private var isRecoding: Boolean = false
     private var isPlayAudio: Boolean = false
     private var isSubmitAnswerState: Boolean = false
@@ -138,10 +139,11 @@ class ChallengeFileQuestionFragment : BaseFragment() {
         }
 
         recorder.btnRecordingActions.setStoryClickListener {
-            if (isRecoding)
-                pauseRecording()
-            else
-                resumeRecording()
+            when {
+                isFirstRecordingAction -> startRecording()
+                isRecoding -> pauseRecording()
+                !isRecoding -> resumeRecording()
+            }
         }
 
         btnRerecordingAgain.setStoryClickListener {
@@ -153,6 +155,8 @@ class ChallengeFileQuestionFragment : BaseFragment() {
         }
 
         btnUploadFile.setStoryClickListener {
+            btnSubmitAudio.gone()
+            btnRerecordingAgain.gone()
             handleUploadFileClick()
         }
 
@@ -198,7 +202,6 @@ class ChallengeFileQuestionFragment : BaseFragment() {
             show()
             disable()
         }
-        startRecording()
     }
 
     private fun pauseRecording() = with(binding) {
@@ -223,6 +226,7 @@ class ChallengeFileQuestionFragment : BaseFragment() {
 
     private fun startRecording() = with(binding) {
         isRecoding = true
+        isFirstRecordingAction = false
         recorder.recodingAnimation.show()
 
         lifecycleScope.launch {
@@ -257,6 +261,9 @@ class ChallengeFileQuestionFragment : BaseFragment() {
     }
 
     private fun handleRecordAgain() = with(binding) {
+        recorder.btnRecordingActions.setImageResource(R.drawable.ic_recording)
+        recorder.txtRecordTimer.text = "00:00"
+        isFirstRecordingAction = true
         onRerecordAgainClick?.invoke()
         isPlayAudio = false
         isRecoding = false
@@ -402,7 +409,7 @@ class ChallengeFileQuestionFragment : BaseFragment() {
                 }
 
                 is FileReadState.Error -> {
-                    showUploadFileFailedUi()
+                    showUploadFileFailedUi(state.message)
                 }
 
                 is FileReadState.Canceled -> {}
@@ -413,17 +420,17 @@ class ChallengeFileQuestionFragment : BaseFragment() {
     /**
      * Upload File
      */
-    private fun handleUploadFileClick() = with(binding) {
+    private fun handleUploadFileClick() {
         onSelectFileClick?.invoke()
     }
 
-    private fun showUploadFileFailedUi() = with(binding) {
+    private fun showUploadFileFailedUi(message: String) = with(binding) {
         txtUploadStatusTitle.apply {
             text = getString(R.string.challenge_resend_file_title_text)
             show()
         }
         txtUploadStatus.apply {
-            text = getString(R.string.challenge_resend_file_text)
+            text = message
             setTextColor(ContextCompat.getColor(context, R.color.helper_error))
             show()
         }

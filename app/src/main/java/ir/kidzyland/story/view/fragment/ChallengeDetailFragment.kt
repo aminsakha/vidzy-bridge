@@ -9,7 +9,7 @@ import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeDetailBinding
 import ir.kidzyland.story.model.ChallengeModel
-import ir.kidzyland.story.view.utils.extension.getCurrentTimeMillis
+import ir.kidzyland.story.view.utils.extension.currentTimeMillis
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -107,14 +107,14 @@ class ChallengeDetailFragment : BaseFragment() {
         fromDateTime: Long,
         winnersDateTime: Long
     ) = with(binding) {
-        if (getCurrentTimeMillis >= fromDateTime) {
+        if (currentTimeMillis >= fromDateTime) {
             challengeIsStarted(toDateTime, winnersDateTime)
             return@with
         }
 
         challengeIsNotStarted()
 
-        val diff = fromDateTime - getCurrentTimeMillis
+        val diff = fromDateTime - currentTimeMillis
         object : CountDownTimer(diff, 1000) {
             override fun onTick(millisUntilFinished: Long) {
                 val totalSeconds = millisUntilFinished / 1000

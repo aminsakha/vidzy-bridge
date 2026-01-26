@@ -203,6 +203,14 @@ dependencies {
 
     implementation(libs.paging.runtime)
 
+    //media3
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
+    implementation(libs.media3.exoplayer.dash)
+    implementation(libs.media3.session)
+    implementation(libs.media3.common.ktx)
+    implementation(libs.media3.ui)
+
 
     //data
     implementation(libs.persian.date)

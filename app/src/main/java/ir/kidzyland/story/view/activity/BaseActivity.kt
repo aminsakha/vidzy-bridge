@@ -3,12 +3,12 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
-import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
@@ -29,7 +29,12 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     private var loadingDialog: DialogFragment? = null
 
-    private val nightModeViewModel: NightModeViewModel by viewModels()
+    companion object {
+        const val DEEPLINK_DOMAIN = "kidzy.land"
+        const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
+    }
+
+    val nightModeViewModel: NightModeViewModel by viewModels()
 
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
@@ -81,6 +86,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                 } catch (e: Exception) {
                     exitProcess(0)
                 }
+                Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
             }
     }
 
