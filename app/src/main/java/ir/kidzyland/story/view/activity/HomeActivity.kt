@@ -195,7 +195,6 @@ class HomeActivity : BaseActivity() {
             viewModel.updateMusicSettingWithPlayer()
 
         viewModel.getProfile()
-        viewModel.checkForUpdate()
         viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
 
