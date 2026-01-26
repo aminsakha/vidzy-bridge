@@ -96,12 +96,9 @@ class HomeViewModel @Inject constructor(
                     result.data.map { it.toPresentation() }
                 }
             }
+
             is Result.Error -> {
-                when (result.error) {
-                    is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                    is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                    else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                }
+                handleHomeError(result.error)
             }
         }
     }
@@ -116,21 +113,24 @@ class HomeViewModel @Inject constructor(
                     categories.value = _categories
                 }
             }
+
             is Result.Error -> {
-                when (result.error) {
-                    is Error.NotFound -> {
-                        homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                        sendOpenHomePageErrorEvent()
-                    }
-                    is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                    else -> {
-                        homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                        sendOpenHomePageErrorEvent()
-                    }
-                }
+                handleHomeError(result.error)
             }
         }
     }
+
+    private fun handleHomeError(error: Error) {
+        val cause = when (error) {
+            is Error.NotFound -> EmptyStateCause.Data
+            is Error.Internet -> EmptyStateCause.Internet
+            else -> EmptyStateCause.Server
+        }
+
+        homeDataEmptyStateCause.postValue(cause)
+        sendOpenHomePageErrorEvent()
+    }
+
 
     fun loadHomeData() {
         startLoading()
