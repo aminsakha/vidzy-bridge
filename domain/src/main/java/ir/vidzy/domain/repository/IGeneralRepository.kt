@@ -2,6 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.UpdateInfo
 import java.util.Date
 
 interface IGeneralRepository {
@@ -37,4 +38,11 @@ interface IGeneralRepository {
     fun setDontShowDate(newDate: Date)
 
     suspend fun isUserAllowedToRate(marketType: String): Result<Boolean>
+
+    /** update */
+    suspend fun checkForUpdate(currentVersionCode: Int, flavor: String): Result<UpdateInfo>
+
+    fun resetCheckUpdateFlag()
+
+    fun setAppParameters(versionName: String, versionCode: Int)
 }

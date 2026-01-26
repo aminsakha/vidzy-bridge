@@ -13,7 +13,6 @@ import ir.vidzy.data.repository.SearchVideoRepository
 import ir.vidzy.data.repository.SerialRepository
 import ir.vidzy.data.repository.SettingRepository
 import ir.vidzy.data.repository.SubscriptionRepository
-import ir.vidzy.data.repository.UpdateRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.repository.ICharacterRepository
@@ -24,7 +23,6 @@ import ir.vidzy.domain.repository.ISearchVideoRepository
 import ir.vidzy.domain.repository.ISerialRepository
 import ir.vidzy.domain.repository.ISettingRepository
 import ir.vidzy.domain.repository.ISubscriptionRepository
-import ir.vidzy.domain.repository.IUpdateRepository
 import ir.vidzy.domain.repository.IVideoRepository
 
 @Module
@@ -56,9 +54,6 @@ abstract class BindRepositoryModule {
 
     @Binds
     abstract fun bindSubscriptionRepository(subscriptionRepository: SubscriptionRepository): ISubscriptionRepository
-
-    @Binds
-    abstract fun bindUpdateRepository(updateRepository: UpdateRepository): IUpdateRepository
 
     @Binds
     abstract fun bindUSearchRepository(searchVideoRepository: SearchVideoRepository): ISearchVideoRepository

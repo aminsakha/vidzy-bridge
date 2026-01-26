@@ -1,13 +1,13 @@
-package ir.vidzy.domain.usecase.update
+package ir.vidzy.domain.usecase.general
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.UpdateInfo
-import ir.vidzy.domain.repository.IUpdateRepository
+import ir.vidzy.domain.repository.IGeneralRepository
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import javax.inject.Inject
 
 class CheckUpdateUseCase @Inject constructor(
-    private val iUpdateRepository: IUpdateRepository,
+    private val iUpdateRepository: IGeneralRepository,
     private val logoutUseCase: LogoutUseCase
 ) {
 

@@ -21,12 +21,12 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
+import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
 import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
 import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
@@ -44,7 +44,7 @@ class LoginViewModel @Inject constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getAboutUsUseCase: GetAboutUsUseCase,
     private val getPrivacyUseCase: GetPrivacyUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val checkUpdateUseCase: CheckUpdateUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -469,7 +469,7 @@ class LoginViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(
+            when (val result = checkUpdateUseCase(
                 BuildConfig.VERSION_CODE,
                 BuildConfig.FLAVOR
             )) {

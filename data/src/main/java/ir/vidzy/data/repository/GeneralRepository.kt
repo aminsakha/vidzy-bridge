@@ -3,6 +3,7 @@ package ir.vidzy.data.repository
 import ir.vidzy.data.source.GeneralDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.repository.IGeneralRepository
 import java.util.Date
 import javax.inject.Inject
@@ -69,5 +70,21 @@ class GeneralRepository @Inject constructor(private val generalDataSource: Gener
 
     override suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> {
         return generalDataSource.isUserAllowedToRate(marketType)
+    }
+
+    /** update */
+    override suspend fun checkForUpdate(
+        currentVersionCode: Int,
+        flavor: String
+    ): Result<UpdateInfo> {
+        return generalDataSource.checkForUpdate(currentVersionCode, flavor)
+    }
+
+    override fun resetCheckUpdateFlag() {
+        generalDataSource.resetUpdateCheckFlag()
+    }
+
+    override fun setAppParameters(versionName: String, versionCode: Int) {
+        generalDataSource.setAppParameters(versionName, versionCode)
     }
 }

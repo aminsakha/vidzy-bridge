@@ -22,9 +22,9 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
+import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
@@ -33,7 +33,6 @@ import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.CheckAndActiveZypodSubscriptionUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import ir.vidzy.domain.usecase.update.CheckUpdateUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -46,7 +45,6 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
     private val checkUpdateUseCase: CheckUpdateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
@@ -117,35 +115,6 @@ class MainViewModel @Inject constructor(
     fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
     fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
     fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
-
-
-    fun checkProgressiveDownloaderFiles(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (!updateRepositoryUseCases.isDeletedProgressiveDownloaderFiles()) {
-                //todo find and delete files
-                context.filesDir.listFiles()?.let { files ->
-                    for (file in files) {
-                        Logger.d(
-                            "downloadedFile",
-                            "file name is : ${file.name} and size is : ${file.length()}"
-                        )
-                        if (file.isFile && file.length() > 10 * 1024 * 1024) {
-                            try {
-                                context.deleteFile(file.name)
-                            } catch (exception: Exception) {
-                                Logger.d(
-                                    "downloadedFile",
-                                    "delete exception : ${exception.message}"
-                                )
-                            }
-                        }
-                    }
-                    updateRepositoryUseCases.setDeletedProgressiveDownloaderFiles()
-                }
-            }
-        }
-
-    }
 
     private fun updateProfile() {
         viewModelScope.launch {
