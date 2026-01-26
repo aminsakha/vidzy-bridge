@@ -32,15 +32,6 @@ class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: I
 
     suspend fun getHomeData(page: Int) = iVideoRepository.getHomeData(page)
 
-    suspend fun searchForVideo(page: Int, videoName: String) =
-        iVideoRepository.searchForVideo(page, videoName)
-
-    suspend fun searchFilm(page: Int, videoName: String) =
-        iVideoRepository.searchFilm(page, videoName)
-
-    fun searchForVideoPaging(pageSize: Int = 15, name: String) =
-        iVideoRepository.searchForVideoPaging(pageSize, name)
-
     fun getAllowedEpisodeNumber() = iVideoRepository.getAllowedEpisodeNumber()
 
 

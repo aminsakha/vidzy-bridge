@@ -32,12 +32,6 @@ interface IVideoRepository {
 
     fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Flow<PagingData<Video>>
 
-    suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>>
-
-    fun searchForVideoPaging(pageSize: Int, name: String): Flow<PagingData<Video>>
-
-    suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>>
-
     suspend fun getHomeData(page: Int): Result<List<HomeSection>>
 
     fun getAllowedEpisodeNumber(): String?

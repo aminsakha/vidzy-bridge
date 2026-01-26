@@ -36,24 +36,12 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         videoDataSource.createPlayedEvent(entityId, postId)
     }
 
-
     override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
         return videoDataSource.getRelatedVideos(videoId, page)
     }
 
     override fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Flow<PagingData<Video>> =
         videoDataSource.getRelatedVideosPaging(videoId, pageSize).flow
-
-    override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
-        return videoDataSource.searchForVideo(page, videoName)
-    }
-
-    override fun searchForVideoPaging(pageSize: Int, name: String): Flow<PagingData<Video>> =
-        videoDataSource.searchForVideoPaging(pageSize, name).flow
-
-    override suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>> {
-        return videoDataSource.searchFilm(page, videoName)
-    }
 
     override suspend fun getHomeData(page: Int): Result<List<HomeSection>> =
         videoDataSource.getHomePageData(page)

@@ -9,7 +9,6 @@ import ir.vidzy.data.source.paging.GetAllSerialsPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
@@ -20,7 +19,7 @@ class RemoteSerialDataSource @Inject constructor(
     suspend fun getAllSerials(
         page: Int,
         pageSize: Int
-    ): Result<List<Serial>> {
+    ): Result<List<Video>> {
         return when (val response =
             serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
             is NetworkResponse.Success -> {
@@ -44,7 +43,7 @@ class RemoteSerialDataSource @Inject constructor(
         }
     }
 
-    fun getAllSerialsPaging(pageSize: Int): Pager<Int, Serial> = Pager(
+    fun getAllSerialsPaging(pageSize: Int): Pager<Int, Video> = Pager(
         config = PagingConfig(
             pageSize = pageSize,
             initialLoadSize = pageSize,
@@ -52,31 +51,6 @@ class RemoteSerialDataSource @Inject constructor(
         ),
         pagingSourceFactory = { GetAllSerialsPagingSource(serialApiService) }
     )
-
-    suspend fun searchSerial(page: Int, name: String): Result<List<Serial>> {
-        return when (val response =
-            serialApiService.searchSerial(calculateOffsetFromPageNum(page, 50), 50, name = name)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { item ->
-                    if (item.isNotEmpty())
-                        return Result.Success(item.map { it.toDomain() })
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
 
     suspend fun getSeasonsOfSerialWithEpisodes(
         serialId: Long,

@@ -15,10 +15,12 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -27,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class FilmsViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val searchVideoUseCase: SearchVideoUseCase,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
@@ -200,7 +203,11 @@ class FilmsViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                videoRepositoryUseCase.searchFilm(page = pageNumSearch, keyword)
+                searchVideoUseCase(
+                    page = pageNumSearch,
+                    searchText = keyword,
+                    type = SearchType.Film
+                )
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY

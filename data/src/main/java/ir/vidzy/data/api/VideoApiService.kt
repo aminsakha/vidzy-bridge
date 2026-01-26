@@ -68,25 +68,6 @@ interface VideoApiService {
         @Query("postId") postId: Long,
     ): GenericResponse<Unit>
 
-
-    /**
-     * Search for videos by a name
-     */
-    @GET("api/product/search")
-    suspend fun searchForVideo(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int = 50,
-        @Query("name") name: String,
-    ): GenericResponse<VideoItemResponseDto>
-
-    @GET("api/product/search-film")
-    suspend fun searchFilm(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int = 50,
-        @Query("name") name: String,
-    ): GenericResponse<VideoItemResponseDto>
-
-
     /**
      * Fav & unFav
      */

@@ -11,7 +11,6 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.paging.GetAllFilmPagingSource
 import ir.vidzy.data.source.paging.GetRelatedVideosPagingSource
 import ir.vidzy.data.source.paging.GetVideoListByTagPagingSource
-import ir.vidzy.data.source.paging.SearchVideoPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
@@ -167,69 +166,6 @@ class VideoDataSource @Inject constructor(
                     }
                 }
                 return Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    /**
-     * Search For videos
-     */
-    suspend fun searchForVideo(page: Int, name: String): Result<List<Video>> {
-        return when (val response =
-            videoApiService.searchForVideo(calculateOffsetFromPageNum(page), name = name)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { item ->
-                    if (item.isNotEmpty())
-                        return Result.Success(item.map { it.toDomain() })
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    fun searchForVideoPaging(pageSize: Int, name: String): Pager<Int, Video> = Pager(
-        config = PagingConfig(
-            pageSize = pageSize,
-            initialLoadSize = pageSize,
-            enablePlaceholders = false
-        ),
-        pagingSourceFactory = { SearchVideoPagingSource(videoApiService, name) }
-    )
-
-
-    suspend fun searchFilm(page: Int, name: String): Result<List<Video>> {
-        return when (val response =
-            videoApiService.searchFilm(calculateOffsetFromPageNum(page), name = name)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { item ->
-                    if (item.isNotEmpty())
-                        return Result.Success(item.map { it.toDomain() })
-                }
-                Result.Error(Error.NotFound)
             }
 
             is NetworkResponse.ApiError -> {

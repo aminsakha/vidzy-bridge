@@ -7,7 +7,6 @@ import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Video
 import ir.vidzy.tv.coreUi.download.DownloadForegroundService
-import ir.vidzy.tv.coreUi.model.SerialModel
 import ir.vidzy.tv.coreUi.model.VideoModel
 
 data class VideoItemModel(
@@ -40,14 +39,6 @@ fun Video.toVideoItemModel(): VideoItemModel = VideoItemModel(
     title = name,
     videoHash = videoHash,
     type = type
-)
-
-fun SerialModel.toVideoItemModel(): VideoItemModel = VideoItemModel(
-    videoId = id,
-    image = image,
-    title = name,
-    videoHash = null,
-    type = ProductType.Serial
 )
 
 internal fun Character.toVideoItemModel(): VideoItemModel = VideoItemModel(

@@ -7,7 +7,6 @@ import ir.vidzy.domain.model.HomeSection
 import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.User
@@ -109,15 +108,6 @@ internal fun Character.toHome(): HomeModel {
         gifHash = null,
         ageRange = 1,
         description = null
-    )
-}
-
-fun Serial.toPresentation(): SerialModel {
-    return SerialModel(
-        id = entityId,
-        name = name,
-        image = thumbnail,
-        ageRange = ageRange
     )
 }
 

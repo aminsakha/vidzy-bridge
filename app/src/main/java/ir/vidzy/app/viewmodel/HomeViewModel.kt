@@ -17,9 +17,11 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val searchVideoUseCase: SearchVideoUseCase,
     private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
     private val eventManager: EventManager,
@@ -213,7 +216,11 @@ class HomeViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                videoRepositoryUseCase.searchForVideo(page = pageNumSearch, keyword)
+                searchVideoUseCase(
+                    page = pageNumSearch,
+                    searchText = keyword,
+                    type = SearchType.Home
+                )
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY

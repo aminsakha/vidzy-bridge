@@ -9,6 +9,7 @@ import ir.vidzy.data.repository.CharacterRepository
 import ir.vidzy.data.repository.FavouriteRepository
 import ir.vidzy.data.repository.GeneralRepository
 import ir.vidzy.data.repository.ProfileRepository
+import ir.vidzy.data.repository.SearchVideoRepository
 import ir.vidzy.data.repository.SerialRepository
 import ir.vidzy.data.repository.SettingRepository
 import ir.vidzy.data.repository.SubscriptionRepository
@@ -19,6 +20,7 @@ import ir.vidzy.domain.repository.ICharacterRepository
 import ir.vidzy.domain.repository.IFavouriteRepository
 import ir.vidzy.domain.repository.IGeneralRepository
 import ir.vidzy.domain.repository.IProfileRepository
+import ir.vidzy.domain.repository.ISearchVideoRepository
 import ir.vidzy.domain.repository.ISerialRepository
 import ir.vidzy.domain.repository.ISettingRepository
 import ir.vidzy.domain.repository.ISubscriptionRepository
@@ -57,5 +59,8 @@ abstract class BindRepositoryModule {
 
     @Binds
     abstract fun bindUpdateRepository(updateRepository: UpdateRepository): IUpdateRepository
+
+    @Binds
+    abstract fun bindUSearchRepository(searchVideoRepository: SearchVideoRepository): ISearchVideoRepository
 
 }

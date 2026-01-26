@@ -15,7 +15,6 @@ import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.model.TargetProductModel
 import ir.vidzy.app.model.UpdateInfoModel
@@ -37,7 +36,6 @@ import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.User
@@ -57,19 +55,6 @@ fun User.toPresentation(): UserModel {
         userType = userType,
         isAuthorized = isAuthorized,
         phoneNumber = phoneNumber
-    )
-}
-
-
-/**
- * Serial
- */
-fun Serial.toPresentation(): SerialModel {
-    return SerialModel(
-        id = entityId,
-        name = name,
-        image = thumbnail,
-        ageRange = ageRange
     )
 }
 

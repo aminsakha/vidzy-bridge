@@ -4,7 +4,6 @@ import com.google.gson.reflect.TypeToken
 import com.iainconnor.objectcache.CacheManager
 import com.iainconnor.objectcache.DiskCache
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.VideoSection
 import java.io.File
@@ -93,22 +92,6 @@ class Cacher @Inject constructor(cacheDirectoryPath: String) {
     }
 
     fun homeSerialCacheExists(): Boolean = cacheManager.exists(HOME_SERIAL)
-
-    suspend fun saveHomeSerial(serials: List<Serial>) {
-        saveInCache(HOME_SERIAL, serials)
-    }
-
-    suspend fun getHomeSerialsVideo(): List<Serial>? {
-        try {
-            val type = object : TypeToken<List<Serial>>() {}.type
-            val avatars = cacheManager.get(HOME_SERIAL, Serial::class.java, type)
-            avatars?.let {
-                return it as List<Serial>
-            }
-        } catch (e: Exception) {
-        }
-        return null
-    }
 
     /**
      * Serial

@@ -11,6 +11,7 @@ import ir.vidzy.data.api.CharacterApiService
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.api.RefreshTokenApiService
+import ir.vidzy.data.api.SearchApiService
 import ir.vidzy.data.api.SerialApiService
 import ir.vidzy.data.api.SubscriptionApiService
 import ir.vidzy.data.api.UpdateApiService
@@ -191,6 +192,12 @@ object NetworkModule {
     @Singleton
     fun provideCharacterApiService(@CommonRetrofit retrofit: Retrofit): CharacterApiService {
         return retrofit.create(CharacterApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSearchApiService(@CommonRetrofit retrofit: Retrofit): SearchApiService {
+        return retrofit.create(SearchApiService::class.java)
     }
 
     @Provides

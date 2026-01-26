@@ -41,7 +41,6 @@ import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.StreamAds
 import ir.vidzy.domain.model.Subscription
@@ -93,16 +92,18 @@ internal fun UserResponseDto.toDomain(isCached: Boolean): User {
 /**
  * Serial, Season, Episode
  */
-
-internal fun SerialItemResponseDto.toDomain(): Serial {
-    return Serial(
+internal fun SerialItemResponseDto.toDomain(): Video {
+    return Video(
         postId = postId,
         entityId = entityId,
         name = name,
         description = description,
-        price = price,
         thumbnail = imageHash,
-        ageRange = ageRange
+        ageRange = ageRange,
+        type = ProductType.Serial,
+        isFaved = false,
+        videoHash = null,
+        duration = null
     )
 }
 

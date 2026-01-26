@@ -2,13 +2,13 @@ package ir.vidzy.data.source.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.api.SearchApiService
 import ir.vidzy.data.extension.toLoadResult
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.domain.model.Video
 import kotlinx.coroutines.delay
 
-class SearchVideoPagingSource(private val api: VideoApiService, private val name: String) :
+class SearchVideoPagingSource(private val api: SearchApiService, private val name: String) :
     PagingSource<Int, Video>() {
     override fun getRefreshKey(state: PagingState<Int, Video>): Int? =
         state.anchorPosition?.let { anchor ->

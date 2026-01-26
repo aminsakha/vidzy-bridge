@@ -2,6 +2,7 @@ package ir.vidzy.data.source
 
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
+import ir.vidzy.data.model.response.adapter.GenericResponse
 import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -42,4 +43,18 @@ open class BaseDataSource {
             is Result.Error -> null
         }
 
+    fun <T : Any> handleError(response: GenericResponse<T>) = when (response) {
+        is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
+        is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
+        is NetworkResponse.SuccessWithOutBody -> Result.Error(Error.EmptyResult)
+        else -> Result.Error(Error.Unknown)
+    }
+
+    protected fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
+        return if (page - 1 == 0) {
+            0
+        } else {
+            (page - 1) * pageSize
+        }
+    }
 }
