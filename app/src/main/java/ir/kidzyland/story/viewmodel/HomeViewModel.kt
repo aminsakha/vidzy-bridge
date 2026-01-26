@@ -26,7 +26,10 @@ import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -131,16 +134,21 @@ class HomeViewModel @Inject constructor(
         sendOpenHomePageErrorEvent()
     }
 
-
     fun loadHomeData() {
+        if (isSlidersLoaded() && isCategoriesLoaded()) return
+
         startLoading()
+
         viewModelScope.launch {
             try {
-                val slidersJob = async { getSliders() }
-                val categoriesJob = async { getCategories() }
-
-                slidersJob.await()
-                categoriesJob.await()
+                coroutineScope {
+                    if (!isSlidersLoaded()) {
+                        async { getSliders() }
+                    }
+                    if (!isCategoriesLoaded()) {
+                        async { getCategories() }
+                    }
+                }
             } finally {
                 stopLoading()
             }

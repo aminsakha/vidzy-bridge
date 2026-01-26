@@ -309,7 +309,7 @@ fun ImageView.loadImageWithRoundedCornersLarge(
                     0,
                     RoundedCornersTransformations.CornerType.ALL
                 )
-            )
+            ).transition(DrawableTransitionOptions.withCrossFade())
             .placeholder(placeholder)
             .into(this)
     }
