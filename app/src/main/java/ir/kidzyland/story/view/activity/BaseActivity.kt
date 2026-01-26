@@ -30,7 +30,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     private var loadingDialog: DialogFragment? = null
 
     companion object {
-        const val DEEPLINK_DOMAIN = "kidzy.land"
         const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
     }
 
