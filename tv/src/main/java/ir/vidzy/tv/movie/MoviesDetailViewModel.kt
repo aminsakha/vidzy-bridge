@@ -15,8 +15,8 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
@@ -50,7 +50,7 @@ class MoviesDetailViewModel @Inject constructor(
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
-    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase,
+    private val downloadRequestUseCase: DownloadRequestUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
     FetchListener {
@@ -458,7 +458,7 @@ class MoviesDetailViewModel @Inject constructor(
             loadResult(
                 state = currentState.downloadRequestState,
                 call = {
-                    downloadVideoRepositoryUseCase.downloadRequest(
+                    downloadRequestUseCase(
                         videoModel.entityId, "bazaar" /*BuildConfig.FLAVOR*/
                     )
                 },

@@ -24,7 +24,9 @@ import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
+import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.download.GetTokenUseCase
+import ir.vidzy.domain.usecase.download.PublishDownloadEventUseCase
 import ir.vidzy.tv.MainActivity
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
@@ -126,7 +128,13 @@ class DownloadForegroundService : Service(), FetchListener {
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
     @Inject
-    lateinit var downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase
+    lateinit var publishDownloadEventUseCase: PublishDownloadEventUseCase
+
+    @Inject
+    lateinit var getTokenUseCase: GetTokenUseCase
+
+    @Inject
+    lateinit var downloadRequestUseCase: DownloadRequestUseCase
 
     @Inject
     lateinit var eventManager: EventManager
@@ -302,7 +310,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 )
             )
 
-            addHeader("Authorization", "Bearer ${downloadVideoRepositoryUseCase.getToken()}")
+            addHeader("Authorization", "Bearer ${getTokenUseCase()}")
         }
     }
 
@@ -373,7 +381,7 @@ class DownloadForegroundService : Service(), FetchListener {
     private fun publishDownloadEvent(download: Download) {
         serviceScope.launch {
             val entityId = download.extras.getString(ENTITY_ID, "0").toLong()
-            downloadVideoRepositoryUseCase.publishDownloadEvent(entityId)
+            publishDownloadEventUseCase(entityId)
         }
     }
 
@@ -465,7 +473,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
         serviceScope.launch {
             when (val result =
-                downloadVideoRepositoryUseCase.downloadRequest(
+                downloadRequestUseCase(
                     video.entityId,
                     BuildConfig.FLAVOR
                 )) {

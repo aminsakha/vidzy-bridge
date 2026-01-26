@@ -18,6 +18,8 @@ class CachedProfileDataSource @Inject constructor(
         return vidzyPreferences.isUserLoggedIn()
     }
 
+    fun getToken(): String? = vidzyPreferences.userToken
+
     fun getChildProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
 
     suspend fun saveUserProfile(

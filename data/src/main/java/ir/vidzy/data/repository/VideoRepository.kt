@@ -15,15 +15,6 @@ import javax.inject.Inject
 class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) :
     IVideoRepository {
 
-    override fun getToken(): String? {
-        return videoDataSource.getToken()
-    }
-
-    override suspend fun refreshToken(): Result<String> {
-        return videoDataSource.refreshToken()
-    }
-
-
     override suspend fun getVideo(videoId: Long): Result<Video> {
         return videoDataSource.getVideo(videoId)
     }

@@ -4,14 +4,12 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
 @Module
@@ -25,13 +23,8 @@ class SingleVideoModule {
     @Provides
     fun providesVideoDataSource(
         videoApiService: VideoApiService,
-        authApiService: AuthApiService,
         vidzyPreferences: VidzyPreferences,
-    ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences)
-
-    @Provides
-    fun provideDownloadVideoRepositoryUseCase(videoRepository: VideoRepository) =
-        DownloadVideoRepositoryUseCase(videoRepository)
+    ) = VideoDataSource(videoApiService, vidzyPreferences)
 
     @Provides
     fun providesFavouriteDataSource(

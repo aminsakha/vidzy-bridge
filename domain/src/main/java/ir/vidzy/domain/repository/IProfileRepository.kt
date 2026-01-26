@@ -8,6 +8,8 @@ interface IProfileRepository {
 
     fun isUserLogIn(): Boolean
 
+    fun getToken(): String?
+
     fun getUserProfile(): Flow<User?>
 
     suspend fun getAuthorizedChildren(): Result<List<User>>

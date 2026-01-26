@@ -10,8 +10,8 @@ import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
@@ -44,7 +44,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
-    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase
+    private val downloadRequestUseCase: DownloadRequestUseCase
 ) : BaseViewModel<SerialEpisodeDetailViewModel.State, SerialEpisodeDetailViewModel.Event>(State()),
     FetchListener {
 
@@ -340,7 +340,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
             loadResult(
                 state = currentState.downloadRequestState,
                 call = {
-                    downloadVideoRepositoryUseCase.downloadRequest(
+                    downloadRequestUseCase(
                         entityId, "bazaar" /*BuildConfig.FLAVOR*/
                     )
                 },

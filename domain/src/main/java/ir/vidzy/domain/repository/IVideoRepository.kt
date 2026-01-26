@@ -13,13 +13,6 @@ import kotlinx.coroutines.flow.Flow
 interface IVideoRepository {
 
     /**
-     * Token
-     */
-    fun getToken(): String?
-
-    suspend fun refreshToken(): Result<String>
-
-    /**
      * Video
      */
     suspend fun getVideo(videoId: Long): Result<Video>

@@ -3,7 +3,6 @@ package ir.vidzy.data.source
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.adapter.NetworkResponse
@@ -23,43 +22,10 @@ import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
     private val videoApiService: VideoApiService,
-    private val authApiService: AuthApiService,
     private val vidzyPreferences: VidzyPreferences,
 ) {
 
-    fun getToken(): String? = vidzyPreferences.userToken
-
     fun isUserLogin() = vidzyPreferences.isUserLoggedIn()
-
-    suspend fun refreshToken(): Result<String> {
-        if (vidzyPreferences.refreshToken.isNullOrEmpty())
-            Result.Error(Error.Unknown)
-
-        if (vidzyPreferences.isTokenExpired()) {
-            return when (val response =
-                vidzyPreferences.refreshToken?.let { authApiService.refreshToken(it) }) {
-                is NetworkResponse.Success -> {
-                    response.body.singleResult?.let {
-                        vidzyPreferences.userToken = it.accessToken
-                        vidzyPreferences.refreshToken = it.refreshToken
-                        vidzyPreferences.updateTokenTime()
-                        return Result.Success(it.accessToken)
-                    }
-                    Result.Error(Error.NotLoggedIn)
-                }
-
-                else -> {
-                    Result.Error(Error.NotLoggedIn)
-                }
-            }
-        } else {
-            return vidzyPreferences.userToken?.let {
-                Result.Success(it)
-            } ?: kotlin.run {
-                Result.Error(Error.NotLoggedIn)
-            }
-        }
-    }
 
     fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality
 

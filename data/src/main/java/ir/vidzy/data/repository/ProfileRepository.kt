@@ -17,6 +17,10 @@ class ProfileRepository @Inject constructor(
         return cachedProfileDataSource.isUserLogIn()
     }
 
+    override fun getToken(): String? {
+        return cachedProfileDataSource.getToken()
+    }
+
     override fun getUserProfile(): Flow<User?> = cachedProfileDataSource.getChildProfile()
 
     override suspend fun updateUserProfile(): Result<Unit> =

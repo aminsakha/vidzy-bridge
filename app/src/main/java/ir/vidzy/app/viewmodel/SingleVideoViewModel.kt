@@ -25,8 +25,8 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
@@ -45,7 +45,7 @@ class SingleVideoViewModel @Inject constructor(
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
-    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase,
+    private val downloadRequestUseCase: DownloadRequestUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel(), FetchListener {
@@ -353,7 +353,7 @@ class SingleVideoViewModel @Inject constructor(
         viewModelScope.launch {
             videoModel?.let { videoModel ->
                 when (val result =
-                    downloadVideoRepositoryUseCase.downloadRequest(
+                    downloadRequestUseCase(
                         videoModel.entityId,
                         BuildConfig.FLAVOR
                     ).also { downloadRequestLoading.value = false }) {
