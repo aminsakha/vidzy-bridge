@@ -1,9 +1,9 @@
 package ir.kidzyland.data.mappers
 
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.data.models.response.VerifyOtpForParentResponse
 import ir.kidzyland.domain.models.User
 import ir.kidzyland.domain.models.UserType
+import ir.kidzyland.domain.models.VerifyOtpForParent
 
 internal fun UserEntity.toDomain(isCached: Boolean): User {
     return User(
@@ -20,7 +20,7 @@ internal fun UserEntity.toDomain(isCached: Boolean): User {
     )
 }
 
-internal fun VerifyOtpForParentResponse.toEntity(mobileNumber: String?): UserEntity {
+internal fun VerifyOtpForParent.toEntity(mobileNumber: String?): UserEntity {
     return UserEntity(
         id = ssoId.toLong(),
         username = username,
@@ -33,4 +33,3 @@ internal fun VerifyOtpForParentResponse.toEntity(mobileNumber: String?): UserEnt
         phoneNumber = mobileNumber
     )
 }
-

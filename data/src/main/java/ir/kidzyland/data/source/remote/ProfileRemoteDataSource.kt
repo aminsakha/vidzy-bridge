@@ -1,15 +1,18 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ProfileApiService
+import ir.kidzyland.data.models.response.ProfileMetaData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.BaseDataSource
-import ir.kidzyland.data.source.cache.ProfileLocalDataSource
+import ir.kidzyland.data.source.local.ProfileLocalDataSource
+import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.data.util.onResponse
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import javax.inject.Inject
 
-class RemoteProfileDataSource @Inject constructor(
+class ProfileRemoteDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val profileLocalDataSource: ProfileLocalDataSource,
     private val profileApiService: ProfileApiService
@@ -53,6 +56,15 @@ class RemoteProfileDataSource @Inject constructor(
                 .onResponse { profileLocalDataSource.afterLogOutWorks() }
                 .mapSuccessOrError()
         }
+    }
+
+    suspend fun getUserMetaData(): Result<ProfileMetaData> {
+        return profileApiService.getUserMetaData()
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+                nullError = Error.EmptyResult,
+            )
     }
 
 }

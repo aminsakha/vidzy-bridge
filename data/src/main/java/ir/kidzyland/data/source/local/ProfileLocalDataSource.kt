@@ -1,4 +1,4 @@
-package ir.kidzyland.data.source.cache
+package ir.kidzyland.data.source.local
 
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO

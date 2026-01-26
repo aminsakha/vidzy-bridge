@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
@@ -51,7 +50,6 @@ class ChallengeViewModel @Inject constructor(
     private val submitAnswerUseCase: SubmitAnswerUseCase,
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,

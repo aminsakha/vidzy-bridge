@@ -7,11 +7,11 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.repositories.AuthRepository
 import ir.kidzyland.data.repositories.DownloadRepository
 import ir.kidzyland.data.source.DownloadDataSource
 import ir.kidzyland.domain.repositories.IDownloadRepository
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
-import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
 
 
 @Module
@@ -36,11 +36,11 @@ class DownloadModule {
     fun provideDownloadDataSource(
         storyPreferences: StoryPreferences,
         downloadApiService: DownloadApiService,
-        refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
+        authRepository: AuthRepository
     ): DownloadDataSource =
         DownloadDataSource(
             storyPreferences = storyPreferences,
             downloadApiService = downloadApiService,
-            refreshUserTokenRepositoryUseCase = refreshUserTokenRepositoryUseCase,
+            authRepository = authRepository,
         )
 }

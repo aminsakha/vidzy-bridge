@@ -35,8 +35,8 @@ import ir.kidzyland.domain.models.UserType
  */
 internal fun ChildLoginResponse.toDomain(isAuthorized: Boolean, phoneNumber: String): User {
     return User(
-        ssoId = ssoId.toLong(),
-        username = username,
+        ssoId = ssoId?.toLong() ?: 0,
+        username = username ?: "",
         name = name,
         age = age ?: 0,
         avatar = image,

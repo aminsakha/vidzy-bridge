@@ -13,11 +13,11 @@ import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
@@ -41,7 +41,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val loginAuthorizedChild: LoginAuthorizedChildUseCase,
     private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
@@ -229,7 +229,7 @@ class ProfileViewModel @Inject constructor(
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.loginAuthorizedChild(ssoId, deviceId ?: "").also {
+                loginAuthorizedChild(ssoId, deviceId ?: "").also {
                     setPageState(ProfileState.NOT_LOADING)
                 }) {
                 is Result.Success -> {

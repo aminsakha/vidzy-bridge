@@ -20,7 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-class FavouriteDataSource @Inject constructor(
+class FavouriteRemoteDataSource @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val postApiService: PostApiService,
     private val storyApiService: StoryApiService,
