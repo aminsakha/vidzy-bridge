@@ -11,9 +11,10 @@ import ir.kidzyland.story.App
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
-import ir.kidzyland.story.util.services.MediaPlaybackService
+
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
@@ -27,6 +28,8 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     abstract fun activityName(): String
 
     private var loadingDialog: DialogFragment? = null
+
+    private val nightModeViewModel: NightModeViewModel by viewModels()
 
     fun showLoadingDialog() {
         loadingDialog?.dismiss()

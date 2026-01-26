@@ -179,6 +179,7 @@ dependencies {
 
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
+    implementation(libs.coroutines.guava)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)

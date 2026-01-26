@@ -136,14 +136,6 @@
             android:name=".util.downloader.DownloadForegroundService"
             android:exported="false"
             android:foregroundServiceType="shortService"></service>
-        <service
-            android:name=".util.services.MediaPlaybackService"
-            android:exported="true"
-            android:foregroundServiceType="mediaPlayback">
-            <intent-filter>
-                <action android:name="android.media.browse.MediaBrowserService" />
-            </intent-filter>
-        </service>
 
         <service
             android:name=".playback.ui.service.StoryPlaybackService"
