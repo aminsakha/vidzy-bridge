@@ -16,8 +16,14 @@ import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
+import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
+import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
+import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
+import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
+import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -39,7 +45,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansListViewModel @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
+    private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
+    private val checkVoucherUseCase: CheckVoucherUseCase,
+    private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
+    private val resetVoucherPrefUseCase: ResetVoucherPrefUseCase,
+    private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
     private val buySubscription: BuySubscription,
     private val eventManager: EventManager,
     private val videoRepositoryUseCase: VideoRepositoryUseCase
@@ -158,7 +170,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
     private fun getLastActiveSubscriptionOfUserRemainedTime() {
         loadResult(
             state = currentState.activeSubscriptionState,
-            call = { subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo() },
+            call = { getActiveSubscriptionOfUserInfoUseCase() },
             result = {
                 setState { copy(activeSubscriptionState = it) }
                 it.onData {
@@ -184,7 +196,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
         setState { copy(needObservePlans = needObserve) }
         loadResult(
             state = currentState.subscriptionPlansState,
-            call = { subscriptionRepositoryUseCase.getAllSubscriptionPlans() },
+            call = { getAllSubscriptionPlansUseCase() },
             result = {
                 setState { copy(subscriptionPlansState = it) }
                 it.onData { data ->
@@ -221,7 +233,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
 
         loadResult(
             state = currentState.checkVoucherState,
-            call = { subscriptionRepositoryUseCase.checkVoucher(currentState.voucher) },
+            call = { checkVoucherUseCase(currentState.voucher) },
             result = {
                 setState { copy(checkVoucherState = it) }
                 it.onData { data ->
@@ -440,14 +452,14 @@ class SubscriptionPlansListViewModel @Inject constructor(
             state = currentState.validatePaymentState,
             call = {
                 if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
-                    subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
+                    validateBazaarPaymentUseCase(
                         currentState.selectedPlan!!.id,
                         currentState.selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(currentState.selectedPlan!!)
                     )
                 } else {
-                    subscriptionRepositoryUseCase.validateMyketPaymentAndActivatePodSubscription(
+                    validateMyketPaymentUseCase(
                         currentState.selectedPlan!!.id,
                         currentState.selectedPlan?.myketProductId ?: kotlin.run { "" },
                         purchaseToken,
@@ -539,14 +551,14 @@ class SubscriptionPlansListViewModel @Inject constructor(
             }
 
         if (resetVoucherState) {
-            subscriptionRepositoryUseCase.resetVoucherPref()
+            resetVoucherPrefUseCase()
         }
     }
 
     fun checkTryAgainForValidation(context: Context) {
         loadResult(
             state = currentState.lastActiveSubscriptionState,
-            call = { subscriptionRepositoryUseCase.getLastActiveSubscriptionOfUser() },
+            call = { getLastUserActiveSubscriptionUseCase() },
             result = {
                 setState { copy(lastActiveSubscriptionState = it) }
                 it.onData { data ->

@@ -11,9 +11,10 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
@@ -30,7 +31,8 @@ import javax.inject.Inject
 @HiltViewModel
 class VideoPlayerViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
@@ -351,7 +353,7 @@ class VideoPlayerViewModel @Inject constructor(
                         Error.AccessDenied -> {
                             pauseVideo()
                             val needDialog: Boolean =
-                                subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
+                                getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() > 0
                             if (needDialog)
                                 setState {
                                     copy(
@@ -476,7 +478,7 @@ class VideoPlayerViewModel @Inject constructor(
         val entityId: String? = paymentUri?.getQueryParameter("entityId")
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let {
-                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+                saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
             if (currentState.video != null) {

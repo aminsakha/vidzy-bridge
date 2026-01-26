@@ -7,11 +7,6 @@ import javax.inject.Inject
 
 class VideoRepositoryUseCase @Inject constructor(private val iVideoRepository: IVideoRepository) {
 
-    /**
-     * Token
-     */
-
-    suspend fun refreshToken(): Result<String> = iVideoRepository.refreshToken()
 
     /**
      * Video

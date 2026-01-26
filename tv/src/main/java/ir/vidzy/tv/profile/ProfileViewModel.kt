@@ -11,7 +11,6 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
@@ -20,6 +19,9 @@ import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.tv.coreUi.component.model.ProfileDetailModel
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toProfileDetailModel
@@ -54,7 +56,9 @@ class ProfileViewModel @Inject constructor(
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
     private val getFavouritesUseCase: GetFavouritesUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
@@ -331,7 +335,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             getLastActiveSubscriptionOfUserRemainedTime()
             getSubscriptionTimeEnds()
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
+            updateSubscriptionStatusUseCase()
             getSubscriptionTimeEnds()
         }
     }
@@ -339,7 +343,7 @@ class ProfileViewModel @Inject constructor(
     private fun getLastActiveSubscriptionOfUserRemainedTime() {
         loadResult(
             state = UiState.NotLoaded,
-            call = { subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo() },
+            call = { getActiveSubscriptionOfUserInfoUseCase() },
             result = {
                 it.onData { data ->
                     calculateSubscriptionTimer(data.remained / 1000)
@@ -350,7 +354,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun getSubscriptionTimeEnds() {
-        setState { copy(subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()) }
+        setState { copy(subscriptionTimeEnds = getSubscriptionTimeEndsUseCase()) }
     }
 
     /**

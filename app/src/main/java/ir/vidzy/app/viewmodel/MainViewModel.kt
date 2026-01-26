@@ -22,7 +22,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
@@ -31,6 +30,9 @@ import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.CheckAndActiveZypodSubscriptionUseCase
+import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.update.CheckUpdateUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -49,7 +51,9 @@ class MainViewModel @Inject constructor(
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val checkPromotionUseCase: CheckPromotionUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val checkAndActiveZypodSubscriptionUseCase: CheckAndActiveZypodSubscriptionUseCase,
+    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val eventManager: EventManager,
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
@@ -202,24 +206,6 @@ class MainViewModel @Inject constructor(
         needToCheckAuthorizedChildren = true
     }
 
-
-    //TODO has not been tested , so it was commented.
-    private fun getUsageSubscriptionStatus() {
-        viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.checkUserUsageSubscriptionStatus()) {
-                is Result.Success -> {
-                    userUsageSubscriptionStatus.value = result.data
-                }
-
-                is Result.Error -> {
-                    Logger.d("Error , getting user usage subscription status ")
-                }
-
-                else -> {}
-            }
-        }
-    }
-
     /**
      * handle payment
      */
@@ -251,7 +237,7 @@ class MainViewModel @Inject constructor(
 
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let { seconds ->
-                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
+                saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
             isPaymentSuccess.value = true
@@ -268,7 +254,7 @@ class MainViewModel @Inject constructor(
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+            when (val result = updateSubscriptionStatusUseCase()) {
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
                     if (!hasPremiumService.value!!)
@@ -461,7 +447,7 @@ class MainViewModel @Inject constructor(
     private fun checkAndActiveZypodCollaborationSubscription() {
         viewModelScope.launch {
             when (val result =
-                subscriptionRepositoryUseCase.checkAndActiveZypodCollaborationSubscription()) {
+                checkAndActiveZypodSubscriptionUseCase()) {
                 is Result.Success -> {
                     zypodCollaborationSubscriptionActivated.value = result.data
                 }

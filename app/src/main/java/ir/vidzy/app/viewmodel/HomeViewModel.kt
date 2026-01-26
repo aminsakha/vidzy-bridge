@@ -18,10 +18,10 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.SearchType
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,7 +30,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
     private val searchVideoUseCase: SearchVideoUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel() {
@@ -258,7 +258,7 @@ class HomeViewModel @Inject constructor(
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+            when (val result = updateSubscriptionStatusUseCase()) {
                 is Result.Success -> {
                     result.data?.let {
                         hasPremiumService.value = result.data - System.currentTimeMillis() > 0

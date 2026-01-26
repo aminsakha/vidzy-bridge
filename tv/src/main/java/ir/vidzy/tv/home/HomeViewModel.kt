@@ -6,9 +6,9 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.component.model.toSliderModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
@@ -30,7 +30,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
 ) : BaseViewModel<HomeViewModel.State, HomeViewModel.Event>(State()) {
 
@@ -176,7 +176,7 @@ class HomeViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                subscriptionRepositoryUseCase.updateSubscriptionStatus()
+                updateSubscriptionStatusUseCase()
             },
             result = {
                 it.onData { data ->

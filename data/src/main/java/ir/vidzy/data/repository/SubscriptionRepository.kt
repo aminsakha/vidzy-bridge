@@ -1,6 +1,5 @@
 package ir.vidzy.data.repository
 
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.source.SubscriptionDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
@@ -10,7 +9,6 @@ import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
@@ -110,10 +108,6 @@ class SubscriptionRepository @Inject constructor(private val subscriptionDataSou
 
     override suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> {
         return subscriptionDataSource.checkUserUsageSubscriptionStatus()
-    }
-
-    override fun isUserLogIn(): Boolean {
-        return subscriptionDataSource.isUserLogIn()
     }
 
     override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> {

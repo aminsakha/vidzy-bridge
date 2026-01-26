@@ -23,8 +23,17 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
+import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
+import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
+import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
+import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
+import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
+import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
@@ -32,7 +41,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionViewModel @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val isUserLogInUseCase: IsUserLogInUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val subscriptionStatusIsConfirmUseCase: SubscriptionStatusIsConfirmUseCase,
+    private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
+    private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
+    private val checkVoucherUseCase: CheckVoucherUseCase,
+    private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
+    private val resetVoucherPrefUseCase: ResetVoucherPrefUseCase,
+    private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val buySubscription: BuySubscription,
     private val eventManager: EventManager,
     private val videoRepositoryUseCase: VideoRepositoryUseCase
@@ -133,7 +151,7 @@ class SubscriptionViewModel @Inject constructor(
     }
 
 
-    fun hasSubscription(): Boolean = subscriptionRepositoryUseCase.subscriptionStatusIsConfirm()
+    fun hasSubscription(): Boolean = subscriptionStatusIsConfirmUseCase()
 
     /**
      * Timer calculator
@@ -156,7 +174,7 @@ class SubscriptionViewModel @Inject constructor(
 
     fun getLastActiveSubscriptionOfUserRemainedTime() {
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo()) {
+            when (val result = getActiveSubscriptionOfUserInfoUseCase()) {
                 is Result.Success -> {
                     val purchasedSubscription = result.data
                     calculateLeagueTimer(purchasedSubscription.remained / 1000)
@@ -171,14 +189,14 @@ class SubscriptionViewModel @Inject constructor(
     }
 
     private fun getSubscriptionTimeEnds() {
-        subscriptionTimeEnds.value = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()
+        subscriptionTimeEnds.value = getSubscriptionTimeEndsUseCase()
     }
 
     /**
      * Selected plan
      */
 
-    fun isUserLogIn(): Boolean = subscriptionRepositoryUseCase.isUserLogIn()
+    fun isUserLogIn(): Boolean = isUserLogInUseCase()
 
     fun selectedPlanName(): String? = selectedPlan?.name
 
@@ -192,7 +210,7 @@ class SubscriptionViewModel @Inject constructor(
                 startLoading()
 
             when (val response =
-                subscriptionRepositoryUseCase.getAllSubscriptionPlans()
+                getAllSubscriptionPlansUseCase()
                     .also {
                         if (needObserve) {
                             delay(1000)
@@ -225,7 +243,7 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val response =
-                subscriptionRepositoryUseCase.checkVoucher(voucherHash)
+                checkVoucherUseCase(voucherHash)
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     if (response.data.active) {
@@ -445,14 +463,14 @@ class SubscriptionViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result =
                 if (BuildConfig.FLAVOR == SubscriptionActivity.BAZAAR_VERSION) {
-                    subscriptionRepositoryUseCase.validateBazarPaymentAndActivatePodSubscription(
+                    validateBazaarPaymentUseCase(
                         selectedPlan!!.id,
                         selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(selectedPlan!!)
                     )
                 } else {
-                    subscriptionRepositoryUseCase.validateMyketPaymentAndActivatePodSubscription(
+                    validateMyketPaymentUseCase(
                         selectedPlan!!.id,
                         selectedPlan?.myketProductId ?: kotlin.run { "" },
                         purchaseToken,
@@ -539,7 +557,7 @@ class SubscriptionViewModel @Inject constructor(
             }
 
         if (resetVoucherState) {
-            subscriptionRepositoryUseCase.resetVoucherPref()
+            resetVoucherPrefUseCase()
         }
     }
 
@@ -548,7 +566,7 @@ class SubscriptionViewModel @Inject constructor(
         startLoading()
 
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.getLastActiveSubscriptionOfUser()) {
+            when (val result = getLastUserActiveSubscriptionUseCase()) {
                 is Result.Success -> {
                     buySubscription.getMarketPurchaseToken().value?.let {
                         if (result.data > 0) {

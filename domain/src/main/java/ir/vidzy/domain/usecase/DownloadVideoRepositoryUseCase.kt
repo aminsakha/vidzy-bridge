@@ -1,6 +1,5 @@
 package ir.vidzy.domain.usecase
 
-import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.repository.IVideoRepository
 import javax.inject.Inject
 
@@ -10,8 +9,6 @@ class DownloadVideoRepositoryUseCase @Inject constructor(private val iVideoRepos
      * Token
      */
     fun getToken(): String? = iVideoRepository.getToken()
-
-    suspend fun refreshToken(): Result<String> = iVideoRepository.refreshToken()
 
     /**
      * Download

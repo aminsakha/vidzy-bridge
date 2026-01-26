@@ -27,6 +27,9 @@ class ProfileModule {
         )
 
     @Provides
-    fun provideCachedProfileDataSource(userDAO: UserDAO): CachedProfileDataSource =
-        CachedProfileDataSource(userDAO)
+    fun provideCachedProfileDataSource(
+        vidzyPreferences: VidzyPreferences,
+        userDAO: UserDAO
+    ): CachedProfileDataSource =
+        CachedProfileDataSource(userDAO, vidzyPreferences)
 }

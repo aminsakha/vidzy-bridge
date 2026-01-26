@@ -426,10 +426,6 @@ class SubscriptionDataSource @Inject constructor(
         }
     }
 
-    fun isUserLogIn(): Boolean {
-        return vidzyPreferences.isUserLoggedIn()
-    }
-
     /**
      * zypod collaboration
      */

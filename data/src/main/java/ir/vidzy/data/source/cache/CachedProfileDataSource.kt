@@ -2,13 +2,21 @@ package ir.vidzy.data.source.cache
 
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.model.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class CachedProfileDataSource @Inject constructor(private val userDAO: UserDAO) {
+class CachedProfileDataSource @Inject constructor(
+    private val userDAO: UserDAO,
+    private val vidzyPreferences: VidzyPreferences
+) {
+
+    fun isUserLogIn(): Boolean {
+        return vidzyPreferences.isUserLoggedIn()
+    }
 
     fun getChildProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
 

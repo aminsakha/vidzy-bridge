@@ -3,7 +3,9 @@ package ir.vidzy.tv.subscription
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -18,7 +20,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionProfileViewModel @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase
 ) : BaseViewModel<SubscriptionProfileViewModel.State, SubscriptionProfileViewModel.Event>(State()) {
 
     data class State(
@@ -43,7 +47,7 @@ class SubscriptionProfileViewModel @Inject constructor(
         viewModelScope.launch {
             getLastActiveSubscriptionOfUserRemainedTime()
             getSubscriptionTimeEnds()
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
+            updateSubscriptionStatusUseCase()
             getSubscriptionTimeEnds()
         }
     }
@@ -51,7 +55,7 @@ class SubscriptionProfileViewModel @Inject constructor(
     private fun getLastActiveSubscriptionOfUserRemainedTime() {
         loadResult(
             state = currentState.activeSubscriptionState,
-            call = { subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo() },
+            call = { getActiveSubscriptionOfUserInfoUseCase() },
             result = {
                 setState { copy(activeSubscriptionState = it) }
                 it.onData { data ->
@@ -75,7 +79,7 @@ class SubscriptionProfileViewModel @Inject constructor(
     }
 
     private fun getSubscriptionTimeEnds() {
-        setState { copy(subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()) }
+        setState { copy(subscriptionTimeEnds = getSubscriptionTimeEndsUseCase()) }
     }
 
     private fun calculateSubscriptionTimer(seconds: Long) {

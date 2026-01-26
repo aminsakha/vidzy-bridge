@@ -9,13 +9,12 @@ import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
 //direct
 class BuySubscription @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase
 ) : IBuySubscription {
 
 
@@ -30,7 +29,7 @@ class BuySubscription @Inject constructor(
         context: Context?,
         activityResultRegistry: ActivityResultRegistry?,
     ): Result<SubscriptionRequest> {
-        return subscriptionRepositoryUseCase.activeSubscriptionPlan(
+        return activeSubscriptionPlanUseCase(
             selectedPlan.toDomain(),
             voucher,
             redirectUri,

@@ -5,7 +5,7 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.ActiveSubscriptionPlanUseCase
 import ir.vidzy.tv.coreUi.model.SubscriptionModel
 import ir.vidzy.tv.coreUi.model.toDomain
 import ir.vidzy.tv.subscription.subscriptionStore.IBuySubscription
@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 //tv
 class BuySubscription @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase
 ) : IBuySubscription {
 
 
@@ -30,7 +30,7 @@ class BuySubscription @Inject constructor(
         context: Context?,
         activityResultRegistry: ActivityResultRegistry?,
     ): Result<SubscriptionRequest> {
-        return subscriptionRepositoryUseCase.activeSubscriptionPlan(
+        return activeSubscriptionPlanUseCase(
             selectedPlan.toDomain(),
             voucher,
             redirectUri,

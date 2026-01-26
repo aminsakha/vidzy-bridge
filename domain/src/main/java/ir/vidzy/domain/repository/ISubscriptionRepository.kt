@@ -1,7 +1,11 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.PurchasedSubscription
+import ir.vidzy.domain.model.Subscription
+import ir.vidzy.domain.model.SubscriptionRequest
+import ir.vidzy.domain.model.UsageSubscriptionStatus
+import ir.vidzy.domain.model.Voucher
 import kotlinx.coroutines.flow.Flow
 
 interface ISubscriptionRepository {
@@ -56,8 +60,6 @@ interface ISubscriptionRepository {
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long>
 
     suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus>
-
-    fun isUserLogIn(): Boolean
 
     suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
 
