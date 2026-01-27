@@ -9,10 +9,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.GetLastChallengeUseCase

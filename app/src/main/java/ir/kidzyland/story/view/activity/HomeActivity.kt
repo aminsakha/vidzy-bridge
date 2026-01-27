@@ -1,12 +1,12 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.*
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -23,7 +23,9 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.EmptyStateCause
+import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
@@ -36,10 +38,25 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.fadeIn
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVpnActive
+import ir.kidzyland.story.view.utils.extension.loadAvatar
+import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -75,6 +92,7 @@ class HomeActivity : BaseActivity() {
             DeveloperToolsNotifier.show(this)
         }
     }
+
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
 
@@ -509,7 +527,7 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch{
+            lifecycleScope.launch {
                 viewModel.getCategories()
             }
         }
@@ -525,7 +543,7 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch{
+            lifecycleScope.launch {
                 viewModel.getCategories()
             }
         }
