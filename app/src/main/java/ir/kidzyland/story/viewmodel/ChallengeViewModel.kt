@@ -75,6 +75,7 @@ class ChallengeViewModel @Inject constructor(
     val isChallengeListEmpty: MutableLiveData<Boolean> = MutableLiveData(false)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
     var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
+    var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUnverifiedChild: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -422,6 +423,7 @@ class ChallengeViewModel @Inject constructor(
 
             when (val result = submitAnswerUseCase(answerData)) {
                 is Result.Success -> {
+                    isSubmitAnswerSuccessful.value = true
                     hasUserParticipatedInChallenge(true)
                     messageEvent.postValue(MessageEvent(textRes = R.string.challenge_submit_answer_success_text))
                     backToTheLastState()
