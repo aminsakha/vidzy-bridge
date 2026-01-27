@@ -9,7 +9,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/default_ripple_color"
+        android:background="@color/transparent"
         android:clipToPadding="true"
         android:padding="1dp">
 
