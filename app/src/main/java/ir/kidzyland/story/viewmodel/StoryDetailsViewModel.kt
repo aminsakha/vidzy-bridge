@@ -7,9 +7,12 @@ import com.tonyodev.fetch2.Status
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.GetStoryUsecase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.story.GetStoryUsecase
+import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
@@ -22,8 +25,11 @@ import javax.inject.Inject
 @HiltViewModel
 class StoryDetailsViewModel @Inject constructor(
     private val getStoryUsecase: GetStoryUsecase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
+    private val favoritePostUseCase: FavoritePostUseCase,
+    private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
+    private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -59,10 +65,10 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun getStoryModel() = story.value
 
-    private fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+    private fun isUserLoggedIn() = isUserLoggedInUseCase()
 
     private fun isNotUserLoggedIn(): Boolean {
-        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
+        notLoggedIn.value = isUserLoggedInUseCase().not()
         return notLoggedIn.value ?: true
     }
 
@@ -113,7 +119,7 @@ class StoryDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCases.unFavPost(story.id).also { stopLoading() }
+                    unFavoritePostUseCase(postId = story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
                     isFav.value = false
@@ -123,7 +129,7 @@ class StoryDetailsViewModel @Inject constructor(
                             textRes = R.string.story_details_remove_from_favourites,
                             iconRes = R.drawable.ic_fav
                         )
-                    favouriteRepositoryUseCases.deleteFav(story.id)
+                    deleteFavoriteUseCase(postId = story.id)
                     sendRemoveFavoriteEvent(story.entityId, story.persianName)
                 }
 
@@ -143,7 +149,7 @@ class StoryDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }
+                    favoritePostUseCase(postId = story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
                     isFav.value = true
@@ -153,7 +159,7 @@ class StoryDetailsViewModel @Inject constructor(
                             textRes = R.string.story_details_add_to_favourites,
                             iconRes = R.drawable.ic_fav_star
                         )
-                    favouriteRepositoryUseCases.insertFav(story.id)
+                    saveInFavoritesUseCase(postId = story.id)
                     sendAddToFavoriteEvent(story.entityId, story.persianName)
                 }
 

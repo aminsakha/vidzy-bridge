@@ -4,7 +4,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.util.END_DAY_SECONDS
 import ir.kidzyland.story.util.START_DAY_SECONDS
@@ -13,7 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NightModeViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getNightModeUseCase: GetNightModeUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
     private val eventManager: EventManager,
 ) : ViewModel() {
 
@@ -22,7 +24,7 @@ class NightModeViewModel @Inject constructor(
     private var current: Boolean = false
 
     fun updateNightMode() {
-        nightModeSwitch.value = profileRepositoryUseCase.getNightMode()
+        nightModeSwitch.value = getNightModeUseCase()
         checkIsNightMode(
             nightModeSwitch.value!!,
         )
@@ -47,7 +49,7 @@ class NightModeViewModel @Inject constructor(
     }
 
     fun changeNighMode(nightMode: NightMode) {
-        profileRepositoryUseCase.setNightMode(nightMode.name)
+        setNightModeUseCase(nightMode.name)
         sendUserChangedNightModeEvent(nightMode.name)
         updateNightMode()
     }

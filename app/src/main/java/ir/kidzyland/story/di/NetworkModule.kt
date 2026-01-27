@@ -10,7 +10,7 @@ import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.api.ChallengeApiService
 import ir.kidzyland.data.api.CrashApiService
 import ir.kidzyland.data.api.DownloadApiService
-import ir.kidzyland.data.api.PostApiService
+import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.api.RefreshTokenApiService
 import ir.kidzyland.data.api.StoryApiService
@@ -188,8 +188,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun providePostApiService(@CommonRetrofit retrofit: Retrofit): PostApiService {
-        return retrofit.create(PostApiService::class.java)
+    fun providePostApiService(@CommonRetrofit retrofit: Retrofit): FavoriteApiService {
+        return retrofit.create(FavoriteApiService::class.java)
     }
 
 

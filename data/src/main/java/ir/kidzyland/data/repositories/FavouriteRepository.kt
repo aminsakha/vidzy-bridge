@@ -1,31 +1,39 @@
 package ir.kidzyland.data.repositories
 
 import androidx.paging.PagingData
-import ir.kidzyland.data.source.FavouriteRemoteDataSource
+import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.local.FavouriteLocalDataSource
+import ir.kidzyland.data.source.remote.FavouriteRemoteDataSource
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.base.onResult
 import ir.kidzyland.domain.models.SingleStory
 import ir.kidzyland.domain.repositories.IFavouriteRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class FavouriteRepository @Inject constructor(
+    override val storyPreferences: StoryPreferences,
     private val favouriteRemoteDataSource: FavouriteRemoteDataSource,
-) : IFavouriteRepository {
+    private val favouriteLocalDataSource: FavouriteLocalDataSource,
+) : BaseRepository, IFavouriteRepository {
 
     override suspend fun insertFav(postId: Long) {
-        favouriteRemoteDataSource.insertFav(postId)
+        favouriteLocalDataSource.insertFav(postId)
     }
 
     override suspend fun deleteFav(postId: Long) {
-        favouriteRemoteDataSource.deleteFav(postId)
+        favouriteLocalDataSource.deleteFav(postId)
     }
 
     override suspend fun deleteAllFav() {
-        favouriteRemoteDataSource.deleteAll()
+        favouriteLocalDataSource.deleteAll()
     }
 
     override suspend fun isFav(postId: Long): Boolean {
-        return favouriteRemoteDataSource.isFav(postId)
+        return favouriteLocalDataSource.isFav(postId)
     }
 
     override suspend fun getFavourites(): Result<List<SingleStory>> {
@@ -33,11 +41,12 @@ class FavouriteRepository @Inject constructor(
     }
 
     override suspend fun favPost(postId: Long): Result<Unit> {
-        return favouriteRemoteDataSource.favPost(postId)
+
+        return requireLogin { favouriteRemoteDataSource.favPost(postId) }
     }
 
     override suspend fun unFavPost(postId: Long): Result<Unit> {
-        return favouriteRemoteDataSource.unFavPost(postId)
+        return requireLogin { favouriteRemoteDataSource.unFavPost(postId) }
     }
 
     override suspend fun getAllFavouritesStories(
@@ -46,5 +55,14 @@ class FavouriteRepository @Inject constructor(
         return favouriteRemoteDataSource.getAllFavouritesStories(pageSize).flow
     }
 
-
+    fun getFavouritesFromServerAndSaveInDb() {
+        CoroutineScope(Dispatchers.IO).launch {
+            getFavourites().onResult { data ->
+                data?.let {
+                    val faves = data.map { it.id }
+                    favouriteLocalDataSource.insertAllFav(faves)
+                }
+            }
+        }
+    }
 }

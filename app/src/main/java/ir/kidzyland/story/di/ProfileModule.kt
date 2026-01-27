@@ -10,11 +10,9 @@ import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.ProfileRepository
-import ir.kidzyland.data.source.ProfileDataSource
 import ir.kidzyland.data.source.local.ProfileLocalDataSource
 import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
 import ir.kidzyland.domain.repositories.IProfileRepository
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 
 
 @Module
@@ -28,35 +26,12 @@ abstract class ProfileBindingModule {
 @Module
 @InstallIn(SingletonComponent::class)
 class ProfileModule {
-    @Provides
-    fun provideProfileUseCases(
-        profileRepository: ProfileRepository
-    ): ProfileRepositoryUseCase =
-        ProfileRepositoryUseCase(profileRepository)
-
-    @Provides
-    fun provideProfileDataSource(
-        storyPreferences: StoryPreferences,
-        userDAO: UserDAO,
-        profileRemoteDataSource: ProfileRemoteDataSource,
-        profileLocalDataSource: ProfileLocalDataSource,
-    ): ProfileDataSource =
-        ProfileDataSource(
-            storyPreferences,
-            userDAO,
-            profileRemoteDataSource,
-            profileLocalDataSource,
-        )
 
     @Provides
     fun provideRemoteProfileDataSource(
-        storyPreferences: StoryPreferences,
-        profileLocalDataSource: ProfileLocalDataSource,
         profileApiService: ProfileApiService,
     ): ProfileRemoteDataSource =
         ProfileRemoteDataSource(
-            storyPreferences = storyPreferences,
-            profileLocalDataSource = profileLocalDataSource,
             profileApiService = profileApiService,
         )
 

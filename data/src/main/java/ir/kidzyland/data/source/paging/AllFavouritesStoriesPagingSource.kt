@@ -3,7 +3,7 @@ package ir.kidzyland.data.source.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.util.toLoadResult
 import ir.kidzyland.domain.models.SingleStory
@@ -17,7 +17,7 @@ import ir.kidzyland.domain.models.SingleStory
  * Override `getRefreshKey` to provide the key for reloading data after invalidation.
  */
 class AllFavouritesStoriesPagingSource(
-    private val api: StoryApiService
+    private val favoriteApiService: FavoriteApiService
 ) :
     PagingSource<Int, SingleStory>() {
     override fun getRefreshKey(state: PagingState<Int, SingleStory>): Int? =
@@ -31,7 +31,7 @@ class AllFavouritesStoriesPagingSource(
         val currentPage = params.key ?: 1
         val offset = (currentPage -1) * params.loadSize
 
-        return api.getMyFavoriteStories(
+        return favoriteApiService.getMyFavoriteStories(
             offset = offset,
             pageSize = params.loadSize
         )

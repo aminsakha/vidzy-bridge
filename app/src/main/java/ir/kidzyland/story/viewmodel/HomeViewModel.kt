@@ -8,13 +8,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
-import ir.kidzyland.domain.usecases.UpdateUserProfileUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.IsMusicMuteUseCase
+import ir.kidzyland.domain.usecases.profile.LogOutUseCase
+import ir.kidzyland.domain.usecases.profile.SetMusicMuteUseCasa
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
+import ir.kidzyland.domain.usecases.profile.UpdateUserProfileUseCase
+import ir.kidzyland.domain.usecases.story.GetAllStoryDynamicTagTreesUserCase
+import ir.kidzyland.domain.usecases.story.GetBannersUseCase
+import ir.kidzyland.domain.usecases.update.CheckForUpdateUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
@@ -33,13 +38,18 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getBannersUseCase: GetBannersUseCase,
+    private val getAllStoryDynamicTagTreesUserCase: GetAllStoryDynamicTagTreesUserCase,
+    private val isMusicMuteUseCase: IsMusicMuteUseCase,
+    private val setMusicMuteUseCasaUseCase: SetMusicMuteUseCasa,
+    private val logOutUseCase: LogOutUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val checkForUpdateUseCase: CheckForUpdateUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
+    private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val eventManager: EventManager,
 ) :
     BaseViewModel() {
@@ -75,7 +85,7 @@ class HomeViewModel @Inject constructor(
         notLoggedIn.value = !isUserLoggedIn()
     }
 
-    fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+    fun isUserLoggedIn() = isUserLoggedInUseCase()
 
     private fun updateProfile() {
         viewModelScope.launch {
@@ -91,7 +101,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    storyRepositoryUseCase.getBanners().also { stopLoading() }
+                    getBannersUseCase().also { stopLoading() }
             ) {
                 is Result.Success -> {
                     if (result.data.isEmpty()) {
@@ -130,7 +140,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    storyRepositoryUseCase.getAllStoryDynamicTagTree().also { stopLoading() }
+                    getAllStoryDynamicTagTreesUserCase().also { stopLoading() }
             ) {
                 is Result.Success -> {
                     if (result.data.isNotEmpty()) {
@@ -238,7 +248,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun resetNightMode() {
-        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+        setNightModeUseCase(NightMode.AUTO.name)
     }
 
     /**
@@ -248,9 +258,9 @@ class HomeViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.logout()) {
+            when (val result = logOutUseCase()) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCases.deleteAllFav()
+                    deleteAllFavoritesUseCase()
                     resetNightMode()
                     userLoggedOut.value = true
                 }
@@ -280,7 +290,7 @@ class HomeViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+            when (val result = checkForUpdateUseCase(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     updateReady.value = result.data.toPresentation()
                 }
@@ -300,11 +310,10 @@ class HomeViewModel @Inject constructor(
 
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
-        profileRepositoryUseCase.setMusicMute(mute)
+        setMusicMuteUseCasaUseCase(mute)
     }
 
-    fun isMusicMute(): Boolean =
-        profileRepositoryUseCase.isMusicMute()
+    fun isMusicMute(): Boolean = isMusicMuteUseCase()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)

@@ -8,11 +8,9 @@ import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.repositories.IStoryRepository
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 
 
 @Module
@@ -28,20 +26,12 @@ abstract class BindingStoryModule {
 class StoryModule {
 
     @Provides
-    fun provideStoryRepositoryUseCase(
-        storyRepository: StoryRepository
-    ): StoryRepositoryUseCase =
-        StoryRepositoryUseCase(storyRepository)
-
-    @Provides
     fun provideRemoteStoryDataSource(
-        storyPreferences: StoryPreferences,
         storyApiService: StoryApiService,
         tagTreeApiService: TagTreeApiService,
         bannerApiService: BannerApiService
     ): RemoteStoryDataSource =
         RemoteStoryDataSource(
-            storyPreferences = storyPreferences,
             storyApiService = storyApiService,
             tagTreeApiService = tagTreeApiService,
             bannerApiService = bannerApiService,

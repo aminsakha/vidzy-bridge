@@ -9,12 +9,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
 import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
 import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
+import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
+import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.UserModel
@@ -35,7 +36,8 @@ class LoginViewModel @Inject constructor(
     private val verifyOtpForParent: VerifyOtpForParentUseCase,
     private val getSavesMobileNumber: GetSavesMobileNumberUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
+    private val getAboutUsContentUseCase: GetAboutUsContentUseCase,
+    private val getPrivacyPolicyContentUseCase: GetPrivacyPolicyContentUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -428,7 +430,7 @@ class LoginViewModel @Inject constructor(
 
     private fun getAboutUsText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getAboutUsContent()) {
+            when (val result = getAboutUsContentUseCase()) {
                 is Result.Success -> aboutUsText.value = result.data
                 else -> {}
             }
@@ -441,7 +443,7 @@ class LoginViewModel @Inject constructor(
 
     private fun getPrivacyPolicyText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getPrivacyPolicyContent()) {
+            when (val result = getPrivacyPolicyContentUseCase()) {
                 is Result.Success -> privacyText.value = result.data
                 else -> {}
             }

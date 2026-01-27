@@ -6,14 +6,13 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
-import ir.kidzyland.data.api.PostApiService
-import ir.kidzyland.data.api.StoryApiService
+import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.FavouriteRepository
-import ir.kidzyland.data.source.FavouriteRemoteDataSource
+import ir.kidzyland.data.source.local.FavouriteLocalDataSource
+import ir.kidzyland.data.source.remote.FavouriteRemoteDataSource
 import ir.kidzyland.domain.repositories.IFavouriteRepository
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
 
 
 @Module
@@ -30,16 +29,14 @@ class FavouriteModule {
 
 
     @Provides
-    fun provideFavouriteRepositoryUseCase(favouriteRepository: FavouriteRepository) =
-        FavouriteRepositoryUseCases(favouriteRepository)
-
+    fun providesFavouriteRemoteDataSource(
+        storyPreferences: StoryPreferences,
+        favoriteApiService: FavoriteApiService,
+    ) = FavouriteRemoteDataSource(storyPreferences, favoriteApiService)
 
     @Provides
-    fun providesFavouriteDataSource(
-        storyPreferences: StoryPreferences,
-        postApiService: PostApiService,
-        storyApiService: StoryApiService,
-        favDAO: FavDAO
-    ) = FavouriteRemoteDataSource(storyPreferences, postApiService, storyApiService, favDAO)
+    fun providesFavouriteLocalDataSource(
+        favDAO: FavDAO,
+    ) = FavouriteLocalDataSource(favDAO = favDAO)
 
 }

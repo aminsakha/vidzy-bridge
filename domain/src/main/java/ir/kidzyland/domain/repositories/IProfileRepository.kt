@@ -6,11 +6,6 @@ import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {
 
-    /**
-     * Me
-     */
-    fun isLoggedIn(): Boolean
-
     fun getProfile(): Flow<User?>
 
     suspend fun updateUserProfile(): Result<Unit>
@@ -20,7 +15,6 @@ interface IProfileRepository {
     fun isMusicMute(): Boolean
 
     fun setMusicMute(mute: Boolean)
-
 
     fun setNightMode(mode: String)
 

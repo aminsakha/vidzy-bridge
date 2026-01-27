@@ -1,5 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
@@ -8,7 +9,10 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.GetAllFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -16,12 +20,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import ir.kidzyland.story.R
-import androidx.lifecycle.MutableLiveData
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCases,
+    private val getAllFavoritesUseCase: GetAllFavoritesUseCase,
+    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -35,7 +39,7 @@ class FavouritesViewModel @Inject constructor(
 
     fun getAllFavouritesStories() {
         viewModelScope.launch {
-            favouriteRepositoryUseCase.getAllFavouritesStories()
+            getAllFavoritesUseCase()
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     allStoriesPaging.emit(pagingData.map { it.toPresentation() })
@@ -53,7 +57,7 @@ class FavouritesViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCase.unFavPost(story.id).also { stopLoading() }
+                    unFavoritePostUseCase(story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
                     messageEvent.value =
@@ -61,7 +65,7 @@ class FavouritesViewModel @Inject constructor(
                             textRes = R.string.story_details_remove_from_favourites,
                             iconRes = R.drawable.ic_fav
                         )
-                    favouriteRepositoryUseCase.deleteFav(story.id)
+                    deleteFavoriteUseCase(story.id)
                     sendRemoveFavoriteEvent(story.entityId, story.persianName)
                     allStoriesPaging.value =
                         allStoriesPaging.value.filter { it.entityId != story.entityId }

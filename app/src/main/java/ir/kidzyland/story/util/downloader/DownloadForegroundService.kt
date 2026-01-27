@@ -19,9 +19,10 @@ import com.tonyodev.fetch2core.Extras
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.download.DownloadRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
@@ -103,6 +104,9 @@ class DownloadForegroundService : Service(), FetchListener {
 
     @Inject
     lateinit var fetch: Fetch
+
+    @Inject
+    lateinit var getTokenUseCase: GetTokenUseCase
 
     override fun onCreate() {
         super.onCreate()
@@ -213,12 +217,12 @@ class DownloadForegroundService : Service(), FetchListener {
                     DOWNLOAD_ID to id.toString()
                 )
             )
-            addHeader("Authorization", "Bearer ${downloadRepositoryUseCase.getToken()}")
+            addHeader("Authorization", "Bearer ${getTokenUseCase()}")
             addHeader("App-Version", BuildConfig.VERSION_NAME)
             addHeader("Origin", "Android App")
             Log.d(
                 "buildDownloadRequest",
-                "buildDownloadRequest: ${downloadRepositoryUseCase.getToken()}"
+                "buildDownloadRequest: ${getTokenUseCase()}"
             )
         }
     }
@@ -257,7 +261,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
         serviceScope.launch {
             when (val result =
-                downloadRepositoryUseCase.downloadRequest(
+                downloadRepositoryUseCase(
                     storyModel.entityId
                 )) {
                 is Result.Success<*> -> {

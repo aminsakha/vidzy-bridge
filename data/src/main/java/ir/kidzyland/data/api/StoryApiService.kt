@@ -18,15 +18,6 @@ interface StoryApiService {
     ): GenericResponse<StoryItem>
 
     @NeedAuthentication
-    @GET("api/product/user-product-favorites")
-    suspend fun getMyFavoriteStories(
-        @Query("offset") offset: Int = 0,
-        @Query("size") pageSize: Int = 50,
-    ): GenericResponse<StoryItem>
-
-
-
-    @NeedAuthentication
     @GET("api/stream/register-hls")
     suspend fun registerStoryHLS(
         @Query("entityId") entityId: Long

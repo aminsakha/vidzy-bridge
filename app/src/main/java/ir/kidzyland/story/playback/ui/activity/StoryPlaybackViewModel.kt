@@ -10,11 +10,11 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
-import ir.kidzyland.domain.usecases.GetSlidingSecondsUsecase
-import ir.kidzyland.domain.usecases.GetHLSUrlUsecase
-import ir.kidzyland.domain.usecases.GetStoryUsecase
-import ir.kidzyland.domain.usecases.GetSuggestedStoriesUsecase
-import ir.kidzyland.domain.usecases.RateStoryUsecase
+import ir.kidzyland.domain.usecases.story.GetSlidingSecondsUsecase
+import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
+import ir.kidzyland.domain.usecases.story.GetStoryUsecase
+import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
+import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel

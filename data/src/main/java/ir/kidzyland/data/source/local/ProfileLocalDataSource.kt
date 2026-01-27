@@ -5,17 +5,16 @@ import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.source.BaseDataSource
 import ir.kidzyland.domain.models.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class ProfileLocalDataSource @Inject constructor(
-    override val storyPreferences: StoryPreferences,
+    private val storyPreferences: StoryPreferences,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO
-) : BaseDataSource {
+) {
 
     fun getUserProfile(): Flow<User?> = userDAO.getUser().map { it?.toDomain(true) }
 
@@ -43,5 +42,17 @@ class ProfileLocalDataSource @Inject constructor(
         favDAO.removeAll()
         storyPreferences.clearAll()
     }
+
+    fun isMusicMute(): Boolean = storyPreferences.isBackgroundMusicMute
+
+    fun setMusicMute(mute: Boolean) {
+        storyPreferences.isBackgroundMusicMute = mute
+    }
+
+    fun setNightMode(mode: String) {
+        storyPreferences.nightMode = mode
+    }
+
+    fun getNightMode(): String = storyPreferences.nightMode ?: ""
 
 }

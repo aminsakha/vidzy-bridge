@@ -9,9 +9,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.GetLastChallengeUseCase
@@ -19,6 +17,8 @@ import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseC
 import ir.kidzyland.domain.usecases.challenge.RemindNextChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
 import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.ChallengeAnswerItemModel
@@ -48,13 +48,13 @@ class ChallengeViewModel @Inject constructor(
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
     private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
     private val submitAnswerUseCase: SubmitAnswerUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val logOutUseCase: LogOutUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
     private val recorderManager: AudioRecorderManager
-): BaseViewModel() {
+) : BaseViewModel() {
 
     enum class ChallengeState {
         CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS, CHALLENGE_FILE
@@ -248,7 +248,7 @@ class ChallengeViewModel @Inject constructor(
     private fun getLastActiveChallenge() {
         viewModelScope.launch {
             startLoading()
-            when(val result = getLastChallengeUseCase()) {
+            when (val result = getLastChallengeUseCase()) {
                 is Result.Success -> {
                     val data = result.data.toPresentation()
                     updateChallengeState(data)
@@ -480,7 +480,7 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            when (val result = profileRepositoryUseCase.logout()) {
+            when (val result = logOutUseCase()) {
                 is Result.Success -> userLoggedOut.value = true
 
                 is Result.Error -> handleError(result.error)

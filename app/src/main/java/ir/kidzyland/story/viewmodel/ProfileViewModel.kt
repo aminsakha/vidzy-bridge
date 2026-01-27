@@ -9,15 +9,18 @@ import com.tonyodev.fetch2.Fetch
 import com.tonyodev.fetch2.FetchListener
 import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.GetFavoritesUseCases
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.domain.usecases.profile.LogOutUseCase
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.EmptyStateCause
@@ -25,6 +28,7 @@ import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.delay
@@ -40,9 +44,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val logOutUseCase: LogOutUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
     private val loginAuthorizedChild: LoginAuthorizedChildUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val getFavoritesUseCases: GetFavoritesUseCases,
+    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
+    private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val fetch: Fetch,
@@ -265,7 +273,7 @@ class ProfileViewModel @Inject constructor(
 
         _favouritesState.value = UiState.Loading
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCases.getFavourites()
+            when (val response = getFavoritesUseCases()
                 .also { _favouritesState.value = UiState.NotLoading }) {
                 is Result.Success -> {
                     _favouritesState.value =
@@ -290,7 +298,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCases.unFavPost(story.id)
+                    unFavoritePostUseCase(story.id)
                         .also { _favouritesState.value = UiState.NotLoading }) {
                 is Result.Success -> {
                     storyModelUnFaved.value = story
@@ -299,7 +307,7 @@ class ProfileViewModel @Inject constructor(
                             textRes = R.string.story_details_remove_from_favourites,
                             iconRes = R.drawable.ic_fav
                         )
-                    favouriteRepositoryUseCases.deleteFav(story.id)
+                    deleteFavoriteUseCase(story.id)
                     sendRemoveFavoriteEvent(story.entityId, story.persianName)
                 }
 
@@ -357,9 +365,9 @@ class ProfileViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.logout()) {
+            when (val result = logOutUseCase()) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCases.deleteAllFav()
+                    deleteAllFavoritesUseCase()
                     resetNightMode()
                     userLoggedOut.value = true
                     sendLogOutEvent()
@@ -396,7 +404,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun resetNightMode() {
-        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+        setNightModeUseCase(NightMode.AUTO.name)
     }
 
 

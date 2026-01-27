@@ -1,13 +1,13 @@
 package ir.kidzyland.data.repositories
 
-import ir.kidzyland.data.source.CrashDataSource
-import ir.kidzyland.domain.repositories.ICrashRepository
+import ir.kidzyland.data.source.remote.CrashRemoteDataSource
 import ir.kidzyland.domain.base.Result
-
+import ir.kidzyland.domain.repositories.ICrashRepository
 import javax.inject.Inject
 
-class CrashRepository @Inject constructor(private val crashDataSource: CrashDataSource) :
-    ICrashRepository {
+class CrashRepository @Inject constructor(
+    private val crashRemoteDataSource: CrashRemoteDataSource
+) : ICrashRepository {
 
     override suspend fun reportCrash(
         title: String,
@@ -17,13 +17,13 @@ class CrashRepository @Inject constructor(private val crashDataSource: CrashData
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit> {
-        return crashDataSource.reportCrash(
-            title,
-            stacktrace,
-            appVersion,
-            androidVersion,
-            deviceModel,
-            deviceBrand
+        return crashRemoteDataSource.reportCrash(
+            title = title,
+            stacktrace = stacktrace,
+            appVersion = appVersion,
+            androidVersion = androidVersion,
+            deviceModel = deviceModel,
+            deviceBrand = deviceBrand
         )
     }
 }

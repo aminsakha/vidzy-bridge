@@ -7,7 +7,7 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.TagTreeModel
@@ -19,7 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoryListViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -49,7 +49,7 @@ class StoryListViewModel @Inject constructor(
 
     fun loadStories() {
         viewModelScope.launch {
-            storyRepositoryUseCase.getAllProductsOfCategory(tagTreeCode = selectedTagTreeCode)
+            getAllProductsOfCategoryUseCase(tagTreeCode = selectedTagTreeCode)
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     allStoriesPaging.emit(pagingData.map { it.toPresentation() })

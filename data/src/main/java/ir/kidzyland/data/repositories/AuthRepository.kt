@@ -5,7 +5,6 @@ import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.response.ProfileMetaData
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.source.FavouriteRemoteDataSource
 import ir.kidzyland.data.source.local.AuthLocalDataSource
 import ir.kidzyland.data.source.remote.AuthRemoteDataSource
 import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
@@ -25,13 +24,15 @@ class AuthRepository @Inject constructor(
     override val storyPreferences: StoryPreferences,
     val authRemoteDataSource: AuthRemoteDataSource,
     val authLocalDataSource: AuthLocalDataSource,
-    val favouriteRemoteDataSource: FavouriteRemoteDataSource,
+    val favouriteRepository: FavouriteRepository,
     val profileRemoteDataSource: ProfileRemoteDataSource,
 ) : BaseRepository, IAuthRepository {
 
+    override fun isLoggedIn(): Boolean = authLocalDataSource.isLoggedIn()
+
     override fun getToken(): String? = authLocalDataSource.getToken()
 
-    override suspend fun refreshToken(): String? = authLocalDataSource.getRefreshToken()
+    override suspend fun getRefreshToken(): String? = authLocalDataSource.getRefreshToken()
 
     override suspend fun getSavedMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
@@ -98,7 +99,7 @@ class AuthRepository @Inject constructor(
                     accessToken = accessToken,
                     profileMetaData = userMetaDataResult.data,
                 )
-                favouriteRemoteDataSource.getFavouritesFromServerAndSaveInDb()
+                favouriteRepository.getFavouritesFromServerAndSaveInDb()
                 Result.Success(accessToken)
             } else {
                 Result.Error(Error.Unknown)
@@ -119,7 +120,7 @@ class AuthRepository @Inject constructor(
         } else {
             val phoneNumber = authLocalDataSource.getLoggedInPhoneNumber()
             loginAuthorizedChild(phoneNumber, keyId, ssoId, deviceId, parentIdToken).onResult {
-                favouriteRemoteDataSource.getFavouritesFromServerAndSaveInDb()
+                favouriteRepository.getFavouritesFromServerAndSaveInDb()
             }
         }
     }

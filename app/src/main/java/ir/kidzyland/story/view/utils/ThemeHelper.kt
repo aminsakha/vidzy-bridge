@@ -3,7 +3,8 @@ package ir.kidzyland.story.view.utils
 import android.content.Context
 import android.content.res.Configuration
 import dagger.hilt.android.qualifiers.ApplicationContext
-import ir.kidzyland.domain.usecases.NightModeRepositoryUseCase
+import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.model.NightMode
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -11,7 +12,8 @@ import javax.inject.Singleton
 @Singleton
 class ThemeHelper @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val nightModeRepositoryUseCase: NightModeRepositoryUseCase
+    private val getNightModeUseCase: GetNightModeUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
 ) {
 
     var isNightMode: Boolean = isDarkMode()
@@ -23,10 +25,10 @@ class ThemeHelper @Inject constructor(
         return nightModeFlags == Configuration.UI_MODE_NIGHT_YES
     }
 
-    fun getNightMode() = nightModeRepositoryUseCase.getNightMode()
+    fun getNightMode() = getNightModeUseCase()
 
     fun updateNightMode() {
-        val selectedNightMode = nightModeRepositoryUseCase.getNightMode()
+        val selectedNightMode = getNightModeUseCase()
         isNightMode = when (selectedNightMode) {
             NightMode.AUTO.name -> isDarkMode()
             NightMode.NIGHT.name -> true
@@ -35,7 +37,7 @@ class ThemeHelper @Inject constructor(
     }
 
     fun changeNightMode(nightMode: NightMode) {
-        nightModeRepositoryUseCase.setNightMode(nightMode.name)
+        setNightModeUseCase(nightMode.name)
         updateNightMode()
     }
 }

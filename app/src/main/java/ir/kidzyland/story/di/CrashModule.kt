@@ -7,12 +7,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.CrashApiService
-import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.CrashRepository
-import ir.kidzyland.data.source.CrashDataSource
+import ir.kidzyland.data.source.remote.CrashRemoteDataSource
 import ir.kidzyland.domain.repositories.ICrashRepository
-import ir.kidzyland.domain.usecases.CrashRepositoryUseCase
+import ir.kidzyland.domain.usecases.crash.ReportCrashUseCase
 import javax.inject.Singleton
 
 @Module
@@ -31,14 +29,12 @@ class CrashModule {
     @Provides
     fun provideCrashUseCases(
         crashRepository: CrashRepository
-    ): CrashRepositoryUseCase =
-        CrashRepositoryUseCase(crashRepository)
+    ): ReportCrashUseCase =
+        ReportCrashUseCase(crashRepository)
 
     @Provides
-    fun provideCrashDataSource(
-        storyPreferences: StoryPreferences,
-        crashApiService: CrashApiService,
-        userDAO: UserDAO
-    ): CrashDataSource =
-        CrashDataSource(storyPreferences = storyPreferences, crashApiService = crashApiService)
+    fun provideCrashRemoteDataSource(
+        crashApiService: CrashApiService
+    ): CrashRemoteDataSource =
+        CrashRemoteDataSource(crashApiService = crashApiService)
 }

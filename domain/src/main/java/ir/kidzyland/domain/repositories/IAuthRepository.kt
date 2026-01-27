@@ -9,9 +9,11 @@ import ir.kidzyland.domain.models.VerifyOtpForParent
 
 interface IAuthRepository {
 
+    fun isLoggedIn(): Boolean
+
     fun getToken(): String?
 
-    suspend fun refreshToken(): String?
+    suspend fun getRefreshToken(): String?
 
     suspend fun getSavedMobileNumber(): String?
 

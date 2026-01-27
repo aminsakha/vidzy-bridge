@@ -6,8 +6,6 @@ import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.source.BaseDataSource
 import ir.kidzyland.data.source.paging.AllStoriesPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
 import ir.kidzyland.data.util.mapEntitiesOrError
@@ -22,11 +20,10 @@ import ir.kidzyland.domain.models.SingleStory
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
-    override val storyPreferences: StoryPreferences,
     private val storyApiService: StoryApiService,
     private val tagTreeApiService: TagTreeApiService,
     private val bannerApiService: BannerApiService,
-) : BaseDataSource {
+) {
 
     suspend fun getStory(
         entityId: Long,

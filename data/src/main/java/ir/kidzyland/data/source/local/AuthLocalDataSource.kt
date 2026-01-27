@@ -13,6 +13,8 @@ class AuthLocalDataSource @Inject constructor(
     private val userDAO: UserDAO,
 ) {
 
+    fun isLoggedIn(): Boolean = storyPreferences.isUserLoggedIn()
+
     suspend fun saveUser(userEntity: UserEntity) {
         userDAO.removeTable()
         userDAO.saveUser(userEntity)

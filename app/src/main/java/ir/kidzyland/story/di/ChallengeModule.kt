@@ -7,11 +7,10 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.ChallengeApiService
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.ChallengeRepository
-import ir.kidzyland.data.source.ChallengeDataSource
+import ir.kidzyland.data.source.remote.ChallengeRemoteDataSource
 import ir.kidzyland.domain.repositories.IChallengeRepository
-import ir.kidzyland.domain.usecases.UploadFileToPodSpaceUseCase
+import ir.kidzyland.domain.usecases.upload.UploadFileToPodSpaceUseCase
 
 @InstallIn(ViewModelComponent::class)
 @Module
@@ -28,14 +27,12 @@ class ChallengeModule {
 
 
     @Provides
-    fun provideChallengeDataSource(
+    fun provideChallengeRemoteDataSource(
         apiService: ChallengeApiService,
-        preferences: StoryPreferences,
         uploadFileToPodSpaceUseCase: UploadFileToPodSpaceUseCase
-    ): ChallengeDataSource =
-        ChallengeDataSource(
+    ): ChallengeRemoteDataSource =
+        ChallengeRemoteDataSource(
             challengeApiService = apiService,
-            storyPreferences = preferences,
             uploadFileToPodSpaceUseCase = uploadFileToPodSpaceUseCase
         )
 

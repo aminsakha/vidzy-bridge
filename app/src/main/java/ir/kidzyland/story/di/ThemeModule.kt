@@ -6,7 +6,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.domain.usecases.NightModeRepositoryUseCase
+import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.view.utils.ThemeHelper
 import javax.inject.Singleton
 
@@ -18,8 +19,13 @@ object ThemeModule {
     @Singleton
     fun provideThemeHelper(
         @ApplicationContext context: Context,
-        nightModeRepositoryUseCase: NightModeRepositoryUseCase
+        getNightModeUseCase: GetNightModeUseCase,
+        setNightModeUseCase: SetNightModeUseCase,
     ): ThemeHelper {
-        return ThemeHelper(context, nightModeRepositoryUseCase)
+        return ThemeHelper(
+            context,
+            getNightModeUseCase = getNightModeUseCase,
+            setNightModeUseCase = setNightModeUseCase,
+        )
     }
 }
