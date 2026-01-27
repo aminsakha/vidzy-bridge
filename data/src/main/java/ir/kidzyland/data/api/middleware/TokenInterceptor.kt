@@ -13,7 +13,7 @@ import retrofit2.Invocation
  */
 annotation class NeedAuthentication
 
-
+annotation class PodSpaceNeedAuthentication
 
 
 /**
@@ -38,11 +38,19 @@ class HeaderInterceptor constructor(private val storyPreferences: StoryPreferenc
         val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
             ?.getAnnotation(NeedAuthentication::class.java)
 
+        val podSpaceNeedAuthAnnotation = original.tag(Invocation::class.java)?.method()
+            ?.getAnnotation(PodSpaceNeedAuthentication::class.java)
+
 
         val userToken = storyPreferences.userToken
         if (needAuthAnnotation != null)
             userToken?.let {
                 requestBuilder.header("accessToken", it)
+            }
+
+        if (podSpaceNeedAuthAnnotation != null)
+            userToken?.let {
+                requestBuilder.addHeader(BuildConfig.AUTH_KEY, "${BuildConfig.AUTH_VALUE} $it")
             }
 
 

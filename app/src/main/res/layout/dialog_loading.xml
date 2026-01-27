@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/dialogParent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -7,6 +8,7 @@
 
     <LinearLayout
         android:layout_width="wrap_content"
+        android:background="@color/transparent"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:layout_centerInParent="true"
@@ -15,19 +17,19 @@
 
         <com.airbnb.lottie.LottieAnimationView
             style="@style/LottieLoadingView"
+            android:background="@color/transparent"
             android:visibility="visible"/>
 
-<!--
-        <TextView
-            style="@style/Text.Medium"
-            android:text="@string/be_patient"
-            android:shadowDy="5"
-            android:shadowRadius="2"
-            android:shadowColor="@color/black_transparent_25"
-            android:textColor="@color/white"
-            android:layout_marginTop="@dimen/margin_padding_small"
-            android:textSize="@dimen/text_size_header" />
--->
+
+<!--        <TextView-->
+<!--            style="@style/Text.Medium"-->
+<!--            android:text="@string/be_patient"-->
+<!--            android:shadowDy="5"-->
+<!--            android:shadowRadius="2"-->
+<!--            android:shadowColor="@color/black_transparent_25"-->
+<!--            android:textColor="@color/white"-->
+<!--            android:layout_marginTop="@dimen/margin_padding_small"-->
+<!--            android:textSize="@dimen/text_size_header" />-->
 
     </LinearLayout>
 

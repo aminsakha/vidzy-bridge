@@ -9,7 +9,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
+import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.GetLastChallengeUseCase
@@ -72,6 +75,7 @@ class ChallengeViewModel @Inject constructor(
     val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    val isChallengeListEmpty: MutableLiveData<Boolean> = MutableLiveData(false)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
     var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -101,10 +105,10 @@ class ChallengeViewModel @Inject constructor(
 
     fun getSingleChallengeId() = singleChallengeQuestions.value?.id
 
-    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
-        1024
-    )) ?: (15 * 1024 * 1024)
-
+    fun getMaxSizeBytes() = (3 * 1024 * 1024).toLong()
+//    (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
+//    1024
+//    )) ?:
     /** Navigation */
 
     private fun shouldCloseActivity() =
@@ -216,6 +220,7 @@ class ChallengeViewModel @Inject constructor(
     private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
         if (challenge.expired) {
             showChallengeSummery()
+            stopLoading()
         } else {
             hasUserParticipatedInChallenge()
             checkChallengeEndTime()
@@ -256,10 +261,13 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    handleError(result.error)
+                    stopLoading()
+                    if (result.error == Error.EmptyResult)
+                        isChallengeListEmpty.value = true
+                    else
+                        handleError(result.error)
                 }
             }
-            stopLoading()
         }
     }
 
@@ -275,17 +283,16 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
+                    stopLoading()
                     handleError(result.error)
                 }
             }
-            stopLoading()
         }
     }
 
     private fun hasUserParticipatedInChallenge(isAfterSubmitAnswer: Boolean = false) {
         challengeId ?: return
         viewModelScope.launch {
-            startLoading()
             when (val result = hasUserParticipatedInChallengeUseCase(challengeId!!)) {
                 is Result.Success -> {
                     hasUserParticipated.value = result.data
@@ -293,8 +300,8 @@ class ChallengeViewModel @Inject constructor(
 
                 is Result.Error -> {}
             }
-            stopLoading()
             if (!isAfterSubmitAnswer) showChallengeDetail()
+            stopLoading()
         }
     }
 
@@ -307,7 +314,10 @@ class ChallengeViewModel @Inject constructor(
             val data = result.toPresentation()
             when {
                 data.isParentLoggedIn() -> getAuthorizedChildren()
-                data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                data.isChildLoggedIn() && data.isAuthorized -> {
+                    isChildLoginRequired.value = false
+                    getChallengeQuestions()
+                }
                 data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
                     true
             }

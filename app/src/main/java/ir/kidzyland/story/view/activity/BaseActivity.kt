@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
@@ -28,7 +29,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     private var loadingDialog: DialogFragment? = null
 
     companion object {
-        const val DEEPLINK_DOMAIN = "kidzy.land"
+        const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
     }
 
     val nightModeViewModel: NightModeViewModel by viewModels()
@@ -83,7 +84,8 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             } catch (e: Exception) {
                 exitProcess(0)
             }
-        }
+        Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
+            }
     }
 
     override fun onResume() {

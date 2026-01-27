@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import ir.kidzyland.story.model.StoryModel
 
 
 object DialogManager {
@@ -204,51 +203,10 @@ object DialogManager {
         }
     }
 
-    fun showStoryDetailsDialog(
-        context: Context?,
-        storyModel: StoryModel,
-        isLogin: Boolean,
-        isFav: Boolean,
-        isDownloaded: Boolean,
-        onFavClick: (Long) -> Unit,
-        onShareClick: (Long, String) -> Unit,
-        onOpenClick: (Long, String) -> Unit,
-        closeDialogWhenClickOutside: Boolean
-
-    ): StoryDetailsDialog? {
-        context?.let {
-            val storyDetailsDialog = StoryDetailsDialog()
-            showDialogFragment(
-                context,
-                storyDetailsDialog.setValues(
-                    storyModel,
-                    isLogin = isLogin,
-                    isFav = isFav,
-                    isDownloaded = isDownloaded,
-                    onFavClick = onFavClick,
-                    onShareClick = onShareClick,
-                    onPlayClick = onOpenClick,
-                    closeDialogWhenClickOutside = closeDialogWhenClickOutside
-                ),
-                "StoryDetailsDialogFragment"
-            )
-            return storyDetailsDialog
-        }
-        return null
-    }
-
 
     private fun showDialogFragment(context: Context, dialog: DialogFragment, tag: String) {
         val fm: FragmentManager = (context as AppCompatActivity).supportFragmentManager
         dialog.show(fm, tag)
     }
 
-    fun cancelRatingDialog(context: Context) {
-        val fm = (context as AppCompatActivity).supportFragmentManager
-
-        val ratingDialog = fm.findFragmentByTag("RateStoryDialogFragment") as? DialogFragment
-        if (ratingDialog != null && ratingDialog.isAdded()) {
-            ratingDialog.dismiss()
-        }
-    }
 }

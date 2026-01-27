@@ -1,22 +1,21 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.Handler
-import android.view.View
+import android.os.*
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
@@ -24,9 +23,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
@@ -39,20 +36,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.animateImageChange
-import ir.kidzyland.story.view.utils.extension.animateSun
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.fadeIn
-import ir.kidzyland.story.view.utils.extension.getCatGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.isVpnActive
-import ir.kidzyland.story.view.utils.extension.loadAvatar
-import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -64,7 +48,6 @@ class HomeActivity : BaseActivity() {
     override fun activityName(): String = "HomeActivity"
 
 
-    // Deep Link Actions
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
     }
@@ -92,7 +75,6 @@ class HomeActivity : BaseActivity() {
             DeveloperToolsNotifier.show(this)
         }
     }
-
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
 
@@ -199,7 +181,7 @@ class HomeActivity : BaseActivity() {
 
 
     override fun onStart() {
-        viewModel.playMainIntro(this)
+        viewModel.playMainIntroSong(this)
         super.onStart()
     }
 
@@ -207,42 +189,18 @@ class HomeActivity : BaseActivity() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
 
-        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
+        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java))
             viewModel.updateMusicSettingWithPlayer()
-        }
 
         viewModel.getProfile()
-        loadData()
+        viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
     }
 
-    private fun loadData() {
-        if (!viewModel.isSlidersLoaded())
-            viewModel.getSliders()
-        else if (!viewModel.isCategoriesLoaded()) {
-            viewModel.getCategories()
-        }
-    }
-
-
-    override fun onDestroy() {
-        if (applicationContext.isMyServiceRunning(
-                MediaPlaybackService::class.java
-            )
-        ) {
-            stopService(Intent(this, MediaPlaybackService::class.java))
-        }
-
-        super.onDestroy()
-        viewModel.stopMainInto()
-    }
 
     private fun initView() = with(binding) {
-
-        // toggle bg song
-
         binding.slider.setSlidePadding(0)
         binding.slider.setOnPageChanged {
 
@@ -266,26 +224,11 @@ class HomeActivity : BaseActivity() {
         }
 
         btnProfileParent.setStoryClickListener {
-            if (viewModel.isUserLoggedIn())
-                ProfileActivity.showProfile(this@HomeActivity)
-            else
-                showLoginActivity(
-                    true,
-                    notLoginText = getString(R.string.error_not_login_profile)
-                )
+            onProfileClickHandler()
         }
 
         userAvatarParent.setStoryClickListener {
-            AppLog.d("user login clicked $applicationContext")
-            AppLog.e("user error")
-            if (viewModel.isUserLoggedIn())
-                ProfileActivity.showProfile(this@HomeActivity)
-            else
-                showLoginActivity(
-                    true,
-                    notLoginText = getString(R.string.error_not_login_profile)
-                )
-
+            onProfileClickHandler()
         }
 
         // category list
@@ -294,15 +237,9 @@ class HomeActivity : BaseActivity() {
         categoryList.layoutManager = layoutManager
         categoryList.itemAnimator = DefaultItemAnimator()
         categoryList.setHasFixedSize(true)
-        val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_small
-            ) - 2 * resources.getDimensionPixelOffset(
-                R.dimen.margin_padding_xxxLarge
-            )) / rowCount
 
         categoryList.adapter =
-            GridCategoriesAdapter(itemWidth, arrayListOf(), onClick = { category ->
+            GridCategoriesAdapter(arrayListOf(), onClick = { category ->
                 StoryListActivity.showList(this@HomeActivity, category)
                 category.name?.let {
                     viewModel.sendSelectCategoryEvent(category.name)
@@ -310,6 +247,138 @@ class HomeActivity : BaseActivity() {
             })
 
         setUpNightModeButton(viewModel.getNightModeState())
+    }
+
+    private fun onProfileClickHandler() {
+        if (viewModel.isUserLoggedIn())
+            ProfileActivity.showProfile(this@HomeActivity)
+        else
+            showLoginActivity(
+                true,
+                notLoginText = getString(R.string.error_not_login_profile)
+            )
+    }
+
+    private fun initObservers() {
+        viewModel.sliders.observe(this) { sliders ->
+            if (sliders.isEmpty()) {
+                binding.slider.gone()
+            } else {
+                binding.slider.show()
+                binding.slider.removeAllViews()
+                binding.slider.addSlides(sliders.map { bannerModel ->
+                    Slide(createImageUrlFromHash(bannerModel.image))
+                })
+                binding.slider.setAutoSlide(true)
+
+                binding.slider.unFade()
+            }
+        }
+
+        viewModel.loading.observe(this) { isLoading ->
+            binding.homeNoData.gone()
+            binding.btnSearch.show()
+            if (isLoading)
+                showLoadingDialog()
+            else
+                hideLoadingDialog()
+        }
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
+        viewModel.homeDataEmptyStateCause.observe(this) { state ->
+            if (!viewModel.isCategoriesLoaded())
+                when (state) {
+                    EmptyStateCause.Internet -> showInternetError()
+                    EmptyStateCause.Data -> showNoDataView()
+                    EmptyStateCause.None -> hideNoData()
+                    else -> showServerError()
+                }
+            else
+                hideNoData()
+        }
+
+        viewModel.userLoggedOut.observe(this) { loggedOut ->
+            if (loggedOut) {
+                resetApp()
+            }
+        }
+
+        viewModel.needForceLogout.observe(this) {
+            if (it)
+                showMustLogoutDialog()
+        }
+
+
+        viewModel.profileUpdated.observe(this) { user ->
+            binding.userAvatar.loadAvatar(user.avatar)
+            if (viewModel.isUserLoggedIn()) {
+                binding.btnProfileParent.hide()
+                binding.userAvatarParent.show()
+            } else {
+                binding.userAvatarParent.hide()
+                binding.btnProfileParent.show()
+            }
+        }
+
+        viewModel.updateReady.observe(this) { updateModel ->
+            Log.v("testUpdate", updateModel.toString())
+            if (updateModel.isUpdateReady) {
+                DialogManager.showUpdateAppDialog(
+                    this,
+                    updateModel.title,
+                    updateModel.description,
+                    updateModel.newFeatures,
+                    onPositive = {
+                        openAppPageInMarket(
+                            directLink = updateModel.link,
+                            podBoxLink = updateModel.podBoxLink
+                        )
+                    },
+                    onDismiss = {
+                        if (updateModel.isForceUpdate)
+                            finish()
+                    },
+                    !updateModel.isForceUpdate,
+                    viewModel.isNightMode()
+                )
+            } else {
+                checkVPN()
+            }
+        }
+
+        viewModel.isMute.observe(this) { isMute ->
+            changeStateOfBgSongImage(isMute)
+        }
+
+        viewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                // Sunset effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_day)
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_night)
+                binding.parandeh.animateSun(rising = false)
+            } else {
+                // Sunrise effect
+                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_night)
+                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
+                binding.bgHome.fadeIn(1000)
+                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_day)
+                binding.parandeh.animateSun(rising = true)
+            }
+            updateListNightMode()
+        }
+
+        viewModel.categories.observe(this) { categories ->
+            organizeCategoriesAndAddToAdapter(categories)
+        }
     }
 
     private fun handleSliderAction(index: Int) {
@@ -385,131 +454,6 @@ class HomeActivity : BaseActivity() {
     }
 
 
-    private fun initObservers() {
-
-        viewModel.sliders.observe(this) { sliders ->
-            if (sliders.isEmpty()) {
-                binding.slider.gone()
-            } else {
-                binding.slider.show()
-                binding.slider.removeAllViews()
-                binding.slider.addSlides(sliders.map { bannerModel ->
-                    Slide(createImageUrlFromHash(bannerModel.image))
-                })
-                binding.slider.setAutoSlide(true)
-                YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-                    .playOn(binding.slider)
-                binding.slider.unFade()
-            }
-        }
-
-        viewModel.loading.observe(this) { isLoading ->
-            binding.homeNoData.gone()
-            binding.btnSearch.show()
-            if (isLoading)
-                showLoadingDialog()
-            else
-                hideLoadingDialog()
-        }
-
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
-
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
-
-        viewModel.homeDataEmptyStateCause.observe(this) { state ->
-            if (!viewModel.isCategoriesLoaded())
-                when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideNoData()
-                    else -> showServerError()
-                }
-            else
-                hideNoData()
-        }
-
-        viewModel.userLoggedOut.observe(this) { loggedOut ->
-            if (loggedOut) {
-                resetApp()
-            }
-        }
-
-        viewModel.needForceLogout.observe(this) {
-            if (it)
-                showMustLogoutDialog()
-        }
-
-
-        viewModel.profileUpdated.observe(this) { user ->
-            binding.userAvatar.loadAvatar(user.avatar)
-            if (viewModel.isUserLoggedIn()) {
-                binding.btnProfileParent.visibility = View.INVISIBLE
-                binding.userAvatarParent.show()
-            } else {
-                binding.userAvatarParent.visibility = View.INVISIBLE
-                binding.btnProfileParent.show()
-            }
-
-        }
-
-        viewModel.updateReady.observe(this) { updateModel ->
-
-            if (updateModel.isUpdateReady) {
-                DialogManager.showUpdateAppDialog(
-                    this,
-                    updateModel.title,
-                    updateModel.description,
-                    updateModel.newFeatures,
-                    onPositive = {
-                        openAppPageInMarket(
-                            directLink = updateModel.link,
-                            podBoxLink = updateModel.podBoxLink
-                        )
-                    },
-                    onDismiss = {
-                        if (updateModel.isForceUpdate)
-                            finish()
-                    },
-                    !updateModel.isForceUpdate,
-                    viewModel.isNightMode()
-                )
-            } else {
-                checkVPN()
-            }
-        }
-
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
-
-        viewModel.isNightMode.observe(this) { nightMode ->
-            if (nightMode) {
-                // Sunset effect
-                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_day)
-                binding.bgHome.setImageResource(R.drawable.bg_home_circle_night)
-                binding.bgHome.fadeIn(1000)
-                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_night)
-                binding.parandeh.animateSun(rising = false)
-            } else {
-                // Sunrise effect
-                binding.bgHomeBack.setImageResource(R.drawable.bg_home_circle_night)
-                binding.bgHome.setImageResource(R.drawable.bg_home_circle_day)
-                binding.bgHome.fadeIn(1000)
-                binding.bgHomeCloud.animateImageChange(R.drawable.bg_home_cloud_day)
-                binding.parandeh.animateSun(rising = true)
-            }
-            updateListNightMode()
-        }
-
-        viewModel.categories.observe(this) { categories ->
-            organizeCategoriesAndAddToAdapter(categories)
-        }
-    }
-
     private fun updateListNightMode() {
         // apply nightMode on every categories to change title color
         if (filteredCategories.isNotEmpty()) {
@@ -548,7 +492,9 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            viewModel.getCategories()
+            lifecycleScope.launch {
+                viewModel.getCategories()
+            }
         }
         binding.btnSearch.gone()
         binding.homeNoData.show()
@@ -563,7 +509,9 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            viewModel.getCategories()
+            lifecycleScope.launch{
+                viewModel.getCategories()
+            }
         }
         binding.homeNoData.show()
         binding.btnSearch.gone()
@@ -577,7 +525,9 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            viewModel.getCategories()
+            lifecycleScope.launch{
+                viewModel.getCategories()
+            }
         }
         binding.homeNoData.show()
         binding.btnSearch.gone()
@@ -639,4 +589,20 @@ class HomeActivity : BaseActivity() {
         super.onNewIntent(intent)
         handleIntentData(intent)
     }
+
+    override fun onDestroy() {
+        if (applicationContext.isMyServiceRunning(
+                MediaPlaybackService::class.java
+            )
+        ) {
+            stopService(Intent(this, MediaPlaybackService::class.java))
+        }
+
+        super.onDestroy()
+        viewModel.stopMainIntoSong()
+    }
+
 }
+
+
+

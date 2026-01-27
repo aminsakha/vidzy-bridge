@@ -30,10 +30,6 @@ class SplashActivity : BaseActivity() {
         setContentView(binding.root)
     }
 
-    override fun onStart() {
-        super.onStart()
-    }
-
     override fun onResume() {
         super.onResume()
         initViews()
@@ -56,7 +52,6 @@ class SplashActivity : BaseActivity() {
                 MusicManager.getInstance().playSplashSound(this@SplashActivity)
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
-
                 delay(2300)
                 startHomeActivityFromSplash()
             }
