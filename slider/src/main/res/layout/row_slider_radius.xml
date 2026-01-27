@@ -1,19 +1,27 @@
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/parent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_gravity="center"
-    android:background="@android:color/transparent"
-    android:gravity="center">
+    app:cardBackgroundColor="@android:color/transparent"
+    android:clipToPadding="true"
+    app:cardCornerRadius="26dp">
 
-    <androidx.appcompat.widget.AppCompatImageView
-        android:id="@+id/sliderImage"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_slider"
-        android:padding="2dp"
-        android:scaleType="fitXY"
-        tools:src="@color/cardview_dark_background" />
+        android:background="@color/transparent">
 
-</RelativeLayout>
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/sliderImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/transparent"
+            android:scaleType="fitXY"
+            tools:src="@drawable/ic_image_placeholder" />
+
+    </FrameLayout>
+
+</androidx.cardview.widget.CardView>
+

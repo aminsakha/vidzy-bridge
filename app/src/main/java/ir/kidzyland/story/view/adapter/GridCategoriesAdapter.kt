@@ -13,7 +13,6 @@ import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeF
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridCategoriesAdapter(
-    val itemWidth: Int,
     objects: MutableList<TagTreeModel>,
     val onClick: (TagTreeModel) -> Unit,
 ) :

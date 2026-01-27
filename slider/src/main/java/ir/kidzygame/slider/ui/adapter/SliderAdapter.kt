@@ -10,12 +10,14 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import androidx.cardview.widget.CardView
 import androidx.viewpager.widget.PagerAdapter
 import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzygame.slider.model.Slide
@@ -23,6 +25,7 @@ import ir.kidzygame.slider.ui.Slider
 import ir.kidzygame.slider.ui.Slider.LayOutType
 import ir.kidzygame.slider.ui.widget.RoundedCornersTransformations
 import ir.kidzygame.sliderlibrary.R
+import kotlinx.coroutines.NonDisposableHandle.parent
 
 
 class SliderAdapter(
@@ -57,10 +60,14 @@ class SliderAdapter(
             container,
             false
         )
-        val sliderImage: ImageView = view.findViewById(R.id.sliderImage) as ImageView
+        val sliderImage: ImageView = view.findViewById(R.id.sliderImage)
         loadImage(sliderImage, items[position].imageUrl)
         container.addView(view)
-        val parent = view.findViewById(R.id.parent) as RelativeLayout
+
+        val parent: View = when (cornerType) {
+            LayOutType.SQUARE -> view.findViewById<RelativeLayout>(R.id.parent)
+            else -> view.findViewById<CardView>(R.id.parent)
+        }
         parent.setOnClickListener { itemClickListener?.onItemClick(null, null, position, 0) }
         return view
     }
@@ -113,7 +120,7 @@ class SliderAdapter(
                         return false
                     }
 
-                })
+                }).centerCrop()
                 .transforms(
                     CenterCrop(),
                     RoundedCornersTransformations(
@@ -122,7 +129,7 @@ class SliderAdapter(
                         0,
                         RoundedCornersTransformations.CornerType.ALL
                     )
-                )
+                ).transition(DrawableTransitionOptions.withCrossFade())
                 .placeholder(R.drawable.ic_image_placeholder)
                 .into(imageView)
         }

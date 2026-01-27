@@ -2,11 +2,12 @@
 
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_profile_day">
 
-    <androidx.constraintlayout.widget.ConstraintLayout xmlns:tools="http://schemas.android.com/tools"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/mainRoot"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -236,10 +237,11 @@
             android:id="@+id/favouritesRecyclerView"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/margin_padding_small"
             android:layout_marginTop="@dimen/margin_padding_normal"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintLeft_toLeftOf="@id/btnBack"
             app:layout_constraintRight_toRightOf="@id/favouritesIcon"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/favouritesIcon" />
 
 
@@ -347,8 +349,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_padding_normal"
-            app:layout_constraintLeft_toLeftOf="@id/btnBack"
-            app:layout_constraintRight_toRightOf="@id/downloadsIcon"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/downloadsIcon" />
 
         <androidx.appcompat.widget.AppCompatImageView

@@ -26,6 +26,11 @@ import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -71,7 +76,6 @@ class HomeViewModel @Inject constructor(
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
         eventManager.sendFromEnterToFirstPlaySession()
-
         notLoggedIn.value = !isUserLoggedIn()
     }
 
@@ -86,30 +90,67 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun getSliders() {
+    suspend fun getSliders() {
+        when (val result = storyRepositoryUseCase.getBanners()) {
+            is Result.Success -> {
+                sliders.value = if (result.data.isEmpty()) {
+                    mutableListOf()
+                } else {
+                    result.data.map { it.toPresentation() }
+                }
+            }
+
+            is Result.Error -> {
+                handleHomeError(result.error)
+            }
+        }
+    }
+
+    suspend fun getCategories() {
+        when (val result = storyRepositoryUseCase.getAllStoryDynamicTagTree()) {
+            is Result.Success -> {
+                if (result.data.isNotEmpty()) {
+                    val items = result.data.map { it.toPresentation() }
+                    _categories.clear()
+                    _categories.addAll(items)
+                    categories.value = _categories
+                }
+            }
+
+            is Result.Error -> {
+                handleHomeError(result.error)
+            }
+        }
+    }
+
+    private fun handleHomeError(error: Error) {
+        val cause = when (error) {
+            is Error.NotFound -> EmptyStateCause.Data
+            is Error.Internet -> EmptyStateCause.Internet
+            else -> EmptyStateCause.Server
+        }
+
+        homeDataEmptyStateCause.postValue(cause)
+        sendOpenHomePageErrorEvent()
+    }
+
+    fun loadHomeData() {
+        if (isSlidersLoaded() && isCategoriesLoaded()) return
+
         startLoading()
+
         viewModelScope.launch {
-            when (
-                val result =
-                    storyRepositoryUseCase.getBanners().also { stopLoading() }
-            ) {
-                is Result.Success -> {
-                    if (result.data.isEmpty()) {
-                        sliders.value = mutableListOf()
-                    } else {
-                        sliders.value = result.data.map { it.toPresentation() }
+            try {
+                coroutineScope {
+                    if (!isSlidersLoaded()) {
+                        async { getSliders() }
                     }
-
-                    getCategories()
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.NotFound -> homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                        is Error.Internet -> homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        else -> homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
+                    if (!isCategoriesLoaded()) {
+                        async { getCategories() }
                     }
                 }
+            } finally {
+                stopLoading()
             }
         }
     }
@@ -123,43 +164,6 @@ class HomeViewModel @Inject constructor(
 
     fun mustCheckAuthorizedChildren() {
         needToCheckAuthorizedChildren = true
-    }
-
-    fun getCategories() {
-        startLoading()
-        viewModelScope.launch {
-            when (
-                val result =
-                    storyRepositoryUseCase.getAllStoryDynamicTagTree().also { stopLoading() }
-            ) {
-                is Result.Success -> {
-                    if (result.data.isNotEmpty()) {
-                        val items = result.data.map { it.toPresentation() }
-                        _categories.clear()
-                        _categories.addAll(items)
-                        categories.value = _categories
-                    }
-                }
-
-                is Result.Error -> {
-                    when (result.error) {
-                        is Error.NotFound -> {
-                            homeDataEmptyStateCause.postValue(EmptyStateCause.Data)
-                            sendOpenHomePageErrorEvent()
-                        }
-
-                        is Error.Internet -> {
-                            homeDataEmptyStateCause.postValue(EmptyStateCause.Internet)
-                        }
-
-                        else -> {
-                            homeDataEmptyStateCause.postValue(EmptyStateCause.Server)
-                            sendOpenHomePageErrorEvent()
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /**
@@ -189,7 +193,6 @@ class HomeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    //do nothing
                 }
             }
         }
@@ -198,7 +201,7 @@ class HomeViewModel @Inject constructor(
     /**
      * start playing song
      */
-    fun playMainIntro(context: Context) {
+    fun playMainIntroSong(context: Context) {
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
                 MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
@@ -209,7 +212,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun stopMainInto() {
+    fun stopMainIntoSong() {
         MusicManager.getInstance().stopMusic()
     }
 
@@ -244,6 +247,24 @@ class HomeViewModel @Inject constructor(
     /**
      * Log out
      */
+
+
+    fun checkForUpdate() {
+        viewModelScope.launch {
+            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+                is Result.Success -> {
+                    updateReady.value = result.data.toPresentation()
+                }
+
+                is Result.Error -> {
+                    if (result.error is Error.CheckedOnce) {
+                        return@launch
+                    }
+                }
+            }
+        }
+    }
+
     fun logout() {
 
         loading.value = true
@@ -264,6 +285,7 @@ class HomeViewModel @Inject constructor(
     /**
      * send events
      */
+
     private fun sendOpenHomePageErrorEvent() {
         eventManager.openHomePageErrorEvent()
     }
@@ -272,30 +294,13 @@ class HomeViewModel @Inject constructor(
         eventManager.openHomePageScreenTimeEvent(screenTime)
     }
 
+    fun sendSearchFromHomePageEvent() {
+        eventManager.searchFromHomePage()
+    }
 
     private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
         val muteState = if (isMute == true) "unMute" else "mute"
         eventManager.clickOnMuteUnMuteButtonEvent(muteState)
-    }
-
-    fun checkForUpdate() {
-        viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
-                is Result.Success -> {
-                    updateReady.value = result.data.toPresentation()
-                }
-
-                is Result.Error -> {
-                    if (result.error is Error.CheckedOnce) {
-                        return@launch
-                    }
-                }
-            }
-        }
-    }
-
-    fun sendSearchFromHomePageEvent() {
-        eventManager.searchFromHomePage()
     }
 
     private fun setMusicMute(mute: Boolean) {
