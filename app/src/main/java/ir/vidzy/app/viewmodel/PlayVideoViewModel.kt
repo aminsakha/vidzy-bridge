@@ -18,10 +18,15 @@ import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
+import ir.vidzy.domain.usecase.video.GetFilmWatchTimeIntervalUseCase
+import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,7 +35,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class PlayVideoViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val getNextVideoUseCase: GetNextVideoUseCase,
+    private val createPlayEventUseCase: CreatePlayEventUseCase,
+    private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
+    private val getFilmWatchTimeIntervalUseCase: GetFilmWatchTimeIntervalUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
@@ -196,7 +206,7 @@ class PlayVideoViewModel @Inject constructor(
 
     fun getVideoData(videoId: Long) {
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getVideo(videoId)) {
+            when (val result = getVideoUseCase(videoId)) {
                 is Result.Success -> {
                     needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
                     video.value = result.data.toPresentation()
@@ -213,7 +223,7 @@ class PlayVideoViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                videoRepositoryUseCase.getNextVideo(videoId).also { stopLoading() }) {
+                getNextVideoUseCase(videoId).also { stopLoading() }) {
                 is Result.Success -> {
                     video.value = result.data.toPresentation()
                 }
@@ -239,7 +249,7 @@ class PlayVideoViewModel @Inject constructor(
     private fun saveWatchTime(desiredWatchTime: Long) {
         Logger.d("javad", "desiredWatchTime is $desiredWatchTime")
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.saveWatchTime(
+            when (val result = saveWatchTimeUseCase(
                 if (isVideoModelInitialized) videoModel.entityId else challengeVideoId ?: 0,
                 desiredWatchTime, BuildConfig.FLAVOR
             )
@@ -295,7 +305,7 @@ class PlayVideoViewModel @Inject constructor(
         startLoading()
         lastRegisterJob = viewModelScope.launch {
             videoIsLoading.postValue(true)
-            when (val result = videoRepositoryUseCase.registerVideoForStream(
+            when (val result = registerVideoForStreamUseCase(
                 entityId,
                 BuildConfig.FLAVOR
             ).also {
@@ -444,7 +454,7 @@ class PlayVideoViewModel @Inject constructor(
         }
     }
 
-    private fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
+    private fun getFilmWatchTimeInterval() = getFilmWatchTimeIntervalUseCase()
 
 
     /**
@@ -495,7 +505,7 @@ class PlayVideoViewModel @Inject constructor(
         else 0
 
         viewModelScope.launch {
-            videoRepositoryUseCase.createPlayEvent(
+            createPlayEventUseCase(
                 entityId = entityId,
                 postId = postId
             )

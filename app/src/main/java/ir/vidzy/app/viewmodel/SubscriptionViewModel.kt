@@ -23,7 +23,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
@@ -34,6 +33,7 @@ import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
 import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
+import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
@@ -53,7 +53,7 @@ class SubscriptionViewModel @Inject constructor(
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val buySubscription: BuySubscription,
     private val eventManager: EventManager,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase
+    private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase
 ) : BaseViewModel() {
 
     enum class PaymentState {
@@ -320,9 +320,7 @@ class SubscriptionViewModel @Inject constructor(
         setVoucherFlag(true)
     }
 
-    fun getAllowedEpisodeNumber() = videoRepositoryUseCase.getAllowedEpisodeNumber()
-
-    fun getAllowedWatchTimeFilm() = videoRepositoryUseCase.getAllowedWatchTimeFilm()
+    fun getAllowedWatchTimeFilm() = getAllowedWatchTimeFilmUseCase()
 
     /**
      * Payment process

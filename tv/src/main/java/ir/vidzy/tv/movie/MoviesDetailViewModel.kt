@@ -15,11 +15,14 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.video.GetRelatedVideosPagingUseCase
+import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.download.DownloadForegroundService
@@ -46,7 +49,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MoviesDetailViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val getRelatedVideosPagingUseCase: GetRelatedVideosPagingUseCase,
+    private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
@@ -154,7 +160,7 @@ class MoviesDetailViewModel @Inject constructor(
     private fun getVideoData() {
         loadResult(
             state = currentState.videoState,
-            call = { videoRepositoryUseCase.getVideo(currentState.videoId) },
+            call = { getVideoUseCase(currentState.videoId) },
             result = {
                 setState { copy(videoState = it) }
                 it.onData { data ->
@@ -188,7 +194,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.registerVideoState,
             call = {
-                videoRepositoryUseCase.registerVideoForStream(entityId, "bazaar")
+                registerVideoForStreamUseCase(entityId, "bazaar")
             },
             result = {
                 setState { copy(registerVideoState = it) }
@@ -267,7 +273,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                videoRepositoryUseCase.getUserActivityInfo(currentState.video!!.entityId)
+                getUserProductInfoUseCase(currentState.video!!.entityId)
             },
             result = {
                 it.onData { data ->
@@ -287,7 +293,7 @@ class MoviesDetailViewModel @Inject constructor(
 
     private fun getRelativeVideos() {
         viewModelScope.launch {
-            videoRepositoryUseCase.getRelatedVideosPaging(videoId = currentState.video!!.entityId)
+            getRelatedVideosPagingUseCase(videoId = currentState.video!!.entityId)
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     setState {

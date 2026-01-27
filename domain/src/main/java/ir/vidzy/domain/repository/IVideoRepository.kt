@@ -27,8 +27,6 @@ interface IVideoRepository {
 
     suspend fun getHomeData(page: Int): Result<List<HomeSection>>
 
-    fun getAllowedEpisodeNumber(): String?
-
     fun getFilmWatchTimeInterval(): Long
 
 
@@ -72,21 +70,9 @@ interface IVideoRepository {
 
     suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo>
 
-    suspend fun dislikeProduct(
-        postId: Long
-    ): Result<Unit>
+    suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit>
 
-    suspend fun likeProduct(
-        postId: Long
-    ): Result<Unit>
-
-    suspend fun removeLikeProduct(
-        postId: Long
-    ): Result<Unit>
-
-    suspend fun removeDislikeProduct(
-        postId: Long
-    ): Result<Unit>
+    suspend fun dislikeProductToggleAction(postId: Long, isDisliked: Boolean): Result<Unit>
 
     suspend fun getVideoListByTag(
         tags: List<String>,

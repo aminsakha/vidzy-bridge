@@ -15,8 +15,11 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.serial.GetSeasonsOfSerialWithEpisodesUseCase
+import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
+import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -24,7 +27,10 @@ import javax.inject.Inject
 @HiltViewModel
 class SerialViewModel @Inject constructor(
     private val getSeasonsOfSerialWithEpisodesUseCase: GetSeasonsOfSerialWithEpisodesUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
+    private val likeProductToggleActionUseCase: LikeProductToggleActionUseCase,
+    private val dislikeProductToggleActionUseCase: DislikeProductToggleActionUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -95,7 +101,7 @@ class SerialViewModel @Inject constructor(
 
     fun getTitle(entityId: Long) {
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getVideo(entityId)) {
+            when (val result = getVideoUseCase(entityId)) {
                 is Result.Success -> {
                     serial.value = result.data.toPresentation()
                 }
@@ -136,7 +142,7 @@ class SerialViewModel @Inject constructor(
         isActivityInfoIsLoading.value = true
         serial.value?.let {
             viewModelScope.launch {
-                when (val result = videoRepositoryUseCase.getUserActivityInfo(it.entityId)) {
+                when (val result = getUserProductInfoUseCase(it.entityId)) {
                     is Result.Success -> {
                         activityInfoModel.value = result.data.toPresentation()
                         isActivityInfoIsLoading.value = false
@@ -155,12 +161,12 @@ class SerialViewModel @Inject constructor(
     fun likeOrRemoveProduct() {
         activityInfoModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
-                when (val result =
-                    if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
-                        activityInfoModel.postId
-                    ) else videoRepositoryUseCase.likeProduct(
-                        activityInfoModel.postId
-                    ).also { isActivityInfoIsLoading.value = false }) {
+                when (
+                    val result = likeProductToggleActionUseCase(
+                        postId = activityInfoModel.postId,
+                        isLiked = activityInfoModel.liked
+                    ).also { isActivityInfoIsLoading.value = false }
+                ) {
                     is Result.Success -> {
                         if (activityInfoModel.liked)
                             activityInfoModel.removeLike()
@@ -183,12 +189,11 @@ class SerialViewModel @Inject constructor(
         activityInfoModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
                 when (val result =
-                    if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
-                        activityInfoModel.postId
-                    ) else videoRepositoryUseCase.dislikeProduct(
-                        activityInfoModel.postId
-                    )
-                        .also { isActivityInfoIsLoading.value = false }) {
+                    dislikeProductToggleActionUseCase(
+                        postId = activityInfoModel.postId,
+                        isDisliked = activityInfoModel.disliked
+                    ).also { isActivityInfoIsLoading.value = false }
+                ) {
                     is Result.Success -> {
                         if (activityInfoModel.disliked)
                             activityInfoModel.removeDisLike()

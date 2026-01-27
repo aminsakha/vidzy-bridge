@@ -22,7 +22,6 @@ rootProject.name = "Vidzy"
 include(":app")
 include(":data")
 include(":domain")
-include(":shadowLayout")
 include(":logger")
 include(":blurDialog")
 include(":fetch2core")

@@ -1,4 +1,4 @@
-package ir.vidzy.domain.usecase
+package ir.vidzy.domain.usecase.video
 
 import androidx.paging.PagingData
 import ir.vidzy.domain.model.Video

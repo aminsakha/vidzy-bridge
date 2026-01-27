@@ -6,9 +6,10 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
+import ir.vidzy.domain.usecase.video.GetAllFilmsPagingUseCase
+import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.component.model.toSliderModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -31,7 +32,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MoviesListViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getAllFilmsPagingUseCase: GetAllFilmsPagingUseCase,
+    private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
 ) : BaseViewModel<MoviesListViewModel.State, MoviesListViewModel.Event>(State()) {
@@ -53,7 +55,7 @@ class MoviesListViewModel @Inject constructor(
     private fun getFilmBanners() {
         loadResult(
             state = UiState.NotLoaded,
-            call = { videoRepositoryUseCase.getFilmsBanners() },
+            call = { getFilmsBannersUseCase() },
             result = {
                 it.onData { data ->
                     if (data.isNotEmpty()) {
@@ -81,7 +83,7 @@ class MoviesListViewModel @Inject constructor(
 
     fun getAllFilms() {
         viewModelScope.launch {
-            videoRepositoryUseCase.getAllFilmsPaging()
+            getAllFilmsPagingUseCase()
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     setState {

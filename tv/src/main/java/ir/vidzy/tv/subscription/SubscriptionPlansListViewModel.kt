@@ -16,7 +16,6 @@ import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
@@ -24,6 +23,7 @@ import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
 import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
+import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -54,7 +54,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
     private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
     private val buySubscription: BuySubscription,
     private val eventManager: EventManager,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase
+    private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase
 ) : BaseViewModel<SubscriptionPlansListViewModel.State, SubscriptionPlansListViewModel.Event>(State()) {
 
     data class State(
@@ -345,9 +345,7 @@ class SubscriptionPlansListViewModel @Inject constructor(
         setVoucherFlag(true)
     }
 
-    fun getAllowedEpisodeNumber() = videoRepositoryUseCase.getAllowedEpisodeNumber()
-
-    fun getAllowedWatchTimeFilm() = videoRepositoryUseCase.getAllowedWatchTimeFilm()
+    fun getAllowedWatchTimeFilm() = getAllowedWatchTimeFilmUseCase()
 
     /**
      * Payment process

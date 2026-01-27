@@ -18,17 +18,17 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.SearchType
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getHomeDataUseCase: GetHomeDataUseCase,
     private val searchVideoUseCase: SearchVideoUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
@@ -117,7 +117,7 @@ class HomeViewModel @Inject constructor(
         videoEmptyState.postValue(EmptyStateCause.None)
 
         viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getHomeData(1)) {
+            when (val response = getHomeDataUseCase(1)) {
                 is Result.Success -> {
                     if (response.data.isNotEmpty()) {
                         Logger.d(

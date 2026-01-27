@@ -1,4 +1,4 @@
-package ir.vidzy.domain.usecase
+package ir.vidzy.domain.usecase.video
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video

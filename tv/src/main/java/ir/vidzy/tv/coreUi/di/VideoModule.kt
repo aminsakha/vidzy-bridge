@@ -7,18 +7,12 @@ import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 
 @Module
 @InstallIn(ActivityComponent::class)
 class VideoModule {
-
-    @Provides
-    fun provideVideoRepositoryUseCase(videoRepository: VideoRepository) =
-        VideoRepositoryUseCase(videoRepository)
 
     @Provides
     fun providesVideoDataSource(

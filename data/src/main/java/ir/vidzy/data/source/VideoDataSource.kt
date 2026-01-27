@@ -117,8 +117,6 @@ class VideoDataSource @Inject constructor(
         videoApiService.createPlayEvent(entityId, postId)
     }
 
-    fun getAllowedEpisodeNumber() = vidzyPreferences.allowedEpisodeNumber
-
     /**
      * Get the home page's data (banners and videos)
      */
@@ -383,8 +381,15 @@ class VideoDataSource @Inject constructor(
         }
     }
 
+    /** like */
+    suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit> {
+        return if (isLiked)
+            removeLikeProduct(postId)
+        else
+            likeProduct(postId)
+    }
 
-    suspend fun likeProduct(postId: Long): Result<Unit> {
+    private suspend fun likeProduct(postId: Long): Result<Unit> {
         if (!isUserLogin())
             return Result.Error(Error.NotLoggedIn)
 
@@ -407,7 +412,7 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun removeLikeProduct(
+    private suspend fun removeLikeProduct(
         postId: Long
     ): Result<Unit> {
         if (!isUserLogin())
@@ -432,7 +437,16 @@ class VideoDataSource @Inject constructor(
         }
     }
 
-    suspend fun dislikeProduct(
+
+    /** dislike */
+    suspend fun dislikeProductToggleAction(postId: Long, isDisliked: Boolean): Result<Unit> {
+        return if (isDisliked)
+            removeDislikeProduct(postId)
+        else
+            dislikeProduct(postId)
+    }
+
+    private suspend fun dislikeProduct(
         postId: Long
     ): Result<Unit> {
         if (!isUserLogin())
@@ -459,7 +473,7 @@ class VideoDataSource @Inject constructor(
     }
 
 
-    suspend fun removeDislikeProduct(
+    private suspend fun removeDislikeProduct(
         postId: Long
     ): Result<Unit> {
         if (!isUserLogin())
@@ -483,6 +497,7 @@ class VideoDataSource @Inject constructor(
             }
         }
     }
+
 
     suspend fun getVideoListByTag(
         tags: List<String>,

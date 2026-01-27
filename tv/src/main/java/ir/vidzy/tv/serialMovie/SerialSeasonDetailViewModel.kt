@@ -4,8 +4,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.serial.GetSeasonsOfSerialWithEpisodesUseCase
+import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -28,7 +29,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SerialSeasonDetailViewModel @Inject constructor(
     private val getSeasonsOfSerialWithEpisodesUseCase: GetSeasonsOfSerialWithEpisodesUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
 ) : BaseViewModel<SerialSeasonDetailViewModel.State, SerialSeasonDetailViewModel.Event>(State()) {
 
     data class State(
@@ -107,7 +109,7 @@ class SerialSeasonDetailViewModel @Inject constructor(
         currentState.serial?.let { serial ->
             loadResult(
                 state = UiState.NotLoaded,
-                call = { videoRepositoryUseCase.getUserActivityInfo(serial.entityId) },
+                call = { getUserProductInfoUseCase(serial.entityId) },
                 result = {
                     it.onData { data ->
                         setState {
@@ -126,7 +128,7 @@ class SerialSeasonDetailViewModel @Inject constructor(
     private fun getTitle(entityId: Long) {
         loadResult(
             state = UiState.NotLoaded,
-            call = { videoRepositoryUseCase.getVideo(entityId) },
+            call = { getVideoUseCase(entityId) },
             result = {
                 it.onData { data ->
                     setState {

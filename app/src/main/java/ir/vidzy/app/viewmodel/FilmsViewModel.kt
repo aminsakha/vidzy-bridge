@@ -16,11 +16,12 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.video.GetAllFilmsUseCase
+import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -28,7 +29,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FilmsViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getAllFilmsUseCase: GetAllFilmsUseCase,
+    private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
     private val searchVideoUseCase: SearchVideoUseCase,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
@@ -101,7 +103,7 @@ class FilmsViewModel @Inject constructor(
 
     private fun getFilmBanners() {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = videoRepositoryUseCase.getFilmsBanners()) {
+            when (val result = getFilmsBannersUseCase()) {
                 is ir.vidzy.domain.base.Result.Success -> {
 
                     if (!result.data.isNullOrEmpty()) {
@@ -132,9 +134,9 @@ class FilmsViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                videoRepositoryUseCase.getAllFilms(filmName, filmPageNum, filmItemsSize)
+                getAllFilmsUseCase(filmName, filmPageNum, filmItemsSize)
                     .also { stopLoading() }) {
-                is ir.vidzy.domain.base.Result.Success -> {
+                is Result.Success -> {
                     if (result.data.isNullOrEmpty()) {
                         if (filmPageNum != 1)
                             hasMoreFilms = false
@@ -145,7 +147,7 @@ class FilmsViewModel @Inject constructor(
                     }
                 }
 
-                is ir.vidzy.domain.base.Result.Error -> {
+                is Result.Error -> {
                     handleNoSerials(result.error)
                 }
             }

@@ -11,10 +11,15 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
+import ir.vidzy.domain.usecase.video.GetFilmWatchTimeIntervalUseCase
+import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
@@ -30,7 +35,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class VideoPlayerViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val getNextVideoUseCase: GetNextVideoUseCase,
+    private val createPlayEventUseCase: CreatePlayEventUseCase,
+    private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
+    private val getFilmWatchTimeIntervalUseCase: GetFilmWatchTimeIntervalUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
@@ -178,7 +188,7 @@ class VideoPlayerViewModel @Inject constructor(
     fun getVideoData(videoId: Long) {
         loadResult(
             state = UiState.NotLoaded,
-            call = { videoRepositoryUseCase.getVideo(videoId) },
+            call = { getVideoUseCase(videoId) },
             result = {
                 it.onData { data ->
                     setState {
@@ -197,7 +207,7 @@ class VideoPlayerViewModel @Inject constructor(
     private fun getNextVideoData(videoId: Long) {
         loadResult(
             state = currentState.getNextVideoState,
-            call = { videoRepositoryUseCase.getNextVideo(videoId) },
+            call = { getNextVideoUseCase(videoId) },
             result = {
                 setState { copy(getNextVideoState = it) }
                 it.onData { data ->
@@ -233,7 +243,7 @@ class VideoPlayerViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                videoRepositoryUseCase.saveWatchTime(
+                saveWatchTimeUseCase(
                     getVideo().entityId,
                     desiredWatchTime, "bazaar"
                 )
@@ -275,7 +285,7 @@ class VideoPlayerViewModel @Inject constructor(
         lastRegisterJob = loadResult(
             state = currentState.registerVideoState,
             call = {
-                videoRepositoryUseCase.registerVideoForStream(
+                registerVideoForStreamUseCase(
                     entityId,
                     "bazaar"
                 )
@@ -463,7 +473,7 @@ class VideoPlayerViewModel @Inject constructor(
         }
     }
 
-    private fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
+    private fun getFilmWatchTimeInterval() = getFilmWatchTimeIntervalUseCase()
 
 
     /**
@@ -589,7 +599,7 @@ class VideoPlayerViewModel @Inject constructor(
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
         viewModelScope.launch {
-            videoRepositoryUseCase.createPlayEvent(getVideo().entityId, getVideo().postId)
+            createPlayEventUseCase(getVideo().entityId, getVideo().postId)
         }
     }
 

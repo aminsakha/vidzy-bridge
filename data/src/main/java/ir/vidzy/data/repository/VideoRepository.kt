@@ -37,10 +37,6 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
     override suspend fun getHomeData(page: Int): Result<List<HomeSection>> =
         videoDataSource.getHomePageData(page)
 
-    override fun getAllowedEpisodeNumber(): String? {
-        return videoDataSource.getAllowedEpisodeNumber()
-    }
-
     override suspend fun downloadRequest(
         entityId: Long,
         marketType: String
@@ -100,29 +96,17 @@ class VideoRepository @Inject constructor(private val videoDataSource: VideoData
         return videoDataSource.getUserActivityInfo(entityId)
     }
 
-    override suspend fun dislikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.dislikeProduct(postId)
+    override suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit> {
+        return videoDataSource.likeProductToggleAction(postId, isLiked)
     }
 
-    override suspend fun likeProduct(
-        postId: Long
+    override suspend fun dislikeProductToggleAction(
+        postId: Long,
+        isDisliked: Boolean
     ): Result<Unit> {
-        return videoDataSource.likeProduct(postId)
+        return videoDataSource.dislikeProductToggleAction(postId, isDisliked)
     }
 
-    override suspend fun removeLikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.removeLikeProduct(postId)
-    }
-
-    override suspend fun removeDislikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.removeDislikeProduct(postId)
-    }
 
     override suspend fun getVideoListByTag(
         tags: List<String>,

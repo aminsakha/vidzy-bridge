@@ -25,13 +25,18 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
+import ir.vidzy.domain.usecase.video.GetRelatedVideosUseCase
+import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
+import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -39,7 +44,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SingleVideoViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val dislikeProductToggleActionUseCase: DislikeProductToggleActionUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val getRelatedVideosUseCase: GetRelatedVideosUseCase,
+    private val userCanWatchUseCase: UserCanWatchUseCase,
+    private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
+    private val likeProductToggleActionUseCase: LikeProductToggleActionUseCase,
     private val isFavUseCase: IsFavUseCase,
     private val addToFavouritesUseCase: AddToFavouritesUseCase,
     private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
@@ -164,7 +174,7 @@ class SingleVideoViewModel @Inject constructor(
 
     fun getVideoData(videoId: Long) {
         viewModelScope.launch {
-            when (val result = videoRepositoryUseCase.getVideo(videoId)) {
+            when (val result = getVideoUseCase(videoId)) {
                 is Result.Success -> {
                     needPremiumSubscriptionToWatch.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
@@ -226,7 +236,7 @@ class SingleVideoViewModel @Inject constructor(
         videoModel?.let {
             relativeVideosLoading.value = true
 
-            when (val result = videoRepositoryUseCase.getRelatedVideos(
+            when (val result = getRelatedVideosUseCase(
                 it.entityId,
                 relativeVideosPageNumber
             ).also {
@@ -253,7 +263,7 @@ class SingleVideoViewModel @Inject constructor(
         startLoading()
         videoModel?.let { videoModel ->
             registerVideoJob = viewModelScope.launch {
-                when (val result = videoRepositoryUseCase.userCanWatch(
+                when (val result = userCanWatchUseCase(
                     videoModel.entityId,
                     BuildConfig.FLAVOR
                 ).also { stopLoading() }) {
@@ -519,7 +529,7 @@ class SingleVideoViewModel @Inject constructor(
             isActivityInfoIsLoading.value = true
             viewModelScope.launch {
                 when (val result =
-                    videoRepositoryUseCase.getUserActivityInfo(videoModel.entityId)) {
+                    getUserProductInfoUseCase(videoModel.entityId)) {
                     is Result.Success -> {
                         activityInfoModel.value = result.data.toPresentation()
                         isActivityInfoIsLoading.value = false
@@ -536,12 +546,12 @@ class SingleVideoViewModel @Inject constructor(
     fun likeOrRemoveProduct() {
         activityInfoModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
-                when (val result =
-                    if (activityInfoModel.liked) videoRepositoryUseCase.removeLikeProduct(
-                        activityInfoModel.postId
-                    ) else videoRepositoryUseCase.likeProduct(
-                        activityInfoModel.postId
-                    ).also { isActivityInfoIsLoading.value = false }) {
+                when (
+                    val result = likeProductToggleActionUseCase(
+                        postId = activityInfoModel.postId,
+                        isLiked = activityInfoModel.liked
+                    ).also { isActivityInfoIsLoading.value = false }
+                ) {
                     is Result.Success -> {
                         if (activityInfoModel.liked)
                             activityInfoModel.removeLike()
@@ -563,12 +573,11 @@ class SingleVideoViewModel @Inject constructor(
         activityInfoModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
                 when (val result =
-                    if (activityInfoModel.disliked) videoRepositoryUseCase.removeDislikeProduct(
-                        activityInfoModel.postId
-                    ) else videoRepositoryUseCase.dislikeProduct(
-                        activityInfoModel.postId
-                    )
-                        .also { isActivityInfoIsLoading.value = false }) {
+                    dislikeProductToggleActionUseCase(
+                        postId = activityInfoModel.postId,
+                        isDisliked = activityInfoModel.disliked
+                    ).also { isActivityInfoIsLoading.value = false }
+                ) {
                     is Result.Success -> {
                         if (activityInfoModel.disliked)
                             activityInfoModel.removeDisLike()
