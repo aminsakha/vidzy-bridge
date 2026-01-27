@@ -32,10 +32,6 @@ class FavouriteRepository @Inject constructor(
         favouriteLocalDataSource.deleteAll()
     }
 
-    override suspend fun isFav(postId: Long): Boolean {
-        return favouriteLocalDataSource.isFav(postId)
-    }
-
     override suspend fun getFavourites(): Result<List<SingleStory>> {
         return favouriteRemoteDataSource.getFavStories()
     }

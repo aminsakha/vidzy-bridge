@@ -20,10 +20,6 @@ class FavouriteLocalDataSource @Inject constructor(
         favDAO.remove(postId)
     }
 
-    suspend fun isFav(postId: Long): Boolean {
-        return favDAO.isFav(postId)
-    }
-
     suspend fun deleteAll() {
         favDAO.removeAll()
     }

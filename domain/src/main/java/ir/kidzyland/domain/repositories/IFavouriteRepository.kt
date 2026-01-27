@@ -21,6 +21,4 @@ interface IFavouriteRepository {
 
     suspend fun deleteAllFav()
 
-    suspend fun isFav(postId: Long): Boolean
-
 }
