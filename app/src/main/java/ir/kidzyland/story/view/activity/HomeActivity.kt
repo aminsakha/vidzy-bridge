@@ -183,23 +183,18 @@ class HomeActivity : BaseActivity() {
 
     override fun onStart() {
         viewModel.playMainIntroSong(this)
+        viewModel.isMute.value?.let { viewModel.updateMusicSetting(it) }
         super.onStart()
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
-
-//        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java))
-//            viewModel.updateMusicSettingWithPlayer()
-
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
-
 
     private fun initView() = with(binding) {
         binding.slider.setSlidePadding(0)
@@ -510,7 +505,7 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch{
+            lifecycleScope.launch {
                 viewModel.getCategories()
             }
         }
@@ -526,7 +521,7 @@ class HomeActivity : BaseActivity() {
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch{
+            lifecycleScope.launch {
                 viewModel.getCategories()
             }
         }

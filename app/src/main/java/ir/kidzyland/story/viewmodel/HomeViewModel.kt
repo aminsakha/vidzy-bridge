@@ -26,11 +26,8 @@ import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -202,7 +199,7 @@ class HomeViewModel @Inject constructor(
      * start playing song
      */
     fun playMainIntroSong(context: Context) {
-        if (!isMusicMute() && MusicManager.getInstance().mediaPlayer == null)
+        if (MusicManager.getInstance().mediaPlayer == null)
             MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
     }
 
@@ -215,23 +212,15 @@ class HomeViewModel @Inject constructor(
      */
     fun toggleMainIntro() {
         clickOnMuteUnMuteButtonEvent(isMute.value)
-        if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
-            setMusicMute(true)
-        } else {
-            MusicManager.getInstance().unMuteMusic()
-            setMusicMute(false)
-        }
+        isMute.value?.let { updateMusicSetting(!it) }
     }
 
-    fun updateMusicSettingWithPlayer() {
-        if (isMute.value == false) {
+    fun updateMusicSetting(mute: Boolean) {
+        setMusicMute(mute)
+        if (mute)
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
-        } else if (!isMusicMute()) {
+        else
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
-        }
     }
 
     private fun resetNightMode() {
@@ -260,7 +249,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun logout() {
-
         loading.value = true
         viewModelScope.launch {
             when (val result = profileRepositoryUseCase.logout()) {

@@ -166,7 +166,7 @@ public class MusicManager {
     }
 
     public void muteMusic() {
-        if (mMediaPlayer != null && mMediaPlayer.isPlaying()) {
+        if (mMediaPlayer != null ) {
             mMediaPlayer.pause();
             isMute = true;
         }
