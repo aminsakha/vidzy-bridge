@@ -49,7 +49,8 @@ class SplashActivity : BaseActivity() {
             txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
 
             lifecycleScope.launch {
-                MusicManager.getInstance().playSplashSound(this@SplashActivity)
+                if (!viewModel.isBackgroundMusicMuted())
+                    MusicManager.getInstance().playSplashSound(this@SplashActivity)
                 delay(300)
                 YoYo.with(Techniques.FadeInUp).duration(500).playOn(txtVersions)
                 delay(2300)

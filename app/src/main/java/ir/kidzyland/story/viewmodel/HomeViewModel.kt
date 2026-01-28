@@ -202,14 +202,8 @@ class HomeViewModel @Inject constructor(
      * start playing song
      */
     fun playMainIntroSong(context: Context) {
-        viewModelScope.launch {
-            if (MusicManager.getInstance().mediaPlayer == null) {
-                MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
-                if (isMusicMute()) {
-                    MusicManager.getInstance().muteMusic()
-                }
-            }
-        }
+        if (!isMusicMute() && MusicManager.getInstance().mediaPlayer == null)
+            MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
     }
 
     fun stopMainIntoSong() {
