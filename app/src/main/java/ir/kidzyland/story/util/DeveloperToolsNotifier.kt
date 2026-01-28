@@ -11,7 +11,6 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.activity.DeveloperSettingsActivity
@@ -24,30 +23,23 @@ object DeveloperToolsNotifier {
 
     fun show(context: Context) {
         if (!BuildConfig.DEBUG) return
-        Log.d("DeveloperToolsNotifier", "DEBUG build: attempting to show developer notification")
 
-        // Android 13+ explicit POST_NOTIFICATIONS permission check
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Log.d("DeveloperToolsNotifier", "Android 13+ detected, checking POST_NOTIFICATIONS permission")
             val hasPermission =
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
-            if (!hasPermission) {
-                Log.w("DeveloperToolsNotifier", "POST_NOTIFICATIONS permission NOT granted — notification will NOT be shown")
+                        PackageManager.PERMISSION_GRANTED
+            if (!hasPermission)
                 return
-            } else {
-                Log.d("DeveloperToolsNotifier", "POST_NOTIFICATIONS permission GRANTED")
-            }
         }
 
         val notificationManager = NotificationManagerCompat.from(context)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel =
                 NotificationChannel(
-                        CHANNEL_ID,
-                        context.getString(R.string.dev_settings_notification_channel),
-                        NotificationManager.IMPORTANCE_LOW,
-                    )
+                    CHANNEL_ID,
+                    context.getString(R.string.dev_settings_notification_channel),
+                    NotificationManager.IMPORTANCE_LOW,
+                )
                     .apply {
                         description = context.getString(R.string.dev_settings_notification_message)
                         setShowBadge(false)
@@ -57,7 +49,10 @@ object DeveloperToolsNotifier {
         }
 
         if (!notificationManager.areNotificationsEnabled()) {
-            Log.w("DeveloperToolsNotifier", "System notifications are DISABLED for this app — cannot show developer notification")
+            Log.w(
+                "DeveloperToolsNotifier",
+                "System notifications are DISABLED for this app — cannot show developer notification"
+            )
             return
         }
 
@@ -75,7 +70,7 @@ object DeveloperToolsNotifier {
 
         val notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_story_text)
+                .setSmallIcon(R.drawable.notif_small_icon)
                 .setContentTitle(context.getString(R.string.dev_settings_notification_title))
                 .setContentText(context.getString(R.string.dev_settings_notification_message))
                 .setContentIntent(pendingIntent)
@@ -88,7 +83,4 @@ object DeveloperToolsNotifier {
         notificationManager.notify(NOTIFICATION_ID, notification)
     }
 
-    fun cancel(context: Context) {
-        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
-    }
 }

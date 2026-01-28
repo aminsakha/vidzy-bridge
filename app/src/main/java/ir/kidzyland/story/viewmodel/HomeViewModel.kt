@@ -8,32 +8,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.domain.usecases.UpdateRepositoryUseCases
-import ir.kidzyland.domain.usecases.UpdateUserProfileUseCase
+import ir.kidzyland.domain.usecases.*
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.BannerModel
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
-import ir.kidzyland.story.model.UpdateInfoModel
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -202,14 +186,8 @@ class HomeViewModel @Inject constructor(
      * start playing song
      */
     fun playMainIntroSong(context: Context) {
-        viewModelScope.launch {
-            if (MusicManager.getInstance().mediaPlayer == null) {
-                MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
-                if (isMusicMute()) {
-                    MusicManager.getInstance().muteMusic()
-                }
-            }
-        }
+        if (MusicManager.getInstance().mediaPlayer == null)
+            MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
     }
 
     fun stopMainIntoSong() {
@@ -221,23 +199,15 @@ class HomeViewModel @Inject constructor(
      */
     fun toggleMainIntro() {
         clickOnMuteUnMuteButtonEvent(isMute.value)
-        if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
-            setMusicMute(true)
-        } else {
-            MusicManager.getInstance().unMuteMusic()
-            setMusicMute(false)
-        }
+        isMute.value?.let { updateMusicSetting(!it) }
     }
 
-    fun updateMusicSettingWithPlayer() {
-        if (isMute.value == false) {
+    fun updateMusicSetting(mute: Boolean) {
+        setMusicMute(mute)
+        if (mute)
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
-        } else if (!isMusicMute()) {
+        else
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
-        }
     }
 
     private fun resetNightMode() {
@@ -266,7 +236,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun logout() {
-
         loading.value = true
         viewModelScope.launch {
             when (val result = profileRepositoryUseCase.logout()) {

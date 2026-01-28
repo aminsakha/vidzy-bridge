@@ -211,39 +211,8 @@ class NotificationManager @Inject constructor(
             }
 
             val systemNotificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             systemNotificationManager.createNotificationChannel(channel)
         }
     }
-
-    /**
-     * Build a simple loading notification for player
-     */
-    fun buildLoadingNotification(): Notification {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val existingChannel = notificationManagerCompat.getNotificationChannel(CHANNEL_ID)
-            if (existingChannel == null) {
-                val channel = NotificationChannel(
-                    CHANNEL_ID,
-                    CHANNEL_NAME,
-                    android.app.NotificationManager.IMPORTANCE_LOW
-                ).apply {
-                    description = CHANNEL_DESCRIPTION
-                }
-
-                val systemNotificationManager =
-                    context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                systemNotificationManager.createNotificationChannel(channel)
-            }
-        }
-
-        return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setContentTitle(context.getString(R.string.notification_loading_title))
-            .setSmallIcon(R.drawable.notif_small_icon)
-            .setOngoing(true)
-            .setProgress(0, 0, true)
-            .setPriority(NotificationCompat.PRIORITY_LOW) // 👈 match channel importance
-            .build()
-    }
-
 }
