@@ -28,6 +28,11 @@ import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -150,6 +155,7 @@ class HomeViewModel @Inject constructor(
                 stopLoading()
             }
         }
+        return null
     }
 
     fun getSelectedSlider(position: Int): BannerModel? {

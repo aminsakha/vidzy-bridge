@@ -196,6 +196,7 @@ class HomeActivity : BaseActivity() {
         viewModel.updateNightMode()
     }
 
+
     private fun initView() = with(binding) {
         binding.slider.setSlidePadding(0)
         binding.slider.setOnPageChanged {
