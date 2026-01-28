@@ -155,8 +155,6 @@ class ChallengeFileQuestionFragment : BaseFragment() {
         }
 
         btnUploadFile.setStoryClickListener {
-            btnSubmitAudio.gone()
-            btnRerecordingAgain.gone()
             handleUploadFileClick()
         }
 
@@ -420,7 +418,22 @@ class ChallengeFileQuestionFragment : BaseFragment() {
     /**
      * Upload File
      */
-    private fun handleUploadFileClick() {
+    private fun handleUploadFileClick() = with(binding) {
+        counterClick += 1
+
+        if (counterClick == 1) {
+            titleAndDescGroup.gone()
+            rulesGroup.show()
+            btnUploadFile.setBackgroundResource(R.drawable.bg_challenge_selected_add_file)
+            btnRecordVoice.gone()
+            btnSubmitAudio.gone()
+            btnRerecordingAgain.gone()
+            recorderGroup.gone()
+            audioPlayerGroup.gone()
+            counterClick += 1
+            return@with
+        }
+
         onSelectFileClick?.invoke()
     }
 

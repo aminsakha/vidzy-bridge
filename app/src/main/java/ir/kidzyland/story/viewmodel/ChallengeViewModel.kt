@@ -103,10 +103,10 @@ class ChallengeViewModel @Inject constructor(
 
     fun getSingleChallengeId() = singleChallengeQuestions.value?.id
 
-    fun getMaxSizeBytes() = (3 * 1024 * 1024).toLong()
-//    (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
-//    1024
-//    )) ?:
+    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
+        1024
+    )) ?: (15 * 1024 * 1024).toLong()
+
     /** Navigation */
 
     private fun shouldCloseActivity() =
