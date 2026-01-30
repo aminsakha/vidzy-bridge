@@ -207,6 +207,7 @@
         <item name="android:fontFamily">@font/pelak_medium</item>
         <item name="boxBackgroundColor">@color/white</item>
         <item name="boxStrokeColor">@color/secondary_color_500</item>
+        <item name="boxStrokeErrorColor">@color/helper_error</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/text_box_corner_radius</item>
         <item name="boxCornerRadiusTopEnd">@dimen/text_box_corner_radius</item>
         <item name="boxCornerRadiusBottomStart">@dimen/text_box_corner_radius</item>
