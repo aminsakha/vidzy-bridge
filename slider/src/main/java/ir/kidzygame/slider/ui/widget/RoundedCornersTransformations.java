@@ -64,14 +64,6 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
     private int mMargin;
     private CornerType mCornerType;
 
-    public RoundedCornersTransformations(Context context, int radius, int margin) {
-        this(context, radius, margin, CornerType.ALL);
-    }
-
-    public RoundedCornersTransformations(BitmapPool pool, int radius, int margin) {
-        this(pool, radius, margin, CornerType.ALL);
-    }
-
     public RoundedCornersTransformations(Context context, int radius, int margin,
                                          CornerType cornerType) {
         this(Glide.get(context).getBitmapPool(), radius, margin, cornerType);
@@ -246,10 +238,4 @@ public class RoundedCornersTransformations implements Transformation<Bitmap> {
         canvas.drawRect(new RectF(mMargin, mMargin, right - mRadius, bottom - mRadius), paint);
         canvas.drawRect(new RectF(mMargin + mRadius, mMargin + mRadius, right, bottom), paint);
     }
-
-   /* @Override
-    public String getId() {
-        return "RoundedTransformation(radius=" + mRadius + ", margin=" + mMargin + ", diameter="
-                + mDiameter + ", cornerType=" + mCornerType.name() + ")";
-    }*/
 }

@@ -19,6 +19,7 @@ import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.FitCenter
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
@@ -308,7 +309,7 @@ fun ImageView.loadImageWithRoundedCornersLarge(
                     0,
                     RoundedCornersTransformations.CornerType.ALL
                 )
-            )
+            ).transition(DrawableTransitionOptions.withCrossFade())
             .placeholder(placeholder)
             .into(this)
     }
@@ -331,7 +332,7 @@ fun ImageView.loadImageWithRoundedCornersLargeForList(
                 0,
                 RoundedCornersTransformations.CornerType.ALL
             )
-        )
+        ).transition(DrawableTransitionOptions.withCrossFade())
         .placeholder(placeholder)
         .into(this)
 

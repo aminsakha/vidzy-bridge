@@ -1,12 +1,14 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
+import android.R.attr.duration
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
@@ -215,8 +217,25 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.storyDetailsLoading.observe(this) { isLoading ->
             if (isLoading) {
-                // Hide rating while loading to avoid flashing empty stars before data arrives
-                binding.ratingGroup.gone()
+                // Hide instantly
+                binding.ratingGroup.visibility = View.INVISIBLE
+                binding.btnPlayStory.visibility = View.INVISIBLE
+                binding.btnDownload.visibility = View.INVISIBLE
+                binding.btnShareStory.visibility = View.INVISIBLE
+                binding.btnFavStory.visibility = View.INVISIBLE
+            } else {
+                // Show with fade-in animation
+                listOf(
+                    binding.ratingGroup,
+                    binding.btnPlayStory,
+                    binding.btnDownload,
+                    binding.btnShareStory,
+                    binding.btnFavStory
+                ).forEach { view ->
+                    view.alpha = 0f
+                    view.visibility = View.VISIBLE
+                    view.animate().alpha(1f).setDuration(300).start()
+                }
             }
         }
 
@@ -473,6 +492,6 @@ class StoryDetailsActivity : BaseActivity() {
     private fun shareUrl(): String {
         val marketUrl: String = URLEncoder.encode(RuntimeConfig.env.deepLinkMarketUrl, "utf-8")
         return "${RuntimeConfig.env.deepLinkBaseUrl}?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
-            viewModel.story.value?.entityId
+                viewModel.story.value?.entityId
     }
 }

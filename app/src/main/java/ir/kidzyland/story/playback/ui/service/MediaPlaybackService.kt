@@ -1,7 +1,6 @@
 package ir.kidzyland.story.playback.ui.service
 
 import android.app.PendingIntent
-import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.util.UnstableApi
@@ -76,10 +75,5 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         mediaLibrarySession?.release()
         player.release()
         super.onDestroy()
-    }
-
-
-    companion object {
-        private const val TAG = "MediaPlaybackService"
     }
 }
