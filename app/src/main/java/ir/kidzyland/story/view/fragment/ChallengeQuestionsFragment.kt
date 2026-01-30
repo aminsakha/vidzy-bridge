@@ -30,6 +30,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private lateinit var binding: FragmentChallengeQuestionsBinding
     private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
     private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel>? = null
+    private var selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData()
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -38,12 +39,15 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private var onPreviousQuestionClick: (() -> Unit)? = null
     private var onRegisterQuestionClick: ((MutableList<String>) -> Unit)? = null
 
+    private var currentQuestionAnswer: Set<String> = emptySet()
+
     private var userAnswer: String? = null
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
 
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
         singleChallengeQuestion: MutableLiveData<ChallengeQuestionModel>,
+        selectedAnswerIds: MutableLiveData<Set<String>>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
@@ -54,6 +58,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
     ): ChallengeQuestionsFragment {
         this.challengeQuestionsList = challengeQuestionsList
         this.singleChallengeQuestions = singleChallengeQuestion
+        this.selectedAnswerIds = selectedAnswerIds
         this.isFirstQuestion = firstQuestion
         this.isLastQuestion = lastQuestion
         this.isSubmitAnswerSuccessful = isSubmitAnswerSuccessful
@@ -110,10 +115,14 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         show()
                     }
                 } ?: imgQuestion.gone()
-                handleQuestionAnswers(question.type, question.options, question.config)
+                selectedAnswerIds.observe(viewLifecycleOwner) {
+                    currentQuestionAnswer = it
+                    handleQuestionAnswers(question.type, question.options, question.config)
+                }
             }
             btnNextQuestion.disableButton()
         }
+
 
         val progressState = MediatorLiveData<Pair<Int, Boolean>>().apply {
             addSource(questionNum) { q ->
@@ -170,14 +179,14 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         options = options?.toMutableList() ?: emptyData,
                         config = config,
                         onItemSelect = { answer -> userAnswer = answer },
-                        onRemoveItem = {}
+                        onRemoveItem = {},
                     )
 
                 QuestionOptionModel.TextArea -> initOptionList(
                     options = options?.toMutableList() ?: emptyData,
                     config = config,
                     onItemSelect = { answer -> userAnswer = answer },
-                    onRemoveItem = {}
+                    onRemoveItem = {},
                 )
 
                 QuestionOptionModel.Radio ->
@@ -186,7 +195,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         config = config,
                         spanCount = if (isConfigNull) 2 else 1,
                         onItemSelect = { answer -> userAnswer = answer },
-                        onRemoveItem = {}
+                        onRemoveItem = {},
                     )
 
                 QuestionOptionModel.ChackBox ->
@@ -199,7 +208,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
                             userSelectedAnswers.removeAll { it == id }
                             if (userSelectedAnswers.isEmpty())
                                 btnNextQuestion.disableButton()
-                        }
+                        },
                     )
 
                 QuestionOptionModel.ImageChoice ->
@@ -212,7 +221,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
                             userSelectedAnswers.removeAll { it == id }
                             if (userSelectedAnswers.isEmpty())
                                 btnNextQuestion.disableButton()
-                        }
+                        },
                     )
 
                 QuestionOptionModel.File -> {
@@ -240,6 +249,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
 
         val adapter = ChallengeAnswersAdapter(
             items = options.toMutableList(),
+            selectedAnswerIds = currentQuestionAnswer,
             questionImageIsNull = questionImageIsNull,
             onItemSelected = {
                 binding.btnNextQuestion.enableButton()
@@ -247,6 +257,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
             },
             onRemoveItem = onRemoveItem
         )
+
+        adapter.setPreSelectedAnswers()
 
         val recyclerView: RecyclerView =
             if (questionImageIsNull) rvAnswerQuestionHorizontal
