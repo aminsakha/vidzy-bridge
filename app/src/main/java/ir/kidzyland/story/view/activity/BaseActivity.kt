@@ -10,12 +10,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.R
-import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MusicPreferenceViewModel
@@ -31,7 +29,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     private var loadingDialog: DialogFragment? = null
 
     companion object {
-        const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
         const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
     }
 

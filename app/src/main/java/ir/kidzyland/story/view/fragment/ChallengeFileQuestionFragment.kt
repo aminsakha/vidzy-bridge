@@ -155,8 +155,6 @@ class ChallengeFileQuestionFragment : BaseFragment() {
         }
 
         btnUploadFile.setStoryClickListener {
-            btnSubmitAudio.gone()
-            btnRerecordingAgain.gone()
             handleUploadFileClick()
         }
 
@@ -420,7 +418,7 @@ class ChallengeFileQuestionFragment : BaseFragment() {
     /**
      * Upload File
      */
-    private fun handleUploadFileClick() {
+    private fun handleUploadFileClick() = with(binding) {
         counterClick += 1
 
         if (counterClick == 1) {
