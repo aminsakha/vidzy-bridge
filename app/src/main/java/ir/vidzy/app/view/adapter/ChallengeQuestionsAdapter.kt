@@ -117,11 +117,12 @@ private fun RecyclerView.initAnswerItem(
 ) {
     val emptyData = listOf(
         FormOptionModel(
-            0L, "", item.type, 0, null
+            0L, 0L, "", item.type, 0, null
         )
     ).toMutableList()
     val adapter = ChallengeAnswersAdapter(
         items = item.options?.toMutableList() ?: emptyData,
+        selectedAnswerIds = emptySet(),
         onItemSelected = onItemSelect,
         onRemoveItem = onRemoveItem
     )

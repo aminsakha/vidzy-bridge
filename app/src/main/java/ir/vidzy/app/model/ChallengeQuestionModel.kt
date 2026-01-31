@@ -11,6 +11,7 @@ data class ChallengeQuestionModel(
 
 data class FormOptionModel(
     val id: Long,
+    val questionId: Long,
     val title: String,
     val type: QuestionOptionModel,
     val order: Int,

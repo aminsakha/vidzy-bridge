@@ -174,4 +174,9 @@ class ChallengeFragment : BaseFragment() {
         challengeListNoData.show()
     }
 
+    override fun onResume() {
+        super.onResume()
+        vm.onLaunch()
+    }
+
 }
