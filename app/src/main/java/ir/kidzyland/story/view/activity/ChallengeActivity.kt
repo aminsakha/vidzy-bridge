@@ -172,9 +172,11 @@ class ChallengeActivity : BaseActivity() {
             ChallengeQuestionsFragment().setValue(
                 challengeQuestionsList = vm.challengeQuestions,
                 singleChallengeQuestion = vm.singleChallengeQuestions,
+                selectedAnswerIds = vm.selectedAnswerIds,
                 firstQuestion = vm.isFirstQuestion,
                 lastQuestion = vm.isLastQuestion,
                 questionNum = vm.questionNum,
+                isSubmitAnswerSuccessful = vm.isSubmitAnswerSuccessful,
                 onNextQuestionClick = vm::handleNextQuestionClick,
                 onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },
                 onRegisterQuestionClick = {

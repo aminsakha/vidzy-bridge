@@ -78,7 +78,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
 
     private var tokenExpireTimeStamp: Long
         get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
-        private set(value) = sharedPreferences.edit {
+        set(value) = sharedPreferences.edit {
             it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
         }
 
@@ -130,12 +130,10 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
      * backgroundMusic
      */
     var isBackgroundMusicMute: Boolean
-        get() = sharedPreferences.getBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, false)
+        get() = sharedPreferences.getBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, true)
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, value)
         }
-
-
 
     fun clearAll() {
         sharedPreferences.edit().apply {

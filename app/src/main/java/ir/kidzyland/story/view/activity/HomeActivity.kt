@@ -23,8 +23,11 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
+import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.TagTreeUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
@@ -92,6 +95,7 @@ class HomeActivity : BaseActivity() {
             DeveloperToolsNotifier.show(this)
         }
     }
+
 
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
@@ -200,20 +204,16 @@ class HomeActivity : BaseActivity() {
 
     override fun onStart() {
         viewModel.playMainIntroSong(this)
+        viewModel.isMute.value?.let { viewModel.updateMusicSetting(it) }
         super.onStart()
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
-
-        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java))
-            viewModel.updateMusicSettingWithPlayer()
-
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 

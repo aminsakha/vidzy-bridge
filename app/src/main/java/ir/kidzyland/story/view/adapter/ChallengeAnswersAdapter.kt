@@ -19,8 +19,9 @@ import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
 import ir.kidzyland.story.view.utils.extension.loadStoryImage
 
 class ChallengeAnswersAdapter(
-    items: MutableList<FormOptionUiModel>,
+    private val items: MutableList<FormOptionUiModel>,
     private val questionImageIsNull: Boolean,
+    private val selectedAnswerIds: Set<String>,
     private val maxSelection: Int = 4,
     private val onItemSelected: (String) -> Unit,
     private val onRemoveItem: ((String) -> Unit)? = null
@@ -48,6 +49,7 @@ class ChallengeAnswersAdapter(
 
     private var selectedPosition = RecyclerView.NO_POSITION
     private val selectedPositions = mutableSetOf<Int>()
+    private var isNewSelection = false
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -88,8 +90,8 @@ class ChallengeAnswersAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         when (holder) {
-            is TextBoxAnswerViewHolder -> holder.bind()
-            is TextAreaAnswerViewHolder -> holder.bind()
+            is TextBoxAnswerViewHolder -> holder.bind(item)
+            is TextAreaAnswerViewHolder -> holder.bind(item)
             is RadioAnswerViewHolder -> holder.bind(item, position)
             is CheckBoxAnswerViewHolder -> holder.bind(item, position)
             is ImageChoiceAnswerViewHolder -> holder.bind(item, position)
@@ -98,7 +100,14 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind() = with(binding.edtQuestion) {
+        fun bind(item: FormOptionUiModel) = with(binding.edtQuestion) {
+
+            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+            if (!previousText.isNullOrEmpty()) {
+                setText(previousText)
+                setSelection(previousText.length)
+                onItemSelected(previousText)
+            }
 
             binding.textInputLayout.counterMaxLength = 45
             val oldFilters = filters ?: emptyArray()
@@ -133,7 +142,14 @@ class ChallengeAnswersAdapter(
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind() = with(binding.edtQuestion) {
+        fun bind(item: FormOptionUiModel) = with(binding.edtQuestion) {
+
+            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+            if (!previousText.isNullOrEmpty()) {
+                setText(previousText)
+                setSelection(previousText.length)
+                onItemSelected(previousText)
+            }
 
             binding.textInputLayout.counterMaxLength = 500
             val oldFilters = filters ?: emptyArray()
@@ -169,6 +185,14 @@ class ChallengeAnswersAdapter(
     inner class RadioAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: FormOptionUiModel, position: Int) = with(binding.btnAnswer) {
+            val answerId = item.id.toString()
+
+            if (selectedAnswerIds.contains(answerId) && !isNewSelection) {
+                selectedPosition = layoutPosition
+                onItemSelected(answerId)
+                isNewSelection = true
+            }
+
             val isSelected = getBindingAdapterPosition() == selectedPosition
 
             text = item.title
@@ -186,7 +210,7 @@ class ChallengeAnswersAdapter(
                 selectedPosition = layoutPosition
                 notifyItemChanged(previousPosition)
                 notifyItemChanged(selectedPosition)
-                onItemSelected(item.id.toString())
+                onItemSelected(answerId)
             }
 
             if (questionImageIsNull) {
@@ -209,7 +233,7 @@ class ChallengeAnswersAdapter(
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
         fun bind(item: FormOptionUiModel, position: Int) = with(binding.btnAnswer) {
-
+            val answerId = item.id.toString()
             val isSelected = selectedPositions.contains(position)
 
             text = item.title
@@ -225,11 +249,11 @@ class ChallengeAnswersAdapter(
             setOnClickListener {
                 if (isSelected) {
                     selectedPositions.remove(position)
-                    onRemoveItem?.invoke(item.id.toString())
+                    onRemoveItem?.invoke(answerId)
                 } else {
                     if (selectedPositions.size < maxSelection) {
                         selectedPositions.add(position)
-                        onItemSelected(item.id.toString())
+                        onItemSelected(answerId)
                     } else return@setOnClickListener
                 }
 
@@ -256,9 +280,8 @@ class ChallengeAnswersAdapter(
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
         fun bind(item: FormOptionUiModel, position: Int) = with(binding) {
-
+            val answerId = item.id.toString()
             val isSelected = selectedPositions.contains(position)
-
 
             imgAnswer.apply {
                 loadStoryImage(
@@ -290,11 +313,11 @@ class ChallengeAnswersAdapter(
             root.setOnClickListener {
                 if (isSelected) {
                     selectedPositions.remove(position)
-                    onRemoveItem?.invoke(item.id.toString())
+                    onRemoveItem?.invoke(answerId)
                 } else {
                     if (selectedPositions.size < maxSelection) {
                         selectedPositions.add(position)
-                        onItemSelected(item.id.toString())
+                        onItemSelected(answerId)
                     } else return@setOnClickListener
                 }
 
@@ -303,4 +326,16 @@ class ChallengeAnswersAdapter(
 
         }
     }
+
+    fun setPreSelectedAnswers() {
+        selectedPositions.clear()
+        items.forEachIndexed { index, item ->
+            if (selectedAnswerIds.contains(item.id.toString())) {
+                selectedPositions.add(index)
+                onItemSelected(item.id.toString())
+            }
+        }
+        notifyDataSetChanged()
+    }
+
 }

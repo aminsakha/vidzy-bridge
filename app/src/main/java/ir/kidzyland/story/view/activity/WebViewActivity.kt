@@ -11,6 +11,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
+import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityWebViewBinding
@@ -19,6 +20,7 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.Toaster
 
+@AndroidEntryPoint
 class WebViewActivity : BaseActivity() {
 
     override fun activityName(): String = "WebViewActivity"

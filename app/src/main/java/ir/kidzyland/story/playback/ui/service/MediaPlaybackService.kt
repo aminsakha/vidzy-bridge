@@ -76,9 +76,4 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         player.release()
         super.onDestroy()
     }
-
-
-    companion object {
-        private const val TAG = "MediaPlaybackService"
-    }
 }

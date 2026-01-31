@@ -210,14 +210,8 @@ class HomeViewModel @Inject constructor(
      * start playing song
      */
     fun playMainIntroSong(context: Context) {
-        viewModelScope.launch {
-            if (MusicManager.getInstance().mediaPlayer == null) {
-                MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
-                if (isMusicMute()) {
-                    MusicManager.getInstance().muteMusic()
-                }
-            }
-        }
+        if (MusicManager.getInstance().mediaPlayer == null)
+            MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
     }
 
     fun stopMainIntoSong() {
@@ -229,23 +223,15 @@ class HomeViewModel @Inject constructor(
      */
     fun toggleMainIntro() {
         clickOnMuteUnMuteButtonEvent(isMute.value)
-        if (isMute.value == false) {
-            MusicManager.getInstance().muteMusic()
-            setMusicMute(true)
-        } else {
-            MusicManager.getInstance().unMuteMusic()
-            setMusicMute(false)
-        }
+        isMute.value?.let { updateMusicSetting(!it) }
     }
 
-    fun updateMusicSettingWithPlayer() {
-        if (isMute.value == false) {
+    fun updateMusicSetting(mute: Boolean) {
+        setMusicMute(mute)
+        if (mute)
             MusicManager.getInstance().muteMusic()
-            isMute.value = true
-        } else if (!isMusicMute()) {
+        else
             MusicManager.getInstance().unMuteMusic()
-            isMute.value = false
-        }
     }
 
     private fun resetNightMode() {
@@ -274,7 +260,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun logout() {
-
         loading.value = true
         viewModelScope.launch {
             when (val result = logOutUseCase()) {

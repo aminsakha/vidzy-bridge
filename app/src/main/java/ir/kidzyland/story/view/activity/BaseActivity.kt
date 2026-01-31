@@ -10,13 +10,14 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.R
+import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
+import ir.kidzyland.story.viewmodel.MusicPreferenceViewModel
 import ir.kidzyland.story.viewmodel.NightModeViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -33,7 +34,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     }
 
     val nightModeViewModel: NightModeViewModel by viewModels()
-
+    val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
     fun showLoadingDialog() {
         loadingDialog?.dismiss()
         loadingDialog = DialogManager.showLoadingDialog(this)
@@ -84,19 +85,23 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             } catch (e: Exception) {
                 exitProcess(0)
             }
-        Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
-            }
+            Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
+        }
     }
 
     override fun onResume() {
         super.onResume()
         App.isApplicationUp = true
         if (!applicationContext.isMyServiceRunning(
-                MediaPlaybackService::class.java
-            )
+                StoryPlaybackService::class.java
+            ) && !musicPreferenceViewModel.isBackgroundMusicMuted()
         ) {
             MusicManager.getInstance().unMuteMusic()
         }
+        else if (applicationContext.isMyServiceRunning(
+                StoryPlaybackService::class.java
+            )&& !musicPreferenceViewModel.isBackgroundMusicMuted())
+            MusicManager.getInstance().muteMusic()
 
         if (this.javaClass.simpleName != "SingleStoryActivity") {
             removeSystemUi(window)
@@ -147,7 +152,8 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
             // audio focus lost
             MusicManager.getInstance().pauseMusic()
         } else {
-            MusicManager.getInstance().resumeMusic()
+            if (!musicPreferenceViewModel.isBackgroundMusicMuted())
+                MusicManager.getInstance().resumeMusic()
         }
     }
 }
