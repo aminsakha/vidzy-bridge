@@ -149,13 +149,13 @@ dependencies {
     implementation(libs.onboarding)
 
     //Compose
+    implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.ui.tooling)
     implementation(libs.compose.ui.graphics)
     implementation(libs.compose.material3)
     implementation(libs.compose.foundation)
-    implementation(libs.compose.bom)
     implementation(libs.activity.compose)
     implementation(libs.compose.navigation)
     implementation(libs.hilt.navigation.compose)
