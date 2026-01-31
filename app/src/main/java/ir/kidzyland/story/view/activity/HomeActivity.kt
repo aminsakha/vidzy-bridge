@@ -23,11 +23,8 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.TagTreeUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService

@@ -4,7 +4,7 @@ import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.models.challenge.QuestionType
 
 
-data class ChallengeQuestionModel(
+data class ChallengeQuestionUiModel(
     val id: Long,
     val title: String,
     val type: QuestionOptionUiModel,
@@ -13,7 +13,7 @@ data class ChallengeQuestionModel(
     val options: List<FormOptionUiModel>? = null
 )
 
-internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = ChallengeQuestionModel(
+internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel = ChallengeQuestionUiModel(
     id = id,
     title = title,
     type = when (type) {
@@ -27,5 +27,5 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = Challe
     },
     order = order,
     config = config?.toPresentation(),
-    options = options?.map { it.toPresentation(type) }
+    options = options?.map { it.toPresentation(type, id) }
 )

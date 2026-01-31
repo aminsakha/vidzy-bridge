@@ -23,7 +23,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.model.FileReadStateUiModel
 import ir.kidzyland.story.model.challenge.ChallengeAnswerItemUiModel
 import ir.kidzyland.story.model.challenge.ChallengeAnswerUiModel
-import ir.kidzyland.story.model.challenge.ChallengeQuestionModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
 import ir.kidzyland.story.model.challenge.ChallengeUiModel
 import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
 import ir.kidzyland.story.model.challenge.toDomain
@@ -70,8 +70,8 @@ class ChallengeViewModel @Inject constructor(
     private var answers: MutableMap<Long, List<String>> = mutableMapOf()
     val selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData(emptySet())
     val challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
-    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
-    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionUiModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
     val isChallengeListEmpty: MutableLiveData<Boolean> = MutableLiveData(false)

@@ -17,5 +17,6 @@ internal fun FormOptionDTO.toDomain(): FormOption = FormOption(
     title = title,
     type = type,
     order = order,
-    config = config?.toDomain()
+    config = config?.toDomain(),
+    questionId = id,
 )

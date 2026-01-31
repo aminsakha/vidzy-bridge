@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeQuestionsBinding
-import ir.kidzyland.story.model.challenge.ChallengeQuestionModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
 import ir.kidzyland.story.model.challenge.ConfigUiModel
 import ir.kidzyland.story.model.challenge.FormOptionUiModel
 import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
@@ -28,8 +28,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
     override fun fragmentTag(): String = "ChallengeQuestionsFragment"
 
     private lateinit var binding: FragmentChallengeQuestionsBinding
-    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
-    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel>? = null
+    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>? = null
+    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel>? = null
     private var selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData()
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
@@ -45,8 +45,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
 
     fun setValue(
-        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
-        singleChallengeQuestion: MutableLiveData<ChallengeQuestionModel>,
+        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
+        singleChallengeQuestion: MutableLiveData<ChallengeQuestionUiModel>,
         selectedAnswerIds: MutableLiveData<Set<String>>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,

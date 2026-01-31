@@ -30,7 +30,7 @@ import com.linc.audiowaveform.model.WaveformAlignment
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeFileQuestionBinding
 import ir.kidzyland.story.model.FileReadStateUiModel
-import ir.kidzyland.story.model.challenge.ChallengeQuestionModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
 import ir.kidzyland.story.view.adapter.ChallengeFileRulesAdapter
 import ir.kidzyland.story.view.utils.extension.disable
@@ -57,7 +57,7 @@ class ChallengeFileQuestionFragment : BaseFragment() {
     private var audioDuration: MutableLiveData<Int> = MutableLiveData()
     private var isAudioPlayed: MutableLiveData<Boolean> = MutableLiveData()
     private var onAudioProgressChanged: ((Float) -> Unit)? = null
-    private var question: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    private var question: MutableLiveData<ChallengeQuestionUiModel> = MutableLiveData()
     private var fileReadState: MutableLiveData<FileReadStateUiModel> = MutableLiveData()
     private var onStartRecordVoiceClick: (() -> Unit)? = null
     private var onStopRecordVoiceClick: (() -> Unit)? = null
@@ -76,7 +76,7 @@ class ChallengeFileQuestionFragment : BaseFragment() {
 
 
     fun setValue(
-        question: MutableLiveData<ChallengeQuestionModel>,
+        question: MutableLiveData<ChallengeQuestionUiModel>,
         recorderManager: AudioRecorderManager,
         audioPlayTimer: MutableLiveData<Int>,
         audioDuration: MutableLiveData<Int>,
