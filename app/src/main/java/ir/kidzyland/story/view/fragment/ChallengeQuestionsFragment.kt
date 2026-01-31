@@ -117,7 +117,12 @@ class ChallengeQuestionsFragment : BaseFragment() {
                 } ?: imgQuestion.gone()
                 selectedAnswerIds.observe(viewLifecycleOwner) {
                     currentQuestionAnswer = it
-                    handleQuestionAnswers(question.type, question.options, question.config)
+                    handleQuestionAnswers(
+                        question.type,
+                        question.options,
+                        question.config,
+                        question.id
+                    )
                 }
             }
             btnNextQuestion.disableButton()
@@ -158,12 +163,13 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private fun handleQuestionAnswers(
         type: QuestionOptionModel,
         options: List<FormOptionModel>?,
-        config: ConfigModel?
+        config: ConfigModel?,
+        questionId: Long
     ) =
         with(binding) {
             val emptyData = listOf(
                 FormOptionModel(
-                    0L, "", singleChallengeQuestions!!.value!!.type, 0, null
+                    0L, questionId, "", singleChallengeQuestions!!.value!!.type, 0, null
                 )
             )
 

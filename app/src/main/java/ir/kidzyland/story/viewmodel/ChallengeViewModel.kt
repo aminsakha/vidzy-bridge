@@ -67,6 +67,7 @@ class ChallengeViewModel @Inject constructor(
         private set
 
     private var answers: MutableMap<Long, List<String>> = mutableMapOf()
+    val selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData(emptySet())
     val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
     val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
     val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
@@ -134,6 +135,7 @@ class ChallengeViewModel @Inject constructor(
 
             if (isChallengeQuestionState()) {
                 questionNum.value = 0
+                selectedAnswerIds.value = emptySet()
                 answers.clear()
             }
 
@@ -347,14 +349,14 @@ class ChallengeViewModel @Inject constructor(
     private fun getChallengeQuestions() {
         challengeId ?: return
         viewModelScope.launch {
+            questionNum.value = 0
+            answers.clear()
             startLoading()
             when (val result = getChallengeQuestionsUseCase(challengeId!!)) {
                 is Result.Success -> {
                     val data = result.data.map { it.toPresentation() }
                     challengeQuestions.value = data
                     singleChallengeQuestions.value = data.firstOrNull()
-                    questionNum.value = 0
-                    answers.clear()
 
                     if (singleChallengeQuestions.value?.type == QuestionOptionModel.File) {
                         onFileReadCanceled()
@@ -461,6 +463,7 @@ class ChallengeViewModel @Inject constructor(
 
             questionNum.value = index + 1
             checkQuestionPosition()
+            selectedAnswerIds.value = emptySet()
             singleChallengeQuestions.value = questions[questionNum.value!!]
         }
     }
@@ -482,8 +485,6 @@ class ChallengeViewModel @Inject constructor(
             updateSelectedAnswerIds()
         }
     }
-
-    val selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData(emptySet())
 
     private fun updateSelectedAnswerIds() {
         val questionId = singleChallengeQuestions.value?.id

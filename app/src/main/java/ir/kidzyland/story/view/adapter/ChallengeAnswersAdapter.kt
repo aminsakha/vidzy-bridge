@@ -90,8 +90,8 @@ class ChallengeAnswersAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         when (holder) {
-            is TextBoxAnswerViewHolder -> holder.bind()
-            is TextAreaAnswerViewHolder -> holder.bind()
+            is TextBoxAnswerViewHolder -> holder.bind(item)
+            is TextAreaAnswerViewHolder -> holder.bind(item)
             is RadioAnswerViewHolder -> holder.bind(item, position)
             is CheckBoxAnswerViewHolder -> holder.bind(item, position)
             is ImageChoiceAnswerViewHolder -> holder.bind(item, position)
@@ -100,10 +100,9 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind() = with(binding.edtQuestion) {
+        fun bind(item: FormOptionModel) = with(binding.edtQuestion) {
 
-            val previousText = selectedAnswerIds.firstOrNull()
-
+            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
             if (!previousText.isNullOrEmpty()) {
                 setText(previousText)
                 setSelection(previousText.length)
@@ -143,10 +142,9 @@ class ChallengeAnswersAdapter(
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind() = with(binding.edtQuestion) {
+        fun bind(item: FormOptionModel) = with(binding.edtQuestion) {
 
-            val previousText = selectedAnswerIds.lastOrNull()
-
+            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
             if (!previousText.isNullOrEmpty()) {
                 setText(previousText)
                 setSelection(previousText.length)
