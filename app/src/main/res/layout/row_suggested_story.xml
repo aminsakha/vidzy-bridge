@@ -8,7 +8,7 @@
 
         <variable
             name="story"
-            type="ir.kidzyland.story.model.StoryModel" />
+            type="ir.kidzyland.story.model.StoryUiModel" />
 
     </data>
 

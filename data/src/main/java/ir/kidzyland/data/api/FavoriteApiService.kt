@@ -1,8 +1,8 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
-import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.response.story.StoryDTO
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -24,6 +24,6 @@ interface FavoriteApiService {
     suspend fun getMyFavoriteStories(
         @Query("offset") offset: Int = 0,
         @Query("size") pageSize: Int = 50,
-    ): GenericResponse<StoryItem>
+    ): GenericResponse<StoryDTO>
 
 }

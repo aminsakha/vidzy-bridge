@@ -1,9 +1,9 @@
 package ir.kidzyland.data.repositories
 
 
-import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.entity.UserEntity
-import ir.kidzyland.data.models.response.ProfileMetaData
+import ir.kidzyland.data.models.entity.toEntity
+import ir.kidzyland.data.models.response.profile.ProfileMetaDataDTO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.local.AuthLocalDataSource
 import ir.kidzyland.data.source.remote.AuthRemoteDataSource
@@ -11,12 +11,12 @@ import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
-import ir.kidzyland.domain.models.ChildLogin
-import ir.kidzyland.domain.models.OTPResponse
-import ir.kidzyland.domain.models.RefreshToken
-import ir.kidzyland.domain.models.User
-import ir.kidzyland.domain.models.VerifyOtpForParent
-import ir.kidzyland.domain.models.toUser
+import ir.kidzyland.domain.models.auth.OTP
+import ir.kidzyland.domain.models.auth.RefreshToken
+import ir.kidzyland.domain.models.auth.VerifyOtpForParent
+import ir.kidzyland.domain.models.profile.ChildLogin
+import ir.kidzyland.domain.models.profile.User
+import ir.kidzyland.domain.models.profile.toUser
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
 
@@ -37,7 +37,7 @@ class AuthRepository @Inject constructor(
     override suspend fun getSavedMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
 
-    override suspend fun requestOTPForParent(mobileNumber: String): Result<OTPResponse> {
+    override suspend fun requestOTPForParent(mobileNumber: String): Result<OTP> {
         return authRemoteDataSource.requestOTPForParent(mobileNumber).onResult {
             authLocalDataSource.saveKeyId(it?.keyId)
         }
@@ -97,7 +97,7 @@ class AuthRepository @Inject constructor(
             return if (userMetaDataResult is Result.Success) {
                 saveUser(
                     accessToken = accessToken,
-                    profileMetaData = userMetaDataResult.data,
+                    profileMetaDataDTO = userMetaDataResult.data,
                 )
                 favouriteRepository.getFavouritesFromServerAndSaveInDb()
                 Result.Success(accessToken)
@@ -167,17 +167,17 @@ class AuthRepository @Inject constructor(
 
     private suspend fun saveUser(
         accessToken: String,
-        profileMetaData: ProfileMetaData,
+        profileMetaDataDTO: ProfileMetaDataDTO,
     ) {
         val userEntity = UserEntity(
-            id = profileMetaData.ssoId.toLongOrNull() ?: -1,
+            id = profileMetaDataDTO.ssoId.toLongOrNull() ?: -1,
             username = accessToken,
-            name = profileMetaData.name,
-            image = profileMetaData.image,
-            age = profileMetaData.age,
-            gender = profileMetaData.gender ?: 0,
+            name = profileMetaDataDTO.name,
+            image = profileMetaDataDTO.image,
+            age = profileMetaDataDTO.age,
+            gender = profileMetaDataDTO.gender ?: 0,
             isAuthorized = false,
-            isChild = profileMetaData.isChild,
+            isChild = profileMetaDataDTO.isChild,
             phoneNumber = ""
         )
         authLocalDataSource.saveUser(userEntity)

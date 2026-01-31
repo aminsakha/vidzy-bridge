@@ -14,8 +14,9 @@ import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
 import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
 import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
+
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -36,7 +37,7 @@ class StoryDetailsViewModel @Inject constructor(
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false
-    val story: MutableLiveData<StoryModel> = MutableLiveData()
+    val story: MutableLiveData<StoryUiModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
 
@@ -109,7 +110,7 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun unFaveStory(story: StoryModel) {
+    private fun unFaveStory(story: StoryUiModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -139,7 +140,7 @@ class StoryDetailsViewModel @Inject constructor(
     }
 
 
-    private fun favStory(story: StoryModel) {
+    private fun favStory(story: StoryUiModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return

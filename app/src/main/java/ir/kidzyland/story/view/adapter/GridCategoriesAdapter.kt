@@ -8,15 +8,15 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.TagTreeUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridCategoriesAdapter(
-    objects: MutableList<TagTreeModel>,
-    val onClick: (TagTreeModel) -> Unit,
+    objects: MutableList<TagTreeUiModel>,
+    val onClick: (TagTreeUiModel) -> Unit,
 ) :
-    BaseRecyclerAdapter<TagTreeModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
+    BaseRecyclerAdapter<TagTreeUiModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
 
     companion object {
         const val PAYLOAD_NIGHT_MODE = "payload_night_mode"
@@ -58,7 +58,7 @@ class GridCategoriesAdapter(
 
     inner class CategoryViewHolder(val binding: RowCategoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(tagTreeModel: TagTreeModel) {
+        fun bind(tagTreeModel: TagTreeUiModel) {
             binding.apply {
                 storyCategoryImage.loadImageWithRoundedCornersLargeForList(
                     tagTreeModel.iconSquare,

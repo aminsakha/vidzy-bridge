@@ -13,8 +13,9 @@ import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
 import ir.kidzyland.domain.usecases.favorite.GetAllFavoritesUseCase
 import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
+
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -30,8 +31,8 @@ class FavouritesViewModel @Inject constructor(
 ) : BaseViewModel() {
 
 
-    val allStoriesPaging = MutableStateFlow<PagingData<StoryModel>>(PagingData.empty())
-    val unFavSuccess = MutableLiveData<StoryModel>()
+    val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
+    val unFavSuccess = MutableLiveData<StoryUiModel>()
 
     init {
         getAllFavouritesStories()
@@ -47,7 +48,7 @@ class FavouritesViewModel @Inject constructor(
         }
     }
 
-    fun unFaveStory(story: StoryModel) {
+    fun unFaveStory(story: StoryUiModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return

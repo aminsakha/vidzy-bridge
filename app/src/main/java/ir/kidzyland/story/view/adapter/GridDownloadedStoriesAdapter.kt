@@ -5,10 +5,10 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
@@ -16,15 +16,15 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 
 class GridDownloadedStoriesAdapter(
-    val objects: MutableList<StoryModel>,
+    val objects: MutableList<StoryUiModel>,
     val itemWidth: Int,
-    val onClick: (StoryModel) -> Unit,
-    val onDeleteClicked: (StoryModel) -> Unit,
-    val onPauseDownloadClicked: (StoryModel) -> Unit,
-    val onResumeDownloadClicked: (StoryModel) -> Unit
-) : BaseRecyclerAdapter<StoryModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(objects) {
+    val onClick: (StoryUiModel) -> Unit,
+    val onDeleteClicked: (StoryUiModel) -> Unit,
+    val onPauseDownloadClicked: (StoryUiModel) -> Unit,
+    val onResumeDownloadClicked: (StoryUiModel) -> Unit
+) : BaseRecyclerAdapter<StoryUiModel, GridDownloadedStoriesAdapter.DownloadListViewHolder>(objects) {
 
-    fun updateDownloadListItems(employees: List<StoryModel>) {
+    fun updateDownloadListItems(employees: List<StoryUiModel>) {
         val diffCallback = DownloadDiffCallBack(this.objects, employees)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         this.objects.clear()
@@ -57,7 +57,7 @@ class GridDownloadedStoriesAdapter(
     inner class DownloadListViewHolder(private val binding: RowGridDownloadCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(story: StoryModel) = with(binding) {
+        fun bind(story: StoryUiModel) = with(binding) {
             this.story = story
             executePendingBindings()
 
@@ -108,7 +108,7 @@ class GridDownloadedStoriesAdapter(
             }
         }
 
-        private fun updateProgress(story: StoryModel) {
+        private fun updateProgress(story: StoryUiModel) {
             val totalSize = story.size ?: return
             if (totalSize == 0L) return
 
@@ -129,8 +129,8 @@ class GridDownloadedStoriesAdapter(
 
 
     inner class DownloadDiffCallBack(
-        private val oldEmployeeList: List<StoryModel>,
-        private val newEmployeeList: List<StoryModel>
+        private val oldEmployeeList: List<StoryUiModel>,
+        private val newEmployeeList: List<StoryUiModel>
     ) :
         DiffUtil.Callback() {
 

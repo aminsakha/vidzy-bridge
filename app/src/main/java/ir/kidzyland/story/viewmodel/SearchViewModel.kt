@@ -10,8 +10,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.usecases.story.GetSearchedStoriesUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.SearchedStoryStateModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest

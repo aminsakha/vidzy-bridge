@@ -1,7 +1,7 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.profile.User
 import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {

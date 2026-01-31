@@ -5,7 +5,9 @@ import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
 import ir.kidzyland.data.api.TagTreeApiService
-import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.response.banner.toDomain
+import ir.kidzyland.data.models.response.story.toDomain
+import ir.kidzyland.data.models.response.toDomain
 import ir.kidzyland.data.source.paging.AllStoriesPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
 import ir.kidzyland.data.util.mapEntitiesOrError
@@ -13,10 +15,10 @@ import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.HLSItem
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.HomeTagTree
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
@@ -27,14 +29,15 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getStory(
         entityId: Long,
-    ): Result<SingleStory> {
+    ): Result<Story> {
 
         return storyApiService.getSingleStory(entityId = entityId).mapEntityOrError(
             getOne = {
                 val storyItem = it.singleResult
                 storyItem?.customFields?.audioFile?.let { storyItem }
             },
-            mapOne = { it.toDomain() },
+            mapOne = {
+                it.toDomain() },
         )
     }
 
@@ -55,7 +58,7 @@ class RemoteStoryDataSource @Inject constructor(
 
     suspend fun getSuggestedStories(
         storyId: Long,
-    ): Result<List<SingleStory>> {
+    ): Result<List<Story>> {
         return storyApiService.getSuggestedStories(storyId)
             .mapEntitiesOrError(
                 getList = { it.result },
@@ -94,7 +97,7 @@ class RemoteStoryDataSource @Inject constructor(
     suspend fun getAllProductsOfCategory(
         tagTreeCode: Long,
         pageSize: Int,
-    ): Pager<Int, SingleStory> {
+    ): Pager<Int, Story> {
         return Pager(
             config = PagingConfig(
                 pageSize = pageSize, initialLoadSize = pageSize, enablePlaceholders = false

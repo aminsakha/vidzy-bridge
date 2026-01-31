@@ -18,7 +18,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NotificationModel
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.view.activity.DownloadActivity
 import ir.kidzyland.story.view.activity.SplashActivity
@@ -72,7 +72,7 @@ class NotificationManager @Inject constructor(
      * Build a notification with our data
      */
     fun buildNotification(
-        notificationModel: NotificationModel,
+        notificationModel: NotificationUiModel,
         smallIcon: Int = R.drawable.notif_small_icon,
     ): Notification {
 
@@ -110,7 +110,7 @@ class NotificationManager @Inject constructor(
      * Show received notification from backend
      */
     fun showNotification(
-        notificationModel: NotificationModel,
+        notificationModel: NotificationUiModel,
     ) {
         if (ActivityCompat.checkSelfPermission(
                 context,
@@ -133,7 +133,7 @@ class NotificationManager @Inject constructor(
     }
 
     private fun createIntentFormNotificationModel(
-        notificationModel: NotificationModel
+        notificationModel: NotificationUiModel
     ): PendingIntent {
         val intent = when (notificationModel.type) {
             NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
@@ -153,7 +153,7 @@ class NotificationManager @Inject constructor(
      * notification
      */
     fun buildDownloadNotification(
-        notificationModel: NotificationModel,
+        notificationModel: NotificationUiModel,
         progress: Int? = null,
         ongoing:Boolean,
     ): Notification {

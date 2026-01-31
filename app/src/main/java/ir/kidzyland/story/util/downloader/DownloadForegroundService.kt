@@ -24,9 +24,9 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.download.DownloadRepositoryUseCase
 import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NotificationModel
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.model.NotificationType
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.kidzyland.story.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
@@ -58,19 +58,19 @@ class DownloadForegroundService : Service(), FetchListener {
         const val DOWNLOAD_ID = "downloadId"
 
 
-        fun pauseDownloadingStory(context: Context, storyModel: StoryModel) {
+        fun pauseDownloadingStory(context: Context, storyModel: StoryUiModel) {
             sendCommand(context, DOWNLOAD_COMMAND_PAUSE, storyModel)
         }
 
-        fun resumePausedStory(context: Context, storyModel: StoryModel) {
+        fun resumePausedStory(context: Context, storyModel: StoryUiModel) {
             sendCommand(context, DOWNLOAD_COMMAND_RESUME, storyModel)
         }
 
-        fun startDownloadStory(context: Context, storyModel: StoryModel) {
+        fun startDownloadStory(context: Context, storyModel: StoryUiModel) {
             sendCommand(context, DOWNLOAD_COMMAND_START, storyModel)
         }
 
-        private fun sendCommand(context: Context, command: String, storyModel: StoryModel) {
+        private fun sendCommand(context: Context, command: String, storyModel: StoryUiModel) {
             val downloadIntent = Intent(context, DownloadForegroundService::class.java).apply {
                 putExtra(DOWNLOAD_COMMAND_KEY, command)
                 putExtra(DOWNLOAD_STORY_MODEL_KEY, storyModel)
@@ -79,7 +79,7 @@ class DownloadForegroundService : Service(), FetchListener {
         }
     }
 
-    var downloadingStory: StoryModel? = null
+    var downloadingStory: StoryUiModel? = null
 
     private val FORBIDEN_CODE_PODSPACE = 403
     private var errorRetryCounter = 0
@@ -116,7 +116,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
         notificationManager.createDownloadNotificationChannel()
         val notification = notificationManager.buildDownloadNotification(
-            NotificationModel(
+            NotificationUiModel(
                 type = NotificationType.DOWNLOAD,
                 Random.nextLong(),
                 title = getString(R.string.foreground_is_downloading),
@@ -171,8 +171,8 @@ class DownloadForegroundService : Service(), FetchListener {
 
     private fun handleStartOrResumeCommand(intent: Intent) {
 
-        val story: StoryModel =
-            intent.getParcelableCompat<StoryModel>(DOWNLOAD_STORY_MODEL_KEY) ?: return
+        val story: StoryUiModel =
+            intent.getParcelableCompat<StoryUiModel>(DOWNLOAD_STORY_MODEL_KEY) ?: return
 
         val request = buildDownloadRequest(story)
 
@@ -193,12 +193,12 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun handlePauseCommand(intent: Intent) {
-        val story: StoryModel =
-            intent.getParcelableCompat<StoryModel>(DOWNLOAD_STORY_MODEL_KEY) ?: return
+        val story: StoryUiModel =
+            intent.getParcelableCompat<StoryUiModel>(DOWNLOAD_STORY_MODEL_KEY) ?: return
         story.downloadId?.let { fetch.pause(it) }
     }
 
-    private fun buildDownloadRequest(storyModel: StoryModel): Request {
+    private fun buildDownloadRequest(storyModel: StoryUiModel): Request {
         val url = RuntimeConfig.env.fileBaseUrl + storyModel.audioFile
         val filePath = "${applicationContext.filesDir}/${storyModel.audioFile}"
 
@@ -285,7 +285,7 @@ class DownloadForegroundService : Service(), FetchListener {
 
     private fun showErrorNotificationAndStop() {
         val errorNotification = notificationManager.buildDownloadNotification(
-            NotificationModel(
+            NotificationUiModel(
                 NotificationType.DOWNLOAD,
                 Random.nextLong(),
                 title = getString(R.string.foreground_download_error),
@@ -340,7 +340,7 @@ class DownloadForegroundService : Service(), FetchListener {
         sendCompletionEvent(download)
 
         val completedNotification = notificationManager.buildDownloadNotification(
-            NotificationModel(
+            NotificationUiModel(
                 NotificationType.DOWNLOAD,
                 Random.nextLong(),
                 title = getString(R.string.download_complete),
@@ -377,7 +377,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 )
 
             val updatedNotification = notificationManager.buildDownloadNotification(
-                NotificationModel(
+                NotificationUiModel(
                     NotificationType.DOWNLOAD,
                     notificationId = PROGRESS_NOTIFICATION_ID.toLong(),
                     title = story.persianName ?: "",

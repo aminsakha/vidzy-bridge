@@ -139,17 +139,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRefreshTokenApiService(): RefreshTokenApiService {
-        // because of circular dependency, have to create another retrofit instance for refreshing token
-        val okHttpClient = OkHttpClient.Builder()        .readTimeout(60, TimeUnit.SECONDS)
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
-            .build()
-
-        val retrofit = Retrofit.Builder()
-            .addConverterFactory(MoshiConverterFactory.create())
-            .baseUrl(RuntimeConfig.env.apiBaseUrl)
-            .client(okHttpClient)
-            .build()
+    fun provideRefreshTokenApiService(@AuthRetrofit retrofit: Retrofit ): RefreshTokenApiService {
 
         return retrofit.create(RefreshTokenApiService::class.java)
     }

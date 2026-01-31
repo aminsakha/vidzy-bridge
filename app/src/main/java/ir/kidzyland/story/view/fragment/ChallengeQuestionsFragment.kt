@@ -12,10 +12,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeQuestionsBinding
-import ir.kidzyland.story.model.ChallengeQuestionModel
-import ir.kidzyland.story.model.ConfigModel
-import ir.kidzyland.story.model.FormOptionModel
-import ir.kidzyland.story.model.QuestionOptionModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionModel
+import ir.kidzyland.story.model.challenge.ConfigUiModel
+import ir.kidzyland.story.model.challenge.FormOptionUiModel
+import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
 import ir.kidzyland.story.view.adapter.ChallengeAnswersAdapter
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
@@ -93,7 +93,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
         singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
             data?.let { question ->
                 val isMultiOptionTextBox =
-                    question.type == QuestionOptionModel.TextBox && question.options != null && question.options.size > 1
+                    question.type == QuestionOptionUiModel.TextBox && question.options != null && question.options.size > 1
                 if (isMultiOptionTextBox)
                     txtQuestionTitle.gone()
                 txtQuestionTitle.text = question.title
@@ -132,13 +132,13 @@ class ChallengeQuestionsFragment : BaseFragment() {
     }
 
     private fun handleQuestionAnswers(
-        type: QuestionOptionModel,
-        options: List<FormOptionModel>?,
-        config: ConfigModel?
+        type: QuestionOptionUiModel,
+        options: List<FormOptionUiModel>?,
+        config: ConfigUiModel?
     ) =
         with(binding) {
             val emptyData = listOf(
-                FormOptionModel(
+                FormOptionUiModel(
                     0L, "", singleChallengeQuestions!!.value!!.type, 0, null
                 )
             )
@@ -150,7 +150,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
             userSelectedAnswers.clear()
 
             when (type) {
-                QuestionOptionModel.TextBox ->
+                QuestionOptionUiModel.TextBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         config = config,
@@ -158,14 +158,14 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         onRemoveItem = {}
                     )
 
-                QuestionOptionModel.TextArea -> initOptionList(
+                QuestionOptionUiModel.TextArea -> initOptionList(
                     options = options?.toMutableList() ?: emptyData,
                     config = config,
                     onItemSelect = { answer -> userAnswer = answer },
                     onRemoveItem = {}
                 )
 
-                QuestionOptionModel.Radio ->
+                QuestionOptionUiModel.Radio ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         config = config,
@@ -174,7 +174,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         onRemoveItem = {}
                     )
 
-                QuestionOptionModel.ChackBox ->
+                QuestionOptionUiModel.ChackBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         config = config,
@@ -187,7 +187,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         }
                     )
 
-                QuestionOptionModel.ImageChoice ->
+                QuestionOptionUiModel.ImageChoice ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         config = config,
@@ -200,12 +200,12 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         }
                     )
 
-                QuestionOptionModel.File -> {
+                QuestionOptionUiModel.File -> {
                     rvAnswerQuestionHorizontal.adapter = null
                     rvAnswerQuestionVertical.adapter = null
                 }
 
-                QuestionOptionModel.None -> {
+                QuestionOptionUiModel.None -> {
                     rvAnswerQuestionHorizontal.adapter = null
                     rvAnswerQuestionVertical.adapter = null
                 }
@@ -214,8 +214,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
         }
 
     private fun initOptionList(
-        options: List<FormOptionModel>,
-        config: ConfigModel?,
+        options: List<FormOptionUiModel>,
+        config: ConfigUiModel?,
         spanCount: Int = 1,
         onItemSelect: (answer: String) -> Unit,
         onRemoveItem: (optionId: String) -> Unit

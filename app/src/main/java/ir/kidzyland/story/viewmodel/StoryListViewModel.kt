@@ -8,9 +8,10 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.TagTreeModel
+
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.TagTreeUiModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -23,8 +24,8 @@ class StoryListViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val allStoriesPaging = MutableStateFlow<PagingData<StoryModel>>(PagingData.empty())
-    val tagTreeModel: MutableLiveData<TagTreeModel> = MutableLiveData()
+    val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
+    val tagTreeModel: MutableLiveData<TagTreeUiModel> = MutableLiveData()
 
 
     var selectedTagTreeCode: Long = 0
@@ -36,7 +37,7 @@ class StoryListViewModel @Inject constructor(
         sendOpenListPageEvent()
     }
 
-    fun setTagTreeModel(tagTreeModel: TagTreeModel) {
+    fun setTagTreeModel(tagTreeModel: TagTreeUiModel) {
         this.tagTreeModel.value = tagTreeModel
     }
 

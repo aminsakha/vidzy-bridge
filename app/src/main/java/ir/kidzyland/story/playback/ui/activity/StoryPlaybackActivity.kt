@@ -40,7 +40,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity
@@ -103,7 +103,7 @@ class StoryPlaybackActivity : BaseActivity() {
     private fun handleIntentData() {
         intent?.extras?.apply {
             if (containsKey(STORY_MODEL)) {
-                (getParcelable(STORY_MODEL) as? StoryModel)?.let {
+                (getParcelable(STORY_MODEL) as? StoryUiModel)?.let {
                     viewModel.setStoryModel(it)
                 }
 
@@ -620,7 +620,7 @@ class StoryPlaybackActivity : BaseActivity() {
         private const val STORY_MODEL = "STORY_EXTRA"
         private const val STORY_ID = "STORY_ID_EXTRA"
 
-        fun playStory(context: Context?, story: StoryModel) {
+        fun playStory(context: Context?, story: StoryUiModel) {
             context?.let {
                 val intent = Intent(context, StoryPlaybackActivity::class.java)
                 intent.putExtra(STORY_MODEL, story)

@@ -23,9 +23,9 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.TagTreeUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
@@ -98,7 +98,7 @@ class HomeActivity : BaseActivity() {
 
     private val viewModel: HomeViewModel by viewModels()
 
-    private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
+    private var filteredCategories: MutableList<TagTreeUiModel> = mutableListOf()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -313,9 +313,9 @@ class HomeActivity : BaseActivity() {
         viewModel.homeDataEmptyStateCause.observe(this) { state ->
             if (!viewModel.isCategoriesLoaded())
                 when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideNoData()
+                    EmptyStateCauseUiModel.Internet -> showInternetError()
+                    EmptyStateCauseUiModel.Data -> showNoDataView()
+                    EmptyStateCauseUiModel.None -> hideNoData()
                     else -> showServerError()
                 }
             else
@@ -428,28 +428,28 @@ class HomeActivity : BaseActivity() {
 
     private fun setUpNightModeButton(nightMode: String) {
         val icon: Int
-        val nextMode: NightMode
+        val nextMode: NightModeUiModel
         val messageRes: Int
         val toastIcon: Int
 
         when (nightMode) {
-            NightMode.NIGHT.name -> {
+            NightModeUiModel.NIGHT.name -> {
                 icon = R.drawable.ic_nm_moon
-                nextMode = NightMode.DAY
+                nextMode = NightModeUiModel.DAY
                 messageRes = R.string.night_mode_day
                 toastIcon = R.drawable.ic_sun_selected
             }
 
-            NightMode.DAY.name -> {
+            NightModeUiModel.DAY.name -> {
                 icon = R.drawable.ic_nm_sun
-                nextMode = NightMode.AUTO
+                nextMode = NightModeUiModel.AUTO
                 messageRes = R.string.night_mode_auto
                 toastIcon = R.drawable.ic_auto_night_mode_selected
             }
 
             else -> {
                 icon = R.drawable.ic_nm_sun_moon
-                nextMode = NightMode.NIGHT
+                nextMode = NightModeUiModel.NIGHT
                 messageRes = R.string.night_mode_night
                 toastIcon = R.drawable.ic_moon_selected
             }
@@ -484,7 +484,7 @@ class HomeActivity : BaseActivity() {
         }
     }
 
-    private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeModel>?) {
+    private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeUiModel>?) {
         if (!categories.isNullOrEmpty()) {
             //remove news
             filteredCategories = categories.toMutableList()

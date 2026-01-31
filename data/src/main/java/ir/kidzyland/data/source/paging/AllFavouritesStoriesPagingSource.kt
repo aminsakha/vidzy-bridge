@@ -4,9 +4,9 @@ package ir.kidzyland.data.source.paging
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import ir.kidzyland.data.api.FavoriteApiService
-import ir.kidzyland.data.mappers.toDomain
+import ir.kidzyland.data.models.response.story.toDomain
 import ir.kidzyland.data.util.toLoadResult
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.Story
 
 
 /**
@@ -19,15 +19,15 @@ import ir.kidzyland.domain.models.SingleStory
 class AllFavouritesStoriesPagingSource(
     private val favoriteApiService: FavoriteApiService
 ) :
-    PagingSource<Int, SingleStory>() {
-    override fun getRefreshKey(state: PagingState<Int, SingleStory>): Int? =
+    PagingSource<Int, Story>() {
+    override fun getRefreshKey(state: PagingState<Int, Story>): Int? =
         state.anchorPosition?.let { anchor ->
             state.closestPageToPosition(anchor)?.prevKey?.plus(1) ?: state.closestPageToPosition(
                 anchor
             )?.nextKey?.minus(1)
         }
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, SingleStory> {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Story> {
         val currentPage = params.key ?: 1
         val offset = (currentPage -1) * params.loadSize
 

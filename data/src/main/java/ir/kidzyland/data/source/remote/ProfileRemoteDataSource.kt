@@ -1,7 +1,7 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ProfileApiService
-import ir.kidzyland.data.models.response.ProfileMetaData
+import ir.kidzyland.data.models.response.profile.ProfileMetaDataDTO
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
@@ -24,7 +24,7 @@ class ProfileRemoteDataSource @Inject constructor(
 
     }
 
-    suspend fun getUserMetaData(): Result<ProfileMetaData> {
+    suspend fun getUserMetaData(): Result<ProfileMetaDataDTO> {
         return profileApiService.getUserMetaData()
             .mapEntityOrError(
                 getOne = { it.singleResult },

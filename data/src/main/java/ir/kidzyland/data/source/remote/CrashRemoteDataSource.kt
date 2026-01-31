@@ -1,7 +1,7 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.CrashApiService
-import ir.kidzyland.data.models.body.CrashReportBody
+import ir.kidzyland.data.models.response.crash.body.CrashReportBodyDTO
 import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Result
 import javax.inject.Inject
@@ -21,7 +21,7 @@ class CrashRemoteDataSource @Inject constructor(
         deviceModel: String?,
         deviceBrand: String?
     ): Result<Unit> {
-        val crashReportBody = CrashReportBody(
+        val crashReportBodyDTO = CrashReportBodyDTO(
             title = title,
             body = stacktrace,
             appVersion = appVersion,
@@ -29,7 +29,7 @@ class CrashRemoteDataSource @Inject constructor(
             deviceModel = deviceModel,
             deviceBrand = deviceBrand
         )
-        return crashApiService.reportCrash(crashReportBody)
+        return crashApiService.reportCrash(crashReportBodyDTO)
             .mapSuccessOrError()
     }
 }

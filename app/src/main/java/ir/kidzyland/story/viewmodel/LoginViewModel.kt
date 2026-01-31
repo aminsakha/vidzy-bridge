@@ -17,8 +17,9 @@ import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.UserModel
+
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
@@ -65,7 +66,7 @@ class LoginViewModel @Inject constructor(
 
     private var sendOtpAgainTimerJob: Job? = null
 
-    val dependentUsers: MutableLiveData<MutableList<UserModel>> = MutableLiveData()
+    val dependentUsers: MutableLiveData<MutableList<UserUiModel>> = MutableLiveData()
     var ssoId: Long = 0
         private set
     var mobileNumber = ""

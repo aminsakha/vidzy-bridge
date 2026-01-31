@@ -16,7 +16,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.TagTreeUiModel
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
@@ -45,7 +45,7 @@ class StoryListActivity : BaseActivity() {
     companion object {
         private const val EXTRA_TAG_TREE_MODEL = "extra_tag_tree_model"
 
-        fun showList(context: Context, category: TagTreeModel) {
+        fun showList(context: Context, category: TagTreeUiModel) {
             context.let {
                 val intent = Intent(context, StoryListActivity::class.java)
                 intent.putExtra(EXTRA_TAG_TREE_MODEL, category)
@@ -137,7 +137,7 @@ class StoryListActivity : BaseActivity() {
     /**
      * tag tree model
      */
-    private fun initCategory(tagTreeModel: TagTreeModel) = with(binding) {
+    private fun initCategory(tagTreeModel: TagTreeUiModel) = with(binding) {
 
         if (tagTreeModel.children.isNullOrEmpty()) {
             subTagsList.gone()
@@ -154,7 +154,7 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private fun initSubCategoryList(subTags: List<TagTreeModel>) {
+    private fun initSubCategoryList(subTags: List<TagTreeUiModel>) {
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, true)
         binding.apply {
             subTagsList.layoutManager = layoutManager
@@ -242,7 +242,7 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private fun initTagTreeModel(category: TagTreeModel) {
+    private fun initTagTreeModel(category: TagTreeUiModel) {
         binding.title.text = category.name
         category.image?.let {
             binding.categoryImage.loadCircleImage(
@@ -292,7 +292,7 @@ class StoryListActivity : BaseActivity() {
             when {
                 extras.containsKey(EXTRA_TAG_TREE_MODEL) -> {
                     val tagTreeModel =
-                        intent?.getParcelableCompat<TagTreeModel>(EXTRA_TAG_TREE_MODEL)
+                        intent?.getParcelableCompat<TagTreeUiModel>(EXTRA_TAG_TREE_MODEL)
                     tagTreeModel?.let {
                         viewModel.setTagTreeModel(it)
                     }

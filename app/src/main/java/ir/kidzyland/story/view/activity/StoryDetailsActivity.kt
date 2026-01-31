@@ -1,7 +1,6 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
-import android.R.attr.duration
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -20,7 +19,7 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.downloader.DownloadForegroundService
@@ -58,7 +57,7 @@ class StoryDetailsActivity : BaseActivity() {
 
         fun showStory(
             context: Context,
-            story: StoryModel,
+            story: StoryUiModel,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
         ) {
@@ -283,7 +282,7 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-    private fun initStoryView(story: StoryModel) = with(binding) {
+    private fun initStoryView(story: StoryUiModel) = with(binding) {
 
         //play story title
         lifecycleScope.launch(Dispatchers.IO) {

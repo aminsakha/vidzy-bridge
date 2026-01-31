@@ -12,7 +12,7 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySettingBinding
-import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.viewmodel.SettingViewModel
 
@@ -50,21 +50,21 @@ class SettingActivity : BaseActivity() {
         }
 
         btnDayMode.setOnClick {
-            viewModel.changeNighMode(NightMode.DAY)
-            sendUserChangedNightModeEvent(NightMode.DAY.name)
-            setNightModeSwitchSelected(NightMode.DAY.name)
+            viewModel.changeNighMode(NightModeUiModel.DAY)
+            sendUserChangedNightModeEvent(NightModeUiModel.DAY.name)
+            setNightModeSwitchSelected(NightModeUiModel.DAY.name)
         }
 
         btnAutoMode.setOnClick {
-            viewModel.changeNighMode(NightMode.AUTO)
-            sendUserChangedNightModeEvent(NightMode.AUTO.name)
-            setNightModeSwitchSelected(NightMode.AUTO.name)
+            viewModel.changeNighMode(NightModeUiModel.AUTO)
+            sendUserChangedNightModeEvent(NightModeUiModel.AUTO.name)
+            setNightModeSwitchSelected(NightModeUiModel.AUTO.name)
         }
 
         btnNighMode.setOnClick {
-            viewModel.changeNighMode(NightMode.NIGHT)
-            sendUserChangedNightModeEvent(NightMode.AUTO.name)
-            setNightModeSwitchSelected(NightMode.NIGHT.name)
+            viewModel.changeNighMode(NightModeUiModel.NIGHT)
+            sendUserChangedNightModeEvent(NightModeUiModel.AUTO.name)
+            setNightModeSwitchSelected(NightModeUiModel.NIGHT.name)
         }
     }
 
@@ -114,7 +114,7 @@ class SettingActivity : BaseActivity() {
         val animateView: View
 
         when (nightMode) {
-            NightMode.NIGHT.name -> {
+            NightModeUiModel.NIGHT.name -> {
                 nightSelected = true
                 daySelected = false
                 autoSelected = false
@@ -126,7 +126,7 @@ class SettingActivity : BaseActivity() {
                 animateView = icNight
             }
 
-            NightMode.DAY.name -> {
+            NightModeUiModel.DAY.name -> {
                 nightSelected = false
                 daySelected = true
                 autoSelected = false

@@ -1,28 +1,27 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.AuthApiService
-import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.body.ChildLoginBody
-import ir.kidzyland.data.models.body.RequestOTPBodyForParent
-import ir.kidzyland.data.models.body.VerifyOtpForParentBody
-import ir.kidzyland.data.models.response.toDomain
+import ir.kidzyland.data.models.response.auth.body.ChildLoginBodyDTO
+import ir.kidzyland.data.models.response.auth.body.OtpForParentBodyDTO
+import ir.kidzyland.data.models.response.auth.body.VerifyOtpForParentBodyDTO
+import ir.kidzyland.data.models.response.auth.toDomain
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.ChildLogin
-import ir.kidzyland.domain.models.OTPResponse
-import ir.kidzyland.domain.models.RefreshToken
-import ir.kidzyland.domain.models.User
-import ir.kidzyland.domain.models.VerifyOtpForParent
+import ir.kidzyland.domain.models.profile.ChildLogin
+import ir.kidzyland.domain.models.auth.OTP
+import ir.kidzyland.domain.models.auth.RefreshToken
+import ir.kidzyland.domain.models.profile.User
+import ir.kidzyland.domain.models.auth.VerifyOtpForParent
 import javax.inject.Inject
 
 class AuthRemoteDataSource @Inject constructor(
     private val authApiService: AuthApiService,
 ) {
 
-    suspend fun requestOTPForParent(mobileNumber: String): Result<OTPResponse> {
-        return authApiService.requestOTPForParent(RequestOTPBodyForParent(mobileNumber = mobileNumber))
+    suspend fun requestOTPForParent(mobileNumber: String): Result<OTP> {
+        return authApiService.requestOTPForParent(OtpForParentBodyDTO(mobileNumber = mobileNumber))
             .mapEntityOrError(
                 getOne = { otpResponse -> otpResponse.singleResult },
                 mapOne = { response -> response.toDomain() },
@@ -35,7 +34,7 @@ class AuthRemoteDataSource @Inject constructor(
         mobileNumber: String,
         keyId: String,
     ): Result<VerifyOtpForParent> {
-        val verifyOtpForParentRequestBody = VerifyOtpForParentBody(
+        val verifyOtpForParentRequestBody = VerifyOtpForParentBodyDTO(
             code = code,
             keyId = keyId,
             mobileNumber = mobileNumber,
@@ -65,7 +64,7 @@ class AuthRemoteDataSource @Inject constructor(
         phoneNumber: String,
     ): Result<ChildLogin> {
         return authApiService.loginAuthorizedChild(
-            ChildLoginBody(
+            ChildLoginBodyDTO(
                 mobile = phoneNumber,
                 keyId = keyId,
                 childSSOId = ssoId,

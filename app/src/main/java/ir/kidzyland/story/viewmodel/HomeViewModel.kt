@@ -22,20 +22,18 @@ import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.domain.usecases.update.CheckForUpdateUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.BannerModel
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
-import ir.kidzyland.story.model.UpdateInfoModel
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.BannerUiModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.TagTreeUiModel
+import ir.kidzyland.story.model.UpdateInfoUiModel
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.model.profile.toPresentation
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -59,11 +57,11 @@ class HomeViewModel @Inject constructor(
 ) :
     BaseViewModel() {
 
-    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
-    var updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
-    val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
-    private val _categories: MutableList<TagTreeModel> = mutableListOf()
+    var updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
+    val categories: MutableLiveData<List<TagTreeUiModel>> = MutableLiveData()
+    private val _categories: MutableList<TagTreeUiModel> = mutableListOf()
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -74,8 +72,8 @@ class HomeViewModel @Inject constructor(
     val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
+    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
+    val sliders: MutableLiveData<List<BannerUiModel>> = MutableLiveData()
 
     fun isSlidersLoaded() = sliders.value != null
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
@@ -135,9 +133,9 @@ class HomeViewModel @Inject constructor(
 
     private fun handleHomeError(error: Error) {
         val cause = when (error) {
-            is Error.NotFound -> EmptyStateCause.Data
-            is Error.Internet -> EmptyStateCause.Internet
-            else -> EmptyStateCause.Server
+            is Error.NotFound -> EmptyStateCauseUiModel.Data
+            is Error.Internet -> EmptyStateCauseUiModel.Internet
+            else -> EmptyStateCauseUiModel.Server
         }
 
         homeDataEmptyStateCause.postValue(cause)
@@ -165,7 +163,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun getSelectedSlider(position: Int): BannerModel? {
+    fun getSelectedSlider(position: Int): BannerUiModel? {
         sliders.value?.let {
             return it[position]
         }
@@ -251,7 +249,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun resetNightMode() {
-        setNightModeUseCase(NightMode.AUTO.name)
+        setNightModeUseCase(NightModeUiModel.AUTO.name)
     }
 
     /**
@@ -312,7 +310,7 @@ class HomeViewModel @Inject constructor(
         val muteState = if (isMute == true) "unMute" else "mute"
         eventManager.clickOnMuteUnMuteButtonEvent(muteState)
     }
-    
+
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
         setMusicMuteUseCasaUseCase(mute)
@@ -336,7 +334,7 @@ class HomeViewModel @Inject constructor(
         eventManager.userChangedNightMode(mode)
     }
 
-    fun makeTagTreeModelFromUri(uri: String): TagTreeModel? {
+    fun makeTagTreeModelFromUri(uri: String): TagTreeUiModel? {
         val parts = uri.split("?")
         val categoryId = parts[0].toUri().lastPathSegment?.toLongOrNull()
 
@@ -345,7 +343,7 @@ class HomeViewModel @Inject constructor(
 
             val title = queryParams[0].split("=").getOrNull(1)
             val imageHash = queryParams[1].split("=").getOrNull(1)
-            return TagTreeModel(
+            return TagTreeUiModel(
                 tagTreeCode = categoryId ?: 0,
                 categoryTitle = title,
                 imageHash = imageHash,

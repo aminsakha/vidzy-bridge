@@ -5,10 +5,10 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.HLSItem
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.HomeTagTree
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -25,7 +25,7 @@ class StoryRepository @Inject constructor(
         return remoteStoryDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
     }
 
-    override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
+    override suspend fun getSingleStory(entityId: Long): Result<Story> {
         return remoteStoryDataSource.getStory(entityId)
     }
 
@@ -37,7 +37,7 @@ class StoryRepository @Inject constructor(
 
     override suspend fun getSuggestedStories(
         storyId: Long,
-    ): Result<List<SingleStory>> {
+    ): Result<List<Story>> {
         return remoteStoryDataSource.getSuggestedStories(storyId)
     }
 
@@ -52,7 +52,7 @@ class StoryRepository @Inject constructor(
     override suspend fun getAllProductsOfCategory(
         tagTreeCode: Long,
         pageSize: Int
-    ): Flow<PagingData<SingleStory>> {
+    ): Flow<PagingData<Story>> {
         return remoteStoryDataSource.getAllProductsOfCategory(tagTreeCode, pageSize).flow
     }
 

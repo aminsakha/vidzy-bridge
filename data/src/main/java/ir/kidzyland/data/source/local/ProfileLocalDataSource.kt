@@ -2,10 +2,10 @@ package ir.kidzyland.data.source.local
 
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.models.entity.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.profile.User
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject

@@ -5,7 +5,7 @@ import android.content.res.Configuration
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
 import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
-import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.NightModeUiModel
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -30,13 +30,13 @@ class ThemeHelper @Inject constructor(
     fun updateNightMode() {
         val selectedNightMode = getNightModeUseCase()
         isNightMode = when (selectedNightMode) {
-            NightMode.AUTO.name -> isDarkMode()
-            NightMode.NIGHT.name -> true
+            NightModeUiModel.AUTO.name -> isDarkMode()
+            NightModeUiModel.NIGHT.name -> true
             else -> false
         }
     }
 
-    fun changeNightMode(nightMode: NightMode) {
+    fun changeNightMode(nightMode: NightModeUiModel) {
         setNightModeUseCase(nightMode.name)
         updateNightMode()
     }

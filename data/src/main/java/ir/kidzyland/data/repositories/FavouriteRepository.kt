@@ -6,7 +6,7 @@ import ir.kidzyland.data.source.local.FavouriteLocalDataSource
 import ir.kidzyland.data.source.remote.FavouriteRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.repositories.IFavouriteRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +32,7 @@ class FavouriteRepository @Inject constructor(
         favouriteLocalDataSource.deleteAll()
     }
 
-    override suspend fun getFavourites(): Result<List<SingleStory>> {
+    override suspend fun getFavourites(): Result<List<Story>> {
         return favouriteRemoteDataSource.getFavStories()
     }
 
@@ -47,7 +47,7 @@ class FavouriteRepository @Inject constructor(
 
     override suspend fun getAllFavouritesStories(
         pageSize: Int
-    ): Flow<PagingData<SingleStory>> {
+    ): Flow<PagingData<Story>> {
         return favouriteRemoteDataSource.getAllFavouritesStories(pageSize).flow
     }
 

@@ -1,0 +1,31 @@
+package ir.kidzyland.story.model.challenge
+
+import ir.kidzyland.domain.models.challenge.ChallengeQuestion
+import ir.kidzyland.domain.models.challenge.QuestionType
+
+
+data class ChallengeQuestionModel(
+    val id: Long,
+    val title: String,
+    val type: QuestionOptionUiModel,
+    val order: Int,
+    val config: ConfigUiModel? = null,
+    val options: List<FormOptionUiModel>? = null
+)
+
+internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel = ChallengeQuestionModel(
+    id = id,
+    title = title,
+    type = when (type) {
+        QuestionType.TEXT_BOX -> QuestionOptionUiModel.TextBox
+        QuestionType.TEXT_AREA -> QuestionOptionUiModel.TextArea
+        QuestionType.RADIO -> QuestionOptionUiModel.Radio
+        QuestionType.CHECK_BOX -> QuestionOptionUiModel.ChackBox
+        QuestionType.IMAGE_CHOICE -> QuestionOptionUiModel.ImageChoice
+        QuestionType.FILE -> QuestionOptionUiModel.File
+        else -> QuestionOptionUiModel.None
+    },
+    order = order,
+    config = config?.toPresentation(),
+    options = options?.map { it.toPresentation(type) }
+)

@@ -1,7 +1,7 @@
 package ir.kidzyland.domain.usecases.story
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.HLSItem
+import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.repositories.IStoryRepository
 import javax.inject.Inject
 

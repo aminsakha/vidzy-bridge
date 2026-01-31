@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
-import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.ThemeHelper
@@ -76,7 +76,7 @@ open class BaseViewModel() : ViewModel() {
 
     fun isNightMode() = isNightMode.value == true
 
-    fun changeNighMode(nightMode: NightMode) {
+    fun changeNighMode(nightMode: NightModeUiModel) {
         themeHelper.changeNightMode(nightMode)
         isNightMode.value = themeHelper.isNightMode
     }

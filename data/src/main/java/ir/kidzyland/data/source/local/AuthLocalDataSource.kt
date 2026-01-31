@@ -2,10 +2,10 @@ package ir.kidzyland.data.source.local
 
 
 import ir.kidzyland.data.db.dao.UserDAO
-import ir.kidzyland.data.mappers.toEntity
 import ir.kidzyland.data.models.entity.UserEntity
+import ir.kidzyland.data.models.entity.toEntity
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.domain.models.VerifyOtpForParent
+import ir.kidzyland.domain.models.auth.VerifyOtpForParent
 import javax.inject.Inject
 
 class AuthLocalDataSource @Inject constructor(

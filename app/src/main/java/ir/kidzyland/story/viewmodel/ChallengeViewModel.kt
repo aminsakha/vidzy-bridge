@@ -20,14 +20,16 @@ import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.ChallengeAnswerItemModel
-import ir.kidzyland.story.model.ChallengeAnswerModel
-import ir.kidzyland.story.model.ChallengeModel
-import ir.kidzyland.story.model.ChallengeQuestionModel
-import ir.kidzyland.story.model.FileReadState
-import ir.kidzyland.story.model.QuestionOptionModel
-import ir.kidzyland.story.model.toDomain
+
+import ir.kidzyland.story.model.FileReadStateUiModel
+import ir.kidzyland.story.model.challenge.ChallengeAnswerItemUiModel
+import ir.kidzyland.story.model.challenge.ChallengeAnswerUiModel
+import ir.kidzyland.story.model.challenge.ChallengeUiModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionModel
+import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
+import ir.kidzyland.story.model.challenge.toDomain
+import ir.kidzyland.story.model.challenge.toPresentation
+import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
@@ -66,8 +68,8 @@ class ChallengeViewModel @Inject constructor(
     var challengeId: Long? = null
         private set
 
-    private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
-    val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
+    private val answers: MutableList<ChallengeAnswerItemUiModel> = mutableListOf()
+    val challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
     val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
     val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
@@ -96,7 +98,7 @@ class ChallengeViewModel @Inject constructor(
     private var playTimerJob: Job? = null
 
     //upload file
-    var fileReadState: MutableLiveData<FileReadState> = MutableLiveData()
+    var fileReadState: MutableLiveData<FileReadStateUiModel> = MutableLiveData()
 
     fun getRecorderManager() = recorderManager
 
@@ -174,28 +176,28 @@ class ChallengeViewModel @Inject constructor(
 
 
     /** Read file state*/
-    private fun setReadFileState(state: FileReadState) {
+    private fun setReadFileState(state: FileReadStateUiModel) {
         fileReadState.value = state
     }
 
     fun onFileReadCanceled() {
-        setReadFileState(FileReadState.Canceled)
+        setReadFileState(FileReadStateUiModel.Canceled)
     }
 
     fun onFileReadStart() {
-        setReadFileState(FileReadState.Start)
+        setReadFileState(FileReadStateUiModel.Start)
     }
 
     fun onFileReadError(message: String) {
-        setReadFileState(FileReadState.Error(message))
+        setReadFileState(FileReadStateUiModel.Error(message))
     }
 
     fun onFileReadCompleted(data: ByteArray) {
-        setReadFileState(FileReadState.Completed(data))
+        setReadFileState(FileReadStateUiModel.Completed(data))
     }
 
     fun onFileReadProgress(percent: Int, bytesRead: Long, totalSize: Long) {
-        setReadFileState(FileReadState.Progress(percent, bytesRead, totalSize))
+        setReadFileState(FileReadStateUiModel.Progress(percent, bytesRead, totalSize))
     }
 
     /** Set data*/
@@ -208,13 +210,13 @@ class ChallengeViewModel @Inject constructor(
         answerFile = audio
     }
 
-    private fun updateChallengeState(challenge: ChallengeModel) {
+    private fun updateChallengeState(challenge: ChallengeUiModel) {
         challengeDetail.value = challenge
         challengeId = challenge.entityId
         toolbarName.value = challenge.name.orEmpty()
     }
 
-    private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
+    private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
         if (challenge.expired) {
             showChallengeSummery()
             stopLoading()
@@ -315,6 +317,7 @@ class ChallengeViewModel @Inject constructor(
                     isChildLoginRequired.value = false
                     getChallengeQuestions()
                 }
+
                 data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
                     true
             }
@@ -351,7 +354,7 @@ class ChallengeViewModel @Inject constructor(
                     questionNum.value = 0
                     answers.clear()
 
-                    if (singleChallengeQuestions.value?.type == QuestionOptionModel.File) {
+                    if (singleChallengeQuestions.value?.type == QuestionOptionUiModel.File) {
                         onFileReadCanceled()
                         showChallengeFileQuestion()
                     } else {
@@ -393,7 +396,7 @@ class ChallengeViewModel @Inject constructor(
                         is Result.Success -> {
                             result.data.hash?.let { hash ->
                                 answers.addFirst(
-                                    ChallengeAnswerItemModel(
+                                    ChallengeAnswerItemUiModel(
                                         questionId = getSingleChallengeId()!!,
                                         answer = hash
                                     )
@@ -415,7 +418,7 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            val answerData = ChallengeAnswerModel(
+            val answerData = ChallengeAnswerUiModel(
                 challengeEntityId = challengeId!!,
                 answers = answers
             ).toDomain()
@@ -443,7 +446,7 @@ class ChallengeViewModel @Inject constructor(
 
             userAnswer.forEach { answer ->
                 answers.add(
-                    ChallengeAnswerItemModel(
+                    ChallengeAnswerItemUiModel(
                         questionId = currentQuestion!!.id,
                         answer = answer
                     )

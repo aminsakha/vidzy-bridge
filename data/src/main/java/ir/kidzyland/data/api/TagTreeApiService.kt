@@ -1,6 +1,6 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.response.HomeTagTreeItem
+import ir.kidzyland.data.models.response.HomeTagTreeDTO
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import retrofit2.http.GET
 
@@ -8,5 +8,5 @@ interface TagTreeApiService {
 
     @GET("api/product/all-story-categories")
     suspend fun getAllStoryDynamicTagTree(
-    ): GenericResponse<HomeTagTreeItem>
+    ): GenericResponse<HomeTagTreeDTO>
 }

@@ -2,7 +2,7 @@ package ir.kidzyland.domain.usecases.auth
 
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import kotlinx.coroutines.flow.firstOrNull

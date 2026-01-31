@@ -5,16 +5,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowFavItemBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.*
 
 class ProfileGridFavListAdapter(
-    objects: MutableList<StoryModel>,
-    val onClick: (StoryModel) -> Unit,
-    val onUnFavClick: (StoryModel) -> Unit,
+    objects: MutableList<StoryUiModel>,
+    val onClick: (StoryUiModel) -> Unit,
+    val onUnFavClick: (StoryUiModel) -> Unit,
     val totalSlots: Int
 ) :
-    BaseRecyclerAdapter<StoryModel, ProfileGridFavListAdapter.FavListViewHolder>(objects) {
+    BaseRecyclerAdapter<StoryUiModel, ProfileGridFavListAdapter.FavListViewHolder>(objects) {
 
     private val REAL_ITEM_VIEW_TYPE = 1
     private val EMPTY_ITEM_VIEW_TYPE = 0
@@ -46,7 +46,7 @@ class ProfileGridFavListAdapter(
     inner class FavListViewHolder(private val binding: RowFavItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bindStory(story: StoryModel) {
+        fun bindStory(story: StoryUiModel) {
             binding.story = story
             binding.executePendingBindings()
 

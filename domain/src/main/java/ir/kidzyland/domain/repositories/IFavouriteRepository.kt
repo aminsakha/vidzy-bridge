@@ -2,18 +2,18 @@ package ir.kidzyland.domain.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.Story
 import kotlinx.coroutines.flow.Flow
 
 interface IFavouriteRepository {
 
-    suspend fun getFavourites(): Result<List<SingleStory>>
+    suspend fun getFavourites(): Result<List<Story>>
 
     suspend fun favPost(postId: Long): Result<Unit>
 
     suspend fun unFavPost(postId: Long): Result<Unit>
 
-    suspend fun getAllFavouritesStories(pageSize: Int): Flow<PagingData<SingleStory>>
+    suspend fun getAllFavouritesStories(pageSize: Int): Flow<PagingData<Story>>
 
     suspend fun insertFav(postId: Long)
 

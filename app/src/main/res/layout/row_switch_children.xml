@@ -8,7 +8,7 @@
 
         <variable
             name="dependentUser"
-            type="ir.kidzyland.story.model.UserModel" />
+            type="ir.kidzyland.story.model.profile.UserUiModel" />
 
     </data>
 

@@ -12,7 +12,7 @@ import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.DialogStoryDetailsBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.LoginActivity
@@ -32,14 +32,14 @@ class StoryDetailsDialog : BaseDialog() {
     private var onPlayClick: ((Long, String) -> Unit)? = null
     private var isFav: Boolean = false
     private var isDownloaded: Boolean = false
-    private var storyModel: StoryModel? = null
+    private var storyModel: StoryUiModel? = null
     private var isLogin: Boolean = false
     private lateinit var binding: DialogStoryDetailsBinding
     private var playTitleOnce: Boolean = false
     private var closeDialogWhenClickOutside: Boolean = false
 
     fun setValues(
-        storyModel: StoryModel,
+        storyModel: StoryUiModel,
         isFav: Boolean,
         isDownloaded: Boolean,
         onFavClick: (Long) -> Unit,

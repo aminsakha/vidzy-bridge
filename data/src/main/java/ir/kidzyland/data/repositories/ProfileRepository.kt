@@ -5,7 +5,7 @@ import ir.kidzyland.data.source.local.ProfileLocalDataSource
 import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.repositories.IProfileRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject

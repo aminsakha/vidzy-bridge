@@ -9,7 +9,7 @@ import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
 import ir.kidzyland.story.view.utils.AppLog
-import ir.kidzyland.story.model.NotificationModel
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import kotlinx.coroutines.CoroutineScope
@@ -93,7 +93,7 @@ class FirebaseMessagingService(
                 if (containsKey(NOTIFICATION_MESSAGE_ID_KEY))
                     messageId = get(NOTIFICATION_MESSAGE_ID_KEY)!!.toLong()
 
-                val notificationModel = NotificationModel(
+                val notificationModel = NotificationUiModel(
                     type, notificationId, title, body, link, image
                 )
                 notificationManager.showNotification(notificationModel)

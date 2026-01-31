@@ -22,11 +22,13 @@ import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.UserModel
+
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.model.profile.toPresentation
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
@@ -59,7 +61,7 @@ class ProfileViewModel @Inject constructor(
 
     private val TAG = "ProfileViewModel"
 
-    var profile: UserModel? = null
+    var profile: UserUiModel? = null
     val name: MutableLiveData<String?> = MutableLiveData()
     val avatar: MutableLiveData<String?> = MutableLiveData()
 
@@ -68,10 +70,10 @@ class ProfileViewModel @Inject constructor(
 
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
-    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
 
-    var authorizedChildrenList: MutableLiveData<List<UserModel>> = MutableLiveData()
+    var authorizedChildrenList: MutableLiveData<List<UserUiModel>> = MutableLiveData()
     var childrenIsLoading = MutableLiveData<Boolean>()
     var authorizedChildrenHolderIsClosed = MutableLiveData<Boolean>(true)
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -89,18 +91,18 @@ class ProfileViewModel @Inject constructor(
      * favourites
      */
     private val _favouritesState =
-        MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
-    val favouritesState: StateFlow<UiState<List<StoryModel>>> =
+        MutableStateFlow<UiState<List<StoryUiModel>>>(UiState.NotLoading)
+    val favouritesState: StateFlow<UiState<List<StoryUiModel>>> =
         _favouritesState.asStateFlow()
-    val storyModelUnFaved: MutableLiveData<StoryModel> = MutableLiveData()
+    val storyModelUnFaved: MutableLiveData<StoryUiModel> = MutableLiveData()
 
 
     /**
      * downloads
      */
     private val _downloadsState =
-        MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
-    val downloadsState: StateFlow<UiState<List<StoryModel>>> =
+        MutableStateFlow<UiState<List<StoryUiModel>>>(UiState.NotLoading)
+    val downloadsState: StateFlow<UiState<List<StoryUiModel>>> =
         _downloadsState.asStateFlow()
 
     val downloadingStory: MutableLiveData<Download> = MutableLiveData()
@@ -141,11 +143,11 @@ class ProfileViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private fun handlePageStateBaseOnProfileData(userModel: UserModel) {
-        if (userModel.isParentLoggedIn()) {
+    private fun handlePageStateBaseOnProfileData(userUiModel: UserUiModel) {
+        if (userUiModel.isParentLoggedIn()) {
             setPageState(ProfileState.PARENT_LOGIN)
         }
-        if (userModel.isChildLoggedIn())
+        if (userUiModel.isChildLoggedIn())
             setPageState(ProfileState.CHILD_LOGIN)
     }
 
@@ -288,7 +290,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun unFaveStory(story: StoryModel) {
+    fun unFaveStory(story: StoryUiModel) {
         if (_favouritesState.value.isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -342,7 +344,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun deleteDownloadedStory(story: StoryModel) {
+    fun deleteDownloadedStory(story: StoryUiModel) {
         val downloadId = story.downloadId ?: return
         deleteDownloadedStoryEvent(story.entityId, story.englishName ?: "")
         fetch.remove(downloadId)
@@ -404,7 +406,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun resetNightMode() {
-        setNightModeUseCase(NightMode.AUTO.name)
+        setNightModeUseCase(NightModeUiModel.AUTO.name)
     }
 
 

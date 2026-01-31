@@ -1,19 +1,19 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ChallengeApiService
-import ir.kidzyland.data.mappers.toDomain
-import ir.kidzyland.data.models.body.toBody
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
+import ir.kidzyland.data.models.response.challenge.body.toBody
+import ir.kidzyland.data.models.response.challenge.toDomain
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapFirstOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Challenge
-import ir.kidzyland.domain.models.ChallengeAnswer
-import ir.kidzyland.domain.models.ChallengeQuestion
 import ir.kidzyland.domain.models.PodSpaceUploadFile
-import ir.kidzyland.domain.models.QuestionType
+import ir.kidzyland.domain.models.challenge.Challenge
+import ir.kidzyland.domain.models.challenge.ChallengeAnswer
+import ir.kidzyland.domain.models.challenge.ChallengeQuestion
+import ir.kidzyland.domain.models.challenge.QuestionType
 import ir.kidzyland.domain.usecases.upload.UploadFileToPodSpaceUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

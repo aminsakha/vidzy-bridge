@@ -10,7 +10,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
@@ -125,7 +125,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         return nightModeViewModel.isNightMode.value == true
     }
 
-    fun changeNighMode(nightMode: NightMode) {
+    fun changeNighMode(nightMode: NightModeUiModel) {
         nightModeViewModel.changeNighMode(nightMode)
     }
 

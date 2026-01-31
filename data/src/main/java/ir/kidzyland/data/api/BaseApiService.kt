@@ -1,7 +1,7 @@
 package ir.kidzyland.data.api
 
-import ir.kidzyland.data.models.response.ContentItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.response.base_info.ContentDTO
 import retrofit2.http.GET
 import retrofit2.http.Query
 
@@ -12,9 +12,9 @@ interface BaseApiService {
      */
     @GET("api/content/about-us")
     suspend fun getAboutContent(
-        @Query("offset") offset: Int=0,
+        @Query("offset") offset: Int = 0,
         @Query("size") pageSize: Int = 50
-    ): GenericResponse<ContentItem>
+    ): GenericResponse<ContentDTO>
 
     /**
      * get privacy policy content
@@ -23,6 +23,6 @@ interface BaseApiService {
     suspend fun getPrivacyContent(
         @Query("offset") offset: Int = 0,
         @Query("size") size: Int = 10
-    ): GenericResponse<ContentItem>
+    ): GenericResponse<ContentDTO>
 
 }

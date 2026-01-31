@@ -4,14 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.databinding.RowLoginUserBinding
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 
 class LoginUsersAdapter(
-    objects: MutableList<UserModel>,
-    val onClick: (UserModel) -> Unit
+    objects: MutableList<UserUiModel>,
+    val onClick: (UserUiModel) -> Unit
 ) :
-    BaseRecyclerAdapter<UserModel, LoginUsersAdapter.DependentUsersViewHolder>(objects) {
+    BaseRecyclerAdapter<UserUiModel, LoginUsersAdapter.DependentUsersViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 

@@ -16,8 +16,9 @@ import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
 import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
+
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
@@ -46,8 +47,8 @@ class StoryPlaybackViewModel @Inject constructor(
                 loadStory()
             }
         }
-    private val _storyModel = MutableLiveData<StoryModel>()
-    val storyModel: LiveData<StoryModel> = _storyModel
+    private val _storyModel = MutableLiveData<StoryUiModel>()
+    val storyModel: LiveData<StoryUiModel> = _storyModel
 
     private val _hlsLinkState = MutableStateFlow("")
     val hlsLinkState: StateFlow<String> = _hlsLinkState
@@ -55,8 +56,8 @@ class StoryPlaybackViewModel @Inject constructor(
     private val _audioFilePath = MutableStateFlow("")
     val audioFilePath: StateFlow<String> = _audioFilePath
 
-    private val _storySuggestions: MutableList<StoryModel> = mutableListOf()
-    val storySuggestions: List<StoryModel> = _storySuggestions
+    private val _storySuggestions: MutableList<StoryUiModel> = mutableListOf()
+    val storySuggestions: List<StoryUiModel> = _storySuggestions
 
     private val _playbackState: MutableLiveData<StoryPlaybackState> =
         MutableLiveData(StoryPlaybackState.Idle)
@@ -76,13 +77,13 @@ class StoryPlaybackViewModel @Inject constructor(
 
     private var hlsLinkLoadingStartTime: Long = 0
 
-    fun setStoryModel(storyModel: StoryModel) {
+    fun setStoryModel(storyModel: StoryUiModel) {
         _storyModel.value = storyModel
         this.storyEntityId = storyModel.entityId
         loadRequiredData(storyModel)
     }
 
-    private fun loadRequiredData(storyModel: StoryModel) =
+    private fun loadRequiredData(storyModel: StoryUiModel) =
         viewModelScope.launch {
             val file =
                 storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
