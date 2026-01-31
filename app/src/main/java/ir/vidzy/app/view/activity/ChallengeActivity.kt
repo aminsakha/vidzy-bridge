@@ -193,6 +193,7 @@ class ChallengeActivity : BaseActivity() {
             ChallengeCardQuestionsFragment().setValue(
                 challengeQuestionsList = vm.challengeQuestions,
                 singleChallengeQuestion = vm.singleChallengeQuestions,
+                selectedAnswerIds = vm.selectedAnswerIds,
                 firstQuestion = vm.isFirstQuestion,
                 lastQuestion = vm.isLastQuestion,
                 questionNum = vm.questionNum,

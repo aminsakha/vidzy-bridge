@@ -71,7 +71,8 @@ class ChallengeViewModel @Inject constructor(
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
-    private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
+    private val answers: MutableMap<Long, MutableList<String>> = mutableMapOf()
+    val selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData(emptySet())
     private var displayType: DisplayType? = null
 
 
@@ -95,6 +96,7 @@ class ChallengeViewModel @Inject constructor(
         try {
             if (isChallengeQuestionState()) {
                 questionNum.value = 0
+                selectedAnswerIds.value = emptySet()
                 answers.clear()
             }
 
@@ -301,14 +303,23 @@ class ChallengeViewModel @Inject constructor(
 
 
     fun registerAnswer() {
-        challengeId ?: return
+        val challengeId = challengeId ?: return
         if (answers.isEmpty()) return
 
         viewModelScope.launch {
             startLoading()
+            val answerItems = answers.flatMap { (questionId, answerList) ->
+                answerList.map { answer ->
+                    ChallengeAnswerItemModel(
+                        questionId = questionId,
+                        answer = answer
+                    )
+                }
+            }
+
             val answerData = ChallengeAnswerModel(
-                challengeEntityId = challengeId!!,
-                answers = answers
+                challengeEntityId = challengeId,
+                answers = answerItems
             ).toDomain()
 
             when (val result = registerAnswerUseCase(answerData)) {
@@ -331,51 +342,54 @@ class ChallengeViewModel @Inject constructor(
 
     fun handleNextQuestionClick(userAnswer: MutableList<String>) {
         viewModelScope.launch {
-            if (challengeQuestions.value.isNullOrEmpty()) return@launch
+            val questions = challengeQuestions.value ?: return@launch
+            val index = questionNum.value ?: return@launch
+            val currentQuestion = questions[index]
 
-            val currentQuestion = challengeQuestions.value?.get(questionNum.value ?: 0)
-
-            addAnswerToList(userAnswer.toPairMutableList(currentQuestion!!.id))
+            answers[currentQuestion.id] = userAnswer.toMutableList()
 
             clickOnNextChallengeQuestion(
                 questionNumber = questionNum.value?.plus(1).toString(),
                 challengeName = currentQuestion.title
             )
 
-            if (questionNum.value!! >= challengeQuestions.value!!.lastIndex) {
-                return@launch
-            }
+            if (index >= questions.lastIndex) return@launch
 
-            questionNum.value = questionNum.value?.plus(1)
+            questionNum.value = index + 1
             checkQuestionPosition()
-            singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
+            selectedAnswerIds.value = emptySet()
+            singleChallengeQuestions.value = questions[questionNum.value!!]
         }
     }
 
     fun handlePreviousQuestionClick() {
         viewModelScope.launch {
-            if (questionNum.value == 0)
-                return@launch
+            val index = questionNum.value ?: return@launch
+            val questions = challengeQuestions.value ?: return@launch
+            if (index == 0) return@launch
+            val currentQuestionId = questions[index].id
 
-            if (answers.isEmpty())
-                return@launch
-
-            answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
-            questionNum.value = questionNum.value?.minus(1)
+            answers.remove(currentQuestionId)
+            questionNum.value = index - 1
             checkQuestionPosition()
-            singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
-            answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
+            singleChallengeQuestions.value = questions[questionNum.value!!]
+            updateSelectedAnswerIds()
         }
     }
 
+    private fun updateSelectedAnswerIds() {
+        val questionId = singleChallengeQuestions.value?.id
+        selectedAnswerIds.value =
+            questionId?.let { answers[it]?.toSet() } ?: emptySet()
+    }
+
     fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
-        userAnswer.forEach { answer ->
-            answers.add(
-                ChallengeAnswerItemModel(
-                    questionId = answer.second,
-                    answer = answer.first
-                )
-            )
+        userAnswer.forEach { (answerId, questionId) ->
+            val currentAnswers = answers[questionId] ?: mutableListOf()
+            if (answerId !in currentAnswers) {
+                currentAnswers.add(answerId)
+            }
+            answers[questionId] = currentAnswers
         }
     }
 

@@ -365,7 +365,7 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel =
         },
         order = order,
         config = config?.toPresentation(),
-        options = options?.map { it.toPresentation(type) }
+        options = options?.map { it.toPresentation(type, id) }
     )
 
 internal fun Config.toPresentation(): ConfigModel = ConfigModel(
@@ -375,7 +375,10 @@ internal fun Config.toPresentation(): ConfigModel = ConfigModel(
     helper = helper
 )
 
-internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionModel =
+internal fun FormOption.toPresentation(
+    questionType: QuestionType,
+    questionId: Long
+): FormOptionModel =
     FormOptionModel(
         id = id,
         title = title,
@@ -388,5 +391,6 @@ internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionMo
             else -> QuestionOptionModel.None
         },
         order = order,
-        config = config?.toPresentation()
+        config = config?.toPresentation(),
+        questionId = questionId
     )
