@@ -194,12 +194,40 @@
         app:layout_constraintStart_toStartOf="@+id/btnRerecordingAgain"
         app:layout_constraintTop_toTopOf="@+id/bgUploadFileStatus" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSubmitAudio"
+        style="@style/Button.PrimaryGradient"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/challenge_winner_button_height"
+        android:layout_marginEnd="@dimen/margin_padding_large"
+        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:text="@string/challenge_send_audio_button_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
+        app:layout_constraintEnd_toEndOf="@id/bgUploadFileStatus"
+        app:layout_constraintStart_toEndOf="@id/btnRerecordingAgain"
+        app:layout_constraintWidth_percent="0.33" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRerecordingAgain"
+        style="@style/Button.Primary"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/challenge_winner_button_height"
+        android:layout_marginStart="@dimen/margin_padding_large"
+        android:text="@string/challenge_re_recoding_button_text"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btnSubmitAudio"
+        app:layout_constraintEnd_toStartOf="@id/btnSubmitAudio"
+        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
+        app:layout_constraintTop_toTopOf="@id/btnSubmitAudio"
+        app:layout_constraintWidth_percent="0.33" />
+
     <androidx.constraintlayout.widget.Group
         android:id="@+id/audioPlayerGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:constraint_referenced_ids="audioPlayer" />
+        app:constraint_referenced_ids="audioPlayer, btnSubmitAudio, btnRerecordingAgain" />
 
     <!--upload file-->
     <TextView
@@ -307,35 +335,6 @@
         app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
         app:layout_constraintTop_toBottomOf="@id/imgUploadStatus"
         app:layout_constraintWidth_percent="0.3" />
-
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSubmitAudio"
-        style="@style/Button.PrimaryGradient"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/challenge_winner_button_height"
-        android:layout_marginEnd="@dimen/margin_padding_large"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
-        android:text="@string/challenge_send_audio_button_text"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/bgUploadFileStatus"
-        app:layout_constraintEnd_toEndOf="@id/bgUploadFileStatus"
-        app:layout_constraintStart_toEndOf="@id/btnRerecordingAgain"
-        app:layout_constraintWidth_percent="0.33" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnRerecordingAgain"
-        style="@style/Button.Primary"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/challenge_winner_button_height"
-        android:layout_marginStart="@dimen/margin_padding_large"
-        android:text="@string/challenge_re_recoding_button_text"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/btnSubmitAudio"
-        app:layout_constraintEnd_toStartOf="@id/btnSubmitAudio"
-        app:layout_constraintStart_toStartOf="@id/bgUploadFileStatus"
-        app:layout_constraintTop_toTopOf="@id/btnSubmitAudio"
-        app:layout_constraintWidth_percent="0.33" />
 
 
     <androidx.constraintlayout.widget.Barrier

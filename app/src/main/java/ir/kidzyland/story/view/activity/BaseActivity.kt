@@ -10,13 +10,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import ir.kidzyland.story.App
 import ir.kidzyland.story.R
-import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.removeSystemUi
-
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MusicPreferenceViewModel
@@ -74,21 +71,21 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-            try {
-                startActivity(
-                    CrashActivity.createIntent(
-                        this@BaseActivity,
-                        throwable.toString(),
-                        getStackTrace(throwable)
+            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+                try {
+                    startActivity(
+                        CrashActivity.createIntent(
+                            this@BaseActivity,
+                            throwable.toString(),
+                            getStackTrace(throwable)
+                        )
                     )
-                )
-                exitProcess(0)
-            } catch (e: Exception) {
-                exitProcess(0)
+                    exitProcess(0)
+                } catch (e: Exception) {
+                    exitProcess(0)
+                }
+                Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
             }
-            Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
-        }
     }
 
     override fun onResume() {
