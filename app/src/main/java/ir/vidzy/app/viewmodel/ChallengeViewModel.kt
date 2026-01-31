@@ -62,6 +62,7 @@ class ChallengeViewModel @Inject constructor(
     val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
     var isLastQuestion: MutableLiveData<Boolean> = MutableLiveData(false)
     var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -243,7 +244,10 @@ class ChallengeViewModel @Inject constructor(
             val data = result.toPresentation()
             when {
                 data.isParentLoggedIn() -> getAuthorizedChildren()
-                data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                data.isChildLoggedIn() && data.isAuthorized -> {
+                    isChildLoginRequired.value = false
+                    getChallengeQuestions()
+                }
                 data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
                     true
             }
@@ -255,13 +259,16 @@ class ChallengeViewModel @Inject constructor(
             startLoading()
             when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
-                    if (result.data.isEmpty())
-                        hasUnverifiedChild.value = true
-                    else
-                        isChildLoginRequired.value = true
+                    isChildLoginRequired.value = true
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    if (result.error == Error.EmptyResult)
+                        hasUnverifiedChild.value = true
+                    else
+                        handleError(result.error)
+                }
+
             }
             stopLoading()
         }
@@ -306,10 +313,11 @@ class ChallengeViewModel @Inject constructor(
 
             when (val result = registerAnswerUseCase(answerData)) {
                 is Result.Success -> {
-                    backToTheLastState()
+                    isSubmitAnswerSuccessful.value = true
                     hasUserParticipatedInChallenge(true)
                     messageEvent.postValue(MessageEvent(textRes = R.string.challenge_submit_answer_success_text))
                     clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_SUCCESSFULLY)
+                    backToTheLastState()
                 }
 
                 is Result.Error -> {

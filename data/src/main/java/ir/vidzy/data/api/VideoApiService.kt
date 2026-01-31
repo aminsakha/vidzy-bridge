@@ -1,9 +1,17 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.*
+import ir.vidzy.data.model.response.ActivityInfoResponseDto
+import ir.vidzy.data.model.response.FilmBannerItemResponseDto
+import ir.vidzy.data.model.response.HomePageItemResponseDto
+import ir.vidzy.data.model.response.StreamItemResponseDto
+import ir.vidzy.data.model.response.VideoItemResponseDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.*
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface VideoApiService {
 
@@ -154,14 +162,6 @@ interface VideoApiService {
         @Query("size") pageSize: Int = 50,
         @Query("tags") tags: List<String>
     ): GenericResponse<VideoItemResponseDto>
-
-    @GET("api/product/getAllProducts")
-    suspend fun getTagDataList(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int = 50,
-        @Query("tags") tags: List<String>
-    ): GenericResponse<VideoItem>
-
 
     @GET("api/content/getFilmBanners")
     suspend fun getFilmsBanners(): GenericResponse<FilmBannerItemResponseDto>

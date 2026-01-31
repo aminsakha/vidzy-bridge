@@ -75,30 +75,39 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
                 onWriteAnswer = { answer, id ->
                     userSelectedAnswers.removeAll { it.second == id }
                     if (answer.isNotEmpty()) userSelectedAnswers.add(Pair(answer, id))
-                    enableSubmitAnswerButton(questions.size)
+                    enableSubmitAnswerButton()
                 },
                 onItemSelect = { answer, id ->
                     userSelectedAnswers.removeAll { it.second == id }
                     userSelectedAnswers.add(Pair(answer, id))
-                    enableSubmitAnswerButton(questions.size)
+                    enableSubmitAnswerButton()
                 },
                 onItemsSelect = { answer, id ->
                     userSelectedAnswers.add(Pair(answer, id))
-                    enableSubmitAnswerButton(questions.size)
+                    enableSubmitAnswerButton()
                 },
                 onRemoveItem = { id ->
                     userSelectedAnswers.removeAll { it.first == id }
-                    enableSubmitAnswerButton(questions.size)
+                    enableSubmitAnswerButton()
                 }
             )
             layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
             adapter = answerAdapter
         }
 
-    private fun enableSubmitAnswerButton(questionListSize: Int) = with(binding.btnSubmitAnswer) {
-        if (userSelectedAnswers.size >= questionListSize)
+    private fun enableSubmitAnswerButton() = with(binding.btnSubmitAnswer) {
+        val questions = challengeQuestionsList?.value.orEmpty()
+
+        val answeredQuestionIds = userSelectedAnswers
+            .map { it.second }   // questionId
+            .toSet()
+
+        if (questions.isNotEmpty() &&
+            questions.all { it.id in answeredQuestionIds }
+        ) {
             enableButton()
-        else
+        } else {
             disableButton()
+        }
     }
 }

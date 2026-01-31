@@ -30,7 +30,7 @@ class ChallengeTabViewModel @Inject constructor(
     private val _challengeBanner = MutableStateFlow<String?>(null)
     val challengeBanner = _challengeBanner.asStateFlow()
 
-    init {
+    fun onLaunch() {
         getChallengeBanner()
         getAllChallenges()
     }
