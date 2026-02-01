@@ -1,7 +1,6 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
-import android.R.attr.duration
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -361,7 +360,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun showStopDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialog(
+        DialogManager.showConfirmationDialogNewDesign(
             context = this,
             message = getString(R.string.single_activity_is_paused_description),
             onPositive = {
@@ -370,7 +369,8 @@ class StoryDetailsActivity : BaseActivity() {
             },
             onNegative = {
 
-            }, closeDialogWhenClickOutside = false, viewModel.isNightMode()
+            }, closeDialogWhenClickOutside = false,
+            nightMode = viewModel.isNightMode()
         )
     }
 

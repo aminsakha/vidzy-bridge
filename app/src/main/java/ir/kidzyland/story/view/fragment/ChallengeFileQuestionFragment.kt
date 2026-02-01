@@ -24,9 +24,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.linc.audiowaveform.AudioWaveform
-import com.linc.audiowaveform.model.AmplitudeType
-import com.linc.audiowaveform.model.WaveformAlignment
+import ir.kidzygame.audiowaveform.AudioWaveform
+import ir.kidzygame.audiowaveform.model.AmplitudeType
+import ir.kidzygame.audiowaveform.model.WaveformAlignment
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeFileQuestionBinding
 import ir.kidzyland.story.model.ChallengeQuestionModel

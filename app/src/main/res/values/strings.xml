@@ -8,6 +8,7 @@
     <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
     <string name="retry">تلاش مجدد</string>
     <string name="button_confirm_text">بله</string>
+    <string name="button_ok_text">باشه</string>
     <string name="button_cancel_text">خیر</string>
     <string name="button_login_text">وارد شدن</string>
     <string name="button_not_now_text">فعلا نه</string>

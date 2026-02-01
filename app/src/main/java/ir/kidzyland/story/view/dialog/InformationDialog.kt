@@ -9,15 +9,13 @@ import androidx.annotation.StringRes
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.DialogBaseBinding
-import ir.kidzyland.story.databinding.DialogConfirmationBinding
+import ir.kidzyland.story.databinding.DialogConfirmationNewDesignBinding
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.show
 
 class InformationDialog : BaseDialog() {
 
-    private lateinit var binding: DialogConfirmationBinding
-    private lateinit var baseBinding: DialogBaseBinding
+    private lateinit var binding: DialogConfirmationNewDesignBinding
     private lateinit var message: String
     private lateinit var onPositive: () -> Unit
     private var onDismiss: (() -> Unit)? = null
@@ -31,7 +29,7 @@ class InformationDialog : BaseDialog() {
     fun setValues(
         @StringRes titleRes: Int? = null,
         message: String,
-        @StringRes positiveButtonTextRes: Int? = R.string.button_confirm_text,
+        @StringRes positiveButtonTextRes: Int? = R.string.button_ok_text,
         onDismiss: (() -> Unit)?,
         onPositive: () -> Unit,
     ): InformationDialog {
@@ -48,8 +46,7 @@ class InformationDialog : BaseDialog() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        binding = DialogConfirmationBinding.inflate(inflater, container, false)
-        baseBinding = binding.baseDialog
+        binding = DialogConfirmationNewDesignBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -59,7 +56,7 @@ class InformationDialog : BaseDialog() {
         //set values
         binding.dialogDescription.text = message
 
-        baseBinding.btnNegative.gone()
+        binding.btnNegative.gone()
 
         binding.dialogParent.let {
             it.postDelayed({
@@ -67,7 +64,7 @@ class InformationDialog : BaseDialog() {
             }, 500)
         }
         positiveButtonTextRes?.let {
-            binding.baseDialog.btnPositive.text = getString(it)
+            binding.btnPositiveText.text = getString(it)
         }
 
         titleRes?.let {
@@ -78,7 +75,7 @@ class InformationDialog : BaseDialog() {
         }
 
         //click listeners
-        baseBinding.btnPositive.setOnClickListener {
+        binding.btnPositive.setOnClickListener {
             onPositive()
             dismiss()
         }
