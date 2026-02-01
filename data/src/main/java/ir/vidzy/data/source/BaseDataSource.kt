@@ -2,8 +2,8 @@ package ir.vidzy.data.source
 
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
-import ir.vidzy.data.model.response.adapter.GenericResponse
 import ir.vidzy.data.model.response.adapter.NetworkResponse
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
@@ -15,6 +15,11 @@ open class BaseDataSource {
      */
     @Inject
     lateinit var authApiService: AuthApiService
+
+    @Inject
+    lateinit var preferences: VidzyPreferences
+
+    fun userNotLoggedIn() = !preferences.isUserLoggedIn()
 
     private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponseDto> {
         return when (val response = authApiService.refreshToken(parentRefreshToken)) {
@@ -37,18 +42,14 @@ open class BaseDataSource {
         }
     }
 
-    suspend fun getParentTokenData(parentRefreshToken: String): RefreshTokenResponseDto? =
-        when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
+    suspend fun getParentTokenData(): RefreshTokenResponseDto? {
+        val parentRefreshToken = preferences.parentRefreshToken ?: return null
+        return when (val idTokenResult = getParentIdToken(parentRefreshToken)) {
             is Result.Success -> idTokenResult.data
             is Result.Error -> null
         }
-
-    fun <T : Any> handleError(response: GenericResponse<T>) = when (response) {
-        is NetworkResponse.ApiError -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-        is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-        is NetworkResponse.SuccessWithOutBody -> Result.Error(Error.EmptyResult)
-        else -> Result.Error(Error.Unknown)
     }
+
 
     protected fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
         return if (page - 1 == 0) {

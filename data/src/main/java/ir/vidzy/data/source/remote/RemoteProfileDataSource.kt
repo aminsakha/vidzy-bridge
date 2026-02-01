@@ -41,7 +41,7 @@ class RemoteProfileDataSource @Inject constructor(
 
     suspend fun getAuthorizedChildren(): Result<List<User>> {
         val parentAccessToken =
-            getParentTokenData(vidzyPreferences.parentRefreshToken!!)?.accessToken
+            getParentTokenData()?.accessToken
                 ?: return Result.Error(Error.NotLoggedIn)
 
         return when (val response = profileApiService.getAuthorizedChildren(
