@@ -2,9 +2,7 @@ package ir.kidzyland.data.source.remote
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import ir.kidzyland.data.api.BannerApiService
-import ir.kidzyland.data.api.StoryApiService
-import ir.kidzyland.data.api.TagTreeApiService
+import ir.kidzyland.data.api.*
 import ir.kidzyland.data.mappers.toDomain
 import ir.kidzyland.data.models.response.StoryItem
 import ir.kidzyland.data.models.response.adapter.GenericResponse
@@ -13,11 +11,7 @@ import ir.kidzyland.data.source.paging.AllStoriesPagingSource
 import ir.kidzyland.data.source.paging.SearchedStoriesPagingSource
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.HLSItem
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.*
 import javax.inject.Inject
 
 class RemoteStoryDataSource @Inject constructor(
@@ -251,4 +245,31 @@ class RemoteStoryDataSource @Inject constructor(
         }
     }
 
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
+        return when (val response = storyApiService.sendListenTime(entityId, listenTimeSeconds)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(true)
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
 }

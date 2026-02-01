@@ -2,11 +2,7 @@ package ir.kidzyland.domain.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.HLSItem
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.*
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -22,6 +18,8 @@ interface IStoryRepository {
     suspend fun registerStoryHLS(entityId: Long): Result<HLSItem>
 
     suspend fun getSuggestedStories(storyId: Long): Result<List<SingleStory>>
+
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean>
 
     suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>>
 
