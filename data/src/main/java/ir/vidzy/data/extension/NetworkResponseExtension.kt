@@ -82,6 +82,28 @@ suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<DTO, ResponseError
         else -> handleError(this)
     }
 
+suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<DTO, ResponseErrorDto>.mapEntityOrError(
+    getOne: suspend (DTO) -> ENTITY?,
+    mapOne: suspend (ENTITY) -> DOMAIN,
+    nullError: Error = Error.NotFound,
+    onApiError: (code: Int?, body: ResponseErrorDto?, message: String?) -> Error
+): Result<DOMAIN> =
+    when (this) {
+        is NetworkResponse.Success -> {
+            val e = getOne(body) ?: return Result.Error(nullError)
+            Result.Success(mapOne(e))
+        }
+
+        is NetworkResponse.ApiError -> {
+            Result.Error(
+                onApiError(code, body, body?.getErrorMessage())
+            )
+        }
+
+        is NetworkResponse.SuccessWithOutBody -> Result.Error(nullError)
+        else -> handleError(this)
+    }
+
 suspend fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(block: suspend () -> Unit): Result<Unit> =
     when (this) {
         is NetworkResponse.Success,

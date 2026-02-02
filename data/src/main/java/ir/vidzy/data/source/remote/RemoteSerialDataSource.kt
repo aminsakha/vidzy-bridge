@@ -3,8 +3,9 @@ package ir.vidzy.data.source.remote
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.vidzy.data.api.SerialApiService
+import ir.vidzy.data.extension.calculateOffsetFromPageNum
+import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.source.paging.GetAllSerialsPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -12,36 +13,20 @@ import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
-class RemoteSerialDataSource @Inject constructor(
-    private val serialApiService: SerialApiService,
-) {
+class RemoteSerialDataSource @Inject constructor(private val serialApiService: SerialApiService) {
 
     suspend fun getAllSerials(
         page: Int,
         pageSize: Int
-    ): Result<List<Video>> {
-        return when (val response =
-            serialApiService.getAllSerials(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.map { it.toDomain() })
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    ): Result<List<Video>> =
+        serialApiService.getAllSerials(
+            offset = calculateOffsetFromPageNum(page, pageSize),
+            pageSize = pageSize
+        ).mapEntitiesOrError(
+            getList = { it.result },
+            mapItem = { it.toDomain() },
+            emptyError = Error.Unknown
+        )
 
     fun getAllSerialsPaging(pageSize: Int): Pager<Int, Video> = Pager(
         config = PagingConfig(
@@ -54,74 +39,18 @@ class RemoteSerialDataSource @Inject constructor(
 
     suspend fun getSeasonsOfSerialWithEpisodes(
         serialId: Long,
-    ): Result<List<Season>> {
-        return when (val response = serialApiService.getSeasonsOfSerial(serialId)) {
-            is NetworkResponse.Success -> {
-                val results = response.body.result?.map { it.toDomain() }
-                results?.let {
-                    Result.Success(it)
-                } ?: run {
-                    Result.Success(arrayListOf())
-                }
-            }
+    ): Result<List<Season>> =
+        serialApiService.getSeasonsOfSerial(serialId)
+            .mapEntitiesOrError(
+                getList = { if (it.result.isNullOrEmpty()) emptyList() else it.result },
+                mapItem = { it.toDomain() }
+            )
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    private suspend fun getEpisodesOfEachSeason(
-        seasonId: Long
-    ): List<Video>? {
-        return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
-            is NetworkResponse.Success -> {
-                return if (response.body.result.isNullOrEmpty())
-                    null
-                else
-                    response.body.result.map { it.toDomain() }
-            }
-
-            else -> null
-        }
-    }
-
-    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> {
-        return when (val response = serialApiService.getEpisodesOfSeason(seasonId)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
-        return if (page - 1 == 0) {
-            0
-        } else {
-            (page - 1) * pageSize
-        }
-    }
+    suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> =
+        serialApiService.getEpisodesOfSeason(seasonId)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() },
+                emptyError = Error.NotFound
+            )
 }

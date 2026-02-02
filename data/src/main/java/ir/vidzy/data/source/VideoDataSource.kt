@@ -2,11 +2,13 @@ package ir.vidzy.data.source
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.extension.calculateOffsetFromPageNum
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapSuccessOrError
+import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.source.paging.GetAllFilmPagingSource
 import ir.vidzy.data.source.paging.GetRelatedVideosPagingSource
 import ir.vidzy.data.source.paging.GetVideoListByTagPagingSource
@@ -21,37 +23,18 @@ import java.net.HttpURLConnection
 import javax.inject.Inject
 
 class VideoDataSource @Inject constructor(
-    private val videoApiService: VideoApiService,
-    private val vidzyPreferences: VidzyPreferences,
-) {
+    private val videoApiService: VideoApiService
+) : BaseDataSource() {
 
-    fun isUserLogin() = vidzyPreferences.isUserLoggedIn()
+    fun getDefaultQuality(): String = preferences.defaultVideoQuality
 
-    fun getDefaultQuality(): String = vidzyPreferences.defaultVideoQuality
-
-    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
-        return when (val response =
-            videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page))) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> =
+        videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page))
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() },
+                emptyError = Error.Unknown
+            )
 
     fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Pager<Int, Video> = Pager(
         config = PagingConfig(
@@ -67,51 +50,21 @@ class VideoDataSource @Inject constructor(
         }
     )
 
-    suspend fun getVideo(videoId: Long): Result<Video> {
-        return when (val response = videoApiService.getVideoHash(videoId)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    return Result.Success(it.toDomain())
-                }
-                Result.Error(Error.Unknown)
-            }
+    suspend fun getVideo(videoId: Long): Result<Video> =
+        videoApiService.getVideoHash(videoId)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it.toDomain() },
+                nullError = Error.Unknown
+            )
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun getNextVideo(videoId: Long): Result<Video> {
-        return when (val response = videoApiService.getNextVideo(videoId)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    return Result.Success(it.toDomain())
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getNextVideo(videoId: Long): Result<Video> =
+        videoApiService.getNextVideo(videoId)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it.toDomain() },
+                nullError = Error.Unknown
+            )
 
     suspend fun createPlayedEvent(entityId: Long, postId: Long) {
         videoApiService.createPlayEvent(entityId, postId)
@@ -120,31 +73,13 @@ class VideoDataSource @Inject constructor(
     /**
      * Get the home page's data (banners and videos)
      */
-    suspend fun getHomePageData(page: Int): Result<List<HomeSection>> {
-        return when (val response =
-            videoApiService.getHomePageData(calculateOffsetFromPageNum(page))) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { listItem ->
-                    if (listItem.isNotEmpty()) {
-                        return Result.Success(listItem.map { it.toDomain() })
-                    }
-                }
-                return Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getHomePageData(page: Int): Result<List<HomeSection>> =
+        videoApiService.getHomePageData(calculateOffsetFromPageNum(page))
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() },
+                emptyError = Error.NotFound
+            )
 
     /**
      * Stream
@@ -152,140 +87,70 @@ class VideoDataSource @Inject constructor(
     suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String,
-    ): Result<Stream> {
-
-        if (!isUserLogin())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response =
-            videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { item ->
-                    val userToken = vidzyPreferences.userToken
-                    userToken?.let {
-                        Result.Success(
-                            item.toDomain(
-                                it,
-                                vidzyPreferences.defaultVideoQuality
-                            )
+    ): Result<Stream> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)
+                .mapEntityOrError(
+                    getOne = { it.singleResult },
+                    mapOne = {
+                        it.toDomain(
+                            userToken = preferences.userToken ?: "",
+                            defaultQuality = preferences.defaultVideoQuality
                         )
-                    } ?: kotlin.run {
-                        Result.Error(Error.Unknown)
-                    }
-                } ?: run { Result.Error(Error.Unknown) }
-            }
-
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    427 -> Result.Error(Error.FinishedMovieFreemium)
-                    428 -> Result.Error(Error.FinishedEpisodeFreemium)
-                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
+                    },
+                    onApiError = { code, body, message ->
+                        when (code) {
+                            HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
+                            HttpURLConnection.HTTP_NOT_FOUND -> Error.NotFound
+                            427 -> Error.FinishedMovieFreemium
+                            428 -> Error.FinishedEpisodeFreemium
+                            else -> Error.ServerError(message)
+                        }
+                    },
+                    nullError = Error.Unknown
+                )
         }
-    }
-
-
-    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int = 50): Int {
-        return if (page - 1 == 0) {
-            0
-        } else {
-            (page - 1) * pageSize
-        }
-    }
 
     /**
      * Download
      */
 
-    suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response =
-            videoApiService.downloadRequest(entityId, marketType)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { item ->
-                    return vidzyPreferences.userToken?.let {
-                        Result.Success(item)
-                    } ?: kotlin.run {
-                        Result.Error(Error.NotLoggedIn)
-                    }
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                when (response.code) {
-                    HttpURLConnection.HTTP_FORBIDDEN -> Result.Error(Error.AccessDenied)
-                    HttpURLConnection.HTTP_NOT_FOUND -> Result.Error(Error.NotFound)
-                    else -> Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-                }
-            }
-
-            is NetworkResponse.NetworkError -> Result.Error(Error.Internet)
-            else -> Result.Error(Error.Unknown)
+    suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.downloadRequest(entityId, marketType)
+                .mapEntityOrError(
+                    getOne = { it.singleResult },
+                    mapOne = { it },
+                    onApiError = { code, body, message ->
+                        when (code) {
+                            HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
+                            HttpURLConnection.HTTP_NOT_FOUND -> Error.NotFound
+                            else -> Error.ServerError(message)
+                        }
+                    },
+                    nullError = Error.Unknown
+                )
         }
-    }
 
     suspend fun publishDownloadEvent(entityId: Long) {
-        return when (val result = videoApiService.publishDownloadEvent(entityId)) {
-            is NetworkResponse.Success -> {
-                Logger.d(
-                    "newD",
-                    "publishDownloadEvent success"
-                )
-            }
-
-            else -> {
-                Logger.d(
-                    "newD",
-                    "publishDownloadEvent failed"
-                )
-            }
-        }
+        videoApiService.publishDownloadEvent(entityId)
+            .mapSuccessOrError()
     }
-
 
     /**
      * Films
      */
 
-    suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>> {
-        return when (val response =
-            videoApiService.getAllFilms(
-                filmName,
-                calculateOffsetFromPageNum(page, pageSize),
-                pageSize
-            )) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { list ->
-                    Result.Success(list.map { item ->
-                        item.toDomain()
-                    })
-                } ?: kotlin.run {
-                    Result.Error(Error.NotFound)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>> =
+        videoApiService.getAllFilms(
+            filmName,
+            calculateOffsetFromPageNum(page, pageSize),
+            pageSize
+        ).mapEntitiesOrError(
+            getList = { it.result },
+            mapItem = { it.toDomain() },
+            emptyError = Error.NotFound
+        )
 
     fun getAllFilmsPaging(pageSize: Int): Pager<Int, Video> = Pager(
         config = PagingConfig(
@@ -296,90 +161,41 @@ class VideoDataSource @Inject constructor(
         pagingSourceFactory = { GetAllFilmPagingSource(videoApiService) }
     )
 
-    suspend fun getFilmsBanners(): Result<List<Banner>> {
-        return when (val response = videoApiService.getFilmsBanners()) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    Result.Success(response.body.result.map { item -> item.toDomain() })
-                } ?: kotlin.run {
-                    Result.Error(Error.NotFound)
-                }
-            }
+    suspend fun getFilmsBanners(): Result<List<Banner>> =
+        videoApiService.getFilmsBanners()
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() },
+                emptyError = Error.NotFound
+            )
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    fun getAllowedWatchTimeFilm() = vidzyPreferences.allowedWatchTimeFilm
+    fun getAllowedWatchTimeFilm() = preferences.allowedWatchTimeFilm
 
     fun getFilmWatchTimeInterval() =
-        vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
+        preferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
 
     suspend fun saveWatchTime(
         entityId: Long,
         watchTime: Long,
         marketType: String
-    ): Result<Boolean> {
-        return when (val response =
-            videoApiService.saveWatchTime(
-                entityId, watchTime, marketType
-            )) {
-            is NetworkResponse.Success -> {
-                Result.Success(response.body.singleResult!!)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
+    ): Result<Boolean> =
+        videoApiService.saveWatchTime(entityId, watchTime, marketType)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it }
+            )
 
     /**
      * activity info
      */
 
-    suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> {
-        return when (val response = videoApiService.getUserActivityInfo(entityId)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    Result.Success(it.toDomain())
-                } ?: kotlin.run {
-                    Result.Error(Error.NotFound)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
+        videoApiService.getUserActivityInfo(entityId)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it.toDomain() },
+                nullError = Error.NotFound
+            )
 
     /** like */
     suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit> {
@@ -389,54 +205,15 @@ class VideoDataSource @Inject constructor(
             likeProduct(postId)
     }
 
-    private suspend fun likeProduct(postId: Long): Result<Unit> {
-        if (!isUserLogin())
-            return Result.Error(Error.NotLoggedIn)
-
-        when (val response = videoApiService.likeProduct(postId)) {
-            is NetworkResponse.Success -> {
-                return Result.Success(Unit)
-            }
-
-            is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                return Result.Error(Error.Internet)
-            }
-
-            else -> {
-                return Result.Error(Error.Unknown)
-            }
+    private suspend fun likeProduct(postId: Long): Result<Unit> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.likeProduct(postId).mapSuccessOrError()
         }
-    }
 
-    private suspend fun removeLikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        if (!isUserLogin())
-            return Result.Error(Error.NotLoggedIn)
-
-        when (val response = videoApiService.removeLikeProduct(postId)) {
-            is NetworkResponse.Success -> {
-                return Result.Success(Unit)
-            }
-
-            is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                return Result.Error(Error.Internet)
-            }
-
-            else -> {
-                return Result.Error(Error.Unknown)
-            }
+    private suspend fun removeLikeProduct(postId: Long): Result<Unit> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.removeLikeProduct(postId).mapSuccessOrError()
         }
-    }
-
 
     /** dislike */
     suspend fun dislikeProductToggleAction(postId: Long, isDisliked: Boolean): Result<Unit> {
@@ -446,91 +223,30 @@ class VideoDataSource @Inject constructor(
             dislikeProduct(postId)
     }
 
-    private suspend fun dislikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        if (!isUserLogin())
-            return Result.Error(Error.NotLoggedIn)
-
-        when (val response = videoApiService.dislikeProduct(postId)) {
-            is NetworkResponse.Success -> {
-
-                return Result.Success(Unit)
-            }
-
-            is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                return Result.Error(Error.Internet)
-            }
-
-            else -> {
-                return Result.Error(Error.Unknown)
-            }
+    private suspend fun dislikeProduct(postId: Long): Result<Unit> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.dislikeProduct(postId).mapSuccessOrError()
         }
-    }
 
-
-    private suspend fun removeDislikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        if (!isUserLogin())
-            return Result.Error(Error.NotLoggedIn)
-
-        when (val response = videoApiService.removeDislikeProduct(postId)) {
-            is NetworkResponse.Success -> {
-                return Result.Success(Unit)
-            }
-
-            is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                return Result.Error(Error.Internet)
-            }
-
-            else -> {
-                return Result.Error(Error.Unknown)
-            }
+    private suspend fun removeDislikeProduct(postId: Long): Result<Unit> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.removeDislikeProduct(postId).mapSuccessOrError()
         }
-    }
-
 
     suspend fun getVideoListByTag(
         tags: List<String>,
         page: Int,
         pageSize: Int = 50
-    ): Result<List<Video>> {
-        return when (val response = videoApiService.getTagDataList(
+    ): Result<List<Video>> =
+        videoApiService.getTagDataList(
             calculateOffsetFromPageNum(page, pageSize),
             pageSize,
             tags
-        )) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let { items ->
-                    if (items.isNotEmpty()) {
-                        return Result.Success(items.map { it.toDomain() })
-                    }
-                }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+        ).mapEntitiesOrError(
+            getList = { it.result },
+            mapItem = { it.toDomain() },
+            emptyError = Error.NotFound
+        )
 
     fun getVideoListByTagPaging(
         tags: List<String>,
@@ -545,30 +261,14 @@ class VideoDataSource @Inject constructor(
             pagingSourceFactory = { GetVideoListByTagPagingSource(videoApiService, tags) }
         )
 
-    suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> {
-        if (!isUserLogin())
-            return Result.Error(Error.NotLoggedIn)
-
-        when (val response = videoApiService.userCanWatch(entityId, flavor)) {
-            is NetworkResponse.Success -> {
-                val singleResult =
-                    response.body.singleResult ?: return Result.Error(Error.Unknown)
-                return Result.Success(singleResult)
-            }
-
-            is NetworkResponse.ApiError -> {
-                return Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                return Result.Error(Error.Internet)
-            }
-
-            else -> {
-                return Result.Error(Error.Unknown)
-            }
+    suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.userCanWatch(entityId, flavor)
+                .mapEntityOrError(
+                    getOne = { it.singleResult },
+                    mapOne = { it },
+                    nullError = Error.Unknown
+                )
         }
-    }
-
 
 }
