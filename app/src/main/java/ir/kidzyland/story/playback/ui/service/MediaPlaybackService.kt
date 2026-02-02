@@ -15,6 +15,9 @@ import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
 import ir.kidzyland.story.playback.data.AuthHttpDataSourceFactory
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -32,7 +35,8 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var currentStatsListener: PlaybackStatsListener? = null
     private var currentStoryId: Long? = null
-    private var sendListenTimeJob: Job? = null
+    private val sentSecondsByStoryId = ConcurrentHashMap<Long, Int>()
+    private val storySendMutexes = ConcurrentHashMap<Long, Mutex>()
 
     @Inject
     lateinit var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
@@ -83,18 +87,24 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         player.addListener(
             object : Player.Listener {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-                    initializePlaybackStats(mediaItem)
+                    val newStoryId = extractStoryId(mediaItem)
+                    if (newStoryId != currentStoryId) {
+                        sendListenTimeIfNeeded(
+                            currentStoryId,
+                            getListenTimeSeconds(currentStatsListener),
+                        )
+                        initializePlaybackStats(mediaItem, newStoryId)
+                    } else if (currentStatsListener == null) {
+                        initializePlaybackStats(mediaItem, newStoryId)
+                    }
                 }
 
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_ENDED) {
-                        sendListenTime()
-                    }
-                }
-
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (!isPlaying && player.playbackState == Player.STATE_READY) {
-                        sendListenTime()
+                        sendListenTimeIfNeeded(
+                            currentStoryId,
+                            getListenTimeSeconds(currentStatsListener),
+                        )
                     }
                 }
             }
@@ -118,13 +128,19 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        sendListenTime()
+        sendListenTimeIfNeeded(
+            currentStoryId,
+            getListenTimeSeconds(currentStatsListener),
+        )
         pauseAllPlayersAndStopSelf()
     }
 
-    private fun initializePlaybackStats(mediaItem: MediaItem?) {
+    private fun initializePlaybackStats(
+        mediaItem: MediaItem?,
+        storyId: Long? = extractStoryId(mediaItem),
+    ) {
         currentStatsListener?.let { player.removeAnalyticsListener(it) }
-        currentStoryId = extractStoryId(mediaItem)
+        currentStoryId = storyId
         if (currentStoryId == null) {
             currentStatsListener = null
             return
@@ -139,36 +155,46 @@ abstract class MediaPlaybackService : MediaLibraryService() {
         } ?: mediaItem?.mediaId?.toLongOrNull()
     }
 
-    private fun sendListenTime() {
-        if (sendListenTimeJob?.isActive == true) {
+
+    private fun sendListenTimeIfNeeded(storyId: Long?, listenTimeSeconds: Int?) {
+
+        val resolvedStoryId = storyId ?: return
+        if (resolvedStoryId <= 0L) {
             return
         }
-        val listenTimeSeconds = getListenTimeSeconds()
-        if (listenTimeSeconds == null)
-            return
 
-        val storyId = currentStoryId
-        if (storyId == null)
+        if (listenTimeSeconds == null || listenTimeSeconds <= 0) {
             return
+        }
 
-        if (storyId <= 0L)
-            return
-
-        if (listenTimeSeconds <= 0)
-
-            return
-        sendListenTimeJob = serviceScope.launch {
-            runCatching {
-                mediaPlayBackRepositoryUseCase.sendListenTime(storyId, listenTimeSeconds)
-            }.onSuccess {
-            }.onFailure { error ->
+        serviceScope.launch {
+            val storyMutex = storySendMutexes[resolvedStoryId] ?: run {
+                val newMutex = Mutex()
+                val existingMutex = storySendMutexes.putIfAbsent(resolvedStoryId, newMutex)
+                existingMutex ?: newMutex
             }
-            sendListenTimeJob = null
+            storyMutex.withLock {
+                val hasSentBefore = sentSecondsByStoryId.containsKey(resolvedStoryId)
+                val previouslySentSeconds =
+                    if (hasSentBefore) sentSecondsByStoryId[resolvedStoryId] ?: 0 else 0
+                if (listenTimeSeconds <= previouslySentSeconds) {
+                    return@withLock
+                }
+                val deltaSeconds = listenTimeSeconds - previouslySentSeconds
+                if (deltaSeconds <= 0) {
+                    return@withLock
+                }
+                runCatching {
+                    mediaPlayBackRepositoryUseCase.sendListenTime(resolvedStoryId, deltaSeconds)
+                }.onSuccess {
+                    sentSecondsByStoryId[resolvedStoryId] = previouslySentSeconds + deltaSeconds
+                }.onFailure {}
+            }
         }
     }
 
-    private fun getListenTimeSeconds(): Int? {
-        val stats = currentStatsListener?.combinedPlaybackStats ?: return null
+    private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
+        val stats = statsListener?.combinedPlaybackStats ?: return null
         val seconds = TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs)
         return seconds.toInt()
     }
