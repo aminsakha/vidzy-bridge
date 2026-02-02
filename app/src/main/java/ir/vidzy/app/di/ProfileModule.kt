@@ -16,12 +16,10 @@ class ProfileModule {
 
     @Provides
     fun provideRemoteProfileDataSource(
-        vidzyPreferences: VidzyPreferences,
         cachedProfileDataSource: CachedProfileDataSource,
         profileApiService: ProfileApiService
     ): RemoteProfileDataSource =
         RemoteProfileDataSource(
-            vidzyPreferences,
             cachedProfileDataSource,
             profileApiService
         )

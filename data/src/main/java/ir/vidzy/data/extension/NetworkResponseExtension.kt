@@ -69,7 +69,7 @@ fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<DTO, ResponseErrorDto>.mapLa
 
 suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<DTO, ResponseErrorDto>.mapEntityOrError(
     getOne: suspend (DTO) -> ENTITY?,
-    mapOne: (ENTITY) -> DOMAIN,
+    mapOne: suspend (ENTITY) -> DOMAIN,
     nullError: Error = Error.NotFound,
 ): Result<DOMAIN> =
     when (this) {
