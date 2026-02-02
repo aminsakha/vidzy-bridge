@@ -285,7 +285,7 @@ class ChallengeViewModel @Inject constructor(
                 is Result.Success -> {
                     val data = result.data.map { it.toPresentation() }
                     challengeQuestions.value = data
-                    singleChallengeQuestions.value = data.firstOrNull()
+                    data.firstOrNull()?.let { singleChallengeQuestions.value = it }
                     questionNum.value = 0
                     answers.clear()
 
