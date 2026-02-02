@@ -5,14 +5,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import androidx.media3.common.C
-import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.models.DownloadState
 import ir.kidzyland.story.R
@@ -22,11 +21,9 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.DownloadViewModel
@@ -135,10 +132,12 @@ class DownloadActivity : BaseActivity() {
             } else
                 binding.btnScrollDown.gone()
 
-            binding.downloadsList.adapter?.let {
-                (it as GridDownloadedStoriesAdapter).updateDownloadListItems(
-                    stories
-                )
+            crossFadeDownloadsList {
+                binding.downloadsList.adapter?.let {
+                    (it as GridDownloadedStoriesAdapter).updateDownloadListItems(
+                        stories
+                    )
+                }
             }
         }
 
@@ -176,6 +175,22 @@ class DownloadActivity : BaseActivity() {
                 updateRecyclerAdapter(it, percent.toInt())
             }
         }
+    }
+
+    private fun crossFadeDownloadsList(updateAction: () -> Unit) {
+        val list = binding.downloadsList
+        list.animate().cancel()
+        list.animate()
+            .alpha(0f)
+            .setDuration(120)
+            .withEndAction {
+                updateAction()
+                list.animate()
+                    .alpha(1f)
+                    .setDuration(120)
+                    .start()
+            }
+            .start()
     }
 
     private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {

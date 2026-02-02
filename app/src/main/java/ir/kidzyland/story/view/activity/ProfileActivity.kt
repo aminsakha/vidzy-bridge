@@ -9,35 +9,23 @@ import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import androidx.media3.common.C
-import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.downloader.DownloadMetadata
-import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
-import ir.kidzyland.story.view.adapter.ProfileGridFavListAdapter
-import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
+import ir.kidzyland.story.view.adapter.*
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.UiState
-import ir.kidzyland.story.view.utils.extension.fade
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadAvatar
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.toEditable
+import ir.kidzyland.story.view.utils.*
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.ProfileViewModel
@@ -674,28 +662,30 @@ class ProfileActivity : BaseActivity() {
             initDownloadsRecyclerView()
         }
 
-        downloadsRecyclerView.adapter?.let {
-            (it as ProfileDownloadedStoriesAdapter).replaceItems(stories)
-        } ?: run {
-            downloadsRecyclerView.adapter =
-                ProfileDownloadedStoriesAdapter(
-                    objects = stories, onClick = { story ->
-                        StoryDetailsActivity.showStory(
-                            this@ProfileActivity,
-                            story,
-                            storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
-                            submitted = story.submitted
-                        )
-                    }, onDeleteClicked = { story ->
-                        showDeleteConfirmationDialog(story)
-                    },
-                    onPauseDownloadClicked = { story ->
-                        pauseDownloadingStory(story)
-                    },
-                    onResumeDownloadClicked = { story ->
-                        resumePausedStory(story)
-                    }, totalSlots = rowItemCount
-                )
+        crossFadeDownloadsList {
+            downloadsRecyclerView.adapter?.let {
+                (it as ProfileDownloadedStoriesAdapter).replaceItems(stories)
+            } ?: run {
+                downloadsRecyclerView.adapter =
+                    ProfileDownloadedStoriesAdapter(
+                        objects = stories, onClick = { story ->
+                            StoryDetailsActivity.showStory(
+                                this@ProfileActivity,
+                                story,
+                                storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
+                                submitted = story.submitted
+                            )
+                        }, onDeleteClicked = { story ->
+                            showDeleteConfirmationDialog(story)
+                        },
+                        onPauseDownloadClicked = { story ->
+                            pauseDownloadingStory(story)
+                        },
+                        onResumeDownloadClicked = { story ->
+                            resumePausedStory(story)
+                        }, totalSlots = rowItemCount
+                    )
+            }
         }
 
     }
@@ -708,6 +698,22 @@ class ProfileActivity : BaseActivity() {
             supportsChangeAnimations = false
         }
         downloadsRecyclerView.setHasFixedSize(true)
+    }
+
+    private fun crossFadeDownloadsList(updateAction: () -> Unit) {
+        val list = binding.downloadsRecyclerView
+        list.animate().cancel()
+        list.animate()
+            .alpha(0f)
+            .setDuration(120)
+            .withEndAction {
+                updateAction()
+                list.animate()
+                    .alpha(1f)
+                    .setDuration(120)
+                    .start()
+            }
+            .start()
     }
 
     private fun showEmptyDownloadsState() = with(binding) {

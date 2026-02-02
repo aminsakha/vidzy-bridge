@@ -181,7 +181,7 @@
     <string name="activity_single_already_download">این قصه رو قبلا دانلود کردی!</string>
     <string name="activity_download_remove_impossible">این قصه در حال دانلوده، اول متوقفش کن!</string>
     <string name="activity_download_remove_story">"میخوای این قصه رو پاک کنی ؟ "</string>
-    <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده (%2$s)</string>
+    <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده</string>
     <string name="foreground_download_kb_s">" KB/s‬"</string>
     <string name="foreground_download_ltr_embed">&#x202A;</string>
 

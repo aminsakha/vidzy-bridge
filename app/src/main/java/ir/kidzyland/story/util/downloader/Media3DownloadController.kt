@@ -1,36 +1,21 @@
 package ir.kidzyland.story.util.downloader
 
 import android.content.Context
+import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.exoplayer.offline.Download
-import androidx.media3.exoplayer.offline.DefaultDownloadIndex
-import androidx.media3.exoplayer.offline.DownloadCursor
-import androidx.media3.exoplayer.offline.DownloadManager
-import androidx.media3.exoplayer.offline.DownloadRequest
-import androidx.media3.exoplayer.offline.DownloadService
+import androidx.media3.exoplayer.offline.*
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NotificationModel
-import ir.kidzyland.story.model.NotificationType
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.view.widget.Toaster
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import java.io.File
 import java.util.Collections
 import javax.inject.Inject
@@ -40,7 +25,7 @@ import javax.inject.Singleton
 @Singleton
 class Media3DownloadController @Inject constructor(
     @ApplicationContext private val context: Context,
-    downloadManager: DownloadManager,
+    private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
     private val notificationManager: NotificationManager,
@@ -51,6 +36,7 @@ class Media3DownloadController @Inject constructor(
         private const val STOP_REASON_USER_PAUSED = 1
         private const val FORBIDDEN_CODE = 403
         private const val MAX_ERROR_RETRY = 1
+        private const val PROGRESS_POLL_INTERVAL_MS = 1000L
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -61,6 +47,8 @@ class Media3DownloadController @Inject constructor(
     private val _downloadUpdates = MutableSharedFlow<Download>(extraBufferCapacity = 64)
     override val downloadUpdates: Flow<Download> = _downloadUpdates.asSharedFlow()
 
+    private var progressPollingJob: kotlinx.coroutines.Job? = null
+
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
     private val notifiedCompleted = Collections.synchronizedSet(mutableSetOf<String>())
     private val notifiedFailed = Collections.synchronizedSet(mutableSetOf<String>())
@@ -68,6 +56,7 @@ class Media3DownloadController @Inject constructor(
     init {
         downloadManager.addListener(this)
         scope.launch { refreshDownloads() }
+        updateProgressPolling()
     }
 
     override suspend fun refreshDownloads() {
@@ -162,6 +151,7 @@ class Media3DownloadController @Inject constructor(
     ) {
         _downloadUpdates.tryEmit(download)
         refreshDownloadsAsync()
+        updateProgressPolling()
 
         when (download.state) {
             Download.STATE_COMPLETED -> {
@@ -180,10 +170,52 @@ class Media3DownloadController @Inject constructor(
 
     override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) {
         refreshDownloadsAsync()
+        updateProgressPolling()
+    }
+
+    override fun onIdle(downloadManager: DownloadManager) {
+        updateProgressPolling()
     }
 
     private fun refreshDownloadsAsync() {
         scope.launch { refreshDownloads() }
+    }
+
+    private fun updateProgressPolling() {
+        val hasActiveDownloads = downloadManager.currentDownloads.any { download ->
+            download.state == Download.STATE_DOWNLOADING ||
+                download.state == Download.STATE_QUEUED ||
+                download.state == Download.STATE_RESTARTING
+        }
+
+        if (hasActiveDownloads) {
+            startProgressPolling()
+        } else {
+            stopProgressPolling()
+        }
+    }
+
+    private fun startProgressPolling() {
+        if (progressPollingJob?.isActive == true) return
+        progressPollingJob = scope.launch(Dispatchers.Main) {
+            while (isActive) {
+                val currentDownloads = downloadManager.currentDownloads.toList()
+                currentDownloads.forEach { _downloadUpdates.tryEmit(it) }
+                if (currentDownloads.none { download ->
+                        download.state == Download.STATE_DOWNLOADING ||
+                            download.state == Download.STATE_QUEUED ||
+                            download.state == Download.STATE_RESTARTING
+                    }) {
+                    break
+                }
+                kotlinx.coroutines.delay(PROGRESS_POLL_INTERVAL_MS)
+            }
+        }
+    }
+
+    private fun stopProgressPolling() {
+        progressPollingJob?.cancel()
+        progressPollingJob = null
     }
 
     private fun enqueueDownload(storyModel: StoryModel, audioHash: String) {
@@ -201,7 +233,7 @@ class Media3DownloadController @Inject constructor(
             submitted = storyModel.submitted
         )
 
-        val request = DownloadRequest.Builder(downloadId, android.net.Uri.parse(downloadUrl))
+        val request = DownloadRequest.Builder(downloadId, downloadUrl.toUri())
             .setData(metadata.toByteArray())
             .build()
 
