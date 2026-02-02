@@ -28,7 +28,5 @@ include(
     ":connectivitymanager",
     ":blurDialog",
     ":PagingRecyclerView",
-    ":fetch2",
-    ":fetch2core",
     ":storyProgress"
 )

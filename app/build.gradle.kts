@@ -122,7 +122,6 @@ dependencies {
     implementation(project(":slider"))
     implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
-    implementation(project(":fetch2"))
     implementation(project(":storyProgress"))
 
     implementation(libs.kotlin.stdlib)
