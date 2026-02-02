@@ -1,6 +1,6 @@
 package ir.kidzyland.story.model.challenge
 
-import ir.kidzyland.domain.models.challenge.FormOption
+import ir.kidzyland.domain.models.challenge.QuestionOption
 import ir.kidzyland.domain.models.challenge.QuestionType
 
 data class FormOptionUiModel(
@@ -9,10 +9,12 @@ data class FormOptionUiModel(
     val title: String,
     val type: QuestionOptionUiModel,
     val order: Int,
-    val config: ConfigUiModel? = null
+    val imageUrl: String? = null,
+    val maxFileSize: Long? = null,
+    val limitFileSize: Boolean? = null,
 )
 
-internal fun FormOption.toPresentation(
+internal fun QuestionOption.toPresentation(
     questionType: QuestionType,
     questionId: Long
 ): FormOptionUiModel =
@@ -29,6 +31,8 @@ internal fun FormOption.toPresentation(
             else -> QuestionOptionUiModel.None
         },
         order = order,
-        config = config?.toPresentation(),
+        imageUrl = imageUrl,
+        maxFileSize = maxFileSize,
+        limitFileSize = limitFileSize,
         questionId = questionId,
     )

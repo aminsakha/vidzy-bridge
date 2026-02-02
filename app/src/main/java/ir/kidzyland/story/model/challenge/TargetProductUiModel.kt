@@ -1,7 +1,7 @@
 package ir.kidzyland.story.model.challenge
 
 import android.os.Parcelable
-import ir.kidzyland.domain.models.challenge.TargetProduct
+import ir.kidzyland.domain.models.challenge.ChallengeStoryDetails
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -11,7 +11,7 @@ data class TargetProductUiModel(
     val imageHash: String?
 ) : Parcelable
 
-internal fun TargetProduct.toPresentation(): TargetProductUiModel = TargetProductUiModel(
+internal fun ChallengeStoryDetails.toPresentation(): TargetProductUiModel = TargetProductUiModel(
     entityId = entityId,
     name = name,
     imageHash = imageHash

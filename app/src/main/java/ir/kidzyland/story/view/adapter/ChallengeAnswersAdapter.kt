@@ -285,7 +285,7 @@ class ChallengeAnswersAdapter(
 
             imgAnswer.apply {
                 loadStoryImage(
-                    imageUrl = item.config?.imageUrl
+                    imageUrl = item.imageUrl
                 )
             }
 

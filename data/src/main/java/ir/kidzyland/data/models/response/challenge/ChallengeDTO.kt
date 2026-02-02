@@ -1,12 +1,14 @@
 package ir.kidzyland.data.models.response.challenge
 
+import com.google.gson.annotations.SerializedName
 import ir.kidzyland.domain.models.challenge.Challenge
 
 data class ChallengeDTO(
     val entityId: Long,
     val name: String?,
     val termsAndConditions: String?,
-    val targetProducts: List<TargetProductDTO>,
+    @SerializedName("targetProducts")
+    val storyDetails: List<ChallengeStoryDetailsDTO>,
     val fromDateTime: Long,
     val toDateTime: Long,
     val winnersPageUrl: String?,
@@ -26,6 +28,6 @@ internal fun ChallengeDTO.toDomain(): Challenge = Challenge(
     backgroundImage = backgroundImage,
     winnersAnnouncementDateTime = winnersAnnouncementDateTime,
     prize = prize,
-    targetProducts = targetProducts.map { it.toDomain() },
+    challengeStoryDetails = storyDetails.map { it.toDomain() },
     expired = expired
 )

@@ -7,9 +7,8 @@ data class ChallengeQuestionDTO(
     val id: Long,
     val title: String,
     val type: String,
-    val order: Int,
     val config: ConfigDTO? = null,
-    val options: List<FormOptionDTO>? = null
+    val options: List<QuestionOptionDTO>? = null
 )
 
 internal fun ChallengeQuestionDTO.toDomain(): ChallengeQuestion = ChallengeQuestion(
@@ -24,7 +23,8 @@ internal fun ChallengeQuestionDTO.toDomain(): ChallengeQuestion = ChallengeQuest
         "FILE" -> QuestionType.FILE
         else -> QuestionType.NONE
     },
-    order = order,
-    config = config?.toDomain(),
-    options = options?.map { it.toDomain() }
+    imageUrl = config?.imageUrl,
+    maxFileSize = config?.maxFileSize,
+    limitFileSize = config?.limitFileSize,
+    options = options?.map { it.toDomain(id) }
 )

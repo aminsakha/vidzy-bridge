@@ -7,5 +7,5 @@ enum class QuestionType {
     CHECK_BOX,
     IMAGE_CHOICE,
     FILE,
-    NONE
+    NONE,
 }

@@ -30,6 +30,6 @@ internal fun Challenge.toPresentation(): ChallengeUiModel = ChallengeUiModel(
     backgroundImage = backgroundImage,
     winnersAnnouncementDateTime = winnersAnnouncementDateTime,
     prize = prize,
-    targetProducts = targetProducts.map { it.toPresentation() },
+    targetProducts = challengeStoryDetails.map { it.toPresentation() },
     expired = expired
 )

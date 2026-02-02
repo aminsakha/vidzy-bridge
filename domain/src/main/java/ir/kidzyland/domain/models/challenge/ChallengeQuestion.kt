@@ -4,7 +4,8 @@ data class ChallengeQuestion(
     val id: Long,
     val title: String,
     val type: QuestionType,
-    val order: Int,
-    val config: Config? = null,
-    val options: List<FormOption>? = null
+    val imageUrl: String? = null,
+    val maxFileSize: Long? = null,
+    val limitFileSize: Boolean? = null,
+    val options: List<QuestionOption>? = null
 )
