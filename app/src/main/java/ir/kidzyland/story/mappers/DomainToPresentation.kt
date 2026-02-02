@@ -1,7 +1,7 @@
 package ir.kidzyland.story.mappers
 
-import com.tonyodev.fetch2.Download
-import com.tonyodev.fetch2.Status
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
 import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.Challenge
 import ir.kidzyland.domain.models.ChallengeQuestion
@@ -27,7 +27,8 @@ import ir.kidzyland.story.model.TagTreeModel
 import ir.kidzyland.story.model.TargetProductModel
 import ir.kidzyland.story.model.UpdateInfoModel
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.util.downloader.DownloadMetadata
+import ir.kidzyland.story.util.downloader.getEntityId
 
 
 /**
@@ -150,21 +151,21 @@ internal fun Banner.toPresentation(): BannerModel {
 }
 
 internal fun Download.toPresentation(): StoryModel {
-    val extras = this.extras
-    val state = when (this.status) {
-        Status.DOWNLOADING, Status.QUEUED -> {
+    val metadata = DownloadMetadata.from(this.request.data)
+    val state = when (this.state) {
+        Download.STATE_DOWNLOADING, Download.STATE_QUEUED, Download.STATE_RESTARTING -> {
             DownloadState.IS_DOWNLOADING
         }
 
-        Status.COMPLETED -> {
+        Download.STATE_COMPLETED -> {
             DownloadState.DOWNLOAD_COMPLETED
         }
 
-        Status.PAUSED -> {
+        Download.STATE_STOPPED -> {
             DownloadState.IS_PAUSED
         }
 
-        Status.FAILED -> {
+        Download.STATE_FAILED -> {
             DownloadState.HAS_ERROR
         }
 
@@ -173,9 +174,12 @@ internal fun Download.toPresentation(): StoryModel {
         }
     }
 
+    val totalSize =
+        if (this.contentLength == C.LENGTH_UNSET.toLong()) 0L else this.contentLength
+
     return StoryModel(
         id = 0L,
-        entityId = extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
+        entityId = metadata?.entityId ?: getEntityId(),
         postId = null,
         imagesGallery = listOf(),
         imagesGalleryTimes = listOf(),
@@ -183,10 +187,10 @@ internal fun Download.toPresentation(): StoryModel {
         tags = listOf(),
         timelineId = null,
         hasSubscription = false,
-        audioFile = extras.getString(DownloadForegroundService.STORY_HASH, ""),
+        audioFile = metadata?.audioHash ?: "",
         audioTitle = null,
         collectionPersianName = null,
-        coverImage = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
+        coverImage = metadata?.thumbnail ?: "",
         displayMode = null,
         englishName = null,
         narrators = null,
@@ -196,8 +200,8 @@ internal fun Download.toPresentation(): StoryModel {
         translator = null,
         illustrator = null,
         soundDesigner = null,
-        persianName = tag,
-        previewImage = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
+        persianName = metadata?.title,
+        previewImage = metadata?.thumbnail ?: "",
         price = null,
         studio = null,
         summaryFile = null,
@@ -206,16 +210,16 @@ internal fun Download.toPresentation(): StoryModel {
         durationTime = null,
         category = null,
         episode = null,
-        size = total,
-        downloadLink = url,
-        downloadedBytes = downloaded,
+        size = totalSize,
+        downloadLink = request.uri.toString(),
+        downloadedBytes = getBytesDownloaded(),
         downloadState = state,
         nightMode = false,
         isRated = false,
-        submitted = false,
+        submitted = metadata?.submitted ?: false,
         rate = 0f,
         rateCount = 0,
-        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt()
+        downloadId = null
     )
 
 }

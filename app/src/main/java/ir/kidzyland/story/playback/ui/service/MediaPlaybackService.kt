@@ -4,7 +4,8 @@ import android.app.PendingIntent
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.util.EventLogger
@@ -23,6 +24,9 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     @Inject
     lateinit var refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
+
+    @Inject
+    lateinit var downloadCache: SimpleCache
 
     abstract fun getSessionSingleTopActivity(): PendingIntent?
 
@@ -55,10 +59,11 @@ abstract class MediaPlaybackService : MediaLibraryService() {
 
     @OptIn(UnstableApi::class)
     private fun initializePlayer() {
-        val dataSourceFactory = DefaultDataSource.Factory(
-            this,
-            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" },
-        )
+        val upstreamFactory =
+            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
+        val dataSourceFactory = CacheDataSource.Factory()
+            .setCache(downloadCache)
+            .setUpstreamDataSourceFactory(upstreamFactory)
         player = ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
             .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus= */ true)

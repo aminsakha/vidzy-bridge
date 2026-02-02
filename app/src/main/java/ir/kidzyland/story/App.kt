@@ -3,6 +3,8 @@ package ir.kidzyland.story
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.offline.DownloadService
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
@@ -13,6 +15,7 @@ import ir.kidzyland.data.runtime.EnvironmentType
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.env.ParandeEnvironmentProduction
 import ir.kidzyland.story.env.ParandeEnvironmentSandbox
+import ir.kidzyland.story.util.downloader.Media3DownloadService
 import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.getImageSizeBaseOnDensity
 import javax.inject.Inject
@@ -30,6 +33,7 @@ class App : Application() {
     @Inject
     lateinit var storyPreferences: StoryPreferences
 
+    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
 
@@ -52,6 +56,7 @@ class App : Application() {
         CheckConnectivityModule.initialize(applicationContext)
         imageSize = getImageSizeBaseOnDensity(this)
 
+        DownloadService.start(this, Media3DownloadService::class.java)
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX

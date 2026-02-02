@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
@@ -15,13 +16,13 @@ import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.io.File
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
@@ -31,6 +32,7 @@ class StoryPlaybackViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val storyRepositoryUseCase: StoryRepositoryUseCase,
     private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
+    private val downloadController: DownloadController,
     private var eventManager: EventManager,
 ) : BaseViewModel() {
     var storyEntityId = NOT_SET
@@ -69,6 +71,7 @@ class StoryPlaybackViewModel @Inject constructor(
     val showRatingDialog: LiveData<Boolean> = _showRatingDialog
 
     private var hlsLinkLoadingStartTime: Long = 0
+    private var isPlaybackFromDownloadedContent: Boolean = false
 
     fun setStoryModel(storyModel: StoryModel) {
         _storyModel.value = storyModel
@@ -78,14 +81,18 @@ class StoryPlaybackViewModel @Inject constructor(
 
     private fun loadRequiredData(storyModel: StoryModel) =
         viewModelScope.launch {
-            val file =
-                storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
-            if (file?.exists() == true) {
-                _audioFilePath.value = file.absolutePath
-                loadStorySuggestions()
-            } else {
-                loadHlsLink(storyEntityId)
+            val isDownloaded = downloadController.isDownloadCompleted(storyModel.entityId)
+            if (isDownloaded) {
+                isPlaybackFromDownloadedContent = true
+                val audioHash = storyModel.audioFile
+                if (!audioHash.isNullOrBlank()) {
+                    _audioFilePath.value = RuntimeConfig.env.fileBaseUrl + audioHash
+                    loadStorySuggestions()
+                    return@launch
+                }
             }
+            isPlaybackFromDownloadedContent = false
+            loadHlsLink(storyEntityId)
 
         }
 
@@ -163,6 +170,9 @@ class StoryPlaybackViewModel @Inject constructor(
             }
 
             is Result.Error -> {
+                if (isPlaybackFromDownloadedContent && result.error is Error.Internet) {
+                    return
+                }
                 handleError(result.error)
             }
         }

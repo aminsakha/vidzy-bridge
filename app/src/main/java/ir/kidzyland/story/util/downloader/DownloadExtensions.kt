@@ -1,0 +1,16 @@
+package ir.kidzyland.story.util.downloader
+
+import androidx.media3.exoplayer.offline.Download
+
+fun Download.getMetadata(): DownloadMetadata? = DownloadMetadata.from(request.data)
+
+fun Download.getEntityId(): Long {
+    val metadata = getMetadata()
+    if (metadata != null && metadata.entityId != 0L) return metadata.entityId
+    return request.id.toLongOrNull() ?: 0L
+}
+
+fun Download.getAudioHash(): String {
+    val metadata = getMetadata()
+    return metadata?.audioHash.orEmpty()
+}

@@ -1,0 +1,324 @@
+package ir.kidzyland.story.util.downloader
+
+import android.content.Context
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.offline.Download
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex
+import androidx.media3.exoplayer.offline.DownloadCursor
+import androidx.media3.exoplayer.offline.DownloadManager
+import androidx.media3.exoplayer.offline.DownloadRequest
+import androidx.media3.exoplayer.offline.DownloadService
+import dagger.hilt.android.qualifiers.ApplicationContext
+import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
+import ir.kidzyland.story.R
+import ir.kidzyland.story.model.NotificationModel
+import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.notification.NotificationManager
+import ir.kidzyland.story.view.widget.Toaster
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@UnstableApi
+@Singleton
+class Media3DownloadController @Inject constructor(
+    @ApplicationContext private val context: Context,
+    downloadManager: DownloadManager,
+    private val downloadIndex: DefaultDownloadIndex,
+    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
+    private val notificationManager: NotificationManager,
+    private val eventManager: EventManager,
+) : DownloadController, DownloadManager.Listener {
+
+    companion object {
+        private const val STOP_REASON_USER_PAUSED = 1
+        private const val FORBIDDEN_CODE = 403
+        private const val MAX_ERROR_RETRY = 1
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val _downloads = MutableStateFlow<List<Download>>(emptyList())
+    override val downloads: StateFlow<List<Download>> = _downloads.asStateFlow()
+
+    private val _downloadUpdates = MutableSharedFlow<Download>(extraBufferCapacity = 64)
+    override val downloadUpdates: Flow<Download> = _downloadUpdates.asSharedFlow()
+
+    private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
+    private val notifiedCompleted = Collections.synchronizedSet(mutableSetOf<String>())
+    private val notifiedFailed = Collections.synchronizedSet(mutableSetOf<String>())
+
+    init {
+        downloadManager.addListener(this)
+        scope.launch { refreshDownloads() }
+    }
+
+    override suspend fun refreshDownloads() {
+        _downloads.value = withContext(Dispatchers.IO) { readAllDownloads() }
+    }
+
+    override suspend fun loadDownloads(): List<Download> {
+        return withContext(Dispatchers.IO) { readAllDownloads() }
+    }
+
+    override suspend fun startDownload(storyModel: StoryModel) {
+        val audioHash = storyModel.audioFile
+        if (audioHash.isNullOrBlank()) {
+            showErrorNotification()
+            return
+        }
+
+        when (val result = downloadRepositoryUseCase.downloadRequest(storyModel.entityId)) {
+            is Result.Success<*> -> {
+                enqueueDownload(storyModel, audioHash)
+            }
+            is Result.Error -> {
+                showErrorNotification()
+            }
+        }
+    }
+
+    override fun pauseDownload(entityId: Long) {
+        DownloadService.sendSetStopReason(
+            context,
+            Media3DownloadService::class.java,
+            entityId.toString(),
+            STOP_REASON_USER_PAUSED,
+            true
+        )
+    }
+
+    override fun resumeDownload(entityId: Long) {
+        scope.launch {
+            when (downloadRepositoryUseCase.downloadRequest(entityId)) {
+                is Result.Success<*> -> {
+                    DownloadService.sendSetStopReason(
+                        context,
+                        Media3DownloadService::class.java,
+                        entityId.toString(),
+                        Download.STOP_REASON_NONE,
+                        true
+                    )
+                }
+                is Result.Error -> {
+                    showErrorNotification()
+                }
+            }
+        }
+    }
+
+    override fun removeDownload(entityId: Long) {
+        scope.launch {
+            val download = getDownload(entityId)
+            val audioHash = download?.getAudioHash().orEmpty()
+            if (audioHash.isNotBlank()) {
+                runCatching { File(context.filesDir, audioHash).delete() }
+            }
+        }
+        DownloadService.sendRemoveDownload(
+            context,
+            Media3DownloadService::class.java,
+            entityId.toString(),
+            true
+        )
+        notifiedCompleted.remove(entityId.toString())
+        notifiedFailed.remove(entityId.toString())
+        errorRetryCounter.remove(entityId.toString())
+    }
+
+    override suspend fun getDownload(entityId: Long): Download? = withContext(Dispatchers.IO) {
+        try {
+            downloadIndex.getDownload(entityId.toString())
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    override suspend fun isDownloadCompleted(entityId: Long): Boolean {
+        return getDownload(entityId)?.state == Download.STATE_COMPLETED
+    }
+
+    override fun onDownloadChanged(
+        downloadManager: DownloadManager,
+        download: Download,
+        finalException: Exception?
+    ) {
+        _downloadUpdates.tryEmit(download)
+        refreshDownloadsAsync()
+
+        when (download.state) {
+            Download.STATE_COMPLETED -> {
+                errorRetryCounter.remove(download.request.id)
+                notifyCompletion(download)
+            }
+            Download.STATE_FAILED -> {
+                handleFailure(download, finalException)
+            }
+            else -> {
+                notifiedFailed.remove(download.request.id)
+                notifiedCompleted.remove(download.request.id)
+            }
+        }
+    }
+
+    override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) {
+        refreshDownloadsAsync()
+    }
+
+    private fun refreshDownloadsAsync() {
+        scope.launch { refreshDownloads() }
+    }
+
+    private fun enqueueDownload(storyModel: StoryModel, audioHash: String) {
+        val downloadId = storyModel.entityId.toString()
+        errorRetryCounter.remove(downloadId)
+        notifiedCompleted.remove(downloadId)
+        notifiedFailed.remove(downloadId)
+
+        val downloadUrl = RuntimeConfig.env.fileBaseUrl + audioHash
+        val metadata = DownloadMetadata(
+            entityId = storyModel.entityId,
+            audioHash = audioHash,
+            title = storyModel.persianName,
+            thumbnail = storyModel.previewImage ?: storyModel.coverImage,
+            submitted = storyModel.submitted
+        )
+
+        val request = DownloadRequest.Builder(downloadId, android.net.Uri.parse(downloadUrl))
+            .setData(metadata.toByteArray())
+            .build()
+
+        DownloadService.sendAddDownload(
+            context,
+            Media3DownloadService::class.java,
+            request,
+            true
+        )
+    }
+
+    private fun readAllDownloads(): List<Download> {
+        return try {
+            val results = mutableListOf<Download>()
+            var cursor: DownloadCursor? = null
+            try {
+                cursor = downloadIndex.getDownloads()
+                while (cursor.moveToNext()) {
+                    results.add(cursor.download)
+                }
+            } finally {
+                cursor?.close()
+            }
+            results
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun handleFailure(download: Download, finalException: Exception?) {
+        val responseCode =
+            (finalException as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+
+        if (responseCode == FORBIDDEN_CODE) {
+            val retryCount = errorRetryCounter[download.request.id] ?: 0
+            if (retryCount < MAX_ERROR_RETRY) {
+                errorRetryCounter[download.request.id] = retryCount + 1
+                retryDownloadAfterGate(download)
+                return
+            }
+        }
+
+        errorRetryCounter.remove(download.request.id)
+        notifyError(download, finalException)
+    }
+
+    private fun retryDownloadAfterGate(download: Download) {
+        val entityId = download.getEntityId()
+        scope.launch {
+            when (downloadRepositoryUseCase.downloadRequest(entityId)) {
+                is Result.Success<*> -> {
+                    DownloadService.sendAddDownload(
+                        context,
+                        Media3DownloadService::class.java,
+                        download.request,
+                        true
+                    )
+                }
+                is Result.Error -> {
+                    notifyError(download, null)
+                }
+            }
+        }
+    }
+
+    private fun notifyCompletion(download: Download) {
+        if (!notifiedCompleted.add(download.request.id)) return
+
+        notificationManager.createDownloadNotificationChannel()
+        val metadata = download.getMetadata()
+        val entityId = metadata?.entityId ?: download.getEntityId()
+        val title = metadata?.title.orEmpty()
+        if (title.isNotBlank()) {
+            eventManager.downloadStoryDoneEvent(entityId, title)
+        }
+
+        val completedNotification = notificationManager.buildDownloadNotification(
+            NotificationModel(
+                NotificationType.DOWNLOAD,
+                kotlin.random.Random.nextLong(),
+                title = context.getString(R.string.download_complete),
+                message = title,
+                null,
+                null
+            ),
+            ongoing = false
+        )
+
+        notificationManager.showNotificationSafely(
+            context = context,
+            notification = completedNotification
+        )
+    }
+
+    private fun notifyError(download: Download, finalException: Exception?) {
+        if (!notifiedFailed.add(download.request.id)) return
+
+        val entityId = download.getEntityId()
+        val errorMessage = finalException?.message.orEmpty()
+        eventManager.downloadStoryErrorEvent(entityId, errorMessage)
+        showErrorNotification()
+    }
+
+    private fun showErrorNotification() {
+        Toaster.message(context, R.string.foreground_download_error)
+        notificationManager.createDownloadNotificationChannel()
+        val errorNotification = notificationManager.buildDownloadNotification(
+            NotificationModel(
+                NotificationType.DOWNLOAD,
+                kotlin.random.Random.nextLong(),
+                title = context.getString(R.string.foreground_download_error),
+                message = "",
+                null,
+                null
+            ),
+            ongoing = false
+        )
+        notificationManager.showNotificationSafely(context = context, notification = errorNotification)
+    }
+}

@@ -13,7 +13,8 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.tonyodev.fetch2.Download
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
@@ -23,7 +24,7 @@ import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
 import ir.kidzyland.story.view.adapter.ProfileGridFavListAdapter
 import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
@@ -368,6 +369,7 @@ class ProfileActivity : BaseActivity() {
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
+        viewModel.refreshDownloadedStories()
     }
 
     /**
@@ -605,8 +607,8 @@ class ProfileActivity : BaseActivity() {
         var position: Int? = null
         val downloadAdapter =
             binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter?:return
-        val entityId =
-            download.extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong()
+        val metadata = DownloadMetadata.from(download.request.data) ?: return
+        val entityId = metadata.entityId
         for (i in 0 until downloadAdapter.getStories().size) {
             if (downloadAdapter.getStories()[i].entityId == entityId) {
                 position = i
@@ -614,7 +616,10 @@ class ProfileActivity : BaseActivity() {
         }
 
         position?.let {
-            updateRecyclerAdapter(it, download.progress)
+            val percent = download.getPercentDownloaded()
+            if (percent != C.PERCENTAGE_UNSET.toFloat()) {
+                updateRecyclerAdapter(it, percent.toInt())
+            }
         }
     }
 
@@ -714,12 +719,12 @@ class ProfileActivity : BaseActivity() {
 
     private fun resumePausedStory(storyModel: StoryModel) {
         Toaster.message(this, R.string.single_download_is_started)
-        DownloadForegroundService.resumePausedStory(this, storyModel)
+        viewModel.resumeDownload(storyModel)
 
     }
 
     private fun pauseDownloadingStory(storyModel: StoryModel) {
-        DownloadForegroundService.pauseDownloadingStory(this, storyModel)
+        viewModel.pauseDownload(storyModel)
     }
 
 }

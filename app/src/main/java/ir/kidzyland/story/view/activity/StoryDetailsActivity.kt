@@ -23,7 +23,6 @@ import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
@@ -324,7 +323,7 @@ class StoryDetailsActivity : BaseActivity() {
     private fun handleClickOnStartDownload() {
         viewModel.getStoryModel()?.let {
             Toaster.message(this, R.string.single_download_is_started)
-            DownloadForegroundService.startDownloadStory(this, storyModel = it)
+            viewModel.startDownload()
         }
     }
 
@@ -347,11 +346,10 @@ class StoryDetailsActivity : BaseActivity() {
             context = this,
             message = getString(R.string.single_activity_is_downloading_description),
             onPositive = {
-                viewModel.getStoryModel()
-                    ?.let {
-                        Toaster.message(this, R.string.single_download_is_started)
-                        DownloadForegroundService.resumePausedStory(this, it)
-                    }
+                viewModel.getStoryModel()?.let {
+                    Toaster.message(this, R.string.single_download_is_started)
+                    viewModel.resumeDownload()
+                }
             },
             onNegative = {
             },
@@ -365,8 +363,9 @@ class StoryDetailsActivity : BaseActivity() {
             context = this,
             message = getString(R.string.single_activity_is_paused_description),
             onPositive = {
-                viewModel.getStoryModel()
-                    ?.let { DownloadForegroundService.pauseDownloadingStory(this, it) }
+                viewModel.getStoryModel()?.let {
+                    viewModel.pauseDownload()
+                }
             },
             onNegative = {
 
@@ -471,7 +470,9 @@ class StoryDetailsActivity : BaseActivity() {
     private fun handleIntent() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
-                viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+                intent.extras?.getParcelable<StoryModel>(EXTRA_STORY)?.let { story ->
+                    viewModel.setStoryModel(story)
+                }
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
                 viewModel.getOneStory(viewModel.storyId!!)
