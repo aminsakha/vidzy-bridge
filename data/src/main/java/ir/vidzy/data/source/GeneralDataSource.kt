@@ -4,10 +4,15 @@ import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.UpdateApiService
+import ir.vidzy.data.extension.getOrNull
+import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapFirstOrError
+import ir.vidzy.data.extension.mapLastOrError
+import ir.vidzy.data.extension.mapSuccessOrError
+import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.CrashReportBodyDto
 import ir.vidzy.data.model.response.GeneralSettingResponseDto
-import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
@@ -24,68 +29,28 @@ class GeneralDataSource @Inject constructor(
     private val cacher: Cacher,
     private val updateApiService: UpdateApiService,
     private val logoutUseCase: LogoutUseCase
-) {
+) : BaseDataSource() {
 
-    suspend fun getAboutUsText(): Result<String> {
-        return when (val response = generalApiService.getAboutUs()) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.last().description.toString())
-                }
-                Result.Error(Error.Unknown)
-            }
+    suspend fun getAboutUsText(): Result<String> =
+        generalApiService.getAboutUs()
+            .mapLastOrError(
+                getList = { it.result },
+                mapOne = { it.description.toString() }
+            )
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
+    suspend fun getPrivacyText(): Result<String> =
+        generalApiService.getPrivacyPolicy()
+            .mapLastOrError(
+                getList = { it.result },
+                mapOne = { it.description.toString() }
+            )
 
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-
-    suspend fun getPrivacyText(): Result<String> {
-        return when (val response = generalApiService.getPrivacyPolicy()) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    return Result.Success(it.last().description.toString())
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
-    suspend fun getPromotion(): Result<Banner> {
-        return when (val response = generalApiService.getPromotionBanner()) {
-            is NetworkResponse.Success -> {
-                response.body.result.let {
-                    if (!it.isNullOrEmpty())
-                        it[0].toDomain()?.let { promotion ->
-                            return Result.Success(promotion)
-                        }
-                }
-                return Result.Error(Error.CheckedOnce)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getPromotion(): Result<Banner> =
+        generalApiService.getPromotionBanner()
+            .mapFirstOrError(
+                getList = { it.result },
+                mapOne = { it.toDomain() }
+            )
 
     fun seenPromotion(id: String) {
         vidzyPreferences.lastSeenPromotion = id
@@ -109,8 +74,8 @@ class GeneralDataSource @Inject constructor(
         androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?
-    ): Result<Unit> {
-        return when (generalApiService.reportCrash(
+    ): Result<Unit> =
+        generalApiService.reportCrash(
             CrashReportBodyDto(
                 title = title,
                 body = stacktrace,
@@ -119,17 +84,7 @@ class GeneralDataSource @Inject constructor(
                 deviceModel = deviceModel,
                 deviceBrand = deviceBrand
             )
-        )) {
-            is NetworkResponse.Success -> {
-                Result.Success(Unit)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
-
+        ).mapSuccessOrError()
 
     /**
      * get user ip
@@ -176,30 +131,20 @@ class GeneralDataSource @Inject constructor(
     // 3 days interval
     private val REMEMBER_ME_INTERVAL: Long = 1728000000
 
-    suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> {
-        if (!vidzyPreferences.isUserLoggedIn()) {
-            return Result.Error(Error.NotFound)
+    suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> =
+        requireLogin(::userNotLoggedIn) {
+            if (dontShowConditionPassed())
+                return@requireLogin Result.Error(Error.Unknown)
+
+            if (rememberMeConditionPassed())
+                return@requireLogin Result.Error(Error.Unknown)
+
+            generalApiService.isUserAllowedToRate(marketType)
+                .mapEntityOrError(
+                    getOne = { it.singleResult ?: false },
+                    mapOne = { it }
+                )
         }
-        if (dontShowConditionPassed())
-            return Result.Error(Error.Unknown)
-
-        if (rememberMeConditionPassed())
-            return Result.Error(Error.Unknown)
-
-        return when (val response = generalApiService.isUserAllowedToRate(marketType)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let { isAllowed ->
-                    Result.Success(isAllowed)
-                } ?: kotlin.run {
-                    Result.Success(false)
-                }
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
 
     fun setRememberMeDate(newDate: Date) {
         vidzyPreferences.rememberMeDateRate = newDate.time
@@ -240,10 +185,10 @@ class GeneralDataSource @Inject constructor(
             return Result.Error(Error.CheckedOnce)
         }
 
-        return when (val response = updateApiService.checkForUpdate(flavor)) {
-            is NetworkResponse.Success -> {
-                vidzyPreferences.updateCheckedOnce = true
-                response.body.result?.get(0)?.let {
+        return updateApiService.checkForUpdate(flavor)
+            .mapFirstOrError(
+                getList = { it.result },
+                mapOne = {
                     Log.d("response", "response is : ${it} and ${it.premiumPolicySettings}")
 
                     // support calling number
@@ -271,15 +216,9 @@ class GeneralDataSource @Inject constructor(
                     if (needForceLogout)
                         logoutUseCase()
 
-                    return handleUpdateResponse(it, currentVersionCode, needForceLogout)
+                    handleUpdateResponse(it, currentVersionCode, needForceLogout).getOrNull()
                 }
-                return Result.Error(Error.Unknown)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
+            )
     }
 
     private suspend fun handleUpdateResponse(

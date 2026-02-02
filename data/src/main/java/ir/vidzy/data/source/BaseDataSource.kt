@@ -49,13 +49,4 @@ open class BaseDataSource {
             is Result.Error -> null
         }
     }
-
-
-    protected fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
-        return if (page - 1 == 0) {
-            0
-        } else {
-            (page - 1) * pageSize
-        }
-    }
 }

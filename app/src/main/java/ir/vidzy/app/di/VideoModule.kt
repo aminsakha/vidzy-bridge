@@ -23,8 +23,7 @@ class VideoModule {
     @Provides
     fun providesFavouriteDataSource(
         videoApiService: VideoApiService,
-        favDAO: FavDAO,
-        vidzyPreferences: VidzyPreferences
-    ) = FavouriteDataSource(videoApiService, favDAO, vidzyPreferences)
+        favDAO: FavDAO
+    ) = FavouriteDataSource(videoApiService, favDAO)
 
 }

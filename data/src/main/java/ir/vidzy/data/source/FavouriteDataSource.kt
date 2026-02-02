@@ -2,105 +2,61 @@ package ir.vidzy.data.source
 
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.db.dao.FavDAO
+import ir.vidzy.data.extension.calculateOffsetFromPageNum
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapSuccessOrError
+import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.entity.FavEntity
-import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class FavouriteDataSource @Inject constructor(
     private val videoApiService: VideoApiService,
-    private val favDAO: FavDAO,
-    private val vidzyPreferences: VidzyPreferences
-) {
-
+    private val favDAO: FavDAO
+) : BaseDataSource() {
 
     /**
      * Fav & unFave
      */
-    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
+    suspend fun getFavouriteVideos(page: Int, pageSize: Int): Result<List<Video>> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService
+                .getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)
+                .mapEntitiesOrError(
+                    getList = { it.result },
+                    mapItem = { it.toDomain() }
+                )
+        }
 
-        return when (val response =
-            videoApiService.getFavourites(calculateOffsetFromPageNum(page, pageSize), pageSize)) {
-            is NetworkResponse.Success -> {
-                response.body.result?.let {
-                    if (it.isNotEmpty())
-                        return Result.Success(it.map { item -> item.toDomain() })
+    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.addToFavourites(entityId, postId)
+                .mapSuccessOrError {
+                    insertFav(postId)
                 }
-                Result.Error(Error.EmptyResult)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
         }
-    }
 
-    suspend fun addToFavourites(entityId: Long, postId: Long): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (videoApiService.addToFavourites(entityId, postId)) {
-            is NetworkResponse.Success -> {
-                insertFav(postId)
-                Result.Success(Unit)
-            }
-
-            else -> Result.Error(Error.Unknown)
-        }
-    }
-
-    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (videoApiService.removeFromFavourites(entityId, postId)) {
-            is NetworkResponse.Success -> {
-                deleteFav(postId)
-                Result.Success(Unit)
-            }
-
-            else -> Result.Error(Error.Unknown)
-        }
-    }
-
-
-    private fun calculateOffsetFromPageNum(page: Int, pageSize: Int): Int {
-        return if (page - 1 == 0) {
-            0
-        } else {
-            (page - 1) * pageSize
-        }
-    }
-
-    fun getFavouritesFromServerAndSaveInDb() {
-        CoroutineScope(Dispatchers.IO).launch {
-            when (val response = getFavouriteVideos(page = 1, pageSize = 100)) {
-                is Result.Success -> {
-                    val faves = response.data.map {
-                        it.postId
-                    }
-                    insertAllFav(faves)
+    suspend fun removeFromFavourites(entityId: Long, postId: Long): Result<Unit> =
+        requireLogin(::userNotLoggedIn) {
+            videoApiService.removeFromFavourites(entityId, postId)
+                .mapSuccessOrError {
+                    deleteFav(postId)
                 }
+        }
 
-                is Result.Error -> Result.Error(Error.Unknown)
+    suspend fun getFavouritesFromServerAndSaveInDb() {
+        when (val response = getFavouriteVideos(page = 1, pageSize = 100)) {
+            is Result.Success -> {
+                val faves = response.data.map {
+                    it.postId
+                }
+                insertAllFav(faves)
             }
+
+            is Result.Error -> Result.Error(Error.Unknown)
         }
     }
 

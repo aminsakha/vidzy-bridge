@@ -36,14 +36,30 @@ fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<DTO, ResponseErrorDto>.mapEntities
         else -> handleError(this)
     }
 
-fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<DTO, ResponseErrorDto>.mapFirstOrError(
+suspend fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<DTO, ResponseErrorDto>.mapFirstOrError(
+    getList: (DTO) -> List<ITEM>?,
+    mapOne: suspend (ITEM) -> DOMAIN?,
+    emptyError: Error = Error.NotFound,
+): Result<DOMAIN> =
+    when (this) {
+        is NetworkResponse.Success -> {
+            val first = getList(body)?.firstOrNull() ?: return Result.Error(emptyError)
+            val map = mapOne(first) ?: return Result.Error(emptyError)
+            Result.Success(map)
+        }
+
+        is NetworkResponse.SuccessWithOutBody -> Result.Error(emptyError)
+        else -> handleError(this)
+    }
+
+fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<DTO, ResponseErrorDto>.mapLastOrError(
     getList: (DTO) -> List<ITEM>?,
     mapOne: (ITEM) -> DOMAIN,
     emptyError: Error = Error.NotFound,
 ): Result<DOMAIN> =
     when (this) {
         is NetworkResponse.Success -> {
-            val first = getList(body)?.firstOrNull() ?: return Result.Error(emptyError)
+            val first = getList(body)?.lastOrNull() ?: return Result.Error(emptyError)
             Result.Success(mapOne(first))
         }
 
@@ -66,6 +82,17 @@ suspend fun <DTO : Any, ENTITY, DOMAIN : Any> NetworkResponse<DTO, ResponseError
         else -> handleError(this)
     }
 
+suspend fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(block: suspend () -> Unit): Result<Unit> =
+    when (this) {
+        is NetworkResponse.Success,
+        NetworkResponse.SuccessWithOutBody -> {
+            block()
+            Result.Success(Unit)
+        }
+
+        else -> handleError(this)
+    }
+
 fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(): Result<Unit> =
     when (this) {
         is NetworkResponse.Success,
@@ -73,6 +100,7 @@ fun <DTO : Any> NetworkResponse<DTO, ResponseErrorDto>.mapSuccessOrError(): Resu
 
         else -> handleError(this)
     }
+
 
 fun <DOMAIN : Any> Result<DOMAIN>.getOrThrow(): DOMAIN {
     return when (this) {
