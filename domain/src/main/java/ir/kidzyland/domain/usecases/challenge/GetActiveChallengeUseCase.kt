@@ -5,8 +5,8 @@ import ir.kidzyland.domain.models.Challenge
 import ir.kidzyland.domain.repositories.IChallengeRepository
 import javax.inject.Inject
 
-class GetLastChallengeUseCase @Inject constructor(private val repository: IChallengeRepository) {
+class GetActiveChallengeUseCase @Inject constructor(private val repository: IChallengeRepository) {
     suspend operator fun invoke(): Result<Challenge> {
-        return repository.getLastChallenge()
+        return repository.getActiveChallenge()
     }
 }
