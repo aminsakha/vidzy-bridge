@@ -1,12 +1,12 @@
 package ir.kidzyland.domain.models.story
 
-data class HomeTagTree(
+data class Category(
     val id: Long,
     val name: String?,
     val displayName: String?,
     val image : String?,
     val iconSquare : String?,
-    val children: List<HomeTagTree>?,
+    val children: List<Category>?,
     val level: Int?,
     val order: String?,
 )

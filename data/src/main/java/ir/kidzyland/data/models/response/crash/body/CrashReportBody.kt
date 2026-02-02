@@ -1,6 +1,6 @@
 package ir.kidzyland.data.models.response.crash.body
 
-data class CrashReportBodyDTO(
+data class CrashReportBody(
     val title: String,
     val body: String,
     val appVersion: String,

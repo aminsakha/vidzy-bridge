@@ -1,6 +1,6 @@
 package ir.kidzyland.data.models.response.auth.body
 
-data class ChildLoginBodyDTO(
+data class ChildLoginBody(
     val mobile: String,
     val keyId: String,
     val childSSOId: Long,

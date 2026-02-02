@@ -1,24 +1,24 @@
 package ir.kidzyland.story.model
 
 import android.os.Parcelable
-import ir.kidzyland.domain.models.story.HomeTagTree
+import ir.kidzyland.domain.models.story.Category
 import kotlinx.android.parcel.Parcelize
 
 @Parcelize
-data class TagTreeUiModel(
+data class CategoryUiModel(
     val id: Long,
     val name: String?,
     val displayName: String?,
     val image: String?,
     val iconSquare: String?,
-    val children: List<TagTreeUiModel>?,
+    val children: List<CategoryUiModel>?,
     val level: Int?,
     val order: String?,
     var nightMode: Boolean = false,
     var selected: Boolean = false
 ) : Parcelable {
-    constructor(tagTreeCode: Long, categoryTitle: String?, imageHash: String?) : this(
-        id = tagTreeCode,
+    constructor(id: Long, categoryTitle: String?, imageHash: String?) : this(
+        id = id,
         name = categoryTitle,
         displayName = "",
         image = imageHash,
@@ -29,8 +29,8 @@ data class TagTreeUiModel(
     )
 }
 
-internal fun HomeTagTree.toPresentation(): TagTreeUiModel {
-    return TagTreeUiModel(
+internal fun Category.toPresentation(): CategoryUiModel {
+    return CategoryUiModel(
         id,
         name ?: "", // Provide a default empty string for nullable fields
         displayName ?: "",

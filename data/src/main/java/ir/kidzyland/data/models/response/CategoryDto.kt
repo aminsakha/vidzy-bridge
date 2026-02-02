@@ -1,10 +1,10 @@
 package ir.kidzyland.data.models.response
 
-import ir.kidzyland.domain.models.story.HomeTagTree
+import ir.kidzyland.domain.models.story.Category
 
-data class HomeTagTreeDTO(
+data class CategoryDto(
     val id: Long,
-    val children: List<HomeTagTreeDTO>?,
+    val children: List<CategoryDto>?,
     val preview: String?,
     val icon: String?,
     val level: Int?,
@@ -14,9 +14,9 @@ data class HomeTagTreeDTO(
     val order: String?,
 )
 
-internal fun HomeTagTreeDTO.toDomain(): HomeTagTree {
+internal fun CategoryDto.toDomain(): Category {
 
-    return HomeTagTree(
+    return Category(
         id = id,
         name = name,
         displayName = name,
