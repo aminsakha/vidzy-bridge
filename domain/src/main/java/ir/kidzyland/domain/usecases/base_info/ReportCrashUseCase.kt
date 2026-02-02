@@ -1,9 +1,9 @@
-package ir.kidzyland.domain.usecases.crash
+package ir.kidzyland.domain.usecases.base_info
 
-import ir.kidzyland.domain.repositories.ICrashRepository
+import ir.kidzyland.domain.repositories.IBaseInfoRepository
 import javax.inject.Inject
 
-class ReportCrashUseCase @Inject constructor(private val iCrashRepository: ICrashRepository) {
+class ReportCrashUseCase @Inject constructor(private val baseInfoRepository: IBaseInfoRepository) {
 
     suspend operator fun invoke(
         title: String,
@@ -12,7 +12,7 @@ class ReportCrashUseCase @Inject constructor(private val iCrashRepository: ICras
         androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?,
-    ) = iCrashRepository.reportCrash(
+    ) = baseInfoRepository.reportCrash(
         title,
         stacktrace,
         appVersion,

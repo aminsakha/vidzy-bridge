@@ -16,7 +16,6 @@ data class StoryDTO(
     val numOfFavorites: Int,
     val numOfComments: Int,
     val tags: List<String>?,
-    val tagTrees: List<TagTreeDTO>?,
     val rate: RateDTO?,
     val userPostInfo: UserPostInfoDTO?,
     val customFields: CustomFieldsDTO?,

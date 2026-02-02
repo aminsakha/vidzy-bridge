@@ -5,9 +5,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.StoryApiService
-import ir.kidzyland.data.api.TagTreeApiService
 import ir.kidzyland.data.repositories.StoryRepository
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -28,13 +26,8 @@ class StoryModule {
     @Provides
     fun provideRemoteStoryDataSource(
         storyApiService: StoryApiService,
-        tagTreeApiService: TagTreeApiService,
-        bannerApiService: BannerApiService
     ): RemoteStoryDataSource =
         RemoteStoryDataSource(
             storyApiService = storyApiService,
-            tagTreeApiService = tagTreeApiService,
-            bannerApiService = bannerApiService,
         )
 }
-

@@ -4,9 +4,8 @@ import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
 import ir.kidzyland.domain.models.story.HLSItem
-import ir.kidzyland.domain.models.story.HomeTagTree
+import ir.kidzyland.domain.models.story.Category
 import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.repositories.IStoryRepository
@@ -41,19 +40,15 @@ class StoryRepository @Inject constructor(
         return remoteStoryDataSource.getSuggestedStories(storyId)
     }
 
-    override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>> {
-        return remoteStoryDataSource.getAllStoryDynamicTagTree()
-    }
-
-    override suspend fun getBanners(): Result<List<Banner>> {
-        return remoteStoryDataSource.getAllBanners()
+    override suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>> {
+        return remoteStoryDataSource.getAllStoryCategories()
     }
 
     override suspend fun getAllProductsOfCategory(
-        tagTreeCode: Long,
+        categoryId: Long,
         pageSize: Int
     ): Flow<PagingData<Story>> {
-        return remoteStoryDataSource.getAllProductsOfCategory(tagTreeCode, pageSize).flow
+        return remoteStoryDataSource.getAllProductsOfCategory(categoryId, pageSize).flow
     }
 
     override fun getUserChangedSliderTimerCount(): Int {

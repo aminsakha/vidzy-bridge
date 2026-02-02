@@ -5,17 +5,13 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
-import ir.kidzyland.data.api.BannerApiService
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.api.ChallengeApiService
-import ir.kidzyland.data.api.CrashApiService
 import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.api.ProfileApiService
 import ir.kidzyland.data.api.RefreshTokenApiService
 import ir.kidzyland.data.api.StoryApiService
-import ir.kidzyland.data.api.TagTreeApiService
-import ir.kidzyland.data.api.UpdateApiService
 import ir.kidzyland.data.api.middleware.HeaderInterceptor
 import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
@@ -165,34 +161,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideUpdateApiService(@CommonRetrofit retrofit: Retrofit): UpdateApiService {
-        return retrofit.create(UpdateApiService::class.java)
-    }
-
-
-    @Provides
-    @Singleton
-    fun provideCrashApiService(@CommonRetrofit retrofit: Retrofit): CrashApiService {
-        return retrofit.create(CrashApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
     fun providePostApiService(@CommonRetrofit retrofit: Retrofit): FavoriteApiService {
         return retrofit.create(FavoriteApiService::class.java)
-    }
-
-
-    @Provides
-    @Singleton
-    fun provideTagTreeApiService(@CommonRetrofit retrofit: Retrofit): TagTreeApiService {
-        return retrofit.create(TagTreeApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideBannerApiService(@CommonRetrofit retrofit: Retrofit): BannerApiService {
-        return retrofit.create(BannerApiService::class.java)
     }
 
     @Provides

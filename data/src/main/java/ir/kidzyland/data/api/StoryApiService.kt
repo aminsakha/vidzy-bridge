@@ -1,6 +1,7 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
+import ir.kidzyland.data.models.response.CategoryDto
 import ir.kidzyland.data.models.response.story.HlsDTO
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.story.RateDTO
@@ -59,5 +60,8 @@ interface StoryApiService {
         @Query("rate") rate: Int
     ): GenericResponse<RateDTO>
 
+    @GET("api/product/all-story-categories")
+    suspend fun getAllStoryCategories(
+    ): GenericResponse<CategoryDto>
 
 }

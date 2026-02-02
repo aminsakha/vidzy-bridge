@@ -3,9 +3,6 @@ package ir.kidzyland.data.source.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import ir.kidzyland.data.api.StoryApiService
-import ir.kidzyland.data.models.response.story.toDomain
-import ir.kidzyland.data.util.toLoadResult
 import ir.kidzyland.domain.models.story.Story
 
 
@@ -17,8 +14,7 @@ import ir.kidzyland.domain.models.story.Story
  * Override `getRefreshKey` to provide the key for reloading data after invalidation.
  */
 class AllStoriesPagingSource(
-    private val tagTreeCode: Long,
-    private val api: StoryApiService
+    private val loadResult: suspend (offset: Int, pageSize: Int, currentPage: Int) -> LoadResult<Int, Story>,
 ) :
     PagingSource<Int, Story>() {
     override fun getRefreshKey(state: PagingState<Int, Story>): Int? =
@@ -30,15 +26,8 @@ class AllStoriesPagingSource(
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Story> {
         val currentPage = params.key ?: 1
-        val offset = (currentPage -1) * params.loadSize
+        val offset = (currentPage - 1) * params.loadSize
 
-        return api.getAllProductsOfCategory(
-            id = tagTreeCode,
-            offset = offset,
-            pageSize = params.loadSize
-        )
-            .toLoadResult(currentPage, pageSize = params.loadSize) { response ->
-                response.result?.map { it.toDomain() } ?: emptyList()
-            }
+        return loadResult(offset, params.loadSize, currentPage)
     }
 }

@@ -4,21 +4,19 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.models.response.story.toDomain
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.paging.AllFavouritesStoriesPagingSource
-import ir.kidzyland.data.source.paging.ErrorPagingSource
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapSuccessOrError
+import ir.kidzyland.data.util.toLoadResult
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.Story
 import javax.inject.Inject
 
 class FavouriteRemoteDataSource @Inject constructor(
-    private val storyPreferences: StoryPreferences,
     private val favoriteApiService: FavoriteApiService,
 ) {
 
-    suspend fun getFavStories(): Result<List<Story>> {
+    suspend fun getRecentFavouriteStories(): Result<List<Story>> {
         return favoriteApiService.getMyFavoriteStories().mapEntitiesOrError(
             getList = {
                 it.result ?: emptyList()
@@ -29,14 +27,9 @@ class FavouriteRemoteDataSource @Inject constructor(
         )
     }
 
-    fun getAllFavouritesStories(
+    fun getAllFavouriteStories(
         pageSize: Int,
     ): Pager<Int, Story> {
-        if (!storyPreferences.isUserLoggedIn())
-            return Pager(
-                config = PagingConfig(pageSize = pageSize, enablePlaceholders = false),
-                pagingSourceFactory = { ErrorPagingSource() }
-            )
         return Pager(
             config = PagingConfig(
                 pageSize = pageSize,
@@ -45,7 +38,17 @@ class FavouriteRemoteDataSource @Inject constructor(
             ),
             pagingSourceFactory = {
                 AllFavouritesStoriesPagingSource(
-                    favoriteApiService = favoriteApiService
+                    loadResult = { offset, pageSize, currentPage ->
+                        favoriteApiService.getMyFavoriteStories(
+                            offset = offset,
+                            pageSize = pageSize,
+                        ).toLoadResult(
+                            currentPage = currentPage,
+                            pageSize = pageSize,
+                        ) { response ->
+                            response.result?.map { it.toDomain() } ?: emptyList()
+                        }
+                    }
                 )
             }
         )

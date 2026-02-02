@@ -6,9 +6,9 @@ import javax.inject.Inject
 class GetAllProductsOfCategoryUseCase @Inject constructor(private val iStoryRepository: IStoryRepository) {
 
     suspend operator fun invoke(
-        tagTreeCode: Long,
+        categoryId: Long,
         pageSize: Int = 50,
     ) =
-        iStoryRepository.getAllProductsOfCategory(tagTreeCode, pageSize)
+        iStoryRepository.getAllProductsOfCategory(categoryId, pageSize)
 
 }

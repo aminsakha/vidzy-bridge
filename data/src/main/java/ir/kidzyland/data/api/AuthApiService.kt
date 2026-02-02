@@ -6,9 +6,9 @@ import ir.kidzyland.data.models.response.auth.OtpDTO
 import ir.kidzyland.data.models.response.auth.RefreshTokenDTO
 import ir.kidzyland.data.models.response.auth.UserItemDTO
 import ir.kidzyland.data.models.response.auth.VerifyOtpForParentDTO
-import ir.kidzyland.data.models.response.auth.body.ChildLoginBodyDTO
-import ir.kidzyland.data.models.response.auth.body.OtpForParentBodyDTO
-import ir.kidzyland.data.models.response.auth.body.VerifyOtpForParentBodyDTO
+import ir.kidzyland.data.models.response.auth.body.ChildLoginBody
+import ir.kidzyland.data.models.response.auth.body.OtpForParentBody
+import ir.kidzyland.data.models.response.auth.body.VerifyOtpForParentBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
@@ -28,7 +28,7 @@ interface AuthApiService {
      */
     @POST("api/account/request-for-otp-parent")
     suspend fun requestOTPForParent(
-        @Body otpForParentBody: OtpForParentBodyDTO,
+        @Body otpForParentBody: OtpForParentBody,
     ): GenericResponse<OtpDTO>
 
     /**
@@ -38,7 +38,7 @@ interface AuthApiService {
      */
     @POST("api/account/login-parent")
     suspend fun verifyOtpForParent(
-        @Body verifyOtpForParentBody: VerifyOtpForParentBodyDTO,
+        @Body verifyOtpForParentBody: VerifyOtpForParentBody,
     ): GenericResponse<VerifyOtpForParentDTO>
 
     /**
@@ -48,7 +48,7 @@ interface AuthApiService {
      */
     @POST("api/account/login-authorized-child")
     suspend fun loginAuthorizedChild(
-        @Body childLoginBody: ChildLoginBodyDTO,
+        @Body childLoginBody: ChildLoginBody,
     ): GenericResponse<ChildLoginDTO>
 
     /**

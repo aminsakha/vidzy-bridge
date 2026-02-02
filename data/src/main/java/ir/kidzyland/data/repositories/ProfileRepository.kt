@@ -1,6 +1,7 @@
 package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.preferences.StoryPreferences
+import ir.kidzyland.data.source.local.AuthLocalDataSource
 import ir.kidzyland.data.source.local.ProfileLocalDataSource
 import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
 import ir.kidzyland.domain.base.Result
@@ -14,7 +15,7 @@ class ProfileRepository @Inject constructor(
     override val storyPreferences: StoryPreferences,
     private val profileRemoteDataSource: ProfileRemoteDataSource,
     private val profileLocalDataSource: ProfileLocalDataSource,
-    private val authRepository: AuthRepository,
+    private val authLocalDataSource: AuthLocalDataSource,
 ) : BaseRepository, IProfileRepository {
 
     override fun getProfile(): Flow<User?> {
@@ -37,8 +38,8 @@ class ProfileRepository @Inject constructor(
     }
 
     override suspend fun logout(): Result<Unit> {
-        val accessToken = authRepository.getToken()
-        val refreshToken = authRepository.getRefreshToken() ?: return Result.Success(Unit)
+        val accessToken = authLocalDataSource.getToken()
+        val refreshToken = authLocalDataSource.getRefreshToken() ?: return Result.Success(Unit)
 
         return requireLogin {
             profileRemoteDataSource.revokeToken(

@@ -8,15 +8,15 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
-import ir.kidzyland.story.model.TagTreeUiModel
+import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridCategoriesAdapter(
-    objects: MutableList<TagTreeUiModel>,
-    val onClick: (TagTreeUiModel) -> Unit,
+    objects: MutableList<CategoryUiModel>,
+    val onClick: (CategoryUiModel) -> Unit,
 ) :
-    BaseRecyclerAdapter<TagTreeUiModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
+    BaseRecyclerAdapter<CategoryUiModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
 
     companion object {
         const val PAYLOAD_NIGHT_MODE = "payload_night_mode"
@@ -58,23 +58,23 @@ class GridCategoriesAdapter(
 
     inner class CategoryViewHolder(val binding: RowCategoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(tagTreeModel: TagTreeUiModel) {
+        fun bind(categoryUiModel: CategoryUiModel) {
             binding.apply {
                 storyCategoryImage.loadImageWithRoundedCornersLargeForList(
-                    tagTreeModel.iconSquare,
+                    categoryUiModel.iconSquare,
                     binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
                     placeholder = R.drawable.ic_all_stories_round_corner
                 )
-                storyCategoryName.text = tagTreeModel.name
+                storyCategoryName.text = categoryUiModel.name
                 storyCategoryName.isSelected = true
                 root.setStoryClickListener {
-                    onClick(tagTreeModel)
+                    onClick(categoryUiModel)
                 }
 
                 storyCategoryName.setTextColor(
                     ContextCompat.getColor(
                         storyCategoryName.context,
-                        if (tagTreeModel.nightMode)
+                        if (categoryUiModel.nightMode)
                             R.color.white
                         else
                             R.color.secondaryText

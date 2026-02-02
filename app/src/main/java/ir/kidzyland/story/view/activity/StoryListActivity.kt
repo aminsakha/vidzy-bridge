@@ -16,7 +16,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
-import ir.kidzyland.story.model.TagTreeUiModel
+import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridStoryListAdapter
@@ -45,7 +45,7 @@ class StoryListActivity : BaseActivity() {
     companion object {
         private const val EXTRA_TAG_TREE_MODEL = "extra_tag_tree_model"
 
-        fun showList(context: Context, category: TagTreeUiModel) {
+        fun showList(context: Context, category: CategoryUiModel) {
             context.let {
                 val intent = Intent(context, StoryListActivity::class.java)
                 intent.putExtra(EXTRA_TAG_TREE_MODEL, category)
@@ -121,7 +121,7 @@ class StoryListActivity : BaseActivity() {
             }
         }
 
-        viewModel.tagTreeModel.observe(this) { category ->
+        viewModel.categoryUiModel.observe(this) { category ->
             initTagTreeModel(category)
         }
 
@@ -137,31 +137,31 @@ class StoryListActivity : BaseActivity() {
     /**
      * tag tree model
      */
-    private fun initCategory(tagTreeModel: TagTreeUiModel) = with(binding) {
+    private fun initCategory(categoryUiModel: CategoryUiModel) = with(binding) {
 
-        if (tagTreeModel.children.isNullOrEmpty()) {
+        if (categoryUiModel.children.isNullOrEmpty()) {
             subTagsList.gone()
-            tagTreeModel.id.let { viewModel.getStories(it) }
+            categoryUiModel.id.let { viewModel.getStories(it) }
             return@with
         }
 
-        initSubCategoryList(tagTreeModel.children)
+        initSubCategoryList(categoryUiModel.children)
         subTagsList.adapter?.let {
             (it as SubCategoryAdapter).selectSubTag(0)
-            val subTagTreeModel = tagTreeModel.children[0]
-            viewModel.getStories(subTagTreeModel.id)
-            viewModel.sendSelectSubCategoryEvent(subTagTreeModel.name ?: "")
+            val subCategoryModel = categoryUiModel.children[0]
+            viewModel.getStories(subCategoryModel.id)
+            viewModel.sendSelectSubCategoryEvent(subCategoryModel.name ?: "")
         }
     }
 
-    private fun initSubCategoryList(subTags: List<TagTreeUiModel>) {
+    private fun initSubCategoryList(subCategories: List<CategoryUiModel>) {
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, true)
         binding.apply {
             subTagsList.layoutManager = layoutManager
             subTagsList.itemAnimator = DefaultItemAnimator()
             subTagsList.setHasFixedSize(true)
             subTagsList.adapter =
-                SubCategoryAdapter(subTags.toMutableList(), onClick = { subCategory ->
+                SubCategoryAdapter(subCategories.toMutableList(), onClick = { subCategory ->
                     viewModel.getStories(subCategory.id)
                     viewModel.sendSelectSubCategoryEvent(subCategory.name ?: "")
                 })
@@ -242,7 +242,7 @@ class StoryListActivity : BaseActivity() {
         }
     }
 
-    private fun initTagTreeModel(category: TagTreeUiModel) {
+    private fun initTagTreeModel(category: CategoryUiModel) {
         binding.title.text = category.name
         category.image?.let {
             binding.categoryImage.loadCircleImage(
@@ -292,9 +292,9 @@ class StoryListActivity : BaseActivity() {
             when {
                 extras.containsKey(EXTRA_TAG_TREE_MODEL) -> {
                     val tagTreeModel =
-                        intent?.getParcelableCompat<TagTreeUiModel>(EXTRA_TAG_TREE_MODEL)
+                        intent?.getParcelableCompat<CategoryUiModel>(EXTRA_TAG_TREE_MODEL)
                     tagTreeModel?.let {
-                        viewModel.setTagTreeModel(it)
+                        viewModel.setCategory(it)
                     }
                 }
 

@@ -32,8 +32,6 @@ class AuthRepository @Inject constructor(
 
     override fun getToken(): String? = authLocalDataSource.getToken()
 
-    override suspend fun getRefreshToken(): String? = authLocalDataSource.getRefreshToken()
-
     override suspend fun getSavedMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
 
@@ -67,22 +65,6 @@ class AuthRepository @Inject constructor(
             )
         } else {
             return Result.Error(Error.NotLoggedIn)
-        }
-    }
-
-    override suspend fun refreshUserToken(): Result<RefreshToken> {
-        val refreshToken = authLocalDataSource.getRefreshToken()
-        return if (refreshToken.isNullOrEmpty()) {
-            Result.Error(Error.Unknown)
-        } else {
-            requireLogin {
-                authRemoteDataSource.refreshExpiredToken(refreshToken).onResult { refreshToken ->
-                    authLocalDataSource.updateToken(
-                        accessToken = refreshToken?.accessToken,
-                        refreshToken = refreshToken?.refreshToken,
-                    )
-                }
-            }
         }
     }
 

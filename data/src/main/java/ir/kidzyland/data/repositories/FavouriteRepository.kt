@@ -1,8 +1,11 @@
 package ir.kidzyland.data.repositories
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.local.FavouriteLocalDataSource
+import ir.kidzyland.data.source.paging.ErrorPagingSource
 import ir.kidzyland.data.source.remote.FavouriteRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
@@ -33,7 +36,7 @@ class FavouriteRepository @Inject constructor(
     }
 
     override suspend fun getFavourites(): Result<List<Story>> {
-        return favouriteRemoteDataSource.getFavStories()
+        return favouriteRemoteDataSource.getRecentFavouriteStories()
     }
 
     override suspend fun favPost(postId: Long): Result<Unit> {
@@ -48,7 +51,14 @@ class FavouriteRepository @Inject constructor(
     override suspend fun getAllFavouritesStories(
         pageSize: Int
     ): Flow<PagingData<Story>> {
-        return favouriteRemoteDataSource.getAllFavouritesStories(pageSize).flow
+        return if (!storyPreferences.isUserLoggedIn()) {
+            Pager<Int, Story>(
+                config = PagingConfig(pageSize = pageSize, enablePlaceholders = false),
+                pagingSourceFactory = { ErrorPagingSource() }
+            ).flow
+        } else {
+            favouriteRemoteDataSource.getAllFavouriteStories(pageSize).flow
+        }
     }
 
     fun getFavouritesFromServerAndSaveInDb() {

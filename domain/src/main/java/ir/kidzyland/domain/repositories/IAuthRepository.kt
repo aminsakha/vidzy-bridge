@@ -13,8 +13,6 @@ interface IAuthRepository {
 
     fun getToken(): String?
 
-    suspend fun getRefreshToken(): String?
-
     suspend fun getSavedMobileNumber(): String?
 
     suspend fun requestOTPForParent(mobileNumber: String): Result<OTP>
@@ -22,8 +20,6 @@ interface IAuthRepository {
     suspend fun verifyOtpForParent(code: String, mobileNumber: String): Result<VerifyOtpForParent>
 
     suspend fun getAuthorizedChildren(): Result<List<User>>
-
-    suspend fun refreshUserToken(): Result<RefreshToken>
 
     suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String>
 

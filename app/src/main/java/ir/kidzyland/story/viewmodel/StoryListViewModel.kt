@@ -8,9 +8,8 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
-
+import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.model.StoryUiModel
-import ir.kidzyland.story.model.TagTreeUiModel
 import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +24,7 @@ class StoryListViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
-    val tagTreeModel: MutableLiveData<TagTreeUiModel> = MutableLiveData()
+    val categoryUiModel: MutableLiveData<CategoryUiModel> = MutableLiveData()
 
 
     var selectedTagTreeCode: Long = 0
@@ -37,8 +36,8 @@ class StoryListViewModel @Inject constructor(
         sendOpenListPageEvent()
     }
 
-    fun setTagTreeModel(tagTreeModel: TagTreeUiModel) {
-        this.tagTreeModel.value = tagTreeModel
+    fun setCategory(category: CategoryUiModel) {
+        this.categoryUiModel.value = category
     }
 
     fun getStories(
@@ -50,7 +49,7 @@ class StoryListViewModel @Inject constructor(
 
     fun loadStories() {
         viewModelScope.launch {
-            getAllProductsOfCategoryUseCase(tagTreeCode = selectedTagTreeCode)
+            getAllProductsOfCategoryUseCase(categoryId = selectedTagTreeCode)
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     allStoriesPaging.emit(pagingData.map { it.toPresentation() })

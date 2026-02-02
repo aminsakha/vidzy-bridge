@@ -8,7 +8,6 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.FavoriteApiService
 import ir.kidzyland.data.db.dao.FavDAO
-import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.FavouriteRepository
 import ir.kidzyland.data.source.local.FavouriteLocalDataSource
 import ir.kidzyland.data.source.remote.FavouriteRemoteDataSource
@@ -30,9 +29,8 @@ class FavouriteModule {
 
     @Provides
     fun providesFavouriteRemoteDataSource(
-        storyPreferences: StoryPreferences,
         favoriteApiService: FavoriteApiService,
-    ) = FavouriteRemoteDataSource(storyPreferences, favoriteApiService)
+    ) = FavouriteRemoteDataSource(favoriteApiService)
 
     @Provides
     fun providesFavouriteLocalDataSource(

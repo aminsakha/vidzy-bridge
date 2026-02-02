@@ -17,15 +17,15 @@ import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.domain.usecases.profile.SetMusicMuteUseCasa
 import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.domain.usecases.profile.UpdateUserProfileUseCase
-import ir.kidzyland.domain.usecases.story.GetAllStoryDynamicTagTreesUserCase
+import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
-import ir.kidzyland.domain.usecases.update.CheckForUpdateUseCase
+import ir.kidzyland.domain.usecases.base_info.CheckForUpdateUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.BannerUiModel
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.TagTreeUiModel
+import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.model.UpdateInfoUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
@@ -42,7 +42,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getBannersUseCase: GetBannersUseCase,
-    private val getAllStoryDynamicTagTreesUserCase: GetAllStoryDynamicTagTreesUserCase,
+    private val getAllStoryCategoriesUseCase: GetAllStoryCategoriesUseCase,
     private val isMusicMuteUseCase: IsMusicMuteUseCase,
     private val setMusicMuteUseCasaUseCase: SetMusicMuteUseCasa,
     private val logOutUseCase: LogOutUseCase,
@@ -60,8 +60,8 @@ class HomeViewModel @Inject constructor(
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
     var updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
-    val categories: MutableLiveData<List<TagTreeUiModel>> = MutableLiveData()
-    private val _categories: MutableList<TagTreeUiModel> = mutableListOf()
+    val categories: MutableLiveData<List<CategoryUiModel>> = MutableLiveData()
+    private val _categories: MutableList<CategoryUiModel> = mutableListOf()
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -115,7 +115,7 @@ class HomeViewModel @Inject constructor(
     }
 
     suspend fun getCategories() {
-        when (val result = getAllStoryDynamicTagTreesUserCase()) {
+        when (val result = getAllStoryCategoriesUseCase()) {
             is Result.Success -> {
                 if (result.data.isNotEmpty()) {
                     val items = result.data.map { it.toPresentation() }
@@ -319,7 +319,7 @@ class HomeViewModel @Inject constructor(
         eventManager.userChangedNightMode(mode)
     }
 
-    fun makeTagTreeModelFromUri(uri: String): TagTreeUiModel? {
+    fun makeTagTreeModelFromUri(uri: String): CategoryUiModel? {
         val parts = uri.split("?")
         val categoryId = parts[0].toUri().lastPathSegment?.toLongOrNull()
 
@@ -328,8 +328,8 @@ class HomeViewModel @Inject constructor(
 
             val title = queryParams[0].split("=").getOrNull(1)
             val imageHash = queryParams[1].split("=").getOrNull(1)
-            return TagTreeUiModel(
-                tagTreeCode = categoryId ?: 0,
+            return CategoryUiModel(
+                id = categoryId ?: 0,
                 categoryTitle = title,
                 imageHash = imageHash,
             )
