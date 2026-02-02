@@ -51,3 +51,11 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
         is NetworkResponse.SuccessWithOutBody -> PagingSource.LoadResult.Error(Error.EmptyResult)
     }
 }
+
+fun calculateOffsetFromPageNum(page: Int, pageSize: Int = 50): Int {
+    return if (page - 1 == 0) {
+        0
+    } else {
+        (page - 1) * pageSize
+    }
+}
