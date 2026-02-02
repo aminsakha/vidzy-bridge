@@ -10,7 +10,7 @@ import java.io.File
 
 interface IChallengeRepository {
 
-    suspend fun getLastChallenge(): Result<Challenge>
+    suspend fun getActiveChallenge(): Result<Challenge>
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge>
 

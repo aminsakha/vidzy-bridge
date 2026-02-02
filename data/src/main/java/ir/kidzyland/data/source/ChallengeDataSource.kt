@@ -24,14 +24,13 @@ class ChallengeDataSource @Inject constructor(
     private val preferences: StoryPreferences
 ): BaseDataSource() {
 
-    suspend fun getLastChallenge(): Result<Challenge> {
-        return when (val response =
-            challengeApiService.getAllChallenges(offset = 0, pageSize = 50)) {
+    suspend fun getActiveChallenge(): Result<Challenge> {
+        return when (val response = challengeApiService.getActiveChallenge()) {
             is NetworkResponse.Success -> {
-                if (response.body.result.isNullOrEmpty())
+                if (response.body.singleResult == null)
                     return Result.Error(Error.EmptyResult)
 
-                return Result.Success(response.body.result.map { it.toDomain() }.first())
+                return Result.Success(response.body.singleResult.toDomain())
             }
             else -> handleError(response)
         }
