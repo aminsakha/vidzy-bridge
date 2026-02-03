@@ -1,5 +1,6 @@
-package ir.kidzyland.connectivitymanager
+package ir.kidzyland.data.util
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.net.NetworkRequest
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
+import androidx.annotation.RequiresPermission
 import androidx.lifecycle.LiveData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,8 +23,7 @@ import kotlinx.coroutines.withTimeout
 import java.net.InetAddress
 import java.net.UnknownHostException
 
-
-object CheckConnectivityModule {
+object CheckConnectivityUtil {
 
 
     private var hasInternet: Boolean = true
@@ -82,6 +83,7 @@ object CheckConnectivityModule {
             }
         }
 
+        @RequiresPermission(Manifest.permission.ACCESS_NETWORK_STATE)
         override fun onActive() {
             super.onActive()
             updateConnection()
@@ -120,6 +122,7 @@ object CheckConnectivityModule {
             }
         }
 
+        @RequiresPermission(Manifest.permission.ACCESS_NETWORK_STATE)
         fun updateConnection() {
             val activeNetwork: NetworkInfo? = connectivityManager.activeNetworkInfo
             postValue(activeNetwork?.isConnectedOrConnecting == true)
