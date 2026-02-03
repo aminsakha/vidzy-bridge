@@ -229,7 +229,7 @@ class StoryDetailsActivity : BaseActivity() {
                         scrollToDownloads = true
                     )
                     viewModel.onNavigateToProfileHandled()
-                }, 500)
+                }, 200)
             }
         }
 

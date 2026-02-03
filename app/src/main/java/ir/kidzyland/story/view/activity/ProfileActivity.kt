@@ -697,6 +697,10 @@ class ProfileActivity : BaseActivity() {
             return@with
         }
 
+        noDownloadsImageView.gone()
+        downloadsRecyclerView.show()
+        downloadsRecyclerView.unFade()
+
         // Show/hide "more downloads" indicator based on item count
         if (stories.size < rowItemCount) {
             moreDownloadsGroup.gone()
@@ -766,7 +770,11 @@ class ProfileActivity : BaseActivity() {
     private fun showEmptyDownloadsState() = with(binding) {
         moreDownloadsIcon.gone()
         moreDownloadsTextView.gone()
-        downloadsRecyclerView.fade()
+        (downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.replaceItems(
+            emptyList()
+        )
+        downloadsRecyclerView.gone()
+        downloadsRecyclerView.unFade()
         noDownloadsImageView.show()
     }
 
