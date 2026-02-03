@@ -11,5 +11,8 @@ class MediaPlayBackRepositoryUseCase @Inject constructor(private val iStoryRepos
      */
     suspend fun registerStoryHLS(entityId: Long) = iStoryRepository.registerStoryHLS(entityId)
 
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int) =
+        iStoryRepository.sendListenTime(entityId, listenTimeSeconds)
+
 
 }

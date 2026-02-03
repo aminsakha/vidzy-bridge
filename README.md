@@ -23,12 +23,19 @@ https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F
 
 ### 📖 صفحه جزئیات قصه
 ```text
+for Java
 https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/details?productId={productId}
+
+for .NET
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/details/{productId}
 ```
 
 ### 🗂 باز کردن دسته‌بندی
 ```text
 https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/category/{categoryId}
+
+نکته : در نسخه جاوایی ما از آیدی استفاده میکنیم چیزی شبیه به 102350
+ولی در نسخه دات نتی باید کد تگ تری رو بهش بدیم چیزی شبیه به 6946de36d7f66
 ```
 
 ### 👤 پروفایل کاربر
@@ -64,12 +71,19 @@ parandeh://web.parandehapp.ir/stories?productId={productId}
 
 ### 📖 صفحه جزئیات قصه
 ```text
+for Java
 parandeh://web.parandehapp.ir/details?productId={productId}
+
+for .NET
+parandeh://web.parandehapp.ir/details/{productId}
 ```
 
 ### 🗂 باز کردن دسته‌بندی
 ```text
 parandeh://web.parandehapp.ir/category/{categoryId}
+
+نکته : در نسخه جاوایی ما از آیدی استفاده میکنیم چیزی شبیه به 102350
+ولی در نسخه دات نتی باید کد تگ تری رو بهش بدیم چیزی شبیه به 6946de36d7f66
 ```
 
 ### 👤 پروفایل کاربر

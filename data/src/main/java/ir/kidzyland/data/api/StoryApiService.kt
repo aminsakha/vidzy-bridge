@@ -1,13 +1,9 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
-import ir.kidzyland.data.models.response.HLSItemResponse
-import ir.kidzyland.data.models.response.RateStoryResponse
-import ir.kidzyland.data.models.response.StoryItem
+import ir.kidzyland.data.models.response.*
 import ir.kidzyland.data.models.response.adapter.GenericResponse
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface StoryApiService {
 
@@ -67,6 +63,13 @@ interface StoryApiService {
         @Query("postId") postId: Int,
         @Query("rate") rate: Int
     ): GenericResponse<RateStoryResponse>
+
+    @NeedAuthentication
+    @POST("api/product/listen-time")
+    suspend fun sendListenTime(
+        @Query("entityId") entityId: Long,
+        @Query("listenTime") listenTime: Int
+    ): GenericResponse<Boolean>
 
 
 }

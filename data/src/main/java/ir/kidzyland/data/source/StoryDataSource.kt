@@ -4,10 +4,7 @@ import androidx.paging.Pager
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.*
 import javax.inject.Inject
 
 class StoryDataSource @Inject constructor(
@@ -48,6 +45,9 @@ class StoryDataSource @Inject constructor(
         storyId: Long,
     ): Result<List<SingleStory>> =
         remoteStoryDataSource.getSuggestedStories(storyId)
+
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> =
+        remoteStoryDataSource.sendListenTime(entityId, listenTimeSeconds)
 
     suspend fun getAllStoryDynamicTagTree(): Result<List<HomeTagTree>> =
         remoteStoryDataSource.getAllStoryDynamicTagTree()

@@ -1,33 +1,17 @@
 package ir.kidzyland.story.playback.ui.activity
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.view.ViewOutlineProvider
-import android.view.Window
+import android.view.*
 import android.widget.ImageButton
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import androidx.activity.*
 import androidx.annotation.OptIn
 import androidx.core.content.FileProvider
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.size
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.Player
+import androidx.core.view.*
+import androidx.lifecycle.*
+import androidx.media3.common.*
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -48,21 +32,9 @@ import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.htmlToString
-import ir.kidzyland.story.view.utils.extension.loadBitmap
-import ir.kidzyland.story.view.utils.extension.loadStoryImage
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.visibleOrGone
-import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.delay
+import ir.kidzyland.story.view.utils.extension.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.guava.await
-import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
@@ -331,13 +303,9 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     private fun getStoryId(currentMediaItem: MediaItem?): Long? {
-        return currentMediaItem?.mediaMetadata?.extras?.let {
-            if (it.containsKey(STORY_ID)) {
-                it.getLong(STORY_ID)
-            } else {
-                null
-            }
-        }
+        return currentMediaItem?.mediaMetadata?.extras?.let { extras ->
+            if (extras.containsKey(STORY_ID)) extras.getLong(STORY_ID) else null
+        } ?: currentMediaItem?.mediaId?.toLongOrNull()
     }
 
     @OptIn(UnstableApi::class)
@@ -349,14 +317,15 @@ class StoryPlaybackActivity : BaseActivity() {
             return
         }
         val story = viewModel.storyModel.value
+        val entityId = viewModel.storyEntityId.takeIf { it != NOT_SET } ?: story?.entityId ?: 0L
         val metadata = MediaMetadata.Builder().apply {
             setTitle(story?.persianName)
             setArtist(story?.author)
             setAlbumTitle(story?.collectionPersianName)
             setDescription(story?.aboutStory)
-            setExtras(Bundle().apply { putLong(STORY_ID, story?.entityId ?: 0L) })
+            setExtras(Bundle().apply { putLong(STORY_ID, entityId) })
         }.build()
-        val mediaItem = mediaItemBuilder.setMediaId(story?.entityId.toString())
+        val mediaItem = mediaItemBuilder.setMediaId(entityId.toString())
             .setMediaMetadata(metadata)
             .build()
         story?.previewImage?.let { image ->
@@ -616,7 +585,7 @@ class StoryPlaybackActivity : BaseActivity() {
     }
 
     companion object {
-        const val TAG = "StoryPlaybackActivity"
+        private const val NOT_SET = -1L
         private const val STORY_MODEL = "STORY_EXTRA"
         private const val STORY_ID = "STORY_ID_EXTRA"
 
