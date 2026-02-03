@@ -208,9 +208,19 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                binding.loading.start()
-            } else {
                 binding.loading.stop()
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+        viewModel.navigateToProfile.observe(this) { shouldNavigate ->
+            if (shouldNavigate == true) {
+                binding.root.postDelayed({
+                    ProfileActivity.showProfile(this@StoryDetailsActivity)
+                    viewModel.onNavigateToProfileHandled()
+                }, 500)
             }
         }
 

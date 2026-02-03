@@ -1,7 +1,9 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
 package ir.kidzyland.story.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
@@ -282,17 +284,20 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun toStoryDownloadState(download: androidx.media3.exoplayer.offline.Download): StoryDownloadState {
+    private fun toStoryDownloadState(download: Download): StoryDownloadState {
         return when (download.state) {
-            androidx.media3.exoplayer.offline.Download.STATE_COMPLETED -> StoryDownloadState.Completed
-            androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING,
-            androidx.media3.exoplayer.offline.Download.STATE_QUEUED,
-            androidx.media3.exoplayer.offline.Download.STATE_RESTARTING -> StoryDownloadState.IsDownloading
-            androidx.media3.exoplayer.offline.Download.STATE_STOPPED -> StoryDownloadState.Paused
-            androidx.media3.exoplayer.offline.Download.STATE_FAILED -> StoryDownloadState.Paused
+            Download.STATE_COMPLETED -> StoryDownloadState.Completed
+            Download.STATE_DOWNLOADING,
+            Download.STATE_QUEUED,
+            Download.STATE_RESTARTING -> StoryDownloadState.IsDownloading
+            Download.STATE_STOPPED -> StoryDownloadState.Paused
+            Download.STATE_FAILED -> StoryDownloadState.Paused
             else -> StoryDownloadState.Paused
         }
     }
+
+    val navigateToProfile = MutableLiveData<Boolean>()
+    private var isDownloadStarting = false
 
     fun handleClickOnDownloadButton() {
         if (isNotUserLoggedIn()) {
@@ -320,7 +325,22 @@ class StoryDetailsViewModel @Inject constructor(
     fun startDownload() {
         val storyModel = getStoryModel() ?: return
         viewModelScope.launch {
-            downloadController.startDownload(storyModel)
+            if (isDownloadStarting) return@launch
+            isDownloadStarting = true
+            loading.value = true
+            try {
+                val handshakeSuccess = downloadController.startDownload(storyModel)
+                if (!handshakeSuccess) {
+                    loading.value = false
+                    return@launch
+                }
+                loading.value = false
+                navigateToProfile.value = true
+            } catch (_: Exception) {
+                loading.value = false
+            } finally {
+                isDownloadStarting = false
+            }
         }
     }
 
@@ -332,6 +352,10 @@ class StoryDetailsViewModel @Inject constructor(
     fun pauseDownload() {
         val storyModel = getStoryModel() ?: return
         downloadController.pauseDownload(storyModel.entityId)
+    }
+
+    fun onNavigateToProfileHandled() {
+        navigateToProfile.value = false
     }
 
 }

@@ -15,7 +15,7 @@ interface DownloadController {
     suspend fun refreshDownloads()
     suspend fun loadDownloads(): List<Download>
 
-    suspend fun startDownload(storyModel: StoryModel)
+    suspend fun startDownload(storyModel: StoryModel): Boolean
     fun pauseDownload(entityId: Long)
     fun resumeDownload(entityId: Long)
     fun removeDownload(entityId: Long)

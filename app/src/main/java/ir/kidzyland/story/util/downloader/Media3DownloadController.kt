@@ -67,20 +67,23 @@ class Media3DownloadController @Inject constructor(
         return withContext(Dispatchers.IO) { readAllDownloads() }
     }
 
-    override suspend fun startDownload(storyModel: StoryModel) {
+    override suspend fun startDownload(storyModel: StoryModel): Boolean {
         val audioHash = storyModel.audioFile
         if (audioHash.isNullOrBlank()) {
             showErrorNotification()
-            return
+            return false
         }
 
-        when (downloadRepositoryUseCase.downloadRequest(storyModel.entityId)) {
+        return when (downloadRepositoryUseCase.downloadRequest(storyModel.entityId)) {
             is Result.Success<*> -> {
                 enqueueDownload(storyModel, audioHash)
+                true
             }
             is Result.Error -> {
                 showErrorNotification()
+                false
             }
+            else -> false
         }
     }
 
