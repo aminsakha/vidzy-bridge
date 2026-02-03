@@ -1,27 +1,27 @@
 package ir.vidzy.data.repository
 
-import ir.vidzy.data.source.SettingDataSource
+import ir.vidzy.data.datasource.local.SettingLocalDataSource
 import ir.vidzy.domain.repository.ISettingRepository
 import javax.inject.Inject
 
 class SettingRepository @Inject constructor(
-    private val settingDataSource: SettingDataSource
+    private val settingLocalDataSource: SettingLocalDataSource
 ) : ISettingRepository {
 
     override fun getUsedUsageTime(): Long {
-        return settingDataSource.getUsedUsageTime()
+        return settingLocalDataSource.getUsedUsageTime()
     }
 
     override fun getWholeUsageTime(): Long {
-        return settingDataSource.getWholeUsageTime()
+        return settingLocalDataSource.getWholeUsageTime()
     }
 
     override fun isPermittedToUseApp(): Boolean {
-        return settingDataSource.isPermittedToUseApp()
+        return settingLocalDataSource.isPermittedToUseApp()
     }
 
     override fun calculateUsedUsageTime(usageTime: Long) {
-        return settingDataSource.calculateUsedUsageTime(usageTime)
+        return settingLocalDataSource.calculateUsedUsageTime(usageTime)
     }
 
 }

@@ -1,11 +1,11 @@
-package ir.vidzy.data.source
+package ir.vidzy.data.datasource.local
 
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.preferences.VidzyPreferences
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class SettingDataSource @Inject constructor(
+class SettingLocalDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences
 ) {
 
