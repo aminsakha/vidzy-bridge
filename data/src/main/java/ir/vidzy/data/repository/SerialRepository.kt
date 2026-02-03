@@ -1,6 +1,9 @@
 package ir.vidzy.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import ir.vidzy.data.datasource.paging.GetAllSerialsPagingDataSource
 import ir.vidzy.data.datasource.remote.SerialRemoteDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
@@ -16,7 +19,14 @@ class SerialRepository @Inject constructor(private val serialRemoteDataSource: S
         serialRemoteDataSource.getAllSerials(page, pageSize)
 
     override fun getAllSerialsPaging(pageSize: Int): Flow<PagingData<Video>> =
-        serialRemoteDataSource.getAllSerialsPaging(pageSize).flow
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { GetAllSerialsPagingDataSource(serialRemoteDataSource) }
+        ).flow
 
     override suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> =
         serialRemoteDataSource.getSeasonsOfSerialWithEpisodes(serialId)
