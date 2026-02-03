@@ -1,13 +1,12 @@
-package ir.vidzy.data.source.paging
+package ir.vidzy.data.datasource.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import ir.vidzy.data.api.ChallengeApiService
-import ir.vidzy.data.extension.toLoadResult
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.datasource.remote.ChallengeRemoteDataSource
+import ir.vidzy.data.extension.mapPagingResultOrError
 import ir.vidzy.domain.model.Challenge
 
-class GetAllChallengePagingSource(private val api: ChallengeApiService) :
+class GetAllChallengePagingSource(private val dataSource: ChallengeRemoteDataSource) :
     PagingSource<Int, Challenge>() {
     override fun getRefreshKey(state: PagingState<Int, Challenge>): Int? =
         state.anchorPosition?.let { anchor ->
@@ -18,13 +17,8 @@ class GetAllChallengePagingSource(private val api: ChallengeApiService) :
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Challenge> {
         val currentPage = params.key ?: 1
-
-        return api.getAllChallenges(
-            pageSize = params.loadSize,
-            offset = (currentPage - 1) * params.loadSize
-        )
-            .toLoadResult(currentPage, params.loadSize) { response ->
-                response.result?.map { it.toDomain() } ?: emptyList()
-            }
+        return dataSource
+            .getAllChallenges(page = currentPage, pageSize = params.loadSize)
+            .mapPagingResultOrError(page = currentPage, pageSize = params.loadSize)
     }
 }

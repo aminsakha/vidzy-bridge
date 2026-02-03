@@ -7,8 +7,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.ChallengeApiService
+import ir.vidzy.data.datasource.remote.ChallengeRemoteDataSource
 import ir.vidzy.data.repository.ChallengeRepository
-import ir.vidzy.data.source.ChallengeDataSource
 import ir.vidzy.domain.repository.IChallengeRepository
 
 @InstallIn(ViewModelComponent::class)
@@ -26,7 +26,7 @@ class ChallengeModule {
 
 
     @Provides
-    fun provideChallengeDataSource(apiService: ChallengeApiService): ChallengeDataSource =
-        ChallengeDataSource(challengeApiService = apiService)
+    fun provideChallengeDataSource(apiService: ChallengeApiService): ChallengeRemoteDataSource =
+        ChallengeRemoteDataSource(challengeApiService = apiService)
 
 }

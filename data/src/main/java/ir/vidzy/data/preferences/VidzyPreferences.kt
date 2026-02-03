@@ -154,7 +154,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         return !TextUtils.isEmpty(userToken)
     }
 
-    fun userNotLoggedIn() = !isUserLoggedIn()
+    fun userNotLoggedIn(): Boolean = !isUserLoggedIn()
 
 
     /**
