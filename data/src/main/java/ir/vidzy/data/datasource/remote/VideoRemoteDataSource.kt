@@ -1,17 +1,11 @@
-package ir.vidzy.data.source
+package ir.vidzy.data.datasource.remote
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.extension.calculateOffsetFromPageNum
 import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.source.paging.GetAllFilmPagingSource
-import ir.vidzy.data.source.paging.GetRelatedVideosPagingSource
-import ir.vidzy.data.source.paging.GetVideoListByTagPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
@@ -22,33 +16,24 @@ import ir.vidzy.domain.model.Video
 import java.net.HttpURLConnection
 import javax.inject.Inject
 
-class VideoDataSource @Inject constructor(
+class VideoRemoteDataSource @Inject constructor(
     private val videoApiService: VideoApiService
-) : BaseDataSource() {
-
-    fun getDefaultQuality(): String = preferences.defaultVideoQuality
-
-    suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> =
-        videoApiService.getRelatedVideos(videoId, calculateOffsetFromPageNum(page))
+) {
+    suspend fun getRelatedVideos(
+        videoId: Long,
+        page: Int,
+        pageSize: Int = 50
+    ): Result<List<Video>> =
+        videoApiService.getRelatedVideos(
+            videoId = videoId,
+            offset = calculateOffsetFromPageNum(page),
+            pageSize = pageSize
+        )
             .mapEntitiesOrError(
                 getList = { it.result },
                 mapItem = { it.toDomain() },
                 emptyError = Error.Unknown
             )
-
-    fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Pager<Int, Video> = Pager(
-        config = PagingConfig(
-            pageSize = pageSize,
-            initialLoadSize = pageSize,
-            enablePlaceholders = false
-        ),
-        pagingSourceFactory = {
-            GetRelatedVideosPagingSource(
-                api = videoApiService,
-                videoId = videoId
-            )
-        }
-    )
 
     suspend fun getVideo(videoId: Long): Result<Video> =
         videoApiService.getVideoHash(videoId)
@@ -87,50 +72,48 @@ class VideoDataSource @Inject constructor(
     suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String,
+        defaultQuality: String,
+        userToken: String?
     ): Result<Stream> =
-        requireLogin(::userNotLoggedIn) {
-            videoApiService.registerHlsVideoV5(videoId, getDefaultQuality(), flavor)
-                .mapEntityOrError(
-                    getOne = { it.singleResult },
-                    mapOne = {
-                        it.toDomain(
-                            userToken = preferences.userToken ?: "",
-                            defaultQuality = preferences.defaultVideoQuality
-                        )
-                    },
-                    onApiError = { code, body, message ->
-                        when (code) {
-                            HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
-                            HttpURLConnection.HTTP_NOT_FOUND -> Error.NotFound
-                            427 -> Error.FinishedMovieFreemium
-                            428 -> Error.FinishedEpisodeFreemium
-                            else -> Error.ServerError(message)
-                        }
-                    },
-                    nullError = Error.Unknown
-                )
-        }
+        videoApiService.registerHlsVideoV5(videoId, defaultQuality, flavor)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = {
+                    it.toDomain(
+                        userToken = userToken ?: "",
+                        defaultQuality = defaultQuality
+                    )
+                },
+                onApiError = { code, body, message ->
+                    when (code) {
+                        HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
+                        HttpURLConnection.HTTP_NOT_FOUND -> Error.NotFound
+                        427 -> Error.FinishedMovieFreemium
+                        428 -> Error.FinishedEpisodeFreemium
+                        else -> Error.ServerError(message)
+                    }
+                },
+                nullError = Error.Unknown
+            )
 
     /**
      * Download
      */
 
     suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean> =
-        requireLogin(::userNotLoggedIn) {
-            videoApiService.downloadRequest(entityId, marketType)
-                .mapEntityOrError(
-                    getOne = { it.singleResult },
-                    mapOne = { it },
-                    onApiError = { code, body, message ->
-                        when (code) {
-                            HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
-                            HttpURLConnection.HTTP_NOT_FOUND -> Error.NotFound
-                            else -> Error.ServerError(message)
-                        }
-                    },
-                    nullError = Error.Unknown
-                )
-        }
+        videoApiService.downloadRequest(entityId, marketType)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+                onApiError = { code, body, message ->
+                    when (code) {
+                        HttpURLConnection.HTTP_FORBIDDEN -> Error.AccessDenied
+                        HttpURLConnection.HTTP_NOT_FOUND -> Error.NotFound
+                        else -> Error.ServerError(message)
+                    }
+                },
+                nullError = Error.Unknown
+            )
 
     suspend fun publishDownloadEvent(entityId: Long) {
         videoApiService.publishDownloadEvent(entityId)
@@ -152,15 +135,6 @@ class VideoDataSource @Inject constructor(
             emptyError = Error.NotFound
         )
 
-    fun getAllFilmsPaging(pageSize: Int): Pager<Int, Video> = Pager(
-        config = PagingConfig(
-            pageSize = pageSize,
-            initialLoadSize = pageSize,
-            enablePlaceholders = false
-        ),
-        pagingSourceFactory = { GetAllFilmPagingSource(videoApiService) }
-    )
-
     suspend fun getFilmsBanners(): Result<List<Banner>> =
         videoApiService.getFilmsBanners()
             .mapEntitiesOrError(
@@ -168,11 +142,6 @@ class VideoDataSource @Inject constructor(
                 mapItem = { it.toDomain() },
                 emptyError = Error.NotFound
             )
-
-    fun getAllowedWatchTimeFilm() = preferences.allowedWatchTimeFilm
-
-    fun getFilmWatchTimeInterval() =
-        preferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
 
     suspend fun saveWatchTime(
         entityId: Long,
@@ -206,14 +175,10 @@ class VideoDataSource @Inject constructor(
     }
 
     private suspend fun likeProduct(postId: Long): Result<Unit> =
-        requireLogin(::userNotLoggedIn) {
-            videoApiService.likeProduct(postId).mapSuccessOrError()
-        }
+        videoApiService.likeProduct(postId).mapSuccessOrError()
 
     private suspend fun removeLikeProduct(postId: Long): Result<Unit> =
-        requireLogin(::userNotLoggedIn) {
             videoApiService.removeLikeProduct(postId).mapSuccessOrError()
-        }
 
     /** dislike */
     suspend fun dislikeProductToggleAction(postId: Long, isDisliked: Boolean): Result<Unit> {
@@ -224,14 +189,10 @@ class VideoDataSource @Inject constructor(
     }
 
     private suspend fun dislikeProduct(postId: Long): Result<Unit> =
-        requireLogin(::userNotLoggedIn) {
-            videoApiService.dislikeProduct(postId).mapSuccessOrError()
-        }
+        videoApiService.dislikeProduct(postId).mapSuccessOrError()
 
     private suspend fun removeDislikeProduct(postId: Long): Result<Unit> =
-        requireLogin(::userNotLoggedIn) {
-            videoApiService.removeDislikeProduct(postId).mapSuccessOrError()
-        }
+        videoApiService.removeDislikeProduct(postId).mapSuccessOrError()
 
     suspend fun getVideoListByTag(
         tags: List<String>,
@@ -248,27 +209,11 @@ class VideoDataSource @Inject constructor(
             emptyError = Error.NotFound
         )
 
-    fun getVideoListByTagPaging(
-        tags: List<String>,
-        pageSize: Int
-    ): Pager<Int, Video> =
-        Pager(
-            config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { GetVideoListByTagPagingSource(videoApiService, tags) }
-        )
-
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
-        requireLogin(::userNotLoggedIn) {
-            videoApiService.userCanWatch(entityId, flavor)
-                .mapEntityOrError(
-                    getOne = { it.singleResult },
-                    mapOne = { it },
-                    nullError = Error.Unknown
-                )
-        }
-
+        videoApiService.userCanWatch(entityId, flavor)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+                nullError = Error.Unknown
+            )
 }

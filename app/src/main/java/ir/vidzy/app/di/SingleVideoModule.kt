@@ -5,7 +5,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.source.VideoDataSource
+import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -14,6 +14,6 @@ class SingleVideoModule {
     @Provides
     fun providesVideoDataSource(
         videoApiService: VideoApiService,
-    ) = VideoDataSource(videoApiService)
+    ) = VideoRemoteDataSource(videoApiService)
 
 }
