@@ -1,7 +1,6 @@
 package ir.kidzyland.story.util.downloader
 
 import android.app.Notification
-import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.*
 import androidx.media3.exoplayer.scheduler.Scheduler
@@ -50,9 +49,7 @@ class Media3DownloadService : DownloadService(
 
         val metadata = targetDownload?.getMetadata()
         val title = metadata?.title ?: getString(R.string.foreground_is_downloading)
-        val percent = targetDownload?.percentDownloaded
-            ?.takeIf { it != C.PERCENTAGE_UNSET.toFloat() }
-            ?.toInt()
+        val percent = targetDownload?.getProgressPercent()
         val message = if (percent != null && targetDownload != null) {
             getString(R.string.foreground_download_downloaded_percent, percent)
         } else {

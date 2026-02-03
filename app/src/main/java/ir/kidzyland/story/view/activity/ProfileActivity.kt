@@ -5,7 +5,6 @@ package ir.kidzyland.story.view.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.widget.ScrollView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -13,7 +12,6 @@ import androidx.annotation.OptIn
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
-import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -27,6 +25,7 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.downloader.DownloadMetadata
+import ir.kidzyland.story.util.downloader.getProgressPercent
 import ir.kidzyland.story.view.adapter.*
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.*
@@ -650,10 +649,8 @@ class ProfileActivity : BaseActivity() {
         }
 
         position?.let {
-            val percent = download.percentDownloaded
-            if (percent != C.PERCENTAGE_UNSET.toFloat()) {
-                updateRecyclerAdapter(it, percent.toInt())
-            }
+            val percent = download.getProgressPercent() ?: return@let
+            updateRecyclerAdapter(it, percent)
         }
     }
 
