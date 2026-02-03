@@ -1,4 +1,4 @@
-package ir.vidzy.data.source
+package ir.vidzy.data.datasource.remote
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -12,7 +12,7 @@ import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
-class CharacterDataSource @Inject constructor(private val characterApiService: CharacterApiService) {
+class CharacterRemoteDataSource @Inject constructor(private val characterApiService: CharacterApiService) {
 
     suspend fun getCollectionCharacter(page: Int, pageSize: Int = 50): Result<List<Character>> =
         characterApiService

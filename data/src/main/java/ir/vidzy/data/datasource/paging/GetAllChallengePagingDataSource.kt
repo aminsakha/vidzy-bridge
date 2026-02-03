@@ -6,7 +6,7 @@ import ir.vidzy.data.datasource.remote.ChallengeRemoteDataSource
 import ir.vidzy.data.extension.mapPagingResultOrError
 import ir.vidzy.domain.model.Challenge
 
-class GetAllChallengePagingSource(private val dataSource: ChallengeRemoteDataSource) :
+class GetAllChallengePagingDataSource(private val dataSource: ChallengeRemoteDataSource) :
     PagingSource<Int, Challenge>() {
     override fun getRefreshKey(state: PagingState<Int, Challenge>): Int? =
         state.anchorPosition?.let { anchor ->

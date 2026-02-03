@@ -3,7 +3,7 @@ package ir.vidzy.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import ir.vidzy.data.datasource.paging.GetAllChallengePagingSource
+import ir.vidzy.data.datasource.paging.GetAllChallengePagingDataSource
 import ir.vidzy.data.datasource.remote.ChallengeRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.preferences.VidzyPreferences
@@ -30,7 +30,7 @@ class ChallengeRepository @Inject constructor(
                 initialLoadSize = pageSize,
                 enablePlaceholders = false
             ),
-            pagingSourceFactory = { GetAllChallengePagingSource(challengeRemoteDataSource) }
+            pagingSourceFactory = { GetAllChallengePagingDataSource(challengeRemoteDataSource) }
         ).flow
 
     override suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
