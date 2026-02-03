@@ -335,6 +335,7 @@ class StoryDetailsViewModel @Inject constructor(
                     return@launch
                 }
                 loading.value = false
+                navigateToProfile.value = false
                 navigateToProfile.value = true
             } catch (_: Exception) {
                 loading.value = false

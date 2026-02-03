@@ -341,7 +341,6 @@ class Media3DownloadController @Inject constructor(
     }
 
     private fun showErrorNotification() {
-        Toaster.message(context, R.string.foreground_download_error)
         notificationManager.createDownloadNotificationChannel()
         val errorNotification = notificationManager.buildDownloadNotification(
             NotificationModel(

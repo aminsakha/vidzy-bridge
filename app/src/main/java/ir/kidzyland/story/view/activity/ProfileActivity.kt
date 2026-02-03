@@ -1,8 +1,11 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.kidzyland.story.view.activity
 
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ScrollView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -43,11 +46,18 @@ class ProfileActivity : BaseActivity() {
     companion object {
         const val EXTRA_PROFILE_LISTS_CHANGED = "extra_profile_lists_changed"
         const val EXTRA_CHANGED_SECTION = "extra_changed_section"
+        const val EXTRA_SCROLL_TO_DOWNLOADS = "extra_scroll_to_downloads"
         const val SECTION_DOWNLOADS = "downloads"
         const val SECTION_FAVOURITES = "favourites"
 
-        fun showProfile(context: Context) {
-            context.startActivity(Intent(context, ProfileActivity::class.java))
+        fun showProfile(context: Context, scrollToDownloads: Boolean = false) {
+            val intent = Intent(context, ProfileActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                if (scrollToDownloads) {
+                    putExtra(EXTRA_SCROLL_TO_DOWNLOADS, true)
+                }
+            }
+            context.startActivity(intent)
         }
     }
 
@@ -59,6 +69,7 @@ class ProfileActivity : BaseActivity() {
 
     private lateinit var downloadsLauncher: ActivityResultLauncher<Intent>
     private lateinit var favouritesLauncher: ActivityResultLauncher<Intent>
+    private var shouldScrollToDownloads = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +79,13 @@ class ProfileActivity : BaseActivity() {
         initLaunchers()
         initViews()
         initObservers()
+        handleScrollToDownloadsIfNeeded()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleScrollToDownloadsIfNeeded()
     }
 
     private fun initLaunchers() {
@@ -284,12 +302,14 @@ class ProfileActivity : BaseActivity() {
             when (state) {
                 is UiState.Data<*> -> {
                     state.getDataOrNull()?.let { handleFavouritesData(it.toMutableList()) }
+                    maybeScrollToDownloads()
                 }
 
                 is UiState.Error -> {
                     hideLoadingDialog()
                     handleFavouritesErrorView()
                     state.getErrorEventOrNull()?.showToast(this)
+                    maybeScrollToDownloads()
                 }
 
                 UiState.Loading -> {
@@ -304,6 +324,7 @@ class ProfileActivity : BaseActivity() {
                         binding.mainRoot.show()
                     }
                     hideLoadingDialog()
+                    maybeScrollToDownloads()
                 }
             }
         }
@@ -318,6 +339,7 @@ class ProfileActivity : BaseActivity() {
                     binding.mainRoot.show()
                     hideLoadingDialog()
                     state.getDataOrNull()?.let { handleDownloadsData(it.toMutableList()) }
+                    maybeScrollToDownloads()
                 }
 
                 is UiState.Error -> {
@@ -351,6 +373,26 @@ class ProfileActivity : BaseActivity() {
             handleDownloadingStory(download)
         }
 
+    }
+
+    private fun handleScrollToDownloadsIfNeeded() {
+        shouldScrollToDownloads = intent.getBooleanExtra(EXTRA_SCROLL_TO_DOWNLOADS, false)
+        if (!shouldScrollToDownloads) return
+        intent.putExtra(EXTRA_SCROLL_TO_DOWNLOADS, false)
+        maybeScrollToDownloads()
+    }
+
+    private fun maybeScrollToDownloads() {
+        if (!shouldScrollToDownloads) return
+        val scrollView = binding.root
+        scrollView.post {
+            if (!shouldScrollToDownloads) return@post
+            if (!scrollView.canScrollVertically(1)) return@post
+            val targetTop = binding.downloadsIcon.top
+            if (targetTop <= 0) return@post
+            scrollView.smoothScrollTo(0, targetTop)
+            shouldScrollToDownloads = false
+        }
     }
 
     override fun onResume() {
@@ -586,7 +628,8 @@ class ProfileActivity : BaseActivity() {
         (binding.favouritesRecyclerView.adapter as? ProfileGridFavListAdapter)?.allItems?.isNotEmpty() == true
 
     private fun hasDownloadsData(): Boolean =
-        (binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.getStories()?.isNotEmpty() == true
+        (binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.getStories()
+            ?.isNotEmpty() == true
 
 
     /**
@@ -597,7 +640,7 @@ class ProfileActivity : BaseActivity() {
     private fun handleDownloadingStory(download: Download) {
         var position: Int? = null
         val downloadAdapter =
-            binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter?:return
+            binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter ?: return
         val metadata = DownloadMetadata.from(download.request.data) ?: return
         val entityId = metadata.entityId
         for (i in 0 until downloadAdapter.getStories().size) {
@@ -711,6 +754,7 @@ class ProfileActivity : BaseActivity() {
             .setDuration(120)
             .withEndAction {
                 updateAction()
+                maybeScrollToDownloads()
                 list.animate()
                     .alpha(1f)
                     .setDuration(120)

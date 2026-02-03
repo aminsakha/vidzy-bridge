@@ -98,6 +98,12 @@ class StoryDetailsActivity : BaseActivity() {
         initObservers()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent()
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.sendScreenViewEvent(activityName())
@@ -218,7 +224,10 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.navigateToProfile.observe(this) { shouldNavigate ->
             if (shouldNavigate == true) {
                 binding.root.postDelayed({
-                    ProfileActivity.showProfile(this@StoryDetailsActivity)
+                    ProfileActivity.showProfile(
+                        this@StoryDetailsActivity,
+                        scrollToDownloads = true
+                    )
                     viewModel.onNavigateToProfileHandled()
                 }, 500)
             }
