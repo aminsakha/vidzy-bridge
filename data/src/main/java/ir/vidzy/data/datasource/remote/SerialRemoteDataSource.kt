@@ -1,4 +1,4 @@
-package ir.vidzy.data.source.remote
+package ir.vidzy.data.datasource.remote
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -13,7 +13,7 @@ import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
-class RemoteSerialDataSource @Inject constructor(private val serialApiService: SerialApiService) {
+class SerialRemoteDataSource @Inject constructor(private val serialApiService: SerialApiService) {
 
     suspend fun getAllSerials(
         page: Int,
