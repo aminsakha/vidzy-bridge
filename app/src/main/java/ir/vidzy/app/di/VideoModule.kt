@@ -5,8 +5,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.datasource.remote.FavoriteRemoteDataSource
 import ir.vidzy.data.db.dao.FavDAO
-import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
 
 @Module
@@ -22,6 +22,6 @@ class VideoModule {
     fun providesFavouriteDataSource(
         videoApiService: VideoApiService,
         favDAO: FavDAO
-    ) = FavouriteDataSource(videoApiService, favDAO)
+    ) = FavoriteRemoteDataSource(videoApiService, favDAO)
 
 }

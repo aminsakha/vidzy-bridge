@@ -22,8 +22,8 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
-import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.general.GetSupportNumberUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
@@ -51,8 +51,8 @@ class ProfileViewModel @Inject constructor(
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getActiveSubscriptionUseCase: GetActiveSubscriptionUseCase,
-    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
-    private val getFavouritesUseCase: GetFavouritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val eventManager: EventManager
@@ -140,7 +140,7 @@ class ProfileViewModel @Inject constructor(
     // favourites
     fun getFavourites() {
         viewModelScope.launch {
-            when (val result = getFavouritesUseCase(1, 3)) {
+            when (val result = getFavoritesUseCase(1, 3)) {
                 is Result.Success -> {
                     val list = result.data
                     Logger.d("favourites", "getFavourites size is : ${list.size} ")
@@ -164,7 +164,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                removeFromFavouritesUseCase(
+                removeFromFavoritesUseCase(
                     entityId,
                     postId
                 )

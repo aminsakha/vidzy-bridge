@@ -10,15 +10,15 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
-    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
-    private val getFavouritesUseCase: GetFavouritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -31,7 +31,7 @@ class FavouritesViewModel @Inject constructor(
     fun getFavourites() {
         startLoading()
         viewModelScope.launch {
-            when (val result = getFavouritesUseCase(1).also { stopLoading() }) {
+            when (val result = getFavoritesUseCase(1).also { stopLoading() }) {
                 is Result.Success -> {
                     val list = result.data
                     if (!list.isNullOrEmpty()) {
@@ -61,7 +61,7 @@ class FavouritesViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                removeFromFavouritesUseCase(
+                removeFromFavoritesUseCase(
                     entityId,
                     postId
                 )

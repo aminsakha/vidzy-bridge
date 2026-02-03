@@ -5,8 +5,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.db.dao.FavDAO
-import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.source.VideoDataSource
 
 @Module
@@ -17,11 +15,5 @@ class SingleVideoModule {
     fun providesVideoDataSource(
         videoApiService: VideoApiService,
     ) = VideoDataSource(videoApiService)
-
-    @Provides
-    fun providesFavouriteDataSource(
-        videoApiService: VideoApiService,
-        favDAO: FavDAO
-    ) = FavouriteDataSource(videoApiService, favDAO)
 
 }

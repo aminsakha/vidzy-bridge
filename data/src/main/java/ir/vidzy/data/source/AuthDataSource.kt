@@ -25,7 +25,6 @@ import javax.inject.Inject
 
 class AuthDataSource @Inject constructor(
     private val profileApiService: ProfileApiService,
-    private val favouriteDataSource: FavouriteDataSource,
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
     private val vidzyPreferences: VidzyPreferences,
@@ -120,15 +119,8 @@ class AuthDataSource @Inject constructor(
                     // Save profile + update subscription using existing helper
                     when (val profileResult =
                         saveProfileDataAndUpdateSubscription(userEntity)) {
-                        is Result.Error -> {
-                            profileResult
-                        }
-
-                        is Result.Success -> {
-                            // Step 4: sync cached data (favorites)
-                            favouriteDataSource.getFavouritesFromServerAndSaveInDb()
-                            Result.Success(tokenResponse.accessToken)
-                        }
+                        is Result.Error -> profileResult
+                        is Result.Success -> Result.Success(tokenResponse.accessToken)
                     }.getOrNull()
                 },
                 mapOne = { it }
@@ -189,7 +181,6 @@ class AuthDataSource @Inject constructor(
                 it.singleResult?.let { data ->
                     vidzyPreferences.userSsoId = childSSOId
                     saveUserTokens(data.accessToken, data.refreshToken)
-                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     saveProfileDataAndUpdateSubscription(
                         data.toDomain(phoneNumber).toEntity()
                     ).getOrNull()
@@ -223,7 +214,6 @@ class AuthDataSource @Inject constructor(
                 it.singleResult?.let { data ->
                     vidzyPreferences.userSsoId = childSSOId
                     saveUserTokens(data.accessToken, data.refreshToken)
-                    favouriteDataSource.getFavouritesFromServerAndSaveInDb()
                     saveProfileDataAndUpdateSubscription(data.toDomain(phoneNumber).toEntity())
                 }
             },

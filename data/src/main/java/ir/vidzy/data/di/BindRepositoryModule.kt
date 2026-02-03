@@ -6,7 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.repository.AuthRepository
 import ir.vidzy.data.repository.CharacterRepository
-import ir.vidzy.data.repository.FavouriteRepository
+import ir.vidzy.data.repository.FavoriteRepository
 import ir.vidzy.data.repository.GeneralRepository
 import ir.vidzy.data.repository.ProfileRepository
 import ir.vidzy.data.repository.SearchVideoRepository
@@ -16,7 +16,7 @@ import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.repository.VideoRepository
 import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.repository.ICharacterRepository
-import ir.vidzy.domain.repository.IFavouriteRepository
+import ir.vidzy.domain.repository.IFavoriteRepository
 import ir.vidzy.domain.repository.IGeneralRepository
 import ir.vidzy.domain.repository.IProfileRepository
 import ir.vidzy.domain.repository.ISearchVideoRepository
@@ -50,7 +50,7 @@ abstract class BindRepositoryModule {
     @Binds
     abstract fun bindVideoRepository(videoRepository: VideoRepository): IVideoRepository
     @Binds
-    abstract fun bindFavRepository(favouriteRepository: FavouriteRepository): IFavouriteRepository
+    abstract fun bindFavRepository(favoriteRepository: FavoriteRepository): IFavoriteRepository
 
     @Binds
     abstract fun bindSubscriptionRepository(subscriptionRepository: SubscriptionRepository): ISubscriptionRepository

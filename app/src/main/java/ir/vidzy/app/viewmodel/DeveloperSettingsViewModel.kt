@@ -14,6 +14,7 @@ import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result.Error
 import ir.vidzy.domain.base.Result.Success
 import ir.vidzy.domain.repository.IAuthRepository
+import ir.vidzy.domain.usecase.favorite.GetFavouritesAndCacheUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -25,6 +26,7 @@ class DeveloperSettingsViewModel
 @Inject
 constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val getFavouritesAndCacheUseCase: GetFavouritesAndCacheUseCase,
     private val profileRepository: IAuthRepository
 ) : BaseViewModel() {
 
@@ -124,6 +126,7 @@ constructor(
                 setAccessToken(newAccessToken)
                 accessToken.postValue(newAccessToken)
                 getProfileInfo()
+                getFavouritesAndCacheUseCase()
                 delay(3000)
                 restartEventFromScratch.postValue(true)
                 Logger.d("DeveloperSettings", "Manual refresh token login succeeded")

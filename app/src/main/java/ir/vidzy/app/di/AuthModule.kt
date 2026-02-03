@@ -11,7 +11,6 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.repository.SubscriptionRepository
 import ir.vidzy.data.source.AuthDataSource
-import ir.vidzy.data.source.FavouriteDataSource
 import ir.vidzy.data.util.Cacher
 
 @Module
@@ -21,7 +20,6 @@ class AuthModule {
     @Provides
     fun provideAuthDataSource(
         profileApiService: ProfileApiService,
-        favouriteDataSource: FavouriteDataSource,
         userDAO: UserDAO,
         favDAO: FavDAO,
         vidzyPref: VidzyPreferences,
@@ -30,7 +28,6 @@ class AuthModule {
         subscriptionRepository: SubscriptionRepository
     ) = AuthDataSource(
         profileApiService,
-        favouriteDataSource,
         userDAO,
         favDAO,
         vidzyPref,

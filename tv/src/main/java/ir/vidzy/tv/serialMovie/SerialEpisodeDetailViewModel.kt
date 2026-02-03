@@ -11,9 +11,9 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
@@ -41,9 +41,9 @@ import javax.inject.Inject
 class SerialEpisodeDetailViewModel @Inject constructor(
     private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val getVideoUseCase: GetVideoUseCase,
-    private val addToFavouritesUseCase: AddToFavouritesUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
     private val isFavUseCase: IsFavUseCase,
-    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase
 ) : BaseViewModel<SerialEpisodeDetailViewModel.State, SerialEpisodeDetailViewModel.Event>(State()),
     FetchListener {
@@ -206,7 +206,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                addToFavouritesUseCase(
+                addToFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -277,7 +277,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                removeFromFavouritesUseCase(
+                removeFromFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )

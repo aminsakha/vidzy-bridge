@@ -26,9 +26,9 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
@@ -51,8 +51,8 @@ class SingleVideoViewModel @Inject constructor(
     private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
     private val likeProductToggleActionUseCase: LikeProductToggleActionUseCase,
     private val isFavUseCase: IsFavUseCase,
-    private val addToFavouritesUseCase: AddToFavouritesUseCase,
-    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
@@ -459,7 +459,7 @@ class SingleVideoViewModel @Inject constructor(
             videoModel?.let { videoModel ->
                 startLoading()
                 when (val result =
-                    addToFavouritesUseCase(
+                    addToFavoritesUseCase(
                         videoModel.entityId,
                         videoModel.postId
                     )
@@ -503,7 +503,7 @@ class SingleVideoViewModel @Inject constructor(
             viewModelScope.launch {
                 startLoading()
                 when (val result =
-                    removeFromFavouritesUseCase(
+                    removeFromFavoritesUseCase(
                         videoModel.entityId,
                         videoModel.postId
                     )

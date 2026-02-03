@@ -13,8 +13,8 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
-import ir.vidzy.domain.usecase.favorite.GetFavouritesUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
@@ -54,8 +54,8 @@ class ProfileViewModel @Inject constructor(
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
-    private val getFavouritesUseCase: GetFavouritesUseCase,
-    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
@@ -140,7 +140,7 @@ class ProfileViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                getFavouritesUseCase(1, 50)
+                getFavoritesUseCase(1, 50)
             },
             result = {
                 it.onData { data ->
@@ -166,7 +166,7 @@ class ProfileViewModel @Inject constructor(
         loadResult(
             state = currentState.removeFavouritesState,
             call = {
-                removeFromFavouritesUseCase(
+                removeFromFavoritesUseCase(
                     entityId,
                     postId
                 )

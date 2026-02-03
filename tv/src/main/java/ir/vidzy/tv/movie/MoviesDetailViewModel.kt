@@ -16,9 +16,9 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.favorite.AddToFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
-import ir.vidzy.domain.usecase.favorite.RemoveFromFavouritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.video.GetRelatedVideosPagingUseCase
 import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
@@ -53,9 +53,9 @@ class MoviesDetailViewModel @Inject constructor(
     private val getVideoUseCase: GetVideoUseCase,
     private val getRelatedVideosPagingUseCase: GetRelatedVideosPagingUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
-    private val addToFavouritesUseCase: AddToFavouritesUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
     private val isFavUseCase: IsFavUseCase,
-    private val removeFromFavouritesUseCase: RemoveFromFavouritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
@@ -333,7 +333,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                addToFavouritesUseCase(
+                addToFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -404,7 +404,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                removeFromFavouritesUseCase(
+                removeFromFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
