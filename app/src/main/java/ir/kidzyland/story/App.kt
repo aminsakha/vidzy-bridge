@@ -5,9 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.HiltAndroidApp
-import io.adtrace.sdk.AdTrace
-import io.adtrace.sdk.AdTraceConfig
-import io.adtrace.sdk.LogLevel
+import io.adtrace.sdk.*
 import ir.kidzyland.connectivitymanager.CheckConnectivityModule
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.runtime.EnvironmentType
@@ -52,7 +50,7 @@ class App : Application() {
         )
 
         CheckConnectivityModule.initialize(applicationContext)
-        imageSize = getImageSizeBaseOnDensity(this)
+        imageSize = getImageSizeBaseOnDensity()
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX

@@ -4,6 +4,7 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
 import android.view.View
@@ -12,21 +13,20 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.core.animation.addListener
-import androidx.databinding.BindingAdapter
+import androidx.core.graphics.drawable.toDrawable
 import com.badoo.mobile.util.WeakHandler
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.FitCenter
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.App
 import ir.kidzyland.story.R
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -34,24 +34,8 @@ import kotlin.coroutines.resumeWithException
 
 enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
 
-fun getImageSizeBaseOnDensity(context: Context): ImageSize {
+fun getImageSizeBaseOnDensity(): ImageSize {
     return ImageSize.ACTUAL
-    /* val density: Float = context.resources.displayMetrics.density
-     return if (BuildConfig.FLAVOR == "podbox") {
-         ImageSize.ACTUAL
-     } else if (density == 0.75f) {
-         ImageSize.MEDIUM
-     } else if (density >= 1.0f && density < 1.5f) {
-         ImageSize.MEDIUM
-     } else if (density == 1.5f) {
-         ImageSize.MEDIUM
-     } else if (density > 1.5f && density <= 2.0f) {
-         ImageSize.MEDIUM
-     } else if (density > 2.0f && density <= 3.0f) {
-         ImageSize.LARGE
-     } else {
-         ImageSize.ACTUAL
-     }*/
 }
 
 
@@ -61,50 +45,6 @@ fun createImageUrlFromHash(imageHsh: String?): String {
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {
     return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
-}
-
-
-fun createThumbNailUrlFromHash(imageHsh: String?): String {
-    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size=LARGE"
-}
-
-
-/**
- * Load image from url
- *
- * @param hash image hash string
- *
- */
-fun ImageView.loadImage(hash: String?) {
-    Glide
-        .with(context)
-        .load(createImageUrlFromHash(hash))
-        .centerCrop()
-        //.placeholder(R.drawable.ic_story_placeholder)
-        .into(this)
-
-}
-
-fun loadImageBitmap(
-    context: Context,
-    hash: String?,
-    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
-    onResourceReady: (Bitmap) -> Unit
-) {
-    Glide
-        .with(context)
-        .asBitmap()
-        .load(createImageUrlFromHash(hash))
-        .centerCrop()
-        .placeholder(placeholder)
-        .into(object : CustomTarget<Bitmap>() {
-            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                onResourceReady(resource)
-            }
-
-            override fun onLoadCleared(placeholder: Drawable?) = Unit
-        })
-
 }
 
 suspend fun loadBitmap(
@@ -355,34 +295,10 @@ fun ImageView.loadImageWithRoundedCornersLargeForSearch(
                 RoundedCornersTransformations.CornerType.TOP
             )
         )
-        .placeholder(placeholder)
-        .into(this)
-
-}
-
-fun ImageView.loadThumbNailWithRoundedCorners(hash: String?, cornerInPixel: Int) {
-    Glide
-        .with(context)
-        .load(createThumbNailUrlFromHash(hash))
-        .transforms(
-            CenterCrop(),
-            RoundedCornersTransformations(
-                context,
-                cornerInPixel,
-                0,
-                RoundedCornersTransformations.CornerType.ALL
-            )
-        )
-        .into(this)
-
-}
-
-fun ImageView.loadHomePageStoryImages(hash: String?) {
-    Glide
-        .with(context)
-        .load(createThumbNailUrlFromHash(hash))
-        .circleCrop()
-        .placeholder(R.drawable.ic_image_placeholder)
+        .transition(DrawableTransitionOptions.withCrossFade())
+        .placeholder(Color.TRANSPARENT.toDrawable())
+        .error(placeholder)
+        .fallback(placeholder)
         .into(this)
 }
 
@@ -408,55 +324,4 @@ fun ImageView.loadCircleImage(
 
 fun ImageView.loadAvatar(hash: String?) {
     this.loadCircleImage(hash = hash, placeholder = R.drawable.ic_placeholder_avatar)
-}
-
-
-/**
- * Load image as Adjustable image, set width MATCH_PARENT  and calculate image width base on its new height
- *
- * @param hash image hash string
- *
- */
-fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
-    Glide.with(context)
-        .load(createImageUrlFromHash(hash))
-        .transforms(
-            FitCenter(),
-            RoundedCornersTransformations(
-                context,
-                cornerInPixel,
-                0,
-                RoundedCornersTransformations.CornerType.ALL
-            )
-        )
-        .into(this)
-}
-
-/**
- * Create a binding adapter to load image from xml
- * @param imageUrl url to load
- * @param circleCrop is circle image?
- * @param cornerRadius image corner radius, only works if its not circular!
- */
-
-@BindingAdapter(
-    "imageUrl",
-    "circleCrop",
-    "cornerRadius",
-    requireAll = false
-)
-fun ImageView.bindImageUrl(
-    imageUrl: String?,
-    circleCrop: Boolean = false,
-    cornerRadius: Float,
-) {
-    if (circleCrop) {
-        loadCircleImage(imageUrl)
-    } else {
-        if (cornerRadius > 0) {
-            loadImageWithRoundedCorners(imageUrl, cornerRadius.toInt())
-        } else {
-            loadImage(imageUrl)
-        }
-    }
 }
