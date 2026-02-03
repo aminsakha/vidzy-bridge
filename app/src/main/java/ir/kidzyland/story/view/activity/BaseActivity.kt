@@ -51,7 +51,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         lifecycleScope.launch {
             if (showToast) {
                 Toaster.message(this@BaseActivity, notLoginText)
-                delay(1500)
+                delay(1000)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
             if (finish)

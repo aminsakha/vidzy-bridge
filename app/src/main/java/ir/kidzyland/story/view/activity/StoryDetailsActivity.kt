@@ -1,7 +1,6 @@
 package ir.kidzyland.story.view.activity
 
 import android.Manifest
-import android.R.attr.duration
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -24,22 +23,11 @@ import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
-import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.URLEncoder
 
 @AndroidEntryPoint
@@ -174,7 +162,7 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.notLoggedIn.observe(this) {
             if (it)
                 showLoginActivity(
-                    true,
+                    showToast = true,
                     notLoginText = getString(R.string.error_not_login_open_story)
                 )
         }
