@@ -5,13 +5,12 @@ import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.offline.DefaultDownloadIndex
-import androidx.media3.exoplayer.offline.DefaultDownloaderFactory
 import androidx.media3.exoplayer.offline.DownloadManager
-import androidx.media3.exoplayer.offline.DownloaderFactory
+import androidx.media3.exoplayer.scheduler.Requirements
+import androidx.media3.exoplayer.scheduler.Requirements.DEVICE_STORAGE_NOT_LOW
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +21,7 @@ import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.Media3DownloadController
 import java.io.File
+import java.util.concurrent.Executor
 import javax.inject.Singleton
 
 @Module
@@ -52,23 +52,10 @@ object Media3DownloadModule {
 
     @Provides
     @Singleton
-    @OptIn(UnstableApi::class)
     fun provideHttpDataSourceFactory(
         refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
     ): HttpDataSource.Factory {
         return Media3AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
-    }
-
-    @Provides
-    @Singleton
-    fun provideDownloaderFactory(
-        cache: SimpleCache,
-        httpDataSourceFactory: HttpDataSource.Factory
-    ): DownloaderFactory {
-        val cacheDataSourceFactory = CacheDataSource.Factory()
-            .setCache(cache)
-            .setUpstreamDataSourceFactory(httpDataSourceFactory)
-        return DefaultDownloaderFactory(cacheDataSourceFactory)
     }
 
     @UnstableApi
@@ -76,13 +63,23 @@ object Media3DownloadModule {
     @Singleton
     fun provideDownloadManager(
         @ApplicationContext context: Context,
-        downloadIndex: DefaultDownloadIndex,
-        downloaderFactory: DownloaderFactory
+        databaseProvider: StandaloneDatabaseProvider,
+        cache: SimpleCache,
+        httpDataSourceFactory: HttpDataSource.Factory
     ): DownloadManager {
-        val downloadManager = DownloadManager(context, downloadIndex, downloaderFactory)
+        val downloadExecutor = Executor(Runnable::run)
+        val downloadManager = DownloadManager(
+            context,
+            databaseProvider,
+            cache,
+            httpDataSourceFactory,
+            downloadExecutor
+        )
+
+        downloadManager.setRequirements(Requirements(Requirements.NETWORK or DEVICE_STORAGE_NOT_LOW))
         downloadManager.setMaxParallelDownloads(1)
         downloadManager.setMinRetryCount(3)
-        downloadManager.resumeDownloads()
+
         return downloadManager
     }
 
