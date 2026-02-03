@@ -3,9 +3,12 @@ package ir.vidzy.data.source
 import android.util.Log
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.SubscriptionApiService
+import ir.vidzy.data.extension.getOrNull
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapEntityOrNull
+import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.adapter.NetworkResponse
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
@@ -17,58 +20,36 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class SubscriptionDataSource @Inject constructor(
-    private val subscriptionApiService: SubscriptionApiService,
-    private val vidzyPreferences: VidzyPreferences
-) {
+    private val subscriptionApiService: SubscriptionApiService
+) : BaseDataSource() {
 
-    suspend fun getAllPlans(page: Int, pageSize: Int): Result<List<Subscription>> {
-        return when (val response =
-            subscriptionApiService.getAllSubscriptionPlans(page, pageSize)) {
-            is NetworkResponse.Success -> {
-                Logger.d(
-                    "getAllPlans",
-                    " received plans count :${response.body.result?.size}"
-                )
-                response.body.result?.let {
-                    return Result.Success(it.map { item -> item.toDomain() })
-                } ?: run { Result.Error(Error.EmptyResult) }
-
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-        }
-    }
+    suspend fun getAllPlans(page: Int, pageSize: Int): Result<List<Subscription>> =
+        subscriptionApiService.getAllSubscriptionPlans(page, pageSize)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() }
+            )
 
     fun subscriptionStatusIsConfirm(): Boolean {
-        if (!vidzyPreferences.isUserLoggedIn())
+        if (!preferences.isUserLoggedIn())
             return false
-        return vidzyPreferences.subscriptionIsConfirm()
+        return preferences.subscriptionIsConfirm()
     }
 
-    fun getSubscriptionTimeLeft(): Long = vidzyPreferences.subscriptionTimeEnds
+    fun getSubscriptionTimeLeft(): Long = preferences.subscriptionTimeEnds
 
     fun isZypodCollaborationSubscription(): Boolean {
-        val subscriptionName = vidzyPreferences.subscriptionName
+        val subscriptionName = preferences.subscriptionName
         return subscriptionName.contains("زیپاد")
     }
 
 
     fun getSubscriptionPlanPercentage(): Int {
-        return vidzyPreferences.usedSubscriptionPercentage
+        return preferences.usedSubscriptionPercentage
     }
 
     fun setSubscriptionTimeLeft(milliSeconds: Long) {
-        vidzyPreferences.subscriptionTimeEnds = milliSeconds
+        preferences.subscriptionTimeEnds = milliSeconds
     }
 
     private fun setSubscriptionParameters(
@@ -77,176 +58,97 @@ class SubscriptionDataSource @Inject constructor(
         usedSubscriptionPercentage: Int,
         subscriptionPlanName: String
     ) {
-        vidzyPreferences.subscriptionTimeEnds = milliSeconds
-        vidzyPreferences.subscriptionStatus = status
-        vidzyPreferences.usedSubscriptionPercentage = usedSubscriptionPercentage
-        vidzyPreferences.subscriptionName = subscriptionPlanName
+        preferences.subscriptionTimeEnds = milliSeconds
+        preferences.subscriptionStatus = status
+        preferences.usedSubscriptionPercentage = usedSubscriptionPercentage
+        preferences.subscriptionName = subscriptionPlanName
     }
 
-    suspend fun getActiveSubscriptionPlan(): Result<Long> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    setSubscriptionParameters(
-                        it.remained,
-                        it.status,
-                        it.usedSubscriptionPercentage,
-                        it.plan.name
-                    )
-//                    setSubscriptionTimeLeft(it.remained)
-//                    setSubscriptionStatus(it.status)
-                } ?: kotlin.run {
-                    setSubscriptionParameters(0, "", 0, "")
-//                    setSubscriptionTimeLeft(0)
-//                    setSubscriptionStatus("")
-                }
-                Result.Success(getSubscriptionTimeLeft())
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+    suspend fun getActiveSubscriptionPlan(): Result<Long> =
+        requireLogin(::userNotLoggedIn) {
+            subscriptionApiService.getActiveSubscriptionPlan()
+                .mapEntityOrNull(
+                    getOne = { it.singleResult },
+                    mapOne = {
+                        it?.let {
+                            setSubscriptionParameters(
+                                it.remained,
+                                it.status,
+                                it.usedSubscriptionPercentage,
+                                it.plan.name
+                            )
+                        } ?: run {
+                            setSubscriptionParameters(
+                                0,
+                                "",
+                                0,
+                                ""
+                            )
+                        }
+                        getSubscriptionTimeLeft()
+                    }
+                )
         }
-    }
 
-    suspend fun getLastActiveSubscriptionOfUser(): Result<Long> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    Result.Success(it.remained)
-                } ?: kotlin.run {
-                    Result.Success(0)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+    suspend fun getLastActiveSubscriptionOfUser(): Result<Long> =
+        requireLogin(::userNotLoggedIn) {
+            subscriptionApiService.getActiveSubscriptionPlan()
+                .mapEntityOrNull(
+                    getOne = { it.singleResult },
+                    mapOne = { it?.remained ?: 0 }
+                )
         }
-    }
 
-    suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = subscriptionApiService.getActiveSubscriptionPlan()) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    setSubscriptionParameters(
-                        it.remained,
-                        it.status,
-                        it.usedSubscriptionPercentage,
-                        it.plan.name
-                    )
-                    Result.Success(it.toDomain())
-                } ?: kotlin.run {
-                    Result.Error(Error.Unknown)
-                }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+    suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> =
+        requireLogin(::userNotLoggedIn) {
+            subscriptionApiService.getActiveSubscriptionPlan()
+                .mapEntityOrError(
+                    getOne = { it.singleResult },
+                    mapOne = {
+                        setSubscriptionParameters(
+                            it.remained,
+                            it.status,
+                            it.usedSubscriptionPercentage,
+                            it.plan.name
+                        )
+                        it.toDomain()
+                    },
+                    nullError = Error.Unknown
+                )
         }
-    }
 
-
-    suspend fun checkVoucher(voucherHash: String): Result<Voucher> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-
-        return when (val response =
-            subscriptionApiService.checkVoucher(voucherHash)) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    vidzyPreferences.voucherHash = it.hash
-                    return Result.Success(it.toDomain())
+    suspend fun checkVoucher(voucherHash: String): Result<Voucher> =
+        requireLogin(::userNotLoggedIn) {
+            subscriptionApiService.checkVoucher(voucherHash)
+                .mapEntityOrError(
+                    getOne = { it.singleResult },
+                    mapOne = { it.toDomain() },
+                    nullError = Error.NotFound
+                ).also {
+                    if (it is Result.Success)
+                        preferences.voucherHash = it.data.hash
                 }
-                Result.Error(Error.NotFound)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
         }
-    }
 
     suspend fun requestPlans(
         planId: Long,
         voucherHash: String?,
         redirectUri: String,
         sendLinkToParent: Boolean
-    ): Result<SubscriptionRequest> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        val voucher = arrayOf(voucherHash)
-        return when (val response = subscriptionApiService.requestSubscriptionPlans(
-            planId,
-            redirectUri,
-            sendLinkToParent,
-            voucher
-        )) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    return Result.Success(it.toDomain())
-                }
-                Result.Error(Error.Unknown)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+    ): Result<SubscriptionRequest> =
+        requireLogin(::userNotLoggedIn) {
+            val voucher = arrayOf(voucherHash)
+            subscriptionApiService.requestSubscriptionPlans(
+                planId,
+                redirectUri,
+                sendLinkToParent,
+                voucher
+            ).mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it.toDomain() },
+                nullError = Error.Unknown
+            )
         }
-    }
-
 
     private suspend fun requestFreePlans(subscription: Subscription): Boolean {
         return when (val response = requestPlans(subscription.id, "", "", false)) {
@@ -297,77 +199,44 @@ class SubscriptionDataSource @Inject constructor(
         purchaseToken: String,
         remainedTime: Long
     ): Result<Boolean> {
-
-        val vouchers = vidzyPreferences.voucherHash?.let {
-            it
-        } ?: kotlin.run {
-            ""
-        }
+        val vouchers = preferences.voucherHash ?: ""
         val voucher: Array<String?> = arrayOf(vouchers)
-
-        return when (val response =
-            subscriptionApiService.validateBazarPaymentAndActivatePodSubscription(
-                id,
-                cafeBazarProductId,
-                purchaseToken,
-                voucher
-            )) {
-            is NetworkResponse.Success -> {
+        return subscriptionApiService.validateBazarPaymentAndActivatePodSubscription(
+            id,
+            cafeBazarProductId,
+            purchaseToken,
+            voucher
+        ).mapEntityOrError(
+            getOne = { it.singleResult },
+            mapOne = { it }
+        ).also {
+            if (it is Result.Success) {
                 resetVoucherPref()
-                vidzyPreferences.userEndSubscriptionDialogShowed = false
+                preferences.userEndSubscriptionDialogShowed = false
                 setSubscriptionTimeLeft(remainedTime)
-                Logger.d("remained Time is :  $remainedTime")
-                Result.Success(response.body.singleResult!!)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
             }
         }
     }
-
 
     suspend fun validateMyketPaymentAndActivatePodSubscription(
         id: Long,
         myketProductId: String,
         purchaseToken: String,
         remainedTime: Long
-    ): Result<Boolean> {
-
-        return when (val response =
-            subscriptionApiService.validateMyketPaymentAndActivatePodSubscription(
-                id,
-                myketProductId,
-                purchaseToken
-            )) {
-            is NetworkResponse.Success -> {
+    ): Result<Boolean> =
+        subscriptionApiService.validateMyketPaymentAndActivatePodSubscription(
+            id,
+            myketProductId,
+            purchaseToken
+        ).mapEntityOrError(
+            getOne = { it.singleResult },
+            mapOne = { it }
+        ).also {
+            if (it is Result.Success) {
                 resetVoucherPref()
                 setSubscriptionTimeLeft(remainedTime)
-                Logger.d("remained Time is :  $remainedTime")
-                Result.Success(response.body.singleResult!!)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
             }
         }
-    }
 
     suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
@@ -375,63 +244,47 @@ class SubscriptionDataSource @Inject constructor(
         voucher: String
     ): String? {
         val vouchers = arrayOf(voucher)
-        return when (val result =
-            subscriptionApiService.getBazaarJWT(subscriptionPlanId, bazarProductId, vouchers)) {
-            is NetworkResponse.Success -> {
-                result.body.singleResult!!
-            }
-
-            else -> {
-                null
-            }
-        }
+        return subscriptionApiService.getBazaarJWT(subscriptionPlanId, bazarProductId, vouchers)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it }
+            ).getOrNull()
     }
 
     fun getVoucher(): String? {
-        return vidzyPreferences.voucherHash
+        return preferences.voucherHash
     }
 
     fun resetVoucherPref() {
-        vidzyPreferences.voucherHash = ""
+        preferences.voucherHash = ""
     }
 
-    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        return when (val response = subscriptionApiService.checkUserUsageSubscriptionStatus()) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    val isEndDialogShowedBefore = vidzyPreferences.userEndSubscriptionDialogShowed
-                    if (it.isCandidForPurchase && !isEndDialogShowedBefore)
-                        vidzyPreferences.userEndSubscriptionDialogShowed = true
-
-                    Result.Success(it.toDomain(isEndDialogShowedBefore))
-                } ?: kotlin.run {
-                    Result.Error(Error.Unknown)
+    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> =
+        requireLogin(::userNotLoggedIn) {
+            subscriptionApiService.checkUserUsageSubscriptionStatus()
+                .mapEntityOrError(
+                    getOne = { it.singleResult },
+                    mapOne = {
+                        val isEndDialogShowedBefore = preferences.userEndSubscriptionDialogShowed
+                        it.toDomain(isEndDialogShowedBefore)
+                    },
+                    nullError = Error.Unknown
+                ).also {
+                    if (it is Result.Success) {
+                        val isEndDialogShowedBefore = preferences.userEndSubscriptionDialogShowed
+                        if (it.data.isCandidForPurchase && !isEndDialogShowedBefore)
+                            preferences.userEndSubscriptionDialogShowed = true
+                    }
                 }
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
         }
-    }
+
 
     /**
      * zypod collaboration
      */
 
     private fun checkNeedFamilyZypodCollaboration() {
-        val lastSavedTime = vidzyPreferences.lastFamilyCheckTimeForZypodCollaboration
+        val lastSavedTime = preferences.lastFamilyCheckTimeForZypodCollaboration
         Logger.d(
             "checkNeedFamilyZypodCollaboration",
             "lastSavedTime days : $lastSavedTime"
@@ -446,58 +299,36 @@ class SubscriptionDataSource @Inject constructor(
             "checkNeedFamilyZypodCollaboration",
             "checkNeedFamilyZypodCollaboration days : $days"
         )
-        if (days > 0) vidzyPreferences.needFamilyCheckedForZypodCollaboration = true
+        if (days > 0) preferences.needFamilyCheckedForZypodCollaboration = true
     }
 
     suspend fun checkAndActiveZypodCollaborationSubscription(): Result<Boolean> {
         checkNeedFamilyZypodCollaboration()
-        val needFamilyCheck = vidzyPreferences.needFamilyCheckedForZypodCollaboration
-        return when (val response =
-            subscriptionApiService.checkAndActiveZypodCollaborationSubscription(
-                needFamilyCheck
-            )) {
-            is NetworkResponse.Success -> {
-                response.body.singleResult?.let {
-                    if (needFamilyCheck) {
-                        vidzyPreferences.needFamilyCheckedForZypodCollaboration = false
-                        vidzyPreferences.lastFamilyCheckTimeForZypodCollaboration =
-                            System.currentTimeMillis()
-                    }
-                    Result.Success(it)
-                } ?: kotlin.run {
-                    Result.Error(Error.NotFound)
+        val needFamilyCheck = preferences.needFamilyCheckedForZypodCollaboration
+        return subscriptionApiService.checkAndActiveZypodCollaborationSubscription(needFamilyCheck)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it }
+            ).also {
+                if (it is Result.Success && needFamilyCheck) {
+                    preferences.needFamilyCheckedForZypodCollaboration = false
+                    preferences.lastFamilyCheckTimeForZypodCollaboration =
+                        System.currentTimeMillis()
                 }
             }
+    }
 
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
 
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
+    suspend fun getCachedSubscriptionStatus(): Result<PurchasedSubscription> =
+        requireLogin(::userNotLoggedIn) {
+            val isConfirm = preferences.subscriptionIsConfirm()
+            val name = preferences.subscriptionName
+            val remainedTimeMillis = preferences.subscriptionTimeEnds - System.currentTimeMillis()
 
-            else -> {
-                Result.Error(Error.Unknown)
-            }
+            if (!isConfirm || name.isEmpty() || remainedTimeMillis < 1)
+                return@requireLogin Result.Error(Error.EmptyResult)
 
+            Result.Success(PurchasedSubscription(isConfirm, remainedTimeMillis, name))
         }
-    }
-
-
-    fun getCachedSubscriptionStatus(): Result<PurchasedSubscription> {
-        if (!vidzyPreferences.isUserLoggedIn())
-            return Result.Error(Error.NotLoggedIn)
-
-        // TODO: temporary , must be replace with room
-        val isConfirm = vidzyPreferences.subscriptionIsConfirm()
-        val name = vidzyPreferences.subscriptionName
-        val remainedTimeMillis = vidzyPreferences.subscriptionTimeEnds - System.currentTimeMillis()
-
-        if (!isConfirm || name.isEmpty() || remainedTimeMillis < 1)
-            return Result.Error(Error.EmptyResult)
-
-        return Result.Success(PurchasedSubscription(isConfirm, remainedTimeMillis, name))
-    }
 
 }
