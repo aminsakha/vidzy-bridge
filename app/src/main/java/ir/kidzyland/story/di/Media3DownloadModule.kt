@@ -1,3 +1,4 @@
+@file:OptIn(UnstableApi::class)
 package ir.kidzyland.story.di
 
 import android.content.Context
@@ -17,7 +18,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
-import ir.kidzyland.story.playback.data.AuthHttpDataSourceFactory
+import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.Media3DownloadController
 import java.io.File
@@ -55,7 +56,7 @@ object Media3DownloadModule {
     fun provideHttpDataSourceFactory(
         refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
     ): HttpDataSource.Factory {
-        return AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
+        return Media3AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
     }
 
     @Provides

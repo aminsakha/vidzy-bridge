@@ -6,10 +6,12 @@ import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.OptIn
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
 import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -591,6 +593,7 @@ class ProfileActivity : BaseActivity() {
      * download
      */
 
+    @OptIn(UnstableApi::class)
     private fun handleDownloadingStory(download: Download) {
         var position: Int? = null
         val downloadAdapter =
@@ -604,7 +607,7 @@ class ProfileActivity : BaseActivity() {
         }
 
         position?.let {
-            val percent = download.getPercentDownloaded()
+            val percent = download.percentDownloaded
             if (percent != C.PERCENTAGE_UNSET.toFloat()) {
                 updateRecyclerAdapter(it, percent.toInt())
             }

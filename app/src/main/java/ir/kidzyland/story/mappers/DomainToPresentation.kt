@@ -1,3 +1,4 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
 package ir.kidzyland.story.mappers
 
 import androidx.media3.common.C
@@ -150,7 +151,7 @@ internal fun Banner.toPresentation(): BannerModel {
     )
 }
 
-internal fun Download.toPresentation(): StoryModel {
+internal fun Download.toStoryModel(): StoryModel {
     val metadata = DownloadMetadata.from(this.request.data)
     val state = when (this.state) {
         Download.STATE_DOWNLOADING, Download.STATE_QUEUED, Download.STATE_RESTARTING -> {
@@ -212,7 +213,7 @@ internal fun Download.toPresentation(): StoryModel {
         episode = null,
         size = totalSize,
         downloadLink = request.uri.toString(),
-        downloadedBytes = getBytesDownloaded(),
+        downloadedBytes = bytesDownloaded,
         downloadState = state,
         nightMode = false,
         isRated = false,
@@ -221,7 +222,6 @@ internal fun Download.toPresentation(): StoryModel {
         rateCount = 0,
         downloadId = null
     )
-
 }
 
 /**

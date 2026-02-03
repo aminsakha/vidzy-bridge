@@ -16,6 +16,7 @@ import ir.kidzyland.domain.usecases.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
+import ir.kidzyland.story.mappers.toStoryModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
@@ -320,7 +321,7 @@ class ProfileViewModel @Inject constructor(
             _downloadsState.value = UiState.Loading
             try {
                 val downloads = downloadController.loadDownloads()
-                _downloadsState.value = UiState.Data(downloads.map { it.toPresentation() })
+                _downloadsState.value = UiState.Data(downloads.map { it.toStoryModel() })
                 _downloadsState.value = UiState.NotLoading
             } catch (exception: Exception) {
                 AppLog.e("$TAG -> getDownloadedStories failed: ${exception.message}")
@@ -404,7 +405,7 @@ class ProfileViewModel @Inject constructor(
     private fun observeDownloads() {
         viewModelScope.launch {
             downloadController.downloads.collect { downloads ->
-                _downloadsState.value = UiState.Data(downloads.map { it.toPresentation() })
+                _downloadsState.value = UiState.Data(downloads.map { it.toStoryModel() })
                 _downloadsState.value = UiState.NotLoading
                 downloads.firstOrNull { it.state == androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING }
                     ?.let { downloadingStory.value = it }

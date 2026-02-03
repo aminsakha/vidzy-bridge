@@ -1,5 +1,7 @@
+@file:OptIn(UnstableApi::class)
 package ir.kidzyland.story.util.downloader
 
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 
 fun Download.getMetadata(): DownloadMetadata? = DownloadMetadata.from(request.data)

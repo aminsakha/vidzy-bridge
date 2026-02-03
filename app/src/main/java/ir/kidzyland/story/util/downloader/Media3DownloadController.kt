@@ -24,7 +24,7 @@ import javax.inject.Singleton
 @UnstableApi
 @Singleton
 class Media3DownloadController @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
@@ -47,7 +47,7 @@ class Media3DownloadController @Inject constructor(
     private val _downloadUpdates = MutableSharedFlow<Download>(extraBufferCapacity = 64)
     override val downloadUpdates: Flow<Download> = _downloadUpdates.asSharedFlow()
 
-    private var progressPollingJob: kotlinx.coroutines.Job? = null
+    private var progressPollingJob: Job? = null
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
     private val notifiedCompleted = Collections.synchronizedSet(mutableSetOf<String>())
@@ -74,7 +74,7 @@ class Media3DownloadController @Inject constructor(
             return
         }
 
-        when (val result = downloadRepositoryUseCase.downloadRequest(storyModel.entityId)) {
+        when (downloadRepositoryUseCase.downloadRequest(storyModel.entityId)) {
             is Result.Success<*> -> {
                 enqueueDownload(storyModel, audioHash)
             }
@@ -208,7 +208,7 @@ class Media3DownloadController @Inject constructor(
                     }) {
                     break
                 }
-                kotlinx.coroutines.delay(PROGRESS_POLL_INTERVAL_MS)
+                delay(PROGRESS_POLL_INTERVAL_MS)
             }
         }
     }

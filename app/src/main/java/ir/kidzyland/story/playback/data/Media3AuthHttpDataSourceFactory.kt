@@ -6,7 +6,7 @@ import androidx.media3.datasource.HttpDataSource
 import ir.kidzyland.data.BuildConfig
 
 @UnstableApi
-class AuthHttpDataSourceFactory(
+class Media3AuthHttpDataSourceFactory(
     private val tokenProvider: () -> String
 ) : HttpDataSource.Factory {
 

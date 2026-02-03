@@ -29,8 +29,6 @@ class Media3DownloadService : DownloadService(
     @Inject
     lateinit var notificationManager: NotificationManager
 
-    private val speedSamples = mutableMapOf<String, SpeedSample>()
-
     override fun onCreate() {
         super.onCreate()
         notificationManager.createDownloadNotificationChannel()
@@ -74,9 +72,4 @@ class Media3DownloadService : DownloadService(
             ongoing = true
         )
     }
-
-    private data class SpeedSample(
-        val bytesDownloaded: Long,
-        val timeMs: Long
-    )
 }

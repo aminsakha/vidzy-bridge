@@ -13,7 +13,7 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
-import ir.kidzyland.story.playback.data.AuthHttpDataSourceFactory
+import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
 import javax.inject.Inject
 
 
@@ -60,7 +60,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     @OptIn(UnstableApi::class)
     private fun initializePlayer() {
         val upstreamFactory =
-            AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
+            Media3AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
         val dataSourceFactory = CacheDataSource.Factory()
             .setCache(downloadCache)
             .setUpstreamDataSourceFactory(upstreamFactory)

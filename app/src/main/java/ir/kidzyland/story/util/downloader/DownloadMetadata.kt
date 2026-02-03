@@ -41,7 +41,7 @@ data class DownloadMetadata(
                     thumbnail = thumbnailValue,
                     submitted = if (json.has(KEY_SUBMITTED)) json.optBoolean(KEY_SUBMITTED) else null
                 )
-            } catch (exception: Exception) {
+            } catch (_: Exception) {
                 null
             }
         }

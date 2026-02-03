@@ -19,7 +19,7 @@ annotation class PodSpaceNeedAuthentication
 /**
  * Add user token in the request's header if needed
  */
-class HeaderInterceptor constructor(private val storyPreferences: StoryPreferences) : Interceptor {
+class HeaderInterceptor(private val storyPreferences: StoryPreferences) : Interceptor {
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
