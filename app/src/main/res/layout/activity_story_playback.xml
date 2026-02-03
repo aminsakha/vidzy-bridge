@@ -228,7 +228,7 @@
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/show_info"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Small"
         android:layout_marginTop="@dimen/content_top_padding"
         android:layout_marginRight="@dimen/margin_padding_normal"
         android:elevation="@dimen/cardview_default_elevation"
@@ -241,7 +241,7 @@
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/show_sentence"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Small"
         android:layout_marginRight="@dimen/margin_padding_normal"
         android:layout_marginBottom="@dimen/margin_padding_normal"
         android:elevation="@dimen/cardview_default_elevation"
@@ -271,7 +271,7 @@
 
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/back"
-        style="@style/ImageButton.Home"
+        style="@style/ImageButton.Small"
         android:layout_marginLeft="@dimen/margin_padding_normal"
         android:layout_marginTop="@dimen/content_top_padding"
         android:elevation="@dimen/cardview_default_elevation"
