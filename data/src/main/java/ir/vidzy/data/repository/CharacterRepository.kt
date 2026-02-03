@@ -1,6 +1,9 @@
 package ir.vidzy.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import ir.vidzy.data.datasource.paging.GetCharacterListPagingDataSource
 import ir.vidzy.data.datasource.remote.CharacterRemoteDataSource
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Character
@@ -25,5 +28,14 @@ class CharacterRepository @Inject constructor(private val characterRemoteDataSou
         characterName: String,
         pageSize: Int
     ): Flow<PagingData<Video>> =
-        characterRemoteDataSource.getCharacterDataListPaging(characterName, pageSize).flow
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = {
+                GetCharacterListPagingDataSource(characterRemoteDataSource, characterName)
+            }
+        ).flow
 }
