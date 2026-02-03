@@ -1,4 +1,4 @@
-package fr.tvbarthel.lib.blurdialogfragment;
+package ir.kidzyland.story.view.dialog.blur_dialog;
 
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -6,7 +6,6 @@ import android.util.Log;
 
 import android.renderscript.Allocation;
 import android.renderscript.Element;
-import android.renderscript.RSRuntimeException;
 import android.renderscript.RenderScript;
 import android.renderscript.ScriptIntrinsicBlur;
 

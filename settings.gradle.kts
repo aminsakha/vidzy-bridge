@@ -24,7 +24,6 @@ include(
     ":data",
     ":app",
     ":slider",
-    ":blurDialog",
     ":PagingRecyclerView",
     ":fetch2",
     ":fetch2core",

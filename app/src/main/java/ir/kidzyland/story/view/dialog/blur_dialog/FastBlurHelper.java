@@ -1,4 +1,4 @@
-package fr.tvbarthel.lib.blurdialogfragment;
+package ir.kidzyland.story.view.dialog.blur_dialog;
 
 import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
