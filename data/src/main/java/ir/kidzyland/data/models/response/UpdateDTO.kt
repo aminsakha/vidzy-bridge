@@ -1,4 +1,4 @@
-package ir.kidzyland.data.models.response.update
+package ir.kidzyland.data.models.response
 
 import com.google.gson.annotations.SerializedName
 import ir.kidzyland.domain.models.Update

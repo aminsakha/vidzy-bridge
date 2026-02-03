@@ -1,9 +1,8 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.BaseApiService
-import ir.kidzyland.data.models.response.banner.toDomain
-import ir.kidzyland.data.models.response.crash.body.CrashReportBody
-import ir.kidzyland.data.models.response.update.toDomain
+import ir.kidzyland.data.models.response.toDomain
+import ir.kidzyland.data.models.body.CrashReportBody
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapFirstOrError
 import ir.kidzyland.data.util.mapSuccessOrError

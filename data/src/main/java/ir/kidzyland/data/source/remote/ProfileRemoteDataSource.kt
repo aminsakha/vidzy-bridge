@@ -1,7 +1,7 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ProfileApiService
-import ir.kidzyland.data.models.response.profile.ProfileMetaDataDTO
+import ir.kidzyland.data.models.response.ProfileMetaDataDTO
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error

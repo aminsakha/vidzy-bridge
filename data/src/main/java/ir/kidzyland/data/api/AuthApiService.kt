@@ -6,9 +6,9 @@ import ir.kidzyland.data.models.response.auth.OtpDTO
 import ir.kidzyland.data.models.response.auth.RefreshTokenDTO
 import ir.kidzyland.data.models.response.auth.UserItemDTO
 import ir.kidzyland.data.models.response.auth.VerifyOtpForParentDTO
-import ir.kidzyland.data.models.response.auth.body.ChildLoginBody
-import ir.kidzyland.data.models.response.auth.body.OtpForParentBody
-import ir.kidzyland.data.models.response.auth.body.VerifyOtpForParentBody
+import ir.kidzyland.data.models.body.ChildLoginBody
+import ir.kidzyland.data.models.body.OtpForParentBody
+import ir.kidzyland.data.models.body.VerifyOtpForParentBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header

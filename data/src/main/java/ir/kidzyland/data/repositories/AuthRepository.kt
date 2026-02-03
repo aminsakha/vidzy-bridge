@@ -3,7 +3,7 @@ package ir.kidzyland.data.repositories
 
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.entity.toEntity
-import ir.kidzyland.data.models.response.profile.ProfileMetaDataDTO
+import ir.kidzyland.data.models.response.ProfileMetaDataDTO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.local.AuthLocalDataSource
 import ir.kidzyland.data.source.remote.AuthRemoteDataSource

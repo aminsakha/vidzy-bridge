@@ -1,4 +1,4 @@
-package ir.kidzyland.data.models.response.base_info
+package ir.kidzyland.data.models.response
 
 data class ContentDTO(
     val entityId: Long,

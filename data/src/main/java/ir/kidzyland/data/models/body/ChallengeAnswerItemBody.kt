@@ -1,4 +1,4 @@
-package ir.kidzyland.data.models.response.challenge.body
+package ir.kidzyland.data.models.body
 
 import ir.kidzyland.domain.models.challenge.ChallengeAnswerItem
 

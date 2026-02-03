@@ -2,7 +2,7 @@ package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ChallengeApiService
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
-import ir.kidzyland.data.models.response.challenge.body.toBody
+import ir.kidzyland.data.models.body.toBody
 import ir.kidzyland.data.models.response.challenge.toDomain
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError

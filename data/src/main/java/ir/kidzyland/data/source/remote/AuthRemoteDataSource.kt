@@ -1,9 +1,9 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.AuthApiService
-import ir.kidzyland.data.models.response.auth.body.ChildLoginBody
-import ir.kidzyland.data.models.response.auth.body.OtpForParentBody
-import ir.kidzyland.data.models.response.auth.body.VerifyOtpForParentBody
+import ir.kidzyland.data.models.body.ChildLoginBody
+import ir.kidzyland.data.models.body.OtpForParentBody
+import ir.kidzyland.data.models.body.VerifyOtpForParentBody
 import ir.kidzyland.data.models.response.auth.toDomain
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError

@@ -1,4 +1,4 @@
-package ir.kidzyland.data.models.response.crash.body
+package ir.kidzyland.data.models.body
 
 data class CrashReportBody(
     val title: String,

@@ -4,7 +4,7 @@ import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.challenge.ChallengeDTO
 import ir.kidzyland.data.models.response.challenge.ChallengeQuestionDTO
-import ir.kidzyland.data.models.response.challenge.body.ChallengeAnswersBody
+import ir.kidzyland.data.models.body.ChallengeAnswersBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST

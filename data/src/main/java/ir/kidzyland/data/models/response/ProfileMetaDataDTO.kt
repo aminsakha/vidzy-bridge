@@ -1,4 +1,4 @@
-package ir.kidzyland.data.models.response.profile
+package ir.kidzyland.data.models.response
 
 data class ProfileMetaDataDTO(
     val age: Int = 1,
