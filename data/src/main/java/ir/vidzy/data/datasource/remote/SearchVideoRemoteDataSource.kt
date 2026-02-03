@@ -1,21 +1,18 @@
-package ir.vidzy.data.source
+package ir.vidzy.data.datasource.remote
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
 import ir.vidzy.data.api.SearchApiService
 import ir.vidzy.data.extension.calculateOffsetFromPageNum
 import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.source.paging.SearchVideoPagingSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
 
-class SearchVideoDataSource @Inject constructor(
+class SearchVideoRemoteDataSource @Inject constructor(
     private val searchApiService: SearchApiService
-) : BaseDataSource() {
+) {
 
     suspend fun searchVideo(
         searchText: String,
@@ -64,13 +61,4 @@ class SearchVideoDataSource @Inject constructor(
                 mapItem = { it.toDomain() },
                 emptyError = Error.NotFound
             )
-
-    fun searchForVideoPaging(pageSize: Int, name: String): Pager<Int, Video> = Pager(
-        config = PagingConfig(
-            pageSize = pageSize,
-            initialLoadSize = pageSize,
-            enablePlaceholders = false
-        ),
-        pagingSourceFactory = { SearchVideoPagingSource(searchApiService, name) }
-    )
 }
