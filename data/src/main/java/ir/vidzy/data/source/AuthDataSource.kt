@@ -5,6 +5,7 @@ import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.extension.getOrNull
 import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapSuccessOrError
 import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.mappers.toDomain
@@ -280,10 +281,9 @@ class AuthDataSource @Inject constructor(
 
             authApiService
                 .revokeToken(vidzyPreferences.refreshToken!!)
-                .mapEntityOrError(
-                    getOne = { afterLogOutWorks() },
-                    mapOne = {}
-                )
+                .mapSuccessOrError {
+                    afterLogOutWorks()
+                }
         }
 
 

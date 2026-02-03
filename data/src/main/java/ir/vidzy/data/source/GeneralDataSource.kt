@@ -116,13 +116,7 @@ class GeneralDataSource @Inject constructor(
         }
     }
 
-    fun getSupportNumber(): String {
-        return vidzyPreferences.supportNumber?.let {
-            it
-        } ?: kotlin.run {
-            ""
-        }
-    }
+    fun getSupportNumber(): String = vidzyPreferences.supportNumber ?: ""
 
     /** rate */
     // 20 days interval

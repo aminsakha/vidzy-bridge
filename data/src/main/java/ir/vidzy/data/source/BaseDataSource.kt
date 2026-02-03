@@ -1,10 +1,9 @@
 package ir.vidzy.data.source
 
 import ir.vidzy.data.api.AuthApiService
+import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
-import ir.vidzy.data.model.response.adapter.NetworkResponse
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
 
@@ -21,26 +20,12 @@ open class BaseDataSource {
 
     fun userNotLoggedIn() = !preferences.isUserLoggedIn()
 
-    private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponseDto> {
-        return when (val response = authApiService.refreshToken(parentRefreshToken)) {
-            is NetworkResponse.Success -> {
-                Result.Success(response.body.singleResult!!)
-            }
-
-            is NetworkResponse.ApiError -> {
-                Result.Error(Error.ServerError(response.body?.getErrorMessage()))
-            }
-
-            is NetworkResponse.NetworkError -> {
-                Result.Error(Error.Internet)
-            }
-
-            else -> {
-                Result.Error(Error.Unknown)
-            }
-
-        }
-    }
+    private suspend fun getParentIdToken(parentRefreshToken: String): Result<RefreshTokenResponseDto> =
+        authApiService.refreshToken(parentRefreshToken)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it }
+            )
 
     suspend fun getParentTokenData(): RefreshTokenResponseDto? {
         val parentRefreshToken = preferences.parentRefreshToken ?: return null
