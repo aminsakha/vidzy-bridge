@@ -3,7 +3,7 @@ package ir.vidzy.data.source.paging
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import ir.vidzy.data.api.ChallengeApiService
-import ir.vidzy.data.extensions.toLoadResult
+import ir.vidzy.data.extension.toLoadResult
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.domain.model.Challenge
 

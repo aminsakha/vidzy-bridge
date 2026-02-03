@@ -5,29 +5,22 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.datasource.local.ProfileLocalDataSource
+import ir.vidzy.data.datasource.remote.ProfileRemoteDataSource
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.source.cache.CachedProfileDataSource
-import ir.vidzy.data.source.remote.RemoteProfileDataSource
 
 @Module
 @InstallIn(ActivityComponent::class)
 class ProfileModule {
 
     @Provides
-    fun provideRemoteProfileDataSource(
-        cachedProfileDataSource: CachedProfileDataSource,
-        profileApiService: ProfileApiService
-    ): RemoteProfileDataSource =
-        RemoteProfileDataSource(
-            cachedProfileDataSource,
-            profileApiService
-        )
+    fun provideRemoteProfileDataSource(profileApiService: ProfileApiService): ProfileRemoteDataSource =
+        ProfileRemoteDataSource(profileApiService)
 
     @Provides
-    fun provideCachedProfileDataSource(
+    fun provideProfileLocalDataSource(
         vidzyPreferences: VidzyPreferences,
         userDAO: UserDAO
-    ): CachedProfileDataSource =
-        CachedProfileDataSource(userDAO, vidzyPreferences)
+    ): ProfileLocalDataSource = ProfileLocalDataSource(userDAO, vidzyPreferences)
 }

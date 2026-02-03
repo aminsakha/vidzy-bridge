@@ -1,4 +1,4 @@
-package ir.vidzy.data.source.cache
+package ir.vidzy.data.datasource.local
 
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.mappers.toDomain
@@ -9,14 +9,12 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class CachedProfileDataSource @Inject constructor(
+class ProfileLocalDataSource @Inject constructor(
     private val userDAO: UserDAO,
     private val vidzyPreferences: VidzyPreferences
 ) {
 
-    fun isUserLogIn(): Boolean {
-        return vidzyPreferences.isUserLoggedIn()
-    }
+    fun isUserLogIn(): Boolean = vidzyPreferences.isUserLoggedIn()
 
     fun getToken(): String? = vidzyPreferences.userToken
 
