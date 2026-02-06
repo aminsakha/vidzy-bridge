@@ -3,31 +3,8 @@ package ir.kidzyland.story.mappers
 
 import androidx.media3.common.C
 import androidx.media3.exoplayer.offline.Download
-import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.Challenge
-import ir.kidzyland.domain.models.ChallengeQuestion
-import ir.kidzyland.domain.models.Config
-import ir.kidzyland.domain.models.DownloadState
-import ir.kidzyland.domain.models.FormOption
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.QuestionType
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
-import ir.kidzyland.domain.models.TargetProduct
-import ir.kidzyland.domain.models.UpdateInfo
-import ir.kidzyland.domain.models.User
-import ir.kidzyland.story.model.BannerModel
-import ir.kidzyland.story.model.ChallengeModel
-import ir.kidzyland.story.model.ChallengeQuestionModel
-import ir.kidzyland.story.model.ConfigModel
-import ir.kidzyland.story.model.FormOptionModel
-import ir.kidzyland.story.model.QuestionOptionModel
-import ir.kidzyland.story.model.SearchedStoryStateModel
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.TagTreeModel
-import ir.kidzyland.story.model.TargetProductModel
-import ir.kidzyland.story.model.UpdateInfoModel
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.domain.models.*
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.getEntityId
 
@@ -152,7 +129,7 @@ internal fun Banner.toPresentation(): BannerModel {
 }
 
 internal fun Download.toStoryModel(): StoryModel {
-    val metadata = DownloadMetadata.from(this.request.data)
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
     val state = when (this.state) {
         Download.STATE_DOWNLOADING, Download.STATE_QUEUED, Download.STATE_RESTARTING -> {
             DownloadState.IS_DOWNLOADING

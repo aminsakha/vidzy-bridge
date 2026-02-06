@@ -6,7 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import kotlin.math.roundToInt
 
-fun Download.getMetadata(): DownloadMetadata? = DownloadMetadata.from(request.data)
+fun Download.getMetadata(): DownloadMetadata? = DownloadMetadata.fromRequestData(request.data)
 
 fun Download.getEntityId(): Long {
     val metadata = getMetadata()

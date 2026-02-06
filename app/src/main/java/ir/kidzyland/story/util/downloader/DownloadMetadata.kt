@@ -28,7 +28,7 @@ data class DownloadMetadata(
     }
 
     companion object {
-        fun from(data: ByteArray?): DownloadMetadata? {
+        fun fromRequestData(data: ByteArray?): DownloadMetadata? {
             if (data == null || data.isEmpty()) return null
             return try {
                 val json = JSONObject(String(data, Charsets.UTF_8))

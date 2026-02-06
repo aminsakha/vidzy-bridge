@@ -10,17 +10,18 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
-import ir.kidzyland.story.R
-import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.notification.NotificationManager
-import ir.kidzyland.story.view.widget.Toaster
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
-import java.io.File
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
 
+private const val STOP_REASON_USER_PAUSED = 1
+private const val FORBIDDEN_CODE = 403
+private const val MAX_ERROR_RETRY = 1
+private const val PROGRESS_POLL_INTERVAL_MS = 1000L
 @UnstableApi
 @Singleton
 class Media3DownloadController @Inject constructor(
@@ -32,13 +33,6 @@ class Media3DownloadController @Inject constructor(
     private val eventManager: EventManager,
 ) : DownloadController, DownloadManager.Listener {
 
-    companion object {
-        private const val STOP_REASON_USER_PAUSED = 1
-        private const val FORBIDDEN_CODE = 403
-        private const val MAX_ERROR_RETRY = 1
-        private const val PROGRESS_POLL_INTERVAL_MS = 1000L
-    }
-
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _downloads = MutableStateFlow<List<Download>>(emptyList())
@@ -48,10 +42,13 @@ class Media3DownloadController @Inject constructor(
     override val downloadUpdates: Flow<Download> = _downloadUpdates.asSharedFlow()
 
     private var progressPollingJob: Job? = null
+    private val notificationHelper = DownloadNotificationHelper(
+        context = context,
+        notificationManager = notificationManager,
+        eventManager = eventManager
+    )
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
-    private val notifiedCompleted = Collections.synchronizedSet(mutableSetOf<String>())
-    private val notifiedFailed = Collections.synchronizedSet(mutableSetOf<String>())
 
     init {
         downloadManager.addListener(this)
@@ -70,7 +67,7 @@ class Media3DownloadController @Inject constructor(
     override suspend fun startDownload(storyModel: StoryModel): Boolean {
         val audioHash = storyModel.audioFile
         if (audioHash.isNullOrBlank()) {
-            showErrorNotification()
+            notificationHelper.showErrorNotification()
             return false
         }
 
@@ -80,7 +77,7 @@ class Media3DownloadController @Inject constructor(
                 true
             }
             is Result.Error -> {
-                showErrorNotification()
+                notificationHelper.showErrorNotification()
                 false
             }
             else -> false
@@ -110,28 +107,20 @@ class Media3DownloadController @Inject constructor(
                     )
                 }
                 is Result.Error -> {
-                    showErrorNotification()
+                    notificationHelper.showErrorNotification()
                 }
             }
         }
     }
 
     override fun removeDownload(entityId: Long) {
-        scope.launch {
-            val download = getDownload(entityId)
-            val audioHash = download?.getAudioHash().orEmpty()
-            if (audioHash.isNotBlank()) {
-                runCatching { File(context.filesDir, audioHash).delete() }
-            }
-        }
         DownloadService.sendRemoveDownload(
             context,
             Media3DownloadService::class.java,
             entityId.toString(),
             true
         )
-        notifiedCompleted.remove(entityId.toString())
-        notifiedFailed.remove(entityId.toString())
+        notificationHelper.clearNotifiedState(entityId.toString())
         errorRetryCounter.remove(entityId.toString())
     }
 
@@ -159,14 +148,13 @@ class Media3DownloadController @Inject constructor(
         when (download.state) {
             Download.STATE_COMPLETED -> {
                 errorRetryCounter.remove(download.request.id)
-                notifyCompletion(download)
+                notificationHelper.notifyCompletion(download)
             }
             Download.STATE_FAILED -> {
                 handleFailure(download, finalException)
             }
             else -> {
-                notifiedFailed.remove(download.request.id)
-                notifiedCompleted.remove(download.request.id)
+                notificationHelper.clearNotifiedState(download.request.id)
             }
         }
     }
@@ -224,8 +212,7 @@ class Media3DownloadController @Inject constructor(
     private fun enqueueDownload(storyModel: StoryModel, audioHash: String) {
         val downloadId = storyModel.entityId.toString()
         errorRetryCounter.remove(downloadId)
-        notifiedCompleted.remove(downloadId)
-        notifiedFailed.remove(downloadId)
+        notificationHelper.clearNotifiedState(downloadId)
 
         val downloadUrl = RuntimeConfig.env.fileBaseUrl + audioHash
         val metadata = DownloadMetadata(
@@ -280,7 +267,7 @@ class Media3DownloadController @Inject constructor(
         }
 
         errorRetryCounter.remove(download.request.id)
-        notifyError(download, finalException)
+        notificationHelper.notifyError(download, finalException)
     }
 
     private fun retryDownloadAfterGate(download: Download) {
@@ -296,63 +283,9 @@ class Media3DownloadController @Inject constructor(
                     )
                 }
                 is Result.Error -> {
-                    notifyError(download, null)
+                    notificationHelper.notifyError(download, null)
                 }
             }
         }
-    }
-
-    private fun notifyCompletion(download: Download) {
-        if (!notifiedCompleted.add(download.request.id)) return
-
-        notificationManager.createDownloadNotificationChannel()
-        val metadata = download.getMetadata()
-        val entityId = metadata?.entityId ?: download.getEntityId()
-        val title = metadata?.title.orEmpty()
-        if (title.isNotBlank()) {
-            eventManager.downloadStoryDoneEvent(entityId, title)
-        }
-
-        val completedNotification = notificationManager.buildDownloadNotification(
-            NotificationModel(
-                NotificationType.DOWNLOAD,
-                kotlin.random.Random.nextLong(),
-                title = context.getString(R.string.download_complete),
-                message = title,
-                null,
-                null
-            ),
-            ongoing = false
-        )
-
-        notificationManager.showNotificationSafely(
-            context = context,
-            notification = completedNotification
-        )
-    }
-
-    private fun notifyError(download: Download, finalException: Exception?) {
-        if (!notifiedFailed.add(download.request.id)) return
-
-        val entityId = download.getEntityId()
-        val errorMessage = finalException?.message.orEmpty()
-        eventManager.downloadStoryErrorEvent(entityId, errorMessage)
-        showErrorNotification()
-    }
-
-    private fun showErrorNotification() {
-        notificationManager.createDownloadNotificationChannel()
-        val errorNotification = notificationManager.buildDownloadNotification(
-            NotificationModel(
-                NotificationType.DOWNLOAD,
-                kotlin.random.Random.nextLong(),
-                title = context.getString(R.string.foreground_download_error),
-                message = "",
-                null,
-                null
-            ),
-            ongoing = false
-        )
-        notificationManager.showNotificationSafely(context = context, notification = errorNotification)
     }
 }

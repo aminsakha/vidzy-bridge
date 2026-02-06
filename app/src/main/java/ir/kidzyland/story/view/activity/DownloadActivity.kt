@@ -161,7 +161,7 @@ class DownloadActivity : BaseActivity() {
     private fun handleDownloadingStory(download: Download) {
         var position: Int? = null
         val downloadAdapter = binding.downloadsList.adapter as GridDownloadedStoriesAdapter
-        val metadata = DownloadMetadata.from(download.request.data) ?: return
+        val metadata = DownloadMetadata.fromRequestData(download.request.data) ?: return
         val entityId = metadata.entityId
         for (i in 0 until downloadAdapter.getStories().size) {
             if (downloadAdapter.getStories()[i].entityId == entityId) {
