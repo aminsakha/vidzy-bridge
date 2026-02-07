@@ -16,6 +16,7 @@ import ir.vidzy.domain.base.Result.Success
 import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.usecase.favorite.GetFavouritesAndCacheUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -27,6 +28,7 @@ class DeveloperSettingsViewModel
 constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getFavouritesAndCacheUseCase: GetFavouritesAndCacheUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val profileRepository: IAuthRepository
 ) : BaseViewModel() {
 
@@ -106,6 +108,7 @@ constructor(
     }
 
     private suspend fun handleManualRefreshTokenLogin(token: String) {
+        updateSubscriptionStatusUseCase()
         val result = profileRepository.loginUserWithManualRefreshToken(token)
 
         when (result) {
