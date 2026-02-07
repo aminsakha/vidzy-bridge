@@ -39,10 +39,6 @@ android {
         compose = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.0"
-    }
-
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -57,4 +53,9 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
+
+    constraints {
+        val lifecycleVersion = libs.versions.lifecycle.get()
+        implementation("androidx.lifecycle:lifecycle-runtime-compose-android:$lifecycleVersion")
+    }
 }
