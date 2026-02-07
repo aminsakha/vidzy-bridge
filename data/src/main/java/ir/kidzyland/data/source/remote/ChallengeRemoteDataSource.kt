@@ -25,11 +25,11 @@ class ChallengeRemoteDataSource @Inject constructor(
     private val uploadFileToPodSpaceUseCase: UploadFileToPodSpaceUseCase
 ) {
 
-    suspend fun getLastChallenge(): Result<Challenge> {
-        return challengeApiService.getAllChallenges(offset = 0, pageSize = 1).mapFirstOrError(
-            getList = { it.result },
+    suspend fun getActiveChallenge(): Result<Challenge> {
+        return challengeApiService.getActiveChallenge().mapEntityOrError(
+            getOne = { it.singleResult },
             mapOne = { it.toDomain() },
-            emptyError = Error.EmptyResult,
+            nullError = Error.EmptyResult,
         )
     }
 

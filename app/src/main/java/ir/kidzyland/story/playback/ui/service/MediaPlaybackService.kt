@@ -15,8 +15,8 @@ import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
-import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
 import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
+import ir.kidzyland.domain.usecases.story.SendStoryListenTimeUseCase
 import ir.kidzyland.story.playback.data.AuthHttpDataSourceFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +49,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     lateinit var getTokenUseCase: GetTokenUseCase
 
     @Inject
-    lateinit var mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase
+    lateinit var sendStoryListenTimeUseCase: SendStoryListenTimeUseCase
 
     abstract fun getSessionSingleTopActivity(): PendingIntent?
 
@@ -192,7 +192,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
                     return@withLock
                 }
                 runCatching {
-                    mediaPlayBackRepositoryUseCase.sendListenTime(resolvedStoryId, deltaSeconds)
+                    sendStoryListenTimeUseCase(resolvedStoryId, deltaSeconds)
                 }.onSuccess {
                     sentSecondsByStoryId[resolvedStoryId] = previouslySentSeconds + deltaSeconds
                 }.onFailure {}
