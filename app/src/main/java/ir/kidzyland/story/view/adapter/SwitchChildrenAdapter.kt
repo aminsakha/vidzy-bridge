@@ -4,14 +4,14 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.databinding.RowSwitchChildrenBinding
-import ir.kidzyland.story.model.UserModel
+import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.view.utils.extension.loadAvatar
 
 class SwitchChildrenAdapter(
-    objects: MutableList<UserModel>,
-    val onClick: (UserModel) -> Unit
+    objects: MutableList<UserUiModel>,
+    val onClick: (UserUiModel) -> Unit
 ) :
-    BaseRecyclerAdapter<UserModel, SwitchChildrenAdapter.DependentUsersViewHolder>(objects) {
+    BaseRecyclerAdapter<UserUiModel, SwitchChildrenAdapter.DependentUsersViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 

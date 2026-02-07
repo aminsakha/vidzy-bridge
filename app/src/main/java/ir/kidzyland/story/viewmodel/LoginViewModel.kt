@@ -9,12 +9,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
+import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
+import ir.kidzyland.domain.usecases.auth.RequestOTPForParentUseCase
+import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
+import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
+import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.UserModel
+
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
@@ -27,9 +32,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val requestOTPForParent: RequestOTPForParentUseCase,
+    private val loginAuthorizedChild: LoginAuthorizedChildUseCase,
+    private val verifyOtpForParent: VerifyOtpForParentUseCase,
+    private val getSavesMobileNumber: GetSavesMobileNumberUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val baseRepositoryUseCase: BaseInfoRepositoryUseCase,
+    private val getAboutUsContentUseCase: GetAboutUsContentUseCase,
+    private val getPrivacyPolicyContentUseCase: GetPrivacyPolicyContentUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -57,7 +66,7 @@ class LoginViewModel @Inject constructor(
 
     private var sendOtpAgainTimerJob: Job? = null
 
-    val dependentUsers: MutableLiveData<MutableList<UserModel>> = MutableLiveData()
+    val dependentUsers: MutableLiveData<MutableList<UserUiModel>> = MutableLiveData()
     var ssoId: Long = 0
         private set
     var mobileNumber = ""
@@ -102,7 +111,7 @@ class LoginViewModel @Inject constructor(
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
-            authRepositoryUseCase.getSavesMobileNumber()?.let {
+            getSavesMobileNumber()?.let {
                 mobileNumber = it
             }
         }
@@ -254,7 +263,6 @@ class LoginViewModel @Inject constructor(
                 is Result.Error -> {
                     stopLoading()
                     when (result.error) {
-                        Error.TestUser -> showSuccessLogin()
                         Error.EmptyResult -> {
                             loginAsAdultEvent()
                             showSuccessLogin()
@@ -279,7 +287,7 @@ class LoginViewModel @Inject constructor(
             startListeningForOtp.value = true
             when (
                 val result =
-                    authRepositoryUseCase.requestOTPForParent(
+                    requestOTPForParent(
                         mobileNumber = mobileNumber
                     ).also {
                         stopLoading()
@@ -290,7 +298,7 @@ class LoginViewModel @Inject constructor(
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
-                    resetAndStartTimer(result.data)
+                    resetAndStartTimer(result.data.expiresIn)
                 }
 
                 is Result.Error -> {
@@ -314,7 +322,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    authRepositoryUseCase.verifyOtpForParent(
+                    verifyOtpForParent(
                         mobileNumber = mobileNumber,
                         code = code
                     )
@@ -339,7 +347,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    authRepositoryUseCase.loginAuthorizedChild(
+                    loginAuthorizedChild(
                         ssoId = ssoId,
                         deviceId = deviceId
                     )
@@ -423,7 +431,7 @@ class LoginViewModel @Inject constructor(
 
     private fun getAboutUsText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getAboutUsContent()) {
+            when (val result = getAboutUsContentUseCase()) {
                 is Result.Success -> aboutUsText.value = result.data
                 else -> {}
             }
@@ -436,7 +444,7 @@ class LoginViewModel @Inject constructor(
 
     private fun getPrivacyPolicyText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getPrivacyPolicyContent()) {
+            when (val result = getPrivacyPolicyContentUseCase()) {
                 is Result.Success -> privacyText.value = result.data
                 else -> {}
             }

@@ -1,10 +1,10 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
-import ir.kidzyland.data.models.body.ChallengeAnswersBody
-import ir.kidzyland.data.models.response.ChallengeQuestionDto
-import ir.kidzyland.data.models.response.ChallengeResponseDto
 import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.response.challenge.ChallengeDTO
+import ir.kidzyland.data.models.response.challenge.ChallengeQuestionDTO
+import ir.kidzyland.data.models.body.ChallengeAnswersBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -13,12 +13,12 @@ import retrofit2.http.Path
 interface ChallengeApiService {
 
     @GET("api/challenge/last")
-    suspend fun getActiveChallenge(): GenericResponse<ChallengeResponseDto>
+    suspend fun getActiveChallenge(): GenericResponse<ChallengeDTO>
 
     @GET("api/challenge/{id}")
     suspend fun getChallengeDetail(
         @Path("id") id: Long
-    ): GenericResponse<ChallengeResponseDto>
+    ): GenericResponse<ChallengeDTO>
 
     @NeedAuthentication
     @POST("api/challenge/next/remind")
@@ -28,7 +28,7 @@ interface ChallengeApiService {
     @GET("api/challenge/questions/{challengeId}")
     suspend fun getChallengeQuestions(
         @Path("challengeId") challengeId: Long
-    ): GenericResponse<ChallengeQuestionDto>
+    ): GenericResponse<ChallengeQuestionDTO>
 
     @NeedAuthentication
     @POST("api/challenge/answers")

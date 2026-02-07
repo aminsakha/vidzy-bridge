@@ -13,8 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import model.dto.PodSpaceUploadFileResult
-import model.dto.toDomain
+import ir.kidzyland.data.models.response.PodSpaceUploadFileResultDTO
+import ir.kidzyland.data.models.response.toDomain
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -74,7 +74,7 @@ constructor(
 
                     emit(
                         Result.Success(
-                            PodSpaceUploadFileResult(name = file.name, progress = progress.toInt())
+                            PodSpaceUploadFileResultDTO(name = file.name, progress = progress.toInt())
                                 .toDomain()
                         )
                     )

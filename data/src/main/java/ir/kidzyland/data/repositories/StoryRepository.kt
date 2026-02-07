@@ -2,73 +2,64 @@ package ir.kidzyland.data.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.source.StoryDataSource
-import ir.kidzyland.domain.base.Error
+import ir.kidzyland.data.source.remote.RemoteStoryDataSource
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.*
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.repositories.IStoryRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class StoryRepository @Inject constructor(
-    private val storyDataSource: StoryDataSource,
-    private val storyPreferences: StoryPreferences
-) :
-    IStoryRepository {
+    override val storyPreferences: StoryPreferences,
+    private val remoteStoryDataSource: RemoteStoryDataSource
+) : BaseRepository, IStoryRepository {
 
     override suspend fun getSearchedStories(
         pageSize: Int,
         storyName: String
     ): Flow<PagingData<SearchedStoryState>> {
-        return storyDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
+        return remoteStoryDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
     }
 
-    override suspend fun getSingleStory(entityId: Long): Result<SingleStory> {
-        return storyDataSource.getStory(entityId)
+    override suspend fun getSingleStory(entityId: Long): Result<Story> {
+        return remoteStoryDataSource.getStory(entityId)
     }
 
     override suspend fun registerStoryHLS(entityId: Long): Result<HLSItem> {
-        return if (storyPreferences.isUserLoggedIn()) {
-            storyDataSource.registerStoryHLS(entityId)
-        } else {
-            Result.Error(error = Error.NotLoggedIn)
+        return requireLogin {
+            remoteStoryDataSource.registerStoryHLS(entityId)
         }
     }
 
     override suspend fun getSuggestedStories(
         storyId: Long,
-    ): Result<List<SingleStory>> {
-        return storyDataSource.getSuggestedStories(storyId)
+    ): Result<List<Story>> {
+        return remoteStoryDataSource.getSuggestedStories(storyId)
     }
 
     override suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
-        return if (storyPreferences.isUserLoggedIn()) {
-            storyDataSource.sendListenTime(entityId, listenTimeSeconds)
-        } else {
-            Result.Error(error = Error.NotLoggedIn)
-        }
+        return requireLogin { remoteStoryDataSource.sendListenTime(entityId, listenTimeSeconds) }
     }
 
-    override suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>> {
-        return storyDataSource.getAllStoryDynamicTagTree()
-    }
-
-    override suspend fun getBanners(): Result<List<Banner>> {
-        return storyDataSource.getAllBanners()
+    override suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>> {
+        return remoteStoryDataSource.getAllStoryCategories()
     }
 
     override suspend fun getAllProductsOfCategory(
-        tagTreeCode: Long,
+        categoryId: Long,
         pageSize: Int
-    ): Flow<PagingData<SingleStory>> {
-        return storyDataSource.getAllProductsOfCategory(tagTreeCode, pageSize).flow
+    ): Flow<PagingData<Story>> {
+        return remoteStoryDataSource.getAllProductsOfCategory(categoryId, pageSize).flow
     }
 
     override fun getUserChangedSliderTimerCount(): Int {
-        return storyDataSource.getUserChangedSliderTimerCount()
+        return storyPreferences.userChangedSliderWaitingTimerCount
     }
 
     override suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {
-        return storyDataSource.rateStory(postId, rate)
+        return remoteStoryDataSource.rateStory(postId, rate)
     }
 }

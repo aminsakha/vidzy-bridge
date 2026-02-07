@@ -156,7 +156,8 @@
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
-        </service> <!-- AdTrace -->
+        </service>
+        <!-- AdTrace -->
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
             android:exported="true"

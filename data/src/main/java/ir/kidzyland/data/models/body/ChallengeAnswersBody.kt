@@ -1,24 +1,13 @@
 package ir.kidzyland.data.models.body
 
-import ir.kidzyland.domain.models.ChallengeAnswer
-import ir.kidzyland.domain.models.ChallengeAnswerItem
+import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 
 data class ChallengeAnswersBody(
     val challengeEntityId: Long,
-    val answers: List<ChallengeAnswersItemBody>
-)
-
-data class ChallengeAnswersItemBody(
-    val questionId: Long,
-    val answer: String
+    val answers: List<ChallengeAnswerItemBody>
 )
 
 internal fun ChallengeAnswer.toBody(): ChallengeAnswersBody = ChallengeAnswersBody(
     challengeEntityId = challengeEntityId,
     answers = answers.map { it.toBody() }
-)
-
-internal fun ChallengeAnswerItem.toBody(): ChallengeAnswersItemBody = ChallengeAnswersItemBody(
-    questionId = questionId,
-    answer = answer
 )

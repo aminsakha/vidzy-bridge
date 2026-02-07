@@ -7,25 +7,24 @@ import com.tonyodev.fetch2.Fetch
 import com.tonyodev.fetch2.FetchListener
 import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
+
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.view.utils.AppLog
 import javax.inject.Inject
 
 @HiltViewModel
 class DownloadViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel(), FetchListener {
 
     private val TAG = "DownloadViewModel"
 
-    val downloadStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val downloadListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val downloadStories: MutableLiveData<MutableList<StoryUiModel>> = MutableLiveData()
+    val downloadListEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
     val downloadingStory: MutableLiveData<Download> = MutableLiveData()
 
@@ -43,17 +42,13 @@ class DownloadViewModel @Inject constructor(
         }
     }
 
-    fun removeDownloadStory(storyModel: StoryModel) {
+    fun removeDownloadStory(storyModel: StoryUiModel) {
         val downloadId = storyModel.downloadId ?: return
         eventManager.deleteDownloadedStoryEvent(storyModel.entityId, storyModel.persianName ?: "")
         fetch.remove(downloadId)
         fetch.delete(downloadId)
         getDownloadStories()
     }
-
-
-    private fun isMusicMute(): Boolean =
-        profileRepositoryUseCase.isMusicMute()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
