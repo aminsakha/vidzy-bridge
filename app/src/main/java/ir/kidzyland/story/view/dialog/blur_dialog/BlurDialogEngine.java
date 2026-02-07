@@ -1,4 +1,4 @@
-package fr.tvbarthel.lib.blurdialogfragment;
+package ir.kidzyland.story.view.dialog.blur_dialog;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -24,7 +24,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.view.WindowManager;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
@@ -33,6 +32,8 @@ import android.widget.ImageView;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+
+import ir.kidzyland.story.R;
 
 /**
  * Encapsulate the whole behaviour to provide a blur effect on a DialogFragment.

@@ -120,7 +120,6 @@ android {
 dependencies {
     implementation(project(":data"))
     implementation(project(":slider"))
-    implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
     implementation(project(":fetch2"))
     implementation(project(":storyProgress"))

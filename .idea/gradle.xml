@@ -12,9 +12,6 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/PagingRecyclerView" />
             <option value="$PROJECT_DIR$/app" />
-            <option value="$PROJECT_DIR$/audiowaveform" />
-            <option value="$PROJECT_DIR$/blurDialog" />
-            <option value="$PROJECT_DIR$/connectivitymanager" />
             <option value="$PROJECT_DIR$/data" />
             <option value="$PROJECT_DIR$/domain" />
             <option value="$PROJECT_DIR$/fetch2" />
@@ -26,6 +23,5 @@
         </option>
       </GradleProjectSettings>
     </option>
-    <option name="offlineMode" value="true" />
   </component>
 </project>

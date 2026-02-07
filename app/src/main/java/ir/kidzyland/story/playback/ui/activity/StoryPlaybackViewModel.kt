@@ -8,13 +8,12 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
-import ir.kidzyland.domain.usecases.story.GetSlidingSecondsUsecase
 import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
+import ir.kidzyland.domain.usecases.story.GetSlidingSecondsUsecase
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
 import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
-
 import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.calculateSpendTime
@@ -74,6 +73,8 @@ class StoryPlaybackViewModel @Inject constructor(
     val showRatingDialog: LiveData<Boolean> = _showRatingDialog
 
     private var hlsLinkLoadingStartTime: Long = 0
+
+    private var rateDialogHasBeenShown = false
 
     fun setStoryModel(storyModel: StoryUiModel) {
         _storyModel.value = storyModel
@@ -259,8 +260,9 @@ class StoryPlaybackViewModel @Inject constructor(
             val isNotRated = story.isRated.not()
             val isNearEnd = currentPlayerPosition > (mediaDuration - 15_000)
             val isShowing = showRatingDialog.value == false
-            if (isNotDownloaded && isNotRated && isNearEnd && isShowing) {
+            if (rateDialogHasBeenShown.not() && isNotDownloaded && isNotRated && isNearEnd && isShowing) {
                 _showRatingDialog.value = true
+                rateDialogHasBeenShown = true
             }
         }
     }
