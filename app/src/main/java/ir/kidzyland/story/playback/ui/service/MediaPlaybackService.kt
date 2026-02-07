@@ -3,9 +3,7 @@ package ir.kidzyland.story.playback.ui.service
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.OptIn
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
+import androidx.media3.common.*
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
@@ -13,16 +11,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.util.EventLogger
-import androidx.media3.session.DefaultMediaNotificationProvider
-import androidx.media3.session.MediaLibraryService
-import androidx.media3.session.MediaSession
+import androidx.media3.session.*
 import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import ir.kidzyland.domain.usecases.story.SendStoryListenTimeUseCase
 import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
@@ -87,7 +80,7 @@ abstract class MediaPlaybackService : MediaLibraryService() {
     @OptIn(UnstableApi::class)
     private fun initializePlayer() {
         val upstreamFactory =
-            Media3AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
+            Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
         val dataSourceFactory = CacheDataSource.Factory()
             .setCache(downloadCache)
             .setUpstreamDataSourceFactory(upstreamFactory)

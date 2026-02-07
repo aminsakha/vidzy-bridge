@@ -9,18 +9,12 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
-import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
-import ir.kidzyland.domain.usecases.story.GetSlidingSecondsUsecase
-import ir.kidzyland.domain.usecases.story.GetStoryUsecase
-import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
-import ir.kidzyland.domain.usecases.story.RateStoryUsecase
+import ir.kidzyland.domain.usecases.story.*
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.downloader.DownloadController
-import ir.kidzyland.story.model.StoryUiModel
-import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.calculateSpendTime
+import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -170,7 +164,7 @@ class StoryPlaybackViewModel @Inject constructor(
 
             is Result.Error -> {
                 if (isPlaybackFromDownloadedContent && result.error is Error.Internet) {
-                    return
+                    return@launch
                 }
                 handleError(result.error)
             }

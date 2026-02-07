@@ -7,16 +7,12 @@ import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
-import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
-import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
-import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.*
+import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.story.R
-
-import ir.kidzyland.story.model.StoryUiModel
-import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
@@ -26,7 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoryDetailsViewModel @Inject constructor(
-    private val getStoryUsecase: GetStoryUsecase,
+    private val getStoryUseCase: GetStoryUsecase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
     private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
     private val favoritePostUseCase: FavoritePostUseCase,
@@ -67,7 +63,7 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun getStoryModel() = story.value
 
-    fun setStoryModel(storyModel: StoryModel) {
+    fun setStoryModel(storyModel: StoryUiModel) {
         story.value = storyModel
         storyId = storyModel.entityId
         checkStoryModelDownloadState()
@@ -86,7 +82,7 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun getOneStory(entityId: Long) {
         viewModelScope.launch {
-            getStoryUsecase(entityId).loadResult(
+            getStoryUseCase(entityId).loadResult(
                 isLoading = {
                     storyDetailsLoading.value = it
                 }

@@ -16,7 +16,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.domain.usecases.RefreshUserTokenRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import ir.kidzyland.story.playback.data.Media3AuthHttpDataSourceFactory
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.Media3DownloadController
@@ -53,9 +53,9 @@ object Media3DownloadModule {
     @Provides
     @Singleton
     fun provideHttpDataSourceFactory(
-        refreshUserTokenRepositoryUseCase: RefreshUserTokenRepositoryUseCase
+        getTokenUseCase: GetTokenUseCase
     ): HttpDataSource.Factory {
-        return Media3AuthHttpDataSourceFactory { refreshUserTokenRepositoryUseCase.getToken() ?: "" }
+        return Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
     }
 
     @UnstableApi

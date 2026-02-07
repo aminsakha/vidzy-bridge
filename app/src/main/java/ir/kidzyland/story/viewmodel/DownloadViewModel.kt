@@ -6,16 +6,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.story.mappers.toStoryModel
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.downloader.DownloadController
-import kotlinx.coroutines.launch
-
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.StoryUiModel
-import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.model.story.toStoryModel
+import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.view.utils.AppLog
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -46,11 +42,11 @@ class DownloadViewModel @Inject constructor(
         downloadController.removeDownload(storyModel.entityId)
     }
 
-    fun pauseDownload(storyModel: StoryModel) {
+    fun pauseDownload(storyModel: StoryUiModel) {
         downloadController.pauseDownload(storyModel.entityId)
     }
 
-    fun resumeDownload(storyModel: StoryModel) {
+    fun resumeDownload(storyModel: StoryUiModel) {
         downloadController.resumeDownload(storyModel.entityId)
     }
 

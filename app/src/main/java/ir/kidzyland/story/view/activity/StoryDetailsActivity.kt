@@ -19,7 +19,7 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
-import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -478,7 +478,7 @@ class StoryDetailsActivity : BaseActivity() {
     private fun handleIntent() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
-                intent.extras?.getParcelable<StoryModel>(EXTRA_STORY)?.let { story ->
+                intent.extras?.getParcelable<StoryUiModel>(EXTRA_STORY)?.let { story ->
                     viewModel.setStoryModel(story)
                 }
             } else if (containsKey(EXTRA_STORY_ID)) {

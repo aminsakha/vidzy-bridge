@@ -9,8 +9,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.DownloadRepositoryUseCase
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.domain.usecases.download.DownloadUseCase
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.notification.NotificationManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -28,7 +28,7 @@ class Media3DownloadController @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
-    private val downloadRepositoryUseCase: DownloadRepositoryUseCase,
+    private val downloadUseCase: DownloadUseCase,
     private val notificationManager: NotificationManager,
     private val eventManager: EventManager,
 ) : DownloadController, DownloadManager.Listener {
@@ -64,14 +64,14 @@ class Media3DownloadController @Inject constructor(
         return withContext(Dispatchers.IO) { readAllDownloads() }
     }
 
-    override suspend fun startDownload(storyModel: StoryModel): Boolean {
+    override suspend fun startDownload(storyModel: StoryUiModel): Boolean {
         val audioHash = storyModel.audioFile
         if (audioHash.isNullOrBlank()) {
             notificationHelper.showErrorNotification()
             return false
         }
 
-        return when (downloadRepositoryUseCase.downloadRequest(storyModel.entityId)) {
+        return when (downloadUseCase(storyModel.entityId)) {
             is Result.Success<*> -> {
                 enqueueDownload(storyModel, audioHash)
                 true
@@ -96,7 +96,7 @@ class Media3DownloadController @Inject constructor(
 
     override fun resumeDownload(entityId: Long) {
         scope.launch {
-            when (downloadRepositoryUseCase.downloadRequest(entityId)) {
+            when (downloadUseCase(entityId)) {
                 is Result.Success<*> -> {
                     DownloadService.sendSetStopReason(
                         context,
@@ -209,7 +209,7 @@ class Media3DownloadController @Inject constructor(
         progressPollingJob = null
     }
 
-    private fun enqueueDownload(storyModel: StoryModel, audioHash: String) {
+    private fun enqueueDownload(storyModel: StoryUiModel, audioHash: String) {
         val downloadId = storyModel.entityId.toString()
         errorRetryCounter.remove(downloadId)
         notificationHelper.clearNotifiedState(downloadId)
@@ -273,7 +273,7 @@ class Media3DownloadController @Inject constructor(
     private fun retryDownloadAfterGate(download: Download) {
         val entityId = download.getEntityId()
         scope.launch {
-            when (downloadRepositoryUseCase.downloadRequest(entityId)) {
+            when (downloadUseCase(entityId)) {
                 is Result.Success<*> -> {
                     DownloadService.sendAddDownload(
                         context,

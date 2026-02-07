@@ -6,8 +6,8 @@ import androidx.media3.exoplayer.offline.*
 import androidx.media3.exoplayer.scheduler.Scheduler
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.notification.NotificationManager
 import javax.inject.Inject
 
@@ -57,7 +57,7 @@ class Media3DownloadService : DownloadService(
         }
 
         return notificationManager.buildDownloadNotification(
-            NotificationModel(
+            NotificationUiModel(
                 type = NotificationType.DOWNLOAD,
                 notificationId = FOREGROUND_NOTIFICATION_ID.toLong(),
                 title = title,

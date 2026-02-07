@@ -15,7 +15,7 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
-import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridFavListAdapter

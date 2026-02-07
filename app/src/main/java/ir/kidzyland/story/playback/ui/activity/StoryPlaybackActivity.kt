@@ -24,7 +24,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
-import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity

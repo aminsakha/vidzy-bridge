@@ -10,33 +10,21 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.base_info.CheckForUpdateUseCase
 import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.profile.IsMusicMuteUseCase
-import ir.kidzyland.domain.usecases.profile.LogOutUseCase
-import ir.kidzyland.domain.usecases.profile.SetMusicMuteUseCasa
-import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
-import ir.kidzyland.domain.usecases.profile.UpdateUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.*
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
-import ir.kidzyland.domain.usecases.base_info.CheckForUpdateUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.BannerUiModel
-import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.CategoryUiModel
-import ir.kidzyland.story.model.UpdateInfoUiModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
-import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel

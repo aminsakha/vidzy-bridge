@@ -1,52 +1,36 @@
 package ir.kidzyland.story.viewmodel
 
 import android.text.TextUtils
+import androidx.annotation.OptIn
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.util.UnstableApi
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
-import ir.kidzyland.domain.usecases.favorite.GetFavoritesUseCases
-import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
-import ir.kidzyland.domain.usecases.profile.LogOutUseCase
-import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
+import ir.kidzyland.domain.usecases.favorite.*
+import ir.kidzyland.domain.usecases.profile.*
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.mappers.toStoryModel
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.UserModel
-import ir.kidzyland.story.util.downloader.DownloadController
-
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
-import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.model.story.*
+import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@UnstableApi
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val logOutUseCase: LogOutUseCase,
@@ -351,11 +335,11 @@ class ProfileViewModel @Inject constructor(
         downloadController.removeDownload(story.entityId)
     }
 
-    fun pauseDownload(story: StoryModel) {
+    fun pauseDownload(story: StoryUiModel) {
         downloadController.pauseDownload(story.entityId)
     }
 
-    fun resumeDownload(story: StoryModel) {
+    fun resumeDownload(story: StoryUiModel) {
         downloadController.resumeDownload(story.entityId)
     }
 
@@ -417,6 +401,7 @@ class ProfileViewModel @Inject constructor(
     }
 
 
+    @OptIn(UnstableApi::class)
     private fun observeDownloads() {
         viewModelScope.launch {
             downloadController.downloads.collect { downloads ->

@@ -8,10 +8,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.runtime.EnvironmentType
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.auth.LoginUserUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.MessageEvent

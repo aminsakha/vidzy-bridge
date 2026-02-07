@@ -5,10 +5,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.notification.NotificationManager
 import java.util.Collections
+
 @UnstableApi
 class DownloadNotificationHelper(
     private val context: Context,
@@ -30,7 +31,7 @@ class DownloadNotificationHelper(
         }
 
         val completedNotification = notificationManager.buildDownloadNotification(
-            NotificationModel(
+            NotificationUiModel(
                 NotificationType.DOWNLOAD,
                 kotlin.random.Random.nextLong(),
                 title = context.getString(R.string.download_complete),
@@ -59,7 +60,7 @@ class DownloadNotificationHelper(
     fun showErrorNotification() {
         notificationManager.createDownloadNotificationChannel()
         val errorNotification = notificationManager.buildDownloadNotification(
-            NotificationModel(
+            NotificationUiModel(
                 NotificationType.DOWNLOAD,
                 kotlin.random.Random.nextLong(),
                 title = context.getString(R.string.foreground_download_error),

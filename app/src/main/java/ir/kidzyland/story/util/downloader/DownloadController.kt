@@ -3,9 +3,10 @@ package ir.kidzyland.story.util.downloader
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
+import ir.kidzyland.story.model.story.StoryUiModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import ir.kidzyland.story.model.StoryModel
+
 @OptIn(UnstableApi::class)
 interface DownloadController {
 
@@ -15,7 +16,7 @@ interface DownloadController {
     suspend fun refreshDownloads()
     suspend fun loadDownloads(): List<Download>
 
-    suspend fun startDownload(storyModel: StoryModel): Boolean
+    suspend fun startDownload(storyModel: StoryUiModel): Boolean
     fun pauseDownload(entityId: Long)
     fun resumeDownload(entityId: Long)
     fun removeDownload(entityId: Long)
