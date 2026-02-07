@@ -18,36 +18,6 @@ object DialogManager {
         return null
     }
 
-    fun showConfirmationDialogNewDesign(
-        context: Context?,
-        @StringRes titleRes: Int? = null,
-        message: String,
-        @StringRes positiveButtonTextRes: Int? = null,
-        @StringRes negativeButtonTextRes: Int? = null,
-        onPositive: () -> Unit,
-        onNegative: () -> Unit,
-        closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
-    ) {
-        context?.let {
-            showDialogFragment(
-                context,
-                ConfirmationDialogNewDesign().setValues(
-                    titleRes = titleRes,
-                    message = message,
-                    positiveButtonTextRes = positiveButtonTextRes,
-                    negativeButtonTextRes = negativeButtonTextRes,
-                    onPositive = onPositive,
-                    onNegative = onNegative,
-                    closeDialogWhenClickOutside = closeDialogWhenClickOutside,
-                    nightMode = nightMode
-                ),
-                "ConfirmationDialogFragment"
-            )
-        }
-    }
-
-
     fun showLogOutDialog(
         context: Context?,
         message: String,
@@ -77,16 +47,19 @@ object DialogManager {
         onPositive: () -> Unit,
         onNegative: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
+        nightMode: Boolean,
+        @StringRes titleRes: Int? = null,
+        @StringRes positiveButtonTextRes: Int? = null,
+        @StringRes negativeButtonTextRes: Int? = null
     ) {
         context?.let {
             showDialogFragment(
                 context,
                 ConfirmationDialogNewDesign().setValues(
-                    titleRes = null,
+                    titleRes = titleRes,
                     message = message,
-                    positiveButtonTextRes = null,
-                    negativeButtonTextRes = null,
+                    positiveButtonTextRes = positiveButtonTextRes,
+                    negativeButtonTextRes = negativeButtonTextRes,
                     onPositive = onPositive,
                     onNegative = onNegative,
                     closeDialogWhenClickOutside = closeDialogWhenClickOutside,

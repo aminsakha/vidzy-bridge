@@ -273,7 +273,7 @@ class DownloadActivity : BaseActivity() {
             )
             return
         }
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.activity_download_remove_story),
             onPositive = {

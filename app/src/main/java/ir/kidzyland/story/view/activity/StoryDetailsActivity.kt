@@ -336,7 +336,7 @@ class StoryDetailsActivity : BaseActivity() {
 
 
     private fun showDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this@StoryDetailsActivity,
             message = getString(R.string.want_to_download_story),
             onPositive = {
@@ -349,7 +349,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun showContinueDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.single_activity_is_downloading_description),
             onPositive = {

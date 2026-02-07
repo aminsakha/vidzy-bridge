@@ -93,6 +93,8 @@ class DeveloperSettingsActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             context = this,
             message = message,
+            positiveButtonTextRes = R.string.button_confirm_text_en,
+            negativeButtonTextRes = R.string.button_cancel_text_en,
             onPositive = { viewModel.setEnvironmentVariables(isProduction) },
             onNegative = { resetEnvironmentSelection() },
             closeDialogWhenClickOutside = true,

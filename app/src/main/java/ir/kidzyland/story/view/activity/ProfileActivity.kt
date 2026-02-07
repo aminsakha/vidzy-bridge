@@ -165,7 +165,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.dialog_logout_message),
             onPositive = {
@@ -492,7 +492,7 @@ class ProfileActivity : BaseActivity() {
         }
 
     private fun showSwitchAccountDialog(ssoId: Long, childName: String) {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.profile_activity_switch_confirm, childName),
             onNegative = {},
@@ -668,7 +668,7 @@ class ProfileActivity : BaseActivity() {
         story: StoryModel,
         onDeleteConfirmed: () -> Unit = { viewModel.deleteDownloadedStory(story) }
     ) {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this@ProfileActivity,
             message = resources.getString(R.string.delete_story),
             onPositive = {
