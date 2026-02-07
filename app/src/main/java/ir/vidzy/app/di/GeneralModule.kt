@@ -6,28 +6,30 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.UpdateApiService
+import ir.vidzy.data.datasource.local.GeneralLocalDataSource
+import ir.vidzy.data.datasource.remote.GeneralRemoteDataSource
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.source.GeneralDataSource
 import ir.vidzy.data.util.Cacher
-import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-
 
 @Module
 @InstallIn(ActivityComponent::class)
 class GeneralModule {
 
     @Provides
-    fun provideGeneralDataSource(
-        vidzyPreferences: VidzyPreferences,
+    fun provideGeneralRemoteDataSource(
         generalApiService: GeneralApiService,
-        cacher: Cacher,
-        updateApiService: UpdateApiService,
-        logoutUseCase: LogoutUseCase
-    ) = GeneralDataSource(
-        vidzyPreferences,
+        updateApiService: UpdateApiService
+    ) = GeneralRemoteDataSource(
         generalApiService,
-        cacher,
-        updateApiService,
-        logoutUseCase
+        updateApiService
+    )
+
+    @Provides
+    fun provideGeneralLocalDataSource(
+        vidzyPreferences: VidzyPreferences,
+        cacher: Cacher
+    ) = GeneralLocalDataSource(
+        vidzyPreferences,
+        cacher
     )
 }
