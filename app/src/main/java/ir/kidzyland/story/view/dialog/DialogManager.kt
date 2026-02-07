@@ -71,29 +71,6 @@ object DialogManager {
         }
     }
 
-    fun showConfirmationDialog(
-        context: Context?,
-        message: String,
-        onPositive: () -> Unit,
-        onNegative: () -> Unit,
-        closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean
-    ) {
-        context?.let {
-            showDialogFragment(
-                context,
-                ConfirmationDialog().setValues(
-                    message,
-                    onPositive,
-                    onNegative,
-                    closeDialogWhenClickOutside,
-                    nightMode
-                ),
-                "ConfirmationDialogFragment"
-            )
-        }
-    }
-
     fun showUpdateAppDialog(
         context: Context?,
         title: String?,

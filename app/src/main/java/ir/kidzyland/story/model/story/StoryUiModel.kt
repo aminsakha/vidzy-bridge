@@ -98,7 +98,7 @@ data class StoryUiModel(
 typealias IsSearched = Boolean
 typealias SearchedStoryStateModel = Pair<IsSearched, StoryUiModel>
 
-internal fun SearchedStoryState.toPresentation():SearchedStoryStateModel{
+internal fun SearchedStoryState.toPresentation(): SearchedStoryStateModel {
     return SearchedStoryStateModel(first, second.toPresentation())
 }
 

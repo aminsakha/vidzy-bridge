@@ -4,20 +4,16 @@ import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.challenge.ChallengeDTO
 import ir.kidzyland.data.models.response.challenge.ChallengeQuestionDTO
-import ir.kidzyland.data.models.response.challenge.body.ChallengeAnswersBody
+import ir.kidzyland.data.models.body.ChallengeAnswersBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
-import retrofit2.http.Query
 
 interface ChallengeApiService {
 
-    @GET("api/challenge/all")
-    suspend fun getAllChallenges(
-        @Query("offset") offset: Int,
-        @Query("size") pageSize: Int,
-    ): GenericResponse<ChallengeDTO>
+    @GET("api/challenge/last")
+    suspend fun getActiveChallenge(): GenericResponse<ChallengeDTO>
 
     @GET("api/challenge/{id}")
     suspend fun getChallengeDetail(

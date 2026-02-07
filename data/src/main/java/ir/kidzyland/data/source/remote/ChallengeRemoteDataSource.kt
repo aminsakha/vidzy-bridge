@@ -2,7 +2,7 @@ package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ChallengeApiService
 import ir.kidzyland.data.models.response.adapter.NetworkResponse
-import ir.kidzyland.data.models.response.challenge.body.toBody
+import ir.kidzyland.data.models.body.toBody
 import ir.kidzyland.data.models.response.challenge.toDomain
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
@@ -25,11 +25,11 @@ class ChallengeRemoteDataSource @Inject constructor(
     private val uploadFileToPodSpaceUseCase: UploadFileToPodSpaceUseCase
 ) {
 
-    suspend fun getLastChallenge(): Result<Challenge> {
-        return challengeApiService.getAllChallenges(offset = 0, pageSize = 1).mapFirstOrError(
-            getList = { it.result },
+    suspend fun getActiveChallenge(): Result<Challenge> {
+        return challengeApiService.getActiveChallenge().mapEntityOrError(
+            getOne = { it.singleResult },
             mapOne = { it.toDomain() },
-            emptyError = Error.EmptyResult,
+            nullError = Error.EmptyResult,
         )
     }
 

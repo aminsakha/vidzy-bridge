@@ -116,4 +116,14 @@ class RemoteStoryDataSource @Inject constructor(
         )
     }
 
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
+        return storyApiService.sendListenTime(entityId = entityId, listenTime = listenTimeSeconds)
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { true },
+                nullError = Error.Unknown,
+            )
+
+    }
+
 }

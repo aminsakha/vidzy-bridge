@@ -1,4 +1,4 @@
-package ir.kidzyland.data.models.response.auth.body
+package ir.kidzyland.data.models.body
 
 data class VerifyOtpForParentBody(
     val code: String,

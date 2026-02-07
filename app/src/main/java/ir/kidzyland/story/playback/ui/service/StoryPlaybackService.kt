@@ -4,14 +4,18 @@ import android.app.PendingIntent
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
 import android.app.PendingIntent.getActivity
 import android.content.Intent
-import android.os.Build
+import androidx.annotation.OptIn
 import androidx.core.app.TaskStackBuilder
+import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.view.activity.StoryDetailsActivity
 
+@OptIn(UnstableApi::class)
 @AndroidEntryPoint
 class StoryPlaybackService : MediaPlaybackService() {
+    private val immutableFlag =
+        PendingIntent.FLAG_IMMUTABLE
 
     override fun getSessionSingleTopActivity(): PendingIntent? {
         return getActivity(
@@ -28,11 +32,5 @@ class StoryPlaybackService : MediaPlaybackService() {
             addNextIntent(Intent(this@StoryPlaybackService, StoryPlaybackActivity::class.java))
             getPendingIntent(0, immutableFlag or FLAG_UPDATE_CURRENT)
         }
-    }
-
-    companion object {
-        private val immutableFlag =
-            if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0
-
     }
 }

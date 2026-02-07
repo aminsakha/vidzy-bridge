@@ -17,8 +17,8 @@ class ChallengeRepository @Inject constructor(
     private val challengeRemoteDataSource: ChallengeRemoteDataSource
 ) : BaseRepository, IChallengeRepository {
 
-    override suspend fun getLastChallenge(): Result<Challenge> =
-        challengeRemoteDataSource.getLastChallenge()
+    override suspend fun getActiveChallenge(): Result<Challenge> =
+        challengeRemoteDataSource.getActiveChallenge()
 
     override suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
         challengeRemoteDataSource.getChallengeDetail(challengeId)

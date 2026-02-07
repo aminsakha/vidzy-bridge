@@ -22,6 +22,8 @@ interface IStoryRepository {
 
     suspend fun getSuggestedStories(storyId: Long): Result<List<Story>>
 
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean>
+
     suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>>
 
     suspend fun getAllProductsOfCategory(

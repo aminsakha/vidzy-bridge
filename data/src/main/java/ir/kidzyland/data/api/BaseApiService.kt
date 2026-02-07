@@ -1,10 +1,10 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.models.response.adapter.GenericResponse
-import ir.kidzyland.data.models.response.banner.BannerDTO
-import ir.kidzyland.data.models.response.base_info.ContentDTO
-import ir.kidzyland.data.models.response.crash.body.CrashReportBody
-import ir.kidzyland.data.models.response.update.UpdateDTO
+import ir.kidzyland.data.models.response.BannerDTO
+import ir.kidzyland.data.models.response.ContentDTO
+import ir.kidzyland.data.models.body.CrashReportBody
+import ir.kidzyland.data.models.response.UpdateDTO
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
