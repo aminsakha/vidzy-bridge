@@ -21,5 +21,4 @@ class FavoriteModule {
     @Provides
     fun providesFavouriteLocalDataSource(favDAO: FavDAO, preferences: VidzyPreferences) =
         FavoriteLocalDataSource(favDAO, preferences)
-
 }

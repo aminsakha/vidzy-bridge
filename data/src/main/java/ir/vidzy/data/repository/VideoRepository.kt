@@ -3,12 +3,12 @@ package ir.vidzy.data.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import ir.vidzy.data.datasource.local.VideoLocalDataSource
 import ir.vidzy.data.datasource.paging.GetAllFilmPagingDataSource
 import ir.vidzy.data.datasource.paging.GetRelatedVideosPagingDataSource
 import ir.vidzy.data.datasource.paging.GetVideoListByTagPagingDataSource
 import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.model.HomeSection
@@ -21,7 +21,7 @@ import javax.inject.Inject
 
 class VideoRepository @Inject constructor(
     private val videoRemoteDataSource: VideoRemoteDataSource,
-    private val videoLocalDataSource: VideoLocalDataSource
+    private val preferences: VidzyPreferences
 ) : IVideoRepository {
 
     override suspend fun getVideo(videoId: Long): Result<Video> =
@@ -56,7 +56,7 @@ class VideoRepository @Inject constructor(
         entityId: Long,
         marketType: String
     ): Result<Boolean> =
-        requireLogin(videoLocalDataSource::userNotLoggedIn) {
+        requireLogin(preferences::userNotLoggedIn) {
             videoRemoteDataSource.downloadRequest(entityId, marketType)
         }
 
@@ -84,27 +84,26 @@ class VideoRepository @Inject constructor(
             pagingSourceFactory = { GetAllFilmPagingDataSource(videoRemoteDataSource) }
         ).flow
 
-    override fun getAllowedWatchTimeFilm(): String? =
-        videoLocalDataSource.getAllowedWatchTimeFilm()
+    override fun getAllowedWatchTimeFilm(): String? = preferences.allowedWatchTimeFilm
 
     override fun getFilmWatchTimeInterval(): Long =
-        videoLocalDataSource.getFilmWatchTimeInterval()
+        preferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
 
     override suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String
     ): Result<Stream> =
-        requireLogin(videoLocalDataSource::userNotLoggedIn) {
+        requireLogin(preferences::userNotLoggedIn) {
             videoRemoteDataSource.registerVideoForStream(
                 videoId = videoId,
                 flavor = flavor,
-                defaultQuality = videoLocalDataSource.getDefaultQuality(),
-                userToken = videoLocalDataSource.getUserToken()
+                defaultQuality = preferences.defaultVideoQuality,
+                userToken = preferences.userToken
             )
         }
 
     override suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
-        requireLogin(videoLocalDataSource::userNotLoggedIn) {
+        requireLogin(preferences::userNotLoggedIn) {
             videoRemoteDataSource.userCanWatch(entityId, flavor)
         }
 
@@ -118,7 +117,7 @@ class VideoRepository @Inject constructor(
         videoRemoteDataSource.getUserActivityInfo(entityId)
 
     override suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit> =
-        requireLogin(videoLocalDataSource::userNotLoggedIn) {
+        requireLogin(preferences::userNotLoggedIn) {
             videoRemoteDataSource.likeProductToggleAction(postId, isLiked)
         }
 
@@ -126,7 +125,7 @@ class VideoRepository @Inject constructor(
         postId: Long,
         isDisliked: Boolean
     ): Result<Unit> =
-        requireLogin(videoLocalDataSource::userNotLoggedIn) {
+        requireLogin(preferences::userNotLoggedIn) {
             videoRemoteDataSource.dislikeProductToggleAction(postId, isDisliked)
         }
 
