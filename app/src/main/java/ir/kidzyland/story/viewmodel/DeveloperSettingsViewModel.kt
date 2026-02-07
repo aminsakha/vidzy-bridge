@@ -8,16 +8,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.runtime.EnvironmentType
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.AppLog
-import kotlinx.coroutines.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -55,7 +54,7 @@ constructor(
         )
         viewModelScope.launch {
             RuntimeConfig.setEnvironment(if (isProduction) EnvironmentType.PRODUCTION else EnvironmentType.SANDBOX)
-            delay(1000)
+            delay(500)
             restartEventFromScratch.postValue(false)
         }
 

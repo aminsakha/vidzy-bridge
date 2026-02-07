@@ -82,12 +82,15 @@ object DialogManager {
         context?.let {
             showDialogFragment(
                 context,
-                ConfirmationDialog().setValues(
-                    message,
-                    onPositive,
-                    onNegative,
-                    closeDialogWhenClickOutside,
-                    nightMode
+                ConfirmationDialogNewDesign().setValues(
+                    titleRes = null,
+                    message = message,
+                    positiveButtonTextRes = null,
+                    negativeButtonTextRes = null,
+                    onPositive = onPositive,
+                    onNegative = onNegative,
+                    closeDialogWhenClickOutside = closeDialogWhenClickOutside,
+                    nightMode = nightMode
                 ),
                 "ConfirmationDialogFragment"
             )

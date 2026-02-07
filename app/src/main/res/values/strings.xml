@@ -267,7 +267,7 @@
     <string name="dev_settings_should_expire">Force expire next request</string>
     <string name="dev_settings_user_info_label">User Info:</string>
     <string name="dev_settings_clear_data">Clear data and restart</string>
-    <string name="dev_settings_change_env_message">Switch to %1$s? Current data will be cleared and the app will restart.</string>
+    <string name="dev_settings_change_env_message">Switch to %1$s? \n Data will be cleared and app restarts.</string>
     <string name="dev_settings_delete_token_message">Delete %1$s?</string>
     <string name="dev_settings_clear_data_message">All cached data will be cleared and the app will restart.</string>
     <string name="dev_settings_action_apply">Apply</string>
