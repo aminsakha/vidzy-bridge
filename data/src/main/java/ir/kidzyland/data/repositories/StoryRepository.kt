@@ -3,6 +3,7 @@ package ir.kidzyland.data.repositories
 import androidx.paging.PagingData
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.RemoteStoryDataSource
+import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.Category
@@ -38,6 +39,14 @@ class StoryRepository @Inject constructor(
         storyId: Long,
     ): Result<List<Story>> {
         return remoteStoryDataSource.getSuggestedStories(storyId)
+    }
+
+    override suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
+        return if (storyPreferences.isUserLoggedIn()) {
+            remoteStoryDataSource.sendListenTime(entityId, listenTimeSeconds)
+        } else {
+            Result.Error(error = Error.NotLoggedIn)
+        }
     }
 
     override suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>> {

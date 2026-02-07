@@ -17,6 +17,13 @@
         android:id="@+id/bottomGuideline"
         style="@style/GuideLine.Bottom.Dialog.Medium" />
 
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guidelineButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.74" />
+
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/bg_dialog"
         android:layout_width="0dp"
@@ -28,6 +35,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/topGuideline"
+        app:layout_constraintVertical_bias="0.0"
         app:srcCompat="@drawable/bg_dialog_day" />
 
     <TextView
@@ -50,11 +58,14 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:layout_marginBottom="@dimen/margin_padding_normal"
+        android:layout_marginHorizontal="@dimen/margin_padding_normal"
+        android:layout_marginTop="@dimen/margin_padding_small"
+        android:layout_marginBottom="@dimen/margin_padding_tiny"
         android:textSize="@dimen/text_size_xNormal"
         app:layout_constraintBottom_toTopOf="@+id/btnPositive"
         app:layout_constraintEnd_toEndOf="@id/bg_dialog"
         app:layout_constraintStart_toStartOf="@id/bg_dialog"
+        app:layout_constraintTop_toTopOf="@+id/bg_dialog"
         tools:text="به همین زودی می خوای بری ؟" />
 
     <RelativeLayout
@@ -63,6 +74,7 @@
         android:layout_height="@dimen/iconSize_xxLarge"
         android:background="@drawable/bg_accept_confirm_dialog"
         android:gravity="center"
+        android:layout_marginBottom="@dimen/margin_padding_tiny"
         android:orientation="horizontal"
         app:layout_constraintDimensionRatio="w,188:50"
         app:layout_constraintBottom_toTopOf="@+id/btnNegative"
@@ -77,19 +89,18 @@
             android:layout_marginBottom="4dp"
             android:paddingHorizontal="16dp"
             android:text="بله"
-            android:textSize="@dimen/text_size_header" />
+            android:textSize="@dimen/text_size_xxNormal" />
     </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/btnNegative"
         android:layout_width="0dp"
         android:layout_height="@dimen/iconSize_xxLarge"
-        android:layout_marginBottom="@dimen/margin_padding_xxNormal"
         android:background="@drawable/bg_accept_update"
         android:gravity="center"
         android:orientation="horizontal"
         app:layout_constraintDimensionRatio="w,188:50"
-        app:layout_constraintBottom_toBottomOf="@+id/bottomGuideline"
+        app:layout_constraintBottom_toTopOf="@+id/guidelineButton"
         app:layout_constraintEnd_toEndOf="@id/bg_dialog"
         app:layout_constraintStart_toStartOf="@id/bg_dialog">
 
@@ -101,7 +112,7 @@
             android:layout_marginBottom="4dp"
             android:paddingHorizontal="16dp"
             android:text="خیر"
-            android:textSize="@dimen/text_size_header" />
+            android:textSize="@dimen/text_size_xxNormal" />
     </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

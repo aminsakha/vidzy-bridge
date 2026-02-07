@@ -9,10 +9,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
-import ir.kidzyland.domain.usecases.challenge.GetLastChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.RemindNextChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
@@ -43,7 +43,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel @Inject constructor(
-    private val getLastChallengeUseCase: GetLastChallengeUseCase,
+    private val getActiveChallengeUseCase: GetActiveChallengeUseCase,
     private val getChallengeDetailUseCase: GetChallengeDetailUseCase,
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
@@ -255,7 +255,7 @@ class ChallengeViewModel @Inject constructor(
         if (isLoading()) return
         viewModelScope.launch {
             startLoading()
-            when (val result = getLastChallengeUseCase()) {
+            when (val result = getActiveChallengeUseCase()) {
                 is Result.Success -> {
                     val data = result.data.toPresentation()
                     updateChallengeState(data)

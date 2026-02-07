@@ -116,4 +116,33 @@ class RemoteStoryDataSource @Inject constructor(
         )
     }
 
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean> {
+        return when (val response = storyApiService.sendListenTime(entityId, listenTimeSeconds)) {
+            is NetworkResponse.Success -> {
+                response.body.singleResult?.let {
+                    Result.Success(true)
+                } ?: run {
+                    Result.Error(Error.EmptyResult)
+                }
+            }
+
+            is NetworkResponse.ApiError -> {
+                Result.Error(Error.ServerError(response.body.getErrorMessage()))
+            }
+
+            is NetworkResponse.AuthenticationError -> {
+                Result.Error(Error.TokenExpired)
+            }
+
+            is NetworkResponse.NetworkError -> {
+                Result.Error(Error.Internet)
+            }
+
+            else -> {
+                Result.Error(Error.Unknown)
+            }
+        }
+    }
+
+
 }
