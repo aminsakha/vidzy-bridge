@@ -8,13 +8,11 @@ import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.model.NotificationModel
 import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
@@ -37,7 +35,6 @@ class FirebaseMessagingService(
         private const val NOTIFICATION_IMAGE_KEY = "ImageUrl"
         private const val NOTIFICATION_LINK_KEY = "Link"
         private const val NOTIFICATION_ID_KEY = "NotificationId"
-        private const val NOTIFICATION_MESSAGE_ID_KEY = "MessageId"
 
     }
 
@@ -89,15 +86,10 @@ class FirebaseMessagingService(
                 // get image bitmap
                 val image = getBitmapFromUrl(createImageUrlFromHash(imageHash))
 
-                var messageId: Long = -1L
-                if (containsKey(NOTIFICATION_MESSAGE_ID_KEY))
-                    messageId = get(NOTIFICATION_MESSAGE_ID_KEY)!!.toLong()
-
                 val notificationModel = NotificationModel(
                     type, notificationId, title, body, link, image
                 )
                 notificationManager.showNotification(notificationModel)
-
             }
         }
 
