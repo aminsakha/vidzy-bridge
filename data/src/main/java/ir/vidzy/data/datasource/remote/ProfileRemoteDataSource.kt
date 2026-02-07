@@ -1,11 +1,11 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.datasource.BaseDataSource
 import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.MetaDataResponseDto
-import ir.vidzy.data.source.BaseDataSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User

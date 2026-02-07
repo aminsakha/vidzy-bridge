@@ -1,6 +1,7 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.datasource.BaseDataSource
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapSuccessOrError
 import ir.vidzy.data.firebase.EventManager
@@ -13,7 +14,6 @@ import ir.vidzy.data.model.response.MetaDataResponseDto
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.RequestOTPResponseDto
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.data.source.BaseDataSource
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
