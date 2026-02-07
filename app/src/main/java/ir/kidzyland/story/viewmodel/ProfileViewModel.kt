@@ -5,15 +5,18 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.GetFavoritesUseCases
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
+import ir.kidzyland.domain.usecases.profile.LogOutUseCase
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.mappers.toStoryModel
@@ -22,7 +25,15 @@ import ir.kidzyland.story.model.NightMode
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.model.UserModel
 import ir.kidzyland.story.util.downloader.DownloadController
+
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.model.profile.toPresentation
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.delay
@@ -38,9 +49,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val logOutUseCase: LogOutUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
+    private val loginAuthorizedChild: LoginAuthorizedChildUseCase,
+    private val getFavoritesUseCases: GetFavoritesUseCases,
+    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
+    private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val downloadController: DownloadController,
@@ -49,7 +64,7 @@ class ProfileViewModel @Inject constructor(
 
     private val TAG = "ProfileViewModel"
 
-    var profile: UserModel? = null
+    var profile: UserUiModel? = null
     val name: MutableLiveData<String?> = MutableLiveData()
     val avatar: MutableLiveData<String?> = MutableLiveData()
 
@@ -58,10 +73,10 @@ class ProfileViewModel @Inject constructor(
 
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val closeProfileActivity: MutableLiveData<Boolean> = MutableLiveData()
-    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val profileNoDataViewStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
 
-    var authorizedChildrenList: MutableLiveData<List<UserModel>> = MutableLiveData()
+    var authorizedChildrenList: MutableLiveData<List<UserUiModel>> = MutableLiveData()
     var childrenIsLoading = MutableLiveData<Boolean>()
     var authorizedChildrenHolderIsClosed = MutableLiveData<Boolean>(true)
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -79,18 +94,18 @@ class ProfileViewModel @Inject constructor(
      * favourites
      */
     private val _favouritesState =
-        MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
-    val favouritesState: StateFlow<UiState<List<StoryModel>>> =
+        MutableStateFlow<UiState<List<StoryUiModel>>>(UiState.NotLoading)
+    val favouritesState: StateFlow<UiState<List<StoryUiModel>>> =
         _favouritesState.asStateFlow()
-    val storyModelUnFaved: MutableLiveData<StoryModel> = MutableLiveData()
+    val storyModelUnFaved: MutableLiveData<StoryUiModel> = MutableLiveData()
 
 
     /**
      * downloads
      */
     private val _downloadsState =
-        MutableStateFlow<UiState<List<StoryModel>>>(UiState.NotLoading)
-    val downloadsState: StateFlow<UiState<List<StoryModel>>> =
+        MutableStateFlow<UiState<List<StoryUiModel>>>(UiState.NotLoading)
+    val downloadsState: StateFlow<UiState<List<StoryUiModel>>> =
         _downloadsState.asStateFlow()
 
     val downloadingStory: MutableLiveData<androidx.media3.exoplayer.offline.Download> =
@@ -131,11 +146,11 @@ class ProfileViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private fun handlePageStateBaseOnProfileData(userModel: UserModel) {
-        if (userModel.isParentLoggedIn()) {
+    private fun handlePageStateBaseOnProfileData(userUiModel: UserUiModel) {
+        if (userUiModel.isParentLoggedIn()) {
             setPageState(ProfileState.PARENT_LOGIN)
         }
-        if (userModel.isChildLoggedIn())
+        if (userUiModel.isChildLoggedIn())
             setPageState(ProfileState.CHILD_LOGIN)
     }
 
@@ -227,7 +242,7 @@ class ProfileViewModel @Inject constructor(
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.loginAuthorizedChild(ssoId, deviceId ?: "").also {
+                loginAuthorizedChild(ssoId, deviceId ?: "").also {
                     setPageState(ProfileState.NOT_LOADING)
                 }) {
                 is Result.Success -> {
@@ -263,7 +278,7 @@ class ProfileViewModel @Inject constructor(
 
         _favouritesState.value = UiState.Loading
         viewModelScope.launch {
-            when (val response = favouriteRepositoryUseCases.getFavourites()
+            when (val response = getFavoritesUseCases()
                 .also { _favouritesState.value = UiState.NotLoading }) {
                 is Result.Success -> {
                     _favouritesState.value =
@@ -278,7 +293,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun unFaveStory(story: StoryModel) {
+    fun unFaveStory(story: StoryUiModel) {
         if (_favouritesState.value.isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -288,7 +303,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCases.unFavPost(story.id)
+                    unFavoritePostUseCase(story.id)
                         .also { _favouritesState.value = UiState.NotLoading }) {
                 is Result.Success -> {
                     storyModelUnFaved.value = story
@@ -297,7 +312,7 @@ class ProfileViewModel @Inject constructor(
                             textRes = R.string.story_details_remove_from_favourites,
                             iconRes = R.drawable.ic_fav
                         )
-                    favouriteRepositoryUseCases.deleteFav(story.id)
+                    deleteFavoriteUseCase(story.id)
                     sendRemoveFavoriteEvent(story.entityId, story.persianName)
                 }
 
@@ -331,7 +346,7 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun deleteDownloadedStory(story: StoryModel) {
+    fun deleteDownloadedStory(story: StoryUiModel) {
         deleteDownloadedStoryEvent(story.entityId, story.englishName ?: "")
         downloadController.removeDownload(story.entityId)
     }
@@ -359,9 +374,9 @@ class ProfileViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.logout()) {
+            when (val result = logOutUseCase()) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCases.deleteAllFav()
+                    deleteAllFavoritesUseCase()
                     resetNightMode()
                     userLoggedOut.value = true
                     sendLogOutEvent()
@@ -398,7 +413,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun resetNightMode() {
-        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+        setNightModeUseCase(NightModeUiModel.AUTO.name)
     }
 
 

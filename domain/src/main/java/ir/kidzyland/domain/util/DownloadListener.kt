@@ -1,12 +1,12 @@
 package ir.kidzyland.domain.util
 
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.Story
 
 interface DownloadListener {
 
     fun onError(errorCode: Int, errorMessage: String)
 
-    fun onDownloadCompleted(singleStory: SingleStory)
+    fun onDownloadCompleted(story: Story)
 
-    fun onProgress(singleStory: SingleStory, downloadedPercent :Int)
+    fun onProgress(story: Story, downloadedPercent :Int)
 }

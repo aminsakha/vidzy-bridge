@@ -8,13 +8,13 @@ import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSearchStoryBinding
 import ir.kidzyland.story.model.SearchedStoryStateModel
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class SearchStoryAdapter(
     recyclerView: RecyclerView,
-    val onClick: (StoryModel) -> Unit
+    val onClick: (StoryUiModel) -> Unit
 ) : BasePagingAdapter<SearchedStoryStateModel, SearchStoryAdapter.SearchStoryViewHolder>(
     BaseDiffCallback(
         { oldItem, newItem -> oldItem.second.entityId == newItem.second.entityId },

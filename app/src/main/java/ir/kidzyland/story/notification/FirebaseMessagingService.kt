@@ -8,7 +8,7 @@ import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
-import ir.kidzyland.story.model.NotificationModel
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
@@ -86,7 +86,7 @@ class FirebaseMessagingService(
                 // get image bitmap
                 val image = getBitmapFromUrl(createImageUrlFromHash(imageHash))
 
-                val notificationModel = NotificationModel(
+                val notificationModel = NotificationUiModel(
                     type, notificationId, title, body, link, image
                 )
                 notificationManager.showNotification(notificationModel)

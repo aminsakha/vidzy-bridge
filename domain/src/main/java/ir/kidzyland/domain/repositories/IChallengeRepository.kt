@@ -1,10 +1,10 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Challenge
-import ir.kidzyland.domain.models.ChallengeAnswer
-import ir.kidzyland.domain.models.ChallengeQuestion
 import ir.kidzyland.domain.models.PodSpaceUploadFile
+import ir.kidzyland.domain.models.challenge.Challenge
+import ir.kidzyland.domain.models.challenge.ChallengeAnswer
+import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 

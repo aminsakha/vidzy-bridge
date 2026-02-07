@@ -27,6 +27,13 @@ import ir.kidzyland.story.model.*
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.getProgressPercent
 import ir.kidzyland.story.view.adapter.*
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
+import ir.kidzyland.story.view.adapter.ProfileGridFavListAdapter
+import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.*
 import ir.kidzyland.story.view.utils.extension.*
@@ -259,13 +266,13 @@ class ProfileActivity : BaseActivity() {
 
         viewModel.profileNoDataViewStateCause.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showInternetError {
-                    viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
+                EmptyStateCauseUiModel.Internet -> showInternetError {
+                    viewModel.profileNoDataViewStateCause.value = EmptyStateCauseUiModel.None
                     viewModel.getChildProfile()
                 }
 
-                EmptyStateCause.Server -> showServerError {
-                    viewModel.profileNoDataViewStateCause.value = EmptyStateCause.None
+                EmptyStateCauseUiModel.Server -> showServerError {
+                    viewModel.profileNoDataViewStateCause.value = EmptyStateCauseUiModel.None
                     viewModel.getChildProfile()
                 }
 
@@ -471,7 +478,7 @@ class ProfileActivity : BaseActivity() {
 
     }
 
-    private fun initAuthorizedChildrenList(authorizedChildren: List<UserModel>) =
+    private fun initAuthorizedChildrenList(authorizedChildren: List<UserUiModel>) =
         with(binding) {
             if (authorizedChildren.isEmpty()) {
                 emptyChildrenTextView.show()
@@ -580,7 +587,7 @@ class ProfileActivity : BaseActivity() {
         favouritesLauncher.launch(Intent(this, FavouritesActivity::class.java))
     }
 
-    private fun handleFavouritesData(stories: MutableList<StoryModel>) = with(binding) {
+    private fun handleFavouritesData(stories: MutableList<StoryUiModel>) = with(binding) {
 
         favouritesTryAgainGroup.gone()
 
@@ -617,7 +624,7 @@ class ProfileActivity : BaseActivity() {
         favouritesTryAgainGroup.show()
     }
 
-    private fun handleUnFavOneStoryModel(storyModel: StoryModel) {
+    private fun handleUnFavOneStoryModel(storyModel: StoryUiModel) {
         (binding.favouritesRecyclerView.adapter as ProfileGridFavListAdapter).remove(storyModel)
         if ((binding.favouritesRecyclerView.adapter as ProfileGridFavListAdapter).allItems.isEmpty())
             handleFavouritesData(arrayListOf())
@@ -665,7 +672,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun showDeleteConfirmationDialog(
-        story: StoryModel,
+        story: StoryUiModel,
         onDeleteConfirmed: () -> Unit = { viewModel.deleteDownloadedStory(story) }
     ) {
         DialogManager.showConfirmationDialog(
@@ -684,7 +691,7 @@ class ProfileActivity : BaseActivity() {
         downloadsLauncher.launch(Intent(this, DownloadActivity::class.java))
     }
 
-    private fun handleDownloadsData(stories: MutableList<StoryModel>) = with(binding) {
+    private fun handleDownloadsData(stories: MutableList<StoryUiModel>) = with(binding) {
         if (stories.isEmpty()) {
             // Handle empty state
             (downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.replaceItems(
@@ -775,13 +782,13 @@ class ProfileActivity : BaseActivity() {
         noDownloadsImageView.show()
     }
 
-    private fun resumePausedStory(storyModel: StoryModel) {
+    private fun resumePausedStory(storyModel: StoryUiModel) {
         Toaster.message(this, R.string.single_download_is_started)
         viewModel.resumeDownload(storyModel)
 
     }
 
-    private fun pauseDownloadingStory(storyModel: StoryModel) {
+    private fun pauseDownloadingStory(storyModel: StoryUiModel) {
         viewModel.pauseDownload(storyModel)
     }
 

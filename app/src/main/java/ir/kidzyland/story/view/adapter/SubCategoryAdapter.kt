@@ -7,13 +7,13 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSubTagBinding
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.CategoryUiModel
 
 class SubCategoryAdapter(
-    objects: MutableList<TagTreeModel>,
-    val onClick: (TagTreeModel) -> Unit
+    objects: MutableList<CategoryUiModel>,
+    val onClick: (CategoryUiModel) -> Unit
 ) :
-    BaseRecyclerAdapter<TagTreeModel, SubCategoryAdapter.SubCategoryViewHolder>(objects) {
+    BaseRecyclerAdapter<CategoryUiModel, SubCategoryAdapter.SubCategoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 

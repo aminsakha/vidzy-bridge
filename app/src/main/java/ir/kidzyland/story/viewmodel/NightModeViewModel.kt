@@ -4,8 +4,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.util.END_DAY_SECONDS
 import ir.kidzyland.story.util.START_DAY_SECONDS
 import ir.kidzyland.story.util.getDayTimeInSeconds
@@ -13,7 +14,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class NightModeViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getNightModeUseCase: GetNightModeUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
     private val eventManager: EventManager,
 ) : ViewModel() {
 
@@ -22,7 +24,7 @@ class NightModeViewModel @Inject constructor(
     private var current: Boolean = false
 
     fun updateNightMode() {
-        nightModeSwitch.value = profileRepositoryUseCase.getNightMode()
+        nightModeSwitch.value = getNightModeUseCase()
         checkIsNightMode(
             nightModeSwitch.value!!,
         )
@@ -31,14 +33,14 @@ class NightModeViewModel @Inject constructor(
     private fun checkIsNightMode(
         mode: String
     ) {
-        current = if (mode == NightMode.AUTO.name) {
+        current = if (mode == NightModeUiModel.AUTO.name) {
             val currentTimeSec = getDayTimeInSeconds(System.currentTimeMillis())
             val startDaySec = START_DAY_SECONDS
             val endDaySec = END_DAY_SECONDS
 
             currentTimeSec < startDaySec || currentTimeSec > endDaySec
         } else {
-            mode == NightMode.NIGHT.name
+            mode == NightModeUiModel.NIGHT.name
         }
 
         if (current != isNightMode.value) {
@@ -46,8 +48,8 @@ class NightModeViewModel @Inject constructor(
         }
     }
 
-    fun changeNighMode(nightMode: NightMode) {
-        profileRepositoryUseCase.setNightMode(nightMode.name)
+    fun changeNighMode(nightMode: NightModeUiModel) {
+        setNightModeUseCase(nightMode.name)
         sendUserChangedNightModeEvent(nightMode.name)
         updateNightMode()
     }

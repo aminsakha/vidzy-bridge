@@ -9,15 +9,15 @@ import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BaseDiffCallback
 import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridStoryBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridStoryListAdapter(
     recyclerView: RecyclerView,
     val itemWidth: Int,
-    val onClick: (StoryModel) -> Unit,
-) : BasePagingAdapter<StoryModel, GridStoryListAdapter.ListStoryViewHolder>(
+    val onClick: (StoryUiModel) -> Unit,
+) : BasePagingAdapter<StoryUiModel, GridStoryListAdapter.ListStoryViewHolder>(
     BaseDiffCallback(
         { oldItem, newItem -> oldItem.entityId == newItem.entityId },
         { oldItem, newItem -> oldItem == newItem }
@@ -29,7 +29,7 @@ class GridStoryListAdapter(
     inner class ListStoryViewHolder(private val binding: RowGridStoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(story: StoryModel) {
+        fun bind(story: StoryUiModel) {
             binding.story = story
             binding.executePendingBindings()
 

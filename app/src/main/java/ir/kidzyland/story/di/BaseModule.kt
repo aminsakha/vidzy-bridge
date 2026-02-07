@@ -8,9 +8,8 @@ import dagger.hilt.android.components.ActivityComponent
 import dagger.hilt.android.components.ViewModelComponent
 import ir.kidzyland.data.api.BaseApiService
 import ir.kidzyland.data.repositories.BaseInfoRepository
-import ir.kidzyland.data.source.BaseInfoDataSource
+import ir.kidzyland.data.source.remote.BaseInfoRemoteDataSource
 import ir.kidzyland.domain.repositories.IBaseInfoRepository
-import ir.kidzyland.domain.usecases.BaseInfoRepositoryUseCase
 
 
 @Module
@@ -26,9 +25,9 @@ abstract class BindingBaseModule {
 class BaseModule {
 
     @Provides
-    fun provideBaseRepositoryUseCase(baseRepository: BaseInfoRepository) =
-        BaseInfoRepositoryUseCase(baseRepository)
-
-    @Provides
-    fun provideBaseDataSource(baseApiService: BaseApiService) = BaseInfoDataSource(baseApiService)
+    fun provideBaseInfoRemoteDataSource(
+        baseApiService: BaseApiService,
+    ) = BaseInfoRemoteDataSource(
+        baseApiService = baseApiService,
+    )
 }

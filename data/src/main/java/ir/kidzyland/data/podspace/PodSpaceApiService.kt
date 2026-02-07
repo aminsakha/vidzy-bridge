@@ -2,7 +2,7 @@ package ir.kidzyland.data.podspace
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
 import ir.kidzyland.data.api.middleware.PodSpaceNeedAuthentication
-import model.dto.PodSpaceUploadFileResponse
+import ir.kidzyland.data.models.response.PodSpaceUploadFileResponseDTO
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.GET
@@ -18,11 +18,11 @@ interface PodSpaceApiService {
     @Multipart
     @Headers("CONNECT_TIMEOUT:60000", "READ_TIMEOUT:120000", "WRITE_TIMEOUT:120000")
     @POST("/api/usergroups/PODAVATARMANAGER/files?uniqueName=false")
-    suspend fun uploadFile(@Part file: MultipartBody.Part): Response<PodSpaceUploadFileResponse>
+    suspend fun uploadFile(@Part file: MultipartBody.Part): Response<PodSpaceUploadFileResponseDTO>
 
     @PodSpaceNeedAuthentication
     @GET("/api/files/uploaded_file_info/{fingerprint}")
     suspend fun getUploadedFileData(
         @Path("fingerprint") fingerprint: String
-    ): Response<PodSpaceUploadFileResponse>
+    ): Response<PodSpaceUploadFileResponseDTO>
 }

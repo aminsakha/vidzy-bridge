@@ -6,7 +6,7 @@ import android.os.Bundle
 import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.*
-import ir.kidzyland.connectivitymanager.CheckConnectivityModule
+import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.runtime.EnvironmentType
 import ir.kidzyland.data.runtime.RuntimeConfig
@@ -49,7 +49,7 @@ class App : Application() {
             },
         )
 
-        CheckConnectivityModule.initialize(applicationContext)
+        CheckConnectivityUtil.initialize(applicationContext)
         imageSize = getImageSizeBaseOnDensity()
 
         val environment = if (BuildConfig.DEBUG) {

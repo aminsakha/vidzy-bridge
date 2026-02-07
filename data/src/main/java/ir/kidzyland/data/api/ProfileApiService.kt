@@ -1,8 +1,8 @@
 package ir.kidzyland.data.api
 
 import ir.kidzyland.data.api.middleware.NeedAuthentication
-import ir.kidzyland.data.models.response.ProfileMetaData
 import ir.kidzyland.data.models.response.adapter.GenericResponse
+import ir.kidzyland.data.models.response.ProfileMetaDataDTO
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -16,8 +16,7 @@ interface ProfileApiService {
      */
     @NeedAuthentication
     @GET("api/account/user-profile")
-    suspend fun getUserMetaData(): GenericResponse<ProfileMetaData>
-
+    suspend fun getUserMetaData(): GenericResponse<ProfileMetaDataDTO>
 
 
     /**

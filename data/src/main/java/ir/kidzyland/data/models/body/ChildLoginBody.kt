@@ -1,0 +1,9 @@
+package ir.kidzyland.data.models.body
+
+data class ChildLoginBody(
+    val mobile: String,
+    val keyId: String,
+    val childSSOId: Long,
+    val deviceId: String,
+    val parentIdToken: String,
+    )

@@ -13,11 +13,11 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
@@ -144,9 +144,9 @@ class DownloadActivity : BaseActivity() {
         viewModel.downloadListEmptyStateCause.observe(this) { state ->
             if (!viewModel.isDownloadStoriesLoaded())
                 when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideNoData()
+                    EmptyStateCauseUiModel.Internet -> showInternetError()
+                    EmptyStateCauseUiModel.Data -> showNoDataView()
+                    EmptyStateCauseUiModel.None -> hideNoData()
                     else -> showServerError()
                 }
             else
@@ -241,7 +241,7 @@ class DownloadActivity : BaseActivity() {
         binding.downloadNoData.gone()
     }
 
-    private fun showStoryDetailActivity(story: StoryModel) {
+    private fun showStoryDetailActivity(story: StoryUiModel) {
         StoryDetailsActivity.showStory(
             this@DownloadActivity,
             story,
@@ -254,17 +254,17 @@ class DownloadActivity : BaseActivity() {
      * download actions
      */
 
-    private fun resumePausedStory(storyModel: StoryModel) {
+    private fun resumePausedStory(storyModel: StoryUiModel) {
         Toaster.message(this, R.string.single_download_is_started)
         viewModel.resumeDownload(storyModel)
 
     }
 
-    private fun pauseDownloadingStory(storyModel: StoryModel) {
+    private fun pauseDownloadingStory(storyModel: StoryUiModel) {
         viewModel.pauseDownload(storyModel)
     }
 
-    private fun clickOnRemoveDownloadStory(storyModel: StoryModel) {
+    private fun clickOnRemoveDownloadStory(storyModel: StoryUiModel) {
         if (storyModel.downloadState == DownloadState.IS_DOWNLOADING) {
             Toaster.message(
                 this,
@@ -285,7 +285,7 @@ class DownloadActivity : BaseActivity() {
         )
     }
 
-    private fun removeDownloadStory(storyModel: StoryModel) {
+    private fun removeDownloadStory(storyModel: StoryUiModel) {
         viewModel.removeDownloadStory(storyModel)
         hasChanges = true
         AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> set result changed=true from DownloadActivity")

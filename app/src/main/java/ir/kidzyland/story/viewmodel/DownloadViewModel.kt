@@ -5,13 +5,17 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.mappers.toStoryModel
 import ir.kidzyland.story.model.EmptyStateCause
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.downloader.DownloadController
 import kotlinx.coroutines.launch
+
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.view.utils.AppLog
 import javax.inject.Inject
 
 @HiltViewModel
@@ -20,8 +24,8 @@ class DownloadViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val downloadStories: MutableLiveData<MutableList<StoryModel>> = MutableLiveData()
-    val downloadListEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val downloadStories: MutableLiveData<MutableList<StoryUiModel>> = MutableLiveData()
+    val downloadListEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
     val downloadingStory: MutableLiveData<Download> =
         MutableLiveData()
@@ -37,7 +41,7 @@ class DownloadViewModel @Inject constructor(
         viewModelScope.launch { downloadController.refreshDownloads() }
     }
 
-    fun removeDownloadStory(storyModel: StoryModel) {
+    fun removeDownloadStory(storyModel: StoryUiModel) {
         eventManager.deleteDownloadedStoryEvent(storyModel.entityId, storyModel.persianName ?: "")
         downloadController.removeDownload(storyModel.entityId)
     }

@@ -10,7 +10,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
-import fr.tvbarthel.lib.blurdialogfragment.BlurDialogEngine
+import ir.kidzyland.story.view.dialog.blur_dialog.BlurDialogEngine
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.removeSystemUi
 

@@ -7,12 +7,16 @@ import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.FavouriteRepositoryUseCases
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.domain.usecases.story.GetStoryUsecase
+import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
+
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
@@ -22,16 +26,19 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoryDetailsViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val getStoryUsecase: GetStoryUsecase,
+    private val unFavoritePostUseCase: UnFavoritePostUseCase,
+    private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
+    private val favoritePostUseCase: FavoritePostUseCase,
+    private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
+    private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val downloadController: DownloadController,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false
-    val story: MutableLiveData<StoryModel> = MutableLiveData()
+    val story: MutableLiveData<StoryUiModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
     var storyId: Long? = null
 
@@ -70,33 +77,24 @@ class StoryDetailsViewModel @Inject constructor(
         observeDownloads()
     }
 
-    private fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+    private fun isUserLoggedIn() = isUserLoggedInUseCase()
 
     private fun isNotUserLoggedIn(): Boolean {
-        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
+        notLoggedIn.value = isUserLoggedInUseCase().not()
         return notLoggedIn.value ?: true
     }
 
     fun getOneStory(entityId: Long) {
-        startLoading()
-        storyDetailsLoading.value = true
         viewModelScope.launch {
-            val result = storyRepositoryUseCase.getSingleStory(entityId)
-            stopLoading()
-            storyDetailsLoading.value = false
-            when (result) {
-                is Result.Success -> {
-                    val storyModel = result.data.toPresentation()
-                    story.value = storyModel
-
-                    checkStoryModelDownloadState()
-
-                    sendNeededEvents()
+            getStoryUsecase(entityId).loadResult(
+                isLoading = {
+                    storyDetailsLoading.value = it
                 }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
+            ) {
+                val storyModel = it.data.toPresentation()
+                story.value = storyModel
+                checkStoryModelDownloadState()
+                sendNeededEvents()
             }
         }
     }
@@ -123,7 +121,7 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun unFaveStory(story: StoryModel) {
+    private fun unFaveStory(story: StoryUiModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -133,7 +131,7 @@ class StoryDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCases.unFavPost(story.id).also { stopLoading() }
+                    unFavoritePostUseCase(postId = story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
                     isFav.value = false
@@ -143,7 +141,7 @@ class StoryDetailsViewModel @Inject constructor(
                             textRes = R.string.story_details_remove_from_favourites,
                             iconRes = R.drawable.ic_fav
                         )
-                    favouriteRepositoryUseCases.deleteFav(story.id)
+                    deleteFavoriteUseCase(postId = story.id)
                     sendRemoveFavoriteEvent(story.entityId, story.persianName)
                 }
 
@@ -153,7 +151,7 @@ class StoryDetailsViewModel @Inject constructor(
     }
 
 
-    private fun favStory(story: StoryModel) {
+    private fun favStory(story: StoryUiModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
             return
@@ -163,7 +161,7 @@ class StoryDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             when (
                 val result =
-                    favouriteRepositoryUseCases.favPost(story.id).also { stopLoading() }
+                    favoritePostUseCase(postId = story.id).also { stopLoading() }
             ) {
                 is Result.Success -> {
                     isFav.value = true
@@ -173,7 +171,7 @@ class StoryDetailsViewModel @Inject constructor(
                             textRes = R.string.story_details_add_to_favourites,
                             iconRes = R.drawable.ic_fav_star
                         )
-                    favouriteRepositoryUseCases.insertFav(story.id)
+                    saveInFavoritesUseCase(postId = story.id)
                     sendAddToFavoriteEvent(story.entityId, story.persianName)
                 }
 

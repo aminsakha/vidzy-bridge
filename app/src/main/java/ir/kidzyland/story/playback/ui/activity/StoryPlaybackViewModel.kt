@@ -9,12 +9,17 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
-import ir.kidzyland.domain.usecases.MediaPlayBackRepositoryUseCase
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
+import ir.kidzyland.domain.usecases.story.GetSlidingSecondsUsecase
+import ir.kidzyland.domain.usecases.story.GetStoryUsecase
+import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
+import ir.kidzyland.domain.usecases.story.RateStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.StoryModel
 import ir.kidzyland.story.util.downloader.DownloadController
+import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
@@ -28,8 +33,11 @@ import kotlin.time.DurationUnit
 @HiltViewModel
 class StoryPlaybackViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val mediaPlayBackRepositoryUseCase: MediaPlayBackRepositoryUseCase,
+    private val getHLSUrlUsecase: GetHLSUrlUsecase,
+    private val getStoryUsecase: GetStoryUsecase,
+    private val getSuggestedStoriesUsecase: GetSuggestedStoriesUsecase,
+    private val getSlidingSecondsUsecase: GetSlidingSecondsUsecase,
+    private val rateStoryUsecase: RateStoryUsecase,
     private val downloadController: DownloadController,
     private var eventManager: EventManager,
 ) : BaseViewModel() {
@@ -40,8 +48,8 @@ class StoryPlaybackViewModel @Inject constructor(
                 loadStory()
             }
         }
-    private val _storyModel = MutableLiveData<StoryModel>()
-    val storyModel: LiveData<StoryModel> = _storyModel
+    private val _storyModel = MutableLiveData<StoryUiModel>()
+    val storyModel: LiveData<StoryUiModel> = _storyModel
 
     private val _hlsLinkState = MutableStateFlow("")
     val hlsLinkState: StateFlow<String> = _hlsLinkState
@@ -49,8 +57,8 @@ class StoryPlaybackViewModel @Inject constructor(
     private val _audioFilePath = MutableStateFlow("")
     val audioFilePath: StateFlow<String> = _audioFilePath
 
-    private val _storySuggestions: MutableList<StoryModel> = mutableListOf()
-    val storySuggestions: List<StoryModel> = _storySuggestions
+    private val _storySuggestions: MutableList<StoryUiModel> = mutableListOf()
+    val storySuggestions: List<StoryUiModel> = _storySuggestions
 
     private val _playbackState: MutableLiveData<StoryPlaybackState> =
         MutableLiveData(StoryPlaybackState.Idle)
@@ -62,7 +70,7 @@ class StoryPlaybackViewModel @Inject constructor(
     private val _showRetry: MutableLiveData<Boolean> = MutableLiveData(false)
     val showRetry: LiveData<Boolean> = _showRetry
 
-    private val userSlidingPeriod = storyRepositoryUseCase.getUserChangedSliderTimerCount() * 1_000L
+    private val userSlidingPeriod = getSlidingSecondsUsecase() * 1_000L
     private var sliderLastPositionChangeTime = NOT_SET
 
     private val _showRatingDialog = MutableLiveData<Boolean>(false)
@@ -71,13 +79,15 @@ class StoryPlaybackViewModel @Inject constructor(
     private var hlsLinkLoadingStartTime: Long = 0
     private var isPlaybackFromDownloadedContent: Boolean = false
 
-    fun setStoryModel(storyModel: StoryModel) {
+    private var rateDialogHasBeenShown = false
+
+    fun setStoryModel(storyModel: StoryUiModel) {
         _storyModel.value = storyModel
         this.storyEntityId = storyModel.entityId
         loadRequiredData(storyModel)
     }
 
-    private fun loadRequiredData(storyModel: StoryModel) =
+    private fun loadRequiredData(storyModel: StoryUiModel) =
         viewModelScope.launch {
             val isDownloaded = downloadController.isDownloadCompleted(storyModel.entityId)
             if (isDownloaded) {
@@ -99,67 +109,59 @@ class StoryPlaybackViewModel @Inject constructor(
 
     fun loadStory() {
         viewModelScope.launch {
-            _showRetry.value = false
-            startLoading()
-            when (val result = storyRepositoryUseCase.getSingleStory(storyEntityId)) {
-                is Success -> {
-                    stopLoading()
-                    setStoryModel(result.data.toPresentation())
+            getStoryUsecase(storyEntityId).loadResult(
+                onSuccess = {
+                    setStoryModel(it.data.toPresentation())
+                },
+                handleRetry = {
+                    _showRetry.value = it
                 }
-
-                is Result.Error -> {
-                    _showRetry.value = true
-                    stopLoading()
-                    handleError(result.error)
-                }
-            }
+            )
         }
     }
 
+
     suspend fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
-        _showRetry.value = false
-        startLoading()
-        when (val result = mediaPlayBackRepositoryUseCase.registerStoryHLS(storyId)) {
-            is Success -> {
-                stopLoading()
+        getHLSUrlUsecase(storyId).loadResult(
+            onSuccess = {
                 sendStoryRegisterDurationEvent()
-                _hlsLinkState.value = result.data.m3U8Link
+                _hlsLinkState.value = it.data.m3U8Link
                 loadStorySuggestions()
-            }
-
-            is Result.Error -> {
-                stopLoading()
-                _showRetry.value = true
+            },
+            isErrorHandled = {
                 eventManager.registerStoryErrorEvent(
-                    storyId, storyModel.value?.persianName ?: ""
+                    entityId = storyId,
+                    title = storyModel.value?.persianName ?: "",
                 )
-
-                when (result.error) {
+                when (it.error) {
                     Error.EmptyResult -> {
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_unknown_error)
                         )
+                        true
                     }
 
                     Error.NotFound -> {
                         errorEvent.postValue(
                             ErrorEvent(textRes = R.string.story_play_source_error_not_found)
                         )
+                        true
                     }
 
-                    else -> {
-                        handleError(error = result.error)
-                    }
-
+                    else -> false
                 }
-            }
-        }
+
+            },
+            handleRetry = {
+                _showRetry.value = it
+            },
+        )
     }
 
-    suspend fun loadStorySuggestions() {
+    fun loadStorySuggestions() = viewModelScope.launch {
         _storySuggestions.clear()
-        when (val result = storyRepositoryUseCase.getSuggestedStories(storyEntityId)) {
+        when (val result = getSuggestedStoriesUsecase(storyEntityId)) {
             is Success -> {
                 if (result.data.isNotEmpty()) {
                     _storySuggestions.addAll(result.data.map { it.toPresentation() })
@@ -270,8 +272,9 @@ class StoryPlaybackViewModel @Inject constructor(
             val isNotRated = story.isRated.not()
             val isNearEnd = currentPlayerPosition > (mediaDuration - 15_000)
             val isShowing = showRatingDialog.value == false
-            if (isNotDownloaded && isNotRated && isNearEnd && isShowing) {
+            if (rateDialogHasBeenShown.not() && isNotDownloaded && isNotRated && isNearEnd && isShowing) {
                 _showRatingDialog.value = true
+                rateDialogHasBeenShown = true
             }
         }
     }
@@ -279,7 +282,9 @@ class StoryPlaybackViewModel @Inject constructor(
     fun rateStory(rate: Int) {
         storyModel.value?.postId?.toInt()?.let { postId ->
             viewModelScope.launch {
-                storyRepositoryUseCase.rateStory(postId = postId, rate)
+                rateStoryUsecase(postId = postId, rate).loadResult {
+                    // ignore
+                }
                 sendRateStoryEvent()
                 ratingDialogDismissed()
             }

@@ -10,11 +10,9 @@ import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.repositories.ProfileRepository
-import ir.kidzyland.data.source.ProfileDataSource
-import ir.kidzyland.data.source.cache.CachedProfileDataSource
-import ir.kidzyland.data.source.remote.RemoteProfileDataSource
+import ir.kidzyland.data.source.local.ProfileLocalDataSource
+import ir.kidzyland.data.source.remote.ProfileRemoteDataSource
 import ir.kidzyland.domain.repositories.IProfileRepository
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 
 
 @Module
@@ -28,36 +26,13 @@ abstract class ProfileBindingModule {
 @Module
 @InstallIn(SingletonComponent::class)
 class ProfileModule {
-    @Provides
-    fun provideProfileUseCases(
-        profileRepository: ProfileRepository
-    ): ProfileRepositoryUseCase =
-        ProfileRepositoryUseCase(profileRepository)
-
-    @Provides
-    fun provideProfileDataSource(
-        storyPreferences: StoryPreferences,
-        userDAO: UserDAO,
-        remoteProfileDataSource: RemoteProfileDataSource,
-        cachedProfileDataSource: CachedProfileDataSource,
-    ): ProfileDataSource =
-        ProfileDataSource(
-            storyPreferences,
-            userDAO,
-            remoteProfileDataSource,
-            cachedProfileDataSource,
-        )
 
     @Provides
     fun provideRemoteProfileDataSource(
-        cachedProfileDataSource: CachedProfileDataSource,
         profileApiService: ProfileApiService,
-        preferences: StoryPreferences
-    ): RemoteProfileDataSource =
-        RemoteProfileDataSource(
-            cachedProfileDataSource,
-            profileApiService,
-            preferences
+    ): ProfileRemoteDataSource =
+        ProfileRemoteDataSource(
+            profileApiService = profileApiService,
         )
 
     @Provides
@@ -65,6 +40,6 @@ class ProfileModule {
         storyPreferences: StoryPreferences,
         userDAO: UserDAO,
         favDAO: FavDAO
-    ): CachedProfileDataSource =
-        CachedProfileDataSource(storyPreferences, userDAO, favDAO)
+    ): ProfileLocalDataSource =
+        ProfileLocalDataSource(storyPreferences, userDAO, favDAO)
 }

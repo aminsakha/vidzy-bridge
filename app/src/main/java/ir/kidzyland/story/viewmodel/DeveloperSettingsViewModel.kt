@@ -10,6 +10,8 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.AuthRepositoryUseCase
 import ir.kidzyland.domain.usecases.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.auth.LoginUserUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.MessageEvent
@@ -24,7 +26,7 @@ class DeveloperSettingsViewModel
 @Inject
 constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase
+    private val loginUserWithManualRefreshToken: LoginUserUseCase
 ) : BaseViewModel() {
 
     val isProduction: MutableLiveData<Boolean> = MutableLiveData(RuntimeConfig.env.isProduction)
@@ -103,7 +105,7 @@ constructor(
     }
 
     private suspend fun handleManualRefreshTokenLogin(token: String) {
-        when (val result = authRepositoryUseCase.loginUserWithManualRefreshToken(token)) {
+        when (val result = loginUserWithManualRefreshToken(token)) {
             is Result.Error -> {
                 AppLog.e("Manual refresh token login failed: ${result.error}")
                 accessToken.postValue(null)

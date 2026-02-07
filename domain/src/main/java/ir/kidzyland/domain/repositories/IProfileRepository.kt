@@ -1,15 +1,10 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.User
+import ir.kidzyland.domain.models.profile.User
 import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {
-
-    /**
-     * Me
-     */
-    fun isLoggedIn(): Boolean
 
     fun getProfile(): Flow<User?>
 
@@ -20,7 +15,6 @@ interface IProfileRepository {
     fun isMusicMute(): Boolean
 
     fun setMusicMute(mute: Boolean)
-
 
     fun setNightMode(mode: String)
 
