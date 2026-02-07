@@ -123,6 +123,7 @@ dependencies {
     implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
     implementation(project(":storyProgress"))
+    implementation(project(":audiowaveform"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
@@ -215,7 +216,7 @@ dependencies {
     implementation(libs.persian.date)
 
     //audio waveform
-    implementation(libs.audio.waveform)
+//    implementation(libs.audio.waveform)
 }
 
 android.applicationVariants.all {

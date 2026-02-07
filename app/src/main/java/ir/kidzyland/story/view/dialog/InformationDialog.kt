@@ -27,7 +27,7 @@ class InformationDialog : BaseDialog() {
     fun setValues(
         @StringRes titleRes: Int? = null,
         message: String,
-        @StringRes positiveButtonTextRes: Int? = R.string.button_confirm_text,
+        @StringRes positiveButtonTextRes: Int? = R.string.button_ok_text,
         onDismiss: (() -> Unit)?,
         onPositive: () -> Unit,
     ): InformationDialog {

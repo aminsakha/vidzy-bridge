@@ -490,7 +490,7 @@ class HomeActivity : BaseActivity() {
             binding.homeNoData.gone()
             binding.btnSearch.show()
             lifecycleScope.launch {
-                viewModel.getCategories()
+                viewModel.loadHomeData()
             }
         }
         binding.btnSearch.gone()
@@ -507,7 +507,7 @@ class HomeActivity : BaseActivity() {
             binding.homeNoData.gone()
             binding.btnSearch.show()
             lifecycleScope.launch {
-                viewModel.getCategories()
+                viewModel.loadHomeData()
             }
         }
         binding.homeNoData.show()

@@ -75,7 +75,7 @@ junit = "4.13.2"
 androidxJunit = "1.1.5"
 espresso = "3.5.1"
 # audio waveform
-audioWaveform = "1.1.1"
+#audioWaveform = "1.1.1"
 
 # Upload
 resumableUploadJava = "0.5.1"
@@ -172,7 +172,7 @@ compose-navigation = { group = "androidx.navigation", name = "navigation-compose
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 
 # audio waveform
-audio-waveform = { group = "com.github.lincollincol", name = "compose-audiowaveform", version.ref = "audioWaveform" }
+#audio-waveform = { group = "com.github.lincollincol", name = "compose-audiowaveform", version.ref = "audioWaveform" }
 
 # date
 persian-date = {group = "com.github.samanzamani", name="PersianDate", version.ref = "persianDate"}

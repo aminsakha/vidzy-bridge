@@ -1,9 +1,7 @@
 package ir.kidzyland.story.playback.ui.activity
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.firebase.EventManager
@@ -93,7 +91,6 @@ class StoryPlaybackViewModel @Inject constructor(
             }
             isPlaybackFromDownloadedContent = false
             loadHlsLink(storyEntityId)
-
         }
 
     fun changePlaybackState(state: StoryPlaybackState) {

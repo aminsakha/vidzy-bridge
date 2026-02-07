@@ -9,6 +9,7 @@
     <string name="retry">تلاش مجدد</string>
     <string name="button_confirm_text_en">Yes</string>
     <string name="button_confirm_text">بله</string>
+    <string name="button_ok_text">باشه</string>
     <string name="button_cancel_text">خیر</string>
     <string name="button_cancel_text_en">No</string>
     <string name="button_login_text">وارد شدن</string>

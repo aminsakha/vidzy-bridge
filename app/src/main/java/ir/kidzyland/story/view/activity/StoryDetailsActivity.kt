@@ -366,7 +366,7 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun showStopDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialog(
+        DialogManager.showConfirmationDialogNewDesign(
             context = this,
             message = getString(R.string.single_activity_is_paused_description),
             onPositive = {
@@ -376,7 +376,8 @@ class StoryDetailsActivity : BaseActivity() {
             },
             onNegative = {
 
-            }, closeDialogWhenClickOutside = false, viewModel.isNightMode()
+            }, closeDialogWhenClickOutside = false,
+            nightMode = viewModel.isNightMode()
         )
     }
 

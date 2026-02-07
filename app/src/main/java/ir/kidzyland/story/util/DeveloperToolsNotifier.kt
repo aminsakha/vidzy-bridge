@@ -1,9 +1,7 @@
 package ir.kidzyland.story.util
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
+import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -14,7 +12,6 @@ import androidx.core.app.NotificationManagerCompat
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.activity.DeveloperSettingsActivity
-import kotlin.jvm.java
 
 object DeveloperToolsNotifier {
 
@@ -74,7 +71,6 @@ object DeveloperToolsNotifier {
                 .setContentTitle(context.getString(R.string.dev_settings_notification_title))
                 .setContentText(context.getString(R.string.dev_settings_notification_message))
                 .setContentIntent(pendingIntent)
-                .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
@@ -82,5 +78,4 @@ object DeveloperToolsNotifier {
         Log.d("DeveloperToolsNotifier", "Posting developer notification now")
         notificationManager.notify(NOTIFICATION_ID, notification)
     }
-
 }

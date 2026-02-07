@@ -28,5 +28,6 @@ include(
     ":connectivitymanager",
     ":blurDialog",
     ":PagingRecyclerView",
-    ":storyProgress"
+    ":storyProgress",
+    ":audiowaveform"
 )
