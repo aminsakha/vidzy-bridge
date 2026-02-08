@@ -1,6 +1,6 @@
 package ir.vidzy.data.model.body
 
-import ir.vidzy.domain.model.ChallengeResponse
+import ir.vidzy.domain.model.ChallengeQuestionAnswer
 import ir.vidzy.domain.model.ChallengeSubmission
 
 data class ChallengeAnswersBodyDto(
@@ -18,7 +18,8 @@ internal fun ChallengeSubmission.toBody(): ChallengeAnswersBodyDto = ChallengeAn
     answers = answers.map { it.toBody() }
 )
 
-internal fun ChallengeResponse.toBody(): ChallengeAnswersItemBodyDto = ChallengeAnswersItemBodyDto(
+internal fun ChallengeQuestionAnswer.toBody(): ChallengeAnswersItemBodyDto =
+    ChallengeAnswersItemBodyDto(
     questionId = questionId,
     answer = answer
 )

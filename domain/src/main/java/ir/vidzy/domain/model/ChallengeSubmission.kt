@@ -2,5 +2,5 @@ package ir.vidzy.domain.model
 
 data class ChallengeSubmission(
     val challengeEntityId: Long,
-    val answers: List<ChallengeResponse>
+    val answers: List<ChallengeQuestionAnswer>
 )

@@ -1,6 +1,6 @@
 package ir.vidzy.domain.model
 
-data class ChallengeResponse(
+data class ChallengeQuestionAnswer(
     val questionId: Long,
     val answer: String
 )

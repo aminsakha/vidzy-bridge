@@ -1,6 +1,6 @@
 package ir.vidzy.app.model
 
-import ir.vidzy.domain.model.ChallengeResponse
+import ir.vidzy.domain.model.ChallengeQuestionAnswer
 import ir.vidzy.domain.model.ChallengeSubmission
 
 data class ChallengeAnswerModel(
@@ -18,7 +18,7 @@ internal fun ChallengeAnswerModel.toDomain(): ChallengeSubmission = ChallengeSub
     answers = answers.map { it.toDomain() }
 )
 
-internal fun ChallengeAnswerItemModel.toDomain(): ChallengeResponse = ChallengeResponse(
+internal fun ChallengeAnswerItemModel.toDomain(): ChallengeQuestionAnswer = ChallengeQuestionAnswer(
     questionId = questionId,
     answer = answer
 )
