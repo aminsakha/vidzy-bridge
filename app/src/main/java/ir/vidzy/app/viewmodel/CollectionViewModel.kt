@@ -9,31 +9,31 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.SerialModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.RateRepositoryUseCase
-import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
-import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.model.SearchType
+import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
+import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.serial.GetAllSerialsUseCase
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
+    private val getAllSerialsUseCase: GetAllSerialsUseCase,
+    private val searchVideoUseCase: SearchVideoUseCase,
     private val eventManager: EventManager,
-    private val rateRepositoryUseCase: RateRepositoryUseCase,
+    private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
 ) : BaseViewModel() {
-    private val serials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
-    val serialsUpdated: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
+    val serialsUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
     val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
     private var serialPageNum = 0
@@ -63,8 +63,7 @@ class CollectionViewModel @Inject constructor(
     fun isSearchedMode() = this.pageState.value == PageState.SEARCHED
     val pageState: MutableLiveData<PageState> = MutableLiveData()
     val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
-    private val searchedSerials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
-    val updatedSearchedSerials: MutableLiveData<MutableList<SerialModel>> = MutableLiveData()
+    val updatedSearchedSerials: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
 
 
     init {
@@ -84,7 +83,6 @@ class CollectionViewModel @Inject constructor(
 
 
     private fun resetData() {
-        serials.value = arrayListOf()
         serialsUpdated.value = arrayListOf()
         noVideosFound.value = false
         serialPageNum = 1
@@ -109,7 +107,7 @@ class CollectionViewModel @Inject constructor(
         loading.value = true
         viewModelScope.launch {
             when (val response =
-                serialRepositoryUseCase.getAllSerials(page = serialPageNum, pageSize = itemsSize)
+                getAllSerialsUseCase(page = serialPageNum, pageSize = itemsSize)
                     .also { loading.value = false }) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
@@ -119,7 +117,6 @@ class CollectionViewModel @Inject constructor(
                         if (result.size < itemsSize)
                             hasMoreSerials = false
 
-                        serials.value?.addAll(result)
                         serialsUpdated.value = result.toMutableList()
                         serialPageNum += 1
                     }
@@ -175,7 +172,11 @@ class CollectionViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                serialRepositoryUseCase.searchSerial(page = pageNumSearch, keyword)
+                searchVideoUseCase(
+                    page = pageNumSearch,
+                    searchText = keyword,
+                    type = SearchType.Serial
+                )
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY
@@ -186,7 +187,6 @@ class CollectionViewModel @Inject constructor(
                         updatedSearchedSerials.value = arrayListOf()
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        searchedSerials.value?.addAll(result)
                         updatedSearchedSerials.value = result.toMutableList()
                     }
                 }
@@ -260,7 +260,7 @@ class CollectionViewModel @Inject constructor(
 
     private fun isUserAllowedToRate() {
         viewModelScope.launch {
-            when (val result = rateRepositoryUseCase(BuildConfig.FLAVOR)) {
+            when (val result = isUserAllowedToRateUseCase(BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     showRateDialog.value = result.data
                 }

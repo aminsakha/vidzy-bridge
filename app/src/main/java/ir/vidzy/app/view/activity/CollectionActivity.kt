@@ -112,13 +112,13 @@ class CollectionActivity : BaseActivity() {
 
         collectionAdapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-                viewModel.clickOnSerialSerialsPageEvent(serial.name)
-                SerialActivity.showSerial(this, serialId = serial.id, serial.name)
+                viewModel.clickOnSerialSerialsPageEvent(serial.title)
+                SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
             }, this)
 
         searchedAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-            viewModel.clickOnSerialSearchedSerialsEvent(serial.name)
-            SerialActivity.showSerial(this, serialId = serial.id, serial.name)
+            viewModel.clickOnSerialSearchedSerialsEvent(serial.title)
+            SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
         }, this)
 
         binding.collectionList.adapter = collectionAdapter

@@ -220,7 +220,7 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
 //    implementation(libs.firebase.crashlytics)
-    implementation(libs.playservice.auth)
+    implementation(libs.play.services.auth)
     implementation(libs.playservice.ads)
 
 }

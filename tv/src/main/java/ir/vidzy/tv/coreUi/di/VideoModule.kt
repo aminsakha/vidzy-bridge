@@ -4,45 +4,16 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.VideoApiService
-import ir.vidzy.data.db.dao.FavDAO
-import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.repository.FavouriteRepository
-import ir.vidzy.data.repository.VideoRepository
-import ir.vidzy.data.source.FavouriteDataSource
-import ir.vidzy.data.source.VideoDataSource
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 
 @Module
 @InstallIn(ActivityComponent::class)
 class VideoModule {
 
     @Provides
-    fun provideVideoRepositoryUseCase(videoRepository: VideoRepository) =
-        VideoRepositoryUseCase(videoRepository)
-
-    @Provides
-    fun providesVideoDataSource(
-        videoApiService: VideoApiService,
-        authApiService: AuthApiService,
-        vidzyPreferences: VidzyPreferences,
-    ) = VideoDataSource(videoApiService, authApiService, vidzyPreferences)
-
-
-
-    @Provides
-    fun provideFavouriteRepositoryUseCase(favouriteRepository: FavouriteRepository) =
-        FavouriteRepositoryUseCase(favouriteRepository)
-
-
-    @Provides
-    fun providesFavouriteDataSource(
-        videoApiService: VideoApiService,
-        favDAO: FavDAO,
-        vidzyPreferences: VidzyPreferences
-    ) = FavouriteDataSource(videoApiService, favDAO, vidzyPreferences)
-
+    fun providesVideoRemoteDataSource(
+        videoApiService: VideoApiService
+    ) = VideoRemoteDataSource(videoApiService)
 }
 

@@ -1,10 +1,5 @@
 package ir.vidzy.domain.model
 
-
-enum class UserType {
-    CHILD, PARENT
-}
-
 data class User(
     val ssoId: Long,
     val username: String,

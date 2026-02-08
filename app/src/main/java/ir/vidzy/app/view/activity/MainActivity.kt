@@ -1,19 +1,17 @@
 package ir.vidzy.app.view.activity
 
 import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import ir.vidzy.app.util.DeveloperToolsNotifier
-
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.setPadding
 import androidx.lifecycle.Lifecycle
@@ -28,6 +26,7 @@ import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.UpdateInfoModel
 import ir.vidzy.app.subscription.MarketPurchaseState
+import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
@@ -174,7 +173,6 @@ class MainActivity : BaseActivity() {
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.checkForSubscriptionAndAppUpdate(this)
-        viewModel.checkFirstTimeGettingPatentSetting()
         viewModel.updateActiveSubscriptionStatus()
     }
 

@@ -10,6 +10,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.mappers.toPromotionModel
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.model.UpdateInfoModel
@@ -19,17 +20,19 @@ import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.PeriodType
+import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
-import ir.vidzy.domain.usecase.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
+import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
+import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.CheckAndActiveZypodSubscriptionUseCase
+import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
@@ -40,15 +43,17 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val checkUpdateUseCase: CheckUpdateUseCase,
+    private val setMusicStateUseCase: SetMusicStateUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
+    private val checkPromotionUseCase: CheckPromotionUseCase,
+    private val checkAndActiveZypodSubscriptionUseCase: CheckAndActiveZypodSubscriptionUseCase,
+    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val eventManager: EventManager,
-    private val settingRepositoryUseCase: SettingRepositoryUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
 ) : BaseViewModel() {
 
@@ -111,35 +116,6 @@ class MainViewModel @Inject constructor(
     fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
     fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
-
-    fun checkProgressiveDownloaderFiles(context: Context) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (!updateRepositoryUseCases.isDeletedProgressiveDownloaderFiles()) {
-                //todo find and delete files
-                context.filesDir.listFiles()?.let { files ->
-                    for (file in files) {
-                        Logger.d(
-                            "downloadedFile",
-                            "file name is : ${file.name} and size is : ${file.length()}"
-                        )
-                        if (file.isFile && file.length() > 10 * 1024 * 1024) {
-                            try {
-                                context.deleteFile(file.name)
-                            } catch (exception: Exception) {
-                                Logger.d(
-                                    "downloadedFile",
-                                    "delete exception : ${exception.message}"
-                                )
-                            }
-                        }
-                    }
-                    updateRepositoryUseCases.setDeletedProgressiveDownloaderFiles()
-                }
-            }
-        }
-
-    }
-
     private fun updateProfile() {
         viewModelScope.launch {
             when (updateUserProfileUseCase()) {
@@ -199,30 +175,6 @@ class MainViewModel @Inject constructor(
         needToCheckAuthorizedChildren = true
     }
 
-
-    fun checkFirstTimeGettingPatentSetting() {
-        viewModelScope.launch(Dispatchers.IO) {
-            settingRepositoryUseCase.checkFirstTimeGettingPatentSetting()
-        }
-    }
-
-    //TODO has not been tested , so it was commented.
-    private fun getUsageSubscriptionStatus() {
-        viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.checkUserUsageSubscriptionStatus()) {
-                is Result.Success -> {
-                    userUsageSubscriptionStatus.value = result.data
-                }
-
-                is Result.Error -> {
-                    Logger.d("Error , getting user usage subscription status ")
-                }
-
-                else -> {}
-            }
-        }
-    }
-
     /**
      * handle payment
      */
@@ -240,7 +192,7 @@ class MainViewModel @Inject constructor(
             price = price?.toInt() ?: 0,
             voucher = trackingId,
             id = 0,
-            periodType = PeriodType.DAILY,
+            periodType = SubscriptionDuration.DAILY,
             periodCount = 0,
             taxRate = 0f,
             seconds = 0L,
@@ -254,7 +206,7 @@ class MainViewModel @Inject constructor(
 
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let { seconds ->
-                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(seconds.toInt() * 1000L)
+                saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
             isPaymentSuccess.value = true
@@ -271,7 +223,7 @@ class MainViewModel @Inject constructor(
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+            when (val result = updateSubscriptionStatusUseCase()) {
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
                     if (!hasPremiumService.value!!)
@@ -293,14 +245,11 @@ class MainViewModel @Inject constructor(
 
     fun checkForSubscriptionAndAppUpdate(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = updateRepositoryUseCases.checkForUpdate(
+            when (val result = checkUpdateUseCase(
                 BuildConfig.VERSION_CODE,
                 BuildConfig.FLAVOR
             )) {
                 is Result.Success -> {
-                    if (result.data.needForceLogout && isUserLoggedIn()) {
-                        userLoggedOut.postValue(true)
-                    }
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.postValue(updateInfoModel)
@@ -330,9 +279,9 @@ class MainViewModel @Inject constructor(
 
     private fun getPromotionBanner(context: Context) {
         viewModelScope.launch {
-            val result = baseRepositoryUseCase.checkForPromotion().also { isVpnConnected(context) }
+            val result = checkPromotionUseCase().also { isVpnConnected(context) }
             if (result is Result.Success) {
-                promotionReady.value = result.data.toPresentation()
+                promotionReady.value = result.data.toPromotionModel()
             }
         }
     }
@@ -348,8 +297,6 @@ class MainViewModel @Inject constructor(
     fun endPromotionVideoBannerEvent() {
         eventManager.endPromotionVideoBannerEvent()
     }
-
-    fun seenThePromotion(id: String) = baseRepositoryUseCase.seeThePromotion(id)
 
     /**
      * start playing song
@@ -374,11 +321,11 @@ class MainViewModel @Inject constructor(
         if (isMute.value == false) {
             muteBackgroundMusic()
             isMute.value = true
-            baseRepositoryUseCase.setMusicState(true)
+            setMusicStateUseCase(true)
         } else {
             unMuteBackgroundMusic()
             isMute.value = false
-            baseRepositoryUseCase.setMusicState(false)
+            setMusicStateUseCase(false)
         }
     }
 
@@ -422,7 +369,7 @@ class MainViewModel @Inject constructor(
      */
     fun initializeBackgroundMusicState(context: Context) {
         initializeMediaPlayer(context)
-        isMute.value = baseRepositoryUseCase.readMusicState()
+        isMute.value = readMusicStateUseCase()
         if (isMute.value!!)
             muteBackgroundMusic()
         else
@@ -431,7 +378,7 @@ class MainViewModel @Inject constructor(
     }
 
     fun resumeBackgroundMusicState() {
-        isMute.value = baseRepositoryUseCase.readMusicState()
+        isMute.value = readMusicStateUseCase()
         if (isMute.value!!)
             muteBackgroundMusic()
         else
@@ -444,10 +391,6 @@ class MainViewModel @Inject constructor(
 
     private fun unMuteBackgroundMusic() {
         MusicManager.getInstance().unMuteMusic()
-    }
-
-    private fun isUserLoggedIn(): Boolean {
-        return profileRepositoryUseCase.isLoggedIn()
     }
 
     fun isVpnConnected(context: Context) {
@@ -473,7 +416,7 @@ class MainViewModel @Inject constructor(
     private fun checkAndActiveZypodCollaborationSubscription() {
         viewModelScope.launch {
             when (val result =
-                subscriptionRepositoryUseCase.checkAndActiveZypodCollaborationSubscription()) {
+                checkAndActiveZypodSubscriptionUseCase()) {
                 is Result.Success -> {
                     zypodCollaborationSubscriptionActivated.value = result.data
                 }
@@ -494,7 +437,7 @@ class MainViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = authRepositoryUseCase.revokeToken().also {
+            when (val result = logoutUseCase().also {
                 withContext(Dispatchers.Main) {
                     loading.value = false
                 }

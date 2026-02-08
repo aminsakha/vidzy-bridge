@@ -1,22 +1,18 @@
 package ir.vidzy.data.di
 
 
-import com.google.gson.GsonBuilder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.api.AuthApiService
-import ir.vidzy.data.api.BaseApiService
 import ir.vidzy.data.api.ChallengeApiService
 import ir.vidzy.data.api.CharacterApiService
-import ir.vidzy.data.api.CrashApiService
-import ir.vidzy.data.api.IpAddressApiService
+import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.ProfileApiService
-import ir.vidzy.data.api.RateApiService
 import ir.vidzy.data.api.RefreshTokenApiService
+import ir.vidzy.data.api.SearchApiService
 import ir.vidzy.data.api.SerialApiService
-import ir.vidzy.data.api.SettingApiService
 import ir.vidzy.data.api.SubscriptionApiService
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.api.VideoApiService
@@ -133,18 +129,6 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideIpAddressApiService(): IpAddressApiService {
-        val gson = GsonBuilder().setLenient().create()
-        val retrofit = Retrofit.Builder()
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .baseUrl("https://google.com/")
-            .build()
-        return retrofit.create(IpAddressApiService::class.java)
-    }
-
-
-    @Provides
-    @Singleton
     fun provideAuthApiService(@AuthRetrofit retrofit: Retrofit): AuthApiService {
         return retrofit.create(AuthApiService::class.java)
     }
@@ -182,8 +166,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideBaseApiService(@CommonRetrofit retrofit: Retrofit): BaseApiService {
-        return retrofit.create(BaseApiService::class.java)
+    fun provideBaseApiService(@CommonRetrofit retrofit: Retrofit): GeneralApiService {
+        return retrofit.create(GeneralApiService::class.java)
     }
 
     @Provides
@@ -204,14 +188,6 @@ object NetworkModule {
         return retrofit.create(SubscriptionApiService::class.java)
     }
 
-
-
-    @Provides
-    @Singleton
-    fun provideCrashApiService(@CommonRetrofit retrofit: Retrofit): CrashApiService {
-        return retrofit.create(CrashApiService::class.java)
-    }
-
     @Provides
     @Singleton
     fun provideCharacterApiService(@CommonRetrofit retrofit: Retrofit): CharacterApiService {
@@ -220,14 +196,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRateApiService(@CommonRetrofit retrofit: Retrofit): RateApiService {
-        return retrofit.create(RateApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideSettingApiService(@CommonRetrofit retrofit: Retrofit): SettingApiService {
-        return retrofit.create(SettingApiService::class.java)
+    fun provideSearchApiService(@CommonRetrofit retrofit: Retrofit): SearchApiService {
+        return retrofit.create(SearchApiService::class.java)
     }
 
     @Provides

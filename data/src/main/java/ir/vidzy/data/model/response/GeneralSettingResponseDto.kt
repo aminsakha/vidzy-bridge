@@ -17,6 +17,6 @@ data class GeneralSettingResponseDto(
     val premiumPolicySettings: PremiumPolicySettingsDto,
     @SerializedName("rateSettings")
     val rateSettings: RateSettingsDto,
-    val supportNumber: String,
+    val supportNumber: String?,
     val title: String
 )

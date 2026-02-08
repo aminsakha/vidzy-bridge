@@ -3,7 +3,7 @@ package ir.vidzy.domain.model
 data class Subscription(
     val id: Long,
     val productId: Long,
-    val periodType: PeriodType,
+    val periodType: SubscriptionDuration,
     val periodCount: Int,
     val name: String,
     val price: Int,
@@ -13,38 +13,4 @@ data class Subscription(
     val myketProductId: String? = "",
     val imageHash: String?,
     val beforeDiscountPrice: Int
-)
-
-enum class PeriodType {
-    DAILY, MONTHLY, YEARLY
-}
-
-data class Voucher(
-    val active: Boolean,
-    val hash: String,
-    val name: String,
-    val discountPercentage: Int,
-    val ignoreSubscriptionPlans: MutableList<Int>
-)
-
-data class SubscriptionRequest(
-    val plan: Subscription,
-    val status: String?,
-    val isActivated: Boolean,
-    val invoiceId: Long?,
-    val seconds: Long,
-    val paymentURL: String?,
-    val purchaseBazaarToken: String = ""
-)
-
-
-data class UsageSubscriptionStatus(
-    val isCandidForPurchase: Boolean,
-    val isCandidForReserve: Boolean
-)
-
-data class PurchasedSubscription(
-    val isConfirm: Boolean,
-    val remained: Long,
-    val name: String
 )

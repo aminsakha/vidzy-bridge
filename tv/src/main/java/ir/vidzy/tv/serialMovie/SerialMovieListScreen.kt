@@ -18,7 +18,7 @@ import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
 import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
-import ir.vidzy.tv.coreUi.model.SerialModel
+import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 
@@ -83,7 +83,7 @@ fun SerialMovieListScreenContent(
 
 @Composable
 fun SerialFilmList(
-    pagingData: LazyPagingItems<SerialModel>,
+    pagingData: LazyPagingItems<VideoModel>,
     onFocusedItem: (VideoItemModel) -> Unit,
     onItemClick: (Long) -> Unit
 ) {

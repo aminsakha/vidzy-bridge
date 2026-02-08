@@ -1,12 +1,12 @@
 package ir.vidzy.domain.model
 
 data class Season(
-    override val postId: Long,
-    override val entityId: Long,
-    override val type: ProductType = ProductType.Season,
-    override val name: String,
-    override val description: String?,
-    override val price: Int,
-    override val thumbnail: String?,
+    val postId: Long,
+    val entityId: Long,
+    val type: ProductType = ProductType.Season,
+    val name: String,
+    val description: String?,
+    val price: Int,
+    val thumbnail: String?,
     var episodes: List<Video>?
-) : Product()
+)

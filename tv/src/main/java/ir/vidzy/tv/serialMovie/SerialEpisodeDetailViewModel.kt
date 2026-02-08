@@ -10,11 +10,12 @@ import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.IsFavUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -38,11 +39,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SerialEpisodeDetailViewModel @Inject constructor(
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase
+    private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
+    private val isFavUseCase: IsFavUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val downloadRequestUseCase: DownloadRequestUseCase
 ) : BaseViewModel<SerialEpisodeDetailViewModel.State, SerialEpisodeDetailViewModel.Event>(State()),
     FetchListener {
 
@@ -122,8 +124,6 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         getVideoData()
     }
 
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
     fun onLaunch() {
         clearErrorState()
         getEpisodeVideoList()
@@ -134,7 +134,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         currentState.seasonId ?: return
         loadResult(
             state = currentState.videosState,
-            call = { videoRepositoryUseCase.getVideo(currentState.seasonId!!) },
+            call = { getVideoUseCase(currentState.seasonId!!) },
             result = {
                 setState { copy(videosState = it) }
                 it.onData { data ->
@@ -157,7 +157,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private fun getEpisodeVideoList() {
         loadResult(
             state = currentState.videosListState,
-            call = { serialRepositoryUseCase.getEpisodesOfSeason(currentState.seasonId!!) },
+            call = { getEpisodesOfSeasonUseCase(currentState.seasonId!!) },
             result = {
                 setState { copy(videosListState = it) }
                 it.onData { data ->
@@ -184,12 +184,6 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private fun isVideoFaved(): Boolean = currentState.video!!.isFaved
 
     fun switchFavStatus() {
-
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.favoriteState.isLoading) {
             sendEvent(
                 Event.Toast(
@@ -212,7 +206,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.addToFavourites(
+                addToFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -248,7 +242,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
 
     private fun getFavFromDb() {
         viewModelScope.launch(Dispatchers.IO) {
-            when (favouriteRepositoryUseCase.isFav(currentState.video!!.postId)) {
+            when (isFavUseCase(currentState.video!!.postId)) {
                 true -> {
                     setState {
                         copy(
@@ -283,7 +277,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -319,11 +313,6 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     }
 
     fun handleClickOnDownloadButton() {
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.isDownloadedVideo) {
             sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download)))
             return
@@ -351,7 +340,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
             loadResult(
                 state = currentState.downloadRequestState,
                 call = {
-                    downloadVideoRepositoryUseCase.downloadRequest(
+                    downloadRequestUseCase(
                         entityId, "bazaar" /*BuildConfig.FLAVOR*/
                     )
                 },

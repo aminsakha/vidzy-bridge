@@ -1,24 +1,21 @@
 package ir.vidzy.tv.coreUi.model
 
-import ir.vidzy.domain.model.ActivityInfo
-import ir.vidzy.domain.model.Avatar
-import ir.vidzy.domain.model.AvatarCategory
+import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.Home
-import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.HomeProduct
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Promotion
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.VideoSection
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import kotlinx.collections.immutable.toImmutableList
 
-fun Home.toPresentation(): HomeModel {
+fun HomeProduct.toPresentation(): HomeModel {
     return HomeModel(
         postId = postId,
         entityId = entityId,
@@ -26,13 +23,11 @@ fun Home.toPresentation(): HomeModel {
         title = name,
         image = thumbnail,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        order = order,
-        ageRange = ageRange, publishYear = publishYear, description = description
+        ageRange = ageRange, description = description
     )
 }
 
@@ -44,21 +39,20 @@ fun HomeModel.toVideoModel(): VideoModel {
         title = title,
         image = image,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
-        ageRange, publishYear, order, null,
+        ageRange = ageRange, null,
         offlineUrl = null, description = null
     )
 }
 
-fun VideoGroup.toPresentation(): VideoGroupModel {
+fun VideoSection.toPresentation(): VideoGroupModel {
     return VideoGroupModel(
         title = title,
         items = items.map { it.toPresentation() }.toMutableList()
     )
 }
 
-fun HomeGroup.toPresentation(): HomeGroupModel {
+fun HomeSection.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
         categoryImageHash = categoryImageHash,
@@ -76,9 +70,8 @@ fun Video.toPresentation(): VideoModel {
         title = name,
         image = thumbnail,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
-        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
+        ageRange = ageRange, duration = duration,
         offlineUrl = "downloadLink",
         description = description,
         downloadId = null
@@ -93,42 +86,28 @@ fun VideoModel.toDomain(
         type = type,
         name = title,
         description = description,
-        price = price,
         thumbnail = image,
         isFaved = isFaved,
         videoHash = videoHash,
         ageRange = ageRange,
-        publishYear = publishYear,
-        order = order,
         duration = duration
     )
 }
 
 internal fun Character.toHome(): HomeModel {
     return HomeModel(
-        1,
-        1,
-        ProductType.Character,
-        this.title,
-        image,
-        null,
-        0,
-        false,
-        null,
-        null,
-        null,
-        1,
-        null,
-        null, null
-    )
-}
-
-fun Serial.toPresentation(): SerialModel {
-    return SerialModel(
-        id = entityId,
-        name = name,
-        image = thumbnail,
-        ageRange = ageRange
+        postId = 1,
+        entityId = 1,
+        type = ProductType.Character,
+        title = title,
+        image = image,
+        videoHash = null,
+        isFaved = false,
+        jsonAnimationHash = null,
+        link = null,
+        gifHash = null,
+        ageRange = 1,
+        description = null
     )
 }
 
@@ -141,7 +120,7 @@ fun Season.toPresentation(): SeasonModel {
     )
 }
 
-internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
+internal fun ProductInfo.toPresentation(): ActivityInfoModel {
     return ActivityInfoModel(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
 
@@ -150,10 +129,15 @@ internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
  * Promotion
  */
 
-internal fun Promotion.toPresentation(): PromotionModel {
-    return PromotionModel(id, title, description, link, hash, type)
-
-
+internal fun Banner.toPresentation(): PromotionModel {
+    return PromotionModel(
+        id = id,
+        title = "",
+        description = "",
+        link = link,
+        hash = imageHash,
+        type
+    )
 }
 
 internal fun HomeModel.toCharacter(): Character {
@@ -208,16 +192,4 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
         newFeatures,
         podBoxLink.toString()
     )
-}
-
-fun AvatarCategory.toPresentation(): AvatarsModel {
-    return AvatarsModel(
-        categoryName = name,
-        categoryIcon = imageHash,
-        categoryAvatars = avatars.map { it.toPresentation() }.toMutableList()
-    )
-}
-
-fun Avatar.toPresentation(): String {
-    return this.imageHash
 }

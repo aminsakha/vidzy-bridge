@@ -10,16 +10,16 @@ import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.GetCharacterDataListUseCase
-import ir.vidzy.domain.usecase.GetVideoListByTagUseCase
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.domain.usecase.character.GetCharacterDataListUseCase
+import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
+import ir.vidzy.domain.usecase.video.GetVideoListByTagUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class VideoGridListViewModel @Inject constructor(
     private val getCharacterDataListUseCase: GetCharacterDataListUseCase,
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val getVideoListByTagUseCase: GetVideoListByTagUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -85,7 +85,7 @@ class VideoGridListViewModel @Inject constructor(
                 }
 
                 ActivityType.SEASON_DATA -> {
-                    serialRepositoryUseCase.getEpisodesOfSeason(seasonId!!)
+                    getEpisodesOfSeasonUseCase(seasonId!!)
                 }
 
                 ActivityType.TAG_DATA -> {

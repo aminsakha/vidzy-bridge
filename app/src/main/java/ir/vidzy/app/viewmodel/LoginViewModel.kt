@@ -21,20 +21,30 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
+import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
+import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
+import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
+import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
+import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
+    private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
+    private val requestParentOtpUseCase: RequestParentOtpUseCase,
+    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
+    private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val getAboutUsUseCase: GetAboutUsUseCase,
+    private val getPrivacyUseCase: GetPrivacyUseCase,
+    private val checkUpdateUseCase: CheckUpdateUseCase,
     private val fetch: Fetch,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -114,11 +124,11 @@ class LoginViewModel @Inject constructor(
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
-            authRepositoryUseCase.getSavesMobileNumber()?.let {
+            getSavesMobileNumberUseCase()?.let {
                 mobileNumber = it
             }
 
-            authRepositoryUseCase.getSavesUserName()?.let {
+            getSavesUserNameUseCase()?.let {
                 username = it
             }
         }
@@ -271,7 +281,7 @@ class LoginViewModel @Inject constructor(
     fun loginAuthorizedChild(ssoId: Long) {
         startLoading()
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.loginAuthorizedChild(
+            when (val result = loginAuthorizedChildUseCase(
                 ssoId,
                 deviceId
             ).also { stopLoading() }) {
@@ -308,7 +318,7 @@ class LoginViewModel @Inject constructor(
         sendMobileNumberEvent()
         viewModelScope.launch {
             when (val result =
-                authRepositoryUseCase.requestOtpForParent(parentPhoneNumber)
+                requestParentOtpUseCase(parentPhoneNumber)
                     .also { stopLoading() }) {
                 is Result.Success -> {
                     sendOtpCodeEvent()
@@ -370,7 +380,7 @@ class LoginViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                authRepositoryUseCase.confirmParentOtpCode(otpCode, mobileNumber)) {
+                confirmParentOtpCodeUseCase(otpCode, mobileNumber)) {
                 is Result.Success -> {
                     response.data
                     getParentChildren()
@@ -434,7 +444,7 @@ class LoginViewModel @Inject constructor(
      */
     private fun getAboutUsText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getAboutUsText()) {
+            when (val result = getAboutUsUseCase()) {
                 is Result.Success -> aboutUsText.value = result.data
                 else -> {}
             }
@@ -445,7 +455,7 @@ class LoginViewModel @Inject constructor(
 
     private fun getPrivacyPolicyText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getPrivacyText()) {
+            when (val result = getPrivacyUseCase()) {
                 is Result.Success -> privacyText.value = result.data
                 else -> {}
             }
@@ -459,7 +469,7 @@ class LoginViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(
+            when (val result = checkUpdateUseCase(
                 BuildConfig.VERSION_CODE,
                 BuildConfig.FLAVOR
             )) {

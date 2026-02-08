@@ -17,13 +17,13 @@ import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.GetBazaarJWTUseCase
 import javax.inject.Inject
 
 
 //bazaar
 class BuySubscription @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val getBazaarJWTUseCase: GetBazaarJWTUseCase
 ) : IBuySubscription {
 
     private val bazaarRSAKey = BuildConfig.BAZAAR_RSA_KEY
@@ -52,7 +52,7 @@ class BuySubscription @Inject constructor(
         // get dynamicPriceToken if voucher is inserted
         var dynamicPriceToken: String? = null
         if (voucher.isNotEmpty()) {
-            dynamicPriceToken = subscriptionRepositoryUseCase.getBazaarJWT(
+            dynamicPriceToken = getBazaarJWTUseCase(
                 selectedPlan.id,
                 selectedPlan.cafeBazarProductId?:"",
                 voucher

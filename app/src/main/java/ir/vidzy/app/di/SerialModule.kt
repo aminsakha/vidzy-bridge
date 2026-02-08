@@ -1,39 +1,19 @@
 package ir.vidzy.app.di
 
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.SerialApiService
-import ir.vidzy.data.repository.SerialRepository
-import ir.vidzy.data.source.SerialDataSource
-import ir.vidzy.data.source.cache.CachedSerialDataSource
-import ir.vidzy.data.source.remote.RemoteSerialDataSource
-import ir.vidzy.data.util.Cacher
-import ir.vidzy.domain.repository.ISerialRepository
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
+import ir.vidzy.data.datasource.remote.SerialRemoteDataSource
 
 @Module
 @InstallIn(ActivityComponent::class)
 class SerialModule {
 
     @Provides
-    fun provideSerialRepositoryUseCase(serialRepository: SerialRepository) = SerialRepositoryUseCase(serialRepository)
-
-    @Provides
-    fun provideCachedSerialDataSource(cacher: Cacher) = CachedSerialDataSource(cacher)
-
-    @Provides
     fun provideSerialRemoteDataSource(
         serialApiService: SerialApiService,
-    ) = RemoteSerialDataSource(serialApiService)
-
-
-    @Provides
-    fun provideSerialDataSource(
-        remoteSerialDataSource: RemoteSerialDataSource,
-    ) = SerialDataSource(remoteSerialDataSource)
+    ) = SerialRemoteDataSource(serialApiService)
 }
 

@@ -11,10 +11,15 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.IpAddressRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
+import ir.vidzy.domain.usecase.video.GetFilmWatchTimeIntervalUseCase
+import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
@@ -30,10 +35,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class VideoPlayerViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val ipAddressRepositoryUseCase: IpAddressRepositoryUseCase,
+    private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val getNextVideoUseCase: GetNextVideoUseCase,
+    private val createPlayEventUseCase: CreatePlayEventUseCase,
+    private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
+    private val getFilmWatchTimeIntervalUseCase: GetFilmWatchTimeIntervalUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
+    private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
 
@@ -49,9 +59,7 @@ class VideoPlayerViewModel @Inject constructor(
         val sentWatchTime: Long = 0,
         val remainedSkippTime: Int? = null,
         val playerType: PlayerType = PlayerType.ONLINE,
-
         val videoIsPlaying: Boolean = false,
-
         val needRegisterAgain: Boolean = false,
         val needWatchingPremiumService: Boolean = false,
         val needRegisterPremiumService: Boolean = false,
@@ -121,7 +129,7 @@ class VideoPlayerViewModel @Inject constructor(
         if (isOnlinePlayer())
             loadResult(
                 state = UiState.NotLoaded,
-                call = { ipAddressRepositoryUseCase() },
+                call = { isUsingIranianIpUseCase() },
                 result = {
                     it.onData { data ->
                         setState {
@@ -155,9 +163,6 @@ class VideoPlayerViewModel @Inject constructor(
 
     fun isVideoFaved(): Boolean = getVideo().isFaved
 
-
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
     /**
      * Video player
      */
@@ -183,7 +188,7 @@ class VideoPlayerViewModel @Inject constructor(
     fun getVideoData(videoId: Long) {
         loadResult(
             state = UiState.NotLoaded,
-            call = { videoRepositoryUseCase.getVideo(videoId) },
+            call = { getVideoUseCase(videoId) },
             result = {
                 it.onData { data ->
                     setState {
@@ -202,7 +207,7 @@ class VideoPlayerViewModel @Inject constructor(
     private fun getNextVideoData(videoId: Long) {
         loadResult(
             state = currentState.getNextVideoState,
-            call = { videoRepositoryUseCase.getNextVideo(videoId) },
+            call = { getNextVideoUseCase(videoId) },
             result = {
                 setState { copy(getNextVideoState = it) }
                 it.onData { data ->
@@ -238,7 +243,7 @@ class VideoPlayerViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                videoRepositoryUseCase.saveWatchTime(
+                saveWatchTimeUseCase(
                     getVideo().entityId,
                     desiredWatchTime, "bazaar"
                 )
@@ -277,22 +282,10 @@ class VideoPlayerViewModel @Inject constructor(
     }
 
     private fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
-
-        if (!isLoggedIn()) {
-            setState { copy(needRegisterAgain = true) }
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
-        getHlsVideoPlayer()?.release()
-
-        setState { copy(publishMiddleSent = false) }
-
-        newVideoIsReady.value = false
         lastRegisterJob = loadResult(
             state = currentState.registerVideoState,
             call = {
-                videoRepositoryUseCase.registerVideoForStream(
+                registerVideoForStreamUseCase(
                     entityId,
                     "bazaar"
                 )
@@ -300,6 +293,9 @@ class VideoPlayerViewModel @Inject constructor(
             result = {
                 setState { copy(registerVideoState = it) }
                 it.onData { data ->
+                    getHlsVideoPlayer()?.release()
+                    setState { copy(publishMiddleSent = false) }
+                    newVideoIsReady.value = false
                     isUsingIranianIp()
                     if (secondRegister) {
                         setState {
@@ -367,7 +363,7 @@ class VideoPlayerViewModel @Inject constructor(
                         Error.AccessDenied -> {
                             pauseVideo()
                             val needDialog: Boolean =
-                                subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
+                                getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() > 0
                             if (needDialog)
                                 setState {
                                     copy(
@@ -378,9 +374,8 @@ class VideoPlayerViewModel @Inject constructor(
                         }
 
                         Error.NotLoggedIn, Error.TokenExpired -> {
-                            sendEvent(
-                                Event.NotLoggedIn
-                            )
+                            setState { copy(needRegisterAgain = true) }
+                            sendEvent(Event.NotLoggedIn)
                         }
 
                         else -> {
@@ -478,7 +473,7 @@ class VideoPlayerViewModel @Inject constructor(
         }
     }
 
-    private fun getFilmWatchTimeInterval() = videoRepositoryUseCase.getFilmWatchTimeInterval()
+    private fun getFilmWatchTimeInterval() = getFilmWatchTimeIntervalUseCase()
 
 
     /**
@@ -493,7 +488,7 @@ class VideoPlayerViewModel @Inject constructor(
         val entityId: String? = paymentUri?.getQueryParameter("entityId")
         if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
             secondsLeft?.let {
-                subscriptionRepositoryUseCase.saveSubscriptionTimeEnds(it.toInt() * 1000L)
+                saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L)
             }
             sendIsBoughtSubscription()
             if (currentState.video != null) {
@@ -526,9 +521,6 @@ class VideoPlayerViewModel @Inject constructor(
     fun releaseExo() {
         getHlsVideoPlayer()?.release()
     }
-
-
-    fun getSavedMobileNumber() = profileRepositoryUseCase.getSavedMobileNumber()
 
 
     fun getNextVideo() {
@@ -607,7 +599,7 @@ class VideoPlayerViewModel @Inject constructor(
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
         viewModelScope.launch {
-            videoRepositoryUseCase.createPlayEvent(getVideo().entityId, getVideo().postId)
+            createPlayEventUseCase(getVideo().entityId, getVideo().postId)
         }
     }
 

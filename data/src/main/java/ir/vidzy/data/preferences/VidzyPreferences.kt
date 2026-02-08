@@ -154,6 +154,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         return !TextUtils.isEmpty(userToken)
     }
 
+    fun userNotLoggedIn(): Boolean = !isUserLoggedIn()
+
 
     /**
      * Saved logged in data
@@ -406,13 +408,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit {
             it.putBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, value)
         }
-
-    var settingIconIsClicked: Boolean
-        get() = sharedPreferences.getBoolean(PREF_CLICK_ON_SETTING_ICON, false)
-        set(value) = sharedPreferences.edit {
-            it.putBoolean(PREF_CLICK_ON_SETTING_ICON, value)
-        }
-
 
     var usedUsageTime: Long
         get() = sharedPreferences.getLong(PREF_USAGE_TIMER_USED, 0)

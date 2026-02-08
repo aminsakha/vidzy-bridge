@@ -1,42 +1,26 @@
 package ir.vidzy.app.di
 
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ActivityComponent
-import dagger.hilt.android.components.ViewModelComponent
 import ir.vidzy.data.api.ProfileApiService
+import ir.vidzy.data.datasource.local.ProfileLocalDataSource
+import ir.vidzy.data.datasource.remote.ProfileRemoteDataSource
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.repository.ProfileRepository
-import ir.vidzy.data.source.cache.CachedProfileDataSource
-import ir.vidzy.data.source.remote.RemoteProfileDataSource
-import ir.vidzy.domain.repository.IProfileRepository
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 
 @Module
 @InstallIn(ActivityComponent::class)
 class ProfileModule {
-    @Provides
-    fun provideProfileUseCases(
-        profileRepository: ProfileRepository
-    ): ProfileRepositoryUseCase =
-        ProfileRepositoryUseCase(profileRepository)
 
     @Provides
-    fun provideRemoteProfileDataSource(
+    fun provideRemoteProfileDataSource(profileApiService: ProfileApiService): ProfileRemoteDataSource =
+        ProfileRemoteDataSource(profileApiService)
+
+    @Provides
+    fun provideProfileLocalDataSource(
         vidzyPreferences: VidzyPreferences,
-        cachedProfileDataSource: CachedProfileDataSource,
-        profileApiService: ProfileApiService
-    ): RemoteProfileDataSource =
-        RemoteProfileDataSource(
-            vidzyPreferences,
-            cachedProfileDataSource,
-            profileApiService
-        )
-
-    @Provides
-    fun provideCachedProfileDataSource(vidzyPreferences: VidzyPreferences, userDAO: UserDAO): CachedProfileDataSource =
-        CachedProfileDataSource(vidzyPreferences, userDAO)
+        userDAO: UserDAO
+    ): ProfileLocalDataSource = ProfileLocalDataSource(userDAO, vidzyPreferences)
 }

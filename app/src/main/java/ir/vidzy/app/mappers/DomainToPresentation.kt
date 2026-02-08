@@ -6,7 +6,6 @@ import ir.vidzy.app.model.ActivityInfoModel
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.model.CharacterModel
-import ir.vidzy.app.model.ConfigModel
 import ir.vidzy.app.model.DownloadState
 import ir.vidzy.app.model.FilmBannerModel
 import ir.vidzy.app.model.FormOptionModel
@@ -16,7 +15,6 @@ import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.QuestionOptionModel
 import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.model.SerialModel
 import ir.vidzy.app.model.SubscriptionModel
 import ir.vidzy.app.model.TargetProductModel
 import ir.vidzy.app.model.UpdateInfoModel
@@ -25,27 +23,24 @@ import ir.vidzy.app.model.VideoGroupModel
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.domain.model.ActivityInfo
+import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.model.Challenge
+import ir.vidzy.domain.model.ChallengeOption
 import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.ChallengeQuestionType
+import ir.vidzy.domain.model.ChallengeVideo
 import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.Config
-import ir.vidzy.domain.model.FilmBanner
-import ir.vidzy.domain.model.FormOption
-import ir.vidzy.domain.model.Home
-import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.HomeProduct
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Promotion
 import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.model.QuestionType
 import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Serial
 import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.TargetProduct
 import ir.vidzy.domain.model.UpdateInfo
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoGroup
+import ir.vidzy.domain.model.VideoSection
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 /**
@@ -60,19 +55,6 @@ fun User.toPresentation(): UserModel {
         userType = userType,
         isAuthorized = isAuthorized,
         phoneNumber = phoneNumber
-    )
-}
-
-
-/**
- * Serial
- */
-fun Serial.toPresentation(): SerialModel {
-    return SerialModel(
-        id = entityId,
-        name = name,
-        image = thumbnail,
-        ageRange = ageRange
     )
 }
 
@@ -94,7 +76,7 @@ fun Video.toPresentation(): VideoModel {
         image = thumbnail,
         videoHash = videoHash,
         isFaved = isFaved,
-        ageRange = ageRange, publishYear = publishYear, order = order, duration = duration,
+        ageRange = ageRange, duration = duration,
         description = description,
         downloadId = null,
         size = null, downloadedBytes = null, downloadState = null, downloadLink = null
@@ -137,8 +119,6 @@ fun Download.toPresentation(): VideoModel {
         title = tag ?: "",
         isFaved = false,
         ageRange = null,
-        publishYear = null,
-        order = 0,
         duration = null,
         description = null,
         downloadState = state,
@@ -149,7 +129,7 @@ fun Download.toPresentation(): VideoModel {
     )
 }
 
-fun Home.toPresentation(): HomeModel {
+fun HomeProduct.toPresentation(): HomeModel {
     return HomeModel(
         postId = postId,
         entityId = entityId,
@@ -157,13 +137,12 @@ fun Home.toPresentation(): HomeModel {
         title = name,
         image = thumbnail,
         videoHash = videoHash,
-        price = price,
         isFaved = isFaved,
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        order = order,
-        ageRange = ageRange, publishYear = publishYear, description = description
+        ageRange = ageRange,
+        description = description
     )
 }
 
@@ -177,8 +156,6 @@ fun HomeModel.toVideoModel(): VideoModel {
         videoHash = videoHash,
         isFaved = isFaved,
         ageRange,
-        publishYear,
-        order,
         null,
         downloadLink = null,
         description = null,
@@ -189,14 +166,14 @@ fun HomeModel.toVideoModel(): VideoModel {
     )
 }
 
-fun VideoGroup.toPresentation(): VideoGroupModel {
+fun VideoSection.toPresentation(): VideoGroupModel {
     return VideoGroupModel(
         title = title,
         items = items.map { it.toPresentation() }.toMutableList()
     )
 }
 
-fun HomeGroup.toPresentation(): HomeGroupModel {
+fun HomeSection.toPresentation(): HomeGroupModel {
     return HomeGroupModel(
         title = title,
         englishTagName = englishTagName,
@@ -250,10 +227,15 @@ internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
  * Promotion
  */
 
-internal fun Promotion.toPresentation(): PromotionModel {
-    return PromotionModel(id, title, description, link, hash, type)
-
-
+internal fun Banner.toPromotionModel(): PromotionModel {
+    return PromotionModel(
+        id = id,
+        title = "",
+        description = "",
+        link = link,
+        hash = imageHash,
+        type = type
+    )
 }
 
 /**
@@ -265,20 +247,18 @@ internal fun Character.toPresentation(): CharacterModel {
 
 internal fun Character.toHome(): HomeModel {
     return HomeModel(
-        1,
-        1,
-        ProductType.Character,
-        this.title,
-        image,
-        null,
-        0,
-        false,
-        null,
-        null,
-        null,
-        1,
-        null,
-        null, null
+        entityId = 1,
+        postId = 1,
+        type = ProductType.Character,
+        title = title,
+        image = image,
+        videoHash = null,
+        isFaved = false,
+        jsonAnimationHash = null,
+        link = null,
+        gifHash = null,
+        ageRange = 1,
+        description = null
     )
 }
 
@@ -290,8 +270,13 @@ internal fun HomeModel.toCharacter(): Character {
  * Film
  */
 
-internal fun FilmBanner.toPresentation(): FilmBannerModel {
-    return FilmBannerModel(imageHash, gifHash, jsonAnimationHash, link)
+internal fun Banner.toPresentation(): FilmBannerModel {
+    return return FilmBannerModel(
+        link = link ?: "",
+        imageHash = imageHash,
+        gifHash = gifHash,
+        jsonAnimationHash = jsonAnimationHash
+    )
 }
 
 
@@ -299,12 +284,12 @@ internal fun FilmBanner.toPresentation(): FilmBannerModel {
  * activity info
  */
 
-internal fun ActivityInfo.toPresentation(): ActivityInfoModel {
+internal fun ProductInfo.toPresentation(): ActivityInfoModel {
     return ActivityInfoModel(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
 
-internal fun ActivityInfoModel.toDomain(): ActivityInfo {
-    return ActivityInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
+internal fun ActivityInfoModel.toDomain(): ProductInfo {
+    return ProductInfo(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
 
 fun SubscriptionModel.toDomain(): Subscription {
@@ -335,12 +320,12 @@ internal fun Challenge.toPresentation(): ChallengeModel = ChallengeModel(
     backgroundImage = backgroundImage,
     winnersAnnouncementDateTime = winnersAnnouncementDateTime,
     prize = prize,
-    targetProducts = targetProducts.map { it.toPresentation() },
+    targetProducts = challengeVideos.map { it.toPresentation() },
     expired = expired,
     displayType = displayType
 )
 
-internal fun TargetProduct.toPresentation(): TargetProductModel = TargetProductModel(
+internal fun ChallengeVideo.toPresentation(): TargetProductModel = TargetProductModel(
     entityId = entityId,
     name = name,
     imageHash = imageHash
@@ -356,37 +341,30 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionModel =
         id = id,
         title = title,
         type = when (type) {
-            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
-            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
-            QuestionType.RADIO -> QuestionOptionModel.Radio
-            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
-            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            ChallengeQuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            ChallengeQuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            ChallengeQuestionType.RADIO -> QuestionOptionModel.Radio
+            ChallengeQuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            ChallengeQuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
             else -> QuestionOptionModel.None
         },
-        order = order,
-        config = config?.toPresentation(),
+        imageUrl = imageUrl,
         options = options?.map { it.toPresentation(type) }
     )
 
-internal fun Config.toPresentation(): ConfigModel = ConfigModel(
-    imageUrl = imageUrl,
-    maxFileSize = maxFileSize,
-    limitFileSize = limitFileSize,
-    helper = helper
-)
-
-internal fun FormOption.toPresentation(questionType: QuestionType): FormOptionModel =
+internal fun ChallengeOption.toPresentation(questionType: ChallengeQuestionType): FormOptionModel =
     FormOptionModel(
         id = id,
         title = title,
         type = when (questionType) {
-            QuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
-            QuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
-            QuestionType.RADIO -> QuestionOptionModel.Radio
-            QuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
-            QuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
+            ChallengeQuestionType.TEXT_BOX -> QuestionOptionModel.TextBox
+            ChallengeQuestionType.TEXT_AREA -> QuestionOptionModel.TextArea
+            ChallengeQuestionType.RADIO -> QuestionOptionModel.Radio
+            ChallengeQuestionType.CHECK_BOX -> QuestionOptionModel.ChackBox
+            ChallengeQuestionType.IMAGE_CHOICE -> QuestionOptionModel.ImageChoice
             else -> QuestionOptionModel.None
         },
-        order = order,
-        config = config?.toPresentation()
+        imageUrl = imageUrl,
+        maxFileSize = maxFileSize,
+        limitFileSize = limitFileSize
     )

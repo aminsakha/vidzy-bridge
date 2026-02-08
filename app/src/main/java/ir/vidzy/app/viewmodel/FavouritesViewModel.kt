@@ -10,17 +10,15 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import kotlinx.coroutines.Dispatchers
+import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -33,7 +31,7 @@ class FavouritesViewModel @Inject constructor(
     fun getFavourites() {
         startLoading()
         viewModelScope.launch {
-            when (val result = favouriteRepositoryUseCase.getFavourites(1).also { stopLoading() }) {
+            when (val result = getFavoritesUseCase(1).also { stopLoading() }) {
                 is Result.Success -> {
                     val list = result.data
                     if (!list.isNullOrEmpty()) {
@@ -63,7 +61,7 @@ class FavouritesViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavoritesUseCase(
                     entityId,
                     postId
                 )
@@ -81,18 +79,5 @@ class FavouritesViewModel @Inject constructor(
             }
         }
     }
-
-
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
-    }
-
 
 }

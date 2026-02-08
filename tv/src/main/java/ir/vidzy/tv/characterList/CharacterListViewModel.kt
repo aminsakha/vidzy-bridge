@@ -5,7 +5,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.usecase.GetCharacterDataListPagingUseCase
+import ir.vidzy.domain.usecase.character.GetCharacterDataListPagingUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel

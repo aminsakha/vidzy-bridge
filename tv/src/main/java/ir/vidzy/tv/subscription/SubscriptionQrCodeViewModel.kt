@@ -4,7 +4,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -16,7 +16,7 @@ import jakarta.inject.Inject
 
 @HiltViewModel
 class SubscriptionQrCodeViewModel @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase
 ) : BaseViewModel<SubscriptionQrCodeViewModel.State, SubscriptionQrCodeViewModel.Event>(State()) {
 
     data class State(
@@ -31,7 +31,7 @@ class SubscriptionQrCodeViewModel @Inject constructor(
     fun getLastActiveSubscriptionOfUserRemainedTime() {
         loadResult(
             state = currentState.activeSubscriptionState,
-            call = { subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo() },
+            call = { getActiveSubscriptionOfUserInfoUseCase() },
             result = {
                 setState { copy(activeSubscriptionState = it) }
                 it.onData {

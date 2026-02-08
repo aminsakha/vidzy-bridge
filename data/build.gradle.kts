@@ -64,7 +64,6 @@ dependencies {
 
     api(libs.bundles.retrofit)
     api(libs.okhttp.logging)
-    api(libs.network.connection)
 
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)

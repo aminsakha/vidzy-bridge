@@ -15,10 +15,13 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.RateRepositoryUseCase
-import ir.vidzy.domain.usecase.SetRateDontShowDateUseCase
-import ir.vidzy.domain.usecase.SetRateRememberMeDateUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.model.SearchType
+import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
+import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
+import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.video.GetAllFilmsUseCase
+import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -26,8 +29,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FilmsViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val rateRepositoryUseCase: RateRepositoryUseCase,
+    private val getAllFilmsUseCase: GetAllFilmsUseCase,
+    private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
+    private val searchVideoUseCase: SearchVideoUseCase,
+    private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
     private val eventManager: EventManager
@@ -98,7 +103,7 @@ class FilmsViewModel @Inject constructor(
 
     private fun getFilmBanners() {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = videoRepositoryUseCase.getFilmsBanners()) {
+            when (val result = getFilmsBannersUseCase()) {
                 is ir.vidzy.domain.base.Result.Success -> {
 
                     if (!result.data.isNullOrEmpty()) {
@@ -129,9 +134,9 @@ class FilmsViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val result =
-                videoRepositoryUseCase.getAllFilms(filmName, filmPageNum, filmItemsSize)
+                getAllFilmsUseCase(filmName, filmPageNum, filmItemsSize)
                     .also { stopLoading() }) {
-                is ir.vidzy.domain.base.Result.Success -> {
+                is Result.Success -> {
                     if (result.data.isNullOrEmpty()) {
                         if (filmPageNum != 1)
                             hasMoreFilms = false
@@ -142,7 +147,7 @@ class FilmsViewModel @Inject constructor(
                     }
                 }
 
-                is ir.vidzy.domain.base.Result.Error -> {
+                is Result.Error -> {
                     handleNoSerials(result.error)
                 }
             }
@@ -200,7 +205,11 @@ class FilmsViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                videoRepositoryUseCase.searchFilm(page = pageNumSearch, keyword)
+                searchVideoUseCase(
+                    page = pageNumSearch,
+                    searchText = keyword,
+                    type = SearchType.Film
+                )
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY
@@ -265,7 +274,7 @@ class FilmsViewModel @Inject constructor(
 
     private fun isUserAllowedToRate() {
         viewModelScope.launch {
-            when (val result = rateRepositoryUseCase(BuildConfig.FLAVOR)) {
+            when (val result = isUserAllowedToRateUseCase(BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     showRateDialog.value = result.data
                 }

@@ -5,7 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.usecase.SettingRepositoryUseCase
+import ir.vidzy.domain.usecase.setting.CalculateUsedUsageTimeUseCase
+import ir.vidzy.domain.usecase.setting.GetUsedUsageTimeUseCase
+import ir.vidzy.domain.usecase.setting.GetWholeUsageTimeUseCase
+import ir.vidzy.domain.usecase.setting.IsPermittedToUseAppUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -14,7 +17,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UsageTimerViewModel @Inject constructor(
-    private val settingRepositoryUseCase: SettingRepositoryUseCase,
+    private val getUsedUsageTimeUseCase: GetUsedUsageTimeUseCase,
+    private val isPermittedToUseAppUseCase: IsPermittedToUseAppUseCase,
+    private val calculateUsedUsageTimeUseCase: CalculateUsedUsageTimeUseCase,
+    private val getWholeUsageTimeUseCase: GetWholeUsageTimeUseCase,
     private val eventManager: EventManager
 ) :
     ViewModel() {
@@ -41,14 +47,14 @@ class UsageTimerViewModel @Inject constructor(
      * setting(timer)
      */
     fun checkAppUsagePermission() {
-        usageTimerIsFinished.value = !settingRepositoryUseCase.isPermittedToUseApp()
+        usageTimerIsFinished.value = !isPermittedToUseAppUseCase()
         if (usageTimerIsFinished.value == true)
             showFinishTimerDialog()
     }
 
 
     fun calculateUsedUsageTime(usageTime: Long) =
-        settingRepositoryUseCase.calculateUsedUsageTime(usageTime)
+        calculateUsedUsageTimeUseCase(usageTime)
 
     private fun showFinishTimerDialog() {
         eventManager.showFinishTimerDialog()
@@ -77,8 +83,8 @@ class UsageTimerViewModel @Inject constructor(
     }
 
     private fun checkBeforeFinishingAppUsageTimer() {
-        val usedUsageTime = settingRepositoryUseCase.getUsedUsageTime()
-        val wholeUsageTime = settingRepositoryUseCase.getWholeUsageTime()
+        val usedUsageTime = getUsedUsageTimeUseCase()
+        val wholeUsageTime = getWholeUsageTimeUseCase()
         if (wholeUsageTime >= usedUsageTime && wholeUsageTime - usedUsageTime > 0 && wholeUsageTime - usedUsageTime < SHOW_ENDIG_APP_USAGE_TIME_INTERVAL) {
             showEndingAppUsageInterval.value = true
             ir.kidzy.logger.Logger.d(

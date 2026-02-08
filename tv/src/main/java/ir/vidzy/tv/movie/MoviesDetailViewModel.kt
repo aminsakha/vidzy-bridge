@@ -15,10 +15,14 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.DownloadVideoRepositoryUseCase
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.IsFavUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.video.GetRelatedVideosPagingUseCase
+import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.download.DownloadForegroundService
@@ -45,10 +49,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MoviesDetailViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val downloadVideoRepositoryUseCase: DownloadVideoRepositoryUseCase,
+    private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
+    private val getVideoUseCase: GetVideoUseCase,
+    private val getRelatedVideosPagingUseCase: GetRelatedVideosPagingUseCase,
+    private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
+    private val isFavUseCase: IsFavUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val downloadRequestUseCase: DownloadRequestUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
     FetchListener {
@@ -139,8 +147,6 @@ class MoviesDetailViewModel @Inject constructor(
                 initialValue = false to false
             )
 
-    fun isLoggedIn() = profileRepositoryUseCase.isLoggedIn()
-
     private var lastRegisterJob: Job? = null
 
     fun onLaunch() {
@@ -154,7 +160,7 @@ class MoviesDetailViewModel @Inject constructor(
     private fun getVideoData() {
         loadResult(
             state = currentState.videoState,
-            call = { videoRepositoryUseCase.getVideo(currentState.videoId) },
+            call = { getVideoUseCase(currentState.videoId) },
             result = {
                 setState { copy(videoState = it) }
                 it.onData { data ->
@@ -188,7 +194,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.registerVideoState,
             call = {
-                videoRepositoryUseCase.registerVideoForStream(entityId, "bazaar")
+                registerVideoForStreamUseCase(entityId, "bazaar")
             },
             result = {
                 setState { copy(registerVideoState = it) }
@@ -267,7 +273,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                videoRepositoryUseCase.getUserActivityInfo(currentState.video!!.entityId)
+                getUserProductInfoUseCase(currentState.video!!.entityId)
             },
             result = {
                 it.onData { data ->
@@ -287,7 +293,7 @@ class MoviesDetailViewModel @Inject constructor(
 
     private fun getRelativeVideos() {
         viewModelScope.launch {
-            videoRepositoryUseCase.getRelatedVideosPaging(videoId = currentState.video!!.entityId)
+            getRelatedVideosPagingUseCase(videoId = currentState.video!!.entityId)
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     setState {
@@ -305,12 +311,6 @@ class MoviesDetailViewModel @Inject constructor(
      * Fav & unFav
      */
     fun switchFavStatus() {
-
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.favoriteState.isLoading) {
             sendEvent(
                 Event.Toast(
@@ -333,7 +333,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.addToFavourites(
+                addToFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -369,7 +369,7 @@ class MoviesDetailViewModel @Inject constructor(
 
     private fun getFavFromDb() {
         viewModelScope.launch(Dispatchers.IO) {
-            when (favouriteRepositoryUseCase.isFav(currentState.video!!.postId)) {
+            when (isFavUseCase(currentState.video!!.postId)) {
                 true -> {
                     setState {
                         copy(
@@ -404,7 +404,7 @@ class MoviesDetailViewModel @Inject constructor(
         loadResult(
             state = currentState.favoriteState,
             call = {
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavoritesUseCase(
                     currentState.video!!.entityId,
                     currentState.video!!.postId
                 )
@@ -440,11 +440,6 @@ class MoviesDetailViewModel @Inject constructor(
     }
 
     fun handleClickOnDownloadButton() {
-        if (!profileRepositoryUseCase.isLoggedIn()) {
-            sendEvent(Event.NotLoggedIn)
-            return
-        }
-
         if (currentState.isDownloadedVideo) {
             sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download)))
             return
@@ -469,7 +464,7 @@ class MoviesDetailViewModel @Inject constructor(
             loadResult(
                 state = currentState.downloadRequestState,
                 call = {
-                    downloadVideoRepositoryUseCase.downloadRequest(
+                    downloadRequestUseCase(
                         videoModel.entityId, "bazaar" /*BuildConfig.FLAVOR*/
                     )
                 },

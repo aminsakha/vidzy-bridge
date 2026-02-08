@@ -70,7 +70,6 @@ retrofit = "2.9.0"
 converterMoshi = "2.9.0"
 okhttpLogging = "4.9.3"
 gson = "2.8.6"
-networkConnection = "1.0"
 
 # --- Media & Imaging ----------------------------------------------------------
 glide = "4.16.0"
@@ -199,7 +198,6 @@ disklrucache = { module = "com.jakewharton:disklrucache", version.ref = "disklru
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttpLogging" }
-network-connection = { module = "com.github.kidzyland:connectivity", version.ref = "networkConnection" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 retrofit-moshi-converter = { group = "com.squareup.retrofit2", name = "converter-moshi", version.ref = "converterMoshi" }
 
@@ -227,7 +225,6 @@ play-review = { module = "com.google.android.play:review", version.ref = "playRe
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 playservice-ads = { module = "com.google.android.gms:play-services-ads-identifier", version.ref = "playservice-ads" }
-playservice-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "playservice-auth" }
 
 # --- Monetization & Tracking --------------------------------------------------
 adtrace = { module = "io.adtrace:android-sdk", version.ref = "adtrace" }

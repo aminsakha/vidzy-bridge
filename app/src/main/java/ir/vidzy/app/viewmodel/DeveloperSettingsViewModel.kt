@@ -11,18 +11,24 @@ import ir.vidzy.app.R
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.runtime.EnvironmentType
 import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.base.Result.Error
+import ir.vidzy.domain.base.Result.Success
 import ir.vidzy.domain.repository.IAuthRepository
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import kotlinx.coroutines.*
+import ir.vidzy.domain.usecase.favorite.GetFavouritesAndCacheUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import javax.inject.Inject
-import ir.vidzy.domain.base.Result.*
 
 @HiltViewModel
 class DeveloperSettingsViewModel
 @Inject
 constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val getFavouritesAndCacheUseCase: GetFavouritesAndCacheUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val profileRepository: IAuthRepository
 ) : BaseViewModel() {
 
@@ -102,6 +108,7 @@ constructor(
     }
 
     private suspend fun handleManualRefreshTokenLogin(token: String) {
+        updateSubscriptionStatusUseCase()
         val result = profileRepository.loginUserWithManualRefreshToken(token)
 
         when (result) {
@@ -122,6 +129,7 @@ constructor(
                 setAccessToken(newAccessToken)
                 accessToken.postValue(newAccessToken)
                 getProfileInfo()
+                getFavouritesAndCacheUseCase()
                 delay(3000)
                 restartEventFromScratch.postValue(true)
                 Logger.d("DeveloperSettings", "Manual refresh token login succeeded")
@@ -148,21 +156,16 @@ constructor(
 
     private fun getProfileInfo() {
         viewModelScope.launch {
-            profileRepositoryUseCase.getUserProfile(true).collectLatest { result ->
-                when (result) {
-                    is Error -> Unit
-                    is Success -> {
-                        val user = result.data
-                        currentUserName = user.name
-                        val info = buildString {
-                            append(buildDeviceInfo())
-                            append("\nName: ${user.name ?: "-"}")
-                            append("\nSSO ID: ${user.ssoId}")
-                            user.phoneNumber?.let { append("\nPhone: $it") }
-                        }
-                        userAndDeviceInfo.postValue(info)
-                    }
+            getUserProfileUseCase().collectLatest { result ->
+                if (result == null) return@collectLatest
+                currentUserName = result.name
+                val info = buildString {
+                    append(buildDeviceInfo())
+                    append("\nName: ${result.name ?: "-"}")
+                    append("\nSSO ID: ${result.ssoId}")
+                    result.phoneNumber?.let { append("\nPhone: $it") }
                 }
+                userAndDeviceInfo.postValue(info)
             }
         }
     }

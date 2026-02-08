@@ -5,16 +5,16 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowCollectionVideoBinding
-import ir.vidzy.app.model.SerialModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class CollectionListAdapter(
-    val itemWidth: Int, objects: MutableList<SerialModel>,
-    val onClick: (SerialModel) -> Unit,
+    val itemWidth: Int, objects: MutableList<VideoModel>,
+    val onClick: (VideoModel) -> Unit,
     val context: Context
 ) :
-    BaseRecyclerAdapter<SerialModel, CollectionListAdapter.SearchVideoViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoModel, CollectionListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
     lateinit var binding: RowCollectionVideoBinding
@@ -44,7 +44,7 @@ class CollectionListAdapter(
     inner class SearchVideoViewHolder(private val binding: RowCollectionVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(serial: SerialModel) {
+        fun bind(serial: VideoModel) {
             binding.collection = serial
             binding.executePendingBindings()
             binding.pictureHolder.layoutParams.width = itemWidth

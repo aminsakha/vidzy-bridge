@@ -7,15 +7,13 @@ import ir.tonyodev.fetch2.Fetch
 import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import javax.inject.Inject
 
 
 @HiltViewModel
 class DownloadVideoViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -62,16 +60,9 @@ class DownloadVideoViewModel @Inject constructor(
         }
     }
 
-    fun canDoDownloadActions(): Boolean {
-        notLoggedIn.value = !profileRepositoryUseCase.isLoggedIn()
-        if (notLoggedIn.value == true) return false
-        if (userHasPremium() == false) return false
-        return true
-    }
-
     fun userHasPremium(): Boolean? {
         hasPremiumService.value =
-            subscriptionRepositoryUseCase.getSubscriptionTimeEnds() - System.currentTimeMillis() > 0
+            getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() > 0
         return hasPremiumService.value
     }
 

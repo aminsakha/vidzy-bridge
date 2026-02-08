@@ -1,6 +1,6 @@
 package ir.vidzy.app.model
 
-import ir.vidzy.domain.model.PromotionType
+import ir.vidzy.domain.model.BannerType
 
 data class PromotionModel(
     val id: String,
@@ -8,5 +8,5 @@ data class PromotionModel(
     val description: String?,
     val link: String?,
     val hash: String,
-    val type: PromotionType
+    val type: BannerType
 )

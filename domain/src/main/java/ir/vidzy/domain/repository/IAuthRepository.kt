@@ -1,8 +1,6 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ConfirmOtpForParent
-import ir.vidzy.domain.model.User
 
 interface IAuthRepository {
 
@@ -13,7 +11,6 @@ interface IAuthRepository {
     suspend fun revokeToken(): Result<Unit>
     suspend fun loginUserWithManualRefreshToken(refreshToken: String): Result<String>
 
-
     /**
      * New login flow
      */
@@ -23,9 +20,7 @@ interface IAuthRepository {
     suspend fun confirmParentOtpCode(
         otpCode: String,
         phoneNumber: String
-    ): Result<ConfirmOtpForParent>
-
-    suspend fun getAuthorizedChildren(): Result<List<User>>
+    ): Result<Unit>
 
     suspend fun loginAuthorizedChild(
         childSSOId: Long,

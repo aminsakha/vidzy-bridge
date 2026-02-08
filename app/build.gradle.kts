@@ -179,7 +179,6 @@ extensions.configure<BaseAppModuleExtension>("android") {
 dependencies {
     implementation(project(":data"))
     implementation(project(":blurDialog"))
-    implementation(project(":shadowLayout"))
     implementation(project(":fetch2"))
     implementation(project(":vidzyProgress"))
     implementation(project(":vidzyDotsIndicator"))

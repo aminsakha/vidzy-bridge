@@ -58,9 +58,9 @@ fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
 
 /*fun Context.orientationInitialization(): Int {
     return if (isTablet(this)) {
-        ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        ProductInfo.SCREEN_ORIENTATION_LANDSCAPE
     } else {
-        ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        ProductInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 }*/
 

@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.FormattedTimeModel
 import ir.vidzy.app.model.PurchasedSubscriptionModel
 import ir.vidzy.app.model.UserModel
 import ir.vidzy.app.util.MusicManager
@@ -18,15 +19,17 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
+import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.general.GetSupportNumberUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,13 +45,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getSupportNumberUseCase: GetSupportNumberUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
+    private val getActiveSubscriptionUseCase: GetActiveSubscriptionUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
+    private val setMusicStateUseCase: SetMusicStateUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -60,7 +66,7 @@ class ProfileViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    val remainTimerModel: MutableLiveData<TimerModel> = MutableLiveData()
+    val remainTimerModel: MutableLiveData<FormattedTimeModel> = MutableLiveData()
     private val _subscriptionState =
         MutableLiveData<UiState<PurchasedSubscriptionModel>>(UiState.NotLoading)
     val subscriptionState: LiveData<UiState<PurchasedSubscriptionModel>> = _subscriptionState
@@ -73,6 +79,9 @@ class ProfileViewModel @Inject constructor(
         _childrenState.asStateFlow()
 
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
+
+    var userPhoneNumber: String = ""
+        private set
 
 
     private var deviceId: String? = null
@@ -93,7 +102,7 @@ class ProfileViewModel @Inject constructor(
         getFirebaseToken()
     }
 
-    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
+//    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
 
     fun getChildProfile() {
         // no need to update from remote because updated in home page
@@ -102,6 +111,7 @@ class ProfileViewModel @Inject constructor(
                 setPageState(ProfileState.NOT_LOGIN)
                 return@onEach
             }
+            userPhoneNumber = result.phoneNumber ?: ""
             loggedInChildProfile.value = result.toPresentation()
             handlePageStateBaseOnProfileData(result.toPresentation())
         }.launchIn(viewModelScope)
@@ -130,7 +140,7 @@ class ProfileViewModel @Inject constructor(
     // favourites
     fun getFavourites() {
         viewModelScope.launch {
-            when (val result = favouriteRepositoryUseCase.getFavourites(1, 3)) {
+            when (val result = getFavoritesUseCase(1, 3)) {
                 is Result.Success -> {
                     val list = result.data
                     Logger.d("favourites", "getFavourites size is : ${list.size} ")
@@ -154,7 +164,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
             when (val result =
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavoritesUseCase(
                     entityId,
                     postId
                 )
@@ -180,7 +190,7 @@ class ProfileViewModel @Inject constructor(
 
         loading.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = authRepositoryUseCase.revokeToken().also {
+            when (val result = logoutUseCase().also {
                 withContext(Dispatchers.Main) {
                     loading.value = false
                 }
@@ -232,7 +242,7 @@ class ProfileViewModel @Inject constructor(
     fun switchAuthorizedChild(ssoId: Long) {
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
-            when (val result = authRepositoryUseCase.switchAuthorizedChild(ssoId, deviceId)
+            when (val result = switchAuthorizedChildUseCase(ssoId, deviceId)
                 .also { setPageState(ProfileState.NOT_LOADING) }) {
                 is Result.Success -> {
                     getChildProfile()
@@ -266,11 +276,11 @@ class ProfileViewModel @Inject constructor(
         if (isMute.value == false) {
             muteBackgroundMusic()
             isMute.value = true
-            baseRepositoryUseCase.setMusicState(true)
+            setMusicStateUseCase(true)
         } else {
             unMuteBackgroundMusic()
             isMute.value = false
-            baseRepositoryUseCase.setMusicState(false)
+            setMusicStateUseCase(false)
         }
     }
 
@@ -280,7 +290,7 @@ class ProfileViewModel @Inject constructor(
     fun initializeBackgroundMusicState(context: Context?) {
         context?.let {
             initializeMediaPlayer(it)
-            isMute.value = baseRepositoryUseCase.readMusicState()
+            isMute.value = readMusicStateUseCase()
             if (isMute.value!!)
                 muteBackgroundMusic()
             else
@@ -310,7 +320,7 @@ class ProfileViewModel @Inject constructor(
      */
 
     fun updateActiveSubscriptionStatus() {
-        subscriptionRepositoryUseCase.getActiveSubscriptionOfUser(needUpdate = true)
+        getActiveSubscriptionUseCase(needUpdate = true)
             .onEach { result ->
                 when (result) {
                     is Result.Success -> {
@@ -325,7 +335,7 @@ class ProfileViewModel @Inject constructor(
             }.launchIn(viewModelScope)
     }
 
-    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
+    fun getSupportNumber() = getSupportNumberUseCase()
 
     /**
      * Timer calculator
@@ -337,14 +347,14 @@ class ProfileViewModel @Inject constructor(
         subscriptionTimerJob =viewModelScope.launch {
             var remaining = seconds
             while (remaining >= 0) {
-                Logger.d("TimerModel", "TimerModel is : $remaining")
+                Logger.d("FormattedTimeModel", "FormattedTimeModel is : $remaining")
                 val day = TimeUnit.SECONDS.toDays(remaining).toInt()
                 val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
                 val minute =
                     TimeUnit.SECONDS.toMinutes(remaining) - TimeUnit.SECONDS.toHours(remaining) * 60
                 val second =
                     TimeUnit.SECONDS.toSeconds(remaining) - TimeUnit.SECONDS.toMinutes(remaining) * 60
-                remainTimerModel.value = TimerModel(day, hours, minute, second)
+                remainTimerModel.value = FormattedTimeModel(day, hours, minute, second)
 
                 delay(1000)
                 remaining--
@@ -376,18 +386,5 @@ class ProfileViewModel @Inject constructor(
     fun childSwitchedSuccessfulEvent() {
         eventManager.childSwitchedSuccessful()
     }
-
-
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
-    }
-
 
 }

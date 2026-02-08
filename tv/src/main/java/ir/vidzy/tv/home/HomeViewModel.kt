@@ -4,11 +4,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.HomeGroup
 import ir.vidzy.domain.model.HomeProductType
-import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
-import ir.vidzy.domain.usecase.VideoRepositoryUseCase
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.component.model.toSliderModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
@@ -29,14 +29,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val characterRepositoryUseCase: CharacterRepositoryUseCase,
+    private val getHomeDataUseCase: GetHomeDataUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+    private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
 ) : BaseViewModel<HomeViewModel.State, HomeViewModel.Event>(State()) {
 
     data class State(
         val searchText: String = "",
-        val videosListState: UiState<List<HomeGroup>> = UiState.NotLoaded,
+        val videosListState: UiState<List<HomeSection>> = UiState.NotLoaded,
         val videoList: UiState<List<HomeGroupModel>> = UiState.NotLoaded,
         val banners: ImmutableList<BannerSliderModel> = persistentListOf(),
         var pageNumber: Int = 1,
@@ -97,7 +97,7 @@ class HomeViewModel @Inject constructor(
     private fun getHomeData() {
         loadResult(
             state = currentState.videosListState,
-            call = { videoRepositoryUseCase.getHomeData(page = 1) },
+            call = { getHomeDataUseCase(page = 1) },
             result = {
                 setState { copy(videosListState = it) }
 
@@ -122,7 +122,7 @@ class HomeViewModel @Inject constructor(
 
         loadResult(
             state = UiState.NotLoaded,
-            call = { characterRepositoryUseCase(1, 50) },
+            call = { getCollectionCharacterUseCase(1, 50) },
             result = {
                 it.onData { characters ->
                     val updatedList = addCharactersToVideoList(videoList, characters)
@@ -176,7 +176,7 @@ class HomeViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                subscriptionRepositoryUseCase.updateSubscriptionStatus()
+                updateSubscriptionStatusUseCase()
             },
             result = {
                 it.onData { data ->

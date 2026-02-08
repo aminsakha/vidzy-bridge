@@ -1,163 +1,151 @@
 package ir.vidzy.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import ir.vidzy.data.source.VideoDataSource
+import ir.vidzy.data.datasource.paging.GetAllFilmPagingDataSource
+import ir.vidzy.data.datasource.paging.GetRelatedVideosPagingDataSource
+import ir.vidzy.data.datasource.paging.GetVideoListByTagPagingDataSource
+import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
+import ir.vidzy.data.extension.requireLogin
+import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ActivityInfo
-import ir.vidzy.domain.model.FilmBanner
-import ir.vidzy.domain.model.HomeGroup
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.HomeSection
+import ir.vidzy.domain.model.ProductInfo
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.IVideoRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
-class VideoRepository @Inject constructor(private val videoDataSource: VideoDataSource) :
-    IVideoRepository {
+class VideoRepository @Inject constructor(
+    private val videoRemoteDataSource: VideoRemoteDataSource,
+    private val preferences: VidzyPreferences
+) : IVideoRepository {
 
-    override fun getToken(): String? {
-        return videoDataSource.getToken()
-    }
+    override suspend fun getVideo(videoId: Long): Result<Video> =
+        videoRemoteDataSource.getVideo(videoId)
 
-    override suspend fun refreshToken(): Result<String> {
-        return videoDataSource.refreshToken()
-    }
-
-
-    override suspend fun getVideo(videoId: Long): Result<Video> {
-        return videoDataSource.getVideo(videoId)
-    }
-
-    override suspend fun getNextVideo(videoId: Long): Result<Video> {
-        return videoDataSource.getNextVideo(videoId)
-    }
+    override suspend fun getNextVideo(videoId: Long): Result<Video> =
+        videoRemoteDataSource.getNextVideo(videoId)
 
     override suspend fun createPlayEvent(entityId: Long, postId: Long) {
-        videoDataSource.createPlayedEvent(entityId, postId)
+        videoRemoteDataSource.createPlayedEvent(entityId, postId)
     }
 
-
-    override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> {
-        return videoDataSource.getRelatedVideos(videoId, page)
-    }
+    override suspend fun getRelatedVideos(videoId: Long, page: Int): Result<List<Video>> =
+        videoRemoteDataSource.getRelatedVideos(videoId, page)
 
     override fun getRelatedVideosPaging(videoId: Long, pageSize: Int): Flow<PagingData<Video>> =
-        videoDataSource.getRelatedVideosPaging(videoId, pageSize).flow
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = {
+                GetRelatedVideosPagingDataSource(videoRemoteDataSource, videoId)
+            }
+        ).flow
 
-    override suspend fun searchForVideo(page: Int, videoName: String): Result<List<Video>> {
-        return videoDataSource.searchForVideo(page, videoName)
-    }
-
-    override fun searchForVideoPaging(pageSize: Int, name: String): Flow<PagingData<Video>> =
-        videoDataSource.searchForVideoPaging(pageSize, name).flow
-
-    override suspend fun searchFilm(page: Int, videoName: String): Result<List<Video>> {
-        return videoDataSource.searchFilm(page, videoName)
-    }
-
-    override suspend fun getHomeData(page: Int): Result<List<HomeGroup>> =
-        videoDataSource.getHomePageData(page)
-
-    override fun getAllowedEpisodeNumber(): String? {
-        return videoDataSource.getAllowedEpisodeNumber()
-    }
+    override suspend fun getHomeData(page: Int): Result<List<HomeSection>> =
+        videoRemoteDataSource.getHomePageData(page)
 
     override suspend fun downloadRequest(
         entityId: Long,
         marketType: String
-    ): Result<Boolean> {
-        return videoDataSource.downloadRequest(entityId, marketType)
-    }
+    ): Result<Boolean> =
+        requireLogin(preferences::userNotLoggedIn) {
+            videoRemoteDataSource.downloadRequest(entityId, marketType)
+        }
 
     override suspend fun publishDownloadEvent(entityId: Long) {
-        videoDataSource.publishDownloadEvent(entityId)
+        videoRemoteDataSource.publishDownloadEvent(entityId)
     }
 
-    override suspend fun getFilmsBanners(): Result<List<FilmBanner>> {
-        return videoDataSource.getFilmsBanners()
-    }
+    override suspend fun getFilmsBanners(): Result<List<Banner>> =
+        videoRemoteDataSource.getFilmsBanners()
 
     override suspend fun getAllFilms(
         filmName: String,
         page: Int,
         pageSize: Int
-    ): Result<List<Video>> {
-        return videoDataSource.getAllFilms(filmName, page, pageSize)
-    }
+    ): Result<List<Video>> =
+        videoRemoteDataSource.getAllFilms(filmName, page, pageSize)
 
     override fun getAllFilmsPaging(pageSize: Int): Flow<PagingData<Video>> =
-        videoDataSource.getAllFilmsPaging(pageSize).flow
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { GetAllFilmPagingDataSource(videoRemoteDataSource) }
+        ).flow
 
-    override fun getAllowedWatchTimeFilm(): String? {
-        return videoDataSource.getAllowedWatchTimeFilm()
-    }
+    override fun getAllowedWatchTimeFilm(): String? = preferences.allowedWatchTimeFilm
 
-    override fun getFilmWatchTimeInterval(): Long {
-        return videoDataSource.getFilmWatchTimeInterval()
-    }
+    override fun getFilmWatchTimeInterval(): Long =
+        preferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend
 
     override suspend fun registerVideoForStream(
         videoId: Long,
         flavor: String
-    ): Result<Stream> {
-        return videoDataSource.registerVideoForStream(videoId, flavor)
-    }
+    ): Result<Stream> =
+        requireLogin(preferences::userNotLoggedIn) {
+            videoRemoteDataSource.registerVideoForStream(
+                videoId = videoId,
+                flavor = flavor,
+                defaultQuality = preferences.defaultVideoQuality,
+                userToken = preferences.userToken
+            )
+        }
 
-    override suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> {
-        return videoDataSource.userCanWatch(entityId,flavor)
-    }
-
+    override suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean> =
+        requireLogin(preferences::userNotLoggedIn) {
+            videoRemoteDataSource.userCanWatch(entityId, flavor)
+        }
 
     override suspend fun saveWatchTime(
         entityId: Long,
         watchTime: Long,
         marketType: String
-    ): Result<Boolean> {
-        return videoDataSource.saveWatchTime(entityId, watchTime, marketType)
-    }
+    ): Result<Boolean> = videoRemoteDataSource.saveWatchTime(entityId, watchTime, marketType)
 
+    override suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo> =
+        videoRemoteDataSource.getUserActivityInfo(entityId)
 
-    override suspend fun getUserActivityInfo(entityId: Long): Result<ActivityInfo> {
-        return videoDataSource.getUserActivityInfo(entityId)
-    }
+    override suspend fun likeProductToggleAction(postId: Long, isLiked: Boolean): Result<Unit> =
+        requireLogin(preferences::userNotLoggedIn) {
+            videoRemoteDataSource.likeProductToggleAction(postId, isLiked)
+        }
 
-    override suspend fun dislikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.dislikeProduct(postId)
-    }
-
-    override suspend fun likeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.likeProduct(postId)
-    }
-
-    override suspend fun removeLikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.removeLikeProduct(postId)
-    }
-
-    override suspend fun removeDislikeProduct(
-        postId: Long
-    ): Result<Unit> {
-        return videoDataSource.removeDislikeProduct(postId)
-    }
+    override suspend fun dislikeProductToggleAction(
+        postId: Long,
+        isDisliked: Boolean
+    ): Result<Unit> =
+        requireLogin(preferences::userNotLoggedIn) {
+            videoRemoteDataSource.dislikeProductToggleAction(postId, isDisliked)
+        }
 
     override suspend fun getVideoListByTag(
         tags: List<String>,
         page: Int,
         pageSize: Int
-    ): Result<List<Video>> {
-        return videoDataSource.getVideoListByTag(tags, page, pageSize)
-    }
+    ): Result<List<Video>> = videoRemoteDataSource.getVideoListByTag(tags, page, pageSize)
 
     override fun getVideoListByTagPaging(
         tags: List<String>,
         pageSize: Int
     ): Flow<PagingData<Video>> =
-        videoDataSource.getVideoListByTagPaging(tags, pageSize).flow
-
+        Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = pageSize,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = { GetVideoListByTagPagingDataSource(videoRemoteDataSource, tags) }
+        ).flow
 
 }

@@ -28,8 +28,8 @@ import ir.vidzy.app.util.extension.loadGif
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.domain.model.PromotionType
 import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.model.BannerType
 
 
 class PromotionDialog : BaseDialog() {
@@ -105,10 +105,10 @@ class PromotionDialog : BaseDialog() {
         binding.btnClose.setVidzyClickListener { dismiss() }
 
         when (promotionModel?.type) {
-            PromotionType.IMAGE -> addImageViewAndLoadImage()
-            PromotionType.GIF -> addGifImageViewAndLoadGif()
-            PromotionType.VIDEO -> addExoPlayerAndLoadVideo()
-            PromotionType.LOTTIE -> addLottieViewAndLoadAnimation()
+            BannerType.IMAGE -> addImageViewAndLoadImage()
+            BannerType.GIF -> addGifImageViewAndLoadGif()
+            BannerType.VIDEO -> addExoPlayerAndLoadVideo()
+            BannerType.LOTTIE -> addLottieViewAndLoadAnimation()
             else -> {}
         }
     }

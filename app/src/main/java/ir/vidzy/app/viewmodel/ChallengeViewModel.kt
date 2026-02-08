@@ -14,15 +14,15 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.DisplayType
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
+import ir.vidzy.domain.model.ChallengeDisplayType
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
 import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
 import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -36,7 +36,7 @@ class ChallengeViewModel @Inject constructor(
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
     private val registerAnswerUseCase: RegisterAnswerUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val eventManager: EventManager
@@ -71,7 +71,7 @@ class ChallengeViewModel @Inject constructor(
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
-    private var displayType: DisplayType? = null
+    private var displayType: ChallengeDisplayType? = null
 
 
     /** Navigation */
@@ -280,7 +280,7 @@ class ChallengeViewModel @Inject constructor(
                     questionNum.value = 0
                     answers.clear()
 
-                    if (displayType == DisplayType.CARD)
+                    if (displayType == ChallengeDisplayType.CARD)
                         showChallengeQuestionsCard()
                     else
                         showChallengeQuestionsClassic()
@@ -393,7 +393,7 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            when (val result = authRepositoryUseCase.revokeToken()) {
+            when (val result = logoutUseCase()) {
                 is Result.Success -> userLoggedOut.value = true
 
                 is Result.Error -> handleError(result.error)

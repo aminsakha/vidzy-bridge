@@ -8,24 +8,30 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toHome
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.HomeGroupModel
+import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.usecase.*
-import ir.vidzy.domain.usecase.CharacterRepositoryUseCase
+import ir.vidzy.domain.model.SearchType
+import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val videoRepositoryUseCase: VideoRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val characterRepositoryUseCase: CharacterRepositoryUseCase,
+    private val getHomeDataUseCase: GetHomeDataUseCase,
+    private val searchVideoUseCase: SearchVideoUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+    private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
     private val eventManager: EventManager,
 ) : BaseViewModel() {
 
@@ -111,7 +117,7 @@ class HomeViewModel @Inject constructor(
         videoEmptyState.postValue(EmptyStateCause.None)
 
         viewModelScope.launch {
-            when (val response = videoRepositoryUseCase.getHomeData(1)) {
+            when (val response = getHomeDataUseCase(1)) {
                 is Result.Success -> {
                     if (response.data.isNotEmpty()) {
                         Logger.d(
@@ -124,7 +130,7 @@ class HomeViewModel @Inject constructor(
                         )
                         val videoList = response.data.map { it.toPresentation() }.toMutableList()
                         val characterListResult = async {
-                            characterRepositoryUseCase(1, 50)
+                            getCollectionCharacterUseCase(1, 50)
                         }.await()
                         when (characterListResult) {
                             is Result.Success -> {
@@ -210,7 +216,11 @@ class HomeViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                videoRepositoryUseCase.searchForVideo(page = pageNumSearch, keyword)
+                searchVideoUseCase(
+                    page = pageNumSearch,
+                    searchText = keyword,
+                    type = SearchType.Home
+                )
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY
@@ -248,7 +258,7 @@ class HomeViewModel @Inject constructor(
 
     fun updateActiveSubscriptionStatus() {
         viewModelScope.launch {
-            when (val result = subscriptionRepositoryUseCase.updateSubscriptionStatus()) {
+            when (val result = updateSubscriptionStatusUseCase()) {
                 is Result.Success -> {
                     result.data?.let {
                         hasPremiumService.value = result.data - System.currentTimeMillis() > 0

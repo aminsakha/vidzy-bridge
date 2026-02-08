@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.UpdateRepositoryUseCases
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.ResetCheckUpdateFlagUseCase
+import ir.vidzy.domain.usecase.general.SetAppParametersUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -14,9 +15,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
+    private val setAppParametersUseCase: SetAppParametersUseCase,
     private val eventManager: EventManager,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase
+    private val readMusicStateUseCase: ReadMusicStateUseCase
 ) : BaseViewModel() {
 
     var finishTimerJob: Job? = null
@@ -28,13 +30,13 @@ class SplashViewModel @Inject constructor(
 
     private fun setAppParameters(versionName: String, versionCode: Int) {
         viewModelScope.launch {
-            updateRepositoryUseCases.setAppParameters(versionName, versionCode)
+            setAppParametersUseCase(versionName, versionCode)
         }
     }
 
     fun resetUpdateCheckFlag() {
         viewModelScope.launch {
-            updateRepositoryUseCases.resetCheckUpdateFlag()
+            resetCheckUpdateFlagUseCase()
         }
     }
 
@@ -64,7 +66,7 @@ class SplashViewModel @Inject constructor(
     }
 
     fun isBackgroundMusicMuted(): Boolean {
-        return baseRepositoryUseCase.readMusicState()
+        return readMusicStateUseCase()
     }
 
 }

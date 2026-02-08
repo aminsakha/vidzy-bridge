@@ -226,7 +226,7 @@ class ChallengeAnswersAdapter(
 
             imgAnswer.apply {
                 bindImageUrl(
-                    imageUrl = item.config?.imageUrl,
+                    imageUrl = item.imageUrl,
                     cornerRadius = 0F
                 )
             }

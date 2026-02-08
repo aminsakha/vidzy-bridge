@@ -10,15 +10,18 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.TimerModel
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
-import ir.vidzy.domain.usecase.FavouriteRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
+import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
+import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
+import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.tv.coreUi.component.model.ProfileDetailModel
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toProfileDetailModel
@@ -26,6 +29,7 @@ import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
+import ir.vidzy.tv.coreUi.model.FormattedTimeModel
 import ir.vidzy.tv.coreUi.model.UserModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -45,23 +49,28 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase,
-    private val favouriteRepositoryUseCase: FavouriteRepositoryUseCase,
-    private val baseRepositoryUseCase: BaseRepositoryUseCase,
+    private val setMusicStateUseCase: SetMusicStateUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
 
     data class State(
         val loggedInChildProfile: UserModel? = null,
         val profileDetail: ProfileDetailModel? = null,
+        val phoneNumber: String = "",
         val favouritesVideos: ImmutableList<VideoItemModel> = persistentListOf(),
         val isMute: Boolean = false,
         val subscriptionTimeEnds: Long = 0,
-        val remainTimer: TimerModel? = null,
+        val remainTimer: FormattedTimeModel? = null,
         val purchasedSubscriptionName: String? = null,
         var authorizedChildrenList: ImmutableList<UserModel> = persistentListOf(),
         var authorizedChildrenState: UiState<List<User>> = UiState.NotLoaded,
@@ -71,7 +80,8 @@ class ProfileViewModel @Inject constructor(
         val showSelectChild: Boolean = false,
         val showLogoutDialog: Boolean = false,
         var deviceId: String? = null,
-        var removeFavouritesState: UiState<Unit> = UiState.NotLoaded
+        var removeFavouritesState: UiState<Unit> = UiState.NotLoaded,
+        val isLogoutState: Boolean = false
     )
 
     sealed interface Event {
@@ -95,19 +105,18 @@ class ProfileViewModel @Inject constructor(
         setState { copy(showLogoutDialog = false) }
     }
 
-    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
-
     fun getChildProfile() {
         // no need to update from remote because updated in home page
         getUserProfileUseCase().onEach { result ->
             if (result == null) {
-                handleError(Error.NotLoggedIn)
+                if (!currentState.isLogoutState) handleError(Error.NotLoggedIn)
                 return@onEach
             }
             setState {
                 copy(
                     loggedInChildProfile = result.toPresentation(),
-                    profileDetail = result.toProfileDetailModel()
+                    profileDetail = result.toProfileDetailModel(),
+                    phoneNumber = result.phoneNumber ?: ""
                 )
             }
             getAuthorizedChildren()
@@ -131,7 +140,7 @@ class ProfileViewModel @Inject constructor(
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                favouriteRepositoryUseCase.getFavourites(1, 50)
+                getFavoritesUseCase(1, 50)
             },
             result = {
                 it.onData { data ->
@@ -157,7 +166,7 @@ class ProfileViewModel @Inject constructor(
         loadResult(
             state = currentState.removeFavouritesState,
             call = {
-                favouriteRepositoryUseCase.removeFromFavourites(
+                removeFromFavoritesUseCase(
                     entityId,
                     postId
                 )
@@ -185,13 +194,14 @@ class ProfileViewModel @Inject constructor(
      * Log out
      */
     fun logout() {
+        hideLogoutDialog()
         loadNoResult(
-            call = { authRepositoryUseCase.revokeToken() },
+            call = { logoutUseCase() },
             result = { result ->
                 when (result) {
                     is Result.Success -> {
-                        hideLogoutDialog()
                         sendEvent(Event.UserLoggedOut)
+                        setState { copy(isLogoutState = true) }
                     }
 
                     is Result.Error -> {
@@ -239,7 +249,7 @@ class ProfileViewModel @Inject constructor(
     fun switchAuthorizedChild(ssoId: Long) {
         loadResult(
             state = currentState.switchAuthorizedChildState,
-            call = { authRepositoryUseCase.switchAuthorizedChild(ssoId, currentState.deviceId) },
+            call = { switchAuthorizedChildUseCase(ssoId, currentState.deviceId) },
             result = {
                 setState { copy(switchAuthorizedChildState = it) }
                 it.onData {
@@ -278,11 +288,11 @@ class ProfileViewModel @Inject constructor(
         if (!currentState.isMute) {
             muteBackgroundMusic()
             setState { copy(isMute = true) }
-            baseRepositoryUseCase.setMusicState(true)
+            setMusicStateUseCase(true)
         } else {
             unMuteBackgroundMusic()
             setState { copy(isMute = false) }
-            baseRepositoryUseCase.setMusicState(false)
+            setMusicStateUseCase(false)
         }
     }
 
@@ -292,7 +302,7 @@ class ProfileViewModel @Inject constructor(
     fun initializeBackgroundMusicState(context: Context?) {
         context?.let {
             initializeMediaPlayer(it)
-            setState { copy(isMute = baseRepositoryUseCase.readMusicState()) }
+            setState { copy(isMute = readMusicStateUseCase()) }
             if (currentState.isMute)
                 muteBackgroundMusic()
             else
@@ -325,7 +335,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             getLastActiveSubscriptionOfUserRemainedTime()
             getSubscriptionTimeEnds()
-            subscriptionRepositoryUseCase.updateSubscriptionStatus()
+            updateSubscriptionStatusUseCase()
             getSubscriptionTimeEnds()
         }
     }
@@ -333,7 +343,7 @@ class ProfileViewModel @Inject constructor(
     private fun getLastActiveSubscriptionOfUserRemainedTime() {
         loadResult(
             state = UiState.NotLoaded,
-            call = { subscriptionRepositoryUseCase.getActiveSubscriptionOfUserInfo() },
+            call = { getActiveSubscriptionOfUserInfoUseCase() },
             result = {
                 it.onData { data ->
                     calculateSubscriptionTimer(data.remained / 1000)
@@ -344,10 +354,8 @@ class ProfileViewModel @Inject constructor(
     }
 
     private fun getSubscriptionTimeEnds() {
-        setState { copy(subscriptionTimeEnds = subscriptionRepositoryUseCase.getSubscriptionTimeEnds()) }
+        setState { copy(subscriptionTimeEnds = getSubscriptionTimeEndsUseCase()) }
     }
-
-    fun getSupportNumber() = profileRepositoryUseCase.getSupportNumber()
 
     /**
      * Timer calculator
@@ -359,7 +367,7 @@ class ProfileViewModel @Inject constructor(
             TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
         val second =
             TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        setState { copy(remainTimer = TimerModel(day, hours, minute, second)) }
+        setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
     }
 
     fun decreaseRemainingTimer() {
@@ -384,18 +392,6 @@ class ProfileViewModel @Inject constructor(
 
     fun clickOnMenuProfileEvent() {
         eventManager.clickOnMenuProfileEvent()
-    }
-
-
-    /**
-     * setting
-     */
-    fun settingIconIsClicked(): Boolean {
-        return profileRepositoryUseCase.settingIconIsClicked()
-    }
-
-    fun setSettingIconIsClicked() {
-        profileRepositoryUseCase.setSettingIconIsClicked()
     }
 
     private fun handleError(error: Error) {

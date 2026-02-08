@@ -4,7 +4,7 @@ data class Challenge(
     val entityId: Long,
     val name: String?,
     val termsAndConditions: String?,
-    val targetProducts: List<TargetProduct>,
+    val challengeVideos: List<ChallengeVideo>,
     val fromDateTime: Long,
     val toDateTime: Long,
     val winnersPageUrl: String?,
@@ -12,16 +12,5 @@ data class Challenge(
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
     val prize: String?,
-    val displayType: DisplayType
+    val displayType: ChallengeDisplayType
 )
-
-data class TargetProduct(
-    val entityId: String,
-    val name: String?,
-    val imageHash: String?
-)
-
-
-enum class DisplayType {
-    CLASSIC, CARD
-}

@@ -1,7 +1,7 @@
 package ir.vidzy.tv.appInfo.aboutUs
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AboutUsViewModel @Inject constructor(
-    private val baseRepositoryUseCase: BaseRepositoryUseCase
+    private val getAboutUsUseCase: GetAboutUsUseCase
 ) : BaseViewModel<AboutUsViewModel.State, AboutUsViewModel.Event>(State()) {
 
     data class State(
@@ -30,7 +30,7 @@ class AboutUsViewModel @Inject constructor(
     private fun getAboutUsText() {
         loadResult(
             state = currentState.aboutUsState,
-            call = { baseRepositoryUseCase.getAboutUsText() },
+            call = { getAboutUsUseCase() },
             result = {
                 setState { copy(aboutUsState = it) }
                 it.onData { data ->

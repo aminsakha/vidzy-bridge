@@ -109,7 +109,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
             data?.let { question ->
                 txtQuestionTitle.text = question.title
-                question.config?.imageUrl?.let { imageHash ->
+                question.imageUrl?.let { imageHash ->
                     imgQuestion.apply {
                         bindImageUrl(
                             imageUrl = imageHash,
@@ -156,7 +156,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         with(binding) {
             val emptyData = listOf(
                 FormOptionModel(
-                    0L, "", singleChallengeQuestions!!.value!!.type, 0, null
+                    0L, "", singleChallengeQuestions!!.value!!.type, null
                 )
             )
 

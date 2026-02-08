@@ -1,7 +1,7 @@
 package ir.vidzy.data.model.body
 
-import ir.vidzy.domain.model.ChallengeAnswer
-import ir.vidzy.domain.model.ChallengeAnswerItem
+import ir.vidzy.domain.model.ChallengeQuestionAnswer
+import ir.vidzy.domain.model.ChallengeSubmission
 
 data class ChallengeAnswersBodyDto(
     val challengeEntityId: Long,
@@ -13,12 +13,13 @@ data class ChallengeAnswersItemBodyDto(
     val answer: String
 )
 
-internal fun ChallengeAnswer.toBody(): ChallengeAnswersBodyDto = ChallengeAnswersBodyDto(
+internal fun ChallengeSubmission.toBody(): ChallengeAnswersBodyDto = ChallengeAnswersBodyDto(
     challengeEntityId = challengeEntityId,
     answers = answers.map { it.toBody() }
 )
 
-internal fun ChallengeAnswerItem.toBody(): ChallengeAnswersItemBodyDto = ChallengeAnswersItemBodyDto(
+internal fun ChallengeQuestionAnswer.toBody(): ChallengeAnswersItemBodyDto =
+    ChallengeAnswersItemBodyDto(
     questionId = questionId,
     answer = answer
 )
