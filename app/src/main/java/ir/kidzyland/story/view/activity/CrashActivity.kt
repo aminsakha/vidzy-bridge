@@ -46,7 +46,7 @@ class CrashActivity : BaseActivity() {
     }
 
     private fun showDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.exception_catch_detail),
             onPositive = {

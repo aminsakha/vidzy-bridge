@@ -25,8 +25,6 @@ include(
     ":app",
     ":slider",
     ":PagingRecyclerView",
-    ":fetch2",
-    ":fetch2core",
     ":storyProgress",
     ":audiowaveform"
 )

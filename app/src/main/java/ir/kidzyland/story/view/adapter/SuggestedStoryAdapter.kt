@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSuggestedStoryBinding
-import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 

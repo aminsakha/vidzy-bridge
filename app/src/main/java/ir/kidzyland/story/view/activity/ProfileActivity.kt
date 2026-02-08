@@ -1,3 +1,5 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.kidzyland.story.view.activity
 
 import android.content.Context
@@ -6,37 +8,30 @@ import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.annotation.OptIn
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
 import androidx.lifecycle.asLiveData
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
-import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
-import ir.kidzyland.story.view.adapter.ProfileGridFavListAdapter
-import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.util.downloader.DownloadMetadata
+import ir.kidzyland.story.util.downloader.getProgressPercent
+import ir.kidzyland.story.view.adapter.*
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.UiState
-import ir.kidzyland.story.view.utils.extension.fade
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadAvatar
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.toEditable
+import ir.kidzyland.story.view.utils.*
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.ProfileViewModel
@@ -52,11 +47,18 @@ class ProfileActivity : BaseActivity() {
     companion object {
         const val EXTRA_PROFILE_LISTS_CHANGED = "extra_profile_lists_changed"
         const val EXTRA_CHANGED_SECTION = "extra_changed_section"
+        const val EXTRA_SCROLL_TO_DOWNLOADS = "extra_scroll_to_downloads"
         const val SECTION_DOWNLOADS = "downloads"
         const val SECTION_FAVOURITES = "favourites"
 
-        fun showProfile(context: Context) {
-            context.startActivity(Intent(context, ProfileActivity::class.java))
+        fun showProfile(context: Context, scrollToDownloads: Boolean = false) {
+            val intent = Intent(context, ProfileActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                if (scrollToDownloads) {
+                    putExtra(EXTRA_SCROLL_TO_DOWNLOADS, true)
+                }
+            }
+            context.startActivity(intent)
         }
     }
 
@@ -68,6 +70,7 @@ class ProfileActivity : BaseActivity() {
 
     private lateinit var downloadsLauncher: ActivityResultLauncher<Intent>
     private lateinit var favouritesLauncher: ActivityResultLauncher<Intent>
+    private var shouldScrollToDownloads = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,6 +80,13 @@ class ProfileActivity : BaseActivity() {
         initLaunchers()
         initViews()
         initObservers()
+        handleScrollToDownloadsIfNeeded()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleScrollToDownloadsIfNeeded()
     }
 
     private fun initLaunchers() {
@@ -157,7 +167,7 @@ class ProfileActivity : BaseActivity() {
     }
 
     private fun showConfirmLogoutDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.dialog_logout_message),
             onPositive = {
@@ -293,12 +303,14 @@ class ProfileActivity : BaseActivity() {
             when (state) {
                 is UiState.Data<*> -> {
                     state.getDataOrNull()?.let { handleFavouritesData(it.toMutableList()) }
+                    maybeScrollToDownloads()
                 }
 
                 is UiState.Error -> {
                     hideLoadingDialog()
                     handleFavouritesErrorView()
                     state.getErrorEventOrNull()?.showToast(this)
+                    maybeScrollToDownloads()
                 }
 
                 UiState.Loading -> {
@@ -313,6 +325,7 @@ class ProfileActivity : BaseActivity() {
                         binding.mainRoot.show()
                     }
                     hideLoadingDialog()
+                    maybeScrollToDownloads()
                 }
             }
         }
@@ -327,6 +340,7 @@ class ProfileActivity : BaseActivity() {
                     binding.mainRoot.show()
                     hideLoadingDialog()
                     state.getDataOrNull()?.let { handleDownloadsData(it.toMutableList()) }
+                    maybeScrollToDownloads()
                 }
 
                 is UiState.Error -> {
@@ -362,12 +376,33 @@ class ProfileActivity : BaseActivity() {
 
     }
 
+    private fun handleScrollToDownloadsIfNeeded() {
+        shouldScrollToDownloads = intent.getBooleanExtra(EXTRA_SCROLL_TO_DOWNLOADS, false)
+        if (!shouldScrollToDownloads) return
+        intent.putExtra(EXTRA_SCROLL_TO_DOWNLOADS, false)
+        maybeScrollToDownloads()
+    }
+
+    private fun maybeScrollToDownloads() {
+        if (!shouldScrollToDownloads) return
+        val scrollView = binding.root
+        scrollView.post {
+            if (!shouldScrollToDownloads) return@post
+            if (!scrollView.canScrollVertically(1)) return@post
+            val targetTop = binding.downloadsIcon.top
+            if (targetTop <= 0) return@post
+            scrollView.smoothScrollTo(0, targetTop)
+            shouldScrollToDownloads = false
+        }
+    }
+
     override fun onResume() {
         super.onResume()
 
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
+        viewModel.refreshDownloadedStories()
     }
 
     /**
@@ -459,7 +494,7 @@ class ProfileActivity : BaseActivity() {
         }
 
     private fun showSwitchAccountDialog(ssoId: Long, childName: String) {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.profile_activity_switch_confirm, childName),
             onNegative = {},
@@ -594,19 +629,21 @@ class ProfileActivity : BaseActivity() {
         (binding.favouritesRecyclerView.adapter as? ProfileGridFavListAdapter)?.allItems?.isNotEmpty() == true
 
     private fun hasDownloadsData(): Boolean =
-        (binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.getStories()?.isNotEmpty() == true
+        (binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.getStories()
+            ?.isNotEmpty() == true
 
 
     /**
      * download
      */
 
+    @OptIn(UnstableApi::class)
     private fun handleDownloadingStory(download: Download) {
         var position: Int? = null
         val downloadAdapter =
-            binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter?:return
-        val entityId =
-            download.extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong()
+            binding.downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter ?: return
+        val metadata = DownloadMetadata.fromRequestData(download.request.data) ?: return
+        val entityId = metadata.entityId
         for (i in 0 until downloadAdapter.getStories().size) {
             if (downloadAdapter.getStories()[i].entityId == entityId) {
                 position = i
@@ -614,7 +651,8 @@ class ProfileActivity : BaseActivity() {
         }
 
         position?.let {
-            updateRecyclerAdapter(it, download.progress)
+            val percent = download.getProgressPercent() ?: return@let
+            updateRecyclerAdapter(it, percent)
         }
     }
 
@@ -632,7 +670,7 @@ class ProfileActivity : BaseActivity() {
         story: StoryUiModel,
         onDeleteConfirmed: () -> Unit = { viewModel.deleteDownloadedStory(story) }
     ) {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this@ProfileActivity,
             message = resources.getString(R.string.delete_story),
             onPositive = {
@@ -658,6 +696,10 @@ class ProfileActivity : BaseActivity() {
             return@with
         }
 
+        noDownloadsImageView.gone()
+        downloadsRecyclerView.show()
+        downloadsRecyclerView.unFade()
+
         // Show/hide "more downloads" indicator based on item count
         if (stories.size < rowItemCount) {
             moreDownloadsGroup.gone()
@@ -669,28 +711,30 @@ class ProfileActivity : BaseActivity() {
             initDownloadsRecyclerView()
         }
 
-        downloadsRecyclerView.adapter?.let {
-            (it as ProfileDownloadedStoriesAdapter).replaceItems(stories)
-        } ?: run {
-            downloadsRecyclerView.adapter =
-                ProfileDownloadedStoriesAdapter(
-                    objects = stories, onClick = { story ->
-                        StoryDetailsActivity.showStory(
-                            this@ProfileActivity,
-                            story,
-                            storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
-                            submitted = story.submitted
-                        )
-                    }, onDeleteClicked = { story ->
-                        showDeleteConfirmationDialog(story)
-                    },
-                    onPauseDownloadClicked = { story ->
-                        pauseDownloadingStory(story)
-                    },
-                    onResumeDownloadClicked = { story ->
-                        resumePausedStory(story)
-                    }, totalSlots = rowItemCount
-                )
+        crossFadeDownloadsList {
+            downloadsRecyclerView.adapter?.let {
+                (it as ProfileDownloadedStoriesAdapter).replaceItems(stories)
+            } ?: run {
+                downloadsRecyclerView.adapter =
+                    ProfileDownloadedStoriesAdapter(
+                        objects = stories, onClick = { story ->
+                            StoryDetailsActivity.showStory(
+                                this@ProfileActivity,
+                                story,
+                                storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
+                                submitted = story.submitted
+                            )
+                        }, onDeleteClicked = { story ->
+                            showDeleteConfirmationDialog(story)
+                        },
+                        onPauseDownloadClicked = { story ->
+                            pauseDownloadingStory(story)
+                        },
+                        onResumeDownloadClicked = { story ->
+                            resumePausedStory(story)
+                        }, totalSlots = rowItemCount
+                    )
+            }
         }
 
     }
@@ -705,21 +749,42 @@ class ProfileActivity : BaseActivity() {
         downloadsRecyclerView.setHasFixedSize(true)
     }
 
+    private fun crossFadeDownloadsList(updateAction: () -> Unit) {
+        val list = binding.downloadsRecyclerView
+        list.animate().cancel()
+        list.animate()
+            .alpha(0f)
+            .setDuration(120)
+            .withEndAction {
+                updateAction()
+                maybeScrollToDownloads()
+                list.animate()
+                    .alpha(1f)
+                    .setDuration(120)
+                    .start()
+            }
+            .start()
+    }
+
     private fun showEmptyDownloadsState() = with(binding) {
         moreDownloadsIcon.gone()
         moreDownloadsTextView.gone()
-        downloadsRecyclerView.fade()
+        (downloadsRecyclerView.adapter as? ProfileDownloadedStoriesAdapter)?.replaceItems(
+            emptyList()
+        )
+        downloadsRecyclerView.gone()
+        downloadsRecyclerView.unFade()
         noDownloadsImageView.show()
     }
 
     private fun resumePausedStory(storyModel: StoryUiModel) {
         Toaster.message(this, R.string.single_download_is_started)
-        DownloadForegroundService.resumePausedStory(this, storyModel)
+        viewModel.resumeDownload(storyModel)
 
     }
 
     private fun pauseDownloadingStory(storyModel: StoryUiModel) {
-        DownloadForegroundService.pauseDownloadingStory(this, storyModel)
+        viewModel.pauseDownload(storyModel)
     }
 
 }

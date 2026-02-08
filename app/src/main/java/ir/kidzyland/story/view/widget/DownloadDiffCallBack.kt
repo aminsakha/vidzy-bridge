@@ -1,7 +1,7 @@
 package ir.kidzyland.story.view.widget
 
 import androidx.recyclerview.widget.DiffUtil
-import ir.kidzyland.story.model.StoryUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
 
 class DownloadDiffCallBack(
     private val oldStoryList: List<StoryUiModel>,

@@ -254,7 +254,7 @@ class HomeActivity : BaseActivity() {
             ProfileActivity.showProfile(this@HomeActivity)
         else
             showLoginActivity(
-                true,
+                showToast = false,
                 notLoginText = getString(R.string.error_not_login_profile)
             )
     }

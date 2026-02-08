@@ -1,14 +1,15 @@
-package ir.kidzyland.story.model
+package ir.kidzyland.story.model.story
 
 import android.content.Context
 import android.os.Parcelable
-import com.tonyodev.fetch2.Download
-import com.tonyodev.fetch2.Status
-import ir.kidzyland.domain.models.story.DownloadState
-import ir.kidzyland.domain.models.story.SearchedStoryState
-import ir.kidzyland.domain.models.story.Story
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.offline.Download
+import ir.kidzyland.domain.models.story.*
 import ir.kidzyland.story.R
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.util.downloader.DownloadMetadata
+import ir.kidzyland.story.util.downloader.getEntityId
 import kotlinx.android.parcel.Parcelize
 
 @Parcelize
@@ -102,22 +103,24 @@ internal fun SearchedStoryState.toPresentation(): SearchedStoryStateModel {
     return SearchedStoryStateModel(first, second.toPresentation())
 }
 
-internal fun Download.toPresentation(): StoryUiModel {
-    val extras = this.extras
-    val state = when (this.status) {
-        Status.DOWNLOADING, Status.QUEUED -> {
+
+@OptIn(UnstableApi::class)
+internal fun Download.toStoryModel(): StoryUiModel {
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
+    val state = when (this.state) {
+        Download.STATE_DOWNLOADING, Download.STATE_QUEUED, Download.STATE_RESTARTING -> {
             DownloadState.IS_DOWNLOADING
         }
 
-        Status.COMPLETED -> {
+        Download.STATE_COMPLETED -> {
             DownloadState.DOWNLOAD_COMPLETED
         }
 
-        Status.PAUSED -> {
+        Download.STATE_STOPPED -> {
             DownloadState.IS_PAUSED
         }
 
-        Status.FAILED -> {
+        Download.STATE_FAILED -> {
             DownloadState.HAS_ERROR
         }
 
@@ -126,9 +129,12 @@ internal fun Download.toPresentation(): StoryUiModel {
         }
     }
 
+    val totalSize =
+        if (this.contentLength == C.LENGTH_UNSET.toLong()) 0L else this.contentLength
+
     return StoryUiModel(
         id = 0L,
-        entityId = extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
+        entityId = metadata?.entityId ?: getEntityId(),
         postId = null,
         imagesGallery = listOf(),
         imagesGalleryTimes = listOf(),
@@ -136,10 +142,10 @@ internal fun Download.toPresentation(): StoryUiModel {
         tags = listOf(),
         timelineId = null,
         hasSubscription = false,
-        audioFile = extras.getString(DownloadForegroundService.STORY_HASH, ""),
+        audioFile = metadata?.audioHash ?: "",
         audioTitle = null,
         collectionPersianName = null,
-        coverImage = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
+        coverImage = metadata?.thumbnail ?: "",
         displayMode = null,
         englishName = null,
         narrators = null,
@@ -149,8 +155,8 @@ internal fun Download.toPresentation(): StoryUiModel {
         translator = null,
         illustrator = null,
         soundDesigner = null,
-        persianName = tag,
-        previewImage = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
+        persianName = metadata?.title,
+        previewImage = metadata?.thumbnail ?: "",
         price = null,
         studio = null,
         summaryFile = null,
@@ -159,19 +165,19 @@ internal fun Download.toPresentation(): StoryUiModel {
         durationTime = null,
         category = null,
         episode = null,
-        size = total,
-        downloadLink = url,
-        downloadedBytes = downloaded,
+        size = totalSize,
+        downloadLink = request.uri.toString(),
+        downloadedBytes = bytesDownloaded,
         downloadState = state,
         nightMode = false,
         isRated = false,
-        submitted = false,
+        submitted = metadata?.submitted ?: false,
         rate = 0f,
         rateCount = 0,
-        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt()
+        downloadId = null
     )
-
 }
+
 
 
 internal fun Story.toPresentation(): StoryUiModel {

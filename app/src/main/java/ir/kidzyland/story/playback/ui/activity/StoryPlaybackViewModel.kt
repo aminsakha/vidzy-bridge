@@ -5,24 +5,21 @@ import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.Result.Success
-import ir.kidzyland.domain.usecases.story.GetHLSUrlUsecase
-import ir.kidzyland.domain.usecases.story.GetSlidingSecondsUsecase
-import ir.kidzyland.domain.usecases.story.GetStoryUsecase
-import ir.kidzyland.domain.usecases.story.GetSuggestedStoriesUsecase
-import ir.kidzyland.domain.usecases.story.RateStoryUsecase
+import ir.kidzyland.domain.usecases.story.*
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.StoryUiModel
-import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.calculateSpendTime
+import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.io.File
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
@@ -35,6 +32,7 @@ class StoryPlaybackViewModel @Inject constructor(
     private val getSuggestedStoriesUsecase: GetSuggestedStoriesUsecase,
     private val getSlidingSecondsUsecase: GetSlidingSecondsUsecase,
     private val rateStoryUsecase: RateStoryUsecase,
+    private val downloadController: DownloadController,
     private var eventManager: EventManager,
 ) : BaseViewModel() {
     var storyEntityId = NOT_SET
@@ -73,6 +71,7 @@ class StoryPlaybackViewModel @Inject constructor(
     val showRatingDialog: LiveData<Boolean> = _showRatingDialog
 
     private var hlsLinkLoadingStartTime: Long = 0
+    private var isPlaybackFromDownloadedContent: Boolean = false
 
     private var rateDialogHasBeenShown = false
 
@@ -84,14 +83,18 @@ class StoryPlaybackViewModel @Inject constructor(
 
     private fun loadRequiredData(storyModel: StoryUiModel) =
         viewModelScope.launch {
-            val file =
-                storyModel.audioFile?.let { audioHash -> File(context.filesDir, audioHash) }
-            if (file?.exists() == true) {
-                _audioFilePath.value = file.absolutePath
-                loadStorySuggestions()
-            } else {
-                loadHlsLink(storyEntityId)
+            val isDownloaded = downloadController.isDownloadCompleted(storyModel.entityId)
+            if (isDownloaded) {
+                isPlaybackFromDownloadedContent = true
+                val audioHash = storyModel.audioFile
+                if (!audioHash.isNullOrBlank()) {
+                    _audioFilePath.value = RuntimeConfig.env.fileBaseUrl + audioHash
+                    loadStorySuggestions()
+                    return@launch
+                }
             }
+            isPlaybackFromDownloadedContent = false
+            loadHlsLink(storyEntityId)
         }
 
     fun changePlaybackState(state: StoryPlaybackState) {
@@ -160,6 +163,9 @@ class StoryPlaybackViewModel @Inject constructor(
             }
 
             is Result.Error -> {
+                if (isPlaybackFromDownloadedContent && result.error is Error.Internet) {
+                    return@launch
+                }
                 handleError(result.error)
             }
         }

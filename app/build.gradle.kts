@@ -121,7 +121,6 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":slider"))
     implementation(project(":PagingRecyclerView"))
-    implementation(project(":fetch2"))
     implementation(project(":storyProgress"))
     implementation(project(":audiowaveform"))
 

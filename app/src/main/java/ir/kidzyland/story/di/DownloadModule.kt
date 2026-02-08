@@ -1,15 +1,13 @@
 package ir.kidzyland.story.di
 
-import dagger.Binds
-import dagger.Module
-import dagger.Provides
+import dagger.*
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.repositories.DownloadRepository
 import ir.kidzyland.data.source.remote.DownloadRemoteDataSource
 import ir.kidzyland.domain.repositories.IDownloadRepository
-import ir.kidzyland.domain.usecases.download.DownloadRepositoryUseCase
+import ir.kidzyland.domain.usecases.download.DownloadUseCase
 
 
 @Module
@@ -27,8 +25,8 @@ class DownloadModule {
     @Provides
     fun provideDownloadRepositoryUseCase(
         downloadRepository: DownloadRepository
-    ): DownloadRepositoryUseCase =
-        DownloadRepositoryUseCase(downloadRepository)
+    ): DownloadUseCase =
+        DownloadUseCase(downloadRepository)
 
     @Provides
     fun provideDownloadRemoteDataSource(

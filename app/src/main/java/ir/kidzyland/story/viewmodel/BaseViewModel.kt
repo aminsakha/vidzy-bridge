@@ -49,10 +49,6 @@ open class BaseViewModel() : ViewModel() {
         } ?: kotlin.run { return true }
     }
 
-    fun closeActivity() {
-        closeActivity.value = true
-    }
-
     fun handleError(error: Error) {
         stopLoading()
         when (error) {

@@ -8,12 +8,8 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
-import ir.kidzyland.story.model.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.view.utils.extension.*
 
 class GridDownloadedStoriesAdapter(
     val objects: MutableList<StoryUiModel>,

@@ -1,49 +1,36 @@
 package ir.kidzyland.story.viewmodel
 
 import android.text.TextUtils
+import androidx.annotation.OptIn
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.util.UnstableApi
 import com.google.firebase.messaging.FirebaseMessaging
-import com.tonyodev.fetch2.Download
-import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchListener
-import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
-import ir.kidzyland.domain.usecases.favorite.GetFavoritesUseCases
-import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
-import ir.kidzyland.domain.usecases.profile.LogOutUseCase
-import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
+import ir.kidzyland.domain.usecases.favorite.*
+import ir.kidzyland.domain.usecases.profile.*
 import ir.kidzyland.story.R
-
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.StoryUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
-import ir.kidzyland.story.model.toPresentation
+import ir.kidzyland.story.model.story.*
+import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@UnstableApi
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val logOutUseCase: LogOutUseCase,
@@ -55,9 +42,9 @@ class ProfileViewModel @Inject constructor(
     private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val fetch: Fetch,
+    private val downloadController: DownloadController,
     private val eventManager: EventManager
-) : BaseViewModel(), FetchListener {
+) : BaseViewModel() {
 
     private val TAG = "ProfileViewModel"
 
@@ -105,7 +92,8 @@ class ProfileViewModel @Inject constructor(
     val downloadsState: StateFlow<UiState<List<StoryUiModel>>> =
         _downloadsState.asStateFlow()
 
-    val downloadingStory: MutableLiveData<Download> = MutableLiveData()
+    val downloadingStory: MutableLiveData<androidx.media3.exoplayer.offline.Download> =
+        MutableLiveData()
 
 
     val pageState: MutableLiveData<ProfileState> = MutableLiveData()
@@ -120,8 +108,7 @@ class ProfileViewModel @Inject constructor(
         emptyNameError.value = false
 
         getFirebaseToken()
-
-        fetch.addListener(this)
+        observeDownloads()
     }
 
     fun getUserPhoneNumber() = profile?.phoneNumber
@@ -332,10 +319,9 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _downloadsState.value = UiState.Loading
             try {
-                fetch.getDownloads { downloads ->
-                    _downloadsState.value = UiState.Data(downloads.map { it.toPresentation() })
-                    _downloadsState.value = UiState.NotLoading
-                }
+                val downloads = downloadController.loadDownloads()
+                _downloadsState.value = UiState.Data(downloads.map { it.toStoryModel() })
+                _downloadsState.value = UiState.NotLoading
             } catch (exception: Exception) {
                 AppLog.e("$TAG -> getDownloadedStories failed: ${exception.message}")
                 _downloadsState.value = UiState.Error(Error.Unknown)
@@ -345,11 +331,16 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun deleteDownloadedStory(story: StoryUiModel) {
-        val downloadId = story.downloadId ?: return
         deleteDownloadedStoryEvent(story.entityId, story.englishName ?: "")
-        fetch.remove(downloadId)
-        fetch.delete(downloadId)
-        getDownloadedStories()
+        downloadController.removeDownload(story.entityId)
+    }
+
+    fun pauseDownload(story: StoryUiModel) {
+        downloadController.pauseDownload(story.entityId)
+    }
+
+    fun resumeDownload(story: StoryUiModel) {
+        downloadController.resumeDownload(story.entityId)
     }
 
 
@@ -410,86 +401,26 @@ class ProfileViewModel @Inject constructor(
     }
 
 
-    /**
-     * fetch callbacks
-     */
-    override fun onAdded(download: Download) {
-        AppLog.d("${TAG} =>> onAdded")
-    }
+    @OptIn(UnstableApi::class)
+    private fun observeDownloads() {
+        viewModelScope.launch {
+            downloadController.downloads.collect { downloads ->
+                _downloadsState.value = UiState.Data(downloads.map { it.toStoryModel() })
+                _downloadsState.value = UiState.NotLoading
+                downloads.firstOrNull { it.state == androidx.media3.exoplayer.offline.Download.STATE_DOWNLOADING }
+                    ?.let { downloadingStory.value = it }
+            }
+        }
 
-    override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        AppLog.d("${TAG} =>> onQueued")
-    }
-
-    override fun onWaitingNetwork(download: Download) {
-        AppLog.d("${TAG} =>> onWaitingNetwork")
-    }
-
-    override fun onCompleted(download: Download) {
-        AppLog.d("${TAG} =>> onCompleted")
-        getDownloadedStories()
-    }
-
-    override fun onError(
-        download: Download,
-        error: com.tonyodev.fetch2.Error,
-        throwable: Throwable?
-    ) {
-        AppLog.d("${TAG} =>> onError")
-        _downloadsState.value = UiState.Error(Error.Unknown)
-        _downloadsState.value = UiState.NotLoading
-    }
-
-    override fun onDownloadBlockUpdated(
-        download: Download,
-        downloadBlock: DownloadBlock,
-        totalBlocks: Int
-    ) {
-        AppLog.d("${TAG} =>> onDownloadBlockUpdated")
-    }
-
-    override fun onStarted(
-        download: Download,
-        downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int
-    ) {
-        AppLog.d("${TAG} =>> onStarted")
-        getDownloadedStories()
-    }
-
-    override fun onProgress(
-        download: Download,
-        etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long
-    ) {
-        AppLog.d("${TAG} =>> onProgress")
-        downloadingStory.value = download
-    }
-
-    override fun onPaused(download: Download) {
-        AppLog.d("${TAG} =>> onPaused")
-        getDownloadedStories()
-    }
-
-    override fun onResumed(download: Download) {
-        AppLog.d("${TAG} =>> onResumed")
-    }
-
-    override fun onCancelled(download: Download) {
-        AppLog.d("${TAG} =>> onCancelled")
-    }
-
-    override fun onRemoved(download: Download) {
-        AppLog.d("${TAG} =>> onRemoved")
-    }
-
-    override fun onDeleted(download: Download) {
-        AppLog.d("${TAG} =>> onDeleted")
+        viewModelScope.launch {
+            downloadController.downloadUpdates.collect { download ->
+                downloadingStory.value = download
+            }
+        }
     }
 
 
     override fun onCleared() {
-        fetch.removeListener(this)
         super.onCleared()
     }
 }
