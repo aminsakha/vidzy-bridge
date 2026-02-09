@@ -10,7 +10,9 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/margin_padding_normal">
+        android:paddingTop="@dimen/margin_padding_normal"
+        android:paddingBottom="@dimen/margin_padding_xxNormal"
+        android:paddingHorizontal="@dimen/margin_padding_normal">
 
         <View
             android:id="@+id/alreadyParticipatedView"

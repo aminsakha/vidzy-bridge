@@ -469,6 +469,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
 
         binding.registerAgainButton.setVidzyClickListener {
+            if (!viewModel.isVideoModelInitialized) {
+                Log.w("PlayVideoActivity", "videoModel not initialized: registerAgainButton click")
+                return@setVidzyClickListener
+            }
             viewModel.apply {
                 registerVideo(videoModel.entityId)
             }
@@ -573,7 +577,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 Log.d("javad", "videoHash is null   :  ")
 
 
-            viewModel.apply { setVideo(videoModel) }
+            viewModel.apply { setVideo(video) }
 
         }
     }
@@ -744,6 +748,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
+            if (!viewModel.isVideoModelInitialized) {
+                Log.w("PlayVideoActivity", "videoModel not initialized: onActivityResult")
+                return
+            }
             setVideo(viewModel.videoModel)
         }
     }
@@ -759,6 +767,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         when (error.errorCode) {
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> {
+                if (!viewModel.isVideoModelInitialized) {
+                    Log.w("PlayVideoActivity", "videoModel not initialized: onPlayerError BAD_HTTP_STATUS")
+                    return
+                }
                 currentPosition = videoPlayer?.currentPosition
                 viewModel.apply {
                     viewModel.registerVideo(videoModel.entityId, true)
@@ -825,6 +837,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
             Player.STATE_ENDED -> {
                 videoPlayer?.pause()
+                if (!viewModel.isVideoModelInitialized) {
+                    Log.w(
+                        "PlayVideoActivity",
+                        "videoModel not initialized: onPlaybackStateChanged STATE_ENDED"
+                    )
+                    return
+                }
                 viewModel.getNextVideo(
                     this
                 )
