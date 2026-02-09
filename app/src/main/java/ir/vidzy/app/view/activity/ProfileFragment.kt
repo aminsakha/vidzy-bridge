@@ -52,7 +52,7 @@ class ProfileFragment : BaseFragment() {
 
     var zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
-    private lateinit var userSwitched: () -> Unit
+    private var userSwitched: (() -> Unit)? = null
 
 
     override fun onCreateView(
@@ -267,7 +267,7 @@ class ProfileFragment : BaseFragment() {
         viewModel.userSwitched.observe(viewLifecycleOwner) {
             if (it) {
                 handleUserSwitchedChild()
-                userSwitched()
+                userSwitched?.invoke()
             }
         }
 
