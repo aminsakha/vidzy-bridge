@@ -3,15 +3,13 @@ package ir.kidzyland.story.viewmodel
 import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import androidx.paging.map
+import androidx.paging.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
+import ir.kidzyland.domain.usecases.story.GetSearchedStoriesUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.SearchedStoryStateModel
+import ir.kidzyland.story.model.story.SearchedStoryStateModel
+import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -20,7 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val getSearchedStoriesUseCase: GetSearchedStoriesUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -71,7 +69,7 @@ class SearchViewModel @Inject constructor(
         viewModelScope.launch {
 
             viewModelScope.launch {
-                storyRepositoryUseCase.getSearchedStories(storyName = searchKeyword)
+                getSearchedStoriesUseCase(storyName = searchKeyword)
                     .cachedIn(viewModelScope)
                     .collectLatest { pagingData ->
 

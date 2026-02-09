@@ -7,15 +7,15 @@ import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BaseDiffCallback
 import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowFavItemBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridFavListAdapter(
     recyclerView: RecyclerView,
-    val onClick: (StoryModel) -> Unit,
-    val onUnFavClick: (StoryModel) -> Unit,
-) : BasePagingAdapter<StoryModel, GridFavListAdapter.FavListViewHolder>(
+    val onClick: (StoryUiModel) -> Unit,
+    val onUnFavClick: (StoryUiModel) -> Unit,
+) : BasePagingAdapter<StoryUiModel, GridFavListAdapter.FavListViewHolder>(
     BaseDiffCallback(
         { oldItem, newItem -> oldItem.entityId == newItem.entityId },
         { oldItem, newItem -> oldItem == newItem }
@@ -40,7 +40,7 @@ class GridFavListAdapter(
     inner class FavListViewHolder(private val binding: RowFavItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(story: StoryModel) {
+        fun bind(story: StoryUiModel) {
             binding.story = story
             binding.executePendingBindings()
 

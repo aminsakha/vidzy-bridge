@@ -5,15 +5,15 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSuggestedStoryBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class SuggestedStoryAdapter(
-    objects: MutableList<StoryModel>,
-    val onClick: (StoryModel) -> Unit,
+    objects: MutableList<StoryUiModel>,
+    val onClick: (StoryUiModel) -> Unit,
 ) :
-    BaseRecyclerAdapter<StoryModel, SuggestedStoryAdapter.ListStoryViewHolder>(objects) {
+    BaseRecyclerAdapter<StoryUiModel, SuggestedStoryAdapter.ListStoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -33,7 +33,7 @@ class SuggestedStoryAdapter(
     inner class ListStoryViewHolder(private val binding: RowSuggestedStoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(story: StoryModel) {
+        fun bind(story: StoryUiModel) {
             binding.story = story
             binding.executePendingBindings()
 

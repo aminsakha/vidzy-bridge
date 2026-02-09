@@ -4,24 +4,20 @@ import android.os.Build
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.view.utils.extension.*
 
 class ProfileDownloadedStoriesAdapter(
-    objects: MutableList<StoryModel>,
-    val onClick: (StoryModel) -> Unit,
-    val onDeleteClicked: (StoryModel) -> Unit,
-    val onPauseDownloadClicked: (StoryModel) -> Unit,
-    val onResumeDownloadClicked: (StoryModel) -> Unit,
+    objects: MutableList<StoryUiModel>,
+    val onClick: (StoryUiModel) -> Unit,
+    val onDeleteClicked: (StoryUiModel) -> Unit,
+    val onPauseDownloadClicked: (StoryUiModel) -> Unit,
+    val onResumeDownloadClicked: (StoryUiModel) -> Unit,
     val totalSlots: Int
-) : BaseRecyclerAdapter<StoryModel, ProfileDownloadedStoriesAdapter.DownloadListViewHolder>(objects) {
+) : BaseRecyclerAdapter<StoryUiModel, ProfileDownloadedStoriesAdapter.DownloadListViewHolder>(objects) {
 
     private val REAL_ITEM_VIEW_TYPE = 1
     private val EMPTY_ITEM_VIEW_TYPE = 0
@@ -55,7 +51,7 @@ class ProfileDownloadedStoriesAdapter(
         }
     }
 
-    fun replaceItems(newStories: List<StoryModel>) {
+    fun replaceItems(newStories: List<StoryUiModel>) {
         clear()
         addAll(newStories)
     }
@@ -63,7 +59,7 @@ class ProfileDownloadedStoriesAdapter(
     inner class DownloadListViewHolder(private val binding: RowGridDownloadCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bindStory(story: StoryModel) = with(binding) {
+        fun bindStory(story: StoryUiModel) = with(binding) {
             this.story = story
             executePendingBindings()
 
@@ -109,7 +105,7 @@ class ProfileDownloadedStoriesAdapter(
             }
         }
 
-        private fun updateProgress(story: StoryModel) {
+        private fun updateProgress(story: StoryUiModel) {
             val totalSize = story.size ?: return
             if (totalSize == 0L) return
 

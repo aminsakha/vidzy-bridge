@@ -9,25 +9,26 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.ProfileRepositoryUseCase
 import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.RemindNextChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
 import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.ChallengeAnswerItemModel
-import ir.kidzyland.story.model.ChallengeAnswerModel
-import ir.kidzyland.story.model.ChallengeModel
-import ir.kidzyland.story.model.ChallengeQuestionModel
-import ir.kidzyland.story.model.FileReadState
-import ir.kidzyland.story.model.QuestionOptionModel
-import ir.kidzyland.story.model.toDomain
+import ir.kidzyland.story.model.FileReadStateUiModel
+import ir.kidzyland.story.model.challenge.ChallengeAnswerItemUiModel
+import ir.kidzyland.story.model.challenge.ChallengeAnswerUiModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
+import ir.kidzyland.story.model.challenge.ChallengeUiModel
+import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
+import ir.kidzyland.story.model.challenge.toDomain
+import ir.kidzyland.story.model.challenge.toPresentation
+import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
@@ -48,13 +49,13 @@ class ChallengeViewModel @Inject constructor(
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
     private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
     private val submitAnswerUseCase: SubmitAnswerUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val logOutUseCase: LogOutUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
     private val recorderManager: AudioRecorderManager
-): BaseViewModel() {
+) : BaseViewModel() {
 
     enum class ChallengeState {
         CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS, CHALLENGE_FILE
@@ -68,9 +69,9 @@ class ChallengeViewModel @Inject constructor(
 
     private var answers: MutableMap<Long, List<String>> = mutableMapOf()
     val selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData(emptySet())
-    val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
-    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
-    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionUiModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
     val isChallengeListEmpty: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -98,13 +99,13 @@ class ChallengeViewModel @Inject constructor(
     private var playTimerJob: Job? = null
 
     //upload file
-    var fileReadState: MutableLiveData<FileReadState> = MutableLiveData()
+    var fileReadState: MutableLiveData<FileReadStateUiModel> = MutableLiveData()
 
     fun getRecorderManager() = recorderManager
 
     fun getSingleChallengeId() = singleChallengeQuestions.value?.id
 
-    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.config?.maxFileSize?.times(
+    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.maxFileSize?.times(
         1024
     )) ?: (15 * 1024 * 1024).toLong()
 
@@ -177,28 +178,28 @@ class ChallengeViewModel @Inject constructor(
 
 
     /** Read file state*/
-    private fun setReadFileState(state: FileReadState) {
+    private fun setReadFileState(state: FileReadStateUiModel) {
         fileReadState.value = state
     }
 
     fun onFileReadCanceled() {
-        setReadFileState(FileReadState.Canceled)
+        setReadFileState(FileReadStateUiModel.Canceled)
     }
 
     fun onFileReadStart() {
-        setReadFileState(FileReadState.Start)
+        setReadFileState(FileReadStateUiModel.Start)
     }
 
     fun onFileReadError(message: String) {
-        setReadFileState(FileReadState.Error(message))
+        setReadFileState(FileReadStateUiModel.Error(message))
     }
 
     fun onFileReadCompleted(data: ByteArray) {
-        setReadFileState(FileReadState.Completed(data))
+        setReadFileState(FileReadStateUiModel.Completed(data))
     }
 
     fun onFileReadProgress(percent: Int, bytesRead: Long, totalSize: Long) {
-        setReadFileState(FileReadState.Progress(percent, bytesRead, totalSize))
+        setReadFileState(FileReadStateUiModel.Progress(percent, bytesRead, totalSize))
     }
 
     /** Set data*/
@@ -211,13 +212,13 @@ class ChallengeViewModel @Inject constructor(
         answerFile = audio
     }
 
-    private fun updateChallengeState(challenge: ChallengeModel) {
+    private fun updateChallengeState(challenge: ChallengeUiModel) {
         challengeDetail.value = challenge
         challengeId = challenge.entityId
         toolbarName.value = challenge.name.orEmpty()
     }
 
-    private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
+    private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
         if (challenge.expired) {
             showChallengeSummery()
             stopLoading()
@@ -320,6 +321,7 @@ class ChallengeViewModel @Inject constructor(
                     isChildLoginRequired.value = false
                     getChallengeQuestions()
                 }
+
                 data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
                     true
             }
@@ -358,7 +360,7 @@ class ChallengeViewModel @Inject constructor(
                     challengeQuestions.value = data
                     singleChallengeQuestions.value = data.firstOrNull()
 
-                    if (singleChallengeQuestions.value?.type == QuestionOptionModel.File) {
+                    if (singleChallengeQuestions.value?.type == QuestionOptionUiModel.File) {
                         onFileReadCanceled()
                         showChallengeFileQuestion()
                     } else {
@@ -422,14 +424,14 @@ class ChallengeViewModel @Inject constructor(
 
             val answerItems = answers.flatMap { (questionId, answerList) ->
                 answerList.map { answer ->
-                    ChallengeAnswerItemModel(
+                    ChallengeAnswerItemUiModel(
                         questionId = questionId,
                         answer = answer
                     )
                 }
             }
 
-            val answerData = ChallengeAnswerModel(
+            val answerData = ChallengeAnswerUiModel(
                 challengeEntityId = challengeId,
                 answers = answerItems
             ).toDomain()
@@ -500,7 +502,7 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            when (val result = profileRepositoryUseCase.logout()) {
+            when (val result = logOutUseCase()) {
                 is Result.Success -> userLoggedOut.value = true
 
                 is Result.Error -> handleError(result.error)

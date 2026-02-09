@@ -23,13 +23,8 @@ include(
     ":domain",
     ":data",
     ":app",
-    ":keyboardvisibility",
     ":slider",
-    ":connectivitymanager",
-    ":blurDialog",
     ":PagingRecyclerView",
-    ":fetch2",
-    ":fetch2core",
     ":storyProgress",
     ":audiowaveform"
 )

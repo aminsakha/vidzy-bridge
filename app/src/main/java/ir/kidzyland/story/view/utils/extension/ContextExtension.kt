@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.app.Service
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.util.DisplayMetrics
 import android.widget.Toast
@@ -57,18 +56,6 @@ fun Activity.getDeviceSizeCategory(): DeviceSize {
     }
 }
 
-
-/**
- * foreground service
- */
-
-fun Context.startDownloadService(intent: Intent) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        startForegroundService(intent)
-    } else {
-        startService(intent)
-    }
-}
 
 fun Context.isMyServiceRunning(serviceClass: Class<out Service>) = try {
     (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)

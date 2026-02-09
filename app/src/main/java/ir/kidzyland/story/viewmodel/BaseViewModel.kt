@@ -3,7 +3,9 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import ir.kidzyland.domain.base.Error
-import ir.kidzyland.story.model.NightMode
+import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.base.Result.Success
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.ThemeHelper
@@ -47,10 +49,6 @@ open class BaseViewModel() : ViewModel() {
         } ?: kotlin.run { return true }
     }
 
-    fun closeActivity() {
-        closeActivity.value = true
-    }
-
     fun handleError(error: Error) {
         stopLoading()
         when (error) {
@@ -74,8 +72,33 @@ open class BaseViewModel() : ViewModel() {
 
     fun isNightMode() = isNightMode.value == true
 
-    fun changeNighMode(nightMode: NightMode) {
+    fun changeNighMode(nightMode: NightModeUiModel) {
         themeHelper.changeNightMode(nightMode)
         isNightMode.value = themeHelper.isNightMode
+    }
+
+    fun <DomainModel : Any> Result<DomainModel>?.loadResult(
+        isLoading:((Boolean)-> Unit)={},
+        isErrorHandled: ((Result.Error) -> Boolean) = { false },
+        handleRetry: (showRetry: Boolean) -> Unit = {},
+        onSuccess: (Success<DomainModel>) -> Unit
+    ) {
+        handleRetry(false)
+        isLoading(true)
+        startLoading()
+        when (val result = this@loadResult ?: Result.Error(error = Error.Unknown)) {
+            is Success<DomainModel> -> {
+                onSuccess(result)
+            }
+
+            is Result.Error -> {
+                handleRetry(true)
+                if (isErrorHandled(result).not()) {
+                    handleError(error = result.error)
+                }
+            }
+        }
+        stopLoading()
+        isLoading(false)
     }
 }

@@ -19,27 +19,15 @@ import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
-import ir.kidzyland.story.model.StoryModel
+import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.sharePost
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.start
-import ir.kidzyland.story.view.utils.extension.stop
-import ir.kidzyland.story.view.utils.extension.toErrorEvent
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.URLEncoder
 
 @AndroidEntryPoint
@@ -57,7 +45,7 @@ class StoryDetailsActivity : BaseActivity() {
 
         fun showStory(
             context: Context,
-            story: StoryModel,
+            story: StoryUiModel,
             storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
         ) {
@@ -96,6 +84,12 @@ class StoryDetailsActivity : BaseActivity() {
         handleIntent()
         initView()
         initObservers()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent()
     }
 
     override fun onResume() {
@@ -168,7 +162,7 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.notLoggedIn.observe(this) {
             if (it)
                 showLoginActivity(
-                    true,
+                    showToast = true,
                     notLoginText = getString(R.string.error_not_login_open_story)
                 )
         }
@@ -208,9 +202,22 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
-                binding.loading.start()
-            } else {
                 binding.loading.stop()
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+        viewModel.navigateToProfile.observe(this) { shouldNavigate ->
+            if (shouldNavigate == true) {
+                binding.root.postDelayed({
+                    ProfileActivity.showProfile(
+                        this@StoryDetailsActivity,
+                        scrollToDownloads = true
+                    )
+                    viewModel.onNavigateToProfileHandled()
+                }, 200)
             }
         }
 
@@ -282,7 +289,7 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-    private fun initStoryView(story: StoryModel) = with(binding) {
+    private fun initStoryView(story: StoryUiModel) = with(binding) {
 
         //play story title
         lifecycleScope.launch(Dispatchers.IO) {
@@ -323,13 +330,13 @@ class StoryDetailsActivity : BaseActivity() {
     private fun handleClickOnStartDownload() {
         viewModel.getStoryModel()?.let {
             Toaster.message(this, R.string.single_download_is_started)
-            DownloadForegroundService.startDownloadStory(this, storyModel = it)
+            viewModel.startDownload()
         }
     }
 
 
     private fun showDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this@StoryDetailsActivity,
             message = getString(R.string.want_to_download_story),
             onPositive = {
@@ -342,15 +349,14 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun showContinueDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.single_activity_is_downloading_description),
             onPositive = {
-                viewModel.getStoryModel()
-                    ?.let {
-                        Toaster.message(this, R.string.single_download_is_started)
-                        DownloadForegroundService.resumePausedStory(this, it)
-                    }
+                viewModel.getStoryModel()?.let {
+                    Toaster.message(this, R.string.single_download_is_started)
+                    viewModel.resumeDownload()
+                }
             },
             onNegative = {
             },
@@ -360,12 +366,13 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun showStopDownloadConfirmationDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.single_activity_is_paused_description),
             onPositive = {
-                viewModel.getStoryModel()
-                    ?.let { DownloadForegroundService.pauseDownloadingStory(this, it) }
+                viewModel.getStoryModel()?.let {
+                    viewModel.pauseDownload()
+                }
             },
             onNegative = {
 
@@ -471,7 +478,9 @@ class StoryDetailsActivity : BaseActivity() {
     private fun handleIntent() {
         intent?.extras?.apply {
             if (containsKey(EXTRA_STORY)) {
-                viewModel.story.value = intent.extras?.getParcelable(EXTRA_STORY)
+                intent.extras?.getParcelable<StoryUiModel>(EXTRA_STORY)?.let { story ->
+                    viewModel.setStoryModel(story)
+                }
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
                 viewModel.getOneStory(viewModel.storyId!!)

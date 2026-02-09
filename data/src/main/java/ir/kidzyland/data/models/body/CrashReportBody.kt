@@ -8,5 +8,4 @@ data class CrashReportBody(
     val deviceModel: String? = "unknown",
     val deviceBrand: String? = "unknown",
     val messageType: String = "crash"
-) {
-}
+)

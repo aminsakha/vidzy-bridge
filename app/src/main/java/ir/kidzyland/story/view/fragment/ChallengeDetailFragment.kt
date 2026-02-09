@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeDetailBinding
-import ir.kidzyland.story.model.ChallengeModel
+import ir.kidzyland.story.model.challenge.ChallengeUiModel
 import ir.kidzyland.story.view.utils.extension.currentTimeMillis
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCorners
@@ -22,14 +22,14 @@ class ChallengeDetailFragment : BaseFragment() {
     override fun fragmentTag(): String = "ChallengeDetailFragment"
 
     private lateinit var binding: FragmentChallengeDetailBinding
-    private var challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
+    private var challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
     private var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData()
     private var onStartClick: (() -> Unit)? = null
     private var onLastChallengeWinnerClick: ((String) -> Unit)? = null
     private var onOpenStoryClick: ((Long) -> Unit)? = null
 
     fun setValue(
-        challengeDetail: MutableLiveData<ChallengeModel>,
+        challengeDetail: MutableLiveData<ChallengeUiModel>,
         hasUserParticipated: MutableLiveData<Boolean>,
         onStartClick: () -> Unit,
         onLastChallengeWinnerClick: (String) -> Unit,
@@ -67,7 +67,7 @@ class ChallengeDetailFragment : BaseFragment() {
         }
     }
 
-    private fun initView(data: ChallengeModel) = with(binding) {
+    private fun initView(data: ChallengeUiModel) = with(binding) {
 
         txtChallengePrize.text = data.prize
         txtConditions.text = data.termsAndConditions

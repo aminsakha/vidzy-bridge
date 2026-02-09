@@ -8,11 +8,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.*
+import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
+import ir.kidzyland.domain.usecases.base_info.CheckForUpdateUseCase
+import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
+import ir.kidzyland.domain.usecases.profile.*
+import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
+import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.mappers.toPresentation
 import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
 import kotlinx.coroutines.*
@@ -22,22 +29,27 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
-    private val profileRepositoryUseCase: ProfileRepositoryUseCase,
+    private val getBannersUseCase: GetBannersUseCase,
+    private val getAllStoryCategoriesUseCase: GetAllStoryCategoriesUseCase,
+    private val isMusicMuteUseCase: IsMusicMuteUseCase,
+    private val setMusicMuteUseCasaUseCase: SetMusicMuteUseCasa,
+    private val logOutUseCase: LogOutUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val updateRepositoryUseCases: UpdateRepositoryUseCases,
+    private val checkForUpdateUseCase: CheckForUpdateUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val favouriteRepositoryUseCases: FavouriteRepositoryUseCases,
+    private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
+    private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val eventManager: EventManager,
 ) :
     BaseViewModel() {
 
-    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
-    var updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
-    val categories: MutableLiveData<List<TagTreeModel>> = MutableLiveData()
-    private val _categories: MutableList<TagTreeModel> = mutableListOf()
+    var updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
+    val categories: MutableLiveData<List<CategoryUiModel>> = MutableLiveData()
+    private val _categories: MutableList<CategoryUiModel> = mutableListOf()
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -48,8 +60,8 @@ class HomeViewModel @Inject constructor(
     val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
 
 
-    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    val sliders: MutableLiveData<List<BannerModel>> = MutableLiveData()
+    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
+    val sliders: MutableLiveData<List<BannerUiModel>> = MutableLiveData()
 
     fun isSlidersLoaded() = sliders.value != null
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
@@ -63,7 +75,7 @@ class HomeViewModel @Inject constructor(
         notLoggedIn.value = !isUserLoggedIn()
     }
 
-    fun isUserLoggedIn() = profileRepositoryUseCase.isLoggedIn()
+    fun isUserLoggedIn() = isUserLoggedInUseCase()
 
     private fun updateProfile() {
         viewModelScope.launch {
@@ -75,7 +87,7 @@ class HomeViewModel @Inject constructor(
     }
 
     suspend fun getSliders() {
-        when (val result = storyRepositoryUseCase.getBanners()) {
+        when (val result = getBannersUseCase()) {
             is Result.Success -> {
                 sliders.value = if (result.data.isEmpty()) {
                     mutableListOf()
@@ -91,7 +103,7 @@ class HomeViewModel @Inject constructor(
     }
 
     suspend fun getCategories() {
-        when (val result = storyRepositoryUseCase.getAllStoryDynamicTagTree()) {
+        when (val result = getAllStoryCategoriesUseCase()) {
             is Result.Success -> {
                 if (result.data.isNotEmpty()) {
                     val items = result.data.map { it.toPresentation() }
@@ -109,9 +121,9 @@ class HomeViewModel @Inject constructor(
 
     private fun handleHomeError(error: Error) {
         val cause = when (error) {
-            is Error.NotFound -> EmptyStateCause.Data
-            is Error.Internet -> EmptyStateCause.Internet
-            else -> EmptyStateCause.Server
+            is Error.NotFound -> EmptyStateCauseUiModel.Data
+            is Error.Internet -> EmptyStateCauseUiModel.Internet
+            else -> EmptyStateCauseUiModel.Server
         }
 
         homeDataEmptyStateCause.postValue(cause)
@@ -139,7 +151,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun getSelectedSlider(position: Int): BannerModel? {
+    fun getSelectedSlider(position: Int): BannerUiModel? {
         sliders.value?.let {
             return it[position]
         }
@@ -211,7 +223,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun resetNightMode() {
-        profileRepositoryUseCase.setNightMode(NightMode.AUTO.name)
+        setNightModeUseCase(NightModeUiModel.AUTO.name)
     }
 
     /**
@@ -221,7 +233,7 @@ class HomeViewModel @Inject constructor(
 
     fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = updateRepositoryUseCases.checkForUpdate(BuildConfig.VERSION_CODE)) {
+            when (val result = checkForUpdateUseCase(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
                     updateReady.value = result.data.toPresentation()
                 }
@@ -238,9 +250,9 @@ class HomeViewModel @Inject constructor(
     fun logout() {
         loading.value = true
         viewModelScope.launch {
-            when (val result = profileRepositoryUseCase.logout()) {
+            when (val result = logOutUseCase()) {
                 is Result.Success -> {
-                    favouriteRepositoryUseCases.deleteAllFav()
+                    deleteAllFavoritesUseCase()
                     resetNightMode()
                     userLoggedOut.value = true
                 }
@@ -274,11 +286,10 @@ class HomeViewModel @Inject constructor(
 
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
-        profileRepositoryUseCase.setMusicMute(mute)
+        setMusicMuteUseCasaUseCase(mute)
     }
 
-    fun isMusicMute(): Boolean =
-        profileRepositoryUseCase.isMusicMute()
+    fun isMusicMute(): Boolean = isMusicMuteUseCase()
 
     fun sendScreenViewEvent(activityName: String) {
         eventManager.sendScreenViewEvent(activityName)
@@ -296,7 +307,7 @@ class HomeViewModel @Inject constructor(
         eventManager.userChangedNightMode(mode)
     }
 
-    fun makeTagTreeModelFromUri(uri: String): TagTreeModel? {
+    fun makeTagTreeModelFromUri(uri: String): CategoryUiModel? {
         val parts = uri.split("?")
         val categoryId = parts[0].toUri().lastPathSegment?.toLongOrNull()
 
@@ -305,8 +316,8 @@ class HomeViewModel @Inject constructor(
 
             val title = queryParams[0].split("=").getOrNull(1)
             val imageHash = queryParams[1].split("=").getOrNull(1)
-            return TagTreeModel(
-                tagTreeCode = categoryId ?: 0,
+            return CategoryUiModel(
+                id = categoryId ?: 0,
                 categoryTitle = title,
                 imageHash = imageHash,
             )

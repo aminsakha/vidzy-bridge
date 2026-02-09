@@ -2,11 +2,10 @@ package ir.kidzyland.domain.repositories
 
 import androidx.paging.PagingData
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.HLSItem
-import ir.kidzyland.domain.models.HomeTagTree
-import ir.kidzyland.domain.models.SearchedStoryState
-import ir.kidzyland.domain.models.SingleStory
+import ir.kidzyland.domain.models.story.HLSItem
+import ir.kidzyland.domain.models.story.Category
+import ir.kidzyland.domain.models.story.SearchedStoryState
+import ir.kidzyland.domain.models.story.Story
 import kotlinx.coroutines.flow.Flow
 
 interface IStoryRepository {
@@ -17,20 +16,20 @@ interface IStoryRepository {
     ): Flow<PagingData<SearchedStoryState>>
 
 
-    suspend fun getSingleStory(entityId: Long): Result<SingleStory>
+    suspend fun getSingleStory(entityId: Long): Result<Story>
 
     suspend fun registerStoryHLS(entityId: Long): Result<HLSItem>
 
-    suspend fun getSuggestedStories(storyId: Long): Result<List<SingleStory>>
+    suspend fun getSuggestedStories(storyId: Long): Result<List<Story>>
 
-    suspend fun getAllStoryDynamicTagTree(limitedCategories: List<String>?): Result<List<HomeTagTree>>
+    suspend fun sendListenTime(entityId: Long, listenTimeSeconds: Int): Result<Boolean>
 
-    suspend fun getBanners(): Result<List<Banner>>
+    suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>>
 
     suspend fun getAllProductsOfCategory(
-        tagTreeCode: Long,
+        categoryId: Long,
         pageSize: Int,
-    ): Flow<PagingData<SingleStory>>
+    ): Flow<PagingData<Story>>
 
     fun getUserChangedSliderTimerCount(): Int
 

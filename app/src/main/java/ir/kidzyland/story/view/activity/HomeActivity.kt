@@ -4,9 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import android.os.Bundle
-import android.os.Handler
+import android.os.*
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -23,9 +21,10 @@ import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.NightMode
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
@@ -38,21 +37,7 @@ import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_CATEGORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY
 import ir.kidzyland.story.view.utils.DeepLinkAddress.ACTION_OPEN_STORY_DETAILS
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.animateImageChange
-import ir.kidzyland.story.view.utils.extension.animateSun
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.fadeIn
-import ir.kidzyland.story.view.utils.extension.getCatGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.isVpnActive
-import ir.kidzyland.story.view.utils.extension.loadAvatar
-import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -99,7 +84,7 @@ class HomeActivity : BaseActivity() {
 
     private val viewModel: HomeViewModel by viewModels()
 
-    private var filteredCategories: MutableList<TagTreeModel> = mutableListOf()
+    private var filteredCategories: MutableList<CategoryUiModel> = mutableListOf()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -269,7 +254,7 @@ class HomeActivity : BaseActivity() {
             ProfileActivity.showProfile(this@HomeActivity)
         else
             showLoginActivity(
-                true,
+                showToast = false,
                 notLoginText = getString(R.string.error_not_login_profile)
             )
     }
@@ -310,9 +295,9 @@ class HomeActivity : BaseActivity() {
         viewModel.homeDataEmptyStateCause.observe(this) { state ->
             if (!viewModel.isCategoriesLoaded())
                 when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideNoData()
+                    EmptyStateCauseUiModel.Internet -> showInternetError()
+                    EmptyStateCauseUiModel.Data -> showNoDataView()
+                    EmptyStateCauseUiModel.None -> hideNoData()
                     else -> showServerError()
                 }
             else
@@ -425,28 +410,28 @@ class HomeActivity : BaseActivity() {
 
     private fun setUpNightModeButton(nightMode: String) {
         val icon: Int
-        val nextMode: NightMode
+        val nextMode: NightModeUiModel
         val messageRes: Int
         val toastIcon: Int
 
         when (nightMode) {
-            NightMode.NIGHT.name -> {
+            NightModeUiModel.NIGHT.name -> {
                 icon = R.drawable.ic_nm_moon
-                nextMode = NightMode.DAY
+                nextMode = NightModeUiModel.DAY
                 messageRes = R.string.night_mode_day
                 toastIcon = R.drawable.ic_sun_selected
             }
 
-            NightMode.DAY.name -> {
+            NightModeUiModel.DAY.name -> {
                 icon = R.drawable.ic_nm_sun
-                nextMode = NightMode.AUTO
+                nextMode = NightModeUiModel.AUTO
                 messageRes = R.string.night_mode_auto
                 toastIcon = R.drawable.ic_auto_night_mode_selected
             }
 
             else -> {
                 icon = R.drawable.ic_nm_sun_moon
-                nextMode = NightMode.NIGHT
+                nextMode = NightModeUiModel.NIGHT
                 messageRes = R.string.night_mode_night
                 toastIcon = R.drawable.ic_moon_selected
             }
@@ -481,7 +466,7 @@ class HomeActivity : BaseActivity() {
         }
     }
 
-    private fun organizeCategoriesAndAddToAdapter(categories: List<TagTreeModel>?) {
+    private fun organizeCategoriesAndAddToAdapter(categories: List<CategoryUiModel>?) {
         if (!categories.isNullOrEmpty()) {
             //remove news
             filteredCategories = categories.toMutableList()
@@ -508,7 +493,7 @@ class HomeActivity : BaseActivity() {
             binding.homeNoData.gone()
             binding.btnSearch.show()
             lifecycleScope.launch {
-                viewModel.getCategories()
+                viewModel.loadHomeData()
             }
         }
         binding.btnSearch.gone()
@@ -525,7 +510,7 @@ class HomeActivity : BaseActivity() {
             binding.homeNoData.gone()
             binding.btnSearch.show()
             lifecycleScope.launch {
-                viewModel.getCategories()
+                viewModel.loadHomeData()
             }
         }
         binding.homeNoData.show()

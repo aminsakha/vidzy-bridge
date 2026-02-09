@@ -10,10 +10,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
-import androidx.activity.addCallback
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.*
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
@@ -21,19 +19,10 @@ import ir.kidzyland.story.databinding.ActivityChallengeBinding
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.fragment.BaseFragment
-import ir.kidzyland.story.view.fragment.ChallengeDetailFragment
-import ir.kidzyland.story.view.fragment.ChallengeFileQuestionFragment
-import ir.kidzyland.story.view.fragment.ChallengeQuestionsFragment
-import ir.kidzyland.story.view.fragment.ChallengeSummeryFragment
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.showFragment
+import ir.kidzyland.story.view.fragment.*
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.viewmodel.ChallengeViewModel
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileOutputStream
+import java.io.*
 import java.util.concurrent.atomic.AtomicBoolean
 
 @AndroidEntryPoint
@@ -255,7 +244,7 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showSubmitAnswerDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             titleRes = R.string.challenge_submit_answer_dialog_title_text,
             message = getString(R.string.challenge_submit_answer_dialog_desc_text),
@@ -271,7 +260,7 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showSubmitAudioAnswerDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             titleRes = R.string.challenge_submit_audio_answer_dialog_title_text,
             message = getString(R.string.challenge_submit_audio_answer_dialog_desc_text),
@@ -287,7 +276,7 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showSubmitFileAnswerDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             titleRes = R.string.challenge_submit_file_answer_dialog_title_text,
             message = getString(R.string.challenge_submit_file_answer_dialog_desc_text),
@@ -303,7 +292,7 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showBackConfirmDialog() {
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.challenge_back_to_last_state_dialog_text),
             positiveButtonTextRes = R.string.challenge_back_to_last_state_positive_button_text,
@@ -344,7 +333,7 @@ class ChallengeActivity : BaseActivity() {
 
     private fun showNeedLoginDialog() {
         dialogManager = DialogManager
-        dialogManager?.showConfirmationDialogNewDesign(
+        dialogManager?.showConfirmationDialog(
             context = this,
             message = getString(R.string.challenge_need_login_text),
             positiveButtonTextRes = R.string.button_login_text,

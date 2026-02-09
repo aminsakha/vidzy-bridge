@@ -90,9 +90,11 @@ class DeveloperSettingsActivity : BaseActivity() {
                 getString(R.string.dev_settings_env_sandbox)
             }
         val message = getString(R.string.dev_settings_change_env_message, envName)
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = message,
+            positiveButtonTextRes = R.string.button_confirm_text_en,
+            negativeButtonTextRes = R.string.button_cancel_text_en,
             onPositive = { viewModel.setEnvironmentVariables(isProduction) },
             onNegative = { resetEnvironmentSelection() },
             closeDialogWhenClickOutside = true,

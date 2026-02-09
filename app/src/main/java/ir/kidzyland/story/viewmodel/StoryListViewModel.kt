@@ -2,15 +2,13 @@ package ir.kidzyland.story.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import androidx.paging.map
+import androidx.paging.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.usecases.StoryRepositoryUseCase
-import ir.kidzyland.story.mappers.toPresentation
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.model.TagTreeModel
+import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
+import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.MusicManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -19,12 +17,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoryListViewModel @Inject constructor(
-    private val storyRepositoryUseCase: StoryRepositoryUseCase,
+    private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val allStoriesPaging = MutableStateFlow<PagingData<StoryModel>>(PagingData.empty())
-    val tagTreeModel: MutableLiveData<TagTreeModel> = MutableLiveData()
+    val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
+    val categoryUiModel: MutableLiveData<CategoryUiModel> = MutableLiveData()
 
 
     var selectedTagTreeCode: Long = 0
@@ -36,8 +34,8 @@ class StoryListViewModel @Inject constructor(
         sendOpenListPageEvent()
     }
 
-    fun setTagTreeModel(tagTreeModel: TagTreeModel) {
-        this.tagTreeModel.value = tagTreeModel
+    fun setCategory(category: CategoryUiModel) {
+        this.categoryUiModel.value = category
     }
 
     fun getStories(
@@ -49,7 +47,7 @@ class StoryListViewModel @Inject constructor(
 
     fun loadStories() {
         viewModelScope.launch {
-            storyRepositoryUseCase.getAllProductsOfCategory(tagTreeCode = selectedTagTreeCode)
+            getAllProductsOfCategoryUseCase(categoryId = selectedTagTreeCode)
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     allStoriesPaging.emit(pagingData.map { it.toPresentation() })

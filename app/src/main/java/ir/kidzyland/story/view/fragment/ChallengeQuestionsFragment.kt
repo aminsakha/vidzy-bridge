@@ -13,10 +13,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeQuestionsBinding
-import ir.kidzyland.story.model.ChallengeQuestionModel
-import ir.kidzyland.story.model.ConfigModel
-import ir.kidzyland.story.model.FormOptionModel
-import ir.kidzyland.story.model.QuestionOptionModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
+import ir.kidzyland.story.model.challenge.FormOptionUiModel
+import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
 import ir.kidzyland.story.view.adapter.ChallengeAnswersAdapter
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLarge
@@ -28,8 +27,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
     override fun fragmentTag(): String = "ChallengeQuestionsFragment"
 
     private lateinit var binding: FragmentChallengeQuestionsBinding
-    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
-    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel>? = null
+    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>? = null
+    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel>? = null
     private var selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData()
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
@@ -45,8 +44,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
 
     fun setValue(
-        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
-        singleChallengeQuestion: MutableLiveData<ChallengeQuestionModel>,
+        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
+        singleChallengeQuestion: MutableLiveData<ChallengeQuestionUiModel>,
         selectedAnswerIds: MutableLiveData<Set<String>>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
@@ -102,11 +101,11 @@ class ChallengeQuestionsFragment : BaseFragment() {
         singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
             data?.let { question ->
                 val isMultiOptionTextBox =
-                    question.type == QuestionOptionModel.TextBox && question.options != null && question.options.size > 1
+                    question.type == QuestionOptionUiModel.TextBox && question.options != null && question.options.size > 1
                 if (isMultiOptionTextBox)
                     txtQuestionTitle.gone()
                 txtQuestionTitle.text = question.title
-                question.config?.imageUrl?.let { imageHash ->
+                question.imageUrl?.let { imageHash ->
                     imgQuestion.apply {
                         loadImageWithRoundedCornersLarge(
                             imageUrl = imageHash,
@@ -118,10 +117,10 @@ class ChallengeQuestionsFragment : BaseFragment() {
                 selectedAnswerIds.observe(viewLifecycleOwner) {
                     currentQuestionAnswer = it
                     handleQuestionAnswers(
-                        question.type,
-                        question.options,
-                        question.config,
-                        question.id
+                        type = question.type,
+                        options = question.options,
+                        imageUrl = question.imageUrl,
+                        questionId = question.id
                     )
                 }
             }
@@ -161,54 +160,54 @@ class ChallengeQuestionsFragment : BaseFragment() {
     }
 
     private fun handleQuestionAnswers(
-        type: QuestionOptionModel,
-        options: List<FormOptionModel>?,
-        config: ConfigModel?,
+        type: QuestionOptionUiModel,
+        options: List<FormOptionUiModel>?,
+        imageUrl: String?,
         questionId: Long
     ) =
         with(binding) {
             val emptyData = listOf(
-                FormOptionModel(
+                FormOptionUiModel(
                     0L, questionId, "", singleChallengeQuestions!!.value!!.type, 0, null
                 )
             )
 
-            val isConfigNull = config == null || config.imageUrl.isNullOrEmpty()
+            val isImageUrlNull = imageUrl.isNullOrEmpty()
 
             // Clear previous answers before setting up the new question
             userAnswer = null
             userSelectedAnswers.clear()
 
             when (type) {
-                QuestionOptionModel.TextBox ->
+                QuestionOptionUiModel.TextBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
-                        config = config,
+                        imageUrl = imageUrl,
                         onItemSelect = { answer -> userAnswer = answer },
                         onRemoveItem = {},
                     )
 
-                QuestionOptionModel.TextArea -> initOptionList(
+                QuestionOptionUiModel.TextArea -> initOptionList(
                     options = options?.toMutableList() ?: emptyData,
-                    config = config,
+                    imageUrl = imageUrl,
                     onItemSelect = { answer -> userAnswer = answer },
                     onRemoveItem = {},
                 )
 
-                QuestionOptionModel.Radio ->
+                QuestionOptionUiModel.Radio ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
-                        config = config,
-                        spanCount = if (isConfigNull) 2 else 1,
+                        imageUrl = imageUrl,
+                        spanCount = if (isImageUrlNull) 2 else 1,
                         onItemSelect = { answer -> userAnswer = answer },
                         onRemoveItem = {},
                     )
 
-                QuestionOptionModel.ChackBox ->
+                QuestionOptionUiModel.ChackBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
-                        config = config,
-                        spanCount = if (isConfigNull) 2 else 1,
+                        imageUrl = imageUrl,
+                        spanCount = if (isImageUrlNull) 2 else 1,
                         onItemSelect = { answer -> userSelectedAnswers.add(answer) },
                         onRemoveItem = { id ->
                             userSelectedAnswers.removeAll { it == id }
@@ -217,11 +216,11 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         },
                     )
 
-                QuestionOptionModel.ImageChoice ->
+                QuestionOptionUiModel.ImageChoice ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
-                        config = config,
-                        spanCount = if (isConfigNull) 4 else 2,
+                        imageUrl = imageUrl,
+                        spanCount = if (isImageUrlNull) 4 else 2,
                         onItemSelect = { answer -> userSelectedAnswers.add(answer) },
                         onRemoveItem = { id ->
                             userSelectedAnswers.removeAll { it == id }
@@ -230,12 +229,12 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         },
                     )
 
-                QuestionOptionModel.File -> {
+                QuestionOptionUiModel.File -> {
                     rvAnswerQuestionHorizontal.adapter = null
                     rvAnswerQuestionVertical.adapter = null
                 }
 
-                QuestionOptionModel.None -> {
+                QuestionOptionUiModel.None -> {
                     rvAnswerQuestionHorizontal.adapter = null
                     rvAnswerQuestionVertical.adapter = null
                 }
@@ -244,14 +243,14 @@ class ChallengeQuestionsFragment : BaseFragment() {
         }
 
     private fun initOptionList(
-        options: List<FormOptionModel>,
-        config: ConfigModel?,
+        options: List<FormOptionUiModel>,
+        imageUrl: String?,
         spanCount: Int = 1,
         onItemSelect: (answer: String) -> Unit,
         onRemoveItem: (optionId: String) -> Unit
     ) = with(binding) {
 
-        val questionImageIsNull = config == null || config.imageUrl.isNullOrEmpty()
+        val questionImageIsNull = imageUrl.isNullOrEmpty()
 
         val adapter = ChallengeAnswersAdapter(
             items = options.toMutableList(),

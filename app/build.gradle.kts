@@ -120,9 +120,7 @@ android {
 dependencies {
     implementation(project(":data"))
     implementation(project(":slider"))
-    implementation(project(":blurDialog"))
     implementation(project(":PagingRecyclerView"))
-    implementation(project(":fetch2"))
     implementation(project(":storyProgress"))
     implementation(project(":audiowaveform"))
 
@@ -212,6 +210,16 @@ dependencies {
     implementation(libs.media3.common.ktx)
     implementation(libs.media3.ui)
 
+
+    //Compose
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.hls)
+    implementation(libs.media3.exoplayer.dash)
+    implementation(libs.media3.session)
+    implementation(libs.media3.common.ktx)
+    implementation(libs.media3.ui)
+    //Guava
+    implementation(libs.coroutines.guava)
 
     //data
     implementation(libs.persian.date)

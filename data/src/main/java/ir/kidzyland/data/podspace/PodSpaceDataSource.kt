@@ -2,7 +2,7 @@ package ir.kidzyland.data.podspace
 
 import io.tus.java.client.TusClient
 import io.tus.java.client.TusUpload
-import ir.kidzyland.connectivitymanager.CheckConnectivityModule
+import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
@@ -13,8 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import model.dto.PodSpaceUploadFileResult
-import model.dto.toDomain
+import ir.kidzyland.data.models.response.PodSpaceUploadFileResultDTO
+import ir.kidzyland.data.models.response.toDomain
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -74,7 +74,7 @@ constructor(
 
                     emit(
                         Result.Success(
-                            PodSpaceUploadFileResult(name = file.name, progress = progress.toInt())
+                            PodSpaceUploadFileResultDTO(name = file.name, progress = progress.toInt())
                                 .toDomain()
                         )
                     )
@@ -82,8 +82,8 @@ constructor(
             } catch (e: Exception) {
                 e.printStackTrace()
                 if (
-                    CheckConnectivityModule.checkHasConnectionAndInternet() ==
-                    CheckConnectivityModule.ConnectivityState.HASINTERNET
+                    CheckConnectivityUtil.checkHasConnectionAndInternet() ==
+                    CheckConnectivityUtil.ConnectivityState.HASINTERNET
                 ) {
                     emit(Result.Error(Error.UploadFileError(500, "UploadTimeOut")))
                 } else {

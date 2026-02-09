@@ -5,27 +5,25 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import com.tonyodev.fetch2.Download
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.domain.models.DownloadState
+import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
-import ir.kidzyland.story.model.EmptyStateCause
-import ir.kidzyland.story.model.StoryModel
-import ir.kidzyland.story.util.downloader.DownloadForegroundService
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.DownloadViewModel
@@ -134,19 +132,21 @@ class DownloadActivity : BaseActivity() {
             } else
                 binding.btnScrollDown.gone()
 
-            binding.downloadsList.adapter?.let {
-                (it as GridDownloadedStoriesAdapter).updateDownloadListItems(
-                    stories
-                )
+            crossFadeDownloadsList {
+                binding.downloadsList.adapter?.let {
+                    (it as GridDownloadedStoriesAdapter).updateDownloadListItems(
+                        stories
+                    )
+                }
             }
         }
 
         viewModel.downloadListEmptyStateCause.observe(this) { state ->
             if (!viewModel.isDownloadStoriesLoaded())
                 when (state) {
-                    EmptyStateCause.Internet -> showInternetError()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideNoData()
+                    EmptyStateCauseUiModel.Internet -> showInternetError()
+                    EmptyStateCauseUiModel.Data -> showNoDataView()
+                    EmptyStateCauseUiModel.None -> hideNoData()
                     else -> showServerError()
                 }
             else
@@ -161,8 +161,8 @@ class DownloadActivity : BaseActivity() {
     private fun handleDownloadingStory(download: Download) {
         var position: Int? = null
         val downloadAdapter = binding.downloadsList.adapter as GridDownloadedStoriesAdapter
-        val entityId =
-            download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
+        val metadata = DownloadMetadata.fromRequestData(download.request.data) ?: return
+        val entityId = metadata.entityId
         for (i in 0 until downloadAdapter.getStories().size) {
             if (downloadAdapter.getStories()[i].entityId == entityId) {
                 position = i
@@ -170,8 +170,27 @@ class DownloadActivity : BaseActivity() {
         }
 
         position?.let {
-            updateRecyclerAdapter(it, download.progress)
+            val percent = download.getPercentDownloaded()
+            if (percent != C.PERCENTAGE_UNSET.toFloat()) {
+                updateRecyclerAdapter(it, percent.toInt())
+            }
         }
+    }
+
+    private fun crossFadeDownloadsList(updateAction: () -> Unit) {
+        val list = binding.downloadsList
+        list.animate().cancel()
+        list.animate()
+            .alpha(0f)
+            .setDuration(120)
+            .withEndAction {
+                updateAction()
+                list.animate()
+                    .alpha(1f)
+                    .setDuration(120)
+                    .start()
+            }
+            .start()
     }
 
     private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {
@@ -222,7 +241,7 @@ class DownloadActivity : BaseActivity() {
         binding.downloadNoData.gone()
     }
 
-    private fun showStoryDetailActivity(story: StoryModel) {
+    private fun showStoryDetailActivity(story: StoryUiModel) {
         StoryDetailsActivity.showStory(
             this@DownloadActivity,
             story,
@@ -235,17 +254,17 @@ class DownloadActivity : BaseActivity() {
      * download actions
      */
 
-    private fun resumePausedStory(storyModel: StoryModel) {
+    private fun resumePausedStory(storyModel: StoryUiModel) {
         Toaster.message(this, R.string.single_download_is_started)
-        DownloadForegroundService.resumePausedStory(this, storyModel)
+        viewModel.resumeDownload(storyModel)
 
     }
 
-    private fun pauseDownloadingStory(storyModel: StoryModel) {
-        DownloadForegroundService.pauseDownloadingStory(this, storyModel)
+    private fun pauseDownloadingStory(storyModel: StoryUiModel) {
+        viewModel.pauseDownload(storyModel)
     }
 
-    private fun clickOnRemoveDownloadStory(storyModel: StoryModel) {
+    private fun clickOnRemoveDownloadStory(storyModel: StoryUiModel) {
         if (storyModel.downloadState == DownloadState.IS_DOWNLOADING) {
             Toaster.message(
                 this,
@@ -254,7 +273,7 @@ class DownloadActivity : BaseActivity() {
             )
             return
         }
-        DialogManager.showConfirmationDialogNewDesign(
+        DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.activity_download_remove_story),
             onPositive = {
@@ -266,8 +285,7 @@ class DownloadActivity : BaseActivity() {
         )
     }
 
-    private fun removeDownloadStory(storyModel: StoryModel) {
-        deleteFile(storyModel.audioFile)
+    private fun removeDownloadStory(storyModel: StoryUiModel) {
         viewModel.removeDownloadStory(storyModel)
         hasChanges = true
         AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> set result changed=true from DownloadActivity")
