@@ -18,7 +18,7 @@ import androidx.paging.LoadState
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter

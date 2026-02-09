@@ -4,7 +4,9 @@ import ir.kidzyland.data.api.DownloadApiService
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Result
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class DownloadRemoteDataSource @Inject constructor(
     private val downloadApiService: DownloadApiService
 ) {

@@ -10,8 +10,6 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
-import androidx.browser.customtabs.CustomTabsIntent
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.BuildConfig
@@ -87,9 +85,11 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             isPodBoxVersion -> {
                 openUrlInBrowser(podBoxLink)
             }
+
             isDirectVersion -> {
                 openUrlInBrowser(directLink)
             }
+
             else -> openUrlInBrowser(RuntimeConfig.env.marketPage)
         }
     } catch (e: ActivityNotFoundException) {
@@ -97,6 +97,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             isBazaarVersion -> {
                 "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
             }
+
             else -> {
                 "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
             }
@@ -108,14 +109,6 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
 fun Activity.openUrlInBrowser(url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     startActivity(intent)
-}
-
-fun Activity.openUrlInChromeTab(url: String) {
-    val builder = CustomTabsIntent.Builder()
-    builder.setUrlBarHidingEnabled(false)
-    builder.setToolbarColor(ContextCompat.getColor(this, R.color.primary_color))
-    val customTabsIntent = builder.build()
-    customTabsIntent.launchUrl(this, Uri.parse(url))
 }
 
 /**

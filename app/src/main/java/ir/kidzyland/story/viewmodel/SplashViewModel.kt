@@ -1,7 +1,7 @@
 package ir.kidzyland.story.viewmodel
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.data.repositories.ProfileRepository
 import javax.inject.Inject
 
