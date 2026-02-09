@@ -465,6 +465,7 @@ class ChallengeViewModel @Inject constructor(
             checkQuestionPosition()
             selectedAnswerIds.value = emptySet()
             singleChallengeQuestions.value = questions[questionNum.value!!]
+            updateSelectedAnswerIds()
         }
     }
 
@@ -474,10 +475,6 @@ class ChallengeViewModel @Inject constructor(
             val index = questionNum.value ?: return@launch
 
             if (index == 0) return@launch
-
-            val currentQuestionId = questions[index].id
-
-            answers.remove(currentQuestionId)
 
             questionNum.value = index - 1
             checkQuestionPosition()
