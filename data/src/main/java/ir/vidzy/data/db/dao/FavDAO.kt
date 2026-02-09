@@ -14,7 +14,7 @@ interface FavDAO {
     suspend fun insert(fav: FavEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insertAll(favList: List<FavEntity>)
+    suspend fun insertAll(favList: List<FavEntity>)
 
     @Query("SELECT * FROM FavEntity")
     fun getAll(): List<FavEntity>?
