@@ -3,9 +3,7 @@ package ir.vidzy.app.view.fragment
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
@@ -15,18 +13,10 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeDetailBinding
 import ir.vidzy.app.mappers.toSlider
 import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.util.extension.getCurrentTimeMillis
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.loadImage
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.toPersianDateText
-import ir.vidzy.app.util.extension.toPersianEndDate
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.activity.PlayVideoActivity
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
+import ir.vidzy.domain.usecase.ProfileRepositoryUseCase
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselOnScrollListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
@@ -36,7 +26,7 @@ import javax.inject.Inject
 class ChallengeDetailFragment : BaseFragment() {
 
     override fun fragmentTag(): String = "challengeDetailFragment"
-    @Inject lateinit var isUserLogInUseCase: IsUserLogInUseCase
+    @Inject lateinit var isUserLogInUseCase: ProfileRepositoryUseCase
 
     private lateinit var binding: FragmentChallengeDetailBinding
     private var challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
@@ -154,7 +144,7 @@ class ChallengeDetailFragment : BaseFragment() {
         val hostActivity = activity as? AppCompatActivity ?: return
         val videoId = caption?.toLongOrNull() ?: return
 
-        if (!isUserLogInUseCase()) {
+        if (!isUserLogInUseCase.isLoggedIn()) {
             DialogManager.showInformationDialog(
                 context = hostActivity,
                 message = getString(R.string.challenge_video_need_login_dialog_text),
