@@ -20,7 +20,6 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
 import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
@@ -44,7 +43,6 @@ class PlayVideoViewModel @Inject constructor(
     private val createPlayEventUseCase: CreatePlayEventUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
-    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
     private val eventManager: EventManager,
     val tokenRefresher: TokenRefresher
