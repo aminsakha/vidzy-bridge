@@ -12,7 +12,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -168,8 +167,13 @@ class ProfileFragment : BaseFragment() {
 
                 childrenState.isError() -> {
                     binding.childrenLoading.gone()
-                    activity?.let { activity ->
-                        childrenState.getErrorEventOrNull()?.showToast(activity)
+                    childrenState.getErrorOrNull()?.let {
+                        if (it == Error.EmptyResult)
+                            binding.noChildrenTextView.show()
+                        else
+                            activity?.let { activity ->
+                                childrenState.getErrorEventOrNull()?.showToast(activity)
+                            }
                     }
                 }
 
