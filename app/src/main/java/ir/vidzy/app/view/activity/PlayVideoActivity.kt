@@ -160,6 +160,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     private fun initObservers() {
 
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
+
         viewModel.isUsingIranianIp.observe(this) { isUsingIranianIp ->
             if (isUsingIranianIp) {
                 binding.internetStateTextView.text = getString(R.string.activity_play_half_price)
