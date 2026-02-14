@@ -9,7 +9,9 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class SearchVideoRemoteDataSource @Inject constructor(
     private val searchApiService: SearchApiService
 ) {

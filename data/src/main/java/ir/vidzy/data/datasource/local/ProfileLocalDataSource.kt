@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ProfileLocalDataSource @Inject constructor(
     private val userDAO: UserDAO,
     private val vidzyPreferences: VidzyPreferences

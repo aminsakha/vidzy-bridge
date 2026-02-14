@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.hilt.android)
 }
 
 val buildVersions = rootProject.extra["build_versions"] as Map<String, Int>
@@ -38,11 +39,17 @@ android {
     lint {
         abortOnError = false
     }
+    buildFeatures {
+        buildConfig = true
+    }
 }
 
 dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
+
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
 
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)

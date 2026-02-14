@@ -15,7 +15,9 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class GeneralRemoteDataSource @Inject constructor(
     private val generalApiService: GeneralApiService,
     private val updateApiService: UpdateApiService
