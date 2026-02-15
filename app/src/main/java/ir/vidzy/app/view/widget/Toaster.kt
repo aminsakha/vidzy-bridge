@@ -41,7 +41,7 @@ object Toaster {
         @DrawableRes toasterBg: Int = R.drawable.bg_toaster,
         @ColorRes textColor: Int = R.color.white,
         duration: Int = Toast.LENGTH_SHORT,
-        isFullScreen: Boolean = false
+        successStyle: Boolean = false
     ) {
 
         val now = System.currentTimeMillis()
@@ -62,6 +62,24 @@ object Toaster {
         binding.toastMessage.text = message
         binding.toastMessage.setTextColor(context.resources.getColor(textColor))
         binding.toasterIcon.setImageResource(iconRes)
+        if (successStyle) {
+            val iconLayoutParams = binding.toasterIcon.layoutParams as ViewGroup.MarginLayoutParams
+            val successIconSize =
+                context.resources.getDimensionPixelSize(R.dimen.toaster_success_icon_size)
+            iconLayoutParams.width = successIconSize
+            iconLayoutParams.height = successIconSize
+            iconLayoutParams.marginEnd =
+                context.resources.getDimensionPixelSize(R.dimen.margin_padding_normal)
+            binding.toasterIcon.layoutParams = iconLayoutParams
+
+            val textLayoutParams = binding.toastMessage.layoutParams as ViewGroup.MarginLayoutParams
+            textLayoutParams.marginEnd = 0
+            textLayoutParams.rightMargin = 0
+            binding.toastMessage.layoutParams = textLayoutParams
+
+            binding.toasterParent.removeView(binding.toasterIcon)
+            binding.toasterParent.addView(binding.toasterIcon, 0)
+        }
 
         if (context is Activity)
             context.window.addContentView(
@@ -110,7 +128,6 @@ object Toaster {
             context,
             context.getString(messageRes),
             duration = duration,
-            isFullScreen = isFullScreen,
             textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
         )
     }
@@ -122,7 +139,7 @@ object Toaster {
         isFullScreen: Boolean = false
     ) {
         show(
-            context, message, duration = duration, isFullScreen = isFullScreen,
+            context, message, duration = duration,
             textColor = R.color.primary_color_purple_500, toasterBg = R.drawable.bg_toaster_message
         )
     }
@@ -137,7 +154,7 @@ object Toaster {
             context,
             context.getString(messageRes),
             iconRes = R.drawable.ic_toast_error,
-            duration = duration, isFullScreen = isFullScreen
+            duration = duration
         )
     }
 
@@ -151,8 +168,39 @@ object Toaster {
             context,
             message,
             iconRes = R.drawable.ic_toast_error,
+            duration = duration
+        )
+    }
+
+    fun success(
+        context: Context,
+        @StringRes messageRes: Int,
+        duration: Int = Toast.LENGTH_SHORT,
+        isFullScreen: Boolean = false
+    ) {
+        show(
+            context,
+            context.getString(messageRes),
+            iconRes = R.drawable.cancel,
+            toasterBg = R.drawable.bg_toaster_success,
             duration = duration,
-            isFullScreen = isFullScreen
+            successStyle = true
+        )
+    }
+
+    fun success(
+        context: Context,
+        message: String,
+        duration: Int = Toast.LENGTH_SHORT,
+        isFullScreen: Boolean = false
+    ) {
+        show(
+            context,
+            message,
+            iconRes = R.drawable.cancel,
+            toasterBg = R.drawable.bg_toaster_success,
+            duration = duration,
+            successStyle = true
         )
     }
 

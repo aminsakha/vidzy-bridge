@@ -10,7 +10,7 @@ import ir.vidzy.app.model.ChallengeAnswerModel
 import ir.vidzy.app.model.ChallengeModel
 import ir.vidzy.app.model.ChallengeQuestionModel
 import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.app.util.messageHandler.SuccessEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -223,7 +223,7 @@ class ChallengeViewModel @Inject constructor(
             startLoading()
             when (val result = remindNextChallengeUseCase()) {
                 is Result.Success -> {
-                    messageEvent.postValue(MessageEvent(text = result.data))
+                    showSuccess(result.data)
                 }
 
                 is Result.Error -> {
@@ -308,7 +308,7 @@ class ChallengeViewModel @Inject constructor(
                 is Result.Success -> {
                     backToTheLastState()
                     hasUserParticipatedInChallenge(true)
-                    messageEvent.postValue(MessageEvent(textRes = R.string.challenge_submit_answer_success_text))
+                    successEvent.postValue(SuccessEvent(textRes = R.string.challenge_submit_answer_success_text))
                     clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_SUCCESSFULLY)
                 }
 
