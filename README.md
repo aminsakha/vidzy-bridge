@@ -11,11 +11,6 @@
 https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=
 ```
 
-### 📌 Base URL (محیط تست - Sandbox)
-```text
-https://kidzy-land.sandpod.ir/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=
-```
-
 ### ▶️ پخش قصه
 ```text
 https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/stories?productId={productId}
@@ -48,6 +43,12 @@ https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F
 https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/faves
 ```
 
+### 🏐 باز کردن چالش
+
+```text
+https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F%2Fkidzy.land%2Fparandeh&redirectUrl=/challenges
+```
+
 ---
 
 ## ⚙️ دیپ‌لینک داخلی اپ
@@ -57,11 +58,6 @@ https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=https%3A%2F
 ### 📌 Base URL (محیط اصلی - Production)
 ```text
 parandeh://web.parandehapp.ir
-```
-
-### 📌 Base URL (محیط تست - Sandbox)
-```text
-parandeh://web-sandbox.parandehapp.ir
 ```
 
 ### ▶️ پخش قصه
@@ -96,6 +92,11 @@ parandeh://web.parandehapp.ir/profile
 parandeh://web.parandehapp.ir/faves
 ```
 
+### 🏐 باز کردن چالش
+
+```text
+parandeh://web.parandehapp.ir/challenges
+```
 ---
 
 ## ℹ️ نکات مهم

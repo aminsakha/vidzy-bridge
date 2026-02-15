@@ -54,14 +54,10 @@ android {
             applicationIdSuffix = ".debug"
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
 
-            manifestPlaceholders["deepLinkRouterHost"] = "web-sandbox.parandehapp.ir"
-
             isMinifyEnabled = false
             isDebuggable = true
         }
         getByName("release") {
-            manifestPlaceholders["deepLinkRouterHost"] = "web.parandehapp.ir"
-
             isMinifyEnabled = true
 
             proguardFiles(
