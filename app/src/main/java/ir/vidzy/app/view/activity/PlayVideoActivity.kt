@@ -34,6 +34,7 @@ import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.openUrlInBrowser

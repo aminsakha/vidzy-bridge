@@ -48,22 +48,10 @@ class MainActivity : BaseActivity() {
     // Deep Link Actions
     companion object {
         const val ACTION_BUY_SUBSCRIPTION = "subscription"
-        private const val ACTION_OPEN_FILM = "films"
-        private const val ACTION_OPEN_SEASON = "episodes"
-        private const val ACTION_OPEN_SERIAL = "seasons"
-        private const val ACTION_EDIT_PROFILE = "profile"
-        private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
-
-        private const val REDIRECT_URL_KEY = "redirectUrl"
-
         private const val TOAST_DELAY_TIME: Long = 1000
         private const val DEEPLINK_DOMAIN = "kidzy.land"
-
         const val PAGE_STATE_KEY = "page_state_key"
-
-
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
-
 
         fun showDownloadPage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
@@ -113,7 +101,6 @@ class MainActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleDeepLink(intent.data.toString(), intent.data) {}
         handleIntentData(intent)
     }
 
@@ -145,9 +132,16 @@ class MainActivity : BaseActivity() {
 
         // check for payment or deep link data
         intent?.data?.apply {
-            handleDeepLink(this.toString(), this, onBuyingSubscription = {
-                viewModel.extractionDataFromPaymentUri(it)
-            })
+            handleDeepLink(
+                link = this.toString(),
+                dataUri = this,
+                onBuyingSubscription = {
+                    viewModel.extractionDataFromPaymentUri(it)
+                },
+                onShowChallengeList = {
+                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+                }
+            )
         }
     }
 
@@ -411,10 +405,6 @@ class MainActivity : BaseActivity() {
                 DialogManager.showActivatedZypodSubscriptionDialog(this, onCloseClicked = {})
             }
         }
-
-        showChallengeFragment.observe(this) {
-            viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-        }
     }
 
     /**
@@ -465,6 +455,9 @@ class MainActivity : BaseActivity() {
                         viewModel.extractionDataFromPaymentUri(
                             link.toUri()
                         )
+                    },
+                    onShowChallengeList = {
+                        viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                     })
             } else {
                 openUrlInBrowser(link)
