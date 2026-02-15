@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -37,12 +38,15 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         private const val ACTION_OPEN_SERIAL = "seasons"
         private const val ACTION_EDIT_PROFILE = "profile"
         private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+        private const val ACTION_OPEN_CHALLENGE = "challenges"
 
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
         const val DEEPLINK_DOMAIN = "kidzy.land"
 
     }
+
+    val showChallengeFragment: MutableLiveData<Boolean> = MutableLiveData()
 
     /**
      * setting (timer)
@@ -298,6 +302,21 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                     } catch (e: NumberFormatException) {
                         finish()
                     }
+                }
+            }
+
+            link.contains(ACTION_OPEN_CHALLENGE, ignoreCase = true) -> {
+
+                val entityId = dataUri
+                    ?.getQueryParameter(REDIRECT_URL_KEY)
+                    ?.substringAfterLast('/')
+                    ?.toLongOrNull()
+                    ?: dataUri?.lastPathSegment?.toLongOrNull()
+
+                if (entityId != null) {
+                    ChallengeActivity.showChallengeDetail(this, entityId = entityId)
+                } else {
+                    showChallengeFragment.value = true
                 }
             }
 
