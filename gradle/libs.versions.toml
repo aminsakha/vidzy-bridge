@@ -134,7 +134,6 @@ coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", ve
 coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutines" }
 
-
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
@@ -151,13 +150,7 @@ glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = 
 
 weak-handler = { module = "com.github.badoo:android-weak-handler", version.ref = "weakHandler" }
 
-eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
-logger = { module = "com.orhanobut:logger", version.ref = "logger" }
-
-junit4 = { module = "junit:junit", version.ref = "junit" }
-androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxJunit" }
-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
 
 # compose
 compose-ui = { module = "androidx.compose.ui:ui" }
@@ -166,6 +159,7 @@ compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+compose-animation = { module = "androidx.compose.animation:animation" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 compose-navigation = { group = "androidx.navigation", name = "navigation-compose", version.ref = "composeNavigation" }
@@ -182,7 +176,6 @@ resumable-upload-android = { group = "io.tus.android.client", name = "tus-androi
 resumable-upload-java = { group = "io.tus.java.client", name = "tus-java-client", version.ref = "resumableUploadJava" }
 
 [bundles]
-room-full = ["room-runtime", "room-ktx"]
 media3 = [
     "media3-exoplayer",
     "media3-exoplayer-hls",

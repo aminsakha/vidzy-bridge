@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding

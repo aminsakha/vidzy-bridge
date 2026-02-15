@@ -3,7 +3,7 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
 import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.model.NightModeUiModel

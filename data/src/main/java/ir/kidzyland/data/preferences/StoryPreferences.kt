@@ -3,7 +3,9 @@ package ir.kidzyland.data.preferences
 import android.content.SharedPreferences
 import android.text.TextUtils
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class StoryPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
 
     companion object {

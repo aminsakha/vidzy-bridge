@@ -7,7 +7,9 @@ import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ProfileRemoteDataSource @Inject constructor(
     private val profileApiService: ProfileApiService
 ) {

@@ -7,7 +7,6 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.data.preferences.StoryPreferences
 import javax.inject.Singleton
 
 
@@ -19,11 +18,6 @@ object PreferencesModule {
     @Provides
     fun provideSharedPreferences(@ApplicationContext appContext: Context): SharedPreferences {
         return appContext.getSharedPreferences("parentPreferences", Context.MODE_PRIVATE)
-    }
-
-    @Provides
-    fun provideParentPreferences(sharedPreferences: SharedPreferences): StoryPreferences {
-        return StoryPreferences(sharedPreferences)
     }
 
 }
