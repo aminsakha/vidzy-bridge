@@ -40,6 +40,11 @@ https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/users/subscription/{entity
 https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/tag-data/{tag}
 ```
 
+### 🏐 باز کردن چالش
+
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges/{challengeId}
+```
 ---
 
 ## ⚙️ دیپ‌لینک داخلی اپ
@@ -77,6 +82,11 @@ vidzy://web.vidzy.ir/users/subscription/{entityId}
 vidzy://web.vidzy.ir/tag-data/{tag}
 ```
 
+### 🏐 باز کردن چالش
+
+```text
+vidzy://web.vidzy.ir/challenges/{challengeId}
+```
 ---
 
 ## ℹ️ نکته مهم

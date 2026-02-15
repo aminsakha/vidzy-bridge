@@ -113,6 +113,7 @@ class MainActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        handleDeepLink(intent.data.toString(), intent.data) {}
         handleIntentData(intent)
     }
 
@@ -411,6 +412,9 @@ class MainActivity : BaseActivity() {
             }
         }
 
+        showChallengeFragment.observe(this) {
+            viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+        }
     }
 
     /**
