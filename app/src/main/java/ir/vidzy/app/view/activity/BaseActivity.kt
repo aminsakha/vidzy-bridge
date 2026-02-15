@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -32,16 +31,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
 
     // Deep Link Actions
     companion object {
-        private const val ACTION_OPEN_FILM = "films"
-        private const val ACTION_OPEN_SEASON = "episodes"
-        private const val ACTION_OPEN_SERIAL = "seasons"
-        private const val ACTION_EDIT_PROFILE = "profile"
-        private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
-
-        private const val REDIRECT_URL_KEY = "redirectUrl"
-
         const val DEEPLINK_DOMAIN = "kidzy.land"
-
     }
 
     /**
@@ -216,93 +206,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         } else {
             if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
                 MusicManager.getInstance().resumeMusic()
-            }
-        }
-    }
-
-    fun handleDeepLink(
-        link: String,
-        dataUri: Uri? = null,
-        buySubscriptionAction: (Unit) -> Unit,
-    ) {
-        when {
-            link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
-                var subscriptionId: Long? = null
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        subscriptionId = it.toLong()
-                    } catch (e: NumberFormatException) {
-                        Logger.e(e)
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        subscriptionId = it.toLong()
-                    } catch (e: NumberFormatException) {
-                        Logger.e(e)
-                    }
-                }
-
-                SubscriptionActivity.showSubscription(
-                    this,
-                    redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
-                    selectedSubscriptionId = subscriptionId
-                )
-            }
-
-            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-                buySubscriptionAction
-            }
-
-            link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SingleVideoActivity.showVideo(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SingleVideoActivity.showVideo(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-            }
-
-            link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SerialActivity.showSerial(context = this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SerialActivity.showSerial(context = this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-            }
-
-            link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SerialActivity.showSerial(this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                } ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SerialActivity.showSerial(this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-            }
-
-            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                MainActivity.showProfilePage(this)
             }
         }
     }

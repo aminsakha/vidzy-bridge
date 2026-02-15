@@ -22,6 +22,7 @@ import androidx.lifecycle.Lifecycle
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.view.activity.ChallengeActivity
 import ir.vidzy.app.view.activity.GridVideoListActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SerialActivity
@@ -48,6 +49,7 @@ private const val ACTION_OPEN_SERIAL = "seasons"
 private const val ACTION_EDIT_PROFILE = "profile"
 private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
 private const val ACTION_OPEN_TAG_DATA = "tag-data"
+private const val ACTION_OPEN_CHALLENGE = "challenges"
 
 private const val REDIRECT_URL_KEY = "redirectUrl"
 
@@ -261,7 +263,8 @@ fun Activity.initializeUsageTimerLocker(
 fun Activity.handleDeepLink(
     link: String,
     dataUri: Uri? = null,
-    onBuyingSubscription: (uri: Uri) -> Unit
+    onBuyingSubscription: (uri: Uri) -> Unit,
+    onShowChallengeList: () -> Unit = {}
 ) {
     when {
         link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
@@ -359,6 +362,20 @@ fun Activity.handleDeepLink(
                 finish()
             } else {
                 GridVideoListActivity.showTagDataActivity(this, tags)
+            }
+        }
+
+        link.contains(ACTION_OPEN_CHALLENGE, ignoreCase = true) -> {
+            val entityId = dataUri
+                ?.getQueryParameter(REDIRECT_URL_KEY)
+                ?.substringAfterLast('/')
+                ?.toLongOrNull()
+                ?: dataUri?.lastPathSegment?.toLongOrNull()
+
+            if (entityId != null) {
+                ChallengeActivity.showChallengeDetail(this, entityId = entityId)
+            } else {
+                onShowChallengeList()
             }
         }
     }

@@ -34,6 +34,7 @@ import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.openUrlInBrowser
@@ -159,6 +160,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     private fun initObservers() {
+
+        viewModel.messageEvent.observe(this) { messageEvent ->
+            messageEvent.showToast(this)
+        }
+
+        viewModel.errorEvent.observe(this) { errorEvent ->
+            errorEvent.showToast(this)
+        }
 
         viewModel.isUsingIranianIp.observe(this) { isUsingIranianIp ->
             if (isUsingIranianIp) {
