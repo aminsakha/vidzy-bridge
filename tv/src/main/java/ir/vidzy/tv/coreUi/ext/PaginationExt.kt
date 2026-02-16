@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import ir.vidzy.domain.base.Error
 
 
 @Composable
@@ -58,7 +59,8 @@ fun <T : Any> LazyPagingItems<T>.PagingTvLazyVerticalGrid(
 
         when (loadState.append) {
             is LoadState.Error -> item(span = { GridItemSpan(maxLineSpan) }) {
-                errorItem()
+                if ((loadState.append as LoadState.Error).error != Error.EmptyResult)
+                    errorItem()
             }
 
             is LoadState.Loading -> item {
