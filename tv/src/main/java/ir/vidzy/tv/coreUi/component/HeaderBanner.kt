@@ -60,7 +60,7 @@ fun HeaderBanner(
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.View)
     var isFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
+        targetValue = if (isFocused) 1.15f else 1f,
         label = "scaleAnim"
     )
 
@@ -115,9 +115,10 @@ fun HeaderBanner(
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(end = 18.dp, top = 18.dp)
-                    .size(30.dp)
-                    .shadow(40.dp)
+                    .padding(end = 14.dp, top = 14.dp)
+                    .size(34.dp)
+                    .shadow(45.dp)
+                    .padding(top = 2.dp)
                     .onFocusChanged {
                         isFocused = it.isFocused
                     }
