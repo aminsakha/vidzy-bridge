@@ -8,7 +8,6 @@ import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySplashBinding
@@ -49,7 +48,7 @@ class SplashActivity : BaseActivity() {
         binding.apply {
             txtVersions.text = getString(R.string.splash_version, BuildConfig.VERSION_NAME)
             if (BuildConfig.DEBUG)
-                txtVersions.text = txtVersions.text.toString().plus(" ${RuntimeConfig.environmentType} ")
+                txtVersions.text = txtVersions.text.toString().plus(" ${viewModel.getEnvironmentType()} ")
 
             lifecycleScope.launch {
                 if (!viewModel.isBackgroundMusicMuted())

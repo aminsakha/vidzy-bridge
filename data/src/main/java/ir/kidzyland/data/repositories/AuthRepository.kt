@@ -12,7 +12,6 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
 import ir.kidzyland.domain.models.auth.OTP
-import ir.kidzyland.domain.models.auth.RefreshToken
 import ir.kidzyland.domain.models.auth.VerifyOtpForParent
 import ir.kidzyland.domain.models.profile.ChildLogin
 import ir.kidzyland.domain.models.profile.User
@@ -31,6 +30,17 @@ class AuthRepository @Inject constructor(
     override fun isLoggedIn(): Boolean = authLocalDataSource.isLoggedIn()
 
     override fun getToken(): String? = authLocalDataSource.getToken()
+
+    override fun setAccessToken(token: String) {
+        authLocalDataSource.setAccessToken(token)
+    }
+
+    override fun getRefreshToken(): String? = authLocalDataSource.getRefreshToken()
+
+
+    override fun setRefreshToken(refreshToken: String) {
+        authLocalDataSource.setRefreshToken(refreshToken)
+    }
 
     override suspend fun getSavedMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
@@ -64,7 +74,7 @@ class AuthRepository @Inject constructor(
                 parentAccessToken = refreshTokenResponse.data.accessToken,
             )
         } else {
-            return Result.Error(Error.NotLoggedIn)
+            Result.Error(Error.NotLoggedIn)
         }
     }
 

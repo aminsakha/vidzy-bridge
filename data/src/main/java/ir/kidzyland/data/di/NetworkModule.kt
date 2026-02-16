@@ -1,8 +1,10 @@
 package ir.kidzyland.data.di
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.kidzyland.data.api.AuthApiService
 import ir.kidzyland.data.api.BaseApiService
@@ -17,6 +19,7 @@ import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.util.TokenRefresher
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -48,6 +51,13 @@ annotation class AuthRetrofit
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideCheckConnectivityUtil(@ApplicationContext context: Context): CheckConnectivityUtil {
+        return CheckConnectivityUtil.initialize(context)
+    }
+
 
     @Provides
     @Singleton

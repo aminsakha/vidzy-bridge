@@ -29,7 +29,7 @@ class StoryDetailsViewModel @Inject constructor(
     private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val downloadController: DownloadController,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
