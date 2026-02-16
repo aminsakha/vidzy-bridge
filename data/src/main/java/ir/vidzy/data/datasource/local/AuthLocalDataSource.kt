@@ -7,7 +7,9 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class AuthLocalDataSource @Inject constructor(
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,

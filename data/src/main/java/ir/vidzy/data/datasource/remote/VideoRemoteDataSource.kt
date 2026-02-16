@@ -15,7 +15,9 @@ import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import java.net.HttpURLConnection
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class VideoRemoteDataSource @Inject constructor(
     private val videoApiService: VideoApiService
 ) {

@@ -10,7 +10,9 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ProfileRemoteDataSource @Inject constructor(
     private val profileApiService: ProfileApiService
 ) : BaseDataSource() {
