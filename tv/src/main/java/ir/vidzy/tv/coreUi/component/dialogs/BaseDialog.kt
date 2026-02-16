@@ -192,7 +192,7 @@ fun InformationDialog(
 
                     onConfirm?.let {
                         PurpleButton(
-                            text = buttonText,
+                            textRes = buttonText,
                             modifier = Modifier
                                 .fillMaxWidth(0.6f),
                             onClick = {
@@ -318,7 +318,7 @@ fun ConfirmationDialog(
 
                         onConfirm?.let {
                             PurpleButton(
-                                text = buttonAcceptText,
+                                textRes = buttonAcceptText,
                                 modifier = Modifier.width(130.dp),
                                 icon = buttonAcceptIcon,
                                 onClick = {

@@ -146,7 +146,7 @@ fun HeaderBanner(
             if (isShowFilmVisible)
                 purpleButtonText?.let {
                     PurpleButton(
-                    text = it,
+                        textRes = it,
                         icon = purpleButtonIcon,
                         modifier = Modifier
                             .height(35.dp)

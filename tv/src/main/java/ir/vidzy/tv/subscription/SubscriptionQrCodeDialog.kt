@@ -138,7 +138,7 @@ fun SubscriptionQrCodeDialogContent(
                     ) {
 
                         PurpleButton(
-                            text = R.string.subscription_payment_success_button_text,
+                            textRes = R.string.subscription_payment_success_button_text,
                             modifier = Modifier.width(130.dp),
                             onClick = onPayed
                         )

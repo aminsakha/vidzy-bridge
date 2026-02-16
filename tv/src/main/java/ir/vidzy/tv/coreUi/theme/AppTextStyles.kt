@@ -89,6 +89,10 @@ object AppTextStyles {
         fontFamily = pelakBoldFont
     )
 
+    val textLargeBold = textPurpleLarge.copy(
+        fontFamily = pelakBoldFont
+    )
+
     val textWhiteVeryLargeBold = textWhiteVeryLarge.copy(
         fontFamily = pelakBoldFont
     )

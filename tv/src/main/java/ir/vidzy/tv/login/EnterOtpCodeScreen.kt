@@ -1,6 +1,5 @@
 package ir.vidzy.tv.login
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,10 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -26,13 +24,15 @@ import androidx.tv.material3.Text
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.OtpTextField
-import ir.vidzy.tv.coreUi.component.WhiteButton
+import ir.vidzy.tv.coreUi.component.PurpleButton
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.theme.secondaryColorYellow50
+import ir.vidzy.tv.coreUi.theme.white
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 import ir.vidzy.tv.login.EnterOtpViewModel.Event
 
@@ -83,20 +83,20 @@ fun EnterOtpCodeScreenContent(
 ) {
     MainBackground {
 
-        Image(
-            painter = painterResource(R.mipmap.ic_vidzy_banner),
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .blur(35.dp)
-        )
-
         Box(
             modifier = Modifier
-                .height(400.dp)
-                .width(600.dp)
+                .height(350.dp)
+                .width(550.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.Black.copy(alpha = 0.5f))
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            secondaryColorYellow50, white
+                        ),
+                        center = Offset(1000f, 1500f),
+                        radius = 1400f
+                    )
+                )
         )
 
         Column(
@@ -109,7 +109,7 @@ fun EnterOtpCodeScreenContent(
 
             Text(
                 text = stringResource(R.string.login_import_otp_title_text),
-                style = AppTextStyles.textWhiteLargeBold
+                style = AppTextStyles.textLargeBold
             )
 
             OtpTextField(
@@ -118,7 +118,7 @@ fun EnterOtpCodeScreenContent(
                 onSendClicked = onSendClicked
             )
 
-            WhiteButton(
+            PurpleButton(
                 text = timerTextButton(state.secondsToSendCodeAgain),
                 modifier = Modifier
                     .padding(top = 20.dp),
