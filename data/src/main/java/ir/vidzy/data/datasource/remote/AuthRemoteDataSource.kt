@@ -17,7 +17,9 @@ import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class AuthRemoteDataSource @Inject constructor(
     private val profileApiService: ProfileApiService,
     private val eventManager: EventManager

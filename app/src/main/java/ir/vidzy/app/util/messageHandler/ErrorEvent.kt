@@ -13,5 +13,4 @@ class ErrorEvent(text: String = "", @StringRes textRes: Int = 0) : PopupEvent(te
         else if (textRes > 0)
             Toaster.error(context, textRes,isFullScreen = isFullScreen, duration = duration)
     }
-
 }

@@ -98,6 +98,7 @@
     <item name="reservation_dialog_fit_top_guideline_percent_close_icon" format="float" type="dimen">0.28</item>
     <!--Toaster-->
     <dimen name="toaster_icon_size">30dp</dimen>
+    <dimen name="toaster_success_icon_size">14dp</dimen>
     <!--NoData-->
     <dimen name="nodata_icon_size">120dp</dimen>
     <dimen name="nodata_button_height">45dp</dimen>

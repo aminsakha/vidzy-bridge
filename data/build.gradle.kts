@@ -47,7 +47,7 @@ android {
 }
 
 dependencies {
-    api(project(":domain"))
+    implementation(project(":domain"))
     implementation(project(":logger"))
 
     implementation(libs.kotlin.stdlib)

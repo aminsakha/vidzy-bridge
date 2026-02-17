@@ -385,6 +385,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
 
                 viewModel.hlsVideoPlayer = videoPlayer
+                viewModel.attachWatchTimeStatsListener(videoPlayer)
 
                 // Set the media source to be played.
                 videoPlayer!!.setMediaSource(hlsMediaSource)
@@ -826,7 +827,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
             Player.STATE_ENDED -> {
                 videoPlayer?.pause()
                 viewModel.getNextVideo(
-                    this
                 )
             }
         }

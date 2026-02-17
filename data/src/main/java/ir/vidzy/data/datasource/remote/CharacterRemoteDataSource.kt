@@ -8,7 +8,9 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class CharacterRemoteDataSource @Inject constructor(private val characterApiService: CharacterApiService) {
 
     suspend fun getCollectionCharacter(page: Int, pageSize: Int = 50): Result<List<Character>> =

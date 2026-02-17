@@ -8,7 +8,9 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ChallengeRemoteDataSource @Inject constructor(
     private val challengeApiService: ChallengeApiService
 ) {

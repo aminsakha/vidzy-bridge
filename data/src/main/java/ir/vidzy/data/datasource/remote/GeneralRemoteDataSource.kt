@@ -10,7 +10,9 @@ import ir.vidzy.data.model.response.GeneralSettingResponseDto
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class GeneralRemoteDataSource @Inject constructor(
     private val generalApiService: GeneralApiService,
     private val updateApiService: UpdateApiService

@@ -177,6 +177,7 @@ extensions.configure<BaseAppModuleExtension>("android") {
 }
 
 dependencies {
+    implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":blurDialog"))
     implementation(project(":fetch2"))
@@ -205,7 +206,6 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.swiperefreshlayout)
     implementation(libs.viewpager2)
-    implementation(libs.browser)
     implementation(libs.otp.view)
     implementation(libs.lottie)
 

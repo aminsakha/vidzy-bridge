@@ -4,7 +4,9 @@ import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.model.entity.FavEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class FavoriteLocalDataSource @Inject constructor(
     private val favDAO: FavDAO,
     private val preferences: VidzyPreferences

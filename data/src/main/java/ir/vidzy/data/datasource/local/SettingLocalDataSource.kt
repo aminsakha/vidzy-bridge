@@ -4,7 +4,9 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.data.preferences.VidzyPreferences
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class SettingLocalDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences
 ) {
