@@ -7,5 +7,4 @@ interface EnvironmentConfig {
     val imageBaseUrl: String
     val fileBaseUrl: String
     val podSpaceBaseUrl: String
-    val marketPage: String
 }

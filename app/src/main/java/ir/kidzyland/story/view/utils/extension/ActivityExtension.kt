@@ -11,7 +11,7 @@ import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.FragmentActivity
-import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.data.environment.getMarketUrl
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.fragment.BaseFragment
@@ -90,7 +90,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
                 openUrlInBrowser(directLink)
             }
 
-            else -> openUrlInBrowser(RuntimeConfig.env.marketPage)
+            else -> openUrlInBrowser(getMarketUrl())
         }
     } catch (e: ActivityNotFoundException) {
         val marketUrl = when {
