@@ -155,7 +155,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
                 openUrlInBrowser(directLink)
             }
 
-            else -> openUrlInBrowser(RuntimeConfig.env.marketPage)
+            else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
         }
     } catch (e: ActivityNotFoundException) {
         val marketUrl = when {

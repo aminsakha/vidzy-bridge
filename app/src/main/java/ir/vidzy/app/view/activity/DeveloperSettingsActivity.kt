@@ -72,10 +72,10 @@ class DeveloperSettingsActivity : BaseActivity() {
                     }
                 }
             }
-            edtAccessToken.setText(RuntimeConfig.accessToken)
+            edtAccessToken.setText(viewModel.accessToken.value)
 
 
-            edtRefreshToken.setText(RuntimeConfig.refreshToken)
+            edtRefreshToken.setText(viewModel.refreshToken.value)
 
         }
 
@@ -97,8 +97,9 @@ class DeveloperSettingsActivity : BaseActivity() {
 
     private fun resetEnvironmentSelection() {
         binding.apply {
-            rbProduction.isChecked = RuntimeConfig.env.isProduction
-            rbSandbox.isChecked = RuntimeConfig.env.isProduction.not()
+            val isProduction = viewModel.isProduction.value ?: false
+            rbProduction.isChecked = isProduction
+            rbSandbox.isChecked = isProduction.not()
         }
     }
 
