@@ -180,6 +180,7 @@ fun SerialEpisodeDetailScreenComponent(
                     SerialEpisodeDetailList(
                         detail = detail,
                         episodeList = state.videosList,
+                        isVideoDownloaded = state.isVideoDownloaded,
                         onFavoriteClick = onFavoriteClick,
                         onDownloadClick = onDownloadClick,
                         onItemClick = onItemClick
@@ -222,6 +223,7 @@ fun SerialEpisodeDetailScreenComponent(
 fun SerialEpisodeDetailList(
     detail: FilmDetailModel,
     episodeList: List<VideoItemModel>,
+    isVideoDownloaded: Boolean,
     onDownloadClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onItemClick: (Long) -> Unit
@@ -239,7 +241,7 @@ fun SerialEpisodeDetailList(
         FilmDetail(
             detail = detail,
             modifier = Modifier.padding(start = 70.dp, end = 54.dp),
-            isButtonsVisible = true,
+            isDownloadButtonVisible = !isVideoDownloaded,
             onDownloadClick = onDownloadClick,
             onFavoriteClick = onFavoriteClick
         )

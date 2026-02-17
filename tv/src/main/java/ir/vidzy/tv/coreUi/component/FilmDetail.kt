@@ -39,7 +39,8 @@ import ir.vidzy.tv.coreUi.theme.warningColorYellow
 fun FilmDetail(
     detail: FilmDetailModel,
     modifier: Modifier = Modifier,
-    isButtonsVisible: Boolean = true,
+    isDownloadButtonVisible: Boolean = true,
+    isFavoriteButtonVisible: Boolean = true,
     onDownloadClick: () -> Unit,
     onFavoriteClick: () -> Unit
 ) {
@@ -116,13 +117,13 @@ fun FilmDetail(
             modifier = Modifier.height(20.dp)
         )
 
-        if (isButtonsVisible)
-            Row(
-                horizontalArrangement = Arrangement.Absolute.Right,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.Start)
-            ) {
+        Row(
+            horizontalArrangement = Arrangement.Absolute.Right,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.align(Alignment.Start)
+        ) {
 
+            if (isDownloadButtonVisible)
                 WhiteButton(
                     textRes = R.string.movie_download_button_text,
                     icon = R.drawable.ic_download,
@@ -132,10 +133,11 @@ fun FilmDetail(
                     onClick = onDownloadClick
                 )
 
-                Spacer(
-                    modifier = Modifier.width(16.dp)
-                )
+            Spacer(
+                modifier = Modifier.width(16.dp)
+            )
 
+            if (isFavoriteButtonVisible)
                 detail.isFaved?.let {
                     if (it) DarkPurpleButton(
                         text = R.string.movie_un_fave_button_text,
@@ -154,8 +156,6 @@ fun FilmDetail(
                         onClick = onFavoriteClick
                     )
                 }
-
-            }
-
+        }
     }
 }

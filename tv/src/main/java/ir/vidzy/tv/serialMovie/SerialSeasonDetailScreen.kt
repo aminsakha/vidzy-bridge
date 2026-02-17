@@ -146,7 +146,8 @@ fun SerialDetailAndSeasonList(
         FilmDetail(
             detail = detail,
             modifier = Modifier.padding(start = 70.dp, end = 54.dp),
-            isButtonsVisible = false,
+            isDownloadButtonVisible = false,
+            isFavoriteButtonVisible = false,
             onDownloadClick = {},
             onFavoriteClick = {}
         )

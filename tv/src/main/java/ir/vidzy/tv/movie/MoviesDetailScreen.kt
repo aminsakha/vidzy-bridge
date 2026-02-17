@@ -174,6 +174,7 @@ fun MoviesDetailScreenContent(
                 DetailSuggestedFilm(
                     state.relativeVideos,
                     state.detail,
+                    state.isVideoDownloaded,
                     onFavoriteClick = onFavoriteClick,
                     onItemClick = onItemClick,
                     onDownloadClick = onDownloadClick
@@ -220,6 +221,7 @@ fun MoviesDetailScreenContent(
 fun DetailSuggestedFilm(
     relativeVideos: MutableStateFlow<PagingData<VideoModel>>,
     detail: FilmDetailModel?,
+    isVideoDownloaded: Boolean,
     onFavoriteClick: () -> Unit,
     onDownloadClick: () -> Unit,
     onItemClick: (Long) -> Unit
@@ -240,6 +242,7 @@ fun DetailSuggestedFilm(
             FilmDetail(
                 detail = it,
                 modifier = Modifier.padding(start = 70.dp, end = 54.dp),
+                isDownloadButtonVisible = !isVideoDownloaded,
                 onDownloadClick = onDownloadClick,
                 onFavoriteClick = onFavoriteClick
             )

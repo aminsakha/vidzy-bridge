@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.tonyodev.fetch2.Download
+import ir.tonyodev.fetch2.Fetch
 import ir.tonyodev.fetch2.FetchListener
 import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
@@ -44,7 +45,8 @@ class SerialEpisodeDetailViewModel @Inject constructor(
     private val addToFavoritesUseCase: AddToFavoritesUseCase,
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
-    private val downloadRequestUseCase: DownloadRequestUseCase
+    private val downloadRequestUseCase: DownloadRequestUseCase,
+    private val fetch: Fetch
 ) : BaseViewModel<SerialEpisodeDetailViewModel.State, SerialEpisodeDetailViewModel.Event>(State()),
     FetchListener {
 
@@ -66,6 +68,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
         val isPermitToDownload: Boolean = false,
         val showExistInPausedDownloadList: Boolean = false,
         val showExistInDownloadingList: Boolean = false,
+        val isVideoDownloaded: Boolean = false,
         val videoDownloadState: VideoDownloadState = VideoDownloadState.NotExist,
     ) {
         val isDownloadedVideo = videoDownloadState.isDownloaded()
@@ -138,6 +141,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
             result = {
                 setState { copy(videosState = it) }
                 it.onData { data ->
+                    checkVideoDownloaded(data.entityId)
                     setState {
                         copy(
                             detail = data.toFilmDetailModel(),
@@ -152,6 +156,14 @@ class SerialEpisodeDetailViewModel @Inject constructor(
                 }
             }
         )
+    }
+
+    private fun checkVideoDownloaded(entityId: Long) {
+        fetch.getDownloads { downloads ->
+            val isVideoDownloaded = downloads
+                .any { it.toVideoItemModel().videoId == entityId }
+            setState { copy(isVideoDownloaded = isVideoDownloaded) }
+        }
     }
 
     private fun getEpisodeVideoList() {
@@ -410,6 +422,7 @@ class SerialEpisodeDetailViewModel @Inject constructor(
 
     override fun onCompleted(download: Download) {
         Logger.d("single_download", "onCompleted")
+        checkVideoDownloaded(currentState.video!!.entityId)
         if (isTheSame(currentState.video, download))
             setState { copy(videoDownloadState = VideoDownloadState.Completed) }
     }
