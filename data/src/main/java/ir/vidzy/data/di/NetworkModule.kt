@@ -1,9 +1,11 @@
 package ir.vidzy.data.di
 
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import ir.vidzy.data.api.AuthApiService
 import ir.vidzy.data.api.ChallengeApiService
@@ -18,9 +20,10 @@ import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.api.middleware.HeaderInterceptor
 import ir.vidzy.data.api.middleware.TokenAuthenticator
+import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.data.util.CheckConnectivityUtil
 import ir.vidzy.data.util.TokenRefresher
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -51,6 +54,12 @@ annotation class AuthRetrofit
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideCheckConnectivityUtil(@ApplicationContext context: Context): CheckConnectivityUtil {
+        return CheckConnectivityUtil.initialize(context)
+    }
 
     @Provides
     @Singleton
@@ -106,11 +115,14 @@ object NetworkModule {
     @Provides
     @Singleton
     @CommonRetrofit
-    fun provideRetrofit(@CommonOkHttp okHttpClient: OkHttpClient): Retrofit {
+    fun provideRetrofit(
+        @CommonOkHttp okHttpClient: OkHttpClient,
+        environmentLocalDataSource: EnvironmentLocalDataSource
+    ): Retrofit {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(RuntimeConfig.env.apiBaseUrl)
+            .baseUrl(environmentLocalDataSource.getApiBaseUrl())
             .client(okHttpClient)
             .build()
     }
@@ -118,11 +130,14 @@ object NetworkModule {
     @Provides
     @Singleton
     @AuthRetrofit
-    fun provideAuthRetrofit(@AuthOkHttp okHttpClient: OkHttpClient): Retrofit {
+    fun provideAuthRetrofit(
+        @AuthOkHttp okHttpClient: OkHttpClient,
+        environmentLocalDataSource: EnvironmentLocalDataSource
+    ): Retrofit {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(RuntimeConfig.env.apiBaseUrl)
+            .baseUrl(environmentLocalDataSource.getApiBaseUrl())
             .client(okHttpClient)
             .build()
     }
@@ -135,7 +150,9 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRefreshTokenApiService(): RefreshTokenApiService {
+    fun provideRefreshTokenApiService(
+        environmentLocalDataSource: EnvironmentLocalDataSource
+    ): RefreshTokenApiService {
         // because of circular dependency, have to create another retrofit instance for refreshing token
         val okHttpClient = OkHttpClient.Builder()
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
@@ -145,7 +162,7 @@ object NetworkModule {
 
         val retrofit = Retrofit.Builder()
             .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(RuntimeConfig.env.apiBaseUrl)
+            .baseUrl(environmentLocalDataSource.getApiBaseUrl())
             .client(okHttpClient)
             .build()
 

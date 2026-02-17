@@ -13,7 +13,6 @@ import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
 import ir.vidzy.data.model.response.MetaDataResponseDto
 import ir.vidzy.data.model.response.RefreshTokenResponseDto
 import ir.vidzy.data.model.response.RequestOTPResponseDto
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
@@ -65,14 +64,6 @@ class AuthRemoteDataSource @Inject constructor(
                 mapOne = { it }
             )
     }
-
-    suspend fun loginWithTestNumber(): Result<RefreshTokenResponseDto> =
-        authApiService.refreshToken(RuntimeConfig.testerRefreshToken)
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it },
-                nullError = Error.TestUser
-            )
 
     /**
      * New Login Flow
