@@ -41,9 +41,12 @@ https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/tag-data/{tag}
 ```
 
 ### 🏐 باز کردن چالش
-
 ```text
 https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges/{challengeId}
+```
+
+```text
+https://kidzy.land/deeplink?schema=vidzy&redirectUrl=/challenges
 ```
 ---
 
@@ -83,9 +86,12 @@ vidzy://web.vidzy.ir/tag-data/{tag}
 ```
 
 ### 🏐 باز کردن چالش
-
 ```text
 vidzy://web.vidzy.ir/challenges/{challengeId}
+```
+
+```text
+vidzy://web.vidzy.ir/challenges
 ```
 ---
 

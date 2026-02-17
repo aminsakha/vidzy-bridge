@@ -289,10 +289,10 @@ class ChallengeViewModel @Inject constructor(
                     questionNum.value = 0
                     answers.clear()
 
-                    if (displayType == DisplayType.CARD)
+                    if (displayType == DisplayType.CARD) {
                         showChallengeQuestionsCard()
-                    else
-                        showChallengeQuestionsClassic()
+                        checkQuestionPosition()
+                    } else showChallengeQuestionsClassic()
                 }
 
                 is Result.Error -> handleError(result.error)
