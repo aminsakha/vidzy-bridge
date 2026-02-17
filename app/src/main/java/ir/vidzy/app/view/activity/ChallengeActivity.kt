@@ -109,6 +109,10 @@ class ChallengeActivity : BaseActivity() {
             messageEvent.showToast(this)
         }
 
+        vm.successEvent.observe(this) { successEvent ->
+            successEvent.showToast(this)
+        }
+
         vm.errorEvent.observe(this) { errorEvent ->
             errorEvent.showToast(this)
         }

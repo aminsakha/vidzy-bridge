@@ -1,9 +1,11 @@
+@file:OptIn(androidx.media3.common.util.UnstableApi::class)
 package ir.vidzy.tv.videoPlayer
 
 import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
@@ -15,7 +17,6 @@ import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
-import ir.vidzy.domain.usecase.video.GetFilmWatchTimeIntervalUseCase
 import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
@@ -28,9 +29,13 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 @HiltViewModel
@@ -40,7 +45,6 @@ class VideoPlayerViewModel @Inject constructor(
     private val getNextVideoUseCase: GetNextVideoUseCase,
     private val createPlayEventUseCase: CreatePlayEventUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
-    private val getFilmWatchTimeIntervalUseCase: GetFilmWatchTimeIntervalUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
@@ -55,8 +59,6 @@ class VideoPlayerViewModel @Inject constructor(
         val videoTitleChanged: String = "",
         val hlsStream: Stream? = null,
         val halfDurationOfVideo: Long? = null,
-        val totalWatchedTime: Long = 0,
-        val sentWatchTime: Long = 0,
         val remainedSkippTime: Int? = null,
         val playerType: PlayerType = PlayerType.ONLINE,
         val videoIsPlaying: Boolean = false,
@@ -79,6 +81,10 @@ class VideoPlayerViewModel @Inject constructor(
     }
 
     fun initExo(hlsVideoPlayer: ExoPlayer) {
+        clearWatchTimeStatsListener()
+        watchTimeStatsListener = PlaybackStatsListener(false, null)
+        watchTimeStatsPlayer = hlsVideoPlayer
+        hlsVideoPlayer.addAnalyticsListener(watchTimeStatsListener!!)
         setState {
             copy(
                 hlsVideoPlayer = hlsVideoPlayer
@@ -93,12 +99,15 @@ class VideoPlayerViewModel @Inject constructor(
 
     // jobs
     private var lastRegisterJob: Job? = null
-    private var premiumTimerJob: Job? = null
     var skippTimer: Job? = null
 
     private val ACTIVE_SKIP_ADS_INTERVAL = 10000
 
     val newVideoIsReady: MutableLiveData<Boolean> = MutableLiveData()
+    private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var watchTimeStatsListener: PlaybackStatsListener? = null
+    private var watchTimeStatsPlayer: ExoPlayer? = null
+    private var finalWatchTimeSent = false
 
     enum class PlayerType {
         ONLINE, OFFLINE
@@ -238,39 +247,6 @@ class VideoPlayerViewModel @Inject constructor(
         }
     }
 
-    private fun saveWatchTime(desiredWatchTime: Long) {
-        Logger.d("javad", "desiredWatchTime is $desiredWatchTime")
-        loadResult(
-            state = UiState.NotLoaded,
-            call = {
-                saveWatchTimeUseCase(
-                    getVideo().entityId,
-                    desiredWatchTime, "bazaar"
-                )
-            },
-            result = {
-                it.onData { data ->
-                    Logger.d("javad", "result.data is ${data}")
-
-                    setState {
-                        copy(
-                            needRegisterAgain = !data,
-                            needWatchingPremiumService = !data,
-                            sentWatchTime = currentState.totalWatchedTime
-                        )
-                    }
-
-                    if (!data) {
-                        premiumTimerJob?.cancel()
-                    }
-                }
-                it.onError { e ->
-                    Logger.d("javad", "error message is : ${e.error}")
-                }
-            }
-        )
-    }
-
     fun pauseVideo() {
         lastRegisterJob?.cancel()
         setState { copy(videoIsPlaying = false) }
@@ -334,9 +310,6 @@ class VideoPlayerViewModel @Inject constructor(
                                 hlsStream = data
                             )
                         }
-                        startPremiumWatchTimeTimer()
-
-                        startPlayerWatchTimeTimer()
 
                         sendPlayVideoEvent(getVideoTitle())
                     }
@@ -394,17 +367,6 @@ class VideoPlayerViewModel @Inject constructor(
         )
     }
 
-    private fun startPremiumWatchTimeTimer() {
-        premiumTimerJob?.cancel()
-        premiumTimerJob = premiumTimer(1000, getFilmWatchTimeInterval() * 60000) {
-            Logger.d(
-                "javad",
-                "startPremiumTimer is trig , watch is : ${currentState.totalWatchedTime} and hlsWatchTime is :  ${currentState.sentWatchTime}"
-            )
-            saveWatchTime(currentState.totalWatchedTime - currentState.sentWatchTime)
-        }
-    }
-
     private inline fun premiumTimer(
         delayMillis: Long = 0,
         repeatMillis: Long = 20000,
@@ -421,59 +383,36 @@ class VideoPlayerViewModel @Inject constructor(
         }
     }
 
-    private fun startPlayerWatchTimeTimer(
-        delayMillis: Long = 0,
-        repeatMillis: Long = 1000
-    ) = viewModelScope.launch {
-        delay(delayMillis)
-        if (repeatMillis > 0) {
-            while (true) {
-                getHlsVideoPlayer()?.let {
-                    Logger.d("javad", "player is counting ... ")
-                    if (it.isPlaying) {
-                        setState {
-                            copy(totalWatchedTime = totalWatchedTime + 1)
-                        }
+    private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
+        val stats = statsListener?.combinedPlaybackStats ?: return null
+        return TimeUnit.MILLISECONDS.toSeconds(stats.totalPlayTimeMs).toInt()
+    }
 
-                        currentState.halfDurationOfVideo?.let { halfDurationOfVideo ->
-                            getHlsVideoPlayer()?.currentPosition?.let { currentPosition ->
+    private fun sendFinalWatchTime() {
+        if (finalWatchTimeSent) return
 
-                                if (currentState.isAdVideo && currentPosition > ACTIVE_SKIP_ADS_INTERVAL) {
-                                    // active skipp ads button
-                                    if (!currentState.activeSkippAdsButton)
-                                        setState { copy(activeSkippAdsButton = true) }
-                                }
+        val entityId = currentState.video?.entityId
+        if (entityId == null) return
 
-                                if (!currentState.isAdVideo) {
-                                    Logger.d(
-                                        "durationEvents",
-                                        "currentPosition is : ${currentPosition / 1000} and halfDurationOfVideo is : $halfDurationOfVideo"
-                                    )
-                                    if (halfDurationOfVideo / 2 == currentPosition / 1000) {
-                                        send25PercentIsWatched(getVideo().title)
-                                    }
+        val seconds = getListenTimeSeconds(watchTimeStatsListener)
+        if (seconds == null || seconds <= 0) return
 
-                                    if (halfDurationOfVideo == currentPosition / 1000) {
-                                        send50PercentIsWatched(getVideo().title)
-                                    }
-
-                                    if ((halfDurationOfVideo * 1.5).toLong() == currentPosition / 1000) {
-                                        send75PercentIsWatched(getVideo().title)
-                                    }
-                                }
-
-                            }
-
-                        }
-                    }
-                }
-
-                delay(repeatMillis)
-            }
+        finalWatchTimeSent = true
+        watchTimeScope.launch {
+            saveWatchTimeUseCase(entityId, seconds.toLong(), "bazaar")
         }
     }
 
-    private fun getFilmWatchTimeInterval() = getFilmWatchTimeIntervalUseCase()
+    private fun clearWatchTimeStatsListener() {
+        watchTimeStatsPlayer?.let { player ->
+            watchTimeStatsListener?.let { listener ->
+                player.removeAnalyticsListener(listener)
+            }
+        }
+        watchTimeStatsListener = null
+        watchTimeStatsPlayer = null
+    }
+
 
 
     /**
@@ -588,6 +527,8 @@ class VideoPlayerViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
+        sendFinalWatchTime()
+        clearWatchTimeStatsListener()
         skippTimer?.cancel()
     }
 
