@@ -24,10 +24,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.HomeGroupModel
-import ir.vidzy.app.model.HomeModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.HomeGroupUiModel
+import ir.vidzy.app.model.HomeUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.closeSoftKey
 import ir.vidzy.app.util.extension.fade
@@ -425,7 +425,7 @@ class HomeFragment : BaseFragment() {
      * handle home views state
      */
 
-    private fun handleHomeData(videoGroups: MutableList<HomeGroupModel>) {
+    private fun handleHomeData(videoGroups: MutableList<HomeGroupUiModel>) {
 
         // set data for bannersList JUST for non tv flavors
         if (!isTvDevice() && videoGroups.isNotEmpty()) {
@@ -467,7 +467,7 @@ class HomeFragment : BaseFragment() {
             }
     }
 
-    private fun handleBannersDataForNonTv(items: MutableList<HomeModel>) {
+    private fun handleBannersDataForNonTv(items: MutableList<HomeUiModel>) {
 
         val bannerList = mutableListOf<CarouselItem>()
         for (videoGroup in items) {
@@ -501,7 +501,7 @@ class HomeFragment : BaseFragment() {
         }
     }
 
-    private fun handleSearchVideosData(videos: MutableList<VideoModel>) = with(binding) {
+    private fun handleSearchVideosData(videos: MutableList<VideoUiModel>) = with(binding) {
 
         if (videos.isEmpty()) {
             homeLists.gone()
@@ -536,13 +536,13 @@ class HomeFragment : BaseFragment() {
 
     }
 
-    private fun handleHomeEmptyState(state: EmptyStateCause) {
+    private fun handleHomeEmptyState(state: EmptyStateCauseUiModel) {
         when (state) {
-            EmptyStateCause.Internet -> {
+            EmptyStateCauseUiModel.Internet -> {
                 showOfflineDialog()
             }
 
-            EmptyStateCause.Data, EmptyStateCause.Server -> {
+            EmptyStateCauseUiModel.Data, EmptyStateCauseUiModel.Server -> {
                 showSeverErrorView()
                 binding.searchBox.searchVideoEditText.nextFocusDownId =
                     binding.homeNoData.id

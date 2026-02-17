@@ -14,9 +14,9 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.button.MaterialButton
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeCardQuestionsBinding
-import ir.vidzy.app.model.ChallengeQuestionModel
-import ir.vidzy.app.model.FormOptionModel
-import ir.vidzy.app.model.QuestionOptionModel
+import ir.vidzy.app.model.ChallengeQuestionUiModel
+import ir.vidzy.app.model.FormOptionUiModel
+import ir.vidzy.app.model.QuestionOptionUiModel
 import ir.vidzy.app.util.extension.bindImageUrl
 import ir.vidzy.app.util.extension.disableButton
 import ir.vidzy.app.util.extension.enableButton
@@ -32,8 +32,8 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     override fun fragmentTag(): String = "challengeQuestionsFragment"
 
     private lateinit var binding: FragmentChallengeCardQuestionsBinding
-    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>? = null
-    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel>? = null
+    private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>? = null
+    private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel>? = null
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var questionNum: MutableLiveData<Int> = MutableLiveData(0)
@@ -45,8 +45,8 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
 
     fun setValue(
-        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionModel>>,
-        singleChallengeQuestion: MutableLiveData<ChallengeQuestionModel>,
+        challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
+        singleChallengeQuestion: MutableLiveData<ChallengeQuestionUiModel>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
@@ -152,10 +152,10 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         txtEndPercent.text = "${(progressNumber * 100).toInt()}%"
     }
 
-    private fun handleQuestionAnswers(type: QuestionOptionModel, options: List<FormOptionModel>?) =
+    private fun handleQuestionAnswers(type: QuestionOptionUiModel, options: List<FormOptionUiModel>?) =
         with(binding) {
             val emptyData = listOf(
-                FormOptionModel(
+                FormOptionUiModel(
                     0L, "", singleChallengeQuestions!!.value!!.type, null
                 )
             )
@@ -165,27 +165,27 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
             userSelectedAnswers.clear()
 
             when (type) {
-                QuestionOptionModel.TextBox ->
+                QuestionOptionUiModel.TextBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         onItemSelect = { answer -> userAnswer = answer },
                         onRemoveItem = {}
                     )
 
-                QuestionOptionModel.TextArea -> initOptionList(
+                QuestionOptionUiModel.TextArea -> initOptionList(
                     options = options?.toMutableList() ?: emptyData,
                     onItemSelect = { answer -> userAnswer = answer },
                     onRemoveItem = {}
                 )
 
-                QuestionOptionModel.Radio ->
+                QuestionOptionUiModel.Radio ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         onItemSelect = { answer -> userAnswer = answer },
                         onRemoveItem = {}
                     )
 
-                QuestionOptionModel.ChackBox ->
+                QuestionOptionUiModel.ChackBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         onItemSelect = { answer -> userSelectedAnswers.add(answer) },
@@ -196,7 +196,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                         }
                     )
 
-                QuestionOptionModel.ImageChoice ->
+                QuestionOptionUiModel.ImageChoice ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         spanCount = 2,
@@ -208,13 +208,13 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                         }
                     )
 
-                QuestionOptionModel.None ->
+                QuestionOptionUiModel.None ->
                     rvAnswerQuestion.adapter = null
             }
         }
 
     private fun initOptionList(
-        options: List<FormOptionModel>,
+        options: List<FormOptionUiModel>,
         spanCount: Int = 1,
         onItemSelect: (answer: String) -> Unit,
         onRemoveItem: (optionId: String) -> Unit

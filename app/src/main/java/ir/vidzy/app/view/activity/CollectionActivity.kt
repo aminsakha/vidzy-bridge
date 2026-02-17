@@ -16,7 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityCollectionBinding
-import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
@@ -333,7 +333,7 @@ class CollectionActivity : BaseActivity() {
         }
 
         viewModel.serialEmptyState.observe(this) { state ->
-            if (EmptyStateCause.None == state) {
+            if (EmptyStateCauseUiModel.None == state) {
                 hideEmptyState()
             } else showServerEmptyState()
         }

@@ -6,9 +6,9 @@ import ir.vidzy.data.extension.getOrNull
 import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapEntityOrNull
-import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
 import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Subscription

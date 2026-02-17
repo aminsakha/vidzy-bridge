@@ -8,7 +8,7 @@
 
         <variable
             name="film"
-            type="ir.vidzy.app.model.VideoModel" />
+            type="ir.vidzy.app.model.VideoUiModel" />
 
     </data>
 

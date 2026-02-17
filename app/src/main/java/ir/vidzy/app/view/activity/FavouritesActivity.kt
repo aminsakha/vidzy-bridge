@@ -4,13 +4,12 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFavouritesBinding
-import ir.vidzy.app.mappers.toPresentation
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isTVDevice
 import ir.vidzy.app.util.extension.setVidzyClickListener

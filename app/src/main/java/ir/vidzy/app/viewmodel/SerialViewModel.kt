@@ -4,11 +4,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.ActivityInfoModel
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.SeasonModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.ActivityInfoUiModel
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.SeasonUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
@@ -35,11 +35,11 @@ class SerialViewModel @Inject constructor(
 ) : BaseViewModel() {
 
     private var serialId: Long? = null
-    val seasons: MutableLiveData<MutableList<SeasonModel>> = MutableLiveData()
-    val videosEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
-    val serial: MutableLiveData<VideoModel> = MutableLiveData()
+    val seasons: MutableLiveData<MutableList<SeasonUiModel>> = MutableLiveData()
+    val videosEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
+    val serial: MutableLiveData<VideoUiModel> = MutableLiveData()
 
-    val activityInfoModel: MutableLiveData<ActivityInfoModel> = MutableLiveData()
+    val activityInfoUiModel: MutableLiveData<ActivityInfoUiModel> = MutableLiveData()
     val isActivityInfoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
 
 
@@ -47,7 +47,7 @@ class SerialViewModel @Inject constructor(
 
     fun getSerialId() = this.serialId
 
-    fun isUserActivityDataLoaded() = this.activityInfoModel.value != null
+    fun isUserActivityDataLoaded() = this.activityInfoUiModel.value != null
 
 
     fun getEntityId() = serial.value?.entityId
@@ -71,7 +71,7 @@ class SerialViewModel @Inject constructor(
             return
         serialId?.let {
             startLoading()
-            videosEmptyState.postValue(EmptyStateCause.None)
+            videosEmptyState.postValue(EmptyStateCauseUiModel.None)
             viewModelScope.launch {
                 delay(2000)
                 when (val response =
@@ -86,9 +86,9 @@ class SerialViewModel @Inject constructor(
 
                     is Result.Error -> {
                         when (response.error) {
-                            is Error.Internet -> videosEmptyState.postValue(EmptyStateCause.Internet)
-                            is Error.Unknown -> videosEmptyState.postValue(EmptyStateCause.Server)
-                            is Error.NotFound -> videosEmptyState.postValue(EmptyStateCause.Data)
+                            is Error.Internet -> videosEmptyState.postValue(EmptyStateCauseUiModel.Internet)
+                            is Error.Unknown -> videosEmptyState.postValue(EmptyStateCauseUiModel.Server)
+                            is Error.NotFound -> videosEmptyState.postValue(EmptyStateCauseUiModel.Data)
                             else -> handleError(response.error)
                         }
                     }
@@ -144,7 +144,7 @@ class SerialViewModel @Inject constructor(
             viewModelScope.launch {
                 when (val result = getUserProductInfoUseCase(it.entityId)) {
                     is Result.Success -> {
-                        activityInfoModel.value = result.data.toPresentation()
+                        activityInfoUiModel.value = result.data.toPresentation()
                         isActivityInfoIsLoading.value = false
                     }
 
@@ -159,7 +159,7 @@ class SerialViewModel @Inject constructor(
 
 
     fun likeOrRemoveProduct() {
-        activityInfoModel.value?.let { activityInfoModel ->
+        activityInfoUiModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
                 when (
                     val result = likeProductToggleActionUseCase(
@@ -173,7 +173,7 @@ class SerialViewModel @Inject constructor(
                         else
                             activityInfoModel.like()
 
-                        this@SerialViewModel.activityInfoModel.value = activityInfoModel
+                        this@SerialViewModel.activityInfoUiModel.value = activityInfoModel
                     }
 
                     is Result.Error -> {
@@ -186,7 +186,7 @@ class SerialViewModel @Inject constructor(
 
 
     fun dislikeOrRemoveProduct() {
-        activityInfoModel.value?.let { activityInfoModel ->
+        activityInfoUiModel.value?.let { activityInfoModel ->
             viewModelScope.launch {
                 when (val result =
                     dislikeProductToggleActionUseCase(
@@ -200,7 +200,7 @@ class SerialViewModel @Inject constructor(
                         else
                             activityInfoModel.disLike()
 
-                        this@SerialViewModel.activityInfoModel.value = activityInfoModel
+                        this@SerialViewModel.activityInfoUiModel.value = activityInfoModel
                     }
 
                     is Result.Error -> {

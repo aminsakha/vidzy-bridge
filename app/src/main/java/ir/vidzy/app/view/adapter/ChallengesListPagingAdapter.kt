@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowChallengeItemBinding
-import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeUiModel
 import ir.vidzy.app.util.extension.loadAdjustable
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
@@ -14,8 +14,8 @@ import ir.vidzy.app.view.adapter.basePaging.BasePagingAdapter
 
 class ChallengesListPagingAdapter(
     recyclerView: RecyclerView,
-    val onClick: (ChallengeModel) -> Unit
-) : BasePagingAdapter<ChallengeModel, ChallengesListPagingAdapter.ChallengeViewHolder>(
+    val onClick: (ChallengeUiModel) -> Unit
+) : BasePagingAdapter<ChallengeUiModel, ChallengesListPagingAdapter.ChallengeViewHolder>(
     diffCallback = BaseDiffCallback(
         { oldItem, newItem -> oldItem.entityId == newItem.entityId },
         { oldItem, newItem -> oldItem == newItem },
@@ -26,7 +26,7 @@ class ChallengesListPagingAdapter(
 
     inner class ChallengeViewHolder(private val binding: RowChallengeItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(data: ChallengeModel?) = with(binding) {
+        fun bind(data: ChallengeUiModel?) = with(binding) {
             data?.let { challengeData ->
 
                 imgChallengeItem.loadAdjustable(challengeData.backgroundImage)

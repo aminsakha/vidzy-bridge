@@ -18,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.isBazaarVersion
@@ -86,7 +86,7 @@ class SubscriptionActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
-        fun showPaymentSuccess(context: Context, plan: SubscriptionModel) {
+        fun showPaymentSuccess(context: Context, plan: SubscriptionUiModel) {
             context.startActivity(
                 Intent(context, SubscriptionActivity::class.java).apply {
                     putExtra(PAYMENT_SUCCESS_EXTRA, true)
@@ -349,7 +349,7 @@ class SubscriptionActivity : BaseActivity() {
 
     }
 
-    private fun initSubscriptionList(items: MutableList<SubscriptionModel>) = with(binding) {
+    private fun initSubscriptionList(items: MutableList<SubscriptionUiModel>) = with(binding) {
         val rowCount = if (isLandscapeDevice()) 3 else 1
         subscriptionsList.layoutManager =
             RtlGridLayoutManager(this@SubscriptionActivity, rowCount)
@@ -367,7 +367,7 @@ class SubscriptionActivity : BaseActivity() {
         subscriptionsLoading.gone()
     }
 
-    private fun clickOnSubscriptionItem(plan: SubscriptionModel) {
+    private fun clickOnSubscriptionItem(plan: SubscriptionUiModel) {
         if (!viewModel.isUserLogIn()) {
             showLoginActivity(
                 showToast = true,
@@ -572,7 +572,7 @@ class SubscriptionActivity : BaseActivity() {
         this.openUrlInBrowser(url)
     }
 
-    private fun showInvoiceDialog(plan: SubscriptionModel) {
+    private fun showInvoiceDialog(plan: SubscriptionUiModel) {
         DialogManager.showInvoiceDialog(
             this@SubscriptionActivity, plan,
             onActionClick = {

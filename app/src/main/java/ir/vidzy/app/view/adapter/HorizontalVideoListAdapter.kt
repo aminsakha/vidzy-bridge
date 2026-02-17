@@ -5,15 +5,15 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowVideoBinding
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class HorizontalVideoListAdapter(
-    objects: MutableList<VideoModel>,
-    val onClick: (VideoModel) -> Unit
+    objects: MutableList<VideoUiModel>,
+    val onClick: (VideoUiModel) -> Unit
 ) :
-    BaseRecyclerAdapter<VideoModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoUiModel, HorizontalVideoListAdapter.VideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -33,7 +33,7 @@ class HorizontalVideoListAdapter(
     inner class VideoViewHolder(private val binding: RowVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel, position: Int) {
+        fun bind(video: VideoUiModel, position: Int) {
             binding.video = video
             binding.executePendingBindings()
 

@@ -5,7 +5,7 @@ import ir.vidzy.data.extension.mapResultOrError
 import ir.vidzy.data.extension.mapResultOrHandleError
 import ir.vidzy.data.extension.mapResultsTrueOrFalse
 import ir.vidzy.data.extension.requireLogin
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result

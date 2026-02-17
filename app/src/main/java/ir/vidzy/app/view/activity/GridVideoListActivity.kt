@@ -9,7 +9,7 @@ import java.util.ArrayList
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityGridVideoListBinding
-import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
@@ -223,8 +223,8 @@ class GridVideoListActivity : BaseActivity() {
 
         viewModel.videoEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.None -> hideEmptyState()
-                EmptyStateCause.Data -> binding.videosNoData.unFade()
+                EmptyStateCauseUiModel.None -> hideEmptyState()
+                EmptyStateCauseUiModel.Data -> binding.videosNoData.unFade()
                 else -> showServerEmptyState()
             }
         }

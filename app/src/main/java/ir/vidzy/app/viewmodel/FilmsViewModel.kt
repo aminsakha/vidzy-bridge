@@ -7,10 +7,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.FilmBannerModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.FilmBannerUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -38,17 +38,17 @@ class FilmsViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val filmBanners: MutableLiveData<List<FilmBannerModel>> = MutableLiveData()
+    val filmBanners: MutableLiveData<List<FilmBannerUiModel>> = MutableLiveData()
     private var filmPageNum = 1
     private var hasMoreFilms = true
     private val filmItemsSize = 50
 
-    val films: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val films: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
     val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
 
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
-    val filmEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val filmEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
 
     //search
@@ -67,8 +67,8 @@ class FilmsViewModel @Inject constructor(
 
     val pageState: MutableLiveData<PageState> = MutableLiveData()
     val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
-    private val searchedFilms: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
-    val updatedSearchedFilms: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    private val searchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    val updatedSearchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
 
     init {
@@ -78,7 +78,7 @@ class FilmsViewModel @Inject constructor(
         changeSearchButtonState(SearchButtonMode.SEARCH_READY)
     }
 
-    fun firstPageIsLoaded() =filmPageNum == 2
+    fun firstPageIsLoaded() = filmPageNum == 2
 
     fun changePageState(pageState: PageState) {
         this.pageState.value = pageState
@@ -159,7 +159,7 @@ class FilmsViewModel @Inject constructor(
             noVideosFound.value = true
             when (error) {
                 is Error.Internet -> setNoInternet()
-                else -> filmEmptyState.postValue(EmptyStateCause.Server)
+                else -> filmEmptyState.postValue(EmptyStateCauseUiModel.Server)
             }
 
         } else {

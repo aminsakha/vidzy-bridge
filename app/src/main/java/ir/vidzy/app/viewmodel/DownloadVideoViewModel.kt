@@ -4,8 +4,8 @@ import androidx.lifecycle.MutableLiveData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.tonyodev.fetch2.Fetch
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import javax.inject.Inject
@@ -17,7 +17,7 @@ class DownloadVideoViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val videos: MutableLiveData<List<VideoModel>> = MutableLiveData()
+    val videos: MutableLiveData<List<VideoUiModel>> = MutableLiveData()
 
     val isInternetConnected: MutableLiveData<Boolean> = MutableLiveData()
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
@@ -65,6 +65,5 @@ class DownloadVideoViewModel @Inject constructor(
             getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() > 0
         return hasPremiumService.value
     }
-
 
 }

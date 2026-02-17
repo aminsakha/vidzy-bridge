@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogInvoiceBinding
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.toCurrency
 
@@ -18,7 +18,7 @@ class InvoiceDialog : BaseDialog() {
     private lateinit var binding: DialogInvoiceBinding
     private lateinit var onActionClick: () -> Unit
     private lateinit var onCloseClick: () -> Unit
-    private lateinit var subscriptionModel: SubscriptionModel
+    private lateinit var subscriptionUiModel: SubscriptionUiModel
 
 
     override fun onCreateView(
@@ -47,25 +47,25 @@ class InvoiceDialog : BaseDialog() {
                 if (::onActionClick.isInitialized) onActionClick()
             }
 
-            if (::subscriptionModel.isInitialized) {
+            if (::subscriptionUiModel.isInitialized) {
 
-                planNameTextView.text = "${subscriptionModel.name} : "
+                planNameTextView.text = "${subscriptionUiModel.name} : "
                 planPriceTextView.text = buildString {
-                    append(subscriptionModel.beforeDiscountPrice.toCurrency())
+                    append(subscriptionUiModel.beforeDiscountPrice.toCurrency())
                     append(getString(R.string.subscription_activity_toman))
                 }
                 voucherTextView.text =
-                    subscriptionModel.discountPrice.toCurrency() + getString(R.string.subscription_activity_toman)
+                    subscriptionUiModel.discountPrice.toCurrency() + getString(R.string.subscription_activity_toman)
 
                 val taxPrice =
-                    (subscriptionModel.price * subscriptionModel.taxRate).toInt()
+                    (subscriptionUiModel.price * subscriptionUiModel.taxRate).toInt()
 
                 taxTextView.text = buildString {
                     append(taxPrice.toCurrency())
                     append(getString(R.string.subscription_activity_toman))
                 }
 
-                val lastPrice = subscriptionModel.price + taxPrice
+                val lastPrice = subscriptionUiModel.price + taxPrice
 
                 lastPriceTextView.text = buildString {
                     append(lastPrice.toCurrency())
@@ -79,11 +79,11 @@ class InvoiceDialog : BaseDialog() {
     }
 
     fun setValues(
-        subscriptionModel: SubscriptionModel, onActionClick: () -> Unit, onCloseClick: () -> Unit
+        subscriptionUiModel: SubscriptionUiModel, onActionClick: () -> Unit, onCloseClick: () -> Unit
     ): InvoiceDialog {
         this.onActionClick = onActionClick
         this.onCloseClick = onCloseClick
-        this.subscriptionModel = subscriptionModel
+        this.subscriptionUiModel = subscriptionUiModel
         return this
     }
 
