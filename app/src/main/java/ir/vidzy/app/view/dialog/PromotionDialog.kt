@@ -4,10 +4,7 @@ import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.ViewOutlineProvider
+import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.airbnb.lottie.LottieAnimationView
@@ -23,11 +20,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.loadGif
-import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.model.BannerType
 
@@ -85,10 +78,7 @@ class PromotionDialog : BaseDialog() {
         super.onViewCreated(view, savedInstanceState)
 
         showDialog(binding.dialogParent)
-
-        //set values
         initViews()
-
     }
 
     private fun initViews() {
@@ -139,17 +129,6 @@ class PromotionDialog : BaseDialog() {
         binding.dataLoading.show()
         playerView.layoutParams = params
         playerView.resizeMode = RESIZE_MODE_FILL
-        /*        playerView.outlineProvider = object : ViewOutlineProvider() {
-                    override fun getOutline(view: View, outline: Outline) {
-                        outline.setRoundRect(
-                            0,
-                            0,
-                            view.width,
-                            view.height,
-                            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat()
-                        )
-                    }
-                }*/
         playerView.clipToOutline = true
         binding.promotionContent.addView(playerView)
         val mediaItem: MediaItem =
@@ -221,5 +200,4 @@ class PromotionDialog : BaseDialog() {
             Logger.d(Log.getStackTraceString(e))
         }
     }
-
 }
