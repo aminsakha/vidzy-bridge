@@ -516,7 +516,7 @@ fun ProfileFavoriteList(
                 text = stringResource(R.string.profile_favorite_list_title_text),
                 style = AppTextStyles.textWhite,
                 modifier = Modifier
-                    .padding(start = 80.dp)
+                    .padding(start = 24.dp)
             )
 
             LazyRow {
@@ -524,7 +524,7 @@ fun ProfileFavoriteList(
                     VideoDetailItemList(
                         data = data[it],
                         index = it,
-                        startPadding = 80,
+                        startPadding = 24,
                         endPadding = 80,
                         dataSize = data.size,
                         onFocusedItem = {},

@@ -241,7 +241,7 @@ fun DetailSuggestedFilm(
         detail?.let {
             FilmDetail(
                 detail = it,
-                modifier = Modifier.padding(start = 70.dp, end = 54.dp),
+                modifier = Modifier.padding(start = 50.dp, end = 54.dp),
                 isDownloadButtonVisible = !isVideoDownloaded,
                 onDownloadClick = onDownloadClick,
                 onFavoriteClick = onFavoriteClick
@@ -251,7 +251,7 @@ fun DetailSuggestedFilm(
         Text(
             text = stringResource(R.string.movie_detail_suggested_film_text),
             style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 70.dp)
+            modifier = Modifier.padding(top = 18.dp, start = 50.dp)
         )
 
         pagingData.PagingTvLazyRow(

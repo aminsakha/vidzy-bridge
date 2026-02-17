@@ -25,7 +25,7 @@ import ir.vidzy.tv.splash.SplashScreen
 import ir.vidzy.tv.videoPlayer.VideoPlayerScreen
 
 @Composable
-fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
+fun MainNavHost() {
     val navController = LocalNavigation.current
 
     NavHost(
@@ -35,17 +35,14 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
 
         composable(route = Screen.Splash.route) {
             SplashScreen()
-            onShowSideBar(false)
         }
 
         composable(route = Screen.Home.route) {
             HomeScreen()
-            onShowSideBar(true)
         }
 
         composable(route = Screen.MoviesListByTag.route) {
             MoviesListByTagScreen()
-            onShowSideBar(false)
         }
 
         composable(
@@ -56,18 +53,15 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.Search.GetArgs(it) { searchText ->
                 SearchScreen(searchText)
-                onShowSideBar(true)
             }
         }
 
         composable(route = Screen.Movie.route) {
             MoviesListScreen()
-            onShowSideBar(true)
         }
 
         composable(route = Screen.SerialMovie.route) {
             SerialMovieListScreen()
-            onShowSideBar(true)
         }
 
         composable(
@@ -78,13 +72,11 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.SerialDetail.GetArgs(it) { serialId ->
                 SerialSeasonDetailScreen(serialId)
-                onShowSideBar(false)
             }
         }
 
         composable(Screen.Profile.route) {
             ProfileScreen()
-            onShowSideBar(true)
         }
 
         composable(
@@ -96,7 +88,6 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.MoviesDetail.GetArgs(it) { moviesId ->
                 MoviesDetailScreen(filmId = moviesId)
-                onShowSideBar(false)
             }
         }
 
@@ -109,7 +100,6 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.SerialEpisodeDetail.GetArgs(it) { seasonId ->
                 SerialEpisodeDetailScreen(id = seasonId)
-                onShowSideBar(false)
             }
         }
 
@@ -122,7 +112,6 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.CharacterMoviesList.GetArgs(it) { charName ->
                 CharacterListScreen(charName)
-                onShowSideBar(false)
             }
         }
 
@@ -135,7 +124,6 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.VideoPlayer.GetArgs(it) { id ->
                 VideoPlayerScreen(id)
-                onShowSideBar(false)
             }
         }
 
@@ -145,26 +133,19 @@ fun MainNavHost(onShowSideBar: (Boolean) -> Unit) {
 
         composable(Screen.AboutUs.route) {
             AboutUsScreen()
-            onShowSideBar(false)
         }
 
         composable(Screen.Privacy.route) {
             PrivacyPolicyScreen()
-            onShowSideBar(false)
         }
 
         composable(Screen.Downloads.route) {
             DownloadListScreen()
-            onShowSideBar(true)
         }
 
-        subscriptionNavGraph {
-            onShowSideBar(it)
-        }
+        subscriptionNavGraph()
 
-        loginNavGraph {
-            onShowSideBar(it)
-        }
+        loginNavGraph()
     }
 
 }

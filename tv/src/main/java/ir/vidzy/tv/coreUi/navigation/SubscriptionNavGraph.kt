@@ -10,7 +10,7 @@ import ir.vidzy.tv.subscription.SubscriptionPlansListScreen
 import ir.vidzy.tv.subscription.SubscriptionProfileScreen
 import ir.vidzy.tv.subscription.SubscriptionQrCodeDialog
 
-fun NavGraphBuilder.subscriptionNavGraph(onShowSideBar: (Boolean) -> Unit) {
+fun NavGraphBuilder.subscriptionNavGraph() {
     navigation(
         route = Screen.SubscriptionRoute.route,
         startDestination = Screen.SubscriptionPlansList.route
@@ -18,12 +18,10 @@ fun NavGraphBuilder.subscriptionNavGraph(onShowSideBar: (Boolean) -> Unit) {
 
         composable(route = Screen.SubscriptionPlansList.route) {
             SubscriptionPlansListScreen()
-            onShowSideBar(true)
         }
 
         composable(route = Screen.SubscriptionProfile.route) {
             SubscriptionProfileScreen()
-            onShowSideBar(true)
         }
 
         dialog(
@@ -42,7 +40,6 @@ fun NavGraphBuilder.subscriptionNavGraph(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.SubscriptionQrCodeDialog.GetArgs(it) { url, productName, price ->
                 SubscriptionQrCodeDialog(url, productName, price)
-                onShowSideBar(false)
             }
         }
 

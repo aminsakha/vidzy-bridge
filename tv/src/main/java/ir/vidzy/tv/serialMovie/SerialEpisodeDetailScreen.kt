@@ -240,7 +240,7 @@ fun SerialEpisodeDetailList(
 
         FilmDetail(
             detail = detail,
-            modifier = Modifier.padding(start = 70.dp, end = 54.dp),
+            modifier = Modifier.padding(start = 50.dp, end = 54.dp),
             isDownloadButtonVisible = !isVideoDownloaded,
             onDownloadClick = onDownloadClick,
             onFavoriteClick = onFavoriteClick
@@ -249,7 +249,7 @@ fun SerialEpisodeDetailList(
         Text(
             text = stringResource(R.string.serial_detail_other_episode_text),
             style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 70.dp)
+            modifier = Modifier.padding(top = 18.dp, start = 50.dp)
         )
 
         LazyRow(

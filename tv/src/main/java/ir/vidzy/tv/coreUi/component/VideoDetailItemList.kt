@@ -43,7 +43,7 @@ fun VideoDetailItemList(
     data: VideoItemModel,
     index: Int,
     dataSize: Int,
-    startPadding: Int = 70,
+    startPadding: Int = 50,
     endPadding: Int = 54,
     onFocusedItem: (VideoItemModel) -> Unit,
     onItemClick: (Long) -> Unit

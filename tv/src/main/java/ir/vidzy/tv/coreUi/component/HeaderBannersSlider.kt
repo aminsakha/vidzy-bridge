@@ -56,9 +56,11 @@ fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
                 if (event.type == KeyEventType.KeyDown) {
                     when (event.key) {
                         Key.DirectionRight -> {
-                            coroutineScope.launch {
-                                val next = (pagerState.currentPage + 1) % banners.size
-                                pagerState.animateScrollToPage(next)
+                            if (banners.isNotEmpty()) {
+                                coroutineScope.launch {
+                                    val next = (pagerState.currentPage + 1) % banners.size
+                                    pagerState.animateScrollToPage(next)
+                                }
                             }
                             true
                         }
