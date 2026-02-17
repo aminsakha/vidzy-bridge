@@ -92,6 +92,7 @@ constructor(
         try {
             if (isChallengeQuestionState()) {
                 questionNum.value = 0
+                selectedAnswerIds.value = emptySet()
                 answers.clear()
             }
 
@@ -266,12 +267,14 @@ constructor(
                 is Result.Success -> {
                     val data = result.data.map { it.toPresentation() }
                     challengeQuestions.value = data
-                    singleChallengeQuestions.value = data.firstOrNull()
+                    data.firstOrNull()?.let { singleChallengeQuestions.value = it }
                     questionNum.value = 0
                     answers.clear()
 
-                    if (displayType == ChallengeDisplayType.CARD) showChallengeQuestionsCard()
-                    else showChallengeQuestionsClassic()
+                    if (displayType == ChallengeDisplayType.CARD) {
+                        showChallengeQuestionsCard()
+                        checkQuestionPosition()
+                    } else showChallengeQuestionsClassic()
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -294,7 +297,7 @@ constructor(
                 }
 
             val answerData =
-                ChallengeAnswerUiModel(challengeEntityId = challengeId, answers = answerItems)
+                ChallengeAnswerModel(challengeEntityId = challengeId, answers = answerItems)
                     .toDomain()
 
             when (val result = registerAnswerUseCase(answerData)) {
