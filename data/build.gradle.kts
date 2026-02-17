@@ -42,7 +42,10 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 
@@ -84,4 +87,10 @@ dependencies {
     implementation(libs.resumable.upload.android)
 
     implementation(libs.retrofit.converter.gson)
+
+    constraints {
+        val coreVersion = "1.15.0"
+        implementation("androidx.core:core:$coreVersion")
+        implementation("androidx.core:core-ktx:$coreVersion")
+    }
 }
