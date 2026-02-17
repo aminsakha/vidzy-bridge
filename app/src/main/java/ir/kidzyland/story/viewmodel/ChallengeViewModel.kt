@@ -9,8 +9,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
+import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
 import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
 import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
@@ -365,6 +365,7 @@ class ChallengeViewModel @Inject constructor(
                         showChallengeFileQuestion()
                     } else {
                         showChallengeQuestions()
+                        checkQuestionPosition()
                     }
                 }
 
