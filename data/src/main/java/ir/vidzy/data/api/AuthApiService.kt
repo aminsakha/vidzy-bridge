@@ -1,13 +1,13 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.body.ChildLoginBodyDto
-import ir.vidzy.data.model.body.ConfirmOtpForParentBodyDto
-import ir.vidzy.data.model.body.RequestOtpParentBodyDto
-import ir.vidzy.data.model.response.ChildLoginResponseDto
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
-import ir.vidzy.data.model.response.RefreshTokenResponseDto
-import ir.vidzy.data.model.response.RequestOTPResponseDto
+import ir.vidzy.data.model.body.ChildLoginBody
+import ir.vidzy.data.model.body.ConfirmOtpForParentBody
+import ir.vidzy.data.model.body.RequestOtpParentBody
+import ir.vidzy.data.model.response.ChildLoginDto
+import ir.vidzy.data.model.response.ConfirmOtpForParentDto
+import ir.vidzy.data.model.response.RefreshTokenDto
+import ir.vidzy.data.model.response.RequestOTPDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.Body
 import retrofit2.http.Header
@@ -19,15 +19,15 @@ interface AuthApiService {
     suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<String>
 
     @POST("api/account/refreshToken")
-    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenResponseDto>
+    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenDto>
 
     @POST("api/account/requestForOTPParent")
-    suspend fun requestOTPForParent(@Body requestOTPBody: RequestOtpParentBodyDto): GenericResponse<RequestOTPResponseDto>
+    suspend fun requestOTPForParent(@Body requestOTPBody: RequestOtpParentBody): GenericResponse<RequestOTPDto>
 
     @POST("api/account/loginParent")
-    suspend fun confirmParentOtpCode(@Body confirmOtpForParentBody: ConfirmOtpForParentBodyDto): GenericResponse<ConfirmOtpForParentResponseDto>
+    suspend fun confirmParentOtpCode(@Body confirmOtpForParentBody: ConfirmOtpForParentBody): GenericResponse<ConfirmOtpForParentDto>
 
     @POST("api/account/login-authorized-child")
-    suspend fun loginAuthorizedChild(@Body childLoginBody: ChildLoginBodyDto): GenericResponse<ChildLoginResponseDto>
+    suspend fun loginAuthorizedChild(@Body childLoginBody: ChildLoginBody): GenericResponse<ChildLoginDto>
 
 }

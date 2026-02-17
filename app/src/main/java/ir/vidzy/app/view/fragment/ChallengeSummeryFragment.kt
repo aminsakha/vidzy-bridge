@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeSummeryBinding
-import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeUiModel
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.show
@@ -18,12 +18,12 @@ class ChallengeSummeryFragment : BaseFragment() {
     override fun fragmentTag(): String = "challengeSummeryFragment"
 
     private lateinit var binding: FragmentChallengeSummeryBinding
-    private var challengeSummery: MutableLiveData<ChallengeModel> = MutableLiveData()
+    private var challengeSummery: MutableLiveData<ChallengeUiModel> = MutableLiveData()
     private var onShowWinnerClick: ((String) -> Unit)? = null
     private var onRemindMeClick: (() -> Unit)? = null
 
     fun setValue(
-        challengeSummery: MutableLiveData<ChallengeModel>,
+        challengeSummery: MutableLiveData<ChallengeUiModel>,
         onShowWinnerClick: (String) -> Unit,
         onRemindMeClick: () -> Unit
     ): ChallengeSummeryFragment {

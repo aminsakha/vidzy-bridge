@@ -6,8 +6,8 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
@@ -25,7 +25,7 @@ class ChallengeTabViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    val challengesList = MutableStateFlow<PagingData<ChallengeModel>>(PagingData.empty())
+    val challengesList = MutableStateFlow<PagingData<ChallengeUiModel>>(PagingData.empty())
 
     private val _challengeBanner = MutableStateFlow<String?>(null)
     val challengeBanner = _challengeBanner.asStateFlow()

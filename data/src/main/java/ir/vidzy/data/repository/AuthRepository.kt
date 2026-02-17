@@ -6,10 +6,11 @@ import ir.vidzy.data.extension.getOrNull
 import ir.vidzy.data.extension.mapResultOrError
 import ir.vidzy.data.extension.mapSuccessResultOrError
 import ir.vidzy.data.extension.requireLogin
-import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.response.RefreshTokenResponseDto
+import ir.vidzy.data.model.entity.toEntity
+import ir.vidzy.data.model.response.RefreshTokenDto
+import ir.vidzy.data.model.response.toDomain
+import ir.vidzy.data.model.response.toEntity
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
@@ -123,7 +124,7 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    private suspend fun getUserMetaData(tokenResponse: RefreshTokenResponseDto): Result<String> =
+    private suspend fun getUserMetaData(tokenResponse: RefreshTokenDto): Result<String> =
         authRemoteDataSource.getUserMetaData()
             .mapResultOrError { metaData ->
                 val userEntity = UserEntity(

@@ -1,10 +1,10 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.body.ChallengeAnswersBodyDto
-import ir.vidzy.data.model.response.ChallengeBannerResponseDto
-import ir.vidzy.data.model.response.ChallengeQuestionResponseDto
-import ir.vidzy.data.model.response.ChallengeResponseDto
+import ir.vidzy.data.model.body.ChallengeAnswersBody
+import ir.vidzy.data.model.response.ChallengeBannerDto
+import ir.vidzy.data.model.response.ChallengeQuestionDto
+import ir.vidzy.data.model.response.ChallengeDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -18,19 +18,19 @@ interface ChallengeApiService {
     suspend fun getChallengeBanner(
         @Query("marketType")
         marketType: String
-    ): GenericResponse<ChallengeBannerResponseDto>
+    ): GenericResponse<ChallengeBannerDto>
 
 
     @GET("api/challenge/all")
     suspend fun getAllChallenges(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
-    ): GenericResponse<ChallengeResponseDto>
+    ): GenericResponse<ChallengeDto>
 
     @GET("api/challenge/{id}")
     suspend fun getChallengeDetail(
         @Path("id") id: Long
-    ): GenericResponse<ChallengeResponseDto>
+    ): GenericResponse<ChallengeDto>
 
     @NeedAuthentication
     @POST("api/challenge/next/remind")
@@ -40,12 +40,12 @@ interface ChallengeApiService {
     @GET("api/challenge/questions/{challengeId}")
     suspend fun getChallengeQuestions(
         @Path("challengeId") challengeId: Long
-    ): GenericResponse<ChallengeQuestionResponseDto>
+    ): GenericResponse<ChallengeQuestionDto>
 
     @NeedAuthentication
     @POST("api/challenge/answers")
     suspend fun registerChallengeAnswer(
-        @Body challengeAnswers: ChallengeAnswersBodyDto
+        @Body challengeAnswers: ChallengeAnswersBody
     ): GenericResponse<Unit>
 
     @NeedAuthentication

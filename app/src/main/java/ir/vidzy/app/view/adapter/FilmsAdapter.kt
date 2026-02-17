@@ -5,17 +5,17 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowFilmItemBinding
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class FilmsAdapter(
     val itemWidth: Int,
-    objects: MutableList<VideoModel>,
-    val onClick: (VideoModel) -> Unit,
+    objects: MutableList<VideoUiModel>,
+    val onClick: (VideoUiModel) -> Unit,
     val context: Context
 ) :
-    BaseRecyclerAdapter<VideoModel, FilmsAdapter.FilmViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoUiModel, FilmsAdapter.FilmViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -37,7 +37,7 @@ class FilmsAdapter(
     inner class FilmViewHolder(private val binding: RowFilmItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(film: VideoModel) {
+        fun bind(film: VideoUiModel) {
             binding.film = film
             binding.videoPicture.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 54F) / 100F).toInt()

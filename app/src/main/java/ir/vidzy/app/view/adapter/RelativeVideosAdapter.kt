@@ -5,11 +5,11 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowRelativeVideoBinding
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class RelativeVideosAdapter(objects: MutableList<VideoModel>, val onClick: (VideoModel) -> Unit) :
-    BaseRecyclerAdapter<VideoModel, RelativeVideosAdapter.RelativeVideoViewHolder>(objects) {
+class RelativeVideosAdapter(objects: MutableList<VideoUiModel>, val onClick: (VideoUiModel) -> Unit) :
+    BaseRecyclerAdapter<VideoUiModel, RelativeVideosAdapter.RelativeVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
     private var imageCorner: Int = 12
@@ -32,7 +32,7 @@ class RelativeVideosAdapter(objects: MutableList<VideoModel>, val onClick: (Vide
     inner class RelativeVideoViewHolder(private val binding: RowRelativeVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel) {
+        fun bind(video: VideoUiModel) {
             binding.video = video
             binding.executePendingBindings()
             binding.parent.setVidzyClickListener { onClick(video) }

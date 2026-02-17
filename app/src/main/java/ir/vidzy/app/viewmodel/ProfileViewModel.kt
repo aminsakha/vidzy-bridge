@@ -9,10 +9,10 @@ import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.FormattedTimeModel
-import ir.vidzy.app.model.PurchasedSubscriptionModel
-import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.FormattedTimeUiModel
+import ir.vidzy.app.model.PurchasedSubscriptionUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -58,7 +58,7 @@ class ProfileViewModel @Inject constructor(
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
-    var loggedInChildProfile: MutableLiveData<UserModel> = MutableLiveData()
+    var loggedInChildProfile: MutableLiveData<UserUiModel> = MutableLiveData()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     // favourites
@@ -66,16 +66,16 @@ class ProfileViewModel @Inject constructor(
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-    val remainTimerModel: MutableLiveData<FormattedTimeModel> = MutableLiveData()
+    val remainTimerModel: MutableLiveData<FormattedTimeUiModel> = MutableLiveData()
     private val _subscriptionState =
-        MutableLiveData<UiState<PurchasedSubscriptionModel>>(UiState.NotLoading)
-    val subscriptionState: LiveData<UiState<PurchasedSubscriptionModel>> = _subscriptionState
+        MutableLiveData<UiState<PurchasedSubscriptionUiModel>>(UiState.NotLoading)
+    val subscriptionState: LiveData<UiState<PurchasedSubscriptionUiModel>> = _subscriptionState
 
 
-    var authorizedChildrenList: List<UserModel> = emptyList()
+    var authorizedChildrenList: List<UserUiModel> = emptyList()
     private val _childrenState =
-        MutableStateFlow<UiState<List<UserModel>>>(UiState.NotLoading)
-    val otherChildrenState: StateFlow<UiState<List<UserModel>>> =
+        MutableStateFlow<UiState<List<UserUiModel>>>(UiState.NotLoading)
+    val otherChildrenState: StateFlow<UiState<List<UserUiModel>>> =
         _childrenState.asStateFlow()
 
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
@@ -117,11 +117,11 @@ class ProfileViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    private fun handlePageStateBaseOnProfileData(userModel: UserModel) {
-        if (userModel.isParentLoggedIn()) {
+    private fun handlePageStateBaseOnProfileData(userUiModel: UserUiModel) {
+        if (userUiModel.isParentLoggedIn()) {
             setPageState(ProfileState.PARENT_LOGIN)
         }
-        if (userModel.isChildLoggedIn())
+        if (userUiModel.isChildLoggedIn())
             setPageState(ProfileState.CHILD_LOGIN)
     }
 
@@ -354,7 +354,7 @@ class ProfileViewModel @Inject constructor(
                     TimeUnit.SECONDS.toMinutes(remaining) - TimeUnit.SECONDS.toHours(remaining) * 60
                 val second =
                     TimeUnit.SECONDS.toSeconds(remaining) - TimeUnit.SECONDS.toMinutes(remaining) * 60
-                remainTimerModel.value = FormattedTimeModel(day, hours, minute, second)
+                remainTimerModel.value = FormattedTimeUiModel(day, hours, minute, second)
 
                 delay(1000)
                 remaining--

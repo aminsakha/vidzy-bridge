@@ -5,14 +5,14 @@ import ir.vidzy.data.datasource.BaseDataSource
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapSuccessOrError
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.model.body.ChildLoginBodyDto
-import ir.vidzy.data.model.body.ConfirmOtpForParentBodyDto
-import ir.vidzy.data.model.body.RequestOtpParentBodyDto
-import ir.vidzy.data.model.response.ChildLoginResponseDto
-import ir.vidzy.data.model.response.ConfirmOtpForParentResponseDto
-import ir.vidzy.data.model.response.MetaDataResponseDto
-import ir.vidzy.data.model.response.RefreshTokenResponseDto
-import ir.vidzy.data.model.response.RequestOTPResponseDto
+import ir.vidzy.data.model.body.ChildLoginBody
+import ir.vidzy.data.model.body.ConfirmOtpForParentBody
+import ir.vidzy.data.model.body.RequestOtpParentBody
+import ir.vidzy.data.model.response.ChildLoginDto
+import ir.vidzy.data.model.response.ConfirmOtpForParentDto
+import ir.vidzy.data.model.response.MetaDataDto
+import ir.vidzy.data.model.response.RefreshTokenDto
+import ir.vidzy.data.model.response.RequestOTPDto
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
@@ -24,8 +24,8 @@ class AuthRemoteDataSource @Inject constructor(
     private val eventManager: EventManager
 ) : BaseDataSource() {
 
-    suspend fun requestOTPForParent(parentPhoneNumber: String): Result<RequestOTPResponseDto> {
-        return authApiService.requestOTPForParent(RequestOtpParentBodyDto(mobileNumber = parentPhoneNumber))
+    suspend fun requestOTPForParent(parentPhoneNumber: String): Result<RequestOTPDto> {
+        return authApiService.requestOTPForParent(RequestOtpParentBody(mobileNumber = parentPhoneNumber))
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it }
@@ -36,9 +36,9 @@ class AuthRemoteDataSource @Inject constructor(
         otpCode: String,
         phoneNumber: String,
         keyId: String,
-    ): Result<ConfirmOtpForParentResponseDto> {
+    ): Result<ConfirmOtpForParentDto> {
         return authApiService.confirmParentOtpCode(
-            ConfirmOtpForParentBodyDto(
+            ConfirmOtpForParentBody(
                 code = otpCode,
                 keyId = keyId,
                 mobileNumber = phoneNumber
@@ -49,7 +49,7 @@ class AuthRemoteDataSource @Inject constructor(
         )
     }
 
-    suspend fun loginWithTestRefreshToken(refreshToken: String): Result<RefreshTokenResponseDto> =
+    suspend fun loginWithTestRefreshToken(refreshToken: String): Result<RefreshTokenDto> =
         authApiService.refreshToken(refreshToken)
             .mapEntityOrError(
                 getOne = { it.singleResult },
@@ -57,7 +57,7 @@ class AuthRemoteDataSource @Inject constructor(
                 nullError = Error.Unknown
             )
 
-    suspend fun getUserMetaData(): Result<MetaDataResponseDto> {
+    suspend fun getUserMetaData(): Result<MetaDataDto> {
         return profileApiService.getUserMetaData()
             .mapEntityOrError(
                 getOne = { it.singleResult },
@@ -74,9 +74,9 @@ class AuthRemoteDataSource @Inject constructor(
         keyId: String,
         parentIdToken: String,
         phoneNumber: String,
-    ): Result<ChildLoginResponseDto> =
+    ): Result<ChildLoginDto> =
         authApiService.loginAuthorizedChild(
-            ChildLoginBodyDto(
+            ChildLoginBody(
                 mobile = phoneNumber,
                 parentIdToken = parentIdToken,
                 keyId = keyId,
@@ -94,12 +94,12 @@ class AuthRemoteDataSource @Inject constructor(
         deviceId: String?,
         keyId: String,
         phoneNumber: String
-    ): Result<ChildLoginResponseDto> {
+    ): Result<ChildLoginDto> {
         // get idToken from  server , if it faced network error , return it to user
         val parentIdToken = getParentTokenData()?.idToken
             ?: return Result.Error(Error.NotLoggedIn)
         return authApiService.loginAuthorizedChild(
-            ChildLoginBodyDto(
+            ChildLoginBody(
                 mobile = phoneNumber,
                 parentIdToken = parentIdToken,
                 keyId = keyId,
@@ -116,7 +116,7 @@ class AuthRemoteDataSource @Inject constructor(
     /**
      * Get and Update profile
      */
-    suspend fun getProfile(): Result<MetaDataResponseDto> =
+    suspend fun getProfile(): Result<MetaDataDto> =
         profileApiService.getUserMetaData()
             .mapEntityOrError(
                 getOne = {

@@ -1,9 +1,9 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.response.SeasonItemResponseDto
-import ir.vidzy.data.model.response.SerialItemResponseDto
-import ir.vidzy.data.model.response.VideoItemResponseDto
+import ir.vidzy.data.model.response.SeasonItemDto
+import ir.vidzy.data.model.response.SerialItemDto
+import ir.vidzy.data.model.response.VideoItemDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
@@ -14,17 +14,17 @@ interface SerialApiService {
     suspend fun getAllSerials(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
-    ) : GenericResponse<SerialItemResponseDto>
+    ) : GenericResponse<SerialItemDto>
 
     @GET("api/product/getSeasonsOfSerial")
     suspend fun getSeasonsOfSerial(
         @Query("serialEntityId") serialId: Long,
-    ) : GenericResponse<SeasonItemResponseDto>
+    ) : GenericResponse<SeasonItemDto>
 
     @NeedAuthentication
     @GET("api/product/getEpisodesOfSeason")
     suspend fun getEpisodesOfSeason(
         @Query("entityId") seasonId: Long,
-    ) : GenericResponse<VideoItemResponseDto>
+    ) : GenericResponse<VideoItemDto>
 
 }

@@ -1,6 +1,7 @@
 package ir.vidzy.data.model.response
 
 import com.google.gson.annotations.SerializedName
+import ir.vidzy.domain.model.StreamAds
 
 data class StreamAdsItemDto(
     @SerializedName("m3u8Link")
@@ -15,3 +16,16 @@ data class StreamAdsItemDto(
     val imageHash: String?,
     val name: String?
 )
+
+internal fun StreamAdsItemDto.toDomain(): StreamAds {
+    return StreamAds(
+        videoHash,
+        link,
+        isSkippable,
+        actionLink,
+        skipAfterInSeconds,
+        duration,
+        imageHash,
+        name
+    )
+}

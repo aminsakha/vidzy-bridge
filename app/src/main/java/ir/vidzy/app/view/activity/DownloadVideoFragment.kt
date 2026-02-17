@@ -18,8 +18,8 @@ import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentDownloadVideoBinding
-import ir.vidzy.app.model.DownloadState
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.DownloadStateUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
@@ -128,7 +128,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         }
     }
 
-    private fun handleDownloadVideoList(videos: List<VideoModel>) = with(binding) {
+    private fun handleDownloadVideoList(videos: List<VideoUiModel>) = with(binding) {
         if (videos.isNotEmpty()) {
             noVideoImageView.gone()
             noVideosTextView.gone()
@@ -146,25 +146,25 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
      * download actions
      */
 
-    private fun handleClickOnStart(videoModel: VideoModel) {
+    private fun handleClickOnStart(videoUiModel: VideoUiModel) {
 
-        when (videoModel.downloadState) {
-            DownloadState.DOWNLOAD_COMPLETED -> {
-                playOfflineVideo(videoModel)
+        when (videoUiModel.downloadState) {
+            DownloadStateUiModel.DOWNLOAD_COMPLETED -> {
+                playOfflineVideo(videoUiModel)
             }
 
 
-            DownloadState.IS_DOWNLOADING -> {
-                pauseDownloadingVideo(videoModel)
+            DownloadStateUiModel.IS_DOWNLOADING -> {
+                pauseDownloadingVideo(videoUiModel)
             }
 
             else -> {
-                resumePausedVideo(videoModel)
+                resumePausedVideo(videoUiModel)
             }
         }
     }
 
-    private fun resumePausedVideo(video: VideoModel) {
+    private fun resumePausedVideo(video: VideoUiModel) {
         viewModel.sendClickOnResumeDownloadingVideo(video.title)
         context?.let {
             DownloadForegroundService.resumePausedVideo(it, video)
@@ -172,14 +172,14 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
     }
 
 
-    private fun pauseDownloadingVideo(video: VideoModel) {
+    private fun pauseDownloadingVideo(video: VideoUiModel) {
         viewModel.sendClickOnPauseDownloadingVideo(video.title)
         context?.let {
             DownloadForegroundService.pauseDownloadingVideo(it, video)
         }
     }
 
-    private fun playOfflineVideo(video: VideoModel) {
+    private fun playOfflineVideo(video: VideoUiModel) {
         viewModel.sendClickOnPlayDownloadedVideo(video.title)
         context?.let {
             PlayVideoActivity.showOfflineVideo(
@@ -189,9 +189,9 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         }
     }
 
-    private fun clickOnRemoveDownloadVideo(video: VideoModel) {
+    private fun clickOnRemoveDownloadVideo(video: VideoUiModel) {
         viewModel.sendClickOnRemoveDownloadedVideo(video.title)
-        if (video.downloadState == DownloadState.IS_DOWNLOADING) {
+        if (video.downloadState == DownloadStateUiModel.IS_DOWNLOADING) {
             context?.let {
                 Toaster.message(
                     it,
@@ -213,7 +213,7 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         }
     }
 
-    private fun removeDownloadVideo(video: VideoModel) {
+    private fun removeDownloadVideo(video: VideoUiModel) {
         val downloadId = video.downloadId?:return
         fetch.remove(downloadId)
         fetch.delete(downloadId)

@@ -17,9 +17,9 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.PurchasedSubscriptionModel
-import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.PurchasedSubscriptionUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
@@ -401,7 +401,7 @@ class ProfileFragment : BaseFragment() {
         favouritesRecyclerView.adapter = adapter
     }
 
-    private fun initAuthorizedChildrenList(authorizedChildren: List<UserModel>) =
+    private fun initAuthorizedChildrenList(authorizedChildren: List<UserUiModel>) =
         with(binding) {
             if (authorizedChildren.isNotEmpty()) {
                 childrenListRecyclerview.show()
@@ -477,7 +477,7 @@ class ProfileFragment : BaseFragment() {
 
     }
 
-    private fun showWithSubscriptionUserStatus(subscriptionModel: PurchasedSubscriptionModel) =
+    private fun showWithSubscriptionUserStatus(subscriptionModel: PurchasedSubscriptionUiModel) =
         with(binding) {
             val isZypodSubscription = subscriptionModel.isZypodGift()
             withSubscriptionLayout.root.show()
@@ -521,7 +521,7 @@ class ProfileFragment : BaseFragment() {
         )
     }
 
-    private fun handleSubscriptionState(subscriptionState: UiState<PurchasedSubscriptionModel>) {
+    private fun handleSubscriptionState(subscriptionState: UiState<PurchasedSubscriptionUiModel>) {
         when (subscriptionState) {
             is UiState.Data -> {
                 val subscriptionModel = subscriptionState.data

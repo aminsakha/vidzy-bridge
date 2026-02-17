@@ -22,9 +22,9 @@ import ir.tonyodev.fetch2core.DownloadBlock
 import ir.tonyodev.fetch2core.Extras
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.NotificationModel
 import ir.vidzy.app.model.NotificationType
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.NotificationUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_KEY
 import ir.vidzy.app.util.downloader.DownloadConstants.DOWNLOAD_COMMAND_PAUSE
@@ -64,7 +64,7 @@ class DownloadForegroundService : Service(), FetchListener {
         const val DOWNLOAD_ID = "downloadId"
 
 
-        fun pauseDownloadingVideo(context: Context, videoModel: VideoModel) {
+        fun pauseDownloadingVideo(context: Context, videoUiModel: VideoUiModel) {
             val downloadIntent =
                 Intent(context, DownloadForegroundService::class.java)
             downloadIntent.putExtra(
@@ -73,13 +73,13 @@ class DownloadForegroundService : Service(), FetchListener {
             )
             downloadIntent.putExtra(
                 DOWNLOAD_VIDEO_MODEL_KEY,
-                videoModel
+                videoUiModel
             )
 
             context.startDownloadService(downloadIntent)
         }
 
-        fun resumePausedVideo(context: Context, videoModel: VideoModel) {
+        fun resumePausedVideo(context: Context, videoUiModel: VideoUiModel) {
             val downloadIntent =
                 Intent(context, DownloadForegroundService::class.java)
             downloadIntent.putExtra(
@@ -88,13 +88,13 @@ class DownloadForegroundService : Service(), FetchListener {
             )
             downloadIntent.putExtra(
                 DOWNLOAD_VIDEO_MODEL_KEY,
-                videoModel
+                videoUiModel
             )
 
             context.startDownloadService(downloadIntent)
         }
 
-        fun startDownloadVideo(context: Context, video: VideoModel) {
+        fun startDownloadVideo(context: Context, video: VideoUiModel) {
             val downloadIntent =
                 Intent(context, DownloadForegroundService::class.java)
 
@@ -112,7 +112,7 @@ class DownloadForegroundService : Service(), FetchListener {
         }
     }
 
-    var downloadingVideo: VideoModel? = null
+    var downloadingVideo: VideoUiModel? = null
 
     lateinit var notificationBuilder: NotificationCompat.Builder
     lateinit var downloadNotification: Notification
@@ -159,15 +159,15 @@ class DownloadForegroundService : Service(), FetchListener {
     private fun createDownloadNotification() {
         notificationBuilder = NotificationManager.getDownloadNotification(
             applicationContext,
-            NotificationModel(
+            NotificationUiModel(
                 type = NotificationType.ALERT,
-                12,
-                1,
+                notificationId = 12,
+                userId = 1,
                 title = "",
                 message = "",
-                null,
-                null,
-                123
+                link = null,
+                image = null,
+                messageId = 123,
             )
         ).apply {
             setOnlyAlertOnce(true)
@@ -251,7 +251,8 @@ class DownloadForegroundService : Service(), FetchListener {
 
     private fun handleStartOrResume(intent: Intent) {
 
-        val video: VideoModel = intent.getParcelableExtraCompat(DOWNLOAD_VIDEO_MODEL_KEY) ?: return
+        val video: VideoUiModel =
+            intent.getParcelableExtraCompat(DOWNLOAD_VIDEO_MODEL_KEY) ?: return
 
         val request = buildDownloadRequest(video)
 
@@ -279,11 +280,12 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun handlePause(intent: Intent) {
-        val video: VideoModel = intent.getParcelableExtraCompat(DOWNLOAD_VIDEO_MODEL_KEY) ?: return
+        val video: VideoUiModel =
+            intent.getParcelableExtraCompat(DOWNLOAD_VIDEO_MODEL_KEY) ?: return
         video.downloadId?.let { fetch.pause(it) }
     }
 
-    private fun buildDownloadRequest(video: VideoModel): Request {
+    private fun buildDownloadRequest(video: VideoUiModel): Request {
         val url = RuntimeConfig.env.videoBaseUrl + video.videoHash
         val filePath = "${applicationContext.filesDir}/${video.videoHash}"
 
@@ -304,7 +306,7 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun updateNotificationManager(
-        video: VideoModel,
+        video: VideoUiModel,
         download: Download,
         speed: String
     ) {
@@ -370,21 +372,21 @@ class DownloadForegroundService : Service(), FetchListener {
         download.tag?.let { eventManager.sendDownloadCompleted(it) }
     }
 
-    private fun buildCompletionNotification(download: Download): NotificationModel {
+    private fun buildCompletionNotification(download: Download): NotificationUiModel {
         val notificationId = (10000..99999).random().toLong()
         val title = getString(R.string.foreground_download_completed_notification)
         val body = download.tag.orEmpty()
         val imageHash = download.extras.getString(THUMBNAIL, "")
         val image = getBitmapFromUrl(createImageUrl(imageHash))
 
-        return NotificationModel(
+        return NotificationUiModel(
             type = NotificationType.ALERT,
-            notificationId,
-            0,
+            notificationId = notificationId,
+            userId = 0,
             title = title,
             message = body,
             link = null,
-            image,
+            image = image,
             messageId = -1L
         )
     }
@@ -424,19 +426,19 @@ class DownloadForegroundService : Service(), FetchListener {
         }
     }
 
-    private fun buildErrorNotification(download: Download): NotificationModel {
+    private fun buildErrorNotification(download: Download): NotificationUiModel {
         val notificationId = (10000..99999).random().toLong()
         val title = getString(R.string.foreground_download_error)
         val body = download.tag.orEmpty()
 
-        return NotificationModel(
+        return NotificationUiModel(
             type = NotificationType.ALERT,
-            notificationId,
-            0,
+            notificationId = notificationId,
+            userId = 0,
             title = title,
             message = body,
             link = null,
-            null,
+            image = null,
             messageId = -1L
         )
     }
@@ -467,7 +469,7 @@ class DownloadForegroundService : Service(), FetchListener {
         }
     }
 
-    private fun showErrorNotificationAndStop(notification: NotificationModel) {
+    private fun showErrorNotificationAndStop(notification: NotificationUiModel) {
         NotificationManager.showDownloadStatusNotification(applicationContext, notification)
         stopDownloadService(true)
     }
@@ -559,6 +561,5 @@ class DownloadForegroundService : Service(), FetchListener {
             null
         }
     }
-
 
 }

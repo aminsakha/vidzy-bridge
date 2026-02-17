@@ -4,15 +4,15 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowSwitchChildrenBinding
-import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class SwitchChildrenAdapter(
-    objects: MutableList<UserModel>,
-    val onClick: (UserModel) -> Unit
+    objects: MutableList<UserUiModel>,
+    val onClick: (UserUiModel) -> Unit
 ) :
-    BaseRecyclerAdapter<UserModel, SwitchChildrenAdapter.SwitchUserViewHolder>(objects) {
+    BaseRecyclerAdapter<UserUiModel, SwitchChildrenAdapter.SwitchUserViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 

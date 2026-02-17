@@ -18,7 +18,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFilmsBinding
-import ir.vidzy.app.model.EmptyStateCause
+import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
 import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.RQ_SPEECH_REC
@@ -370,8 +370,8 @@ class FilmsActivity : BaseActivity() {
 
         viewModel.filmEmptyState.observe(this) { state ->
             when (state) {
-                EmptyStateCause.Internet -> showNoInternetEmptyState()
-                EmptyStateCause.None -> hideEmptyState()
+                EmptyStateCauseUiModel.Internet -> showNoInternetEmptyState()
+                EmptyStateCauseUiModel.None -> hideEmptyState()
                 else -> showServerEmptyState()
             }
         }

@@ -5,20 +5,20 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowQuestionItemBinding
-import ir.vidzy.app.model.ChallengeQuestionModel
-import ir.vidzy.app.model.FormOptionModel
-import ir.vidzy.app.model.QuestionOptionModel
+import ir.vidzy.app.model.ChallengeQuestionUiModel
+import ir.vidzy.app.model.FormOptionUiModel
+import ir.vidzy.app.model.QuestionOptionUiModel
 import ir.vidzy.app.util.extension.bindImageUrl
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
 
 class ChallengeQuestionsAdapter(
-    objects: MutableList<ChallengeQuestionModel>,
+    objects: MutableList<ChallengeQuestionUiModel>,
     private val onWriteAnswer: (answer: String, questionId: Long) -> Unit,
     private val onItemSelect: (answer: String, questionId: Long) -> Unit,
     private val onItemsSelect: (answer: String, questionId: Long) -> Unit,
     private val onRemoveItem: (optionId: String) -> Unit
-) : BaseRecyclerAdapter<ChallengeQuestionModel, ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder>(
+) : BaseRecyclerAdapter<ChallengeQuestionUiModel, ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder>(
     objects
 ) {
 
@@ -40,7 +40,7 @@ class ChallengeQuestionsAdapter(
 
     inner class ChallengeQuestionsViewHolder(val binding: RowQuestionItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ChallengeQuestionModel) = with(binding) {
+        fun bind(item: ChallengeQuestionUiModel) = with(binding) {
 
             txtQuestionTitle.text = item.title
 
@@ -56,7 +56,7 @@ class ChallengeQuestionsAdapter(
 
 
             when (item.type) {
-                QuestionOptionModel.TextBox ->
+                QuestionOptionUiModel.TextBox ->
                     rvAnswerList.initAnswerItem(
                         item = item,
                         onItemSelect = { answer ->
@@ -65,7 +65,7 @@ class ChallengeQuestionsAdapter(
                         onRemoveItem = onRemoveItem
                     )
 
-                QuestionOptionModel.TextArea ->
+                QuestionOptionUiModel.TextArea ->
                     rvAnswerList.initAnswerItem(
                         item = item,
                         onItemSelect = { answer ->
@@ -74,7 +74,7 @@ class ChallengeQuestionsAdapter(
                         onRemoveItem = onRemoveItem
                     )
 
-                QuestionOptionModel.Radio ->
+                QuestionOptionUiModel.Radio ->
                     rvAnswerList.initAnswerItem(
                         item = item,
                         onItemSelect = { answer ->
@@ -83,7 +83,7 @@ class ChallengeQuestionsAdapter(
                         onRemoveItem = onRemoveItem
                     )
 
-                QuestionOptionModel.ChackBox ->
+                QuestionOptionUiModel.ChackBox ->
                     rvAnswerList.initAnswerItem(
                         item = item,
                         onItemSelect = { answer ->
@@ -92,7 +92,7 @@ class ChallengeQuestionsAdapter(
                         onRemoveItem = onRemoveItem
                     )
 
-                QuestionOptionModel.ImageChoice ->
+                QuestionOptionUiModel.ImageChoice ->
                     rvAnswerList.initAnswerItem(
                         item = item,
                         spanCount = 2,
@@ -102,7 +102,7 @@ class ChallengeQuestionsAdapter(
                         onRemoveItem = onRemoveItem
                     )
 
-                QuestionOptionModel.None ->
+                QuestionOptionUiModel.None ->
                     rvAnswerList.adapter = null
             }
         }
@@ -110,13 +110,13 @@ class ChallengeQuestionsAdapter(
 }
 
 private fun RecyclerView.initAnswerItem(
-    item: ChallengeQuestionModel,
+    item: ChallengeQuestionUiModel,
     spanCount: Int = 1,
     onItemSelect: (answer: String) -> Unit,
     onRemoveItem: (optionId: String) -> Unit
 ) {
     val emptyData = listOf(
-        FormOptionModel(
+        FormOptionUiModel(
             0L, "", item.type, null
         )
     ).toMutableList()
