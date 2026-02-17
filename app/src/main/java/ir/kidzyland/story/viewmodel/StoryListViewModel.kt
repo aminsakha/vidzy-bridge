@@ -4,7 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.paging.*
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
 import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.model.story.StoryUiModel

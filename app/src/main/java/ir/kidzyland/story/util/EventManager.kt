@@ -1,4 +1,4 @@
-package ir.kidzyland.data.firebase
+package ir.kidzyland.story.util
 
 
 import android.os.Bundle
@@ -8,10 +8,12 @@ import io.adtrace.sdk.AdTraceEvent
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.BuildConfig
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Send event to Firebase and Metrix
  */
+@Singleton
 class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
         private const val ANALYTICS_EVENTS = "Events"
@@ -206,7 +208,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         return sessions.firstOrNull { it.first == eventKey }?.let {
             sessions = sessions.minus(it)
             it.second
-        } ?: kotlin.run {
+        } ?: run {
             AppLog.d("${ANALYTICS_EVENTS} =>> Event $eventKey is not started! Call startSession first.")
             null
         }

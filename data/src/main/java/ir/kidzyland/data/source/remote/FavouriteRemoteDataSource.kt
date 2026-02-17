@@ -11,7 +11,9 @@ import ir.kidzyland.data.util.toLoadResult
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.story.Story
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class FavouriteRemoteDataSource @Inject constructor(
     private val favoriteApiService: FavoriteApiService,
 ) {

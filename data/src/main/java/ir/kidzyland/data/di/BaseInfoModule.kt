@@ -1,4 +1,4 @@
-package ir.kidzyland.story.di
+package ir.kidzyland.data.di
 
 import dagger.Binds
 import dagger.Module
@@ -14,20 +14,8 @@ import ir.kidzyland.domain.repositories.IBaseInfoRepository
 
 @Module
 @InstallIn(ViewModelComponent::class)
-abstract class BindingBaseModule {
+abstract class BindingBaseInfoModule {
 
     @Binds
     abstract fun bindBaseRepository(baseRepository: BaseInfoRepository): IBaseInfoRepository
-}
-
-@Module
-@InstallIn(ActivityComponent::class)
-class BaseModule {
-
-    @Provides
-    fun provideBaseInfoRemoteDataSource(
-        baseApiService: BaseApiService,
-    ) = BaseInfoRemoteDataSource(
-        baseApiService = baseApiService,
-    )
 }

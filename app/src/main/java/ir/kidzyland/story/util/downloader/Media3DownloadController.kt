@@ -4,16 +4,33 @@ import android.content.Context
 import androidx.core.net.toUri
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.exoplayer.offline.*
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex
+import androidx.media3.exoplayer.offline.Download
+import androidx.media3.exoplayer.offline.DownloadCursor
+import androidx.media3.exoplayer.offline.DownloadManager
+import androidx.media3.exoplayer.offline.DownloadRequest
+import androidx.media3.exoplayer.offline.DownloadService
 import dagger.hilt.android.qualifiers.ApplicationContext
-import ir.kidzyland.data.firebase.EventManager
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.download.DownloadUseCase
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.notification.NotificationManager
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import ir.kidzyland.story.util.EventManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Collections
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +39,7 @@ private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
 private const val MAX_ERROR_RETRY = 1
 private const val PROGRESS_POLL_INTERVAL_MS = 1000L
+
 @UnstableApi
 @Singleton
 class Media3DownloadController @Inject constructor(
@@ -76,10 +94,12 @@ class Media3DownloadController @Inject constructor(
                 enqueueDownload(storyModel, audioHash)
                 true
             }
+
             is Result.Error -> {
                 notificationHelper.showErrorNotification()
                 false
             }
+
             else -> false
         }
     }
@@ -106,6 +126,7 @@ class Media3DownloadController @Inject constructor(
                         true
                     )
                 }
+
                 is Result.Error -> {
                     notificationHelper.showErrorNotification()
                 }
@@ -150,9 +171,11 @@ class Media3DownloadController @Inject constructor(
                 errorRetryCounter.remove(download.request.id)
                 notificationHelper.notifyCompletion(download)
             }
+
             Download.STATE_FAILED -> {
                 handleFailure(download, finalException)
             }
+
             else -> {
                 notificationHelper.clearNotifiedState(download.request.id)
             }
@@ -175,8 +198,8 @@ class Media3DownloadController @Inject constructor(
     private fun updateProgressPolling() {
         val hasActiveDownloads = downloadManager.currentDownloads.any { download ->
             download.state == Download.STATE_DOWNLOADING ||
-                download.state == Download.STATE_QUEUED ||
-                download.state == Download.STATE_RESTARTING
+                    download.state == Download.STATE_QUEUED ||
+                    download.state == Download.STATE_RESTARTING
         }
 
         if (hasActiveDownloads) {
@@ -194,8 +217,8 @@ class Media3DownloadController @Inject constructor(
                 currentDownloads.forEach { _downloadUpdates.tryEmit(it) }
                 if (currentDownloads.none { download ->
                         download.state == Download.STATE_DOWNLOADING ||
-                            download.state == Download.STATE_QUEUED ||
-                            download.state == Download.STATE_RESTARTING
+                                download.state == Download.STATE_QUEUED ||
+                                download.state == Download.STATE_RESTARTING
                     }) {
                     break
                 }
@@ -282,6 +305,7 @@ class Media3DownloadController @Inject constructor(
                         true
                     )
                 }
+
                 is Result.Error -> {
                     notificationHelper.notifyError(download, null)
                 }

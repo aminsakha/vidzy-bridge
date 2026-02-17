@@ -1,4 +1,4 @@
-package ir.kidzyland.story.di
+package ir.kidzyland.data.di
 
 import dagger.Binds
 import dagger.Module
@@ -17,17 +17,4 @@ abstract class AuthBindingModule {
 
     @Binds
     abstract fun bindAuthRepository(authRepository: AuthRepository): IAuthRepository
-}
-
-@Module
-@InstallIn(ActivityComponent::class)
-class AuthModule {
-
-    @Provides
-    fun provideAuthDataSource(
-        authApiService: AuthApiService,
-    ) = AuthRemoteDataSource(
-        authApiService = authApiService,
-    )
-
 }
