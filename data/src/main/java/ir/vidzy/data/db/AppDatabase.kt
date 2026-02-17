@@ -83,44 +83,8 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATION_4_5 = object : Migration(4, 5) {
+        val MIGRATION_4_7 = object : Migration(4, 7) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    "CREATE TABLE IF NOT EXISTS BannerEntity (" +
-                            "id TEXT NOT NULL, " +
-                            "entityId INTEGER NOT NULL, " +
-                            "postId INTEGER NOT NULL, " +
-                            "name TEXT NOT NULL, " +
-                            "description TEXT, " +
-                            "orderValue TEXT NOT NULL, " +
-                            "bannerType TEXT NOT NULL, " +
-                            "desktopImage TEXT NOT NULL, " +
-                            "mobileImage TEXT NOT NULL, " +
-                            "link TEXT NOT NULL, " +
-                            "jsonAnimation TEXT NOT NULL, " +
-                            "videoHash TEXT NOT NULL, " +
-                            "PRIMARY KEY(id)" +
-                            ")"
-                )
-                database.execSQL(
-                    "CREATE INDEX IF NOT EXISTS index_BannerEntity_bannerType_orderValue " +
-                            "ON BannerEntity (bannerType, orderValue)"
-                )
-            }
-        }
-
-        val MIGRATION_5_6 = object : Migration(5, 6) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    "CREATE INDEX IF NOT EXISTS index_BannerEntity_bannerType_orderValue " +
-                            "ON BannerEntity (bannerType, orderValue)"
-                )
-            }
-        }
-
-        val MIGRATION_6_7 = object : Migration(6, 7) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE BannerEntity RENAME TO BannerEntity_old")
                 database.execSQL(
                     "CREATE TABLE IF NOT EXISTS BannerEntity (" +
                             "id TEXT NOT NULL, " +
@@ -138,16 +102,6 @@ abstract class AppDatabase : RoomDatabase() {
                             "PRIMARY KEY(id)" +
                             ")"
                 )
-                database.execSQL(
-                    "INSERT INTO BannerEntity (" +
-                            "id, entityId, postId, name, description, orderValue, bannerType, " +
-                            "desktopImage, mobileImage, link, jsonAnimation, videoHash" +
-                            ") SELECT " +
-                            "id, entityId, postId, name, description, orderValue, bannerType, " +
-                            "desktopImage, mobileImage, link, jsonAnimation, videoHash " +
-                            "FROM BannerEntity_old"
-                )
-                database.execSQL("DROP TABLE BannerEntity_old")
                 database.execSQL(
                     "CREATE INDEX IF NOT EXISTS index_BannerEntity_bannerType_orderValue " +
                             "ON BannerEntity (bannerType, orderValue)"
