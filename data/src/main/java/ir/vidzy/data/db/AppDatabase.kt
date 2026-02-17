@@ -10,7 +10,7 @@ import ir.vidzy.data.model.entity.*
 
 @Database(
     entities = [UserEntity::class, FavEntity::class, BannerEntity::class],
-    version = 7,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -83,7 +83,7 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        val MIGRATION_4_7 = object : Migration(4, 7) {
+        val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 database.execSQL(
                     "CREATE TABLE IF NOT EXISTS BannerEntity (" +
