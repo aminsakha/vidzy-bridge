@@ -11,8 +11,10 @@ import ir.vidzy.data.db.AppDatabase
 import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_1_2
 import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_2_3
 import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_3_4
-import ir.vidzy.data.db.dao.FavDAO
-import ir.vidzy.data.db.dao.UserDAO
+import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_4_5
+import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_5_6
+import ir.vidzy.data.db.AppDatabase.Companion.MIGRATION_6_7
+import ir.vidzy.data.db.dao.*
 import javax.inject.Singleton
 
 
@@ -31,6 +33,9 @@ object DatabaseModule {
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)
+            .addMigrations(MIGRATION_4_5)
+            .addMigrations(MIGRATION_5_6)
+            .addMigrations(MIGRATION_6_7)
             .build()
     }
 
@@ -42,5 +47,10 @@ object DatabaseModule {
     @Provides
     fun provideFavDao(appDatabase: AppDatabase): FavDAO {
         return appDatabase.favDAO()
+    }
+
+    @Provides
+    fun provideBannerDao(appDatabase: AppDatabase): BannerDAO {
+        return appDatabase.bannerDAO()
     }
 }

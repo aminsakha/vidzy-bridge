@@ -2,16 +2,9 @@ package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.body.CrashReportBodyDto
-import ir.vidzy.data.model.response.AboutUsResponseDto
-import ir.vidzy.data.model.response.IpAddressResponseResponseDto
-import ir.vidzy.data.model.response.PrivacyResponseDto
-import ir.vidzy.data.model.response.PromotionResponseDto
-import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Query
-import retrofit2.http.Url
+import ir.vidzy.data.model.response.*
+import ir.vidzy.data.model.response.adapter.*
+import retrofit2.http.*
 
 interface GeneralApiService {
 
@@ -21,8 +14,8 @@ interface GeneralApiService {
     @GET("api/content/getPrivacyPolicy")
     suspend fun getPrivacyPolicy() : GenericResponse<PrivacyResponseDto>
 
-    @GET("api/content/getPromotionBanner")
-    suspend fun getPromotionBanner() : GenericResponse<PromotionResponseDto>
+    @GET("api/content/getBanners")
+    suspend fun getBanners(): NetworkResponse<GetBannersResponseDto, ResponseErrorDto>
 
     /**
      * Send crash report data to the server

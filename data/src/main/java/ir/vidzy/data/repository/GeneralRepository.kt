@@ -1,6 +1,8 @@
 package ir.vidzy.data.repository
 
+import ir.vidzy.data.datasource.local.BannerLocalDataSource
 import ir.vidzy.data.datasource.local.GeneralLocalDataSource
+import ir.vidzy.data.datasource.remote.BannerRemoteDataSource
 import ir.vidzy.data.datasource.remote.GeneralRemoteDataSource
 import ir.vidzy.data.extension.mapResultOrError
 import ir.vidzy.data.extension.requireLogin
@@ -14,8 +16,21 @@ import javax.inject.Inject
 
 class GeneralRepository @Inject constructor(
     private val generalRemoteDataSource: GeneralRemoteDataSource,
-    private val generalLocalDataSource: GeneralLocalDataSource
+    private val generalLocalDataSource: GeneralLocalDataSource,
+    private val bannerRemoteDataSource: BannerRemoteDataSource,
+    private val bannerLocalDataSource: BannerLocalDataSource
 ) : IGeneralRepository {
+
+    override suspend fun refreshBannersAtStartup(): Result<Unit> {
+        return when (val response = bannerRemoteDataSource.getBanners()) {
+            is Result.Success -> {
+                bannerLocalDataSource.replaceAll(response.data)
+                Result.Success(Unit)
+            }
+
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
 
     override suspend fun getAboutUsText(): Result<String> =
         generalRemoteDataSource.getAboutUsText()
@@ -24,7 +39,7 @@ class GeneralRepository @Inject constructor(
         generalRemoteDataSource.getPrivacyText()
 
     override suspend fun checkForPromotion(): Result<Banner> =
-        generalRemoteDataSource.getPromotion()
+        bannerLocalDataSource.getPromotion()
 
     override fun seeThePromotion(id: String) {
         generalLocalDataSource.seenPromotion(id)

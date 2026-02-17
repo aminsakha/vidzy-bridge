@@ -830,10 +830,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendFirebaseEvent(FIREBASE_CLICK_ON_HOME_BANNER, bundle)
     }
 
-    fun scrolledToEndHomeEndList() {
-        sendFirebaseEvent(FIREBASE_SCROLLED_TO_END_HOME_BANNER_LIST)
-    }
-
 
     fun percent25IsWatched(title: String) {
         Logger.d(ANALYTICS_EVENTS, "watched_25_percent , title is : $title")

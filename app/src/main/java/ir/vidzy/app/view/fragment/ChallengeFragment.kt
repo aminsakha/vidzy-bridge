@@ -1,24 +1,16 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.*
 import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeBinding
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.isFade
-import ir.vidzy.app.util.extension.loadImage
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.activity.ChallengeActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.adapter.ChallengesListPagingAdapter
@@ -26,7 +18,6 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.ChallengeTabViewModel
 import ir.vidzy.domain.base.Error
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -53,7 +44,6 @@ class ChallengeFragment : BaseFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.challengeBanner
-                    .drop(1)
                     .collect { image ->
                         initBannerImage(image)
                     }

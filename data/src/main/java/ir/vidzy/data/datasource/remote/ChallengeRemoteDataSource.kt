@@ -1,29 +1,17 @@
 package ir.vidzy.data.datasource.remote
 
 import ir.vidzy.data.api.ChallengeApiService
-import ir.vidzy.data.extension.calculateOffsetFromPageNum
-import ir.vidzy.data.extension.mapEntitiesOrError
-import ir.vidzy.data.extension.mapEntityOrError
-import ir.vidzy.data.extension.mapFirstOrError
+import ir.vidzy.data.extension.*
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.body.toBody
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Challenge
-import ir.vidzy.domain.model.ChallengeQuestion
-import ir.vidzy.domain.model.ChallengeSubmission
+import ir.vidzy.domain.model.*
 import javax.inject.Inject
 
 class ChallengeRemoteDataSource @Inject constructor(
     private val challengeApiService: ChallengeApiService
 ) {
-
-    suspend fun getChallengeBanner(marketType: String): Result<String> =
-        challengeApiService.getChallengeBanner(marketType)
-            .mapFirstOrError(
-                getList = { it.result },
-                mapOne = { it.challengesHeaderImage ?: "" }
-            )
 
     suspend fun getAllChallenges(page: Int, pageSize: Int): Result<List<Challenge>> =
         challengeApiService.getAllChallenges(

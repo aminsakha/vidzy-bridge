@@ -1,26 +1,19 @@
 package ir.vidzy.app.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.ChallengeAnswerItemModel
-import ir.vidzy.app.model.ChallengeAnswerModel
-import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.model.ChallengeQuestionModel
-import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ChallengeDisplayType
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
-import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
-import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
-import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.challenge.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import kotlinx.coroutines.delay
@@ -45,6 +38,7 @@ class ChallengeViewModel @Inject constructor(
     companion object {
         private const val SUBMIT_ANSWER_SUCCESSFULLY = "submit_successful"
         private const val SUBMIT_ANSWER_FAILED = "submit_failed"
+        private const val TAG_NEXT = "ChallengeNext"
     }
 
     enum class ChallengeState {
@@ -323,24 +317,39 @@ class ChallengeViewModel @Inject constructor(
 
     fun handleNextQuestionClick(userAnswer: MutableList<String>) {
         viewModelScope.launch {
-            if (challengeQuestions.value.isNullOrEmpty()) return@launch
+            Log.d(
+                TAG_NEXT,
+                "click: index=${questionNum.value ?: 0}, totalQuestions=${challengeQuestions.value?.size ?: 0}, userAnswerCount=${userAnswer.size}"
+            )
+            if (challengeQuestions.value.isNullOrEmpty()) {
+                Log.d(TAG_NEXT, "ignored: challengeQuestions is null or empty")
+                return@launch
+            }
 
             val currentQuestion = challengeQuestions.value?.get(questionNum.value ?: 0)
+            Log.d(
+                TAG_NEXT,
+                "resolved currentQuestion: isNull=${currentQuestion == null}, index=${questionNum.value ?: 0}"
+            )
 
             addAnswerToList(userAnswer.toPairMutableList(currentQuestion!!.id))
+            Log.d(TAG_NEXT, "answer added: questionId=${currentQuestion.id}, title=${currentQuestion.title}")
 
             clickOnNextChallengeQuestion(
                 questionNumber = questionNum.value?.plus(1).toString(),
                 challengeName = currentQuestion.title
             )
+            Log.d(TAG_NEXT, "analytics sent: questionNumber=${questionNum.value?.plus(1)}")
 
             if (questionNum.value!! >= challengeQuestions.value!!.lastIndex) {
+                Log.d(TAG_NEXT, "stopped: current question is last question")
                 return@launch
             }
 
             questionNum.value = questionNum.value?.plus(1)
             checkQuestionPosition()
             singleChallengeQuestions.value = challengeQuestions.value?.get(questionNum.value!!)
+            Log.d(TAG_NEXT, "moved: newIndex=${questionNum.value}")
         }
     }
 

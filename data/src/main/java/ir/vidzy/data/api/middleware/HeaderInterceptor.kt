@@ -14,7 +14,7 @@ annotation class NeedAuthentication
 /**
  * Add user token in the request's header if needed
  */
-class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferences) : Interceptor {
+class HeaderInterceptor(private val vidzyPreferences: VidzyPreferences) : Interceptor {
 
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -36,15 +36,10 @@ class HeaderInterceptor constructor(private val vidzyPreferences: VidzyPreferenc
             }
         }
 
-
         vidzyPreferences.apply {
             userSsoId?.let {
                 requestBuilder.addHeader("ssoId", it.toString())
             }
-
-/*            userPhoneNumber?.let {
-                requestBuilder.addHeader("mobile", it)
-            }*/
 
             versionName?.let {
                 requestBuilder.addHeader("versionName", it)

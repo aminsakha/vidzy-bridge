@@ -4,16 +4,11 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.datasource.BaseDataSource
-import ir.vidzy.data.extension.mapEntityOrError
-import ir.vidzy.data.extension.mapFirstOrError
-import ir.vidzy.data.extension.mapLastOrError
-import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.body.CrashReportBodyDto
 import ir.vidzy.data.model.response.GeneralSettingResponseDto
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
 import javax.inject.Inject
 
 class GeneralRemoteDataSource @Inject constructor(
@@ -33,13 +28,6 @@ class GeneralRemoteDataSource @Inject constructor(
             .mapLastOrError(
                 getList = { it.result },
                 mapOne = { it.description.toString() }
-            )
-
-    suspend fun getPromotion(): Result<Banner> =
-        generalApiService.getPromotionBanner()
-            .mapFirstOrError(
-                getList = { it.result },
-                mapOne = { it.toDomain() }
             )
 
     /**

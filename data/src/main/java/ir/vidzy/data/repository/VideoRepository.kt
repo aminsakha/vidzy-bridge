@@ -1,26 +1,20 @@
 package ir.vidzy.data.repository
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import ir.vidzy.data.datasource.paging.GetAllFilmPagingDataSource
-import ir.vidzy.data.datasource.paging.GetRelatedVideosPagingDataSource
-import ir.vidzy.data.datasource.paging.GetVideoListByTagPagingDataSource
+import androidx.paging.*
+import ir.vidzy.data.datasource.local.BannerLocalDataSource
+import ir.vidzy.data.datasource.paging.*
 import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IVideoRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class VideoRepository @Inject constructor(
     private val videoRemoteDataSource: VideoRemoteDataSource,
+    private val bannerLocalDataSource: BannerLocalDataSource,
     private val preferences: VidzyPreferences
 ) : IVideoRepository {
 
@@ -49,8 +43,20 @@ class VideoRepository @Inject constructor(
             }
         ).flow
 
-    override suspend fun getHomeData(page: Int): Result<List<HomeSection>> =
-        videoRemoteDataSource.getHomePageData(page)
+    override suspend fun getHomeData(page: Int): Result<List<HomeSection>> {
+        return when (val response = videoRemoteDataSource.getHomePageData(page)) {
+            is Result.Success -> {
+                val homepageBanners = bannerLocalDataSource.getHomeBanners()
+                val mappedSections = response.data.map { section ->
+                    if (section.type != HomeProductType.Banners) return@map section
+                    section.copy(items = homepageBanners)
+                }
+                Result.Success(mappedSections)
+            }
+
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
 
     override suspend fun downloadRequest(
         entityId: Long,
@@ -65,7 +71,7 @@ class VideoRepository @Inject constructor(
     }
 
     override suspend fun getFilmsBanners(): Result<List<Banner>> =
-        videoRemoteDataSource.getFilmsBanners()
+        bannerLocalDataSource.getFilmBanners()
 
     override suspend fun getAllFilms(
         filmName: String,

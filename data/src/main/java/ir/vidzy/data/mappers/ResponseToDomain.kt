@@ -1,58 +1,7 @@
 package ir.vidzy.data.mappers
 
-import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
-import ir.vidzy.data.model.response.ActivityInfoResponseDto
-import ir.vidzy.data.model.response.ChallengeQuestionResponseDto
-import ir.vidzy.data.model.response.ChallengeResponseDto
-import ir.vidzy.data.model.response.CharacterItemResponseDto
-import ir.vidzy.data.model.response.ChildLoginResponseDto
-import ir.vidzy.data.model.response.FilmBannerItemResponseDto
-import ir.vidzy.data.model.response.FormOptionDto
-import ir.vidzy.data.model.response.GeneralSettingResponseDto
-import ir.vidzy.data.model.response.HomeItemDto
-import ir.vidzy.data.model.response.HomePageItemResponseDto
-import ir.vidzy.data.model.response.HomePageListItemDto
-import ir.vidzy.data.model.response.PromotionResponseDto
-import ir.vidzy.data.model.response.SeasonItemResponseDto
-import ir.vidzy.data.model.response.SerialItemResponseDto
-import ir.vidzy.data.model.response.StreamAdsItemDto
-import ir.vidzy.data.model.response.StreamItemResponseDto
-import ir.vidzy.data.model.response.SubscriptionItemDto
-import ir.vidzy.data.model.response.SubscriptionRequestItemDto
-import ir.vidzy.data.model.response.TargetProductDto
-import ir.vidzy.data.model.response.UpdateInfoResponseDto
-import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
-import ir.vidzy.data.model.response.UserResponseDto
-import ir.vidzy.data.model.response.VideoItemResponseDto
-import ir.vidzy.data.model.response.VoucherItemDto
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.BannerType
-import ir.vidzy.domain.model.Challenge
-import ir.vidzy.domain.model.ChallengeDisplayType
-import ir.vidzy.domain.model.ChallengeOption
-import ir.vidzy.domain.model.ChallengeQuestion
-import ir.vidzy.domain.model.ChallengeQuestionType
-import ir.vidzy.domain.model.ChallengeVideo
-import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.HomeProduct
-import ir.vidzy.domain.model.HomeProductType
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.PurchasedSubscription
-import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Stream
-import ir.vidzy.domain.model.StreamAds
-import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.SubscriptionDuration
-import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.UpdateInfo
-import ir.vidzy.domain.model.UsageSubscriptionStatus
-import ir.vidzy.domain.model.User
-import ir.vidzy.domain.model.UserType
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoSection
-import ir.vidzy.domain.model.Voucher
+import ir.vidzy.data.model.response.*
+import ir.vidzy.domain.model.*
 
 /**
  * Profile
@@ -328,67 +277,10 @@ internal fun ActiveSubscriptionItemDto.toDomain(): PurchasedSubscription {
 }
 
 /**
- * Promotion
- */
-
-internal fun PromotionResponseDto.toDomain(): Banner? {
-    var promotionType = BannerType.IMAGE
-    var hash: String? = null
-
-    if (!imageHash.isNullOrBlank()) {
-        promotionType = BannerType.IMAGE
-        hash = imageHash
-    }
-
-    if (!gifHash.isNullOrBlank()) {
-        promotionType = BannerType.GIF
-        hash = gifHash
-    }
-
-    if (!videoHash.isNullOrBlank()) {
-        promotionType = BannerType.VIDEO
-        hash = videoHash
-    }
-
-    if (!jsonAnimationHash.isNullOrBlank()) {
-        promotionType = BannerType.LOTTIE
-        hash = jsonAnimationHash
-    }
-
-    if (hash.isNullOrBlank())
-        return null
-
-    return Banner(
-        id = entityId,
-        imageHash = hash,
-        gifHash = gifHash,
-        link = link,
-        jsonAnimationHash = jsonAnimationHash,
-        type = promotionType
-    )
-
-}
-
-/**
  * character
  */
 internal fun CharacterItemResponseDto.toDomain(): Character {
     return Character(title = title, image = image)
-}
-
-/**
- * Movies
- */
-
-internal fun FilmBannerItemResponseDto.toDomain(): Banner {
-    return Banner(
-        id = entityId.toString(),
-        imageHash = imageHash,
-        gifHash = gifHash,
-        link = link,
-        jsonAnimationHash = jsonAnimationHash,
-        type = BannerType.IMAGE
-    )
 }
 
 /**

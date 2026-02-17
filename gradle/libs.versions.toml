@@ -82,7 +82,7 @@ material3Android = "1.3.2"
 bazaar = "2.1.0"
 bazaarAuth = "1.0.1"
 myket = "1.7"
-adtrace = "2.1.0"
+adtrace = "2.4.1"
 
 # --- Utilities ----------------------------------------------------------------
 persianDate = "1.7.1"

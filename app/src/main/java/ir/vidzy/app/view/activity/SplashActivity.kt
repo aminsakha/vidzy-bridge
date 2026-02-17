@@ -22,6 +22,7 @@ class SplashActivity : BaseActivity() {
     private val viewModel: SplashViewModel by viewModels()
 
     private lateinit var binding: ActivitySplashBinding
+    private var mainStarted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,6 +78,8 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun startMainActivityFromSplash() {
+        if (mainStarted) return
+        mainStarted = true
         viewModel.finishTimerJob?.cancel()
         val intent = Intent(this@SplashActivity, MainActivity::class.java)
         intent.putExtra(MainActivity.IS_FROM_SPLASH_SCREEN, true)
