@@ -2,11 +2,8 @@ package ir.kidzyland.data.preferences
 
 import android.content.SharedPreferences
 import android.text.TextUtils
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class StoryPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
+class StoryPreferences (private val sharedPreferences: SharedPreferences) {
 
     companion object {
         private const val PREF_KEY_ID = "Pref_key_id"
@@ -38,11 +35,7 @@ class StoryPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val EXPIRE_TIME_INTERVAL = 870
     }
 
-    private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
-        val editor = edit()
-        operation(editor)
-        editor.apply()
-    }
+
 
 
     /**

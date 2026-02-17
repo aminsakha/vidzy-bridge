@@ -34,7 +34,7 @@ object CheckConnectivityUtil {
      * Don't forget to initialize class using this method
      * @param context use application context if you want to observe Internet connection in whole application
      */
-    fun initialize(context: Context) {
+    fun initialize(context: Context): CheckConnectivityUtil {
         val connectionLiveData = ConnectionLiveData(context)
         val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -51,6 +51,7 @@ object CheckConnectivityUtil {
                 Log.d("CheckConnectivityModule", "hasInternet : $hasInternet")
             }
         }
+        return this
     }
 
     /**

@@ -11,7 +11,9 @@ import ir.kidzyland.data.BuildConfig
 import ir.kidzyland.data.api.middleware.HeaderInterceptor
 import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.podspace.PodSpaceApiService
+import ir.kidzyland.data.preferences.TusPreferences
 import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.data.source.local.EnvironmentLocalDataSource
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -62,14 +64,16 @@ object PodSpaceNetworkModule {
     @Provides
     @Singleton
     fun provideTusPreferencesURLStore(
-        sharedPreferences: SharedPreferences
+        tusPreferences: TusPreferences
     ): TusPreferencesURLStore {
-        return TusPreferencesURLStore(sharedPreferences)
+        return TusPreferencesURLStore(tusPreferences)
     }
 
     @Provides
     @Singleton
-    fun provideTusClient(tusPreferencesURLStore: TusPreferencesURLStore): TusClient =
+    fun provideTusClient(
+        tusPreferencesURLStore: TusPreferencesURLStore,
+    ): TusClient =
         TusClient().apply {
             uploadCreationURL =
                 URL(RuntimeConfig.env.podSpaceBaseUrl + "api/files/resumable_upload")
