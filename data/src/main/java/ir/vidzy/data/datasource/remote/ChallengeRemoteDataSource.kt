@@ -13,7 +13,9 @@ import ir.vidzy.domain.model.Challenge
 import ir.vidzy.domain.model.ChallengeQuestion
 import ir.vidzy.domain.model.ChallengeSubmission
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ChallengeRemoteDataSource @Inject constructor(
     private val challengeApiService: ChallengeApiService
 ) {

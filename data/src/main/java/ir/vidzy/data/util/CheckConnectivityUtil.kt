@@ -22,7 +22,7 @@ import java.net.InetAddress
 import java.net.UnknownHostException
 
 
-object CheckConnectivityModule {
+object CheckConnectivityUtil {
 
 
     private var hasInternet: Boolean = true
@@ -33,7 +33,7 @@ object CheckConnectivityModule {
      * Don't forget to initialize class using this method
      * @param context use application context if you want to observe Internet connection in whole application
      */
-    fun initialize(context: Context) {
+    fun initialize(context: Context): CheckConnectivityUtil {
         val connectionLiveData = ConnectionLiveData(context)
         val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -50,6 +50,7 @@ object CheckConnectivityModule {
                 Log.d("CheckConnectivityModule", "hasInternet : $hasInternet")
             }
         }
+        return this
     }
 
     /**

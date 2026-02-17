@@ -15,7 +15,9 @@ import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class SubscriptionRemoteDataSource @Inject constructor(
     private val subscriptionApiService: SubscriptionApiService
 ) : BaseDataSource() {

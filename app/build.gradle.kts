@@ -177,6 +177,7 @@ extensions.configure<BaseAppModuleExtension>("android") {
 }
 
 dependencies {
+    implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":blurDialog"))
     implementation(project(":fetch2"))
@@ -205,7 +206,6 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.swiperefreshlayout)
     implementation(libs.viewpager2)
-    implementation(libs.browser)
     implementation(libs.otp.view)
     implementation(libs.lottie)
 
@@ -219,9 +219,6 @@ dependencies {
 
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
-
-    implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
 
     implementation(libs.bundles.glide)
     kapt(libs.glide.compiler)

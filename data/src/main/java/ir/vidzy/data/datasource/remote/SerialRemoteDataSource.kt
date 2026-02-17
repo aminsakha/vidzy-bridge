@@ -9,7 +9,9 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class SerialRemoteDataSource @Inject constructor(private val serialApiService: SerialApiService) {
 
     suspend fun getAllSerials(

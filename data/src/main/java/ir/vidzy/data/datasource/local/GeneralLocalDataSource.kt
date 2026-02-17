@@ -8,7 +8,9 @@ import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.model.UpdateInfo
 import java.util.Date
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class GeneralLocalDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences,
     private val cacher: Cacher

@@ -13,8 +13,6 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
-import androidx.browser.customtabs.CustomTabsIntent
-import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -118,8 +116,6 @@ fun FragmentActivity.switchFragment(
 }
 
 
-
-
 /**
  * Share a text with or without image
  */
@@ -159,7 +155,7 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
                 openUrlInBrowser(directLink)
             }
 
-            else -> openUrlInBrowser(RuntimeConfig.env.marketPage)
+            else -> openUrlInBrowser(BuildConfig.MARKET_PAGE)
         }
     } catch (e: ActivityNotFoundException) {
         val marketUrl = when {
@@ -182,14 +178,6 @@ fun Activity.openUrlInBrowser(url: String) {
     } catch (e: Exception) {
         Logger.e(exception = e)
     }
-}
-
-fun Activity.openUrlInChromeTab(url: String) {
-    val builder = CustomTabsIntent.Builder()
-    builder.setUrlBarHidingEnabled(false)
-    builder.setToolbarColor(ContextCompat.getColor(this, R.color.primary_color))
-    val customTabsIntent = builder.build()
-    customTabsIntent.launchUrl(this, Uri.parse(url))
 }
 
 /**

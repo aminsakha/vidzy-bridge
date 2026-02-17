@@ -490,7 +490,8 @@ class SingleVideoActivity : BaseActivity() {
 
 
     private fun shareUrl() =
-        RuntimeConfig.env.deepLinkBaseUrl + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
+        "https://kidzy.land/deeplink?schema=vidzy&forceOpenApp=true&market=https://kidzy.land/vidzy" +
+                BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
 
     private fun setVideoDetail(video: VideoModel?) {
         video?.let {

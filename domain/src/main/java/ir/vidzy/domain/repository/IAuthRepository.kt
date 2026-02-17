@@ -9,7 +9,8 @@ interface IAuthRepository {
     suspend fun getSavesUserName(): String?
 
     suspend fun revokeToken(): Result<Unit>
-    suspend fun loginUserWithManualRefreshToken(refreshToken: String): Result<String>
+
+    suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String>
 
     /**
      * New login flow
@@ -32,4 +33,11 @@ interface IAuthRepository {
         deviceId: String?
     ): Result<String>
 
+    fun getToken(): String?
+
+    fun setAccessToken(token: String)
+
+    fun getRefreshToken(): String?
+
+    fun setRefreshToken(refreshToken: String)
 }

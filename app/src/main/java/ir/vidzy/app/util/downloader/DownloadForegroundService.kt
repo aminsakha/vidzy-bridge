@@ -40,8 +40,8 @@ import ir.vidzy.app.viewmodel.MainViewModel
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.authentication.GetTokenUseCase
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.download.GetTokenUseCase
 import ir.vidzy.domain.usecase.download.PublishDownloadEventUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

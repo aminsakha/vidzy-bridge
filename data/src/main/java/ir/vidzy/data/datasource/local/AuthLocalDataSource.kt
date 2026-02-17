@@ -7,7 +7,9 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class AuthLocalDataSource @Inject constructor(
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
@@ -26,8 +28,6 @@ class AuthLocalDataSource @Inject constructor(
     fun getUserSsoId(): Long? = vidzyPreferences.userSsoId
 
     fun getParentIdToken(): String? = vidzyPreferences.parentIdToken
-
-    fun getRefreshToken(): String = vidzyPreferences.refreshToken ?: ""
 
     fun saveKeyId(keyId: String?) {
         vidzyPreferences.keyId = keyId
@@ -68,6 +68,18 @@ class AuthLocalDataSource @Inject constructor(
         favDAO.removeAll()
         vidzyPreferences.clearAll()
         cacher.clearDiskCache()
+    }
+
+    fun getToken() = vidzyPreferences.userToken
+
+    fun setAccessToken(accessToken: String) {
+        vidzyPreferences.userToken = accessToken
+    }
+
+    fun getRefreshToken() = vidzyPreferences.refreshToken ?: ""
+
+    fun setRefreshToken(refreshToken: String) {
+        vidzyPreferences.refreshToken = refreshToken
     }
 
 }
