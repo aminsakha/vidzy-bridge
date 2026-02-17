@@ -78,7 +78,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:host="${deepLinkRouterHost}"
+                    android:host="web.parandehapp.ir"
                     android:scheme="parandeh" />
             </intent-filter>
         </activity>

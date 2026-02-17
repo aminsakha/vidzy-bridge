@@ -6,4 +6,5 @@ object DeepLinkAddress {
     const val ACTION_EDIT_PROFILE = "profile"
     const val ACTION_FAV_LIST = "faves"
     const val ACTION_OPEN_CATEGORY = "category"
+    const val ACTION_OPEN_CHALLENGE = "challenges"
 }
