@@ -7,31 +7,16 @@ import ir.vidzy.domain.model.*
 internal object BannerCategory {
     const val CHALLENGE = "challenge"
     const val PROMOTION = "promotion"
-    const val HOMEPAGE = "homepage"
+    const val HOMEPAGE = "home-page"
     const val SERIAL = "serial"
     const val FILM = "film"
 }
 
-internal fun String.toCanonicalBannerCategory(): String {
-    val normalized = trim().lowercase()
-    return when (normalized) {
-        "challenge", -> BannerCategory.CHALLENGE
-        "promotion", "promotions" -> BannerCategory.PROMOTION
-        "homepage",
-        "home-page",
-         -> BannerCategory.HOMEPAGE
-        "serial", "serials", "series" -> BannerCategory.SERIAL
-        "film", "films", "movie", "movies" -> BannerCategory.FILM
-        else -> normalized
-    }
-}
-
 internal fun BannerItemDto.toEntity(): BannerEntity {
     val dtoBannerType = bannerType as String?
-    val canonicalType = dtoBannerType?.toCanonicalBannerCategory()
     val dtoEntityId = entityId as Long?
     val dtoPostId = postId as Long?
-    val idType = canonicalType ?: "unknown"
+    val idType = dtoBannerType ?: "unknown"
 
     return BannerEntity(
         id = "${idType}_${dtoEntityId ?: 0L}_${dtoPostId ?: 0L}",
@@ -40,7 +25,7 @@ internal fun BannerItemDto.toEntity(): BannerEntity {
         name = name as String?,
         description = description,
         orderValue = order as String?,
-        bannerType = canonicalType,
+        bannerType = dtoBannerType,
         desktopImage = image as String?,
         mobileImage = mobileImage as String?,
         link = link as String?,
