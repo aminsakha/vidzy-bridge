@@ -7,7 +7,7 @@
 
         <variable
             name="character"
-            type="ir.vidzy.app.model.CharacterModel" />
+            type="ir.vidzy.app.model.CharacterUiModel" />
 
     </data>
 

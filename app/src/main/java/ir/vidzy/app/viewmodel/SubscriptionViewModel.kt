@@ -9,10 +9,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.market.BuySubscription
-import ir.vidzy.app.model.FormattedTimeModel
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.FormattedTimeUiModel
+import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
@@ -64,11 +64,11 @@ class SubscriptionViewModel @Inject constructor(
     private var lastStates: MutableList<PaymentState> = mutableListOf()
 
     var selectedBackgroundColor: Int = 0
-    private var selectedPlan: SubscriptionModel? = null
+    private var selectedPlan: SubscriptionUiModel? = null
     private var selectedPlanBackground: Int? = null
 
-    val subscriptionPlans: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
-    val subscriptionPlansAfterVoucher: MutableLiveData<List<SubscriptionModel>> = MutableLiveData()
+    val subscriptionPlans: MutableLiveData<List<SubscriptionUiModel>> = MutableLiveData()
+    val subscriptionPlansAfterVoucher: MutableLiveData<List<SubscriptionUiModel>> = MutableLiveData()
     val paymentUrl: MutableLiveData<String?> = MutableLiveData()
     val paymentIsSuccessful: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -85,7 +85,7 @@ class SubscriptionViewModel @Inject constructor(
     var isPayment: Boolean = false
         private set
 
-    val remainTimer: MutableLiveData<FormattedTimeModel> = MutableLiveData()
+    val remainTimer: MutableLiveData<FormattedTimeUiModel> = MutableLiveData()
     val purchasedSubscriptionName: MutableLiveData<String> = MutableLiveData()
 
 
@@ -161,7 +161,7 @@ class SubscriptionViewModel @Inject constructor(
         val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
         val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
         val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        remainTimer.value = FormattedTimeModel(day, hours, minute, second)
+        remainTimer.value = FormattedTimeUiModel(day, hours, minute, second)
     }
 
     fun decreaseRemainingTimer() {
@@ -226,7 +226,7 @@ class SubscriptionViewModel @Inject constructor(
         }
     }
 
-    fun setSelectedPlan(plan: SubscriptionModel?) {
+    fun setSelectedPlan(plan: SubscriptionUiModel?) {
         selectedPlan = plan
     }
 
@@ -506,7 +506,7 @@ class SubscriptionViewModel @Inject constructor(
         return buySubscription.getPurchaseErrorMassage()
     }
 
-    private fun calculateRemainedTime(selectedPlan: SubscriptionModel): Long {
+    private fun calculateRemainedTime(selectedPlan: SubscriptionUiModel): Long {
         val periodType: SubscriptionDuration = selectedPlan.periodType
         val periodCount: Int = selectedPlan.periodCount
 

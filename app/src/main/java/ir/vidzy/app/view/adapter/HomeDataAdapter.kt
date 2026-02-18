@@ -6,30 +6,30 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowHomeBannersBinding
 import ir.vidzy.app.databinding.RowHomeVideosBinding
-import ir.vidzy.app.mappers.toCharacter
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.mappers.toVideoModel
-import ir.vidzy.app.model.HomeGroupModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.HomeGroupUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toCharacter
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.toVideoModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadImage
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
-import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.model.HomeProductType
 import org.imaginativeworld.whynotimagecarousel.listener.CarouselListener
 import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 
 
 class HomeDataAdapter(
-    objects: MutableList<HomeGroupModel>,
-    val onVideoClick: (VideoModel) -> Unit,
+    objects: MutableList<HomeGroupUiModel>,
+    val onVideoClick: (VideoUiModel) -> Unit,
     val onCharacterClick: (String) -> Unit,
     val onBannerClick: (String) -> Unit,
-    val onMoreItemClick: (HomeGroupModel) -> Unit,
+    val onMoreItemClick: (HomeGroupUiModel) -> Unit,
 ) :
-    BaseRecyclerAdapter<HomeGroupModel, RecyclerView.ViewHolder>(objects) {
+    BaseRecyclerAdapter<HomeGroupUiModel, RecyclerView.ViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
     private val BANNER_TYPE = 0
@@ -79,7 +79,7 @@ class HomeDataAdapter(
     inner class BannerListViewHolder(private val binding: RowHomeBannersBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(videoGroupModel: HomeGroupModel) {
+        fun bind(videoGroupModel: HomeGroupUiModel) {
 
             val bannerList = mutableListOf<CarouselItem>()
             for (videoGroup in videoGroupModel.items) {
@@ -128,7 +128,7 @@ class HomeDataAdapter(
     inner class VideoListViewHolder(private val binding: RowHomeVideosBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(videoGroupModel: HomeGroupModel) {
+        fun bind(videoGroupModel: HomeGroupUiModel) {
             binding.root.setTvFocusableChange()
             if (!videoGroupModel.isCharacterGroup()) {
                 binding.videoGroup = videoGroupModel

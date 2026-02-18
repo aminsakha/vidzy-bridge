@@ -1,8 +1,8 @@
 package ir.vidzy.data.datasource.local
 
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.response.GeneralSettingResponseDto
+import ir.vidzy.data.model.response.GeneralSettingDto
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.model.UpdateInfo
@@ -100,7 +100,7 @@ class GeneralLocalDataSource @Inject constructor(
     }
 
     suspend fun handleUpdateResponse(
-        updateInfo: GeneralSettingResponseDto,
+        updateInfo: GeneralSettingDto,
         currentVersionCode: Int,
         needForceLogout: Boolean
     ): UpdateInfo {

@@ -1,11 +1,9 @@
 package ir.vidzy.app.view.adapter
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Paint
 import android.text.Spannable
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.text.style.StrikethroughSpan
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -13,17 +11,17 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowSubscriptionBinding
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 
 class SubscriptionsAdapter(
-    items: MutableList<SubscriptionModel>,
+    items: MutableList<SubscriptionUiModel>,
     private var selectedId: Long? = null,
-    private val onItemSelected: (SubscriptionModel) -> Unit,
+    private val onItemSelected: (SubscriptionUiModel) -> Unit,
     private val onItemSelectedBackground: (Int) -> Unit,
-) : BaseRecyclerAdapter<SubscriptionModel, SubscriptionsAdapter.SubscriptionVieHolder>(items) {
+) : BaseRecyclerAdapter<SubscriptionUiModel, SubscriptionsAdapter.SubscriptionVieHolder>(items) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -43,7 +41,7 @@ class SubscriptionsAdapter(
     inner class SubscriptionVieHolder(private val binding: RowSubscriptionBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(item: SubscriptionModel, position: Int) {
+        fun bind(item: SubscriptionUiModel, position: Int) {
             binding.plan = item
             binding.executePendingBindings()
 

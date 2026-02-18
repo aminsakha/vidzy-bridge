@@ -4,7 +4,7 @@ import ir.vidzy.data.api.VideoApiService
 import ir.vidzy.data.extension.calculateOffsetFromPageNum
 import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import javax.inject.Inject

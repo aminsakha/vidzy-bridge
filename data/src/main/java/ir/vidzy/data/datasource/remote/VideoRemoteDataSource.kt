@@ -5,7 +5,7 @@ import ir.vidzy.data.extension.calculateOffsetFromPageNum
 import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
@@ -180,7 +180,7 @@ class VideoRemoteDataSource @Inject constructor(
         videoApiService.likeProduct(postId).mapSuccessOrError()
 
     private suspend fun removeLikeProduct(postId: Long): Result<Unit> =
-            videoApiService.removeLikeProduct(postId).mapSuccessOrError()
+        videoApiService.removeLikeProduct(postId).mapSuccessOrError()
 
     /** dislike */
     suspend fun dislikeProductToggleAction(postId: Long, isDisliked: Boolean): Result<Unit> {

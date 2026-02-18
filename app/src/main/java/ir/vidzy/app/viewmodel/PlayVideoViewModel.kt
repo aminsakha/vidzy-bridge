@@ -10,8 +10,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.util.TokenRefresher
@@ -51,9 +51,9 @@ class PlayVideoViewModel @Inject constructor(
     private var lastRegisterJob: Job? = null
 
 
-    lateinit var videoModel: VideoModel
-    val video: MutableLiveData<VideoModel> = MutableLiveData()
-    var offlineVideo: MutableLiveData<VideoModel> = MutableLiveData()
+    lateinit var videoUiModel: VideoUiModel
+    val video: MutableLiveData<VideoUiModel> = MutableLiveData()
+    var offlineVideo: MutableLiveData<VideoUiModel> = MutableLiveData()
 
     val videoIsLoading: MutableLiveData<Boolean> = MutableLiveData()
     val videoIsPlaying: MutableLiveData<Boolean> = MutableLiveData()
@@ -100,7 +100,7 @@ class PlayVideoViewModel @Inject constructor(
 
     var challengeVideoId: Long? = null
 
-    val isVideoModelInitialized get() = ::videoModel.isInitialized
+    val isVideoModelInitialized get() = ::videoUiModel.isInitialized
 
     enum class PlayerType {
         ONLINE, OFFLINE
@@ -143,28 +143,28 @@ class PlayVideoViewModel @Inject constructor(
     }
 
 
-    fun getVideoTitle(): String = if (isVideoModelInitialized) videoModel.title else ""
+    fun getVideoTitle(): String = if (isVideoModelInitialized) videoUiModel.title else ""
 
-    fun getVideoImage(): String? = if (isVideoModelInitialized) videoModel.image else ""
+    fun getVideoImage(): String? = if (isVideoModelInitialized) videoUiModel.image else ""
 
     /**
      * Video player
      */
-    fun setVideo(videoModel: VideoModel) {
+    fun setVideo(videoUiModel: VideoUiModel) {
         lastRegisterJob?.cancel()
         stopLoading()
         videoIsLoading.value = false
 
         hlsStream.value = null
 
-        this.videoModel = videoModel
+        this.videoUiModel = videoUiModel
 
-        videoTitleChanged.value = videoModel.title
+        videoTitleChanged.value = videoUiModel.title
         if (isOnlinePlayer())
-            registerVideo(videoModel.entityId)
+            registerVideo(videoUiModel.entityId)
         else {
             //play offline video
-            offlineVideo.value = videoModel
+            offlineVideo.value = videoUiModel
         }
 
 
@@ -213,7 +213,7 @@ class PlayVideoViewModel @Inject constructor(
         }
         lastRegisterJob?.let {
             if (isVideoModelInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
-                registerVideo(videoModel.entityId)
+                registerVideo(videoUiModel.entityId)
             }
         }
 
@@ -328,7 +328,7 @@ class PlayVideoViewModel @Inject constructor(
         Log.d("sendFinalWatchTime", "sendFinalWatchTime: $finalWatchTimeSent ")
         if (finalWatchTimeSent) return
 
-        val entityId = if (isVideoModelInitialized) videoModel.entityId else challengeVideoId
+        val entityId = if (isVideoModelInitialized) videoUiModel.entityId else challengeVideoId
         if (entityId == null) return
 
         val seconds = getListenTimeSeconds(watchTimeStatsListener)
@@ -362,10 +362,10 @@ class PlayVideoViewModel @Inject constructor(
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
 
-        val entityId = if (isVideoModelInitialized) videoModel.entityId
+        val entityId = if (isVideoModelInitialized) videoUiModel.entityId
         else challengeVideoId ?: 0
 
-        val postId = if (isVideoModelInitialized) videoModel.postId
+        val postId = if (isVideoModelInitialized) videoUiModel.postId
         else 0
 
         viewModelScope.launch {
@@ -415,7 +415,7 @@ class PlayVideoViewModel @Inject constructor(
         } else {
             // play next video
             sendEndVideoEvent()
-            getNextVideoData(videoModel.entityId)
+            getNextVideoData(videoUiModel.entityId)
         }
     }
 

@@ -10,9 +10,9 @@ import ir.kidzy.logger.Logger
 import ir.tonyodev.fetch2.Fetch
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.UpdateInfoModel
-import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.UpdateInfoUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
@@ -67,7 +67,7 @@ class LoginViewModel @Inject constructor(
 
     private val handler = Handler()
 
-    val dependentUsers: MutableLiveData<MutableList<UserModel>> = MutableLiveData()
+    val dependentUsers: MutableLiveData<MutableList<UserUiModel>> = MutableLiveData()
     private var isNewUser: Boolean = true
 
 
@@ -93,7 +93,7 @@ class LoginViewModel @Inject constructor(
     val retrivedOtpCode: MutableLiveData<String> = MutableLiveData()
 
     // update
-    val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
 
     // errors

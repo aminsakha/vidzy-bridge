@@ -8,9 +8,9 @@ import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapFirstOrError
 import ir.vidzy.data.extension.mapLastOrError
 import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.model.body.CrashReportBodyDto
-import ir.vidzy.data.model.response.GeneralSettingResponseDto
+import ir.vidzy.data.model.body.CrashReportBody
+import ir.vidzy.data.model.response.GeneralSettingDto
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
@@ -56,7 +56,7 @@ class GeneralRemoteDataSource @Inject constructor(
         deviceBrand: String?
     ): Result<Unit> =
         generalApiService.reportCrash(
-            CrashReportBodyDto(
+            CrashReportBody(
                 title = title,
                 body = stacktrace,
                 appVersion = appVersion,
@@ -105,7 +105,7 @@ class GeneralRemoteDataSource @Inject constructor(
             )
 
     /** Get last app version data from server and check to see is there an update exist or not? */
-    suspend fun checkForUpdate(flavor: String): Result<GeneralSettingResponseDto> {
+    suspend fun checkForUpdate(flavor: String): Result<GeneralSettingDto> {
         return updateApiService.checkForUpdate(flavor)
             .mapFirstOrError(
                 getList = { it.result },

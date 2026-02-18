@@ -4,12 +4,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.ChallengeAnswerItemModel
-import ir.vidzy.app.model.ChallengeAnswerModel
-import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.model.ChallengeQuestionModel
+import ir.vidzy.app.model.ChallengeAnswerItemUiModel
+import ir.vidzy.app.model.ChallengeAnswerUiModel
+import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.model.ChallengeQuestionUiModel
 import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.SuccessEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -57,9 +57,9 @@ class ChallengeViewModel @Inject constructor(
     var challengeId: Long? = null
         private set
 
-    val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
-    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
-    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionUiModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
     var isFirstQuestion: MutableLiveData<Boolean> = MutableLiveData(true)
@@ -70,7 +70,7 @@ class ChallengeViewModel @Inject constructor(
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
-    private val answers: MutableList<ChallengeAnswerItemModel> = mutableListOf()
+    private val answers: MutableList<ChallengeAnswerItemUiModel> = mutableListOf()
     private var displayType: ChallengeDisplayType? = null
 
 
@@ -132,7 +132,7 @@ class ChallengeViewModel @Inject constructor(
         getChallengeDetail()
     }
 
-    fun setChallengeDataAndShowDetail(challenge: ChallengeModel?) {
+    fun setChallengeDataAndShowDetail(challenge: ChallengeUiModel?) {
         if (challenge == null)
             return
 
@@ -140,14 +140,14 @@ class ChallengeViewModel @Inject constructor(
         navigateBasedOnChallenge(challenge)
     }
 
-    private fun updateChallengeState(challenge: ChallengeModel) {
+    private fun updateChallengeState(challenge: ChallengeUiModel) {
         challengeDetail.value = challenge
         challengeId = challenge.entityId
         toolbarName.value = challenge.name.orEmpty()
         displayType = challenge.displayType
     }
 
-    private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
+    private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
         if (challenge.expired) {
             showChallengeSummery()
         } else {
@@ -299,7 +299,7 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            val answerData = ChallengeAnswerModel(
+            val answerData = ChallengeAnswerUiModel(
                 challengeEntityId = challengeId!!,
                 answers = answers
             ).toDomain()
@@ -363,7 +363,7 @@ class ChallengeViewModel @Inject constructor(
     fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
         userAnswer.forEach { answer ->
             answers.add(
-                ChallengeAnswerItemModel(
+                ChallengeAnswerItemUiModel(
                     questionId = answer.second,
                     answer = answer.first
                 )

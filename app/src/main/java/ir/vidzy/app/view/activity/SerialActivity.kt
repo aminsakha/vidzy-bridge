@@ -12,9 +12,9 @@ import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySerialBinding
-import ir.vidzy.app.model.ActivityInfoModel
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.ActivityInfoUiModel
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.SerialAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -32,7 +32,7 @@ class SerialActivity : BaseActivity() {
         private const val EXTRA_SERIAL_MODEL = "serial_model_extra"
         private const val EXTRA_SERIAL_NAME = "serial_name_extra"
 
-        fun showSerial(context: Context, serial: VideoModel) {
+        fun showSerial(context: Context, serial: VideoUiModel) {
             val intent = Intent(context, SerialActivity::class.java)
             intent.putExtra(EXTRA_SERIAL_MODEL, serial)
             context.startActivity(intent)
@@ -70,7 +70,7 @@ class SerialActivity : BaseActivity() {
     }
 
     private fun handleIntent() {
-        val serial: VideoModel? = intent.extras?.getParcelable(EXTRA_SERIAL_MODEL)
+        val serial: VideoUiModel? = intent.extras?.getParcelable(EXTRA_SERIAL_MODEL)
         viewModel.serial.value = serial
         intent.extras?.let { extras ->
             if (extras.containsKey(EXTRA_SERIAL_ID)) {
@@ -180,9 +180,9 @@ class SerialActivity : BaseActivity() {
         viewModel.videosEmptyState.observe(this) { state ->
             if (!viewModel.isDataLoaded())
                 when (state) {
-                    EmptyStateCause.Internet -> showNoConnectionView()
-                    EmptyStateCause.Data -> showNoDataView()
-                    EmptyStateCause.None -> hideEmptyStateView()
+                    EmptyStateCauseUiModel.Internet -> showNoConnectionView()
+                    EmptyStateCauseUiModel.Data -> showNoDataView()
+                    EmptyStateCauseUiModel.None -> hideEmptyStateView()
                     else -> showNoServerView()
                 }
             else
@@ -210,7 +210,7 @@ class SerialActivity : BaseActivity() {
             //commentViewmodel.getAllComments(it.entityId)
         }
 
-        viewModel.activityInfoModel.observe(this) {
+        viewModel.activityInfoUiModel.observe(this) {
             initializeActivityInfo(it)
         }
 
@@ -262,22 +262,22 @@ class SerialActivity : BaseActivity() {
         showMainActivity()
     }
 
-    private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
+    private fun initializeActivityInfo(activityInfoUiModel: ActivityInfoUiModel) {
 
         binding.activityInfoLike?.root?.show()
         binding.activityInfoDislike?.root?.show()
 
-        binding.activityInfoLike?.countTextView?.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoLike?.countTextView?.text = activityInfoUiModel.numOfLikes.toString()
         binding.activityInfoDislike?.countTextView?.text =
-            activityInfoModel.numOfDisLikes.toString()
+            activityInfoUiModel.numOfDisLikes.toString()
 
         binding.activityInfoLike?.iconImageView?.setImageResource(
-            if (activityInfoModel.liked) R.drawable.ic_like_white
+            if (activityInfoUiModel.liked) R.drawable.ic_like_white
             else R.drawable.ic_like_purple
         )
 
         binding.activityInfoDislike?.iconImageView?.setImageResource(
-            if (activityInfoModel.disliked) R.drawable.ic_dislike_white
+            if (activityInfoUiModel.disliked) R.drawable.ic_dislike_white
             else R.drawable.ic_dislike_purple
         )
 

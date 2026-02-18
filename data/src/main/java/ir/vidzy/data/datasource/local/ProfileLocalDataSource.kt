@@ -1,7 +1,7 @@
 package ir.vidzy.data.datasource.local
 
 import ir.vidzy.data.db.dao.UserDAO
-import ir.vidzy.data.mappers.toDomain
+import ir.vidzy.data.model.entity.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.model.User
 import kotlinx.coroutines.flow.Flow

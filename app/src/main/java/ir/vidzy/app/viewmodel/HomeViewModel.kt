@@ -6,11 +6,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toHome
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.HomeGroupModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.HomeGroupUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toHome
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -39,8 +39,8 @@ class HomeViewModel @Inject constructor(
     //videos
     private var videosPageNumber = 1
     private var hasMoreVideos = true
-    val homeVideos: MutableLiveData<MutableList<HomeGroupModel>> = MutableLiveData()
-    val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val homeVideos: MutableLiveData<MutableList<HomeGroupUiModel>> = MutableLiveData()
+    val videoEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
@@ -56,8 +56,8 @@ class HomeViewModel @Inject constructor(
     private var searchKeyword: String = ""
     private var pageNumSearch = 1
     private var hasMoreSearchedVideos = true
-    val updatedSearchedVideos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
-    private val searchedFilms: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val updatedSearchedVideos: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    private val searchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
     enum class SearchButtonMode {
         SEARCH_READY,
@@ -114,7 +114,7 @@ class HomeViewModel @Inject constructor(
             return
 
         startLoading()
-        videoEmptyState.postValue(EmptyStateCause.None)
+        videoEmptyState.postValue(EmptyStateCauseUiModel.None)
 
         viewModelScope.launch {
             when (val response = getHomeDataUseCase(1)) {
@@ -138,7 +138,7 @@ class HomeViewModel @Inject constructor(
                                     val characterList = characterListResult.data
                                     videoList.add(
                                         3,
-                                        HomeGroupModel(
+                                        HomeGroupUiModel(
                                             "کاراکترها",
                                             categoryImageHash = null,
                                             items =
@@ -151,6 +151,7 @@ class HomeViewModel @Inject constructor(
                                     homeVideos.value = videoList
                                 }
                             }
+
                             is Result.Error -> {}
                         }
                         videosPageNumber += 1
@@ -170,10 +171,10 @@ class HomeViewModel @Inject constructor(
     private fun handleNoVideo(error: Error? = null) {
         when (error) {
             is Error.Internet -> {
-                videoEmptyState.postValue(EmptyStateCause.Internet)
+                videoEmptyState.postValue(EmptyStateCauseUiModel.Internet)
             }
 
-            else -> videoEmptyState.postValue(EmptyStateCause.Server)
+            else -> videoEmptyState.postValue(EmptyStateCauseUiModel.Server)
         }
     }
 
