@@ -22,7 +22,7 @@ val targetSdkValue = buildVersions.getValue("target_sdk")
 val versionMajor = 5
 val versionMinor = 5
 val versionPatch = 0
-val versionDebug = 4
+val versionDebug = 1
 
 val baseVersionName = "Vidzy_${versionMajor}.${versionMinor}.${versionPatch}"
 val baseVersionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
