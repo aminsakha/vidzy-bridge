@@ -1,4 +1,6 @@
 pluginManagement {
+    includeBuild("gradle/build-logic")
+
     repositories {
         google()
         mavenCentral()
@@ -19,6 +21,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Story"
+
 include(
     ":domain",
     ":data",
@@ -26,5 +29,5 @@ include(
     ":slider",
     ":PagingRecyclerView",
     ":storyProgress",
-    ":audiowaveform"
+    ":audiowaveform",
 )
