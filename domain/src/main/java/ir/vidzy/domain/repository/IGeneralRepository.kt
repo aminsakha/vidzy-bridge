@@ -7,6 +7,8 @@ import java.util.Date
 
 interface IGeneralRepository {
 
+    suspend fun refreshBannersAtStartup(): Result<Unit>
+
     suspend fun getAboutUsText(): Result<String>
 
     suspend fun getPrivacyText(): Result<String>

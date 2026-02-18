@@ -27,20 +27,9 @@ import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.model.UpdateInfoUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.DeveloperToolsNotifier
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.handleDeepLink
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.loadAvatar
-import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.switchFragment
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.ChallengeFragment
-import ir.vidzy.app.view.fragment.HomeFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
@@ -59,6 +48,7 @@ class MainActivity : BaseActivity() {
         private const val ACTION_OPEN_SERIAL = "seasons"
         private const val ACTION_EDIT_PROFILE = "profile"
         private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
+        private const val PROMOTION_DIALOG_TAG = "PromotionDialogFragment"
 
         private const val REDIRECT_URL_KEY = "redirectUrl"
 
@@ -99,6 +89,7 @@ class MainActivity : BaseActivity() {
         }
 
     private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
+    private var lastShownPromotionId: String? = null
 
 
     val homeIconViewList: MutableList<View> = arrayListOf()
@@ -433,7 +424,7 @@ class MainActivity : BaseActivity() {
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
             viewModel.showPromotionBannerEvent()
-            if (!isLandscapeDevice())
+            if (!isLandscapeDevice() && shouldShowPromotionDialog(promotionModel))
                 showPromotionDialog(promotionModel)
         }
 
@@ -481,6 +472,15 @@ class MainActivity : BaseActivity() {
             }, onEndPromotionBanner = {
                 viewModel.endPromotionVideoBannerEvent()
             })
+        }
+    }
+
+    private fun shouldShowPromotionDialog(promotionModel: PromotionUiModel): Boolean {
+        val isDuplicate = lastShownPromotionId == promotionModel.id
+        val isDialogShowing = supportFragmentManager.findFragmentByTag(PROMOTION_DIALOG_TAG)?.isAdded == true
+
+        return (!isDuplicate && !isDialogShowing).also { canShow ->
+            if (canShow) lastShownPromotionId = promotionModel.id
         }
     }
 

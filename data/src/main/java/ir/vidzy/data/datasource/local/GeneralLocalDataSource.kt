@@ -1,17 +1,21 @@
 package ir.vidzy.data.datasource.local
 
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.model.response.GeneralSettingDto
-import ir.vidzy.data.model.response.toDomain
+import ir.vidzy.data.db.dao.BannerDAO
+import ir.vidzy.data.model.entity.*
+import ir.vidzy.data.model.response.*
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.base.Error
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.*
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class GeneralLocalDataSource @Inject constructor(
+    private val bannerDAO: BannerDAO,
     private val vidzyPreferences: VidzyPreferences,
     private val cacher: Cacher
 ) {
@@ -97,6 +101,36 @@ class GeneralLocalDataSource @Inject constructor(
                     "System.currentTimeMillis() : ${System.currentTimeMillis()}"
         )
         return vidzyPreferences.rememberMeDateRate + REMEMBER_ME_INTERVAL > System.currentTimeMillis()
+    }
+
+    suspend fun replaceAll(items: List<BannerItemDto>) {
+        bannerDAO.replaceAll(items.map { it.toEntity() })
+    }
+
+    suspend fun getPromotion(): Result<Banner> {
+        val banner = bannerDAO.getByType(BannerCategory.PROMOTION)
+            .firstNotNullOfOrNull { it.toPromotionBanner() }
+            ?: return Result.Error(Error.NotFound)
+        return Result.Success(banner)
+    }
+
+    suspend fun getChallengeBannerImage(): Result<String> {
+        val imageHash = bannerDAO.getByType(BannerCategory.CHALLENGE)
+            .firstNotNullOfOrNull { it.toImageHash() }
+            ?: return Result.Error(Error.NotFound)
+        return Result.Success(imageHash)
+    }
+
+    suspend fun getFilmBanners(): Result<List<Banner>> {
+        val banners = bannerDAO.getByType(BannerCategory.FILM)
+            .mapNotNull { it.toFilmBanner() }
+        if (banners.isEmpty()) return Result.Error(Error.NotFound)
+        return Result.Success(banners)
+    }
+
+    suspend fun getHomeBanners(): List<HomeProduct> {
+        return bannerDAO.getByType(BannerCategory.HOMEPAGE)
+            .mapNotNull { it.toHomeBannerProduct() }
     }
 
     suspend fun handleUpdateResponse(

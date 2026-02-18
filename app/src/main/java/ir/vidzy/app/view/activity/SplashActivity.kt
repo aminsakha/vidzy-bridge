@@ -31,14 +31,6 @@ class SplashActivity : BaseActivity() {
         handleEdgeToEdge(binding.root)
 
         initViews()
-        initObservers()
-    }
-
-    private fun initObservers() {
-        viewModel.finishActivity.observe(this) { finish ->
-            if (finish)
-                startMainActivityFromSplash()
-        }
     }
 
     override fun onStart() {
@@ -69,7 +61,6 @@ class SplashActivity : BaseActivity() {
             delay(300)
             YoYo.with(Techniques.FadeInUp).duration(500).playOn(binding.txtVersions)
 
-            viewModel.startFinishTimer()
             delay(5000)
             MusicManager.getInstance().stopSplashSound()
             startMainActivityFromSplash()
@@ -77,16 +68,9 @@ class SplashActivity : BaseActivity() {
     }
 
     private fun startMainActivityFromSplash() {
-        viewModel.finishTimerJob?.cancel()
         val intent = Intent(this@SplashActivity, MainActivity::class.java)
         intent.putExtra(MainActivity.IS_FROM_SPLASH_SCREEN, true)
         startActivity(intent)
         finish()
     }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        viewModel.finishTimerJob?.cancel()
-    }
-
 }

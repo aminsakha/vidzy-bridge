@@ -4,16 +4,12 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.UpdateApiService
 import ir.vidzy.data.datasource.BaseDataSource
-import ir.vidzy.data.extension.mapEntityOrError
-import ir.vidzy.data.extension.mapFirstOrError
-import ir.vidzy.data.extension.mapLastOrError
-import ir.vidzy.data.extension.mapSuccessOrError
+import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.body.CrashReportBody
+import ir.vidzy.data.model.response.BannerItemDto
 import ir.vidzy.data.model.response.GeneralSettingDto
-import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,6 +18,15 @@ class GeneralRemoteDataSource @Inject constructor(
     private val generalApiService: GeneralApiService,
     private val updateApiService: UpdateApiService
 ) : BaseDataSource() {
+
+    suspend fun getBanners(): Result<List<BannerItemDto>> =
+        generalApiService.getBanners()
+            .mapEntitiesOrError(
+                getList = { response ->
+                    response.result ?: response.singleResult?.let { listOf(it) }
+                },
+                mapItem = { it }
+            )
 
     suspend fun getAboutUsText(): Result<String> =
         generalApiService.getAboutUs()
@@ -35,13 +40,6 @@ class GeneralRemoteDataSource @Inject constructor(
             .mapLastOrError(
                 getList = { it.result },
                 mapOne = { it.description.toString() }
-            )
-
-    suspend fun getPromotion(): Result<Banner> =
-        generalApiService.getPromotionBanner()
-            .mapFirstOrError(
-                getList = { it.result },
-                mapOne = { it.toDomain() }
             )
 
     /**

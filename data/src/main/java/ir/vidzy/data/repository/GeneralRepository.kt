@@ -17,6 +17,17 @@ class GeneralRepository @Inject constructor(
     private val generalLocalDataSource: GeneralLocalDataSource
 ) : IGeneralRepository {
 
+    override suspend fun refreshBannersAtStartup(): Result<Unit> {
+        return when (val response = generalRemoteDataSource.getBanners()) {
+            is Result.Success -> {
+                generalLocalDataSource.replaceAll(response.data)
+                Result.Success(Unit)
+            }
+
+            is Result.Error -> Result.Error(response.error)
+        }
+    }
+
     override suspend fun getAboutUsText(): Result<String> =
         generalRemoteDataSource.getAboutUsText()
 
@@ -24,7 +35,7 @@ class GeneralRepository @Inject constructor(
         generalRemoteDataSource.getPrivacyText()
 
     override suspend fun checkForPromotion(): Result<Banner> =
-        generalRemoteDataSource.getPromotion()
+        generalLocalDataSource.getPromotion()
 
     override fun seeThePromotion(id: String) {
         generalLocalDataSource.seenPromotion(id)

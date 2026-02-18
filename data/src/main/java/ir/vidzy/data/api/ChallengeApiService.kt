@@ -2,24 +2,12 @@ package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.body.ChallengeAnswersBody
-import ir.vidzy.data.model.response.ChallengeBannerDto
-import ir.vidzy.data.model.response.ChallengeQuestionDto
 import ir.vidzy.data.model.response.ChallengeDto
+import ir.vidzy.data.model.response.ChallengeQuestionDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
-import retrofit2.http.Query
+import retrofit2.http.*
 
 interface ChallengeApiService {
-
-    @GET("api/content/general-settings")
-    suspend fun getChallengeBanner(
-        @Query("marketType")
-        marketType: String
-    ): GenericResponse<ChallengeBannerDto>
-
 
     @GET("api/challenge/all")
     suspend fun getAllChallenges(
