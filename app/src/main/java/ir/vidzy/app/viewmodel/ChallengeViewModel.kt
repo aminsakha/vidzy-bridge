@@ -5,14 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
 import ir.vidzy.app.model.*
-import ir.vidzy.app.model.ChallengeAnswerItemUiModel
-import ir.vidzy.app.model.ChallengeAnswerUiModel
-import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.model.ChallengeQuestionUiModel
-import ir.vidzy.app.model.toDomain
-import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.SuccessEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error

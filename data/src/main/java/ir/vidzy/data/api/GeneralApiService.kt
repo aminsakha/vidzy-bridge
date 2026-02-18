@@ -1,7 +1,7 @@
 package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
-import ir.vidzy.data.model.body.CrashReportBodyDto
+import ir.vidzy.data.model.body.CrashReportBody
 import ir.vidzy.data.model.response.*
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.*
