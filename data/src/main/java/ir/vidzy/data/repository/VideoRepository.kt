@@ -1,7 +1,7 @@
 package ir.vidzy.data.repository
 
 import androidx.paging.*
-import ir.vidzy.data.datasource.local.BannerLocalDataSource
+import ir.vidzy.data.datasource.local.GeneralLocalDataSource
 import ir.vidzy.data.datasource.paging.*
 import ir.vidzy.data.datasource.remote.VideoRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 class VideoRepository @Inject constructor(
     private val videoRemoteDataSource: VideoRemoteDataSource,
-    private val bannerLocalDataSource: BannerLocalDataSource,
+    private val generalLocalDataSource: GeneralLocalDataSource,
     private val preferences: VidzyPreferences
 ) : IVideoRepository {
 
@@ -46,7 +46,7 @@ class VideoRepository @Inject constructor(
     override suspend fun getHomeData(page: Int): Result<List<HomeSection>> {
         return when (val response = videoRemoteDataSource.getHomePageData(page)) {
             is Result.Success -> {
-                val homepageBanners = bannerLocalDataSource.getHomeBanners()
+                val homepageBanners = generalLocalDataSource.getHomeBanners()
                 val mappedSections = response.data.map { section ->
                     if (section.type != HomeProductType.Banners) return@map section
                     section.copy(items = homepageBanners)
@@ -71,7 +71,7 @@ class VideoRepository @Inject constructor(
     }
 
     override suspend fun getFilmsBanners(): Result<List<Banner>> =
-        bannerLocalDataSource.getFilmBanners()
+        generalLocalDataSource.getFilmBanners()
 
     override suspend fun getAllFilms(
         filmName: String,

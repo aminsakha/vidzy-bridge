@@ -1,7 +1,7 @@
 package ir.vidzy.data.repository
 
 import androidx.paging.*
-import ir.vidzy.data.datasource.local.BannerLocalDataSource
+import ir.vidzy.data.datasource.local.GeneralLocalDataSource
 import ir.vidzy.data.datasource.paging.GetAllChallengePagingDataSource
 import ir.vidzy.data.datasource.remote.ChallengeRemoteDataSource
 import ir.vidzy.data.extension.requireLogin
@@ -14,12 +14,12 @@ import javax.inject.Inject
 
 class ChallengeRepository @Inject constructor(
     private val challengeRemoteDataSource: ChallengeRemoteDataSource,
-    private val bannerLocalDataSource: BannerLocalDataSource,
+    private val generalLocalDataSource: GeneralLocalDataSource,
     private val preferences: VidzyPreferences
 ) : IChallengeRepository {
 
     override suspend fun getChallengeBanner(marketType: String): Result<String> =
-        bannerLocalDataSource.getChallengeBannerImage()
+        generalLocalDataSource.getChallengeBannerImage()
 
     override fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>> =
         Pager(
