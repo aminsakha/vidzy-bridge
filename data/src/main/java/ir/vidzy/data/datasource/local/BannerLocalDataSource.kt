@@ -1,8 +1,9 @@
 package ir.vidzy.data.datasource.local
 
 import ir.vidzy.data.db.dao.BannerDAO
-import ir.vidzy.data.mappers.*
+import ir.vidzy.data.model.entity.*
 import ir.vidzy.data.model.response.BannerItemDto
+import ir.vidzy.data.model.response.toEntity
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
