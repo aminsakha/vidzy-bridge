@@ -24,8 +24,8 @@ import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.authentication.GetTokenUseCase
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.download.GetTokenUseCase
 import ir.vidzy.domain.usecase.download.PublishDownloadEventUseCase
 import ir.vidzy.tv.MainActivity
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
