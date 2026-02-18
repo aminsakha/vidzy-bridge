@@ -23,8 +23,8 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
-import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.UpdateInfoUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.extension.*
@@ -440,7 +440,7 @@ class MainActivity : BaseActivity() {
     /**
      * dialogs
      */
-    private fun showUpdateAppDialog(updateModel: UpdateInfoModel) {
+    private fun showUpdateAppDialog(updateModel: UpdateInfoUiModel) {
         DialogManager.showUpdateAppDialog(
             this,
             updateModel.title,
@@ -461,9 +461,9 @@ class MainActivity : BaseActivity() {
         )
     }
 
-    private fun showPromotionDialog(promotionModel: PromotionModel) {
+    private fun showPromotionDialog(promotionUiModel: PromotionUiModel) {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
+            DialogManager.showPromotionDialog(this, promotionUiModel, onOpenLink = { link ->
                 clickOnPromotionAction(link)
                 viewModel.sendBannerClickedEvent()
             }, onDismiss = {

@@ -12,16 +12,16 @@ import ir.vidzy.app.databinding.RowAnswerImageChoiceBinding
 import ir.vidzy.app.databinding.RowAnswerRadioBinding
 import ir.vidzy.app.databinding.RowAnswerTextAreaBinding
 import ir.vidzy.app.databinding.RowAnswerTextBoxBinding
-import ir.vidzy.app.model.FormOptionModel
-import ir.vidzy.app.model.QuestionOptionModel
+import ir.vidzy.app.model.FormOptionUiModel
+import ir.vidzy.app.model.QuestionOptionUiModel
 import ir.vidzy.app.util.extension.bindImageUrl
 
 class ChallengeAnswersAdapter(
-    items: MutableList<FormOptionModel>,
+    items: MutableList<FormOptionUiModel>,
     private val maxSelection: Int = 4,
     private val onItemSelected: (String) -> Unit,
     private val onRemoveItem: ((String) -> Unit)? = null
-) : BaseRecyclerAdapter<FormOptionModel, RecyclerView.ViewHolder>(items) {
+) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
     companion object {
         private const val VIEW_TYPE_TEXT_BOX = 1
@@ -33,12 +33,12 @@ class ChallengeAnswersAdapter(
 
     override fun getItemViewType(position: Int): Int {
         return when (getItem(position).type) {
-            is QuestionOptionModel.TextBox -> VIEW_TYPE_TEXT_BOX
-            is QuestionOptionModel.TextArea -> VIEW_TYPE_TEXT_AREA
-            is QuestionOptionModel.Radio -> VIEW_TYPE_RADIO
-            is QuestionOptionModel.ChackBox -> VIEW_TYPE_CHECK_BOX
-            is QuestionOptionModel.ImageChoice -> VIEW_TYPE_CHECK_IMAGE_CHOICE
-            is QuestionOptionModel.None -> throw IllegalArgumentException("Unknown question type at position $position")
+            is QuestionOptionUiModel.TextBox -> VIEW_TYPE_TEXT_BOX
+            is QuestionOptionUiModel.TextArea -> VIEW_TYPE_TEXT_AREA
+            is QuestionOptionUiModel.Radio -> VIEW_TYPE_RADIO
+            is QuestionOptionUiModel.ChackBox -> VIEW_TYPE_CHECK_BOX
+            is QuestionOptionUiModel.ImageChoice -> VIEW_TYPE_CHECK_IMAGE_CHOICE
+            is QuestionOptionUiModel.None -> throw IllegalArgumentException("Unknown question type at position $position")
         }
     }
 
@@ -149,7 +149,7 @@ class ChallengeAnswersAdapter(
     inner class RadioAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionModel) = with(binding.btnAnswer) {
+        fun bind(item: FormOptionUiModel) = with(binding.btnAnswer) {
             val isSelected = getBindingAdapterPosition() == selectedPosition
 
             text = item.title
@@ -186,7 +186,7 @@ class ChallengeAnswersAdapter(
     inner class CheckBoxAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionModel, position: Int) = with(binding.btnAnswer) {
+        fun bind(item: FormOptionUiModel, position: Int) = with(binding.btnAnswer) {
 
             val isSelected = selectedPositions.contains(position)
 
@@ -219,7 +219,7 @@ class ChallengeAnswersAdapter(
     inner class ImageChoiceAnswerViewHolder(private val binding: RowAnswerImageChoiceBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionModel, position: Int) = with(binding) {
+        fun bind(item: FormOptionUiModel, position: Int) = with(binding) {
 
             val isSelected = selectedPositions.contains(position)
 

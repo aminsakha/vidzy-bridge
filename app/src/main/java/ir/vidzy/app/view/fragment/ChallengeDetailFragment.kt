@@ -11,8 +11,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeDetailBinding
-import ir.vidzy.app.mappers.toSlider
-import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.model.toSlider
 import ir.vidzy.app.util.extension.getCurrentTimeMillis
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
@@ -32,12 +32,12 @@ class ChallengeDetailFragment : BaseFragment() {
     override fun fragmentTag(): String = "challengeDetailFragment"
 
     private lateinit var binding: FragmentChallengeDetailBinding
-    private var challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
+    private var challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
     private var hasUserParticipated: MutableLiveData<Boolean> = MutableLiveData()
     private var onClick: (() -> Unit)? = null
 
     fun setValue(
-        challengeDetail: MutableLiveData<ChallengeModel>,
+        challengeDetail: MutableLiveData<ChallengeUiModel>,
         hasUserParticipated: MutableLiveData<Boolean>,
         onClick: () -> Unit
     ): ChallengeDetailFragment {
@@ -72,7 +72,7 @@ class ChallengeDetailFragment : BaseFragment() {
         }
     }
 
-    private fun initView(data: ChallengeModel) = with(binding) {
+    private fun initView(data: ChallengeUiModel) = with(binding) {
 
         txtChallengePrize.text = data.prize
         txtConditions.text = data.termsAndConditions

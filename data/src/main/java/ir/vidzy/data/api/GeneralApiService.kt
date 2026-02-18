@@ -9,10 +9,10 @@ import retrofit2.http.*
 interface GeneralApiService {
 
     @GET("api/content/getAboutUs")
-    suspend fun getAboutUs() : GenericResponse<AboutUsResponseDto>
+    suspend fun getAboutUs() : GenericResponse<AboutUsDto>
 
     @GET("api/content/getPrivacyPolicy")
-    suspend fun getPrivacyPolicy() : GenericResponse<PrivacyResponseDto>
+    suspend fun getPrivacyPolicy() : GenericResponse<PrivacyDto>
 
     @GET("api/content/getBanners")
     suspend fun getBanners(): GenericResponse<BannerItemDto>
@@ -22,7 +22,7 @@ interface GeneralApiService {
      */
     @NeedAuthentication
     @POST("api/content/crashReport/save/v3")
-    suspend fun reportCrash(@Body crashReportBody: CrashReportBodyDto): GenericResponse<Unit>
+    suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
 
     /**
      * get user ip
@@ -35,7 +35,7 @@ interface GeneralApiService {
     @GET("")
     suspend fun isUsingIranianIp(
         @Url baseUrl: String = "https://api.ipbase.com/v1/json/",
-    ): IpAddressResponseResponseDto
+    ): IpAddressDto
 
     /** rate */
     @NeedAuthentication

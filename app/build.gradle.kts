@@ -220,9 +220,6 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
-    implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
-
     implementation(libs.bundles.glide)
     kapt(libs.glide.compiler)
 

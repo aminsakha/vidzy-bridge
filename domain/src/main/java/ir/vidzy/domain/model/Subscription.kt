@@ -14,3 +14,4 @@ data class Subscription(
     val imageHash: String?,
     val beforeDiscountPrice: Int
 )
+

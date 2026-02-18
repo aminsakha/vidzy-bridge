@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.lifecycle.ViewModelProvider
 import ir.vidzy.app.databinding.DialogHasSubscriptionBinding
-import ir.vidzy.app.model.FormattedTimeModel
+import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
@@ -54,7 +54,7 @@ class HasSubscriptionDialog : BaseDialog() {
         }
     }
 
-    private fun updateLeagueTimerView(timer: FormattedTimeModel) {
+    private fun updateLeagueTimerView(timer: FormattedTimeUiModel) {
         /*        binding.timerWidget.day.text = timer.day.toString()
                 binding.timerWidget.hour.text = timer.getHour()
                 binding.timerWidget.minute.text = timer.getMinute()

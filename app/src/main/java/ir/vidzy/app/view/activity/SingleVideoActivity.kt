@@ -26,8 +26,8 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
-import ir.vidzy.app.model.ActivityInfoModel
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.ActivityInfoUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.fade
@@ -43,7 +43,6 @@ import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SingleVideoViewModel
-import ir.vidzy.data.runtime.RuntimeConfig
 import koleton.api.hideSkeleton
 import koleton.api.loadSkeleton
 import kotlinx.coroutines.delay
@@ -60,7 +59,7 @@ class SingleVideoActivity : BaseActivity() {
 
         private const val SINGLE_VIDEO_ACTIVITY_RESULT_CODE = 11223
 
-        fun showVideo(context: Context, video: VideoModel) {
+        fun showVideo(context: Context, video: VideoUiModel) {
             val intent = Intent(context, SingleVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
             context.startActivity(intent)
@@ -378,7 +377,7 @@ class SingleVideoActivity : BaseActivity() {
         }
 
 
-        viewModel.activityInfoModel.observe(this) {
+        viewModel.activityInfoUiModel.observe(this) {
             initializeActivityInfo(it)
         }
 
@@ -490,9 +489,10 @@ class SingleVideoActivity : BaseActivity() {
 
 
     private fun shareUrl() =
-        RuntimeConfig.env.deepLinkBaseUrl + BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
+        "https://kidzy.land/deeplink?schema=vidzy&forceOpenApp=true&market=https://kidzy.land/vidzy" +
+                BuildConfig.OPEN_VIDEO_DEEP_LINK + viewModel.getVideoModel()?.entityId
 
-    private fun setVideoDetail(video: VideoModel?) {
+    private fun setVideoDetail(video: VideoUiModel?) {
         video?.let {
             viewModel.setVideo(video)
             viewModel.getVideoImage()?.let { image ->
@@ -568,7 +568,7 @@ class SingleVideoActivity : BaseActivity() {
         }
     }
 
-    private fun initRelativeVideosVideosData(videos: MutableList<VideoModel>) {
+    private fun initRelativeVideosVideosData(videos: MutableList<VideoUiModel>) {
         binding.relativeVideoList.adapter?.let {
             (it as RelativeVideosAdapter).addAll(videos)
         }
@@ -584,22 +584,22 @@ class SingleVideoActivity : BaseActivity() {
     /**
      * activity info
      */
-    private fun initializeActivityInfo(activityInfoModel: ActivityInfoModel) {
+    private fun initializeActivityInfo(activityInfoUiModel: ActivityInfoUiModel) {
 
         binding.activityInfoLike.root.show()
         binding.activityInfoDislike.root.show()
 
-        binding.activityInfoLike.countTextView.text = activityInfoModel.numOfLikes.toString()
+        binding.activityInfoLike.countTextView.text = activityInfoUiModel.numOfLikes.toString()
         binding.activityInfoDislike.countTextView.text =
-            activityInfoModel.numOfDisLikes.toString()
+            activityInfoUiModel.numOfDisLikes.toString()
 
         binding.activityInfoLike.iconImageView.setImageResource(
-            if (activityInfoModel.liked) R.drawable.ic_like_white
+            if (activityInfoUiModel.liked) R.drawable.ic_like_white
             else R.drawable.ic_like_purple
         )
 
         binding.activityInfoDislike.iconImageView.setImageResource(
-            if (activityInfoModel.disliked) R.drawable.ic_dislike_white
+            if (activityInfoUiModel.disliked) R.drawable.ic_dislike_white
             else R.drawable.ic_dislike_purple
         )
 

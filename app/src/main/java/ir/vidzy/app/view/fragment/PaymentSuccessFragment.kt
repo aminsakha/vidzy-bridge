@@ -10,7 +10,7 @@ import androidx.annotation.RequiresApi
 import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentPaymentSuccessBinding
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -21,11 +21,11 @@ class PaymentSuccessFragment : BaseFragment() {
 
     private lateinit var binding: FragmentPaymentSuccessBinding
 
-    private var planData: SubscriptionModel? = null
+    private var planData: SubscriptionUiModel? = null
     private var onBackClick: (() -> Unit)? = null
 
     fun setValue(
-        planData: SubscriptionModel?,
+        planData: SubscriptionUiModel?,
         onBackClick: () -> Unit
     ): PaymentSuccessFragment {
         this.planData = planData

@@ -13,9 +13,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.NotificationModel
+import ir.vidzy.app.model.NotificationUiModel
 import ir.vidzy.app.model.NotificationType
-import ir.vidzy.app.view.activity.DownloadVideoFragment
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.activity.SplashActivity
 import ir.vidzy.app.viewmodel.MainViewModel
@@ -93,16 +92,16 @@ object NotificationManager {
      */
     fun showNotification(
         context: Context,
-        notificationModel: NotificationModel,
+        notificationUiModel: NotificationUiModel,
     ) {
         createNotificationChannel(context)
 
         notification = buildNotification(
             context = context,
-            title = notificationModel.title,
-            message = notificationModel.message,
-            largeIcon = notificationModel.image,
-            pendingIntent = createIntentFormNotification(context, notificationModel)
+            title = notificationUiModel.title,
+            message = notificationUiModel.message,
+            largeIcon = notificationUiModel.image,
+            pendingIntent = createIntentFormNotification(context, notificationUiModel)
         )
 
 
@@ -112,7 +111,7 @@ object NotificationManager {
 
     fun showDownloadStatusNotification(
         context: Context,
-        notificationModel: NotificationModel,
+        notificationUiModel: NotificationUiModel,
     ) {
         createNotificationChannel(context)
 
@@ -128,9 +127,9 @@ object NotificationManager {
 
         notification = buildNotification(
             context = context,
-            title = notificationModel.title,
-            message = notificationModel.message,
-            largeIcon = notificationModel.image,
+            title = notificationUiModel.title,
+            message = notificationUiModel.message,
+            largeIcon = notificationUiModel.image,
             pendingIntent = pendingIntent
         )
 
@@ -145,7 +144,7 @@ object NotificationManager {
 
     fun getDownloadNotification(
         context: Context,
-        notificationModel: NotificationModel
+        notificationUiModel: NotificationUiModel
     ): NotificationCompat.Builder {
         return if (::downloadNotification.isInitialized) {
             downloadNotification
@@ -154,10 +153,10 @@ object NotificationManager {
 
             downloadNotification = buildNotification(
                 context = context,
-                title = notificationModel.title,
-                message = notificationModel.message,
-                largeIcon = notificationModel.image,
-                pendingIntent = createIntentFormNotification(context, notificationModel)
+                title = notificationUiModel.title,
+                message = notificationUiModel.message,
+                largeIcon = notificationUiModel.image,
+                pendingIntent = createIntentFormNotification(context, notificationUiModel)
             )
 
             downloadNotification
@@ -183,16 +182,16 @@ object NotificationManager {
 
     private fun createIntentFormNotification(
         context: Context,
-        notificationModel: NotificationModel
+        notificationUiModel: NotificationUiModel
     ): PendingIntent {
-        val intent = when (notificationModel.type) {
-            NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationModel.link))
+        val intent = when (notificationUiModel.type) {
+            NotificationType.LINK -> Intent(Intent.ACTION_VIEW, Uri.parse(notificationUiModel.link))
             else -> Intent(context, SplashActivity::class.java)
         }
 
         return PendingIntent.getActivity(
             context,
-            notificationModel.notificationId.toInt(),
+            notificationUiModel.notificationId.toInt(),
             intent,
             pendingIntentFlag
         )

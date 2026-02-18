@@ -8,7 +8,7 @@ import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityChallengeBinding
-import ir.vidzy.app.model.ChallengeModel
+import ir.vidzy.app.model.ChallengeUiModel
 import ir.vidzy.app.util.extension.changeState
 import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.showFragment
@@ -41,7 +41,7 @@ class ChallengeActivity : BaseActivity() {
             }
         }
 
-        fun showChallengeDetail(context: Context?, challenge: ChallengeModel) {
+        fun showChallengeDetail(context: Context?, challenge: ChallengeUiModel) {
             context?.let { ctx ->
                 val intent = Intent(ctx, ChallengeActivity::class.java).apply {
                     putExtra(CHALLENGE_MODEL_EXTRA, challenge)

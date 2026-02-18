@@ -6,20 +6,32 @@ import ir.vidzy.data.extension.getOrNull
 import ir.vidzy.data.extension.mapResultOrError
 import ir.vidzy.data.extension.mapSuccessResultOrError
 import ir.vidzy.data.extension.requireLogin
-import ir.vidzy.data.mappers.toDomain
-import ir.vidzy.data.mappers.toEntity
 import ir.vidzy.data.model.entity.UserEntity
-import ir.vidzy.data.model.response.RefreshTokenResponseDto
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.data.model.entity.toEntity
+import ir.vidzy.data.model.response.RefreshTokenDto
+import ir.vidzy.data.model.response.toDomain
+import ir.vidzy.data.model.response.toEntity
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
 
 class AuthRepository @Inject constructor(
     private val authRemoteDataSource: AuthRemoteDataSource,
-    private val authLocalDataSource: AuthLocalDataSource
-) :
-    IAuthRepository {
+    private val authLocalDataSource: AuthLocalDataSource,
+) : IAuthRepository {
+
+    override fun getToken(): String? = authLocalDataSource.getToken()
+
+    override fun setAccessToken(token: String) {
+        authLocalDataSource.setAccessToken(token)
+    }
+
+    override fun getRefreshToken(): String? = authLocalDataSource.getRefreshToken()
+
+
+    override fun setRefreshToken(refreshToken: String) {
+        authLocalDataSource.setRefreshToken(refreshToken)
+    }
 
     override suspend fun getSavesMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
@@ -29,18 +41,13 @@ class AuthRepository @Inject constructor(
 
     override suspend fun revokeToken(): Result<Unit> =
         requireLogin(authLocalDataSource::userNotLoggedIn) {
-            // DO NOT REVOKE TESTER REFRESH TOKEN
-            if (authLocalDataSource.getRefreshToken() == RuntimeConfig.testerRefreshToken) {
-                authLocalDataSource.afterLogOutWorks()
-                Result.Success(Unit)
-            }
             authRemoteDataSource.revokeToken(authLocalDataSource.getRefreshToken())
                 .mapSuccessResultOrError {
                     authLocalDataSource.afterLogOutWorks()
                 }
         }
 
-    override suspend fun loginUserWithManualRefreshToken(refreshToken: String): Result<String> =
+    override suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String> =
         authRemoteDataSource.loginWithTestRefreshToken(refreshToken)
             .mapResultOrError { data ->
                 authLocalDataSource.saveUserTokens(
@@ -51,9 +58,6 @@ class AuthRepository @Inject constructor(
             }
 
     override suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Int> {
-        if (parentPhoneNumber == RuntimeConfig.testerMobileNumber)
-            loginWithTestNumber()
-
         return authRemoteDataSource.requestOTPForParent(parentPhoneNumber)
             .mapResultOrError { data ->
                 authLocalDataSource.saveKeyId(data.keyId)
@@ -120,28 +124,7 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    private suspend fun loginWithTestNumber(): Result<Unit> =
-        authRemoteDataSource.loginWithTestNumber()
-            .mapSuccessResultOrError { data ->
-                authLocalDataSource.saveUserTokens(
-                    data.accessToken,
-                    RuntimeConfig.testerRefreshToken
-                )
-                val userEntity = UserEntity(
-                    RuntimeConfig.testerUserId.toLong(),
-                    data.accessToken,
-                    RuntimeConfig.testerUsername,
-                    null,
-                    0,
-                    0,
-                    false,
-                    true,
-                    phoneNumber = ""
-                )
-                getProfile(userEntity)
-            }
-
-    private suspend fun getUserMetaData(tokenResponse: RefreshTokenResponseDto): Result<String> =
+    private suspend fun getUserMetaData(tokenResponse: RefreshTokenDto): Result<String> =
         authRemoteDataSource.getUserMetaData()
             .mapResultOrError { metaData ->
                 val userEntity = UserEntity(

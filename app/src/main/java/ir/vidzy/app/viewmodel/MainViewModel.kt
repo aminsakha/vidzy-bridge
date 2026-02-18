@@ -9,12 +9,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.mappers.toPromotionModel
-import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.model.SubscriptionModel
-import ir.vidzy.app.model.UpdateInfoModel
-import ir.vidzy.app.model.UserModel
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.UpdateInfoUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.toPromotionModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
@@ -57,12 +57,12 @@ class MainViewModel @Inject constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
 ) : BaseViewModel() {
 
-    val profileUpdated: MutableLiveData<UserModel> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
     // update
-    val updateReady: MutableLiveData<UpdateInfoModel> = MutableLiveData()
+    val updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
-    val promotionReady: SingleLiveEvent<PromotionModel> = SingleLiveEvent()
+    val promotionReady: SingleLiveEvent<PromotionUiModel> = SingleLiveEvent()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
     //subscription
@@ -76,7 +76,6 @@ class MainViewModel @Inject constructor(
     val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
 
 
-
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
     val vpnIsConnected: MutableLiveData<Boolean> = MutableLiveData()
@@ -88,7 +87,7 @@ class MainViewModel @Inject constructor(
 
     val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
-    var selectedPlane: SubscriptionModel? = null
+    var selectedPlane: SubscriptionUiModel? = null
 
     enum class MainPageState {
         PROFILE, HOME, DOWNLOAD, CHALLENGE
@@ -187,7 +186,7 @@ class MainViewModel @Inject constructor(
         val price = paymentUri?.getQueryParameter("price")
         val trackingId = paymentUri?.getQueryParameter("trackingId")
 
-        selectedPlane = SubscriptionModel(
+        selectedPlane = SubscriptionUiModel(
             name = productName ?: "",
             price = price?.toInt() ?: 0,
             voucher = trackingId,

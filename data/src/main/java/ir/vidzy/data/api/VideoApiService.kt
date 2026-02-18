@@ -2,6 +2,11 @@ package ir.vidzy.data.api
 
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.response.*
+import ir.vidzy.data.model.response.ActivityInfoDto
+import ir.vidzy.data.model.response.FilmBannerItemDto
+import ir.vidzy.data.model.response.HomePageItemDto
+import ir.vidzy.data.model.response.StreamItemResponseDto
+import ir.vidzy.data.model.response.VideoItemDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.*
 
@@ -16,7 +21,7 @@ interface VideoApiService {
     suspend fun getHomePageData(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50
-    ): GenericResponse<HomePageItemResponseDto>
+    ): GenericResponse<HomePageItemDto>
 
 
     /**
@@ -26,7 +31,7 @@ interface VideoApiService {
     @GET("api/product/getProductByEntityId")
     suspend fun getVideoHash(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<VideoItemResponseDto>
+    ): GenericResponse<VideoItemDto>
 
 
     /**
@@ -36,7 +41,7 @@ interface VideoApiService {
     @GET("api/product/getNextVideoByEntityId")
     suspend fun getNextVideo(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<VideoItemResponseDto>
+    ): GenericResponse<VideoItemDto>
 
     /**
      * Related videos
@@ -48,7 +53,7 @@ interface VideoApiService {
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("enableAI") enableAI: Boolean = false,
-    ): GenericResponse<VideoItemResponseDto>
+    ): GenericResponse<VideoItemDto>
 
     /**
      * Create video played event
@@ -68,7 +73,7 @@ interface VideoApiService {
     suspend fun getFavourites(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
-    ): GenericResponse<VideoItemResponseDto>
+    ): GenericResponse<VideoItemDto>
 
     @NeedAuthentication
     @GET("api/product/addProductToUserFavoriteList")
@@ -127,14 +132,14 @@ interface VideoApiService {
         @Query("name") filmName: String,
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50
-    ): GenericResponse<VideoItemResponseDto>
+    ): GenericResponse<VideoItemDto>
 
     @GET("api/product/getAllProducts")
     suspend fun getTagDataList(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int = 50,
         @Query("tags") tags: List<String>
-    ): GenericResponse<VideoItemResponseDto>
+    ): GenericResponse<VideoItemDto>
 
 
     /**
@@ -158,7 +163,7 @@ interface VideoApiService {
     @GET("api/product/user/activityInfo")
     suspend fun getUserActivityInfo(
         @Query("entityId") entityId: Long,
-    ): GenericResponse<ActivityInfoResponseDto>
+    ): GenericResponse<ActivityInfoDto>
 
     @NeedAuthentication
     @POST("api/product/user/like/{postId}")

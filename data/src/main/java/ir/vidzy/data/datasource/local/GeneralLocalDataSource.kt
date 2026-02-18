@@ -5,6 +5,8 @@ import ir.vidzy.data.db.dao.BannerDAO
 import ir.vidzy.data.mappers.toDomain
 import ir.vidzy.data.model.entity.*
 import ir.vidzy.data.model.response.*
+import ir.vidzy.data.model.response.GeneralSettingDto
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Error
@@ -135,7 +137,7 @@ class GeneralLocalDataSource @Inject constructor(
     }
 
     suspend fun handleUpdateResponse(
-        updateInfo: GeneralSettingResponseDto,
+        updateInfo: GeneralSettingDto,
         currentVersionCode: Int,
         needForceLogout: Boolean
     ): UpdateInfo {

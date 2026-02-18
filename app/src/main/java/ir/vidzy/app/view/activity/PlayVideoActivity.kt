@@ -31,7 +31,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
@@ -66,7 +66,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         private const val EXTRA_IS_OFFLINE_PLAYER_TYPE = "extra_is_offline_player_type"
 
 
-        fun showVideo(context: Context, video: VideoModel) {
+        fun showVideo(context: Context, video: VideoUiModel) {
             val intent = Intent(context, PlayVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
             context.startActivity(intent)
@@ -84,7 +84,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             context.startActivity(intent)
         }
 
-        fun showOfflineVideo(context: Context, video: VideoModel) {
+        fun showOfflineVideo(context: Context, video: VideoUiModel) {
             val intent = Intent(context, PlayVideoActivity::class.java)
             intent.putExtra(EXTRA_VIDEO, video)
             intent.putExtra(EXTRA_IS_OFFLINE_PLAYER_TYPE, true)
@@ -471,7 +471,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         binding.registerAgainButton.setVidzyClickListener {
             viewModel.apply {
-                registerVideo(videoModel.entityId)
+                registerVideo(videoUiModel.entityId)
             }
         }
 
@@ -561,9 +561,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
     }
 
-    private fun setVideo(video: VideoModel?) {
+    private fun setVideo(video: VideoUiModel?) {
         video?.let {
-            viewModel.videoModel = video
+            viewModel.videoUiModel = video
             binding.videoNameTextView.text = video.title
             viewModel.getVideoImage()?.let { image ->
                 binding.videoImage.loadImageWithRoundedCorners(image, videoViewCornerSize)
@@ -574,7 +574,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 Log.d("javad", "videoHash is null   :  ")
 
 
-            viewModel.apply { setVideo(videoModel) }
+            viewModel.apply { setVideo(videoUiModel) }
 
         }
     }
@@ -745,7 +745,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            setVideo(viewModel.videoModel)
+            setVideo(viewModel.videoUiModel)
         }
     }
 
@@ -762,7 +762,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> {
                 currentPosition = videoPlayer?.currentPosition
                 viewModel.apply {
-                    viewModel.registerVideo(videoModel.entityId, true)
+                    viewModel.registerVideo(videoUiModel.entityId, true)
                 }
             }
 

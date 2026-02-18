@@ -7,9 +7,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -33,9 +33,9 @@ class CollectionViewModel @Inject constructor(
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
 ) : BaseViewModel() {
-    val serialsUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val serialsUpdated: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
-    val serialEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    val serialEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
     private var serialPageNum = 0
     private var hasMoreSerials = true
     private val itemsSize = 50
@@ -63,7 +63,7 @@ class CollectionViewModel @Inject constructor(
     fun isSearchedMode() = this.pageState.value == PageState.SEARCHED
     val pageState: MutableLiveData<PageState> = MutableLiveData()
     val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
-    val updatedSearchedSerials: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
+    val updatedSearchedSerials: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
 
     init {
@@ -132,7 +132,7 @@ class CollectionViewModel @Inject constructor(
             noVideosFound.value = true
             when (error) {
                 is Error.Internet -> setNoInternet()
-                else -> serialEmptyState.postValue(EmptyStateCause.Server)
+                else -> serialEmptyState.postValue(EmptyStateCauseUiModel.Server)
             }
         } else {
             error?.let { handleError(it) }

@@ -18,7 +18,7 @@ import com.google.android.exoplayer2.ui.PlayerView
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
-import ir.vidzy.app.model.PromotionModel
+import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.data.runtime.RuntimeConfig
@@ -27,7 +27,7 @@ import ir.vidzy.domain.model.BannerType
 
 class PromotionDialog : BaseDialog() {
 
-    private var promotionModel: PromotionModel? = null
+    private var promotionUiModel: PromotionUiModel? = null
     private lateinit var onDismiss: () -> Unit
     private lateinit var onEndPromotionBanner: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
@@ -42,12 +42,12 @@ class PromotionDialog : BaseDialog() {
     lateinit var binding: DialogPromotionBinding
 
     fun setValues(
-        promotionModel: PromotionModel,
+        promotionUiModel: PromotionUiModel,
         onOpenLink: (String?) -> Unit,
         onDismiss: () -> Unit,
         onEndPromotionBanner: () -> Unit,
     ): PromotionDialog {
-        this.promotionModel = promotionModel
+        this.promotionUiModel = promotionUiModel
         this.onOpenLink = onOpenLink
         this.onDismiss = onDismiss
         this.onEndPromotionBanner = onEndPromotionBanner
@@ -85,16 +85,16 @@ class PromotionDialog : BaseDialog() {
 
         binding.promotionContent.setVidzyClickListener {
             if (::onOpenLink.isInitialized) {
-                onOpenLink(promotionModel?.link)
+                onOpenLink(promotionUiModel?.link)
             }
             dismiss()
         }
 
-        binding.promotionTitle.text = promotionModel?.title
+        binding.promotionTitle.text = promotionUiModel?.title
 
         binding.btnClose.setVidzyClickListener { dismiss() }
 
-        when (promotionModel?.type) {
+        when (promotionUiModel?.type) {
             BannerType.IMAGE -> addImageViewAndLoadImage()
             BannerType.GIF -> addGifImageViewAndLoadGif()
             BannerType.VIDEO -> addExoPlayerAndLoadVideo()
@@ -108,7 +108,7 @@ class PromotionDialog : BaseDialog() {
         imageView.layoutParams = params
         binding.promotionContent.addView(imageView)
         imageView.loadImageWithRoundedCorners(
-            promotionModel?.hash,
+            promotionUiModel?.hash,
             0
         )
     }
@@ -118,7 +118,7 @@ class PromotionDialog : BaseDialog() {
         imageView.layoutParams = params
         binding.promotionContent.addView(imageView)
         imageView.loadGif(
-            promotionModel?.hash,
+            promotionUiModel?.hash,
             resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
         )
     }
@@ -132,7 +132,7 @@ class PromotionDialog : BaseDialog() {
         playerView.clipToOutline = true
         binding.promotionContent.addView(playerView)
         val mediaItem: MediaItem =
-            MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionModel?.hash)
+            MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
         exoPlayer = SimpleExoPlayer.Builder(binding.promotionContent.context).build()
         exoPlayer?.addListener(object : Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -162,7 +162,7 @@ class PromotionDialog : BaseDialog() {
 
         playerView.setOnClickListener {
             if (::onOpenLink.isInitialized) {
-                onOpenLink(promotionModel?.link)
+                onOpenLink(promotionUiModel?.link)
             }
             dismiss()
         }
@@ -186,7 +186,7 @@ class PromotionDialog : BaseDialog() {
         }
         lottieView.clipToOutline = true
         binding.promotionContent.addView(lottieView)
-        lottieView.setAnimationFromUrl(RuntimeConfig.env.videoBaseUrl + promotionModel?.hash)
+        lottieView.setAnimationFromUrl(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
         lottieView.playAnimation()
     }
 

@@ -8,32 +8,21 @@ import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
 import io.adtrace.sdk.LogLevel
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.env.VidzyEnvironmentProduction
-import ir.vidzy.app.env.VidzyEnvironmentSandbox
-import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.runtime.EnvironmentType
+import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.data.util.CheckConnectivityModule
 import javax.inject.Inject
 
 
 @HiltAndroidApp
 class VidzyApp : Application() {
 
-    @Inject lateinit var vidzyPreferences: VidzyPreferences
+    @Inject
+    lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
 
     override fun onCreate() {
         super.onCreate()
 
-        CheckConnectivityModule.initialize(applicationContext)
-
-        RuntimeConfig.initialize(
-            context = this,
-            preferences = vidzyPreferences,
-            productionEnv = VidzyEnvironmentProduction(BuildConfig.MARKET_PAGE),
-            sandboxEnv = VidzyEnvironmentSandbox(BuildConfig.MARKET_PAGE),
-            defaultEnvironment = EnvironmentType.PRODUCTION,
-        )
+        RuntimeConfig.initialize(environmentLocalDataSource)
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
@@ -79,7 +68,6 @@ class VidzyApp : Application() {
             Logger.d("AdTraceLifecycleCallbacks : onActivityDestroyed")
         }
     }
-
 
 
 }

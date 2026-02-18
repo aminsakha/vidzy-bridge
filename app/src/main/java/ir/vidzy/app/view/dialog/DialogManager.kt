@@ -5,8 +5,8 @@ import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.SubscriptionUiModel
 
 
 object DialogManager {
@@ -96,7 +96,7 @@ object DialogManager {
 
     fun showPromotionDialog(
         context: Context?,
-        promotionModel: PromotionModel,
+        promotionUiModel: PromotionUiModel,
         onOpenLink: (String?) -> Unit,
         onDismiss: () -> Unit,
         onEndPromotionBanner: () -> Unit
@@ -105,7 +105,7 @@ object DialogManager {
             showDialogFragment(
                 context,
                 PromotionDialog().setValues(
-                    promotionModel,
+                    promotionUiModel,
                     onOpenLink,
                     onDismiss,
                     onEndPromotionBanner
@@ -180,7 +180,7 @@ object DialogManager {
         )
     }
 
-    fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionModel) {
+    fun showPaymentLinkQrCodeDialog(context: Context, url: String, plan: SubscriptionUiModel) {
         showDialogFragment(
             context,
             PaymentQrCodeDialog().setValues(
@@ -219,13 +219,13 @@ object DialogManager {
 
     fun showInvoiceDialog(
         context: Context,
-        subscriptionModel: SubscriptionModel,
+        subscriptionUiModel: SubscriptionUiModel,
         onActionClick: () -> Unit,
         onCloseClick: () -> Unit
     ) {
         showDialogFragment(
             context,
-            InvoiceDialog().setValues(subscriptionModel, onActionClick, onCloseClick),
+            InvoiceDialog().setValues(subscriptionUiModel, onActionClick, onCloseClick),
             "showInvoiceDialog"
         )
     }

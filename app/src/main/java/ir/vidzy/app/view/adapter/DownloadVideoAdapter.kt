@@ -2,14 +2,13 @@ package ir.vidzy.app.view.adapter
 
 import android.os.Build
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
-import ir.vidzy.app.model.DownloadState
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.DownloadStateUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -19,16 +18,16 @@ import kotlin.math.roundToInt
 
 
 class DownloadVideoAdapter(
-    val objects: MutableList<VideoModel>,
-    val onStartClick: (VideoModel, Int) -> Unit,
-    val onRemoveClick: (VideoModel, Int) -> Unit
+    val objects: MutableList<VideoUiModel>,
+    val onStartClick: (VideoUiModel, Int) -> Unit,
+    val onRemoveClick: (VideoUiModel, Int) -> Unit
 ) :
-    BaseRecyclerAdapter<VideoModel, DownloadVideoAdapter.DownloadViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoUiModel, DownloadVideoAdapter.DownloadViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
 
-    fun updateDownloadListItems(employees: List<VideoModel>) {
+    fun updateDownloadListItems(employees: List<VideoUiModel>) {
         val diffCallback = DownloadDiffCallBack(this.objects, employees)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         this.objects.clear()
@@ -37,7 +36,7 @@ class DownloadVideoAdapter(
     }
 
 
-    fun getRecyclerviewList(): List<VideoModel> {
+    fun getRecyclerviewList(): List<VideoUiModel> {
         return objects.toList()
     }
 
@@ -57,28 +56,28 @@ class DownloadVideoAdapter(
     inner class DownloadViewHolder(private val binding: RowDownloadVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel, position: Int) {
+        fun bind(video: VideoUiModel, position: Int) {
             binding.video = video
 
             when (video.downloadState) {
-                DownloadState.DOWNLOAD_COMPLETED -> {
+                DownloadStateUiModel.DOWNLOAD_COMPLETED -> {
                     binding.downloadingProgressBar.hide()
                     binding.imageViewTransparent.hide()
                     binding.startDownload.setImageResource(R.drawable.ic_play_white)
                     binding.playVideoIcon.show()
                 }
 
-                DownloadState.IS_DOWNLOADING -> {
+                DownloadStateUiModel.IS_DOWNLOADING -> {
                     binding.startDownload.setImageResource(R.drawable.ic_pause)
                     binding.playVideoIcon.gone()
                 }
 
-                DownloadState.IS_PAUSED -> {
+                DownloadStateUiModel.IS_PAUSED -> {
                     binding.startDownload.setImageResource(R.drawable.ic_resume_download)
                     binding.playVideoIcon.gone()
                 }
 
-                DownloadState.HAS_ERROR -> {
+                DownloadStateUiModel.HAS_ERROR -> {
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                     binding.playVideoIcon.gone()
                 }
@@ -98,7 +97,7 @@ class DownloadVideoAdapter(
                     "${(percent * 100).roundToInt()} %  "
             }
 
-            if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
+            if (video.downloadState != DownloadStateUiModel.DOWNLOAD_COMPLETED) {
                 binding.sizeTextView.text = "(${downloaded}/${total}) MB"
             } else {
                 binding.percentTextView.text =

@@ -13,12 +13,12 @@ interface ChallengeApiService {
     suspend fun getAllChallenges(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
-    ): GenericResponse<ChallengeResponseDto>
+    ): GenericResponse<ChallengeDto>
 
     @GET("api/challenge/{id}")
     suspend fun getChallengeDetail(
         @Path("id") id: Long
-    ): GenericResponse<ChallengeResponseDto>
+    ): GenericResponse<ChallengeDto>
 
     @NeedAuthentication
     @POST("api/challenge/next/remind")
@@ -28,12 +28,12 @@ interface ChallengeApiService {
     @GET("api/challenge/questions/{challengeId}")
     suspend fun getChallengeQuestions(
         @Path("challengeId") challengeId: Long
-    ): GenericResponse<ChallengeQuestionResponseDto>
+    ): GenericResponse<ChallengeQuestionDto>
 
     @NeedAuthentication
     @POST("api/challenge/answers")
     suspend fun registerChallengeAnswer(
-        @Body challengeAnswers: ChallengeAnswersBodyDto
+        @Body challengeAnswers: ChallengeAnswersBody
     ): GenericResponse<Unit>
 
     @NeedAuthentication
