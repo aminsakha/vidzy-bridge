@@ -3,15 +3,14 @@ package ir.vidzy.tv.coreUi.ext
 import android.os.Build
 import android.text.Html
 import android.text.Spanned
-import ir.vidzy.app.tv.BuildConfig
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.model.Stream
-
 
 fun String?.createImageUrl(): String {
     return if (this?.contains("http") == true)
         this
     else
-        "${BuildConfig.IMAGE_BASE_URL}$this"
+        RuntimeConfig.env.imageBaseUrl + this
 }
 
 fun Long.formatVideoTime(): String {

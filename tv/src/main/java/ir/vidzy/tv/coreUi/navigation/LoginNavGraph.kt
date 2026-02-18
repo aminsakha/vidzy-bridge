@@ -9,7 +9,7 @@ import ir.vidzy.tv.login.EnterOtpCodeScreen
 import ir.vidzy.tv.login.EnterPhoneNumberScreen
 import ir.vidzy.tv.login.SelectChildScreen
 
-fun NavGraphBuilder.loginNavGraph(onShowSideBar: (Boolean) -> Unit) {
+fun NavGraphBuilder.loginNavGraph() {
 
     navigation(
         route = Screen.LoginRoute.route,
@@ -18,7 +18,6 @@ fun NavGraphBuilder.loginNavGraph(onShowSideBar: (Boolean) -> Unit) {
 
         composable(route = Screen.EnterPhoneNumber.route) {
             EnterPhoneNumberScreen()
-            onShowSideBar(false)
         }
 
         composable(
@@ -30,13 +29,11 @@ fun NavGraphBuilder.loginNavGraph(onShowSideBar: (Boolean) -> Unit) {
         ) {
             Screen.EnterOtpCode.GetArgs(it) { phoneNumber, requestOtpNumber ->
                 EnterOtpCodeScreen(phoneNumber, requestOtpNumber)
-                onShowSideBar(false)
             }
         }
 
         composable(route = Screen.SelectedChild.route) {
             SelectChildScreen()
-            onShowSideBar(false)
         }
 
     }

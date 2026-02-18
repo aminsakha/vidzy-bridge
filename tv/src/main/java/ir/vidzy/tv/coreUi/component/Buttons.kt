@@ -38,7 +38,8 @@ import ir.vidzy.tv.coreUi.theme.white
 
 @Composable
 fun PurpleButton(
-    @StringRes text: Int,
+    @StringRes textRes: Int = R.string.empty_hint_text,
+    text: String? = null,
     @DrawableRes icon: Int? = null,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -88,7 +89,7 @@ fun PurpleButton(
             )
 
             Text(
-                text = stringResource(text),
+                text = text ?: stringResource(textRes),
                 style = AppTextStyles.textButtonWhite,
                 textAlign = TextAlign.Center
             )

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -60,13 +62,19 @@ fun HeaderBanner(
     val shimmer = rememberShimmer(shimmerBounds = ShimmerBounds.View)
     var isFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
+        targetValue = if (isFocused) 1.15f else 1f,
         label = "scaleAnim"
     )
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(end = 24.dp, top = 24.dp, start = 4.dp, bottom = 4.dp)
+            .clip(
+                RoundedCornerShape(
+                    topEnd = 8.dp, topStart = 8.dp, bottomStart = 4.dp, bottomEnd = 4.dp
+                )
+            )
     ) {
 
         AsyncImage(
@@ -115,9 +123,10 @@ fun HeaderBanner(
                 contentDescription = null,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(end = 18.dp, top = 18.dp)
-                    .size(30.dp)
-                    .shadow(40.dp)
+                    .padding(end = 14.dp, top = 14.dp)
+                    .size(34.dp)
+                    .shadow(45.dp)
+                    .padding(top = 2.dp)
                     .onFocusChanged {
                         isFocused = it.isFocused
                     }
@@ -145,7 +154,7 @@ fun HeaderBanner(
             if (isShowFilmVisible)
                 purpleButtonText?.let {
                     PurpleButton(
-                    text = it,
+                        textRes = it,
                         icon = purpleButtonIcon,
                         modifier = Modifier
                             .height(35.dp)

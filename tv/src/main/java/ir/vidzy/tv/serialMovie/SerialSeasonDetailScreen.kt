@@ -145,8 +145,9 @@ fun SerialDetailAndSeasonList(
 
         FilmDetail(
             detail = detail,
-            modifier = Modifier.padding(start = 70.dp, end = 54.dp),
-            isButtonsVisible = false,
+            modifier = Modifier.padding(start = 50.dp, end = 54.dp),
+            isDownloadButtonVisible = false,
+            isFavoriteButtonVisible = false,
             onDownloadClick = {},
             onFavoriteClick = {}
         )
@@ -154,7 +155,7 @@ fun SerialDetailAndSeasonList(
         if (!seasons.isEmpty()) Text(
             text = stringResource(R.string.serial_detail_other_Season_text),
             style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 70.dp)
+            modifier = Modifier.padding(top = 18.dp, start = 50.dp)
         )
 
         LazyRow(

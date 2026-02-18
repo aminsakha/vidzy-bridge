@@ -12,6 +12,7 @@
     <string name="button_cancel_text">خیر</string>
     <string name="about_page_title">درباره ما</string>
     <string name="privacy_page_title">حریم خصوصی</string>
+    <string name="splash_version" formatted="false">Version : %s</string>
 
     <!--dialog-->
     <string name="download_dialog_title">ای بابا، انگار اینترنت قطع شد!!</string>

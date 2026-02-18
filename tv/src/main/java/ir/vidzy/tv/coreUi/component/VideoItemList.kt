@@ -1,6 +1,5 @@
 package ir.vidzy.tv.coreUi.component
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,45 +58,15 @@ fun VideoItemList(
         label = "scaleAnim"
     )
 
-    val itemWidth by animateDpAsState(
-        targetValue = if (isFocused) 230.dp else 200.dp,
-        label = "widthAnim"
-    )
-
-    val itemHeight by animateDpAsState(
-        targetValue = if (isFocused) 180.dp else 190.dp,
-        label = "widthAnim"
-    )
-
-    val itemBorderWidth by animateDpAsState(
-        targetValue = if (isFocused) 2.dp else 0.dp
-    )
-
-    val itemPaddingStart by animateDpAsState(
-        targetValue =
-            when {
-                index == 0 -> startPadding.dp
-                isFocused && index == 0 -> (startPadding * 2).dp
-                isFocused -> 12.dp
-                else -> 6.dp
-            }
-    )
-
-    val itemPaddingEnd by animateDpAsState(
-        targetValue =
-            when {
-                index == dataSize - 1 -> endPadding.dp
-                isFocused && index == dataSize - 1 -> (endPadding * 2).dp
-                isFocused -> 12.dp
-                else -> 6.dp
-            }
-    )
-
     Column(
         modifier = Modifier
-            .padding(start = itemPaddingStart, end = itemPaddingEnd, top = 12.dp)
-            .height(itemHeight)
-            .width(if (isCharacter) 125.dp else itemWidth)
+            .padding(
+                start = if (index == 0) startPadding.dp else 8.dp,
+                end = if (index == dataSize - 1) endPadding.dp else 8.dp,
+                top = 12.dp
+            )
+            .height(180.dp)
+            .width(if (isCharacter) 125.dp else 200.dp)
             .onFocusChanged {
                 if (it.isFocused)
                     onFocusedItem(data)
@@ -131,7 +100,7 @@ fun VideoItemList(
                 .height(120.dp)
                 .clip(if (isCharacter) CircleShape else RoundedCornerShape(Dimens.cornerRadiusVideoItem))
                 .border(
-                    width = itemBorderWidth,
+                    width = if (isFocused) 2.dp else 0.dp,
                     color = ItemBorder,
                     shape = if (isCharacter) CircleShape else RoundedCornerShape(Dimens.cornerRadiusVideoItem)
                 ),

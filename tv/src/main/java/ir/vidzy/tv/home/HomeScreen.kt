@@ -2,6 +2,7 @@ package ir.vidzy.tv.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,7 +198,7 @@ fun HomeFilmListItem(
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .padding(top = 15.dp),
+            .padding(top = 12.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
         horizontalAlignment = AbsoluteAlignment.Right
     ) {
@@ -245,7 +246,8 @@ fun HomeFilmListItem(
         LazyRow(
             Modifier
                 .fillMaxWidth()
-                .padding(bottom = 10.dp),
+                .padding(bottom = 10.dp)
+                .focusGroup(),
         ) {
             items(data.items.size) {
                 VideoItemList(

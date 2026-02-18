@@ -43,10 +43,9 @@ import androidx.tv.material3.Text
 import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.Dimens
 import ir.vidzy.tv.coreUi.theme.Primary500
-import ir.vidzy.tv.coreUi.theme.PurpleGrey80
-import ir.vidzy.tv.coreUi.theme.purple300
+import ir.vidzy.tv.coreUi.theme.orange50
+import ir.vidzy.tv.coreUi.theme.primaryColorPurple50
 import ir.vidzy.tv.coreUi.theme.subscriptionHintLightGray
-import ir.vidzy.tv.coreUi.theme.white
 
 @Composable
 fun BaseTextField(
@@ -87,20 +86,19 @@ fun BaseTextField(
                 scaleY = scale,
             )
             .clip(RoundedCornerShape(Dimens.cornerRadiusButton))
-            .background(white),
+            .background(orange50),
         placeholder = {
             Text(
                 text = stringResource(hint),
                 modifier = Modifier,
                 style = AppTextStyles.textSearchBar
-                    .copy(color = subscriptionHintLightGray)
             )
         },
         textStyle = AppTextStyles.textSearchBar.copy(textAlign = textAlign),
         singleLine = true,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color.Transparent,
-            unfocusedBorderColor = Color.Transparent,
+            focusedBorderColor = primaryColorPurple50,
+            unfocusedBorderColor = primaryColorPurple50,
             disabledBorderColor = Color.Transparent,
             errorBorderColor = Color.Transparent,
             focusedTextColor = Primary500,
@@ -158,15 +156,16 @@ fun OtpTextField(
                                     .height(50.dp)
                                     .border(
                                         width = 2.dp,
-                                        color = if (isFocused) purple300 else PurpleGrey80,
+                                        color = primaryColorPurple50,
                                         shape = RoundedCornerShape(Dimens.cornerRadiusButton)
                                     )
+                                    .background(orange50)
                                     .focusRequester(focusRequesters[index])
                             ) {
                                 if (index < value.length) {
                                     Text(
                                         text = value[index].toString(),
-                                        style = AppTextStyles.textWhiteBold,
+                                        style = AppTextStyles.textPurpleBold,
                                         maxLines = 1
                                     )
                                 }

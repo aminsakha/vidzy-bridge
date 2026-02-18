@@ -3,20 +3,19 @@ package ir.vidzy.tv
 import android.app.Application
 import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
-import ir.vidzy.app.tv.BuildConfig
-import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.runtime.EnvironmentType
+import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.data.util.CheckConnectivityModule
-import ir.vidzy.tv.coreUi.env.VidzyEnvironmentProduction
-import ir.vidzy.tv.coreUi.env.VidzyEnvironmentSandbox
+import ir.vidzy.domain.usecase.environment.SetEnvironmentUseCase
 import javax.inject.Inject
 
 @HiltAndroidApp
 class App : Application() {
 
     @Inject
-    lateinit var vidzyPreferences: VidzyPreferences
+    lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
+
+    @Inject
+    lateinit var setEnvironmentUseCase: SetEnvironmentUseCase
 
     override fun onCreate() {
         super.onCreate()
@@ -24,14 +23,8 @@ class App : Application() {
             FirebaseApp.initializeApp(this)
         }
 
-        CheckConnectivityModule.initialize(applicationContext)
+        setEnvironmentUseCase(isProduction = true)
+        RuntimeConfig.initialize(environmentLocalDataSource)
 
-        RuntimeConfig.initialize(
-            context = this,
-            preferences = vidzyPreferences,
-            productionEnv = VidzyEnvironmentProduction(BuildConfig.MARKET_PAGE),
-            sandboxEnv = VidzyEnvironmentSandbox(BuildConfig.MARKET_PAGE),
-            defaultEnvironment = EnvironmentType.PRODUCTION,
-        )
     }
 }

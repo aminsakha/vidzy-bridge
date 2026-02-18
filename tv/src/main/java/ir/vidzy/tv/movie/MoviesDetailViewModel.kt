@@ -8,6 +8,7 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.tonyodev.fetch2.Download
+import ir.tonyodev.fetch2.Fetch
 import ir.tonyodev.fetch2.FetchListener
 import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
@@ -23,6 +24,7 @@ import ir.vidzy.domain.usecase.video.GetRelatedVideosPagingUseCase
 import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.download.DownloadForegroundService
@@ -57,7 +59,8 @@ class MoviesDetailViewModel @Inject constructor(
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
+    private val fetch: Fetch
 ) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
     FetchListener {
 
@@ -82,6 +85,7 @@ class MoviesDetailViewModel @Inject constructor(
         val isPermitToDownload: Boolean = false,
         val showExistInPausedDownloadList: Boolean = false,
         val showExistInDownloadingList: Boolean = false,
+        val isVideoDownloaded: Boolean = false,
         val videoDownloadState: VideoDownloadState = VideoDownloadState.NotExist,
     ) {
         val isVideoFaved: Boolean = video?.isFaved ?: false
@@ -164,6 +168,7 @@ class MoviesDetailViewModel @Inject constructor(
             result = {
                 setState { copy(videoState = it) }
                 it.onData { data ->
+                    checkVideoDownloaded(data.entityId)
                     setState {
                         copy(
                             video = data.toPresentation(),
@@ -179,6 +184,14 @@ class MoviesDetailViewModel @Inject constructor(
                 }
             }
         )
+    }
+
+    private fun checkVideoDownloaded(entityId: Long) {
+        fetch.getDownloads { downloads ->
+            val isVideoDownloaded = downloads
+                .any { it.toVideoItemModel().videoId == entityId }
+            setState { copy(isVideoDownloaded = isVideoDownloaded) }
+        }
     }
 
     fun checkWatchingAndGetRelativeVideos() {
@@ -534,6 +547,7 @@ class MoviesDetailViewModel @Inject constructor(
 
     override fun onCompleted(download: Download) {
         Logger.d("single_download", "onCompleted")
+        checkVideoDownloaded(currentState.video!!.entityId)
         if (isTheSame(currentState.video, download))
             setState { copy(videoDownloadState = VideoDownloadState.Completed) }
     }

@@ -48,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import ir.vidzy.app.tv.R
+import ir.vidzy.domain.model.ProductType
 import ir.vidzy.tv.coreUi.component.BaseCard
 import ir.vidzy.tv.coreUi.component.CountDownTimer
 import ir.vidzy.tv.coreUi.component.MainBackground
@@ -109,9 +110,18 @@ fun ProfileScreen() {
             navigation.navigate(getRoute(id))
         },
         onLogoutClick = viewModel::showLogoutDialog,
-        onItemClick = viewModel::switchAuthorizedChild,
+        onChildClick = viewModel::switchAuthorizedChild,
         onConfirmLogoutClick = viewModel::logout,
-        onDismissLogoutDialog = viewModel::hideLogoutDialog
+        onDismissLogoutDialog = viewModel::hideLogoutDialog,
+        onFilmItemClick = { id ->
+            navigation.navigate(Screen.MoviesDetail.withArg(id))
+        },
+        onSerialItemClick = { id ->
+            navigation.navigate(Screen.SerialDetail.withArg(id))
+        },
+        onSeasonItemClick = { id ->
+            navigation.navigate(Screen.SerialEpisodeDetail.withArg(id))
+        }
     )
 
 
@@ -123,9 +133,12 @@ fun ProfileScreenContent(
     onBuySubscriptionClick: () -> Unit,
     onAboutVidzyClick: (Int) -> Unit,
     onLogoutClick: () -> Unit,
-    onItemClick: (Long) -> Unit,
+    onChildClick: (Long) -> Unit,
+    onFilmItemClick: (Long) -> Unit,
+    onSerialItemClick: (Long) -> Unit,
     onConfirmLogoutClick: () -> Unit,
     onDismissLogoutDialog: () -> Unit,
+    onSeasonItemClick: (Long) -> Unit
 ) {
     MainBackground {
 
@@ -143,7 +156,7 @@ fun ProfileScreenContent(
                     profileDetail = it,
                     userPhoneNumber = state.phoneNumber,
                     children = state.childrenList,
-                    onItemClick = onItemClick
+                    onItemClick = onChildClick
                 )
 
                 Spacer(Modifier.height(16.dp))
@@ -163,7 +176,12 @@ fun ProfileScreenContent(
 
                 Spacer(Modifier.height(20.dp))
 
-                ProfileFavoriteList(state.favouritesVideos)
+                ProfileFavoriteList(
+                    data = state.favouritesVideos,
+                    onFilmItemClick = onFilmItemClick,
+                    onSerialItemClick = onSerialItemClick,
+                    onSeasonItemClick = onSeasonItemClick
+                )
             }
 
         }
@@ -481,16 +499,24 @@ fun ProfileAboutVidzyItem(data: AboutVidzyItemModel, onItemClick: (Int) -> Unit)
 
 // Favorite list
 @Composable
-fun ProfileFavoriteList(data: List<VideoItemModel>) {
+fun ProfileFavoriteList(
+    data: List<VideoItemModel>,
+    onFilmItemClick: (Long) -> Unit,
+    onSerialItemClick: (Long) -> Unit,
+    onSeasonItemClick: (Long) -> Unit
+) {
 
     if (data.isNotEmpty())
-        Column {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = AbsoluteAlignment.Right
+        ) {
 
             Text(
                 text = stringResource(R.string.profile_favorite_list_title_text),
                 style = AppTextStyles.textWhite,
                 modifier = Modifier
-                    .padding(start = 80.dp)
+                    .padding(start = 24.dp)
             )
 
             LazyRow {
@@ -498,11 +524,17 @@ fun ProfileFavoriteList(data: List<VideoItemModel>) {
                     VideoDetailItemList(
                         data = data[it],
                         index = it,
-                        startPadding = 80,
+                        startPadding = 24,
                         endPadding = 80,
                         dataSize = data.size,
                         onFocusedItem = {},
-                        onItemClick = {}
+                        onItemClick = { id ->
+                            when (data[it].type) {
+                                ProductType.Serial -> onSerialItemClick(id)
+                                ProductType.Season -> onSeasonItemClick(id)
+                                else -> onFilmItemClick(id)
+                            }
+                        }
                     )
                 }
             }

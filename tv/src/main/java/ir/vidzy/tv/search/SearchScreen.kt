@@ -41,7 +41,7 @@ fun SearchScreen(searchText: String?) {
 
     LaunchedEffect(searchText) {
         searchText?.let {
-            if (it != "{searchText}") viewModel.searchTextHomeRoute(searchText)
+            if (it != "{SEARCH_TEXT_ARG}") viewModel.searchTextHomeRoute(searchText)
         } ?: run {
             navigation.popBackStack()
         }

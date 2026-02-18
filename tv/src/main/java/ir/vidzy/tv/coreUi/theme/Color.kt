@@ -195,6 +195,7 @@ val amber700 = Color(0xFFFFA000)
 val amber900 = Color(0xFFFF6F00)
 
 // Orange
+val orange50 = Color(0xFFFFEDD7)
 val orange300 = Color(0xFFFFB74D)
 val orange500 = Color(0xFFFF9800)
 val orange700 = Color(0xFFF57C00)

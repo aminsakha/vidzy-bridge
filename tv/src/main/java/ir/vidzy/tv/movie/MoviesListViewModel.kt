@@ -5,7 +5,6 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.video.GetAllFilmsPagingUseCase
@@ -13,9 +12,7 @@ import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.component.model.toSliderModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
-import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -65,17 +62,6 @@ class MoviesListViewModel @Inject constructor(
                             )
                         }
                     }
-                }
-                it.onError { e ->
-                    if (e.error is Error.ServerError)
-                        sendEvent(
-                            Event.Toast(
-                                KidzyToastModel(
-                                    text = e.error.message,
-                                    state = KidzyToastState.Error
-                                )
-                            )
-                        )
                 }
             }
         )

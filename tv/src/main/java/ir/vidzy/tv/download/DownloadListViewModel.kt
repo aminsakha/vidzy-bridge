@@ -1,7 +1,7 @@
 package ir.vidzy.tv.download
 
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.tonyodev.fetch2.Fetch
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
@@ -11,6 +11,7 @@ import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,6 +28,7 @@ class DownloadListViewModel @Inject constructor(
         data class Toast(val message: KidzyToastModel) : Event
         data class NavigateToSerialDetailScreen(val id: Long) : Event
         data class NavigateToMoviesDetailScreen(val id: Long) : Event
+        data class NavigateToSeasonDetailScreen(val id: Long) : Event
     }
 
     fun onLaunched() {
@@ -34,24 +36,25 @@ class DownloadListViewModel @Inject constructor(
     }
 
     fun navigateToSingleScreen(id: Long, type: ProductType) {
-        if (type == ProductType.Serial)
-            sendEvent(Event.NavigateToSerialDetailScreen(id))
-        else
-            sendEvent(Event.NavigateToMoviesDetailScreen(id))
-    }
-
-    fun getAllDownloadsVideos() {
-        fetch.getDownloads { downloads ->
-            Logger.d("newD", "download list is updated ")
-
-            setState {
-                copy(
-                    downloadList = downloads.map { item -> item.toVideoItemModel() }
-                        .toImmutableList()
-                )
-            }
-
+        when (type) {
+            ProductType.Serial -> sendEvent(Event.NavigateToSerialDetailScreen(id))
+            ProductType.Season -> sendEvent(Event.NavigateToSeasonDetailScreen(id))
+            else -> sendEvent(Event.NavigateToMoviesDetailScreen(id))
         }
     }
 
+    fun getAllDownloadsVideos() {
+        viewModelScope.launch {
+            setState { copy(loading = true) }
+            fetch.getDownloads { downloads ->
+                setState {
+                    copy(
+                        downloadList = downloads.map { item -> item.toVideoItemModel() }
+                            .toImmutableList()
+                    )
+                }
+            }
+            setState { copy(loading = false) }
+        }
+    }
 }
