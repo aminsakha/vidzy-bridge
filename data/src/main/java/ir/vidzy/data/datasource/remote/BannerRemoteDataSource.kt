@@ -12,7 +12,9 @@ class BannerRemoteDataSource @Inject constructor(
     suspend fun getBanners(): Result<List<BannerItemDto>> =
         generalApiService.getBanners()
             .mapEntitiesOrError(
-                getList = { it.result },
+                getList = { response ->
+                    response.result ?: response.singleResult?.let { listOf(it) }
+                },
                 mapItem = { it }
             )
 }

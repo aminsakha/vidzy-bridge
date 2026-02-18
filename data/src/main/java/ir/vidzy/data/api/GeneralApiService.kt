@@ -3,7 +3,7 @@ package ir.vidzy.data.api
 import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.body.CrashReportBodyDto
 import ir.vidzy.data.model.response.*
-import ir.vidzy.data.model.response.adapter.*
+import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.*
 
 interface GeneralApiService {
@@ -15,7 +15,7 @@ interface GeneralApiService {
     suspend fun getPrivacyPolicy() : GenericResponse<PrivacyResponseDto>
 
     @GET("api/content/getBanners")
-    suspend fun getBanners(): NetworkResponse<GetBannersResponseDto, ResponseErrorDto>
+    suspend fun getBanners(): GenericResponse<BannerItemDto>
 
     /**
      * Send crash report data to the server

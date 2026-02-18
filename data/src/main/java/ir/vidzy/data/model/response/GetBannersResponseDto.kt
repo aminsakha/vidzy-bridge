@@ -2,14 +2,6 @@ package ir.vidzy.data.model.response
 
 import com.google.gson.annotations.SerializedName
 
-data class GetBannersResponseDto(
-    val hasError: Boolean,
-    val message: String,
-    val count: Int,
-    val result: List<BannerItemDto>,
-    val singleResult: Any?
-)
-
 data class BannerItemDto(
     val entityId: Long,
     val postId: Long,
