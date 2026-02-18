@@ -1,12 +1,11 @@
 package ir.vidzy.app.viewmodel
 
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.usecase.general.*
-import kotlinx.coroutines.*
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -17,9 +16,6 @@ class SplashViewModel @Inject constructor(
     private val eventManager: EventManager,
     private val readMusicStateUseCase: ReadMusicStateUseCase
 ) : BaseViewModel() {
-
-    var finishTimerJob: Job? = null
-    val finishActivity: MutableLiveData<Boolean> = MutableLiveData()
 
     init {
         setAppParameters(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
@@ -46,18 +42,6 @@ class SplashViewModel @Inject constructor(
         }
     }
 
-
-    fun startFinishTimer() {
-        finishTimerJob = viewModelScope.launch {
-            delay(15000)
-            finishActivity.value = true
-        }
-    }
-
-    override fun onCleared() {
-        finishTimerJob?.cancel()
-        super.onCleared()
-    }
 
     /**
      * evens
