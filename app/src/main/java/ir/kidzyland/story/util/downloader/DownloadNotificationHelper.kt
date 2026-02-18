@@ -3,7 +3,7 @@ package ir.kidzyland.story.util.downloader
 import android.content.Context
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.NotificationUiModel

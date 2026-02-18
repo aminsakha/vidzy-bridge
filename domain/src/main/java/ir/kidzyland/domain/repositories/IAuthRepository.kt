@@ -1,17 +1,22 @@
 package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.profile.ChildLogin
 import ir.kidzyland.domain.models.auth.OTP
-import ir.kidzyland.domain.models.auth.RefreshToken
-import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.models.auth.VerifyOtpForParent
+import ir.kidzyland.domain.models.profile.ChildLogin
+import ir.kidzyland.domain.models.profile.User
 
 interface IAuthRepository {
 
     fun isLoggedIn(): Boolean
 
     fun getToken(): String?
+
+    fun setAccessToken(token: String)
+
+    fun getRefreshToken(): String?
+
+    fun setRefreshToken(refreshToken: String)
 
     suspend fun getSavedMobileNumber(): String?
 

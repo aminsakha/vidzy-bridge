@@ -115,6 +115,7 @@ android {
 
 dependencies {
     implementation(project(":data"))
+    implementation(project(":domain"))
     implementation(project(":slider"))
     implementation(project(":PagingRecyclerView"))
     implementation(project(":storyProgress"))
@@ -137,11 +138,8 @@ dependencies {
     implementation(libs.cardview)
     implementation(libs.recyclerview)
     implementation(libs.viewpager2)
-    implementation(libs.browser)
     implementation(libs.otp.view)
     implementation(libs.lottie)
-    implementation(libs.shadow.layout)
-    implementation(libs.onboarding)
 
     //Compose
     implementation(platform(libs.compose.bom))
@@ -154,8 +152,6 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.navigation)
     implementation(libs.hilt.navigation.compose)
-
-    implementation(libs.retrofit.converter.gson)
 
     implementation(libs.yoyo) {
         artifact { type = "aar" }
@@ -176,17 +172,7 @@ dependencies {
     implementation(libs.coroutines.android)
     implementation(libs.coroutines.guava)
 
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.converter.moshi)
-    implementation(libs.okhttp.logging)
-    implementation(libs.network.connection)
-
     implementation(libs.play.services.auth)
-
-    implementation(libs.room.runtime)
-    kapt(libs.room.compiler)
-
-    implementation(libs.bundles.media3)
 
     implementation(libs.glide)
     kapt(libs.glide.compiler)
@@ -199,23 +185,7 @@ dependencies {
     implementation(libs.paging.runtime)
 
     //media3
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.exoplayer.hls)
-    implementation(libs.media3.exoplayer.dash)
-    implementation(libs.media3.session)
-    implementation(libs.media3.common.ktx)
-    implementation(libs.media3.ui)
-
-
-    //Compose
-    implementation(libs.media3.exoplayer)
-    implementation(libs.media3.exoplayer.hls)
-    implementation(libs.media3.exoplayer.dash)
-    implementation(libs.media3.session)
-    implementation(libs.media3.common.ktx)
-    implementation(libs.media3.ui)
-    //Guava
-    implementation(libs.coroutines.guava)
+    implementation(libs.bundles.media3)
 
     //data
     implementation(libs.persian.date)

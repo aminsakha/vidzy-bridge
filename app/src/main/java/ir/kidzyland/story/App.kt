@@ -3,17 +3,12 @@ package ir.kidzyland.story
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.HiltAndroidApp
-import io.adtrace.sdk.*
-import ir.kidzyland.data.util.CheckConnectivityUtil
-import ir.kidzyland.data.preferences.StoryPreferences
-import ir.kidzyland.data.runtime.EnvironmentType
+import io.adtrace.sdk.AdTrace
+import io.adtrace.sdk.AdTraceConfig
+import io.adtrace.sdk.LogLevel
 import ir.kidzyland.data.runtime.RuntimeConfig
-import ir.kidzyland.story.env.ParandeEnvironmentProduction
-import ir.kidzyland.story.env.ParandeEnvironmentSandbox
-import ir.kidzyland.story.view.utils.extension.ImageSize
-import ir.kidzyland.story.view.utils.extension.getImageSizeBaseOnDensity
+import ir.kidzyland.data.source.local.EnvironmentLocalDataSource
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -21,36 +16,17 @@ class App : Application() {
 
     companion object {
         var isApplicationUp = false
-        var imageSize = ImageSize.ACTUAL
 
         const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
     }
 
     @Inject
-    lateinit var storyPreferences: StoryPreferences
+    lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
 
-    @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
 
-        val marketPage = resolveMarketPage()
-        val sandboxEnv = ParandeEnvironmentSandbox(marketPage)
-        val productionEnv = ParandeEnvironmentProduction(marketPage)
-
-        RuntimeConfig.initialize(
-            context = applicationContext,
-            preferences = storyPreferences,
-            productionEnv = productionEnv,
-            sandboxEnv = sandboxEnv,
-            defaultEnvironment = if (BuildConfig.DEBUG) {
-                EnvironmentType.SANDBOX
-            } else {
-                EnvironmentType.PRODUCTION
-            },
-        )
-
-        CheckConnectivityUtil.initialize(applicationContext)
-        imageSize = getImageSizeBaseOnDensity()
+        RuntimeConfig.initialize(environmentLocalDataSource)
 
         val environment = if (BuildConfig.DEBUG) {
             AdTraceConfig.ENVIRONMENT_SANDBOX
@@ -94,17 +70,6 @@ class App : Application() {
         }
 
         override fun onActivityDestroyed(p0: Activity) {
-        }
-    }
-
-    private fun resolveMarketPage(): String {
-        return when (BuildConfig.FLAVOR) {
-            "bazaar" -> "https://cafebazaar.ir/app/ir.kidzyland.story"
-            "myket" -> "https://myket.ir/app/ir.kidzyland.story"
-            "podbox" -> "https://podspace.pod.ir/nzh/drive/downloadFile?hash=P8YUN9RN52PY9LRE"
-            "playstore" -> "https://play.google.com/store/apps/details?id=ir.kidzyland.story"
-            "direct" -> "https://podspace.pod.ir/api/files/T91DDTQJIY1CKETG"
-            else -> "https://cafebazaar.ir/app/ir.kidzyland.story"
         }
     }
 }

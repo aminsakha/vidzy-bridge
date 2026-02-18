@@ -5,10 +5,16 @@ import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.data.runtime.EnvironmentType
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.environment.EnvironmentType
+import ir.kidzyland.domain.usecases.auth.GetRefreshTokenUseCase
+import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
 import ir.kidzyland.domain.usecases.auth.LoginUserUseCase
+import ir.kidzyland.domain.usecases.auth.SetAccessTokenUseCase
+import ir.kidzyland.domain.usecases.auth.SetRefreshTokenUseCase
+import ir.kidzyland.domain.usecases.environment.GetEnvironmentApiBaseUrlUseCase
+import ir.kidzyland.domain.usecases.environment.IsProductionEnvironmentUseCase
+import ir.kidzyland.domain.usecases.environment.SetEnvironmentUseCase
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
@@ -24,12 +30,20 @@ class DeveloperSettingsViewModel
 @Inject
 constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val loginUserWithManualRefreshToken: LoginUserUseCase
-) : BaseViewModel() {
+    private val loginUserWithManualRefreshToken: LoginUserUseCase,
+    private val getTokenUseCase: GetTokenUseCase,
+    private val isProductionEnvironmentUseCase: IsProductionEnvironmentUseCase,
+    private val setEnvironmentUseCase: SetEnvironmentUseCase,
+    private val getRefreshTokenUseCase: GetRefreshTokenUseCase,
+    private val setAccessTokenUseCase: SetAccessTokenUseCase,
+    private val setRefreshTokenUseCase: SetRefreshTokenUseCase,
+    private val getEnvironmentApiBaseUrlUseCase: GetEnvironmentApiBaseUrlUseCase,
 
-    val isProduction: MutableLiveData<Boolean> = MutableLiveData(RuntimeConfig.env.isProduction)
-    val accessToken: MutableLiveData<String?> = MutableLiveData(RuntimeConfig.accessToken)
-    val refreshToken: MutableLiveData<String?> = MutableLiveData(RuntimeConfig.refreshToken)
+    ) : BaseViewModel() {
+
+    val isProduction: MutableLiveData<Boolean> = MutableLiveData(isProductionEnvironmentUseCase())
+    val accessToken: MutableLiveData<String?> = MutableLiveData(getTokenUseCase())
+    val refreshToken: MutableLiveData<String?> = MutableLiveData(getRefreshTokenUseCase())
     val userAndDeviceInfo: MutableLiveData<String> = MutableLiveData()
     val restartEventFromScratch = MutableLiveData<Boolean>()
     val refreshTokenLoading: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -44,8 +58,6 @@ constructor(
     fun setEnvironmentVariables(isProduction: Boolean) {
 
         updateEnvironmentFlag(isProduction)
-        RuntimeConfig.refreshToken = null
-        RuntimeConfig.accessToken = null
         refreshToken.value = null
         accessToken.value = null
         Log.d(
@@ -53,7 +65,7 @@ constructor(
             "Environment switched to ${if (isProduction) "Production" else "Sandbox"}",
         )
         viewModelScope.launch {
-            RuntimeConfig.setEnvironment(if (isProduction) EnvironmentType.PRODUCTION else EnvironmentType.SANDBOX)
+            setEnvironmentUseCase(isProduction)
             delay(500)
             restartEventFromScratch.postValue(false)
         }
@@ -65,11 +77,8 @@ constructor(
     }
 
     fun setAccessToken(accessToken: String) {
-        RuntimeConfig.accessToken = accessToken.ifBlank { null }
-        AppLog.d("inside of setAccessToken ${RuntimeConfig.accessToken}")
-        if (!RuntimeConfig.accessToken.isNullOrBlank()) {
-            AppLog.d("inside if of setAccessToken")
-        }
+        setAccessTokenUseCase(accessToken)
+        AppLog.d("inside of setAccessToken ${getTokenUseCase()}")
     }
 
     fun setRefreshToken() {
@@ -80,8 +89,7 @@ constructor(
         }
         if (refreshTokenLoading.value == true) return
 
-        RuntimeConfig.refreshToken = token
-        RuntimeConfig.accessToken = null
+        setRefreshTokenUseCase(refreshToken = token)
 
         viewModelScope.launch {
             refreshTokenLoading.value = true
@@ -96,8 +104,9 @@ constructor(
     }
 
     private fun clearTokens() {
-        RuntimeConfig.refreshToken = null
-        RuntimeConfig.accessToken = null
+        // FIXME: Needs to be considerate
+//        setRefreshTokenUseCase(refreshToken = null)
+//        setAccessTokenUseCase(accessToken = null)
         refreshToken.value = null
         accessToken.value = null
     }
@@ -146,13 +155,14 @@ constructor(
     }
 
     private fun buildDeviceInfo(): String {
-        val envName = if (RuntimeConfig.env.isProduction) "Production" else "Sandbox"
+        val envName =
+            if (isProductionEnvironmentUseCase()) EnvironmentType.PRODUCTION.name else EnvironmentType.SANDBOX.name
         return buildString {
             append("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
             append("\nOS Version: ${Build.VERSION.SDK_INT}")
             append("\nApp Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
             append("\nEnvironment: $envName")
-            append("\nBase URL: ${RuntimeConfig.env.apiBaseUrl}")
+            append("\nBase URL: ${getEnvironmentApiBaseUrlUseCase()}")
         }
     }
 

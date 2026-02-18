@@ -1,14 +1,16 @@
 package ir.kidzyland.story.viewmodel
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.data.firebase.EventManager
-import ir.kidzyland.data.repositories.ProfileRepository
+import ir.kidzyland.domain.usecases.environment.GetEnvironmentTypeUseCase
+import ir.kidzyland.domain.usecases.profile.IsMusicMuteUseCase
+import ir.kidzyland.story.util.EventManager
 import javax.inject.Inject
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     private val eventManager: EventManager,
-    private val profileRepository: ProfileRepository
+    private val isMusicMuteUseCase: IsMusicMuteUseCase,
+    private val getEnvironmentTypeUseCase: GetEnvironmentTypeUseCase,
 ) : BaseViewModel() {
 
     fun sendScreenViewEvent(activityName: String) {
@@ -16,6 +18,8 @@ class SplashViewModel @Inject constructor(
     }
 
     fun isBackgroundMusicMuted(): Boolean {
-        return profileRepository.isMusicMute()
+        return isMusicMuteUseCase()
     }
+
+    fun getEnvironmentType() = getEnvironmentTypeUseCase()
 }

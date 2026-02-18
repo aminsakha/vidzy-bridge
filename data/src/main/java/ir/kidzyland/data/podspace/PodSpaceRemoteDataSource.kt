@@ -2,8 +2,10 @@ package ir.kidzyland.data.podspace
 
 import io.tus.java.client.TusClient
 import io.tus.java.client.TusUpload
-import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.data.models.response.PodSpaceUploadFileResultDTO
+import ir.kidzyland.data.models.response.toDomain
+import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.util.TokenRefresher
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -13,16 +15,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import ir.kidzyland.data.models.response.PodSpaceUploadFileResultDTO
-import ir.kidzyland.data.models.response.toDomain
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
+import javax.inject.Singleton
 
-class PodSpaceDataSource
-@Inject
-constructor(
+@Singleton
+class PodSpaceRemoteDataSource @Inject constructor(
     private val podSpaceApiService: PodSpaceApiService,
     private val tusClient: TusClient,
     private val tokenRefresher: TokenRefresher,

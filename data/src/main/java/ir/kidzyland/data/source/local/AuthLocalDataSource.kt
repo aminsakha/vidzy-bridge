@@ -50,8 +50,15 @@ class AuthLocalDataSource @Inject constructor(
 
     fun getToken() = storyPreferences.userToken
 
+    fun setAccessToken(accessToken: String) {
+        storyPreferences.userToken = accessToken
+    }
+
     fun getRefreshToken() = storyPreferences.refreshToken
 
+    fun setRefreshToken(refreshToken: String) {
+        storyPreferences.refreshToken = refreshToken
+    }
 
     fun updateToken(accessToken: String?, refreshToken: String?) {
         storyPreferences.updateToken(

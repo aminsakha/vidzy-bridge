@@ -2,7 +2,7 @@ package ir.kidzyland.story.viewmodel
 
 import android.os.Build
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.usecases.base_info.ReportCrashUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.view.utils.AppLog

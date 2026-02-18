@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.lifecycle.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result

@@ -198,10 +198,9 @@ class StoryDetailsDialog : BaseDialog() {
         }
     }
 
-
     private fun shareUrl(): String {
-        val marketUrl: String = URLEncoder.encode(RuntimeConfig.env.deepLinkMarketUrl, "utf-8")
-        return "${RuntimeConfig.env.deepLinkBaseUrl}?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
+        val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
+        return "https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
             storyModel?.entityId
     }
 

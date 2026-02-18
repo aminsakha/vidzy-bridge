@@ -1,12 +1,12 @@
 package ir.kidzyland.data.source.remote
 
 import ir.kidzyland.data.api.ChallengeApiService
-import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.body.toBody
+import ir.kidzyland.data.models.response.adapter.NetworkResponse
 import ir.kidzyland.data.models.response.challenge.toDomain
+import ir.kidzyland.data.podspace.PodSpaceRemoteDataSource
 import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
-import ir.kidzyland.data.util.mapFirstOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.PodSpaceUploadFile
@@ -14,15 +14,16 @@ import ir.kidzyland.domain.models.challenge.Challenge
 import ir.kidzyland.domain.models.challenge.ChallengeAnswer
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
 import ir.kidzyland.domain.models.challenge.QuestionType
-import ir.kidzyland.domain.usecases.upload.UploadFileToPodSpaceUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.File
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ChallengeRemoteDataSource @Inject constructor(
     private val challengeApiService: ChallengeApiService,
-    private val uploadFileToPodSpaceUseCase: UploadFileToPodSpaceUseCase
+    private val podSpaceRemoteDataSource: PodSpaceRemoteDataSource,
 ) {
 
     suspend fun getActiveChallenge(): Result<Challenge> {
@@ -97,6 +98,7 @@ class ChallengeRemoteDataSource @Inject constructor(
             return@flow
         }
 
-        uploadFileToPodSpaceUseCase(video, userGroupHash).collect { result -> emit(result) }
+        podSpaceRemoteDataSource.uploadFileToPodSpace(video, userGroupHash)
+            .collect { result -> emit(result) }
     }
 }

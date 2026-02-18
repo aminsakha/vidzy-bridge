@@ -3,7 +3,9 @@ package ir.kidzyland.data.source.local
 import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.models.entity.FavEntity
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class FavouriteLocalDataSource @Inject constructor(
     private val favDAO: FavDAO
 ) {

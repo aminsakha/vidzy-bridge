@@ -5,14 +5,15 @@ import android.graphics.BitmapFactory
 import android.text.TextUtils
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
-import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.model.NotificationType
+import ir.kidzyland.story.model.NotificationUiModel
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
@@ -39,7 +40,7 @@ class FirebaseMessagingService(
     }
 
     override fun onMessageReceived(newMessage: RemoteMessage) {
-        AppLog.d("New Push Received : ${Gson().toJson(newMessage.data)}")
+        AppLog.d("New Push Received : ${newMessage.data}")
 
         val extras = newMessage.data
 

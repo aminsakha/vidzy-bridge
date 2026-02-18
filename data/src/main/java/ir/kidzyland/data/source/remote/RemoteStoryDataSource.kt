@@ -17,7 +17,9 @@ import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class RemoteStoryDataSource @Inject constructor(
     private val storyApiService: StoryApiService,
 ) {

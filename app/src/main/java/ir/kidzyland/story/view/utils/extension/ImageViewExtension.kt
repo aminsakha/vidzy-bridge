@@ -25,7 +25,6 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.data.runtime.RuntimeConfig
-import ir.kidzyland.story.App
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.utils.glide.RoundedCornersTransformations
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -40,7 +39,7 @@ fun getImageSizeBaseOnDensity(): ImageSize {
 
 
 fun createImageUrlFromHash(imageHsh: String?): String {
-    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size = ${App.imageSize}"
+    return RuntimeConfig.env.imageBaseUrl + imageHsh + "?size = ${getImageSizeBaseOnDensity()}"
 }
 
 fun createThumbNailUrlFromHashForDetails(imageHsh: String?): String {

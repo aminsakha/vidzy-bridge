@@ -61,25 +61,16 @@ android {
 }
 
 dependencies {
-    api(project(":domain"))
-
-    implementation(libs.kotlin.stdlib)
-    implementation(libs.adtrace)
+    implementation(project(":domain"))
 
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
-
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.messaging)
 
     implementation(libs.coroutines.core)
 
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.moshi)
     implementation(libs.okhttp.logging)
-
-    implementation(libs.eventbus)
 
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)
@@ -89,6 +80,8 @@ dependencies {
 
     implementation(libs.paging.runtime)
 
-    api(libs.resumable.upload.java)
-    api(libs.resumable.upload.android)
+    implementation(libs.resumable.upload.java)
+    implementation(libs.resumable.upload.android)
+
+    implementation(libs.retrofit.converter.gson)
 }

@@ -14,7 +14,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.data.firebase.EventManager
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
@@ -499,8 +499,8 @@ class StoryDetailsActivity : BaseActivity() {
     }
 
     private fun shareUrl(): String {
-        val marketUrl: String = URLEncoder.encode(RuntimeConfig.env.deepLinkMarketUrl, "utf-8")
-        return "${RuntimeConfig.env.deepLinkBaseUrl}?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
+        val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
+        return "https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
                 viewModel.story.value?.entityId
     }
 }

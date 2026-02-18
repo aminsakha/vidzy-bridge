@@ -1,4 +1,4 @@
-package ir.kidzyland.story.di
+package ir.kidzyland.data.di
 
 import android.content.Context
 import androidx.room.Room
@@ -12,7 +12,6 @@ import ir.kidzyland.data.db.dao.FavDAO
 import ir.kidzyland.data.db.dao.UserDAO
 import javax.inject.Singleton
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -25,17 +24,17 @@ object DatabaseModule {
             AppDatabase::class.java,
             "story.db"
         )
-            .addMigrations(AppDatabase.MIGRATION_1_2)
-            .addMigrations(AppDatabase.MIGRATION_2_3)
-            .addMigrations(AppDatabase.MIGRATION_3_4)
-            .addMigrations(AppDatabase.MIGRATION_4_5)
-            .addMigrations(AppDatabase.MIGRATION_5_6)
-            .addMigrations(AppDatabase.MIGRATION_6_7)
-            .addMigrations(AppDatabase.MIGRATION_7_8)
-            .addMigrations(AppDatabase.MIGRATION_8_9)
-            .addMigrations(AppDatabase.MIGRATION_9_10)
-            .addMigrations(AppDatabase.MIGRATION_10_11)
-            .addMigrations(AppDatabase.MIGRATION_11_12)
+            .addMigrations(AppDatabase.Companion.MIGRATION_1_2)
+            .addMigrations(AppDatabase.Companion.MIGRATION_2_3)
+            .addMigrations(AppDatabase.Companion.MIGRATION_3_4)
+            .addMigrations(AppDatabase.Companion.MIGRATION_4_5)
+            .addMigrations(AppDatabase.Companion.MIGRATION_5_6)
+            .addMigrations(AppDatabase.Companion.MIGRATION_6_7)
+            .addMigrations(AppDatabase.Companion.MIGRATION_7_8)
+            .addMigrations(AppDatabase.Companion.MIGRATION_8_9)
+            .addMigrations(AppDatabase.Companion.MIGRATION_9_10)
+            .addMigrations(AppDatabase.Companion.MIGRATION_10_11)
+            .addMigrations(AppDatabase.Companion.MIGRATION_11_12)
             .build()
     }
 

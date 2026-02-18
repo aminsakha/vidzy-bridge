@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDeveloperSettingsBinding
@@ -59,7 +58,7 @@ class DeveloperSettingsActivity : BaseActivity() {
             vm = viewModel
             lifecycleOwner = this@DeveloperSettingsActivity
             rgEnvironment.setOnCheckedChangeListener { _, checkedId ->
-                val currentIsProduction = RuntimeConfig.env.isProduction
+                val currentIsProduction = viewModel.isProduction.value ?: false
 
                 when (checkedId) {
                     R.id.rbProduction -> {
@@ -75,10 +74,10 @@ class DeveloperSettingsActivity : BaseActivity() {
                     }
                 }
             }
-            edtAccessToken.setText(RuntimeConfig.accessToken)
+            edtAccessToken.setText(viewModel.accessToken.value)
 
 
-            edtRefreshToken.setText(RuntimeConfig.refreshToken)
+            edtRefreshToken.setText(viewModel.refreshToken.value)
 
         }
 
@@ -104,8 +103,9 @@ class DeveloperSettingsActivity : BaseActivity() {
 
     private fun resetEnvironmentSelection() {
         binding.apply {
-            rbProduction.isChecked = RuntimeConfig.env.isProduction
-            rbSandbox.isChecked = RuntimeConfig.env.isProduction.not()
+            val isProduction = viewModel.isProduction.value ?: false
+            rbProduction.isChecked = isProduction
+            rbSandbox.isChecked = isProduction.not()
         }
     }
 
