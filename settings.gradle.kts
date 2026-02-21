@@ -1,4 +1,6 @@
 pluginManagement {
+    includeBuild("gradle/build-logic")
+
     repositories {
         maven { url = uri("https://maven.myket.ir") }
         google()
@@ -19,14 +21,25 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Vidzy"
+
 include(":app")
+
 include(":data")
+
 include(":domain")
+
 include(":logger")
+
 include(":blurDialog")
+
 include(":fetch2core")
+
 include(":fetch2")
+
 include(":objectcache")
+
 include(":vidzyProgress")
+
 include(":vidzyDotsIndicator")
+
 include(":tv")
