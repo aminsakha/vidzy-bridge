@@ -14,21 +14,30 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.loadRoundedImageWithRetry
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.sharePost
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.stop
+import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import kotlinx.coroutines.*
 import java.net.URLEncoder
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -46,31 +55,29 @@ class StoryDetailsActivity : BaseActivity() {
         fun showStory(
             context: Context,
             story: StoryUiModel,
-            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+            storyStationType: EventManager.StoryStationType =
+                EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
-            submitted?.let {
-                intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
-            }
+            submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
         }
 
         fun showStory(
             context: Context,
             entityId: Long,
-            storyStationType: EventManager.StoryStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
+            storyStationType: EventManager.StoryStationType =
+                EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
             intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            submitted?.let {
-                intent.putExtra(EXTRA_STORY_SUBMITTED, submitted)
-            }
+            submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
         }
     }
@@ -79,7 +86,6 @@ class StoryDetailsActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityStoryDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
 
         handleIntent()
         initView()
@@ -99,41 +105,33 @@ class StoryDetailsActivity : BaseActivity() {
         viewModel.updateNightMode()
     }
 
-    private fun initView() = with(binding) {
+    private fun initView() =
+        with(binding) {
 
-        // make rating bar rtl
-        ratingbar.scaleX = -1f
+            // make rating bar rtl
+            ratingbar.scaleX = -1f
 
+            btnBack.setStoryClickListener { finish() }
 
-        btnBack.setStoryClickListener {
-            finish()
+            btnPlayStory.setStoryClickListener {
+                viewModel.handleClickOnPlayStory()
+                MusicManager.getInstance().stopStoryTitleSound(false)
+            }
+
+            btnFavStory.setStoryClickListener { viewModel.handleClickOnFavStory() }
+
+            btnShareStory.setStoryClickListener {
+                viewModel.sendClickOnShare()
+                sharePost(
+                    getString(
+                        R.string.story_share_description,
+                        viewModel.story.value?.persianName,
+                    ) + "\r\n" + shareUrl()
+                )
+            }
+
+            btnDownload.setStoryClickListener { handleClickOnDownloadButton() }
         }
-
-        btnPlayStory.setStoryClickListener {
-            viewModel.handleClickOnPlayStory()
-            MusicManager.getInstance().stopStoryTitleSound(false)
-        }
-
-        btnFavStory.setStoryClickListener {
-            viewModel.handleClickOnFavStory()
-        }
-
-        btnShareStory.setStoryClickListener {
-            viewModel.sendClickOnShare()
-            sharePost(
-                getString(
-                    R.string.story_share_description,
-                    viewModel.story.value?.persianName
-                ) +
-                        "\r\n" +
-                        shareUrl()
-            )
-        }
-
-        btnDownload.setStoryClickListener {
-            handleClickOnDownloadButton()
-        }
-    }
 
     private fun initObservers() {
         viewModel.isNightMode.observe(this) { nightMode ->
@@ -146,7 +144,6 @@ class StoryDetailsActivity : BaseActivity() {
                     }
                 )
                 binding.narrator.setTextColor(resources.getColor(R.color.primary_color_100))
-
             } else {
                 binding.bgDetails.setImageResource(
                     if (viewModel.submitted) {
@@ -163,22 +160,17 @@ class StoryDetailsActivity : BaseActivity() {
             if (it)
                 showLoginActivity(
                     showToast = true,
-                    notLoginText = getString(R.string.error_not_login_open_story)
+                    notLoginText = getString(R.string.error_not_login_open_story),
                 )
         }
 
         viewModel.storyIsReadyForPlaying.observe(this) { showPlayerActivity ->
-            if (showPlayerActivity)
-                showStoryPlaybackActivity()
+            if (showPlayerActivity) showStoryPlaybackActivity()
         }
 
-        viewModel.story.observe(this) { story ->
-            initStoryView(story)
-        }
+        viewModel.story.observe(this) { story -> initStoryView(story) }
 
-        viewModel.isFav.observe(this) { isFav ->
-            changeFavBtnUi(isFav)
-        }
+        viewModel.isFav.observe(this) { isFav -> changeFavBtnUi(isFav) }
 
         viewModel.errorEvent.observe(this) { errorEvent ->
             when (errorEvent.textRes.toErrorEvent().textRes) {
@@ -196,9 +188,7 @@ class StoryDetailsActivity : BaseActivity() {
             }
         }
 
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        viewModel.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
@@ -211,13 +201,16 @@ class StoryDetailsActivity : BaseActivity() {
 
         viewModel.navigateToProfile.observe(this) { shouldNavigate ->
             if (shouldNavigate == true) {
-                binding.root.postDelayed({
-                    ProfileActivity.showProfile(
-                        this@StoryDetailsActivity,
-                        scrollToDownloads = true
-                    )
-                    viewModel.onNavigateToProfileHandled()
-                }, 200)
+                binding.root.postDelayed(
+                    {
+                        ProfileActivity.showProfile(
+                            this@StoryDetailsActivity,
+                            scrollToDownloads = true,
+                        )
+                        viewModel.onNavigateToProfileHandled()
+                    },
+                    200,
+                )
             }
         }
 
@@ -232,92 +225,85 @@ class StoryDetailsActivity : BaseActivity() {
             } else {
                 // Show with fade-in animation
                 listOf(
-                    binding.ratingGroup,
-                    binding.btnPlayStory,
-                    binding.btnDownload,
-                    binding.btnShareStory,
-                    binding.btnFavStory
-                ).forEach { view ->
-                    view.alpha = 0f
-                    view.visibility = View.VISIBLE
-                    view.animate().alpha(1f).setDuration(300).start()
-                }
+                        binding.ratingGroup,
+                        binding.btnPlayStory,
+                        binding.btnDownload,
+                        binding.btnShareStory,
+                        binding.btnFavStory,
+                    )
+                    .forEach { view ->
+                        view.alpha = 0f
+                        view.visibility = View.VISIBLE
+                        view.animate().alpha(1f).setDuration(300).start()
+                    }
             }
         }
 
         viewModel.needDownloadConformation.observe(this) {
-            if (it)
-                showDownloadConfirmationDialog()
+            if (it) showDownloadConfirmationDialog()
         }
 
         viewModel.isExistInPausedDownloadList.observe(this) { isExist ->
-            if (isExist)
-                showContinueDownloadConfirmationDialog()
+            if (isExist) showContinueDownloadConfirmationDialog()
         }
         viewModel.isExistInDownloadingDownloadList.observe(this) { isExist ->
-            if (isExist)
-                showStopDownloadConfirmationDialog()
+            if (isExist) showStopDownloadConfirmationDialog()
         }
 
-        viewModel.storyDownloadState.observe(this) {
-            handleIsDownloadedViews(it.isDownloaded())
-        }
+        viewModel.storyDownloadState.observe(this) { handleIsDownloadedViews(it.isDownloaded()) }
     }
 
-    private fun handleIsDownloadedViews(downloaded: Boolean) = with(binding) {
-        if (downloaded) {
-            tagDownloaded.show()
-            btnDownload.gone()
-        } else {
-            tagDownloaded.hide()
+    private fun handleIsDownloadedViews(downloaded: Boolean) =
+        with(binding) {
+            if (downloaded) {
+                tagDownloaded.show()
+                btnDownload.gone()
+            } else {
+                tagDownloaded.hide()
+            }
         }
-    }
 
     override fun onPause() {
         super.onPause()
-        lifecycleScope.launch {
-            MusicManager.getInstance().stopStoryTitleSound(false)
-        }
+        lifecycleScope.launch { MusicManager.getInstance().stopStoryTitleSound(false) }
     }
 
     private fun showStoryPlaybackActivity() {
         viewModel.getStoryModel()?.let { storyModel ->
-            StoryPlaybackActivity.playStory(
-                context = this@StoryDetailsActivity,
-                storyModel,
-            )
+            StoryPlaybackActivity.playStory(context = this@StoryDetailsActivity, storyModel)
         }
     }
 
-    private fun initStoryView(story: StoryUiModel) = with(binding) {
+    private fun initStoryView(story: StoryUiModel) =
+        with(binding) {
 
-        //play story title
-        lifecycleScope.launch(Dispatchers.IO) {
-            delay(500)
-            MusicManager.getInstance()
-                .playStoryTitle(story.audioTitle)
-        }
-
-        storyTitle.text = viewModel.story.value?.persianName
-        storyImage.loadImageWithRoundedCornersLarge(
-            createImageUrlFromHash(viewModel.story.value?.previewImage),
-            resources.getDimensionPixelOffset(R.dimen.story_details_corner_size)
-        )
-
-        story.narrators?.let {
-            if (it.isBlank()) {
-                narratorParent.gone()
-            } else {
-                narrator.text = it
-                narratorParent.show()
+            // play story title
+            lifecycleScope.launch(Dispatchers.IO) {
+                delay(500)
+                MusicManager.getInstance().playStoryTitle(story.audioTitle)
             }
+
+            storyTitle.text = viewModel.story.value?.persianName
+            storyImage.loadRoundedImageWithRetry(
+                imageUrl = createImageUrlFromHash(imageHash = viewModel.story.value?.previewImage),
+                cornerInPixel =
+                    resources.getDimensionPixelOffset(R.dimen.story_details_corner_size),
+                placeholder = R.drawable.ic_image_placeholder_small,
+            )
+
+            story.narrators?.let {
+                if (it.isBlank()) {
+                    narratorParent.gone()
+                } else {
+                    narrator.text = it
+                    narratorParent.show()
+                }
+            }
+
+            setRateView(story.rate, story.rateCount)
+
+            changeFavBtnUi(story.isFaved)
         }
-
-
-        setRateView(story.rate, story.rateCount)
-
-        changeFavBtnUi(story.isFaved)
-    }
 
     private fun changeFavBtnUi(isFav: Boolean) {
         if (isFav) {
@@ -334,17 +320,14 @@ class StoryDetailsActivity : BaseActivity() {
         }
     }
 
-
     private fun showDownloadConfirmationDialog() {
         DialogManager.showConfirmationDialog(
             context = this@StoryDetailsActivity,
             message = getString(R.string.want_to_download_story),
-            onPositive = {
-                handleClickOnStartDownload()
-            },
+            onPositive = { handleClickOnStartDownload() },
             onNegative = {},
             closeDialogWhenClickOutside = true,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 
@@ -358,10 +341,9 @@ class StoryDetailsActivity : BaseActivity() {
                     viewModel.resumeDownload()
                 }
             },
-            onNegative = {
-            },
+            onNegative = {},
             closeDialogWhenClickOutside = false,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 
@@ -369,27 +351,20 @@ class StoryDetailsActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.single_activity_is_paused_description),
-            onPositive = {
-                viewModel.getStoryModel()?.let {
-                    viewModel.pauseDownload()
-                }
-            },
-            onNegative = {
-
-            }, closeDialogWhenClickOutside = false,
-            nightMode = viewModel.isNightMode()
+            onPositive = { viewModel.getStoryModel()?.let { viewModel.pauseDownload() } },
+            onNegative = {},
+            closeDialogWhenClickOutside = false,
+            nightMode = viewModel.isNightMode(),
         )
     }
 
     private fun handleClickOnDownloadButton() {
 
-        //check android 13+ notification
+        // check android 13+ notification
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(
-                    this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) !=
-                PackageManager.PERMISSION_GRANTED
+            if (
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
             ) {
                 requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 return
@@ -397,39 +372,37 @@ class StoryDetailsActivity : BaseActivity() {
         }
 
         viewModel.handleClickOnDownloadButton()
-
     }
 
+    private val requestNotificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean
+            ->
+            if (isGranted) {
+                // User granted the permission
+                showDownloadConfirmationDialog()
+                return@registerForActivityResult
+            }
 
-    private val requestNotificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted: Boolean ->
-        if (isGranted) {
-            // User granted the permission
-            showDownloadConfirmationDialog()
-            return@registerForActivityResult
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                openNotificationSettings()
+            }
         }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            openNotificationSettings()
-        }
-    }
 
     @RequiresApi(Build.VERSION_CODES.O)
     private fun openNotificationSettings() {
-        val settingsIntent: Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        val settingsIntent: Intent =
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
         startActivity(settingsIntent)
     }
-
 
     private fun showInternetError() {
         binding.storyDetailsNoData.setData(
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.storyDetailsNoData.gone()
             handleIntent()
@@ -442,7 +415,7 @@ class StoryDetailsActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.storyDetailsNoData.gone()
             handleIntent()
@@ -459,18 +432,12 @@ class StoryDetailsActivity : BaseActivity() {
                 "  $totalStoryRate  " + getString(R.string.rating_user_count)
         }
 
-
-
         binding.ratingbar.rating = rate
         val title =
             if (rate == 0f) {
-                getString(
-                    rating_title
-                )
+                getString(rating_title)
             } else {
-                getString(
-                    rating_title
-                ) + "  ${String.format("%.1f", rate)}"
+                getString(rating_title) + "  ${String.format("%.1f", rate)}"
             }
         binding.rateTitle.text = title
     }
@@ -488,12 +455,12 @@ class StoryDetailsActivity : BaseActivity() {
 
             if (containsKey(EXTRA_STORY_STATION)) {
                 viewModel.storyStation =
-                    intent.extras?.getSerializable(EXTRA_STORY_STATION) as EventManager.StoryStationType
+                    intent.extras?.getSerializable(EXTRA_STORY_STATION)
+                        as EventManager.StoryStationType
             }
 
             if (containsKey(EXTRA_STORY_SUBMITTED)) {
-                viewModel.submitted =
-                    intent.extras?.getBoolean(EXTRA_STORY_SUBMITTED)!!
+                viewModel.submitted = intent.extras?.getBoolean(EXTRA_STORY_SUBMITTED)!!
             }
         }
     }
@@ -501,6 +468,6 @@ class StoryDetailsActivity : BaseActivity() {
     private fun shareUrl(): String {
         val marketUrl: String = URLEncoder.encode("https://kidzy.land/parandeh", "utf-8")
         return "https://kidzy.land/deeplink?schema=parandeh&forceOpenApp=true&market=$marketUrl&redirectUrl=/details?productId=" +
-                viewModel.story.value?.entityId
+            viewModel.story.value?.entityId
     }
 }

@@ -55,82 +55,84 @@ data class StoryUiModel(
     var submitted: Boolean? = false,
     val rate: Float,
     val rateCount: Int,
-    var downloadId: Int? = 0
+    var downloadId: Int? = 0,
 ) : Parcelable {
 
     fun isStoryDownloaded(): Boolean = downloadState == DownloadState.DOWNLOAD_COMPLETED
 
     fun getStoryInfo(context: Context): String {
-        val infoBuilder = StringBuilder().apply {
-            if (author.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_author_name))
-                appendLine(author)
+        val infoBuilder =
+            StringBuilder().apply {
+                if (author.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_author_name))
+                    appendLine(author)
+                }
+                if (editor.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_editor_name))
+                    appendLine(editor)
+                }
+                if (translator.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_translator_name))
+                    appendLine(translator)
+                }
+                if (illustrator.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_illustrator))
+                    appendLine(illustrator)
+                }
+                if (soundDesigner.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_soundDesigner))
+                    appendLine(soundDesigner)
+                }
+                if (narrators.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_narrators))
+                    appendLine(narrators)
+                }
+                if (aboutStory.isNullOrBlank().not()) {
+                    append(context.getString(R.string.single_activity_about_story))
+                    appendLine(aboutStory)
+                }
             }
-            if (editor.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_editor_name))
-                appendLine(editor)
-            }
-            if (translator.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_translator_name))
-                appendLine(translator)
-            }
-            if (illustrator.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_illustrator))
-                appendLine(illustrator)
-            }
-            if (soundDesigner.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_soundDesigner))
-                appendLine(soundDesigner)
-            }
-            if (narrators.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_narrators))
-                appendLine(narrators)
-            }
-            if (aboutStory.isNullOrBlank().not()) {
-                append(context.getString(R.string.single_activity_about_story))
-                appendLine(aboutStory)
-            }
-
-        }
         return infoBuilder.toString()
     }
 }
 
 typealias IsSearched = Boolean
+
 typealias SearchedStoryStateModel = Pair<IsSearched, StoryUiModel>
 
 internal fun SearchedStoryState.toPresentation(): SearchedStoryStateModel {
     return SearchedStoryStateModel(first, second.toPresentation())
 }
 
-
 @OptIn(UnstableApi::class)
 internal fun Download.toStoryModel(): StoryUiModel {
     val metadata = DownloadMetadata.fromRequestData(this.request.data)
-    val state = when (this.state) {
-        Download.STATE_DOWNLOADING, Download.STATE_QUEUED, Download.STATE_RESTARTING -> {
-            DownloadState.IS_DOWNLOADING
+    val state =
+        when (this.state) {
+            Download.STATE_DOWNLOADING,
+            Download.STATE_QUEUED,
+            Download.STATE_RESTARTING -> {
+                DownloadState.IS_DOWNLOADING
+            }
+
+            Download.STATE_COMPLETED -> {
+                DownloadState.DOWNLOAD_COMPLETED
+            }
+
+            Download.STATE_STOPPED -> {
+                DownloadState.IS_PAUSED
+            }
+
+            Download.STATE_FAILED -> {
+                DownloadState.HAS_ERROR
+            }
+
+            else -> {
+                DownloadState.IS_PAUSED
+            }
         }
 
-        Download.STATE_COMPLETED -> {
-            DownloadState.DOWNLOAD_COMPLETED
-        }
-
-        Download.STATE_STOPPED -> {
-            DownloadState.IS_PAUSED
-        }
-
-        Download.STATE_FAILED -> {
-            DownloadState.HAS_ERROR
-        }
-
-        else -> {
-            DownloadState.IS_PAUSED
-        }
-    }
-
-    val totalSize =
-        if (this.contentLength == C.LENGTH_UNSET.toLong()) 0L else this.contentLength
+    val totalSize = if (this.contentLength == C.LENGTH_UNSET.toLong()) 0L else this.contentLength
 
     return StoryUiModel(
         id = 0L,
@@ -174,11 +176,9 @@ internal fun Download.toStoryModel(): StoryUiModel {
         submitted = metadata?.submitted ?: false,
         rate = 0f,
         rateCount = 0,
-        downloadId = null
+        downloadId = null,
     )
 }
-
-
 
 internal fun Story.toPresentation(): StoryUiModel {
     val imagesGallery = imagesGalleryModels?.toList()
@@ -224,51 +224,7 @@ internal fun Story.toPresentation(): StoryUiModel {
         isRated = isRated,
         submitted = submitted,
         rate = rate,
-        rateCount = rateCount
+        rateCount = rateCount,
     )
 }
 
-fun StoryUiModel.toDomain(): Story {
-
-    return Story(
-        id = id,
-        entityId = entityId,
-        postId = postId,
-        imagesGalleryModels = imagesGallery,
-        imagesGalleryTimes = imagesGalleryTimes,
-        storyCollectionId = storyCollectionId,
-        episode = episode,
-        tags = tags,
-        timelineId = timelineId,
-        hasSubscription = hasSubscription,
-        audioFile = audioFile,
-        audioTitle = audioTitle,
-        collectionPersianName = collectionPersianName,
-        coverImage = coverImage,
-        displayMode = displayMode,
-        englishName = englishName,
-        narrators = narrators,
-        aboutStory = aboutStory,
-        author = author,
-        editor = editor,
-        translator = translator,
-        illustrator = illustrator,
-        soundDesigner = soundDesigner,
-        persianName = persianName,
-        previewImage = previewImage,
-        price = price,
-        studio = studio,
-        summaryFile = summaryFile,
-        text = text,
-        isFaved = isFaved,
-        durationTime = durationTime,
-        downloadedBytes = downloadedBytes,
-        size = size,
-        downloadLink = downloadLink,
-        category = category,
-        downloadState = downloadState,
-        isRated = isRated,
-        submitted = submitted,
-        rate = rate, rateCount = rateCount
-    )
-}

@@ -53,19 +53,18 @@ import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.htmlToString
 import ir.kidzyland.story.view.utils.extension.loadBitmap
-import ir.kidzyland.story.view.utils.extension.loadStoryImage
+import ir.kidzyland.story.view.utils.extension.loadImageWithRetry
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.visibleOrGone
 import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
+import java.io.File
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
-import java.io.File
-import kotlin.time.Duration.Companion.seconds
-
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -103,14 +102,9 @@ class StoryPlaybackActivity : BaseActivity() {
     private fun handleIntentData() {
         intent?.extras?.apply {
             if (containsKey(STORY_MODEL)) {
-                (getParcelable(STORY_MODEL) as? StoryUiModel)?.let {
-                    viewModel.setStoryModel(it)
-                }
-
+                (getParcelable(STORY_MODEL) as? StoryUiModel)?.let { viewModel.setStoryModel(it) }
             } else if (containsKey(STORY_ID)) {
-                getLong(STORY_ID).let {
-                    viewModel.storyEntityId = it
-                }
+                getLong(STORY_ID).let { viewModel.storyEntityId = it }
             }
         }
     }
@@ -127,20 +121,19 @@ class StoryPlaybackActivity : BaseActivity() {
             setupWith(binding.blurTarget)
             setBlurRadius(15f)
         }
-        binding.retryRoot.setOnClickListener {
-            viewModel.loadStory()
-        }
+        binding.retryRoot.setOnClickListener { viewModel.loadStory() }
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     handleBackPressed()
                 }
-            }
+            },
         )
         binding.back.setStoryClickListener {
-            if (viewModel.playbackState.value == StoryPlaybackState.Info
-                || viewModel.playbackState.value == StoryPlaybackState.Sentence
+            if (
+                viewModel.playbackState.value == StoryPlaybackState.Info ||
+                    viewModel.playbackState.value == StoryPlaybackState.Sentence
             ) {
                 viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
             } else {
@@ -166,12 +159,8 @@ class StoryPlaybackActivity : BaseActivity() {
             viewModel.sliderPageChanged()
             toggleShowingControllingItems(overrideShow = false)
         }
-        binding.slider.setItemClickListener { _, _, _, _ ->
-            toggleShowingControllingItems()
-        }
-        binding.slider.setOnViewPagerClicked {
-            toggleShowingControllingItems()
-        }
+        binding.slider.setItemClickListener { _, _, _, _ -> toggleShowingControllingItems() }
+        binding.slider.setOnViewPagerClicked { toggleShowingControllingItems() }
         initSuggestionsView()
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -188,7 +177,6 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
-
     }
 
     private fun retrieveEntityIdFromControllerIfAvailable() {
@@ -201,29 +189,31 @@ class StoryPlaybackActivity : BaseActivity() {
         }
     }
 
-    private fun initSuggestionsView() = with(binding) {
-        closeSuggestion.setOnClickListener {
-            finish()
-        }
-        repeatBackground.setOnClickListener {
-            viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
-            if (slider.size > 0) {
-                slider.slide(0)
-            }
-            controller?.seekTo(0)
-            controller?.play()
-        }
-        val rowCount = resources.getInteger(R.integer.suggested_story_row_count)
-        val layoutManager = RtlGridLayoutManager(this@StoryPlaybackActivity, rowCount)
-        suggestionsList.layoutManager = layoutManager
-        suggestionsList.itemAnimator = DefaultItemAnimator()
-        suggestionsList.setHasFixedSize(true)
-        suggestionsList.adapter =
-            SuggestedStoryAdapter(arrayListOf(), onClick = { story ->
+    private fun initSuggestionsView() =
+        with(binding) {
+            closeSuggestion.setOnClickListener { finish() }
+            repeatBackground.setOnClickListener {
                 viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
-                viewModel.setStoryModel(story)
-            })
-    }
+                if (slider.size > 0) {
+                    slider.slide(0)
+                }
+                controller?.seekTo(0)
+                controller?.play()
+            }
+            val rowCount = resources.getInteger(R.integer.suggested_story_row_count)
+            val layoutManager = RtlGridLayoutManager(this@StoryPlaybackActivity, rowCount)
+            suggestionsList.layoutManager = layoutManager
+            suggestionsList.itemAnimator = DefaultItemAnimator()
+            suggestionsList.setHasFixedSize(true)
+            suggestionsList.adapter =
+                SuggestedStoryAdapter(
+                    arrayListOf(),
+                    onClick = { story ->
+                        viewModel.changePlaybackState(state = StoryPlaybackState.Playing)
+                        viewModel.setStoryModel(story)
+                    },
+                )
+        }
 
     @OptIn(UnstableApi::class)
     private fun toggleShowingControllingItems(overrideShow: Boolean? = null) {
@@ -259,43 +249,46 @@ class StoryPlaybackActivity : BaseActivity() {
 
     fun checkSliderNewPosition() {
         sliderPositionCheckJob?.cancel()
-        sliderPositionCheckJob = lifecycleScope.launch {
-            while (true) {
-                if (binding.playerView.player?.isPlaying == true) {
-                    val currentPlayerPosition = binding.playerView.player?.currentPosition ?: 0
-                    val mediaDuration = binding.playerView.player?.duration ?: 0
-                    val currentSliderPosition = binding.slider.getCurrentPosition()
-                    viewModel.checkSliderNewPosition(
-                        currentSliderPosition = currentSliderPosition,
-                        mediaDuration = mediaDuration,
-                        currentPlayerPosition = currentPlayerPosition
-                    )
-                    viewModel.checkToShowRatingDialog(
-                        mediaDuration = mediaDuration,
-                        currentPlayerPosition = currentPlayerPosition,
-                    )
-
+        sliderPositionCheckJob =
+            lifecycleScope.launch {
+                while (true) {
+                    if (binding.playerView.player?.isPlaying == true) {
+                        val currentPlayerPosition = binding.playerView.player?.currentPosition ?: 0
+                        val mediaDuration = binding.playerView.player?.duration ?: 0
+                        val currentSliderPosition = binding.slider.getCurrentPosition()
+                        viewModel.checkSliderNewPosition(
+                            currentSliderPosition = currentSliderPosition,
+                            mediaDuration = mediaDuration,
+                            currentPlayerPosition = currentPlayerPosition,
+                        )
+                        viewModel.checkToShowRatingDialog(
+                            mediaDuration = mediaDuration,
+                            currentPlayerPosition = currentPlayerPosition,
+                        )
+                    }
+                    delay(1.seconds)
                 }
-                delay(1.seconds)
             }
-        }
     }
 
     private fun updateControllersShowingTimeout() {
         if (controllerShowingJob?.isActive == true) {
             controllerShowingJob?.cancel()
         }
-        controllerShowingJob = lifecycleScope.launch {
-            delay(10.seconds)
-            toggleShowingControllingItems(overrideShow = false)
-        }
+        controllerShowingJob =
+            lifecycleScope.launch {
+                delay(10.seconds)
+                toggleShowingControllingItems(overrideShow = false)
+            }
     }
 
     private suspend fun initializeController() {
-        controllerFuture = MediaController.Builder(
-            this,
-            SessionToken(this, ComponentName(this, StoryPlaybackService::class.java))
-        ).buildAsync()
+        controllerFuture =
+            MediaController.Builder(
+                    this,
+                    SessionToken(this, ComponentName(this, StoryPlaybackService::class.java)),
+                )
+                .buildAsync()
         controller = controllerFuture.await()
     }
 
@@ -306,26 +299,18 @@ class StoryPlaybackActivity : BaseActivity() {
         binding.playerView.controllerHideOnTouch = false
         binding.playerView.controllerShowTimeoutMs = 0
         binding.playerView.showController()
-        binding.playerView.videoSurfaceView?.apply {
-            visibility = View.GONE
-        }
+        binding.playerView.videoSurfaceView?.apply { visibility = View.GONE }
         binding.playerView.player.apply {
             val fastForwardButton = findViewById<ImageButton>(R.id.exo_ffwd_custom)
             val rewindButton = findViewById<ImageButton>(R.id.exo_rew_custom)
             fastForwardButton.setOnClickListener {
-                val newPosition =
-                    (this?.currentPosition?.plus(10_000))?.coerceAtMost(duration)
-                newPosition?.let {
-                    this.seekTo(newPosition)
-                }
+                val newPosition = (this?.currentPosition?.plus(10_000))?.coerceAtMost(duration)
+                newPosition?.let { this.seekTo(newPosition) }
             }
 
             rewindButton.setOnClickListener {
-                val newPosition =
-                    (this?.currentPosition?.minus(10_000))?.coerceAtMost(duration)
-                newPosition?.let {
-                    this.seekTo(newPosition)
-                }
+                val newPosition = (this?.currentPosition?.minus(10_000))?.coerceAtMost(duration)
+                newPosition?.let { this.seekTo(newPosition) }
             }
         }
     }
@@ -338,38 +323,39 @@ class StoryPlaybackActivity : BaseActivity() {
 
     @OptIn(UnstableApi::class)
     private fun preparePlayer(mediaItemBuilder: MediaItem.Builder?) {
-        if (mediaItemBuilder == null)
-            return
+        if (mediaItemBuilder == null) return
         val isSameItem = controller?.currentMediaItem?.mediaId == viewModel.storyEntityId.toString()
         if (controller?.isPlaying == true && isSameItem) {
             return
         }
         val story = viewModel.storyModel.value
         val entityId = viewModel.storyEntityId.takeIf { it != NOT_SET } ?: story?.entityId ?: 0L
-        val metadata = MediaMetadata.Builder().apply {
-            setTitle(story?.persianName)
-            setArtist(story?.author)
-            setAlbumTitle(story?.collectionPersianName)
-            setDescription(story?.aboutStory)
-            setExtras(Bundle().apply { putLong(STORY_ID, entityId) })
-        }.build()
-        val mediaItem = mediaItemBuilder.setMediaId(entityId.toString())
-            .setMediaMetadata(metadata)
-            .build()
+        val metadata =
+            MediaMetadata.Builder()
+                .apply {
+                    setTitle(story?.persianName)
+                    setArtist(story?.author)
+                    setAlbumTitle(story?.collectionPersianName)
+                    setDescription(story?.aboutStory)
+                    setExtras(Bundle().apply { putLong(STORY_ID, entityId) })
+                }
+                .build()
+        val mediaItem =
+            mediaItemBuilder.setMediaId(entityId.toString()).setMediaMetadata(metadata).build()
         story?.previewImage?.let { image ->
             viewModel.viewModelScope.launch {
-                val artworkUri = createArtworkUri(
-                    storyEntityId = story.entityId,
-                    bitmapProvider = {
-                        loadBitmap(
-                            context = applicationContext,
-                            hash = image
-                        )
-                    }
-                )
-                val updatedMetadata = mediaItem.mediaMetadata.buildUpon()
-                    .setArtworkUri(artworkUri)
-                    .build()
+                val artworkUri =
+                    createArtworkUri(
+                        storyEntityId = story.entityId,
+                        bitmapProvider = {
+                            loadBitmap(
+                                context = applicationContext,
+                                imageUrl = createImageUrlFromHash(image),
+                            )
+                        },
+                    )
+                val updatedMetadata =
+                    mediaItem.mediaMetadata.buildUpon().setArtworkUri(artworkUri).build()
                 controller?.setMediaItem(
                     mediaItem.buildUpon().setMediaMetadata(updatedMetadata).build()
                 )
@@ -386,7 +372,7 @@ class StoryPlaybackActivity : BaseActivity() {
 
     private suspend fun createArtworkUri(
         storyEntityId: Long,
-        bitmapProvider: suspend () -> Bitmap
+        bitmapProvider: suspend () -> Bitmap,
     ): Uri? {
         val file = File(cacheDir, "artwork_${storyEntityId}.jpg")
 
@@ -396,8 +382,7 @@ class StoryPlaybackActivity : BaseActivity() {
             }
         }
 
-        val artworkUri =
-            FileProvider.getUriForFile(this, "${this.packageName}.fileprovider", file)
+        val artworkUri = FileProvider.getUriForFile(this, "${this.packageName}.fileprovider", file)
         return artworkUri
     }
 
@@ -406,8 +391,8 @@ class StoryPlaybackActivity : BaseActivity() {
             object : Player.Listener {
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     /**
-                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING}, {@link #STATE_READY} or
-                     * {@link #STATE_ENDED}.
+                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING},
+                     * {@link #STATE_READY} or {@link #STATE_ENDED}.
                      */
                     if (playbackState == STATE_ENDED) {
                         viewModel.showSuggestionsIfAvailable()
@@ -430,23 +415,17 @@ class StoryPlaybackActivity : BaseActivity() {
             if (!isLoading) removeSystemUi(window)
         }
 
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        viewModel.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
-        viewModel.showRetry.observe(this) {
-            binding.retryRoot.visibleOrGone(it)
-        }
+        viewModel.showRetry.observe(this) { binding.retryRoot.visibleOrGone(it) }
 
         viewModel.storyModel.observe(this) { storyModel ->
             binding.title.text = storyModel.persianName
             val picture = storyModel.previewImage
             if (!picture.isNullOrEmpty()) {
-                binding.coverImage.loadStoryImage(createImageUrlFromHash(picture))
+                binding.coverImage.loadImageWithRetry(createImageUrlFromHash(picture))
             }
             if (storyModel.imagesGallery.isNullOrEmpty()) {
                 storyModel.coverImage?.let { image ->
@@ -463,9 +442,7 @@ class StoryPlaybackActivity : BaseActivity() {
             viewModel.sliderPageChanged()
         }
 
-        viewModel.sliderNewPosition.observe(this) {
-            binding.slider.slide(it)
-        }
+        viewModel.sliderNewPosition.observe(this) { binding.slider.slide(it) }
 
         viewModel.notLoggedIn.observe(this) {
             if (it)
@@ -481,7 +458,6 @@ class StoryPlaybackActivity : BaseActivity() {
             binding.sentence.gone()
             var fadeInTarget: View? = null
             var fadeOutTarget: View? = null
-
 
             when (newPlaybackState) {
                 StoryPlaybackState.Idle -> {
@@ -507,7 +483,8 @@ class StoryPlaybackActivity : BaseActivity() {
                     binding.sentence.show()
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
-                        if (currentPlaybackState != StoryPlaybackState.Sentence) binding.slider else null
+                        if (currentPlaybackState != StoryPlaybackState.Sentence) binding.slider
+                        else null
                     toggleShowingControllingItems(overrideShow = false)
                 }
 
@@ -517,23 +494,20 @@ class StoryPlaybackActivity : BaseActivity() {
                     binding.sentence.show()
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
-                        if (currentPlaybackState != StoryPlaybackState.Info) binding.slider else null
+                        if (currentPlaybackState != StoryPlaybackState.Info) binding.slider
+                        else null
                     toggleShowingControllingItems(overrideShow = false)
                 }
             }
 
-
             try {
                 fadeInTarget?.let {
-                    YoYo.with(Techniques.FadeInUp).duration(500)
-                        .playOn(fadeInTarget)
+                    YoYo.with(Techniques.FadeInUp).duration(500).playOn(fadeInTarget)
                 }
                 fadeOutTarget?.let {
-                    YoYo.with(Techniques.FadeOutDown).duration(500)
-                        .playOn(fadeOutTarget)
+                    YoYo.with(Techniques.FadeOutDown).duration(500).playOn(fadeOutTarget)
                 }
-            } catch (e: Exception) {
-            }
+            } catch (e: Exception) {}
             removeSystemUi(window)
             currentPlaybackState = newPlaybackState
         }
@@ -547,9 +521,8 @@ class StoryPlaybackActivity : BaseActivity() {
                 if (it.isBlank()) {
                     return@collect
                 }
-                mediaItemBuilder = MediaItem.Builder()
-                    .setUri(it)
-                    .setMimeType(MimeTypes.APPLICATION_M3U8)
+                mediaItemBuilder =
+                    MediaItem.Builder().setUri(it).setMimeType(MimeTypes.APPLICATION_M3U8)
                 preparePlayer(mediaItemBuilder)
             }
         }
@@ -562,16 +535,13 @@ class StoryPlaybackActivity : BaseActivity() {
                 preparePlayer(mediaItemBuilder)
             }
         }
-
     }
 
     private fun addSlides(slideList: List<Slide>) {
         binding.slider.removeAllViews()
         binding.slider.addSlides(slideList)
-        YoYo.with(Techniques.ZoomIn).duration(1000).delay(0)
-            .playOn(binding.slider)
+        YoYo.with(Techniques.ZoomIn).duration(1000).delay(0).playOn(binding.slider)
     }
-
 
     private fun setDataToSuggestedView() {
         binding.suggestionsList.adapter?.let {
@@ -579,7 +549,6 @@ class StoryPlaybackActivity : BaseActivity() {
             it.addAll(viewModel.storySuggestions)
         }
     }
-
 
     fun handleBackPressed() {
         if (isTaskRoot) {
@@ -601,14 +570,10 @@ class StoryPlaybackActivity : BaseActivity() {
         DialogManager.showRateStoryDialog(
             context = this,
             title = getString(R.string.rating_dialog_text),
-            onPositive = { rate ->
-                viewModel.rateStory(rate = rate)
-            },
-            onDismiss = {
-                viewModel.ratingDialogDismissed()
-            },
+            onPositive = { rate -> viewModel.rateStory(rate = rate) },
+            onDismiss = { viewModel.ratingDialogDismissed() },
             closeDialogWhenClickOutside = true,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 
