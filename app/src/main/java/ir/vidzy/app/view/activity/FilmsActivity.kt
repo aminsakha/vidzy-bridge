@@ -13,6 +13,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -76,6 +77,8 @@ class FilmsActivity : BaseActivity() {
 
     private var filmsAdapter: FilmsAdapter? = null
     private var searchedAdapter: FilmsAdapter? = null
+    private lateinit var pagingScrollListener: EndlessRecyclerViewScrollListener
+    private var hasUserScrolledInSearchMode: Boolean = false
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,13 +145,28 @@ class FilmsActivity : BaseActivity() {
             adapter = filmsAdapter
         }
 
-        binding.filmsList.addOnScrollListener(object :
-            EndlessRecyclerViewScrollListener(filmLayoutManager) {
-            override fun onLoadMore() {
-                if (viewModel.pageState.value == FilmsViewModel.PageState.FILMS)
-                    viewModel.getAllFilms("")
+        pagingScrollListener = object : EndlessRecyclerViewScrollListener(filmLayoutManager) {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED && dy > 0) {
+                    hasUserScrolledInSearchMode = true
+                }
             }
-        })
+
+            override fun onLoadMore() {
+                when (viewModel.pageState.value) {
+                    FilmsViewModel.PageState.FILMS -> viewModel.getAllFilms("")
+                    FilmsViewModel.PageState.SEARCHED -> {
+                        if (hasUserScrolledInSearchMode && viewModel.canTriggerSearchLoadMore()) {
+                            viewModel.loadMoreSearchedVideos()
+                        }
+                    }
+
+                    else -> Unit
+                }
+            }
+        }
+        binding.filmsList.addOnScrollListener(pagingScrollListener)
 
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
@@ -166,8 +184,10 @@ class FilmsActivity : BaseActivity() {
             binding.searchBox.searchVideoEditText.text?.clear()
             binding.searchNotFoundLayout.root.gone()
             binding.filmsList.adapter = filmsAdapter
-            binding.filmsList.layoutManager = RtlGridLayoutManager(this, rowCount)
+            binding.filmsList.layoutManager = filmLayoutManager
             binding.filmsList.show()
+            pagingScrollListener.resetState()
+            hasUserScrolledInSearchMode = false
             viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
             viewModel.changePageState(FilmsViewModel.PageState.FILMS)
         }
@@ -184,6 +204,8 @@ class FilmsActivity : BaseActivity() {
             override fun afterTextChanged(s: Editable?) {
                 if (!s.isNullOrEmpty()) {
                     if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED) {
+                        pagingScrollListener.resetState()
+                        hasUserScrolledInSearchMode = false
                         viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(FilmsViewModel.PageState.FILMS)
                     }
@@ -204,6 +226,8 @@ class FilmsActivity : BaseActivity() {
                             getString(R.string.film_page_edit_text_hint)
                         binding.searchBox.searchVideoEditText.text?.clear()
                         binding.filmsList.adapter = filmsAdapter
+                        pagingScrollListener.resetState()
+                        hasUserScrolledInSearchMode = false
                         binding.filmsList.show()
                         viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(FilmsViewModel.PageState.FILMS)
@@ -395,6 +419,8 @@ class FilmsActivity : BaseActivity() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox.searchVideoEditText.text.toString().let { word ->
             searchedAdapter?.clear()
+            pagingScrollListener.resetState()
+            hasUserScrolledInSearchMode = false
             closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
@@ -503,6 +529,8 @@ class FilmsActivity : BaseActivity() {
             res?.get(0).toString()
             res?.get(0)?.let {
                 binding.searchBox?.searchVideoEditText?.setText(it)
+                pagingScrollListener.resetState()
+                hasUserScrolledInSearchMode = false
                 viewModel.searchTheWord(it, "voice")
             }
         }

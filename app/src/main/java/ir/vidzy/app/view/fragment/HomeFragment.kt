@@ -164,6 +164,9 @@ class HomeFragment : BaseFragment() {
                 if (!recyclerView.canScrollVertically(1) && dy > 0) {
                     //send event to firebase
                     viewModel.sendHomeScreenEndListEvent()
+                    if (viewModel.isSearchedState()) {
+                        viewModel.loadMoreSearchedVideos()
+                    }
                 }
             }
 

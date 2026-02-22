@@ -11,6 +11,7 @@ import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.FilmBannerUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -19,7 +20,7 @@ import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
-import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.video.GetAllFilmsUseCase
 import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,7 @@ import javax.inject.Inject
 class FilmsViewModel @Inject constructor(
     private val getAllFilmsUseCase: GetAllFilmsUseCase,
     private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
-    private val searchVideoUseCase: SearchVideoUseCase,
+    private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
@@ -55,6 +56,8 @@ class FilmsViewModel @Inject constructor(
     private var searchKeyword: String = ""
     private var pageNumSearch = 1
     private var hasMoreSearchedVideos = true
+    private var isSearchRequestInFlight = false
+    private var isFirstSearchPageRendered = false
 
     enum class SearchButtonMode {
         SEARCH_READY,
@@ -192,7 +195,23 @@ class FilmsViewModel @Inject constructor(
             }
         }
 
-        searchFilm(keyword)
+        resetSearchPaging(keyword)
+        searchFilm(searchKeyword)
+    }
+
+    fun loadMoreSearchedVideos() {
+        if (!canTriggerSearchLoadMore()) return
+        searchFilm(searchKeyword)
+    }
+
+    fun canTriggerSearchLoadMore(): Boolean {
+        if (pageState.value != PageState.SEARCHED) return false
+        if (searchKeyword.isBlank()) return false
+        if (!hasMoreSearchedVideos) return false
+        if (isLoading()) return false
+        if (isSearchRequestInFlight) return false
+        if (!isFirstSearchPageRendered) return false
+        return true
     }
 
     private fun searchFilm(keyword: String) {
@@ -202,42 +221,72 @@ class FilmsViewModel @Inject constructor(
         if (!hasMoreSearchedVideos)
             return
 
+        if (isLoading())
+            return
+
+        isSearchRequestInFlight = true
         startLoading()
         viewModelScope.launch {
-            when (val response =
-                searchVideoUseCase(
-                    page = pageNumSearch,
-                    searchText = keyword,
-                    type = SearchType.Film
-                )
-                    .also {
-                        stopLoading()
-                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
-                    }) {
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        hasMoreSearchedVideos = false
-                        updatedSearchedFilms.value = arrayListOf()
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
-                        searchedFilms.value?.addAll(result)
-                        updatedSearchedFilms.value = result.toMutableList()
-                    }
-                }
-
-                is Result.Error -> {
-                    when (response.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                            updatedSearchedFilms.value = arrayListOf()
-
+            try {
+                when (val response =
+                    searchVideoPagingUseCase(
+                        pageSize = 50,
+                        name = keyword,
+                        searchType = SearchType.Film,
+                        stopAfterFirstPage = true,
+                        initialPage = pageNumSearch
+                    ).firstPageResult()
+                        .also {
+                            stopLoading()
+                            searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                        }) {
+                    is Result.Success -> {
+                        if (response.data.isNullOrEmpty()) {
+                            hasMoreSearchedVideos = false
+                            if (pageNumSearch == 1) {
+                                isFirstSearchPageRendered = true
+                                updatedSearchedFilms.value = arrayListOf()
+                            }
+                        } else {
+                            val result = response.data.map { it.toPresentation() }
+                            val allItems = searchedFilms.value ?: arrayListOf()
+                            allItems.addAll(result)
+                            searchedFilms.value = allItems
+                            updatedSearchedFilms.value = result.toMutableList()
+                            if (pageNumSearch == 1) {
+                                isFirstSearchPageRendered = true
+                            }
+                            pageNumSearch += 1
                         }
+                    }
 
-                        else -> handleError(response.error)
+                    is Result.Error -> {
+                        when (response.error) {
+                            is Error.NotFound -> {
+                                hasMoreSearchedVideos = false
+                                if (pageNumSearch == 1) {
+                                    isFirstSearchPageRendered = true
+                                    updatedSearchedFilms.value = arrayListOf()
+                                }
+                            }
+
+                            else -> handleError(response.error)
+                        }
                     }
                 }
+            } finally {
+                isSearchRequestInFlight = false
             }
         }
+    }
+
+    private fun resetSearchPaging(keyword: String) {
+        searchKeyword = keyword
+        pageNumSearch = 1
+        hasMoreSearchedVideos = true
+        searchedFilms.value = arrayListOf()
+        isSearchRequestInFlight = false
+        isFirstSearchPageRendered = false
     }
 
 

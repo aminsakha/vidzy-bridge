@@ -19,48 +19,25 @@ class SearchVideoRemoteDataSource @Inject constructor(
     suspend fun searchVideo(
         searchText: String,
         page: Int,
-        searchType: SearchType
-    ): Result<List<Video>> {
-        return when (searchType) {
-            SearchType.Film -> searchFilm(page, searchText)
-            SearchType.Serial -> searchSerial(page, searchText)
-            else -> searchVideo(page, searchText)
+        pageSize: Int = 50,
+        searchType: SearchType = SearchType.Home
+    ): Result<List<Video>> =
+        searchApiService
+            .search(
+                offset = calculateOffsetFromPageNum(page, pageSize),
+                size = pageSize,
+                name = searchText,
+                productType = searchType.toApiProductType()
+            ).mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain() },
+                emptyError = Error.NotFound
+            )
+
+    private fun SearchType.toApiProductType(): String? =
+        when (this) {
+            SearchType.Serial -> "serial"
+            SearchType.Film -> "film"
+            SearchType.Home -> null
         }
-    }
-
-    suspend fun searchSerial(page: Int, name: String): Result<List<Video>> =
-        searchApiService
-            .searchSerial(
-                offset = calculateOffsetFromPageNum(page, 50),
-                pageSize = 50,
-                name = name
-            ).mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.NotFound
-            )
-
-    suspend fun searchVideo(page: Int, name: String): Result<List<Video>> =
-        searchApiService
-            .searchForVideo(
-                offset = calculateOffsetFromPageNum(page, 50),
-                pageSize = 50,
-                name = name
-            ).mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.NotFound
-            )
-
-    suspend fun searchFilm(page: Int, name: String): Result<List<Video>> =
-        searchApiService
-            .searchFilm(
-                offset = calculateOffsetFromPageNum(page, 50),
-                pageSize = 50,
-                name = name
-            ).mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() },
-                emptyError = Error.NotFound
-            )
 }
