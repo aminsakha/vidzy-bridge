@@ -19,13 +19,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.getProgressPercent
 import ir.kidzyland.story.view.adapter.*
@@ -134,10 +134,6 @@ class ProfileActivity : BaseActivity() {
 
         btnBack.setStoryClickListener {
             onBackPressed()
-        }
-
-        btnSetting.setStoryClickListener {
-            SettingActivity.showSetting(this@ProfileActivity)
         }
 
         listOf(moreChildrenIcon, moreChildrenTextView).forEach { item ->
