@@ -14,13 +14,12 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
-import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.*
@@ -94,6 +93,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        MusicManager.getInstance().muteMusic()
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
@@ -278,6 +278,13 @@ class StoryDetailsActivity : BaseActivity() {
         lifecycleScope.launch {
             MusicManager.getInstance().stopStoryTitleSound(false)
         }
+    }
+
+    override fun onStop() {
+        if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+            MusicManager.getInstance().unMuteMusic()
+        }
+        super.onStop()
     }
 
     private fun showStoryPlaybackActivity() {

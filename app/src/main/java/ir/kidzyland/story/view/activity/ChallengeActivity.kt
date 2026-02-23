@@ -56,6 +56,13 @@ class ChallengeActivity : BaseActivity() {
         iniObserver()
     }
 
+    override fun onStop() {
+        if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+            MusicManager.getInstance().unMuteMusic()
+        }
+        super.onStop()
+    }
+
     private fun initView() = with(binding) {
 
         onBackPressedDispatcher.addCallback(this@ChallengeActivity) {
@@ -144,6 +151,7 @@ class ChallengeActivity : BaseActivity() {
                 challengeDetail = vm.challengeDetail,
                 hasUserParticipated = vm.hasUserParticipated,
                 onStartClick = {
+                    MusicManager.getInstance().muteMusic()
                     vm.checkUserCanParticipateInChallenge()
                 },
                 onLastChallengeWinnerClick = { link ->
@@ -341,7 +349,11 @@ class ChallengeActivity : BaseActivity() {
             onPositive = {
                 showLoginActivity(false)
             },
-            onNegative = {},
+            onNegative = {
+                if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+                    MusicManager.getInstance().unMuteMusic()
+                }
+            },
             closeDialogWhenClickOutside = true,
             nightMode = vm.isNightMode()
         )
@@ -551,4 +563,3 @@ class ChallengeActivity : BaseActivity() {
         vm.removeAudioAnswer()
     }
 }
-

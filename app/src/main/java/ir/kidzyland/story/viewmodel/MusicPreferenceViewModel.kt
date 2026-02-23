@@ -6,10 +6,10 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MusicPreferenceViewModel @Inject constructor(
-    private val profileRepositoryUseCase: IsMusicMuteUseCase,
+    private val isMusicMuteUseCase: IsMusicMuteUseCase,
 ) : BaseViewModel() {
 
     fun isBackgroundMusicMuted(): Boolean {
-        return profileRepositoryUseCase()
+        return isMusicMuteUseCase()
     }
 }
