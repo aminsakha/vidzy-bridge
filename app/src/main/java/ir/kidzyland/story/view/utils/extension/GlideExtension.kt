@@ -25,9 +25,11 @@ fun RequestBuilder<Drawable>.rounded(radiusInPixel: Int): RequestBuilder<Drawabl
 }
 
 fun RequestBuilder<Drawable>.retryOnFailed(
-    delayMillis: Long = 2L,
+    delayMillis: Long = 1000L,
+    maxRetries: Int = 3,
     load: () -> Unit,
 ): RequestBuilder<Drawable> {
+    var retryCount = 0
     val listener =
         listener(
             object : RequestListener<Drawable> {
@@ -37,7 +39,9 @@ fun RequestBuilder<Drawable>.retryOnFailed(
                     target: Target<Drawable?>,
                     isFirstResource: Boolean,
                 ): Boolean {
-                    Handler(Looper.getMainLooper()).postDelayed({ load() }, delayMillis)
+                    if (retryCount++ < maxRetries) {
+                        Handler(Looper.getMainLooper()).postDelayed({ load() }, delayMillis)
+                    }
                     return true
                 }
 
