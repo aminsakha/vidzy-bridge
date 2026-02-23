@@ -38,6 +38,7 @@ import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.fade
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.loadAvatarImage
 import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
@@ -105,7 +106,7 @@ class ProfileActivity : BaseActivity() {
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 if (
                     result.resultCode == RESULT_OK &&
-                        result.data?.getBooleanExtra(EXTRA_PROFILE_LISTS_CHANGED, false) == true
+                    result.data?.getBooleanExtra(EXTRA_PROFILE_LISTS_CHANGED, false) == true
                 ) {
                     val section =
                         result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_DOWNLOADS
@@ -118,7 +119,7 @@ class ProfileActivity : BaseActivity() {
             registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                 if (
                     result.resultCode == RESULT_OK &&
-                        result.data?.getBooleanExtra(EXTRA_PROFILE_LISTS_CHANGED, false) == true
+                    result.data?.getBooleanExtra(EXTRA_PROFILE_LISTS_CHANGED, false) == true
                 ) {
                     val section =
                         result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_FAVOURITES
@@ -418,10 +419,7 @@ class ProfileActivity : BaseActivity() {
         with(binding) {
             moreChildrenGroup.show()
             childrenAvatarHolder.show()
-            userAvatar.loadCircleImage(
-                imageUrl = viewModel.getUserAvatar(),
-                placeholder = R.drawable.ic_placeholder_avatar,
-            )
+            userAvatar.loadAvatarImage(imageUrl = viewModel.getUserAvatar())
             usernameTextView.text = buildString {
                 append(viewModel.getUserName())
                 append("      ")

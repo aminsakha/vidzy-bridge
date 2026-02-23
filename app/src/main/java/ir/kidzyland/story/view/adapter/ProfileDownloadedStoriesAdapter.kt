@@ -8,7 +8,6 @@ import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
@@ -66,11 +65,7 @@ class ProfileDownloadedStoriesAdapter(
                 executePendingBindings()
 
                 storyPicture.loadTopRoundedImage(
-                    imageUrl =
-                        createImageUrlFromHash(
-                            imageHash = story.coverImage,
-                            size = ImageSize.LARGE,
-                        ),
+                    imageUrl = createImageUrlFromHash(imageHash = story.coverImage),
                     cornerInPixel =
                         root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
                 )

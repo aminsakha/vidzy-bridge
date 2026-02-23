@@ -9,7 +9,6 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSearchStoryBinding
 import ir.kidzyland.story.model.story.SearchedStoryStateModel
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadTopRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -33,8 +32,7 @@ class SearchStoryAdapter(recyclerView: RecyclerView, val onClick: (StoryUiModel)
             binding.story = story
             binding.executePendingBindings()
             binding.storyImage.loadTopRoundedImage(
-                imageUrl =
-                    createImageUrlFromHash(imageHash = story.previewImage, size = ImageSize.LARGE),
+                imageUrl = createImageUrlFromHash(imageHash = story.previewImage),
                 cornerInPixel =
                     binding.root.context.resources.getDimensionPixelSize(
                         R.dimen.corner_radius_xNormal

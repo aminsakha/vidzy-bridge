@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
 import ir.kidzyland.story.model.CategoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -63,11 +62,7 @@ class GridCategoriesAdapter(
         fun bind(categoryUiModel: CategoryUiModel) {
             binding.apply {
                 storyCategoryImage.loadRoundedImage(
-                    imageUrl =
-                        createImageUrlFromHash(
-                            imageHash = categoryUiModel.iconSquare,
-                            size = ImageSize.LARGE,
-                        ),
+                    imageUrl = createImageUrlFromHash(imageHash = categoryUiModel.iconSquare),
                     cornerInPixel =
                         binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
                     placeholder = R.drawable.ic_all_stories_round_corner,

@@ -20,9 +20,9 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlinx.coroutines.suspendCancellableCoroutine
 
 // Function to smoothly change the image resource with animation
 fun ImageView.animateImageChange(newImageRes: Int, duration: Long = 1000) {
@@ -137,6 +137,12 @@ fun ImageView.loadTopRoundedImage(
         .into(this)
 }
 
+fun ImageView.loadAvatarImage(
+    imageUrl: String?
+) {
+    loadCircleImage(imageUrl = imageUrl, placeholder = R.drawable.ic_placeholder_avatar)
+}
+
 fun ImageView.loadCircleImage(
     imageUrl: String?,
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
@@ -186,13 +192,6 @@ suspend fun loadBitmap(
     cont.invokeOnCancellation { glide.clear(target) }
 }
 
-enum class ImageSize {
-    ACTUAL,
-    LARGE,
-    MEDIUM,
-    SMALL,
-}
-
-fun createImageUrlFromHash(imageHash: String?, size: ImageSize = ImageSize.ACTUAL): String {
-    return "${RuntimeConfig.env.imageBaseUrl}$imageHash?size=$size"
+fun createImageUrlFromHash(imageHash: String?): String {
+    return "${RuntimeConfig.env.imageBaseUrl}$imageHash"
 }

@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowFavItemBinding
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.loadTopRoundedImage
@@ -50,8 +49,7 @@ class ProfileGridFavListAdapter(
             binding.executePendingBindings()
 
             binding.storyPicture.loadTopRoundedImage(
-                imageUrl =
-                    createImageUrlFromHash(imageHash = story.previewImage, size = ImageSize.LARGE),
+                imageUrl = createImageUrlFromHash(imageHash = story.previewImage),
                 cornerInPixel =
                     binding.root.context.resources.getDimensionPixelSize(
                         R.dimen.corner_radius_xNormal

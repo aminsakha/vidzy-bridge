@@ -48,6 +48,7 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
+import ir.kidzyland.story.view.utils.extension.loadAvatarImage
 import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
@@ -79,7 +80,7 @@ class HomeActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val hasPermission =
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED
+                        PackageManager.PERMISSION_GRANTED
 
             if (hasPermission) {
                 DeveloperToolsNotifier.show(this)
@@ -141,7 +142,8 @@ class HomeActivity : BaseActivity() {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
                         StoryPlaybackActivity.playStory(this, productId.toLong())
-                    } catch (e: NumberFormatException) {}
+                    } catch (e: NumberFormatException) {
+                    }
                 }
             }
 
@@ -155,7 +157,8 @@ class HomeActivity : BaseActivity() {
                                 storyStationType =
                                     EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK,
                             )
-                        } catch (e: NumberFormatException) {}
+                        } catch (e: NumberFormatException) {
+                        }
                     }
                 }
             }
@@ -298,10 +301,7 @@ class HomeActivity : BaseActivity() {
         viewModel.needForceLogout.observe(this) { if (it) showMustLogoutDialog() }
 
         viewModel.profileUpdated.observe(this) { user ->
-            binding.userAvatar.loadCircleImage(
-                imageUrl = user.avatar,
-                placeholder = R.drawable.ic_placeholder_avatar,
-            )
+            binding.userAvatar.loadAvatarImage(imageUrl = user.avatar)
             if (viewModel.isUserLoggedIn()) {
                 binding.btnProfileParent.hide()
                 binding.userAvatarParent.show()

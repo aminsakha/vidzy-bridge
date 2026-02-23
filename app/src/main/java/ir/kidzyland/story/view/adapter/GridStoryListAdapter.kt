@@ -10,7 +10,6 @@ import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridStoryBinding
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadTopRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -45,8 +44,7 @@ class GridStoryListAdapter(
             binding.bgItem.layoutParams.height = (itemWidth * 1.3f).toInt()
 
             binding.storyImage.loadTopRoundedImage(
-                imageUrl =
-                    createImageUrlFromHash(imageHash = story.previewImage, size = ImageSize.LARGE),
+                imageUrl = createImageUrlFromHash(imageHash = story.previewImage),
                 cornerInPixel =
                     binding.root.context.resources.getDimensionPixelSize(
                         R.dimen.corner_radius_xNormal

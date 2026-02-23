@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSuggestedStoryBinding
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -38,8 +37,7 @@ class SuggestedStoryAdapter(
             binding.executePendingBindings()
 
             binding.storyImage.loadRoundedImage(
-                imageUrl =
-                    createImageUrlFromHash(imageHash = story.previewImage, size = ImageSize.LARGE),
+                imageUrl = createImageUrlFromHash(imageHash = story.previewImage),
                 cornerInPixel =
                     binding.root.context.resources.getDimensionPixelSize(
                         R.dimen.corner_radius_xNormal

@@ -9,7 +9,6 @@ import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.ImageSize
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
@@ -72,11 +71,7 @@ class GridDownloadedStoriesAdapter(
                 }
 
                 storyPicture.loadTopRoundedImage(
-                    imageUrl =
-                        createImageUrlFromHash(
-                            imageHash = story.coverImage,
-                            size = ImageSize.LARGE,
-                        ),
+                    imageUrl = createImageUrlFromHash(imageHash = story.coverImage),
                     cornerInPixel =
                         root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
                 )
@@ -149,7 +144,7 @@ class GridDownloadedStoriesAdapter(
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
             return oldEmployeeList[oldItemPosition].entityId ==
-                newEmployeeList[newItemPosition].entityId
+                    newEmployeeList[newItemPosition].entityId
         }
 
         override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {

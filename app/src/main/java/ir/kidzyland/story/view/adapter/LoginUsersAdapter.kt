@@ -3,9 +3,9 @@ package ir.kidzyland.story.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowLoginUserBinding
 import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.view.utils.extension.loadAvatarImage
 import ir.kidzyland.story.view.utils.extension.loadCircleImage
 
 class LoginUsersAdapter(objects: MutableList<UserUiModel>, val onClick: (UserUiModel) -> Unit) :
@@ -35,10 +35,7 @@ class LoginUsersAdapter(objects: MutableList<UserUiModel>, val onClick: (UserUiM
             binding.dependentUser = dependentUser
             binding.dependentNickname.text = dependentUser.name
             binding.executePendingBindings()
-            binding.dependentUserAvatar.loadCircleImage(
-                imageUrl = dependentUser.avatar,
-                placeholder = R.drawable.ic_placeholder_avatar,
-            )
+            binding.dependentUserAvatar.loadAvatarImage(imageUrl = dependentUser.avatar)
             binding.root.setOnClickListener { onClick(dependentUser) }
         }
     }
