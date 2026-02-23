@@ -115,6 +115,9 @@ datastorePreferences = "1.1.7"
 navigationCompose = "2.9.3"
 hiltNavigationCompose = "1.2.0"
 
+# Spotless
+spotless = "7.0.2"
+
 
 [libraries]
 # --- Kotlin & Core ------------------------------------------------------------
@@ -264,6 +267,9 @@ androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-com
 # Lottie
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottieCompose" }
 
+# Dependencies of the included build-logic
+spotless-gradlePlugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
+
 [bundles]
 # --- Firebase Platform --------------------------------------------------------
 firebase = ["firebase-analytics", "firebase-messaging"]
@@ -290,3 +296,6 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 # --- KSP ----------------------------------------------------------------------
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+
+# Spotless
+spotless-plugin = { id = "com.diffplug.spotless", version.ref = "spotless" }
