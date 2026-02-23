@@ -1,17 +1,12 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.lifecycle.MutableLiveData
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeSummeryBinding
 import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.util.extension.hide
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.toPersianDateText
+import ir.vidzy.app.util.extension.*
 
 class ChallengeSummeryFragment : BaseFragment() {
 
@@ -49,9 +44,10 @@ class ChallengeSummeryFragment : BaseFragment() {
 
     private fun initView() = with(binding) {
 
-        btnRemindNextChallenge.setOnClickListener {
-            onRemindMeClick?.invoke()
-        }
+        // Temporarily disabled remind feature from this screen.
+//        btnRemindNextChallenge.setOnClickListener {
+//            onRemindMeClick?.invoke()
+//        }
 
         challengeSummery.observe(viewLifecycleOwner) {
 
