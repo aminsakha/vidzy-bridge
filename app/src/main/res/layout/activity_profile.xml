@@ -29,16 +29,6 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <ir.kidzyland.story.view.widget.ImageButton
-            android:id="@+id/btnSetting"
-            style="@style/ImageButton.Small"
-            android:layout_marginLeft="@dimen/margin_padding_normal"
-            android:layout_marginRight="@dimen/margin_padding_xNormal"
-            android:padding="0dp"
-            app:ib_icon="@drawable/ic_setting"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnLogout" />
-
-        <ir.kidzyland.story.view.widget.ImageButton
             android:id="@+id/btnBack"
             style="@style/ImageButton.Small"
             android:layout_marginLeft="@dimen/margin_padding_normal"

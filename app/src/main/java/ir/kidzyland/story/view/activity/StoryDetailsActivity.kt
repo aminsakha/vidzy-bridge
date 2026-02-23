@@ -100,6 +100,7 @@ class StoryDetailsActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
+        MusicManager.getInstance().muteMusic()
         viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
@@ -266,6 +267,13 @@ class StoryDetailsActivity : BaseActivity() {
     override fun onPause() {
         super.onPause()
         lifecycleScope.launch { MusicManager.getInstance().stopStoryTitleSound(false) }
+    }
+
+    override fun onStop() {
+        if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+            MusicManager.getInstance().unMuteMusic()
+        }
+        super.onStop()
     }
 
     private fun showStoryPlaybackActivity() {
