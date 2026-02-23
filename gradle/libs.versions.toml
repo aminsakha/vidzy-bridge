@@ -50,6 +50,9 @@ loggingInterceptor = "4.12.0"
 networkConnection = "1.0.4"
 gson = "2.8.6"
 
+# Spotless
+spotless = "7.0.2"
+
 # Database
 room = "2.7.2"
 
@@ -165,6 +168,9 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 compose-navigation = { group = "androidx.navigation", name = "navigation-compose", version.ref = "composeNavigation" }
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 
+# Dependencies of the included build-logic
+spotless-gradlePlugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
+
 # audio waveform
 #audio-waveform = { group = "com.github.lincollincol", name = "compose-audiowaveform", version.ref = "audioWaveform" }
 
@@ -196,3 +202,6 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmt" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+
+# Spotless
+spotless-plugin = { id = "com.diffplug.spotless", version.ref = "spotless" }
