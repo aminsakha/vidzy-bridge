@@ -20,7 +20,7 @@ class ChallengeSummeryFragment : BaseFragment() {
     fun setValue(
         challengeSummery: MutableLiveData<ChallengeUiModel>,
         onShowWinnerClick: (String) -> Unit,
-        onRemindMeClick: () -> Unit
+        onRemindMeClick: () -> Unit,
     ): ChallengeSummeryFragment {
         this.challengeSummery = challengeSummery
         this.onShowWinnerClick = onShowWinnerClick
@@ -29,8 +29,9 @@ class ChallengeSummeryFragment : BaseFragment() {
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         binding = FragmentChallengeSummeryBinding.inflate(layoutInflater, container, false)
         return binding.root
@@ -42,33 +43,30 @@ class ChallengeSummeryFragment : BaseFragment() {
         initView()
     }
 
-    private fun initView() = with(binding) {
+    private fun initView() =
+        with(binding) {
 
-        // Temporarily disabled remind feature from this screen.
-//        btnRemindNextChallenge.setOnClickListener {
-//            onRemindMeClick?.invoke()
-//        }
+            // Temporarily disabled remind feature from this screen.
+            //        btnRemindNextChallenge.setOnClickListener {
+            //            onRemindMeClick?.invoke()
+            //        }
 
-        challengeSummery.observe(viewLifecycleOwner) {
+            challengeSummery.observe(viewLifecycleOwner) {
+                txtChallengePrize.text =
+                    getString(
+                        R.string.challenge_announcement_winner_date_text,
+                        it.winnersAnnouncementDateTime.toPersianDateText(),
+                    )
 
-            txtChallengePrize.text = getString(
-                R.string.challenge_announcement_winner_date_text,
-                it.winnersAnnouncementDateTime.toPersianDateText()
-            )
+                it.winnersPageUrl?.let { url ->
+                    showWinnerButtonGroup.show()
+                    announcementWinnerDateGroup.hide()
+                    imgShapes.setMargins(
+                        topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
+                    )
 
-            it.winnersPageUrl?.let { url ->
-                showWinnerButtonGroup.show()
-                announcementWinnerDateGroup.hide()
-                imgShapes.setMargins(topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge))
-
-                btnShowWinner.setOnClickListener {
-                    onShowWinnerClick?.invoke(url)
+                    btnShowWinner.setOnClickListener { onShowWinnerClick?.invoke(url) }
                 }
-
             }
-
         }
-
-    }
-
 }

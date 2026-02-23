@@ -20,7 +20,6 @@ class ChallengeActivity : BaseActivity() {
     private lateinit var binding: ActivityChallengeBinding
     private val vm: ChallengeViewModel by viewModels()
 
-
     companion object {
 
         private const val CHALLENGE_ID_EXTRA = "challenge_id_extra"
@@ -28,23 +27,24 @@ class ChallengeActivity : BaseActivity() {
 
         fun showChallengeDetail(context: Context?, entityId: Long) {
             context?.let { ctx ->
-                val intent = Intent(ctx, ChallengeActivity::class.java).apply {
-                    putExtra(CHALLENGE_ID_EXTRA, entityId)
-                }
+                val intent =
+                    Intent(ctx, ChallengeActivity::class.java).apply {
+                        putExtra(CHALLENGE_ID_EXTRA, entityId)
+                    }
                 ctx.startActivity(intent)
             }
         }
 
         fun showChallengeDetail(context: Context?, challenge: ChallengeUiModel) {
             context?.let { ctx ->
-                val intent = Intent(ctx, ChallengeActivity::class.java).apply {
-                    putExtra(CHALLENGE_MODEL_EXTRA, challenge)
-                }
+                val intent =
+                    Intent(ctx, ChallengeActivity::class.java).apply {
+                        putExtra(CHALLENGE_MODEL_EXTRA, challenge)
+                    }
                 ctx.startActivity(intent)
             }
         }
     }
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,14 +56,11 @@ class ChallengeActivity : BaseActivity() {
         initView()
         initObserver()
 
-        onBackPressedDispatcher.addCallback(this) {
-            handleBackPressClick()
-        }
+        onBackPressedDispatcher.addCallback(this) { handleBackPressClick() }
     }
 
     private fun handleIntent() {
         intent.extras?.let { ext ->
-
             when {
                 ext.containsKey(CHALLENGE_ID_EXTRA) ->
                     vm.setChallengeId(ext.getLong(CHALLENGE_ID_EXTRA))
@@ -76,13 +73,8 @@ class ChallengeActivity : BaseActivity() {
         }
     }
 
-    private fun initView() = with(binding) {
-
-        toolBar.backButton.setOnClickListener {
-            handleBackPressClick()
-        }
-
-    }
+    private fun initView() =
+        with(binding) { toolBar.backButton.setOnClickListener { handleBackPressClick() } }
 
     private fun handleBackPressClick() {
         if (vm.isChallengeQuestionState()) {
@@ -95,28 +87,23 @@ class ChallengeActivity : BaseActivity() {
 
     private fun initObserver() {
 
-        vm.closeActivity.observe(this) {
-            finish()
-        }
+        vm.closeActivity.observe(this) { finish() }
 
-        vm.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        vm.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
-        vm.successEvent.observe(this) { successEvent ->
-            successEvent.showToast(this)
-        }
+        vm.successEvent.observe(this) { successEvent -> successEvent.showToast(this) }
 
-        vm.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        vm.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
         vm.currentState.observe(this) { state ->
             when (state) {
                 ChallengeViewModel.ChallengeState.CHALLENGE_DETAIL -> showChallengeDetailFragment()
-                ChallengeViewModel.ChallengeState.CHALLENGE_SUMMERY -> showChallengeSummeryFragment()
-                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CARD -> showChallengeCardQuestion()
-                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CLASSIC -> showChallengeClassicQuestion()
+                ChallengeViewModel.ChallengeState.CHALLENGE_SUMMERY ->
+                    showChallengeSummeryFragment()
+                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CARD ->
+                    showChallengeCardQuestion()
+                ChallengeViewModel.ChallengeState.CHALLENGE_QUESTIONS_CLASSIC ->
+                    showChallengeClassicQuestion()
             }
         }
 
@@ -130,18 +117,14 @@ class ChallengeActivity : BaseActivity() {
             }
         }
 
-        vm.loading.observe(this) { isLoading ->
-            binding.challengeLoading.changeState(isLoading)
-        }
+        vm.loading.observe(this) { isLoading -> binding.challengeLoading.changeState(isLoading) }
 
         vm.hasUnverifiedChild.observe(this) { hasUnverified ->
-            if (hasUnverified)
-                showUnverifiedDialog()
+            if (hasUnverified) showUnverifiedDialog()
         }
 
         vm.isChildLoginRequired.observe(this) { isChildLoginRequired ->
-            if (isChildLoginRequired)
-                showLoginWithChildRequiredDialog()
+            if (isChildLoginRequired) showLoginWithChildRequiredDialog()
         }
 
         vm.userLoggedOut.observe(this) { loggedOut ->
@@ -150,66 +133,66 @@ class ChallengeActivity : BaseActivity() {
             }
         }
 
-        vm.isChallengeExpired.observe(this) { hasEnded ->
-            if (hasEnded)
-                showEndChallengeDialog()
-        }
+        vm.isChallengeExpired.observe(this) { hasEnded -> if (hasEnded) showEndChallengeDialog() }
     }
 
     private fun showChallengeDetailFragment() {
         showFragment(
-            ChallengeDetailFragment().setValue(
-                challengeDetail = vm.challengeDetail,
-                hasUserParticipated = vm.hasUserParticipated,
-                onClick = {
-                    vm.clickOnEnterTheChallenge()
-                    vm.checkUserCanParticipateInChallenge()
-                }
-            )
+            ChallengeDetailFragment()
+                .setValue(
+                    challengeDetail = vm.challengeDetail,
+                    hasUserParticipated = vm.hasUserParticipated,
+                    onClick = {
+                        vm.clickOnEnterTheChallenge()
+                        vm.checkUserCanParticipateInChallenge()
+                    },
+                )
         )
     }
 
     private fun showChallengeSummeryFragment() {
         showFragment(
-            ChallengeSummeryFragment().setValue(
-                challengeSummery = vm.challengeDetail,
-                onShowWinnerClick = { link ->
-                    vm.clickOnChallengeViewWinner()
-                    openUrlInBrowser(link)
-                },
-                onRemindMeClick = {
-                    // vm.remindChallengeMe() // Temporarily disabled from Challenge summary UI.
-                }
-            )
+            ChallengeSummeryFragment()
+                .setValue(
+                    challengeSummery = vm.challengeDetail,
+                    onShowWinnerClick = { link ->
+                        vm.clickOnChallengeViewWinner()
+                        openUrlInBrowser(link)
+                    },
+                    onRemindMeClick = {
+                        // vm.remindChallengeMe() // Temporarily disabled from Challenge summary UI.
+                    },
+                )
         )
     }
 
     private fun showChallengeCardQuestion() {
         showFragment(
-            ChallengeCardQuestionsFragment().setValue(
-                challengeQuestionsList = vm.challengeQuestions,
-                singleChallengeQuestion = vm.singleChallengeQuestions,
-                firstQuestion = vm.isFirstQuestion,
-                lastQuestion = vm.isLastQuestion,
-                questionNum = vm.questionNum,
-                onNextQuestionClick = vm::handleNextQuestionClick,
-                onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },
-                onRegisterQuestionClick = {
-                    vm.handleNextQuestionClick(it)
-                    showSubmitAnswerDialog()
-                }
-            )
+            ChallengeCardQuestionsFragment()
+                .setValue(
+                    challengeQuestionsList = vm.challengeQuestions,
+                    singleChallengeQuestion = vm.singleChallengeQuestions,
+                    firstQuestion = vm.isFirstQuestion,
+                    lastQuestion = vm.isLastQuestion,
+                    questionNum = vm.questionNum,
+                    onNextQuestionClick = vm::handleNextQuestionClick,
+                    onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },
+                    onRegisterQuestionClick = {
+                        vm.handleNextQuestionClick(it)
+                        showSubmitAnswerDialog()
+                    },
+                )
         )
     }
 
     private fun showChallengeClassicQuestion() {
         showFragment(
-            ChallengeClassicQuestionsFragment().setValue(
-                challengeQuestionsList = vm.challengeQuestions,
-
-                onAddAnswer = vm::addAnswerToList,
-                onSubmitAnswerClick = ::showSubmitAnswerDialog
-            )
+            ChallengeClassicQuestionsFragment()
+                .setValue(
+                    challengeQuestionsList = vm.challengeQuestions,
+                    onAddAnswer = vm::addAnswerToList,
+                    onSubmitAnswerClick = ::showSubmitAnswerDialog,
+                )
         )
     }
 
@@ -219,10 +202,8 @@ class ChallengeActivity : BaseActivity() {
             message = getString(R.string.challenge_submit_answer_dialog_text),
             positiveButtonTextRes = R.string.challenge_submit_answer_positive_button_text,
             negativeButtonTextRes = R.string.challenge_negative_button_text,
-            onPositive = {
-                vm.registerAnswer()
-            },
-            onNegative = {}
+            onPositive = { vm.registerAnswer() },
+            onNegative = {},
         )
     }
 
@@ -232,10 +213,8 @@ class ChallengeActivity : BaseActivity() {
             message = getString(R.string.challenge_back_to_last_state_dialog_text),
             positiveButtonTextRes = R.string.challenge_back_to_last_state_positive_button_text,
             negativeButtonTextRes = R.string.challenge_negative_button_text,
-            onPositive = {
-                vm.backToTheLastState()
-            },
-            onNegative = {}
+            onPositive = { vm.backToTheLastState() },
+            onNegative = {},
         )
     }
 
@@ -244,9 +223,7 @@ class ChallengeActivity : BaseActivity() {
             context = this@ChallengeActivity,
             message = getString(R.string.challenge_has_unverified_dialog_text),
             positiveButtonTextRes = R.string.challenge_has_unverified_button_text,
-            onPositive = {
-                openUrlInBrowser("https://zypod.ir/")
-            }
+            onPositive = { openUrlInBrowser("https://zypod.ir/") },
         )
     }
 
@@ -255,7 +232,7 @@ class ChallengeActivity : BaseActivity() {
             this,
             getString(R.string.activity_main_must_logout_authorized_children),
             onLogoutClicked = {},
-            onDismiss = vm::logout
+            onDismiss = vm::logout,
         )
     }
 
@@ -263,12 +240,8 @@ class ChallengeActivity : BaseActivity() {
         DialogManager.showInformationDialog(
             context = this@ChallengeActivity,
             message = getString(R.string.challenge_has_ended_text),
-            onPositive = {
-                finish()
-            },
-            onDismiss = {
-                finish()
-            }
+            onPositive = { finish() },
+            onDismiss = { finish() },
         )
     }
 
@@ -277,14 +250,11 @@ class ChallengeActivity : BaseActivity() {
             context = this@ChallengeActivity,
             message = getString(R.string.challenge_need_login_dialog_text),
             positiveButtonTextRes = R.string.challenge_need_login_button_text,
-            onPositive = {
-                showLoginActivity(false)
-            }
+            onPositive = { showLoginActivity(false) },
         )
     }
 
     private fun showFragment(fragment: BaseFragment) {
         showFragment(fragment, R.id.challengeContainer, false)
     }
-
 }
