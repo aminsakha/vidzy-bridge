@@ -4,17 +4,17 @@ import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.util.Cacher
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthLocalDataSource @Inject constructor(
+class AuthLocalDataSource
+@Inject
+constructor(
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
     private val vidzyPreferences: VidzyPreferences,
-    private val cacher: Cacher,
 ) {
 
     fun userNotLoggedIn(): Boolean = vidzyPreferences.userNotLoggedIn()
@@ -53,7 +53,7 @@ class AuthLocalDataSource @Inject constructor(
     }
 
     suspend fun saveUserInDatabase(userEntity: UserEntity) {
-        //first remove old user data then save new user
+        // first remove old user data then save new user
         userDAO.removeTable()
         userDAO.saveUser(userEntity)
     }
@@ -67,7 +67,6 @@ class AuthLocalDataSource @Inject constructor(
         userDAO.removeTable()
         favDAO.removeAll()
         vidzyPreferences.clearAll()
-        cacher.clearDiskCache()
     }
 
     fun getToken() = vidzyPreferences.userToken
@@ -81,5 +80,4 @@ class AuthLocalDataSource @Inject constructor(
     fun setRefreshToken(refreshToken: String) {
         vidzyPreferences.refreshToken = refreshToken
     }
-
 }
