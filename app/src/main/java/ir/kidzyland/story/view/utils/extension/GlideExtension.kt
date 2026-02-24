@@ -1,8 +1,7 @@
 package ir.kidzyland.story.view.utils.extension
 
 import android.graphics.drawable.Drawable
-import android.os.Handler
-import android.os.Looper
+import androidx.lifecycle.LifecycleCoroutineScope
 import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.MultiTransformation
@@ -12,6 +11,8 @@ import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 fun RequestBuilder<Drawable>.topRounded(radiusInPixel: Int): RequestBuilder<Drawable> {
     val radius = radiusInPixel.toFloat()
@@ -25,7 +26,8 @@ fun RequestBuilder<Drawable>.rounded(radiusInPixel: Int): RequestBuilder<Drawabl
 }
 
 fun RequestBuilder<Drawable>.retryOnFailed(
-    delayMillis: Long = 1000L,
+    scope: LifecycleCoroutineScope?,
+    delayMillis: Long = 1_000L,
     maxRetries: Int = 3,
     load: () -> Unit,
 ): RequestBuilder<Drawable> {
@@ -40,7 +42,10 @@ fun RequestBuilder<Drawable>.retryOnFailed(
                     isFirstResource: Boolean,
                 ): Boolean {
                     if (retryCount++ < maxRetries) {
-                        Handler(Looper.getMainLooper()).postDelayed({ load() }, delayMillis)
+                        scope?.launch {
+                            delay(delayMillis)
+                            load()
+                        }
                     }
                     return true
                 }

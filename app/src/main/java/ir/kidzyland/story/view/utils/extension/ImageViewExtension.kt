@@ -13,6 +13,8 @@ import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.core.animation.addListener
 import androidx.core.graphics.drawable.toDrawable
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
@@ -20,9 +22,9 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 // Function to smoothly change the image resource with animation
 fun ImageView.animateImageChange(newImageRes: Int, duration: Long = 1000) {
@@ -95,9 +97,9 @@ fun ImageView.loadImageWithRetry(
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
 ) {
     if (imageUrl.isNullOrBlank()) return
-
+    val scope = findViewTreeLifecycleOwner()?.lifecycleScope
     createGlideBuilder(imageUrl, placeholder)
-        .retryOnFailed { loadImageWithRetry(imageUrl, placeholder) }
+        .retryOnFailed(scope = scope) { loadImageWithRetry(imageUrl, placeholder) }
         .into(this)
 }
 
@@ -115,11 +117,13 @@ fun ImageView.loadRoundedImageWithRetry(
     @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
 ) {
     if (imageUrl.isNullOrBlank()) return
-
+    val scope = findViewTreeLifecycleOwner()?.lifecycleScope
     createGlideBuilder(imageUrl, placeholder)
-        .retryOnFailed { loadRoundedImageWithRetry(imageUrl, cornerInPixel, placeholder) }
+        .retryOnFailed(scope = scope) {
+            loadRoundedImageWithRetry(imageUrl, cornerInPixel, placeholder)
+        }
         .rounded(cornerInPixel)
-        .into(this)
+        .into(this@loadRoundedImageWithRetry)
 }
 
 fun ImageView.loadTopRoundedImage(
@@ -137,9 +141,7 @@ fun ImageView.loadTopRoundedImage(
         .into(this)
 }
 
-fun ImageView.loadAvatarImage(
-    imageUrl: String?
-) {
+fun ImageView.loadAvatarImage(imageUrl: String?) {
     loadCircleImage(imageUrl = imageUrl, placeholder = R.drawable.ic_placeholder_avatar)
 }
 
