@@ -6,17 +6,29 @@ import ir.vidzy.domain.model.Video
 data class VideoItemDto(
     override val postId: Long,
     override val entityId: Long,
+    val numOfLikes: Int,
+    val numOfDisLikes: Int,
+    val numOfShare: Int?,
+    val numOfFavorites: Int,
+    val numOfComments: Int,
+    val homatTemplateCode: String,
     override val cmsProductTypeUniqueId: String,
+    val cmsProductTypeName: String,
     override val name: String,
     override val description: String?,
-    override val price: Int,
     override val imageHash: String?,
-    val userPostInfo: UserPostInfoDto?,
     val videoHash: String?,
+    override val price: Int,
+    val tags: List<String>,
     val ageRange: Int,
-    val publishYear: Long,
-    val order: Long,
-    val duration: Int?
+    val order: Long?,
+    val publishYear: Long?,
+    val duration: Int?,
+    val enablingAds: Boolean?,
+    val teaserVideoHash: String,
+    val englishTitle: String,
+    val desktopCoverHash: String,
+    val mobileCoverHash: String,
 ) : ProductItemDto()
 
 internal fun VideoItemDto.toDomain(): Video {
@@ -33,7 +45,7 @@ internal fun VideoItemDto.toDomain(): Video {
         name = name,
         description = description,
         thumbnail = imageHash,
-        isFaved = userPostInfo?.favorite ?: kotlin.run { false },
+        isFaved = false,
         videoHash = videoHash,
         ageRange = ageRange,
         duration = duration

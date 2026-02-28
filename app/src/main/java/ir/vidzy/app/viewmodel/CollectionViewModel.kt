@@ -10,6 +10,7 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -18,7 +19,7 @@ import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.general.IsUserAllowedToRateUseCase
 import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
-import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.serial.GetAllSerialsUseCase
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -27,7 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CollectionViewModel @Inject constructor(
     private val getAllSerialsUseCase: GetAllSerialsUseCase,
-    private val searchVideoUseCase: SearchVideoUseCase,
+    private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
     private val eventManager: EventManager,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
@@ -50,6 +51,8 @@ class CollectionViewModel @Inject constructor(
     private var searchKeyword: String = ""
     private var pageNumSearch = 1
     private var hasMoreSearchedVideos = true
+    private var isSearchRequestInFlight = false
+    private var isFirstSearchPageRendered = false
 
     enum class SearchButtonMode {
         SEARCH_READY,
@@ -159,7 +162,23 @@ class CollectionViewModel @Inject constructor(
             }
         }
 
-        searchSerials(keyword)
+        resetSearchPaging(keyword)
+        searchSerials(searchKeyword)
+    }
+
+    fun loadMoreSearchedVideos() {
+        if (!canTriggerSearchLoadMore()) return
+        searchSerials(searchKeyword)
+    }
+
+    fun canTriggerSearchLoadMore(): Boolean {
+        if (pageState.value != PageState.SEARCHED) return false
+        if (searchKeyword.isBlank()) return false
+        if (!hasMoreSearchedVideos) return false
+        if (isLoading()) return false
+        if (isSearchRequestInFlight) return false
+        if (!isFirstSearchPageRendered) return false
+        return true
     }
 
     private fun searchSerials(keyword: String) {
@@ -169,41 +188,72 @@ class CollectionViewModel @Inject constructor(
         if (!hasMoreSearchedVideos)
             return
 
+        if (isLoading())
+            return
+
+        isSearchRequestInFlight = true
         startLoading()
         viewModelScope.launch {
-            when (val response =
-                searchVideoUseCase(
-                    page = pageNumSearch,
-                    searchText = keyword,
-                    type = SearchType.Serial
-                )
-                    .also {
-                        stopLoading()
-                        searchButtonMode.value = SearchButtonMode.CLEAR_READY
-                    }) {
-                is Result.Success -> {
-                    if (response.data.isNullOrEmpty()) {
-                        hasMoreSearchedVideos = false
-                        updatedSearchedSerials.value = arrayListOf()
-                    } else {
-                        val result = response.data.map { it.toPresentation() }
-                        updatedSearchedSerials.value = result.toMutableList()
-                    }
-                }
-
-                is Result.Error -> {
-                    when (response.error) {
-                        is Error.NotFound -> {
-                            // show noData
-                            updatedSearchedSerials.value = arrayListOf()
-
+            try {
+                when (val response =
+                    searchVideoPagingUseCase(
+                        pageSize = 50,
+                        name = keyword,
+                        searchType = SearchType.Serial,
+                        stopAfterFirstPage = true,
+                        initialPage = pageNumSearch
+                    ).firstPageResult()
+                        .also {
+                            stopLoading()
+                            searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                        }) {
+                    is Result.Success -> {
+                        if (response.data.isNullOrEmpty()) {
+                            hasMoreSearchedVideos = false
+                            if (pageNumSearch == 1) {
+                                isFirstSearchPageRendered = true
+                            }
+                            if (pageNumSearch == 1) {
+                                updatedSearchedSerials.value = arrayListOf()
+                            }
+                        } else {
+                            val result = response.data.map { it.toPresentation() }
+                            if (pageNumSearch == 1) {
+                                isFirstSearchPageRendered = true
+                            }
+                            updatedSearchedSerials.value = result.toMutableList()
+                            pageNumSearch += 1
                         }
+                    }
 
-                        else -> handleError(response.error)
+                    is Result.Error -> {
+                        when (response.error) {
+                            is Error.NotFound -> {
+                                hasMoreSearchedVideos = false
+                                if (pageNumSearch == 1) {
+                                    isFirstSearchPageRendered = true
+                                }
+                                if (pageNumSearch == 1) {
+                                    updatedSearchedSerials.value = arrayListOf()
+                                }
+                            }
+
+                            else -> handleError(response.error)
+                        }
                     }
                 }
+            } finally {
+                isSearchRequestInFlight = false
             }
         }
+    }
+
+    private fun resetSearchPaging(keyword: String) {
+        searchKeyword = keyword
+        pageNumSearch = 1
+        hasMoreSearchedVideos = true
+        isSearchRequestInFlight = false
+        isFirstSearchPageRendered = false
     }
 
     /**

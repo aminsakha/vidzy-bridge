@@ -11,6 +11,7 @@ import ir.vidzy.app.model.HomeGroupUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toHome
 import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -19,7 +20,7 @@ import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
-import ir.vidzy.domain.usecase.search.SearchVideoUseCase
+import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
 import kotlinx.coroutines.async
@@ -29,7 +30,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getHomeDataUseCase: GetHomeDataUseCase,
-    private val searchVideoUseCase: SearchVideoUseCase,
+    private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
     private val eventManager: EventManager,
@@ -202,7 +203,14 @@ class HomeViewModel @Inject constructor(
             }
         }
 
-        searchVideo(keyword)
+        resetSearchPaging(keyword)
+        searchVideo(searchKeyword)
+    }
+
+    fun loadMoreSearchedVideos() {
+        if (pageState.value != PageState.SEARCHED) return
+        if (searchKeyword.isBlank()) return
+        searchVideo(searchKeyword)
     }
 
     private fun searchVideo(keyword: String) {
@@ -217,11 +225,13 @@ class HomeViewModel @Inject constructor(
         startLoading()
         viewModelScope.launch {
             when (val response =
-                searchVideoUseCase(
-                    page = pageNumSearch,
-                    searchText = keyword,
-                    type = SearchType.Home
-                )
+                searchVideoPagingUseCase(
+                    pageSize = 50,
+                    name = keyword,
+                    searchType = SearchType.Home,
+                    stopAfterFirstPage = true,
+                    initialPage = pageNumSearch
+                ).firstPageResult()
                     .also {
                         stopLoading()
                         searchButtonMode.value = SearchButtonMode.CLEAR_READY
@@ -229,20 +239,26 @@ class HomeViewModel @Inject constructor(
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreSearchedVideos = false
-                        updatedSearchedVideos.value = arrayListOf()
+                        if (pageNumSearch == 1) {
+                            updatedSearchedVideos.value = arrayListOf()
+                        }
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        searchedFilms.value?.addAll(result)
+                        val allItems = searchedFilms.value ?: arrayListOf()
+                        allItems.addAll(result)
+                        searchedFilms.value = allItems
                         updatedSearchedVideos.value = result.toMutableList()
+                        pageNumSearch += 1
                     }
                 }
 
                 is Result.Error -> {
                     when (response.error) {
                         is Error.NotFound -> {
-                            // show noData
-                            updatedSearchedVideos.value = arrayListOf()
-
+                            hasMoreSearchedVideos = false
+                            if (pageNumSearch == 1) {
+                                updatedSearchedVideos.value = arrayListOf()
+                            }
                         }
 
                         else -> handleError(response.error)
@@ -250,6 +266,13 @@ class HomeViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun resetSearchPaging(keyword: String) {
+        searchKeyword = keyword
+        pageNumSearch = 1
+        hasMoreSearchedVideos = true
+        searchedFilms.value = arrayListOf()
     }
 
 

@@ -56,6 +56,8 @@ class CollectionActivity : BaseActivity() {
 
     private var collectionAdapter: CollectionListAdapter? = null
     private var searchedAdapter: CollectionListAdapter? = null
+    private lateinit var pagingScrollListener: EndlessRecyclerViewScrollListener
+    private var hasUserScrolledInSearchMode: Boolean = false
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -123,13 +125,31 @@ class CollectionActivity : BaseActivity() {
 
         binding.collectionList.adapter = collectionAdapter
 
-        binding.collectionList.addOnScrollListener(object :
-            EndlessRecyclerViewScrollListener(layoutManager) {
-            override fun onLoadMore() {
-                if (viewModel.pageState.value == CollectionViewModel.PageState.SERIALS)
-                    viewModel.getAllSerials()
+        pagingScrollListener = object : EndlessRecyclerViewScrollListener(layoutManager) {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                    viewModel.sendCollectionScreenEndListEvent()
+                }
+                if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED && dy > 0) {
+                    hasUserScrolledInSearchMode = true
+                }
             }
-        })
+
+            override fun onLoadMore() {
+                when (viewModel.pageState.value) {
+                    CollectionViewModel.PageState.SERIALS -> viewModel.getAllSerials()
+                    CollectionViewModel.PageState.SEARCHED -> {
+                        if (hasUserScrolledInSearchMode && viewModel.canTriggerSearchLoadMore()) {
+                            viewModel.loadMoreSearchedVideos()
+                        }
+                    }
+
+                    else -> Unit
+                }
+            }
+        }
+        binding.collectionList.addOnScrollListener(pagingScrollListener)
 
         binding.btnBack.setVidzyClickListener {
             onBackPressed()
@@ -154,6 +174,8 @@ class CollectionActivity : BaseActivity() {
                         binding.searchBox.searchVideoEditText.text?.clear()
                         binding.collectionList.adapter = collectionAdapter
                         binding.collectionList.show()
+                        pagingScrollListener.resetState()
+                        hasUserScrolledInSearchMode = false
                         viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
 
@@ -195,6 +217,8 @@ class CollectionActivity : BaseActivity() {
             binding.collectionList.adapter = collectionAdapter
             binding.collectionList.layoutManager = RtlGridLayoutManager(this, rowCount)
             binding.collectionList.show()
+            pagingScrollListener.resetState()
+            hasUserScrolledInSearchMode = false
             viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
             viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
         }
@@ -211,6 +235,8 @@ class CollectionActivity : BaseActivity() {
             override fun afterTextChanged(s: Editable?) {
                 if (!s.isNullOrEmpty()) {
                     if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED) {
+                        pagingScrollListener.resetState()
+                        hasUserScrolledInSearchMode = false
                         viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
                         viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
                     }
@@ -236,20 +262,6 @@ class CollectionActivity : BaseActivity() {
                 }
             }
         }
-
-
-
-        binding.collectionList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-
-                if (!recyclerView.canScrollVertically(1) && dy > 0) {
-                    //send event to firebase
-                    viewModel.sendCollectionScreenEndListEvent()
-                }
-            }
-        })
     }
 
     private fun initObservers() {
@@ -345,6 +357,8 @@ class CollectionActivity : BaseActivity() {
     private fun searchForTheWord(searchType: String = "keyboard") {
         binding.searchBox.searchVideoEditText.text.toString().let { word ->
             searchedAdapter?.clear()
+            pagingScrollListener.resetState()
+            hasUserScrolledInSearchMode = false
             closeSoftKey()
             viewModel.searchTheWord(word, searchType)
         }
@@ -367,6 +381,8 @@ class CollectionActivity : BaseActivity() {
             res?.get(0).toString()
             res?.get(0)?.let {
                 binding.searchBox.searchVideoEditText.setText(it)
+                pagingScrollListener.resetState()
+                hasUserScrolledInSearchMode = false
                 viewModel.searchTheWord(it, "voice")
             }
         }

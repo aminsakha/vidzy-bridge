@@ -7,6 +7,7 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
+import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
@@ -64,7 +65,10 @@ class SearchViewModel @Inject constructor(
 
     private fun searchVideo(keyword: String) {
         viewModelScope.launch {
-            searchVideoPagingUseCase(name = keyword)
+            searchVideoPagingUseCase(
+                name = keyword,
+                searchType = SearchType.Home
+            )
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     setState {
