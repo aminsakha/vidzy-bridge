@@ -9,20 +9,21 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
 import ir.kidzyland.story.model.CategoryUiModel
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForList
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.loadRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
 class GridCategoriesAdapter(
     objects: MutableList<CategoryUiModel>,
     val onClick: (CategoryUiModel) -> Unit,
-) :
-    BaseRecyclerAdapter<CategoryUiModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
+) : BaseRecyclerAdapter<CategoryUiModel, GridCategoriesAdapter.CategoryViewHolder>(objects) {
 
     companion object {
         const val PAYLOAD_NIGHT_MODE = "payload_night_mode"
     }
 
     private lateinit var inflater: LayoutInflater
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryViewHolder {
         if (!::inflater.isInitialized) {
             inflater = LayoutInflater.from(parent.context)
@@ -38,7 +39,7 @@ class GridCategoriesAdapter(
     override fun onBindViewHolder(
         holder: CategoryViewHolder,
         position: Int,
-        payloads: MutableList<Any>
+        payloads: MutableList<Any>,
     ) {
         if (payloads.isEmpty()) {
             super.onBindViewHolder(holder, position, payloads)
@@ -50,7 +51,7 @@ class GridCategoriesAdapter(
             holder.binding.storyCategoryName.setTextColor(
                 ContextCompat.getColor(
                     holder.binding.storyCategoryName.context,
-                    if (item.nightMode) R.color.white else R.color.secondaryText
+                    if (item.nightMode) R.color.white else R.color.secondaryText,
                 )
             )
         }
@@ -60,24 +61,20 @@ class GridCategoriesAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(categoryUiModel: CategoryUiModel) {
             binding.apply {
-                storyCategoryImage.loadImageWithRoundedCornersLargeForList(
-                    categoryUiModel.iconSquare,
-                    binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
-                    placeholder = R.drawable.ic_all_stories_round_corner
+                storyCategoryImage.loadRoundedImage(
+                    imageUrl = createImageUrlFromHash(imageHash = categoryUiModel.iconSquare),
+                    cornerInPixel =
+                        binding.root.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
+                    placeholder = R.drawable.ic_all_stories_round_corner,
                 )
                 storyCategoryName.text = categoryUiModel.name
                 storyCategoryName.isSelected = true
-                root.setStoryClickListener {
-                    onClick(categoryUiModel)
-                }
+                root.setStoryClickListener { onClick(categoryUiModel) }
 
                 storyCategoryName.setTextColor(
                     ContextCompat.getColor(
                         storyCategoryName.context,
-                        if (categoryUiModel.nightMode)
-                            R.color.white
-                        else
-                            R.color.secondaryText
+                        if (categoryUiModel.nightMode) R.color.white else R.color.secondaryText,
                     )
                 )
             }

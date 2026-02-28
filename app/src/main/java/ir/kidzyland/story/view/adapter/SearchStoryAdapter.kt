@@ -9,20 +9,19 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSearchStoryBinding
 import ir.kidzyland.story.model.story.SearchedStoryStateModel
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.view.utils.extension.loadImageWithRoundedCornersLargeForSearch
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.loadTopRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 
-class SearchStoryAdapter(
-    recyclerView: RecyclerView,
-    val onClick: (StoryUiModel) -> Unit
-) : BasePagingAdapter<SearchedStoryStateModel, SearchStoryAdapter.SearchStoryViewHolder>(
-    BaseDiffCallback(
-        { oldItem, newItem -> oldItem.second.entityId == newItem.second.entityId },
-        { oldItem, newItem -> oldItem == newItem }
-    ),
-    recyclerView,
-    R.layout.row_search_story
-) {
+class SearchStoryAdapter(recyclerView: RecyclerView, val onClick: (StoryUiModel) -> Unit) :
+    BasePagingAdapter<SearchedStoryStateModel, SearchStoryAdapter.SearchStoryViewHolder>(
+        BaseDiffCallback(
+            { oldItem, newItem -> oldItem.second.entityId == newItem.second.entityId },
+            { oldItem, newItem -> oldItem == newItem },
+        ),
+        recyclerView,
+        R.layout.row_search_story,
+    ) {
 
     inner class SearchStoryViewHolder(private val binding: RowSearchStoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -32,13 +31,14 @@ class SearchStoryAdapter(
             val story = storyStateModel?.second ?: return
             binding.story = story
             binding.executePendingBindings()
-            binding.storyImage.loadImageWithRoundedCornersLargeForSearch(
-                story.previewImage,
-                binding.root.context.resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal)
+            binding.storyImage.loadTopRoundedImage(
+                imageUrl = createImageUrlFromHash(imageHash = story.previewImage),
+                cornerInPixel =
+                    binding.root.context.resources.getDimensionPixelSize(
+                        R.dimen.corner_radius_xNormal
+                    ),
             )
-            binding.root.setStoryClickListener {
-                onClick(story)
-            }
+            binding.root.setStoryClickListener { onClick(story) }
         }
     }
 
@@ -50,6 +50,4 @@ class SearchStoryAdapter(
     override fun onBindViewHolder(holder: SearchStoryViewHolder, position: Int) {
         holder.bind(position)
     }
-
-
 }

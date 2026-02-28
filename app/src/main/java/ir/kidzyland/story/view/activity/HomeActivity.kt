@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
@@ -29,6 +28,7 @@ import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.AppLog
@@ -48,7 +48,8 @@ import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
-import ir.kidzyland.story.view.utils.extension.loadAvatar
+import ir.kidzyland.story.view.utils.extension.loadAvatarImage
+import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -59,12 +60,10 @@ import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
 import kotlinx.coroutines.launch
 
-
 @AndroidEntryPoint
 class HomeActivity : BaseActivity() {
 
     override fun activityName(): String = "HomeActivity"
-
 
     companion object {
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
@@ -79,10 +78,9 @@ class HomeActivity : BaseActivity() {
 
     private fun maybeShowDeveloperToolsNotification() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val hasPermission = ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
+            val hasPermission =
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                        PackageManager.PERMISSION_GRANTED
 
             if (hasPermission) {
                 DeveloperToolsNotifier.show(this)
@@ -94,14 +92,12 @@ class HomeActivity : BaseActivity() {
         }
     }
 
-
     private lateinit var binding: ActivityHomeBinding
     private var backedOnce = false
 
     private val viewModel: HomeViewModel by viewModels()
 
     private var filteredCategories: MutableList<CategoryUiModel> = mutableListOf()
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,34 +110,30 @@ class HomeActivity : BaseActivity() {
         initObservers()
         viewModel.checkForUpdate()
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                handleBackPressed()
-            }
-        })
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPressed()
+                }
+            },
+        )
 
         if (BuildConfig.DEBUG) {
             maybeShowDeveloperToolsNotification()
         }
-
-
     }
 
     private fun handleIntentData(intent: Intent?) {
 
         intent?.let { intent ->
-
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
-                if (this)
-                    viewModel.mustCheckAuthorizedChildren()
+                if (this) viewModel.mustCheckAuthorizedChildren()
             }
-
         }
 
         // check for payment or deep link data
-        intent?.data?.apply {
-            handleDeepLink(this)
-        }
+        intent?.data?.apply { handleDeepLink(this) }
     }
 
     private fun handleDeepLink(dataUri: Uri) {
@@ -162,33 +154,28 @@ class HomeActivity : BaseActivity() {
                             StoryDetailsActivity.showStory(
                                 this,
                                 productId.toLong(),
-                                storyStationType = EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK
+                                storyStationType =
+                                    EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK,
                             )
                         } catch (e: NumberFormatException) {
-
                         }
                     }
                 }
             }
 
             dataUri.toString().contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                if (viewModel.isLoggedIn())
-                    ProfileActivity.showProfile(this)
+                if (viewModel.isLoggedIn()) ProfileActivity.showProfile(this)
                 else
                     showLoginActivity(
                         true,
-                        notLoginText = getString(R.string.error_not_login_profile)
+                        notLoginText = getString(R.string.error_not_login_profile),
                     )
             }
 
             dataUri.toString().contains(ACTION_OPEN_CATEGORY, ignoreCase = true) -> {
                 viewModel.makeTagTreeModelFromUri(uri = dataUri.toString())?.let {
-                    StoryListActivity.showList(
-                        context = this@HomeActivity,
-                        category = it
-                    )
+                    StoryListActivity.showList(context = this@HomeActivity, category = it)
                 }
-
             }
 
             dataUri.toString().contains(ACTION_FAV_LIST, ignoreCase = true) -> {
@@ -202,7 +189,6 @@ class HomeActivity : BaseActivity() {
             else -> {}
         }
     }
-
 
     override fun onStart() {
         viewModel.playMainIntroSong(this)
@@ -219,63 +205,53 @@ class HomeActivity : BaseActivity() {
         viewModel.updateNightMode()
     }
 
+    private fun initView() =
+        with(binding) {
+            binding.slider.setSlidePadding(0)
+            binding.slider.setOnPageChanged {}
 
-    private fun initView() = with(binding) {
-        binding.slider.setSlidePadding(0)
-        binding.slider.setOnPageChanged {
+            binding.slider.setItemClickListener { _, _, index, _ -> handleSliderAction(index) }
 
+            playMute.setStoryClickListener { viewModel.toggleMainIntro() }
+
+            btnSearch.setStoryClickListener {
+                viewModel.sendSearchFromHomePageEvent()
+                SearchActivity.showSearch(this@HomeActivity)
+            }
+
+            btnChallenge.setStoryClickListener {
+                ChallengeActivity.showChallenge(this@HomeActivity)
+            }
+
+            btnProfileParent.setStoryClickListener { onProfileClickHandler() }
+
+            userAvatarParent.setStoryClickListener { onProfileClickHandler() }
+
+            // category list
+            val rowCount = getCatGridSize()
+            val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
+            categoryList.layoutManager = layoutManager
+            categoryList.itemAnimator = DefaultItemAnimator()
+            categoryList.setHasFixedSize(true)
+
+            categoryList.adapter =
+                GridCategoriesAdapter(
+                    arrayListOf(),
+                    onClick = { category ->
+                        StoryListActivity.showList(this@HomeActivity, category)
+                        category.name?.let { viewModel.sendSelectCategoryEvent(category.name) }
+                    },
+                )
+
+            setUpNightModeButton(viewModel.getNightModeState())
         }
-
-        binding.slider.setItemClickListener { _, _, index, _ ->
-            handleSliderAction(index)
-        }
-
-        playMute.setStoryClickListener {
-            viewModel.toggleMainIntro()
-        }
-
-        btnSearch.setStoryClickListener {
-            viewModel.sendSearchFromHomePageEvent()
-            SearchActivity.showSearch(this@HomeActivity)
-        }
-
-        btnChallenge.setStoryClickListener {
-            ChallengeActivity.showChallenge(this@HomeActivity)
-        }
-
-        btnProfileParent.setStoryClickListener {
-            onProfileClickHandler()
-        }
-
-        userAvatarParent.setStoryClickListener {
-            onProfileClickHandler()
-        }
-
-        // category list
-        val rowCount = getCatGridSize()
-        val layoutManager = RtlGridLayoutManager(this@HomeActivity, rowCount)
-        categoryList.layoutManager = layoutManager
-        categoryList.itemAnimator = DefaultItemAnimator()
-        categoryList.setHasFixedSize(true)
-
-        categoryList.adapter =
-            GridCategoriesAdapter(arrayListOf(), onClick = { category ->
-                StoryListActivity.showList(this@HomeActivity, category)
-                category.name?.let {
-                    viewModel.sendSelectCategoryEvent(category.name)
-                }
-            })
-
-        setUpNightModeButton(viewModel.getNightModeState())
-    }
 
     private fun onProfileClickHandler() {
-        if (viewModel.isUserLoggedIn())
-            ProfileActivity.showProfile(this@HomeActivity)
+        if (viewModel.isUserLoggedIn()) ProfileActivity.showProfile(this@HomeActivity)
         else
             showLoginActivity(
                 showToast = false,
-                notLoginText = getString(R.string.error_not_login_profile)
+                notLoginText = getString(R.string.error_not_login_profile),
             )
     }
 
@@ -286,9 +262,9 @@ class HomeActivity : BaseActivity() {
             } else {
                 binding.slider.show()
                 binding.slider.removeAllViews()
-                binding.slider.addSlides(sliders.map { bannerModel ->
-                    Slide(createImageUrlFromHash(bannerModel.image))
-                })
+                binding.slider.addSlides(
+                    sliders.map { bannerModel -> Slide(createImageUrlFromHash(bannerModel.image)) }
+                )
                 binding.slider.setAutoSlide(true)
 
                 binding.slider.unFade()
@@ -298,19 +274,12 @@ class HomeActivity : BaseActivity() {
         viewModel.loading.observe(this) { isLoading ->
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            if (isLoading)
-                showLoadingDialog()
-            else
-                hideLoadingDialog()
+            if (isLoading) showLoadingDialog() else hideLoadingDialog()
         }
 
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        viewModel.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
         viewModel.homeDataEmptyStateCause.observe(this) { state ->
             if (!viewModel.isCategoriesLoaded())
@@ -320,8 +289,7 @@ class HomeActivity : BaseActivity() {
                     EmptyStateCauseUiModel.None -> hideNoData()
                     else -> showServerError()
                 }
-            else
-                hideNoData()
+            else hideNoData()
         }
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
@@ -330,14 +298,10 @@ class HomeActivity : BaseActivity() {
             }
         }
 
-        viewModel.needForceLogout.observe(this) {
-            if (it)
-                showMustLogoutDialog()
-        }
-
+        viewModel.needForceLogout.observe(this) { if (it) showMustLogoutDialog() }
 
         viewModel.profileUpdated.observe(this) { user ->
-            binding.userAvatar.loadAvatar(user.avatar)
+            binding.userAvatar.loadAvatarImage(imageUrl = user.avatar)
             if (viewModel.isUserLoggedIn()) {
                 binding.btnProfileParent.hide()
                 binding.userAvatarParent.show()
@@ -358,24 +322,19 @@ class HomeActivity : BaseActivity() {
                     onPositive = {
                         openAppPageInMarket(
                             directLink = updateModel.link,
-                            podBoxLink = updateModel.podBoxLink
+                            podBoxLink = updateModel.podBoxLink,
                         )
                     },
-                    onDismiss = {
-                        if (updateModel.isForceUpdate)
-                            finish()
-                    },
+                    onDismiss = { if (updateModel.isForceUpdate) finish() },
                     !updateModel.isForceUpdate,
-                    viewModel.isNightMode()
+                    viewModel.isNightMode(),
                 )
             } else {
                 checkVPN()
             }
         }
 
-        viewModel.isMute.observe(this) { isMute ->
-            changeStateOfBgSongImage(isMute)
-        }
+        viewModel.isMute.observe(this) { isMute -> changeStateOfBgSongImage(isMute) }
 
         viewModel.isNightMode.observe(this) { nightMode ->
             if (nightMode) {
@@ -402,22 +361,20 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun handleSliderAction(index: Int) {
-        val banner = viewModel.getSelectedSlider(index)
-            ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
+        val banner =
+            viewModel.getSelectedSlider(index)
+                ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
 
-        val link = banner.link?.trim()
-            ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
+        val link =
+            banner.link?.trim()
+                ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
 
-        if (link.isBlank())
-            return AppLog.e("HomeActivity -> Blank banner link for index: $index")
+        if (link.isBlank()) return AppLog.e("HomeActivity -> Blank banner link for index: $index")
 
         viewModel.sendBannerClickedEvent(link)
 
         if (link.startsWith("http", ignoreCase = true)) {
-            if (banner.openWithWebView)
-                WebViewActivity.show(this, link)
-            else
-                openUrlInBrowser(link)
+            if (banner.openWithWebView) WebViewActivity.show(this, link) else openUrlInBrowser(link)
             return
         }
 
@@ -466,13 +423,12 @@ class HomeActivity : BaseActivity() {
                     context = this@HomeActivity,
                     messageRes = messageRes,
                     iconRes = toastIcon,
-                    duration = Toast.LENGTH_SHORT
+                    duration = Toast.LENGTH_SHORT,
                 )
                 setUpNightModeButton(nextMode.name)
             }
         }
     }
-
 
     private fun updateListNightMode() {
         // apply nightMode on every categories to change title color
@@ -481,40 +437,34 @@ class HomeActivity : BaseActivity() {
             binding.categoryList.adapter?.notifyItemRangeChanged(
                 0,
                 filteredCategories.size,
-                GridCategoriesAdapter.PAYLOAD_NIGHT_MODE
+                GridCategoriesAdapter.PAYLOAD_NIGHT_MODE,
             )
         }
     }
 
     private fun organizeCategoriesAndAddToAdapter(categories: List<CategoryUiModel>?) {
         if (!categories.isNullOrEmpty()) {
-            //remove news
+            // remove news
             filteredCategories = categories.toMutableList()
 
             filteredCategories.forEach { it.nightMode = viewModel.isNightMode() }
             binding.categoryList.adapter?.let {
-                (it as GridCategoriesAdapter).addAll(
-                    filteredCategories
-                )
+                (it as GridCategoriesAdapter).addAll(filteredCategories)
             }
         }
     }
 
-    /**
-     * Error in ui
-     */
+    /** Error in ui */
     private fun showInternetError() {
         binding.homeNoData.setData(
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch {
-                viewModel.loadHomeData()
-            }
+            lifecycleScope.launch { viewModel.loadHomeData() }
         }
         binding.btnSearch.gone()
         binding.homeNoData.show()
@@ -525,13 +475,11 @@ class HomeActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch {
-                viewModel.loadHomeData()
-            }
+            lifecycleScope.launch { viewModel.loadHomeData() }
         }
         binding.homeNoData.show()
         binding.btnSearch.gone()
@@ -541,13 +489,11 @@ class HomeActivity : BaseActivity() {
         binding.homeNoData.setData(
             R.drawable.bg_transparent,
             R.string.error_no_collection_found_for_this_category,
-            R.string.retry
+            R.string.retry,
         ) {
             binding.homeNoData.gone()
             binding.btnSearch.show()
-            lifecycleScope.launch {
-                viewModel.getCategories()
-            }
+            lifecycleScope.launch { viewModel.getCategories() }
         }
         binding.homeNoData.show()
         binding.btnSearch.gone()
@@ -559,19 +505,15 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun changeStateOfBgSongImage(isMute: Boolean) {
-        if (isMute)
-            binding.playMute.setIcon(R.drawable.ic_mute_music)
-        else
-            binding.playMute.setIcon(R.drawable.ic_play_music)
+        if (isMute) binding.playMute.setIcon(R.drawable.ic_mute_music)
+        else binding.playMute.setIcon(R.drawable.ic_play_music)
     }
 
     private fun handleBackPressed() {
         if (!backedOnce) {
             Toaster.exitMessage(this@HomeActivity)
             backedOnce = true
-            Handler().postDelayed({
-                backedOnce = false
-            }, 3000)
+            Handler().postDelayed({ backedOnce = false }, 3000)
         } else {
             finish()
         }
@@ -583,12 +525,10 @@ class HomeActivity : BaseActivity() {
                 this,
                 getString(R.string.dialog_vpn_is_on_title),
                 getString(R.string.dialog_vpn_is_on_comment),
-                onPositive = {
-                },
-                onDismiss = {
-                },
+                onPositive = {},
+                onDismiss = {},
                 true,
-                viewModel.isNightMode()
+                viewModel.isNightMode(),
             )
     }
 
@@ -597,11 +537,9 @@ class HomeActivity : BaseActivity() {
             this,
             getString(R.string.activity_home_must_logout_authorized_children),
             onPositive = {},
-            onDismiss = {
-                viewModel.logout()
-            },
+            onDismiss = { viewModel.logout() },
             closeDialogWhenClickOutside = false,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 
@@ -611,18 +549,11 @@ class HomeActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        if (applicationContext.isMyServiceRunning(
-                MediaPlaybackService::class.java
-            )
-        ) {
+        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             stopService(Intent(this, MediaPlaybackService::class.java))
         }
 
         super.onDestroy()
         viewModel.stopMainIntoSong()
     }
-
 }
-
-
-

@@ -16,7 +16,7 @@ import ir.kidzyland.story.databinding.RowAnswerRadioBinding
 import ir.kidzyland.story.databinding.RowAnswerTextAreaBinding
 import ir.kidzyland.story.model.challenge.FormOptionUiModel
 import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
-import ir.kidzyland.story.view.utils.extension.loadStoryImage
+import ir.kidzyland.story.view.utils.extension.loadImageWithRetry
 
 class ChallengeAnswersAdapter(
     private val items: MutableList<FormOptionUiModel>,
@@ -24,7 +24,7 @@ class ChallengeAnswersAdapter(
     private val selectedAnswerIds: Set<String>,
     private val maxSelection: Int = 4,
     private val onItemSelected: (String) -> Unit,
-    private val onRemoveItem: ((String) -> Unit)? = null
+    private val onRemoveItem: ((String) -> Unit)? = null,
 ) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
     companion object {
@@ -42,8 +42,10 @@ class ChallengeAnswersAdapter(
             is QuestionOptionUiModel.Radio -> VIEW_TYPE_RADIO
             is QuestionOptionUiModel.ChackBox -> VIEW_TYPE_CHECK_BOX
             is QuestionOptionUiModel.ImageChoice -> VIEW_TYPE_CHECK_IMAGE_CHOICE
-            is QuestionOptionUiModel.None -> throw kotlin.IllegalArgumentException("Unknown question type at position $position")
-            else -> throw kotlin.IllegalArgumentException("Unknown question type at position $position")
+            is QuestionOptionUiModel.None ->
+                throw kotlin.IllegalArgumentException("Unknown question type at position $position")
+            else ->
+                throw kotlin.IllegalArgumentException("Unknown question type at position $position")
         }
     }
 
@@ -51,10 +53,7 @@ class ChallengeAnswersAdapter(
     private val selectedPositions = mutableSetOf<Int>()
     private var isNewSelection = false
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): RecyclerView.ViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (viewType) {
             VIEW_TYPE_TEXT_BOX -> {
                 val binding = RowAnswerTextAreaBinding.inflate(LayoutInflater.from(parent.context))
@@ -100,231 +99,238 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: FormOptionUiModel) = with(binding.edtQuestion) {
+        fun bind(item: FormOptionUiModel) =
+            with(binding.edtQuestion) {
+                val previousText =
+                    selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+                if (!previousText.isNullOrEmpty()) {
+                    setText(previousText)
+                    setSelection(previousText.length)
+                    onItemSelected(previousText)
+                }
 
-            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
-            if (!previousText.isNullOrEmpty()) {
-                setText(previousText)
-                setSelection(previousText.length)
-                onItemSelected(previousText)
+                binding.textInputLayout.counterMaxLength = 45
+                val oldFilters = filters ?: emptyArray()
+                filters = oldFilters + InputFilter.LengthFilter(45)
+
+                if (questionImageIsNull) minLines = 3
+
+                addTextChangedListener(
+                    object : TextWatcher {
+                        override fun afterTextChanged(s: Editable?) {
+                            onItemSelected(s.toString())
+                        }
+
+                        override fun beforeTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            count: Int,
+                            after: Int,
+                        ) {}
+
+                        override fun onTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            before: Int,
+                            count: Int,
+                        ) {}
+                    }
+                )
             }
-
-            binding.textInputLayout.counterMaxLength = 45
-            val oldFilters = filters ?: emptyArray()
-            filters = oldFilters + InputFilter.LengthFilter(45)
-
-            if (questionImageIsNull)
-                minLines = 3
-
-            addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    onItemSelected(s.toString())
-                }
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                }
-            })
-        }
     }
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: FormOptionUiModel) = with(binding.edtQuestion) {
+        fun bind(item: FormOptionUiModel) =
+            with(binding.edtQuestion) {
+                val previousText =
+                    selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+                if (!previousText.isNullOrEmpty()) {
+                    setText(previousText)
+                    setSelection(previousText.length)
+                    onItemSelected(previousText)
+                }
 
-            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
-            if (!previousText.isNullOrEmpty()) {
-                setText(previousText)
-                setSelection(previousText.length)
-                onItemSelected(previousText)
+                binding.textInputLayout.counterMaxLength = 500
+                val oldFilters = filters ?: emptyArray()
+                filters = oldFilters + InputFilter.LengthFilter(500)
+
+                if (questionImageIsNull) minLines = 3
+
+                addTextChangedListener(
+                    object : TextWatcher {
+                        override fun afterTextChanged(s: Editable?) {
+                            onItemSelected(s.toString())
+                        }
+
+                        override fun beforeTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            count: Int,
+                            after: Int,
+                        ) {}
+
+                        override fun onTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            before: Int,
+                            count: Int,
+                        ) {}
+                    }
+                )
             }
-
-            binding.textInputLayout.counterMaxLength = 500
-            val oldFilters = filters ?: emptyArray()
-            filters = oldFilters + InputFilter.LengthFilter(500)
-
-            if (questionImageIsNull)
-                minLines = 3
-
-            addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    onItemSelected(s.toString())
-                }
-
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
-
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                }
-            })
-        }
     }
 
     inner class RadioAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: FormOptionUiModel, position: Int) = with(binding.btnAnswer) {
-            val answerId = item.id.toString()
+        fun bind(item: FormOptionUiModel, position: Int) =
+            with(binding.btnAnswer) {
+                val answerId = item.id.toString()
 
-            if (selectedAnswerIds.contains(answerId) && !isNewSelection) {
-                selectedPosition = layoutPosition
-                onItemSelected(answerId)
-                isNewSelection = true
-            }
+                if (selectedAnswerIds.contains(answerId) && !isNewSelection) {
+                    selectedPosition = layoutPosition
+                    onItemSelected(answerId)
+                    isNewSelection = true
+                }
 
-            val isSelected = getBindingAdapterPosition() == selectedPosition
+                val isSelected = getBindingAdapterPosition() == selectedPosition
 
-            text = item.title
+                text = item.title
 
-            if (isSelected) {
-                setBackgroundResource(R.drawable.bg_button_primary)
-                setTextColor(ContextCompat.getColor(context, R.color.white))
-            } else {
-                setBackgroundResource(R.drawable.bg_button_outline)
-                setTextColor(ContextCompat.getColor(context, R.color.primary_color_500))
-            }
+                if (isSelected) {
+                    setBackgroundResource(R.drawable.bg_button_primary)
+                    setTextColor(ContextCompat.getColor(context, R.color.white))
+                } else {
+                    setBackgroundResource(R.drawable.bg_button_outline)
+                    setTextColor(ContextCompat.getColor(context, R.color.primary_color_500))
+                }
 
-            setOnClickListener {
-                val previousPosition = selectedPosition
-                selectedPosition = layoutPosition
-                notifyItemChanged(previousPosition)
-                notifyItemChanged(selectedPosition)
-                onItemSelected(answerId)
-            }
+                setOnClickListener {
+                    val previousPosition = selectedPosition
+                    selectedPosition = layoutPosition
+                    notifyItemChanged(previousPosition)
+                    notifyItemChanged(selectedPosition)
+                    onItemSelected(answerId)
+                }
 
-            if (questionImageIsNull) {
-                layoutParams = (layoutParams as ConstraintLayout.LayoutParams).apply {
-                    setMargins(
-                        if (position % 2 == 0) 0 else resources.getDimension(R.dimen.margin_padding_normal)
-                            .toInt(),
-                        resources.getDimension(R.dimen.margin_padding_normal).toInt(),
-                        if (position % 2 == 0) resources.getDimension(R.dimen.margin_padding_normal)
-                            .toInt() else 0,
-                        resources.getDimension(R.dimen.margin_padding_xSmall).toInt()
-                    )
-                    height = resources.getDimensionPixelSize(R.dimen.primary_btn_height)
+                if (questionImageIsNull) {
+                    layoutParams =
+                        (layoutParams as ConstraintLayout.LayoutParams).apply {
+                            setMargins(
+                                if (position % 2 == 0) 0
+                                else resources.getDimension(R.dimen.margin_padding_normal).toInt(),
+                                resources.getDimension(R.dimen.margin_padding_normal).toInt(),
+                                if (position % 2 == 0)
+                                    resources.getDimension(R.dimen.margin_padding_normal).toInt()
+                                else 0,
+                                resources.getDimension(R.dimen.margin_padding_xSmall).toInt(),
+                            )
+                            height = resources.getDimensionPixelSize(R.dimen.primary_btn_height)
+                        }
                 }
             }
-        }
     }
 
     inner class CheckBoxAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionUiModel, position: Int) = with(binding.btnAnswer) {
-            val answerId = item.id.toString()
-            val isSelected = selectedPositions.contains(position)
+        fun bind(item: FormOptionUiModel, position: Int) =
+            with(binding.btnAnswer) {
+                val answerId = item.id.toString()
+                val isSelected = selectedPositions.contains(position)
 
-            text = item.title
+                text = item.title
 
-            if (isSelected) {
-                setBackgroundResource(R.drawable.bg_button_primary)
-                setTextColor(ContextCompat.getColor(context, R.color.white))
-            } else {
-                setBackgroundResource(R.drawable.bg_button_outline)
-                setTextColor(ContextCompat.getColor(context, R.color.primary_color_500))
-            }
-
-            setOnClickListener {
                 if (isSelected) {
-                    selectedPositions.remove(position)
-                    onRemoveItem?.invoke(answerId)
+                    setBackgroundResource(R.drawable.bg_button_primary)
+                    setTextColor(ContextCompat.getColor(context, R.color.white))
                 } else {
-                    if (selectedPositions.size < maxSelection) {
-                        selectedPositions.add(position)
-                        onItemSelected(answerId)
-                    } else return@setOnClickListener
+                    setBackgroundResource(R.drawable.bg_button_outline)
+                    setTextColor(ContextCompat.getColor(context, R.color.primary_color_500))
                 }
 
-                notifyItemChanged(position)
-            }
+                setOnClickListener {
+                    if (isSelected) {
+                        selectedPositions.remove(position)
+                        onRemoveItem?.invoke(answerId)
+                    } else {
+                        if (selectedPositions.size < maxSelection) {
+                            selectedPositions.add(position)
+                            onItemSelected(answerId)
+                        } else return@setOnClickListener
+                    }
 
-            if (questionImageIsNull) {
-                layoutParams = (layoutParams as ConstraintLayout.LayoutParams).apply {
-                    setMargins(
-                        if (position % 2 == 0) 0 else resources.getDimension(R.dimen.margin_padding_normal)
-                            .toInt(),
-                        resources.getDimension(R.dimen.margin_padding_normal).toInt(),
-                        if (position % 2 == 0) resources.getDimension(R.dimen.margin_padding_normal)
-                            .toInt() else 0,
-                        resources.getDimension(R.dimen.margin_padding_xSmall).toInt()
-                    )
-                    height = resources.getDimensionPixelSize(R.dimen.primary_btn_height)
+                    notifyItemChanged(position)
+                }
+
+                if (questionImageIsNull) {
+                    layoutParams =
+                        (layoutParams as ConstraintLayout.LayoutParams).apply {
+                            setMargins(
+                                if (position % 2 == 0) 0
+                                else resources.getDimension(R.dimen.margin_padding_normal).toInt(),
+                                resources.getDimension(R.dimen.margin_padding_normal).toInt(),
+                                if (position % 2 == 0)
+                                    resources.getDimension(R.dimen.margin_padding_normal).toInt()
+                                else 0,
+                                resources.getDimension(R.dimen.margin_padding_xSmall).toInt(),
+                            )
+                            height = resources.getDimensionPixelSize(R.dimen.primary_btn_height)
+                        }
                 }
             }
-        }
     }
 
     inner class ImageChoiceAnswerViewHolder(private val binding: RowAnswerImageChoiceBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionUiModel, position: Int) = with(binding) {
-            val answerId = item.id.toString()
-            val isSelected = selectedPositions.contains(position)
+        fun bind(item: FormOptionUiModel, position: Int) =
+            with(binding) {
+                val answerId = item.id.toString()
+                val isSelected = selectedPositions.contains(position)
 
-            imgAnswer.apply {
-                loadStoryImage(
-                    imageUrl = item.imageUrl
-                )
-            }
+                imgAnswer.apply { loadImageWithRetry(imageUrl = item.imageUrl) }
 
-            cardItem.apply {
-                strokeColor = if (isSelected)
-                    ContextCompat.getColor(context, R.color.primary_color_700)
-                else
-                    ContextCompat.getColor(context, R.color.primary_color_400)
+                cardItem.apply {
+                    strokeColor =
+                        if (isSelected) ContextCompat.getColor(context, R.color.primary_color_700)
+                        else ContextCompat.getColor(context, R.color.primary_color_400)
 
-                if (!questionImageIsNull) {
-                    layoutParams = (layoutParams as ConstraintLayout.LayoutParams).apply {
-                        setMargins(
-                            if (position % 2 == 0) 0 else resources.getDimension(R.dimen.margin_padding_normal)
-                                .toInt(),
-                            0,
-                            if (position % 2 == 0) resources.getDimension(R.dimen.margin_padding_normal)
-                                .toInt() else 0,
-                            resources.getDimension(R.dimen.margin_padding_normal).toInt()
-                        )
+                    if (!questionImageIsNull) {
+                        layoutParams =
+                            (layoutParams as ConstraintLayout.LayoutParams).apply {
+                                setMargins(
+                                    if (position % 2 == 0) 0
+                                    else
+                                        resources
+                                            .getDimension(R.dimen.margin_padding_normal)
+                                            .toInt(),
+                                    0,
+                                    if (position % 2 == 0)
+                                        resources
+                                            .getDimension(R.dimen.margin_padding_normal)
+                                            .toInt()
+                                    else 0,
+                                    resources.getDimension(R.dimen.margin_padding_normal).toInt(),
+                                )
+                            }
                     }
                 }
 
-            }
+                root.setOnClickListener {
+                    if (isSelected) {
+                        selectedPositions.remove(position)
+                        onRemoveItem?.invoke(answerId)
+                    } else {
+                        if (selectedPositions.size < maxSelection) {
+                            selectedPositions.add(position)
+                            onItemSelected(answerId)
+                        } else return@setOnClickListener
+                    }
 
-            root.setOnClickListener {
-                if (isSelected) {
-                    selectedPositions.remove(position)
-                    onRemoveItem?.invoke(answerId)
-                } else {
-                    if (selectedPositions.size < maxSelection) {
-                        selectedPositions.add(position)
-                        onItemSelected(answerId)
-                    } else return@setOnClickListener
+                    notifyItemChanged(position)
                 }
-
-                notifyItemChanged(position)
             }
-
-        }
     }
 
     fun setPreSelectedAnswers() {
@@ -337,5 +343,4 @@ class ChallengeAnswersAdapter(
         }
         notifyDataSetChanged()
     }
-
 }

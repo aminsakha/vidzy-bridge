@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.hilt.android)
 }
 
-
 android {
     namespace = "ir.kidzyland.data"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -22,21 +21,11 @@ android {
 
     flavorDimensions += "version"
     productFlavors {
-        create("bazaar") {
-            dimension = "version"
-        }
-        create("myket") {
-            dimension = "version"
-        }
-        create("podbox") {
-            dimension = "version"
-        }
-        create("playstore") {
-            dimension = "version"
-        }
-        create("direct") {
-            dimension = "version"
-        }
+        create("bazaar") { dimension = "version" }
+        create("myket") { dimension = "version" }
+        create("podbox") { dimension = "version" }
+        create("playstore") { dimension = "version" }
+        create("direct") { dimension = "version" }
     }
 
     buildTypes {
@@ -44,7 +33,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -54,13 +43,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures {
-        buildConfig = true
-    }
+    buildFeatures { buildConfig = true }
 
-    kotlin {
-        jvmToolchain(17)
-    }
+    kotlin { jvmToolchain(17) }
 }
 
 dependencies {

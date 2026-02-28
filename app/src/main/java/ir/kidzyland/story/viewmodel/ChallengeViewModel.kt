@@ -32,17 +32,19 @@ import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
+import java.io.File
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.io.File
-import javax.inject.Inject
 
 @HiltViewModel
-class ChallengeViewModel @Inject constructor(
+class ChallengeViewModel
+@Inject
+constructor(
     private val getActiveChallengeUseCase: GetActiveChallengeUseCase,
     private val getChallengeDetailUseCase: GetChallengeDetailUseCase,
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
@@ -54,11 +56,14 @@ class ChallengeViewModel @Inject constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
-    private val recorderManager: AudioRecorderManager
+    private val recorderManager: AudioRecorderManager,
 ) : BaseViewModel() {
 
     enum class ChallengeState {
-        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS, CHALLENGE_FILE
+        CHALLENGE_DETAIL,
+        CHALLENGE_SUMMERY,
+        CHALLENGE_QUESTIONS,
+        CHALLENGE_FILE,
     }
 
     var currentState: MutableLiveData<ChallengeState> = MutableLiveData()
@@ -96,25 +101,25 @@ class ChallengeViewModel @Inject constructor(
     private var mediaPlayer: MediaPlayer? = null
     var isFirstPlay: Boolean = true
         private set
+
     private var playTimerJob: Job? = null
 
-    //upload file
+    // upload file
     var fileReadState: MutableLiveData<FileReadStateUiModel> = MutableLiveData()
 
     fun getRecorderManager() = recorderManager
 
     fun getSingleChallengeId() = singleChallengeQuestions.value?.id
 
-    fun getMaxSizeBytes() = (challengeQuestions.value?.firstOrNull()?.maxFileSize?.times(
-        1024
-    )) ?: (15 * 1024 * 1024).toLong()
+    fun getMaxSizeBytes() =
+        (challengeQuestions.value?.firstOrNull()?.maxFileSize?.times(1024))
+            ?: (15 * 1024 * 1024).toLong()
 
     /** Navigation */
-
     private fun shouldCloseActivity() =
         currentState.value == ChallengeState.CHALLENGE_DETAIL ||
-                currentState.value == ChallengeState.CHALLENGE_SUMMERY ||
-                lastStates.isEmpty()
+            currentState.value == ChallengeState.CHALLENGE_SUMMERY ||
+            lastStates.isEmpty()
 
     fun isChallengeQuestionState() = currentState.value == ChallengeState.CHALLENGE_QUESTIONS
 
@@ -149,10 +154,7 @@ class ChallengeViewModel @Inject constructor(
 
             currentState.value = lastStates.last()
             lastStates.removeAt(lastStates.lastIndex)
-
-        } catch (e: Exception) {
-
-        }
+        } catch (e: Exception) {}
     }
 
     fun showChallengeDetail() {
@@ -171,13 +173,11 @@ class ChallengeViewModel @Inject constructor(
         changeState(ChallengeState.CHALLENGE_FILE)
     }
 
-
     init {
         getLastActiveChallenge()
     }
 
-
-    /** Read file state*/
+    /** Read file state */
     private fun setReadFileState(state: FileReadStateUiModel) {
         fileReadState.value = state
     }
@@ -202,7 +202,7 @@ class ChallengeViewModel @Inject constructor(
         setReadFileState(FileReadStateUiModel.Progress(percent, bytesRead, totalSize))
     }
 
-    /** Set data*/
+    /** Set data */
     fun setChallengeId(entityId: Long) {
         challengeId = entityId
         getChallengeDetail()
@@ -247,10 +247,7 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Api
-     */
-
+    /** Api */
     private fun getLastActiveChallenge() {
         if (isLoading()) return
         viewModelScope.launch {
@@ -264,10 +261,8 @@ class ChallengeViewModel @Inject constructor(
 
                 is Result.Error -> {
                     stopLoading()
-                    if (result.error == Error.EmptyResult)
-                        isChallengeListEmpty.value = true
-                    else
-                        handleError(result.error)
+                    if (result.error == Error.EmptyResult) isChallengeListEmpty.value = true
+                    else handleError(result.error)
                 }
             }
         }
@@ -309,23 +304,24 @@ class ChallengeViewModel @Inject constructor(
 
     fun checkUserCanParticipateInChallenge() {
         if (isLoading()) return
-        getUserProfileUseCase().onEach { result ->
-            if (result == null) {
-                handleError(Error.NotLoggedIn)
-                return@onEach
-            }
-            val data = result.toPresentation()
-            when {
-                data.isParentLoggedIn() -> getAuthorizedChildren()
-                data.isChildLoggedIn() && data.isAuthorized -> {
-                    isChildLoginRequired.value = false
-                    getChallengeQuestions()
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    handleError(Error.NotLoggedIn)
+                    return@onEach
                 }
+                val data = result.toPresentation()
+                when {
+                    data.isParentLoggedIn() -> getAuthorizedChildren()
+                    data.isChildLoggedIn() && data.isAuthorized -> {
+                        isChildLoginRequired.value = false
+                        getChallengeQuestions()
+                    }
 
-                data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
-                    true
+                    data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
+                }
             }
-        }.launchIn(viewModelScope)
+            .launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
@@ -337,12 +333,9 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error == Error.EmptyResult)
-                        hasUnverifiedChild.value = true
-                    else
-                        handleError(result.error)
+                    if (result.error == Error.EmptyResult) hasUnverifiedChild.value = true
+                    else handleError(result.error)
                 }
-
             }
             stopLoading()
         }
@@ -399,19 +392,18 @@ class ChallengeViewModel @Inject constructor(
 
         viewModelScope.launch {
             startLoading()
-            uploadChallengeFileUseCase(answerFile!!)
-                .collect { result ->
-                    when (result) {
-                        is Result.Success -> {
-                            result.data.hash?.let { hash ->
-                                answers[getSingleChallengeId()!!] = mutableListOf(hash)
-                                submitAnswer()
-                            }
+            uploadChallengeFileUseCase(answerFile!!).collect { result ->
+                when (result) {
+                    is Result.Success -> {
+                        result.data.hash?.let { hash ->
+                            answers[getSingleChallengeId()!!] = mutableListOf(hash)
+                            submitAnswer()
                         }
-
-                        is Result.Error -> handleError(result.error)
                     }
+
+                    is Result.Error -> handleError(result.error)
                 }
+            }
             stopLoading()
         }
     }
@@ -423,19 +415,16 @@ class ChallengeViewModel @Inject constructor(
         viewModelScope.launch {
             startLoading()
 
-            val answerItems = answers.flatMap { (questionId, answerList) ->
-                answerList.map { answer ->
-                    ChallengeAnswerItemUiModel(
-                        questionId = questionId,
-                        answer = answer
-                    )
+            val answerItems =
+                answers.flatMap { (questionId, answerList) ->
+                    answerList.map { answer ->
+                        ChallengeAnswerItemUiModel(questionId = questionId, answer = answer)
+                    }
                 }
-            }
 
-            val answerData = ChallengeAnswerUiModel(
-                challengeEntityId = challengeId,
-                answers = answerItems
-            ).toDomain()
+            val answerData =
+                ChallengeAnswerUiModel(challengeEntityId = challengeId, answers = answerItems)
+                    .toDomain()
 
             when (val result = submitAnswerUseCase(answerData)) {
                 is Result.Success -> {
@@ -488,8 +477,7 @@ class ChallengeViewModel @Inject constructor(
 
     private fun updateSelectedAnswerIds() {
         val questionId = singleChallengeQuestions.value?.id
-        selectedAnswerIds.value =
-            questionId?.let { answers[it]?.toSet() } ?: emptySet()
+        selectedAnswerIds.value = questionId?.let { answers[it]?.toSet() } ?: emptySet()
     }
 
     private fun checkQuestionPosition() {
@@ -498,8 +486,7 @@ class ChallengeViewModel @Inject constructor(
     }
 
     fun logout() {
-        if (isLoading())
-            return
+        if (isLoading()) return
 
         viewModelScope.launch {
             startLoading()
@@ -521,7 +508,7 @@ class ChallengeViewModel @Inject constructor(
         pcmFile?.let { pcmFile ->
             recorderManager.startRecording(
                 outputFile = pcmFile,
-                maxSizeBytes = getMaxSizeBytes()
+                maxSizeBytes = getMaxSizeBytes(),
             ) { _ ->
                 errorEvent.value = ErrorEvent(textRes = R.string.error_server_unknown)
             }
@@ -550,35 +537,37 @@ class ChallengeViewModel @Inject constructor(
     private fun playAudio(onComplete: (() -> Unit)? = null) {
         wavFile ?: return
         stopAudio()
-        mediaPlayer = MediaPlayer().apply {
-            setDataSource(wavFile!!.absolutePath)
-            setOnPreparedListener { mp ->
-                isMediaPlayerPrepared = true
-                audioDuration.value = mp.duration
-                isFirstPlay = false
-                start()
-                startPlayTimer()
-                isAudioPlayed.value = true
+        mediaPlayer =
+            MediaPlayer().apply {
+                setDataSource(wavFile!!.absolutePath)
+                setOnPreparedListener { mp ->
+                    isMediaPlayerPrepared = true
+                    audioDuration.value = mp.duration
+                    isFirstPlay = false
+                    start()
+                    startPlayTimer()
+                    isAudioPlayed.value = true
+                }
+                setOnCompletionListener {
+                    playTimerJob?.cancel()
+                    isFirstPlay = true
+                    isMediaPlayerPrepared = false
+                    isAudioPlayed.value = false
+                    onComplete?.invoke()
+                }
+                prepareAsync()
             }
-            setOnCompletionListener {
-                playTimerJob?.cancel()
-                isFirstPlay = true
-                isMediaPlayerPrepared = false
-                isAudioPlayed.value = false
-                onComplete?.invoke()
-            }
-            prepareAsync()
-        }
     }
 
     private fun startPlayTimer() {
         playTimerJob?.cancel()
-        playTimerJob = viewModelScope.launch {
-            while (isActive && mediaPlayer?.isPlaying == true) {
-                audioPlayTimer.postValue(mediaPlayer?.currentPosition ?: 0)
-                delay(80)
+        playTimerJob =
+            viewModelScope.launch {
+                while (isActive && mediaPlayer?.isPlaying == true) {
+                    audioPlayTimer.postValue(mediaPlayer?.currentPosition ?: 0)
+                    delay(80)
+                }
             }
-        }
     }
 
     private fun pauseAudio() {
@@ -620,8 +609,7 @@ class ChallengeViewModel @Inject constructor(
             return
         }
         mediaPlayer ?: return
-        if (mediaPlayer!!.isPlaying) pauseAudio()
-        else resumeAudio()
+        if (mediaPlayer!!.isPlaying) pauseAudio() else resumeAudio()
     }
 
     fun removeAudioAnswer() {
