@@ -4,6 +4,7 @@ import ir.vidzy.data.datasource.local.GeneralLocalDataSource
 import ir.vidzy.data.datasource.remote.GeneralRemoteDataSource
 import ir.vidzy.data.extension.mapResultOrError
 import ir.vidzy.data.extension.requireLogin
+import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
@@ -12,10 +13,14 @@ import ir.vidzy.domain.repository.IGeneralRepository
 import java.util.Date
 import javax.inject.Inject
 
-class GeneralRepository @Inject constructor(
+class GeneralRepository
+@Inject
+constructor(
     private val generalRemoteDataSource: GeneralRemoteDataSource,
-    private val generalLocalDataSource: GeneralLocalDataSource
+    private val generalLocalDataSource: GeneralLocalDataSource,
 ) : IGeneralRepository {
+
+    private var updateInfo: UpdateInfo? = null
 
     override suspend fun refreshBannersAtStartup(): Result<Unit> {
         return when (val response = generalRemoteDataSource.getBanners()) {
@@ -28,14 +33,11 @@ class GeneralRepository @Inject constructor(
         }
     }
 
-    override suspend fun getAboutUsText(): Result<String> =
-        generalRemoteDataSource.getAboutUsText()
+    override suspend fun getAboutUsText(): Result<String> = generalRemoteDataSource.getAboutUsText()
 
-    override suspend fun getPrivacyText(): Result<String> =
-        generalRemoteDataSource.getPrivacyText()
+    override suspend fun getPrivacyText(): Result<String> = generalRemoteDataSource.getPrivacyText()
 
-    override suspend fun checkForPromotion(): Result<Banner> =
-        generalLocalDataSource.getPromotion()
+    override suspend fun checkForPromotion(): Result<Banner> = generalLocalDataSource.getPromotion()
 
     override fun seeThePromotion(id: String) {
         generalLocalDataSource.seenPromotion(id)
@@ -45,8 +47,7 @@ class GeneralRepository @Inject constructor(
         generalLocalDataSource.setMusicState(isMute)
     }
 
-    override fun readMusicState(): Boolean =
-        generalLocalDataSource.readMusicState()
+    override fun readMusicState(): Boolean = generalLocalDataSource.readMusicState()
 
     override suspend fun reportCrash(
         title: String,
@@ -54,7 +55,7 @@ class GeneralRepository @Inject constructor(
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit> =
         generalRemoteDataSource.reportCrash(
             title,
@@ -62,7 +63,7 @@ class GeneralRepository @Inject constructor(
             appVersion,
             androidVersion,
             deviceModel,
-            deviceBrand
+            deviceBrand,
         )
 
     override suspend fun isUsingIranianIp(): Result<Boolean> =
@@ -93,42 +94,62 @@ class GeneralRepository @Inject constructor(
     /** update */
     override suspend fun checkForUpdate(
         currentVersionCode: Int,
-        flavor: String
+        flavor: String,
     ): Result<UpdateInfo> {
-        if (generalLocalDataSource.updateCheckedOnce()) {
-            if (generalLocalDataSource.updateResponseCacheExists())
-                generalLocalDataSource.getUpdateResponse()?.let {
-                    if (it.isForceUpdate)
-                        return Result.Success(it)
-                }
 
-            return Result.Error(Error.CheckedOnce)
-        }
-        return generalRemoteDataSource.checkForUpdate(flavor)
-            .mapResultOrError {
-                generalLocalDataSource.setAppInfo(
-                    supportNumber = it.supportNumber ?: "",
-                    allowedWatchTimeFilm = (it.premiumPolicySettings.allowedWatchTimeFilm).toString(),
-                    allowedEpisodeNumber = it.premiumPolicySettings.allowedEpisodeNumber.toString()
-                )
-                // send watch time interval
-                if (it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend > 0)
-                    generalLocalDataSource.setMinWatchTimeForBackend(
-                        it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend.toLong()
-                    )
-                //check forceLogoutId with preference forceLogoutId
-                var needForceLogout = false
-                if (it.appSettings.forceLogoutFlag && it.appSettings.forceLogoutId.toLong() != generalLocalDataSource.getForceLogoutId()) {
-                    generalLocalDataSource.setForceLogoutId(it.appSettings.forceLogoutId.toLong())
-                    needForceLogout = true
-                }
-
-                generalLocalDataSource.handleUpdateResponse(it, currentVersionCode, needForceLogout)
+        updateInfo?.let { updateInfo ->
+            return if (updateInfo.isForceUpdate) {
+                Result.Success(updateInfo)
+            } else {
+                Result.Error(Error.CheckedOnce)
             }
+        }
+
+        return generalRemoteDataSource.checkForUpdate(flavor).mapResultOrError {
+            generalLocalDataSource.setAppInfo(
+                supportNumber = it.supportNumber ?: "",
+                allowedWatchTimeFilm = (it.premiumPolicySettings.allowedWatchTimeFilm).toString(),
+                allowedEpisodeNumber = it.premiumPolicySettings.allowedEpisodeNumber.toString(),
+            )
+            // send watch time interval
+            if (it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend > 0)
+                generalLocalDataSource.setMinWatchTimeForBackend(
+                    it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend.toLong()
+                )
+            // check forceLogoutId with preference forceLogoutId
+            var needForceLogout = false
+            if (
+                it.appSettings.forceLogoutFlag &&
+                    it.appSettings.forceLogoutId.toLong() !=
+                        generalLocalDataSource.getForceLogoutId()
+            ) {
+                generalLocalDataSource.setForceLogoutId(it.appSettings.forceLogoutId.toLong())
+                needForceLogout = true
+            }
+
+            val clearDataVersion = it.appSettings.clearDataOnUpdate?.toIntOrNull() ?: 0
+
+            val shouldForceLogout =
+                generalLocalDataSource.isUserLoggedIn() && currentVersionCode < clearDataVersion
+
+            val isForceUpdate = shouldForceLogout || needForceLogout
+
+            val info =
+                it.toDomain(
+                    currentVersionCode = currentVersionCode,
+                    isForceUpdate = isForceUpdate,
+                    needForceLogout = shouldForceLogout || needForceLogout,
+                )
+            updateInfo = info
+
+            generalLocalDataSource.setDefaultVideoQuality(it.defaultQuality.orEmpty())
+
+            return@mapResultOrError info
+        }
     }
 
     override fun resetCheckUpdateFlag() {
-        generalLocalDataSource.resetUpdateCheckFlag()
+        updateInfo = null
     }
 
     override fun setAppParameters(versionName: String, versionCode: Int) {

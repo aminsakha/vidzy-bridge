@@ -41,7 +41,6 @@ android {
         create("bazaar") {
             dimension = "version"
             buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app\"")
-
         }
         create("myket") {
             dimension = "version"
@@ -56,7 +55,7 @@ android {
             buildConfigField(
                 "String",
                 "MARKET_PAGE",
-                "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\""
+                "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\"",
             )
         }
         create("tv") {
@@ -65,9 +64,7 @@ android {
         }
     }
 
-    buildFeatures {
-        buildConfig = true
-    }
+    buildFeatures { buildConfig = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -97,8 +94,6 @@ dependencies {
     implementation(libs.room.runtime)
     kapt(libs.room.compiler)
     implementation(libs.room.ktx)
-
-    implementation(project(":objectcache"))
 
     implementation(libs.paging.runtime)
 }

@@ -36,8 +36,6 @@ include(":fetch2core")
 
 include(":fetch2")
 
-include(":objectcache")
-
 include(":vidzyProgress")
 
 include(":vidzyDotsIndicator")
