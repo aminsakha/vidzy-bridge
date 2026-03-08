@@ -20,7 +20,7 @@ class ChallengeAnswersAdapter(
     items: MutableList<FormOptionUiModel>,
     private val maxSelection: Int = 4,
     private val onItemSelected: (String) -> Unit,
-    private val onRemoveItem: ((String) -> Unit)? = null
+    private val onRemoveItem: ((String) -> Unit)? = null,
 ) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
     companion object {
@@ -38,17 +38,15 @@ class ChallengeAnswersAdapter(
             is QuestionOptionUiModel.Radio -> VIEW_TYPE_RADIO
             is QuestionOptionUiModel.ChackBox -> VIEW_TYPE_CHECK_BOX
             is QuestionOptionUiModel.ImageChoice -> VIEW_TYPE_CHECK_IMAGE_CHOICE
-            is QuestionOptionUiModel.None -> throw IllegalArgumentException("Unknown question type at position $position")
+            is QuestionOptionUiModel.None ->
+                throw IllegalArgumentException("Unknown question type at position $position")
         }
     }
 
     private var selectedPosition = RecyclerView.NO_POSITION
     private val selectedPositions = mutableSetOf<Int>()
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): RecyclerView.ViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (viewType) {
             VIEW_TYPE_TEXT_BOX -> {
                 val binding = RowAnswerTextBoxBinding.inflate(LayoutInflater.from(parent.context))
@@ -94,165 +92,162 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind() = with(binding) {
-            edtQuestion.addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    onItemSelected(s.toString())
-                }
+        fun bind() =
+            with(binding) {
+                edtQuestion.addTextChangedListener(
+                    object : TextWatcher {
+                        override fun afterTextChanged(s: Editable?) {
+                            onItemSelected(s.toString())
+                        }
 
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
+                        override fun beforeTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            count: Int,
+                            after: Int,
+                        ) {}
 
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                }
-            })
-        }
+                        override fun onTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            before: Int,
+                            count: Int,
+                        ) {}
+                    }
+                )
+            }
     }
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind() = with(binding.edtQuestion) {
-            addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    onItemSelected(s.toString())
-                }
+        fun bind() =
+            with(binding.edtQuestion) {
+                addTextChangedListener(
+                    object : TextWatcher {
+                        override fun afterTextChanged(s: Editable?) {
+                            onItemSelected(s.toString())
+                        }
 
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int
-                ) {
-                }
+                        override fun beforeTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            count: Int,
+                            after: Int,
+                        ) {}
 
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int
-                ) {
-                }
-            })
-        }
+                        override fun onTextChanged(
+                            s: CharSequence?,
+                            start: Int,
+                            before: Int,
+                            count: Int,
+                        ) {}
+                    }
+                )
+            }
     }
 
     inner class RadioAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionUiModel) = with(binding.btnAnswer) {
-            val isSelected = getBindingAdapterPosition() == selectedPosition
+        fun bind(item: FormOptionUiModel) =
+            with(binding.btnAnswer) {
+                val isSelected = getBindingAdapterPosition() == selectedPosition
 
-            text = item.title
+                text = item.title
 
-            if (isSelected) {
-                setBackgroundColor(
-                    context.resources.getColor(
-                        R.color.primary_color_purple_500,
-                        null
+                if (isSelected) {
+                    setBackgroundColor(
+                        context.resources.getColor(R.color.primary_color_purple_500, null)
                     )
-                )
-                setTextColor(context.resources.getColor(R.color.white, null))
-            } else {
-                setBackgroundColor(
-                    context.resources.getColor(
-                        R.color.primary_color_purple_25,
-                        null
+                    setTextColor(context.resources.getColor(R.color.white, null))
+                } else {
+                    setBackgroundColor(
+                        context.resources.getColor(R.color.primary_color_purple_25, null)
                     )
-                )
-                setTextColor(context.resources.getColor(R.color.primary_color_purple_500, null))
-            }
+                    setTextColor(context.resources.getColor(R.color.primary_color_purple_500, null))
+                }
 
-            setOnClickListener {
-                val previousPosition = selectedPosition
-                selectedPosition = layoutPosition
-                notifyItemChanged(previousPosition)
-                notifyItemChanged(selectedPosition)
-                onItemSelected(item.id.toString())
+                setOnClickListener {
+                    val previousPosition = selectedPosition
+                    selectedPosition = layoutPosition
+                    notifyItemChanged(previousPosition)
+                    notifyItemChanged(selectedPosition)
+                    onItemSelected(item.id.toString())
+                }
             }
-
-        }
     }
 
     inner class CheckBoxAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionUiModel, position: Int) = with(binding.btnAnswer) {
+        fun bind(item: FormOptionUiModel, position: Int) =
+            with(binding.btnAnswer) {
+                val isSelected = selectedPositions.contains(position)
 
-            val isSelected = selectedPositions.contains(position)
+                text = item.title
 
-            text = item.title
-
-            if (isSelected) {
-                setBackgroundColor(context.getColor(R.color.primary_color_purple_500))
-                setTextColor(context.getColor(R.color.white))
-            } else {
-                setBackgroundColor(context.getColor(R.color.primary_color_purple_25))
-                setTextColor(context.getColor(R.color.primary_color_purple_500))
-            }
-
-            setOnClickListener {
                 if (isSelected) {
-                    selectedPositions.remove(position)
-                    onRemoveItem?.invoke(item.id.toString())
+                    setBackgroundColor(context.getColor(R.color.primary_color_purple_500))
+                    setTextColor(context.getColor(R.color.white))
                 } else {
-                    if (selectedPositions.size < maxSelection) {
-                        selectedPositions.add(position)
-                        onItemSelected(item.id.toString())
-                    } else return@setOnClickListener
+                    setBackgroundColor(context.getColor(R.color.primary_color_purple_25))
+                    setTextColor(context.getColor(R.color.primary_color_purple_500))
                 }
 
-                notifyItemChanged(position)
+                setOnClickListener {
+                    if (isSelected) {
+                        selectedPositions.remove(position)
+                        onRemoveItem?.invoke(item.id.toString())
+                    } else {
+                        if (selectedPositions.size < maxSelection) {
+                            selectedPositions.add(position)
+                            onItemSelected(item.id.toString())
+                        } else return@setOnClickListener
+                    }
+
+                    notifyItemChanged(position)
+                }
             }
-        }
     }
 
     inner class ImageChoiceAnswerViewHolder(private val binding: RowAnswerImageChoiceBinding) :
         RecyclerView.ViewHolder(binding.root) {
         @RequiresApi(Build.VERSION_CODES.M)
-        fun bind(item: FormOptionUiModel, position: Int) = with(binding) {
+        fun bind(item: FormOptionUiModel, position: Int) =
+            with(binding) {
+                val isSelected = selectedPositions.contains(position)
 
-            val isSelected = selectedPositions.contains(position)
+                imgAnswer.apply { bindImageUrl(imageUrl = item.imageUrl, cornerRadius = 0F) }
 
-
-            imgAnswer.apply {
-                bindImageUrl(
-                    imageUrl = item.imageUrl,
-                    cornerRadius = 0F
-                )
-            }
-
-            cardItem.apply {
-                strokeColor = if (isSelected)
-                    context.resources.getColor(R.color.primary_color_purple_500, null)
-                else
-                    context.resources.getColor(R.color.primary_color_purple_50, null)
-            }
-
-            root.setOnClickListener {
-                if (isSelected) {
-                    selectedPositions.remove(position)
-                    onRemoveItem?.invoke(item.id.toString())
-                } else {
-                    if (selectedPositions.size < maxSelection) {
-                        selectedPositions.add(position)
-                        onItemSelected(item.id.toString())
-                    } else return@setOnClickListener
+                cardItem.apply {
+                    strokeColor =
+                        if (isSelected)
+                            context.resources.getColor(R.color.primary_color_purple_500, null)
+                        else context.resources.getColor(R.color.primary_color_purple_50, null)
                 }
 
-                notifyItemChanged(position)
+                root.setOnClickListener {
+                    val currentPosition = bindingAdapterPosition
+                    if (currentPosition == RecyclerView.NO_POSITION) return@setOnClickListener
+
+                    val isCurrentItemSelected = selectedPositions.contains(currentPosition)
+                    if (isCurrentItemSelected) {
+                        selectedPositions.remove(currentPosition)
+                        onRemoveItem?.invoke(item.id.toString())
+                        cardItem.strokeColor =
+                            root.context.resources.getColor(R.color.primary_color_purple_50, null)
+                    } else {
+                        if (selectedPositions.size < maxSelection) {
+                            selectedPositions.add(currentPosition)
+                            onItemSelected(item.id.toString())
+                            cardItem.strokeColor =
+                                root.context.resources.getColor(
+                                    R.color.primary_color_purple_500,
+                                    null,
+                                )
+                        } else return@setOnClickListener
+                    }
+                }
             }
-
-        }
     }
-
 }

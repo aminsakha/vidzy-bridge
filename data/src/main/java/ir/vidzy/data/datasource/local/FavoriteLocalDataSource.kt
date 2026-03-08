@@ -7,10 +7,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FavoriteLocalDataSource @Inject constructor(
-    private val favDAO: FavDAO,
-    private val preferences: VidzyPreferences
-) {
+class FavoriteLocalDataSource
+@Inject
+constructor(private val favDAO: FavDAO, private val preferences: VidzyPreferences) {
 
     fun userNotLoggedIn() = preferences.userNotLoggedIn()
 
@@ -18,7 +17,7 @@ class FavoriteLocalDataSource @Inject constructor(
         favDAO.insert(FavEntity(postId))
     }
 
-    fun insertAllFav(postIds: List<Long>) {
+    suspend fun insertAllFav(postIds: List<Long>) {
         favDAO.insertAll(postIds.map { FavEntity(it) })
     }
 
