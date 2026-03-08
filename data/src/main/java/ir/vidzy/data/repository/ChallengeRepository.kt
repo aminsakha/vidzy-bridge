@@ -9,27 +9,31 @@ import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.*
 import ir.vidzy.domain.repository.IChallengeRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
-class ChallengeRepository @Inject constructor(
+class ChallengeRepository
+@Inject
+constructor(
     private val challengeRemoteDataSource: ChallengeRemoteDataSource,
     private val generalLocalDataSource: GeneralLocalDataSource,
-    private val preferences: VidzyPreferences
+    private val preferences: VidzyPreferences,
 ) : IChallengeRepository {
 
-    override suspend fun getChallengeBanner(marketType: String): Result<String> =
-        generalLocalDataSource.getChallengeBannerImage()
+    override suspend fun getChallengeBanner(marketType: String): Result<ChallengeBanner> =
+        generalLocalDataSource.getChallengeBanner()
 
     override fun getAllChallenges(pageSize: Int): Flow<PagingData<Challenge>> =
         Pager(
-            config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { GetAllChallengePagingDataSource(challengeRemoteDataSource) }
-        ).flow
+                config =
+                    PagingConfig(
+                        pageSize = pageSize,
+                        initialLoadSize = pageSize,
+                        enablePlaceholders = false,
+                    ),
+                pagingSourceFactory = { GetAllChallengePagingDataSource(challengeRemoteDataSource) },
+            )
+            .flow
 
     override suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
         challengeRemoteDataSource.getChallengeDetail(challengeId)
@@ -53,5 +57,4 @@ class ChallengeRepository @Inject constructor(
         requireLogin(preferences::userNotLoggedIn) {
             challengeRemoteDataSource.hasUserParticipatedInChallenge(challengeId)
         }
-
 }
