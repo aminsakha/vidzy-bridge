@@ -75,7 +75,7 @@
 
         <!--main button-->
         <ir.kidzyland.story.view.widget.ButtonWithoutShadow
-            android:id="@+id/btnDownload"
+            android:id="@+id/btnNoDataDownload"
             style="@style/Button.Primary.NoData"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

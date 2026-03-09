@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -67,7 +66,7 @@ public class NoData extends FrameLayout {
         serverErrorAnimationView = rootLayout.findViewById(R.id.serverError);
         txtTitle = rootLayout.findViewById(R.id.title);
         button = rootLayout.findViewById(R.id.btnNoDataAction);
-        buttonDownload = rootLayout.findViewById(R.id.btnDownload);
+        buttonDownload = rootLayout.findViewById(R.id.btnNoDataDownload);
         rootParent = rootLayout.findViewById(R.id.rootParent);
         buttonsParent = rootLayout.findViewById(R.id.buttonParent);
 
