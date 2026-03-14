@@ -2,21 +2,12 @@ package ir.kidzyland.story.view.fragment
 
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeDetailBinding
 import ir.kidzyland.story.model.challenge.ChallengeUiModel
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.currentTimeMillis
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.loadRoundedImageWithRetry
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.toPersianDateText
-import ir.kidzyland.story.view.utils.extension.toPersianEndDate
+import ir.kidzyland.story.view.utils.extension.*
 
 class ChallengeDetailFragment : BaseFragment() {
 
@@ -154,6 +145,8 @@ class ChallengeDetailFragment : BaseFragment() {
 
     private fun updateUserParticipationUi(hasUserParticipated: Boolean) =
         with(binding) {
+            val challengeIsActive =
+                (challengeDetail.value?.fromDateTime ?: Long.MAX_VALUE) <= currentTimeMillis
             if (hasUserParticipated) {
                 userParticipatedGroup.show()
                 userNotParticipatedGroup.gone()
@@ -161,7 +154,7 @@ class ChallengeDetailFragment : BaseFragment() {
             } else {
                 userParticipatedGroup.gone()
                 userNotParticipatedGroup.show()
-                timerGroup.show()
+                if (challengeIsActive) timerGroup.gone() else timerGroup.show()
             }
         }
 }

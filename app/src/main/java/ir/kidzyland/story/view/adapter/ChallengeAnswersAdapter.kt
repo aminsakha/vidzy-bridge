@@ -1,9 +1,7 @@
 package ir.kidzyland.story.view.adapter
 
 import android.os.Build
-import android.text.Editable
-import android.text.InputFilter
-import android.text.TextWatcher
+import android.text.*
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
@@ -11,9 +9,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.RowAnswerImageChoiceBinding
-import ir.kidzyland.story.databinding.RowAnswerRadioBinding
-import ir.kidzyland.story.databinding.RowAnswerTextAreaBinding
+import ir.kidzyland.story.databinding.*
 import ir.kidzyland.story.model.challenge.FormOptionUiModel
 import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
 import ir.kidzyland.story.view.utils.extension.loadImageWithRetry
@@ -44,6 +40,7 @@ class ChallengeAnswersAdapter(
             is QuestionOptionUiModel.ImageChoice -> VIEW_TYPE_CHECK_IMAGE_CHOICE
             is QuestionOptionUiModel.None ->
                 throw kotlin.IllegalArgumentException("Unknown question type at position $position")
+
             else ->
                 throw kotlin.IllegalArgumentException("Unknown question type at position $position")
         }
@@ -103,6 +100,14 @@ class ChallengeAnswersAdapter(
             with(binding.edtQuestion) {
                 val previousText =
                     selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+
+                if (questionImageIsNull)
+                    binding.textInputLayout.post {
+                        binding.textInputLayout.layoutParams.height =
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        binding.textInputLayout.requestLayout()
+                    }
+
                 if (!previousText.isNullOrEmpty()) {
                     setText(previousText)
                     setSelection(previousText.length)
@@ -185,6 +190,8 @@ class ChallengeAnswersAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: FormOptionUiModel, position: Int) =
             with(binding.btnAnswer) {
+                // Enable marquee scrolling
+                post { isSelected = true }
                 val answerId = item.id.toString()
 
                 if (selectedAnswerIds.contains(answerId) && !isNewSelection) {
@@ -236,6 +243,8 @@ class ChallengeAnswersAdapter(
         @RequiresApi(Build.VERSION_CODES.M)
         fun bind(item: FormOptionUiModel, position: Int) =
             with(binding.btnAnswer) {
+                // Enable marquee scrolling
+                post { isSelected = true }
                 val answerId = item.id.toString()
                 val isSelected = selectedPositions.contains(position)
 
