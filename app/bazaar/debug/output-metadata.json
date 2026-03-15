@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "artifactType": {
     "type": "APK",
     "kind": "Directory"
@@ -10,9 +10,12 @@
     {
       "type": "SINGLE",
       "filters": [],
-      "versionCode": 600,
-      "versionName": "0.6.0.bazaar.debug.1",
-      "outputFile": "Vidzy_600_0.6.0.bazaar.debug.1.apk"
+      "attributes": [],
+      "versionCode": 50601,
+      "versionName": "Vidzy_5.6.1.bazaar.debug.2",
+      "outputFile": "Vidzy_5.6.1.bazaar.debug.2_50601.apk"
     }
-  ]
+  ],
+  "elementType": "File",
+  "minSdkVersionForDexing": 21
 }

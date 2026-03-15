@@ -15,14 +15,16 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class ChallengeViewModel @Inject constructor(
+class ChallengeViewModel
+@Inject
+constructor(
     private val getChallengeDetailUseCase: GetChallengeDetailUseCase,
     private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
@@ -31,7 +33,7 @@ class ChallengeViewModel @Inject constructor(
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     companion object {
@@ -41,7 +43,10 @@ class ChallengeViewModel @Inject constructor(
     }
 
     enum class ChallengeState {
-        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS_CARD, CHALLENGE_QUESTIONS_CLASSIC
+        CHALLENGE_DETAIL,
+        CHALLENGE_SUMMERY,
+        CHALLENGE_QUESTIONS_CARD,
+        CHALLENGE_QUESTIONS_CLASSIC,
     }
 
     var currentState: MutableLiveData<ChallengeState> = MutableLiveData()
@@ -66,15 +71,14 @@ class ChallengeViewModel @Inject constructor(
     private val answers: MutableList<ChallengeAnswerItemUiModel> = mutableListOf()
     private var displayType: ChallengeDisplayType? = null
 
-
     /** Navigation */
-
     private fun shouldCloseActivity() =
-        currentState.value == ChallengeState.CHALLENGE_DETAIL || currentState.value == ChallengeState.CHALLENGE_SUMMERY
+        currentState.value == ChallengeState.CHALLENGE_DETAIL ||
+            currentState.value == ChallengeState.CHALLENGE_SUMMERY
 
     fun isChallengeQuestionState() =
         currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CARD ||
-                currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
+            currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
 
     fun isChallengeDetailState() = currentState.value == ChallengeState.CHALLENGE_DETAIL
 
@@ -97,10 +101,7 @@ class ChallengeViewModel @Inject constructor(
 
             currentState.value = lastStates.last()
             lastStates.removeAt(lastStates.lastIndex)
-
-        } catch (e: Exception) {
-
-        }
+        } catch (e: Exception) {}
     }
 
     fun showChallengeDetail() {
@@ -119,15 +120,14 @@ class ChallengeViewModel @Inject constructor(
         changeState(ChallengeState.CHALLENGE_QUESTIONS_CLASSIC)
     }
 
-    /** Set data*/
+    /** Set data */
     fun setChallengeId(entityId: Long) {
         challengeId = entityId
         getChallengeDetail()
     }
 
     fun setChallengeDataAndShowDetail(challenge: ChallengeUiModel?) {
-        if (challenge == null)
-            return
+        if (challenge == null) return
 
         updateChallengeState(challenge)
         navigateBasedOnChallenge(challenge)
@@ -168,10 +168,7 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Api
-     */
-
+    /** Api */
     private fun getChallengeDetail() {
         challengeId ?: return
 
@@ -202,9 +199,7 @@ class ChallengeViewModel @Inject constructor(
                     hasUserParticipated.value = result.data
                 }
 
-                is Result.Error -> {
-
-                }
+                is Result.Error -> {}
             }
             stopLoading()
             if (!isAfterSubmitAnswer) showChallengeDetail()
@@ -212,35 +207,38 @@ class ChallengeViewModel @Inject constructor(
     }
 
     fun remindChallengeMe() {
-        viewModelScope.launch {
-            startLoading()
-            when (val result = remindNextChallengeUseCase()) {
-                is Result.Success -> {
-                    showSuccess(result.data)
-                }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
-            }
-            stopLoading()
-        }
+        // Disabled by product request: "Remind Me Next One" button is hidden, so its API path
+        // is intentionally disabled to prevent accidental invocation from this feature flow.
+        // viewModelScope.launch {
+        //     startLoading()
+        //     when (val result = remindNextChallengeUseCase()) {
+        //         is Result.Success -> {
+        //             showSuccess(result.data)
+        //         }
+        //
+        //         is Result.Error -> {
+        //             handleError(result.error)
+        //         }
+        //     }
+        //     stopLoading()
+        // }
     }
 
     fun checkUserCanParticipateInChallenge() {
-        getUserProfileUseCase().onEach { result ->
-            if (result == null) {
-                handleError(Error.NotLoggedIn)
-                return@onEach
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    handleError(Error.NotLoggedIn)
+                    return@onEach
+                }
+                val data = result.toPresentation()
+                when {
+                    data.isParentLoggedIn() -> getAuthorizedChildren()
+                    data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                    data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
+                }
             }
-            val data = result.toPresentation()
-            when {
-                data.isParentLoggedIn() -> getAuthorizedChildren()
-                data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
-                data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
-                    true
-            }
-        }.launchIn(viewModelScope)
+            .launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
@@ -248,10 +246,8 @@ class ChallengeViewModel @Inject constructor(
             startLoading()
             when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
-                    if (result.data.isEmpty())
-                        hasUnverifiedChild.value = true
-                    else
-                        isChildLoginRequired.value = true
+                    if (result.data.isEmpty()) hasUnverifiedChild.value = true
+                    else isChildLoginRequired.value = true
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -273,10 +269,8 @@ class ChallengeViewModel @Inject constructor(
                     questionNum.value = 0
                     answers.clear()
 
-                    if (displayType == ChallengeDisplayType.CARD)
-                        showChallengeQuestionsCard()
-                    else
-                        showChallengeQuestionsClassic()
+                    if (displayType == ChallengeDisplayType.CARD) showChallengeQuestionsCard()
+                    else showChallengeQuestionsClassic()
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -285,23 +279,23 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-
     fun registerAnswer() {
         challengeId ?: return
         if (answers.isEmpty()) return
 
         viewModelScope.launch {
             startLoading()
-            val answerData = ChallengeAnswerUiModel(
-                challengeEntityId = challengeId!!,
-                answers = answers
-            ).toDomain()
+            val answerData =
+                ChallengeAnswerUiModel(challengeEntityId = challengeId!!, answers = answers)
+                    .toDomain()
 
             when (val result = registerAnswerUseCase(answerData)) {
                 is Result.Success -> {
                     backToTheLastState()
                     hasUserParticipatedInChallenge(true)
-                    successEvent.postValue(SuccessEvent(textRes = R.string.challenge_submit_answer_success_text))
+                    successEvent.postValue(
+                        SuccessEvent(textRes = R.string.challenge_submit_answer_success_text)
+                    )
                     clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_SUCCESSFULLY)
                 }
 
@@ -318,7 +312,7 @@ class ChallengeViewModel @Inject constructor(
         viewModelScope.launch {
             Log.d(
                 TAG_NEXT,
-                "click: index=${questionNum.value ?: 0}, totalQuestions=${challengeQuestions.value?.size ?: 0}, userAnswerCount=${userAnswer.size}"
+                "click: index=${questionNum.value ?: 0}, totalQuestions=${challengeQuestions.value?.size ?: 0}, userAnswerCount=${userAnswer.size}",
             )
             if (challengeQuestions.value.isNullOrEmpty()) {
                 Log.d(TAG_NEXT, "ignored: challengeQuestions is null or empty")
@@ -328,15 +322,18 @@ class ChallengeViewModel @Inject constructor(
             val currentQuestion = challengeQuestions.value?.get(questionNum.value ?: 0)
             Log.d(
                 TAG_NEXT,
-                "resolved currentQuestion: isNull=${currentQuestion == null}, index=${questionNum.value ?: 0}"
+                "resolved currentQuestion: isNull=${currentQuestion == null}, index=${questionNum.value ?: 0}",
             )
 
             addAnswerToList(userAnswer.toPairMutableList(currentQuestion!!.id))
-            Log.d(TAG_NEXT, "answer added: questionId=${currentQuestion.id}, title=${currentQuestion.title}")
+            Log.d(
+                TAG_NEXT,
+                "answer added: questionId=${currentQuestion.id}, title=${currentQuestion.title}",
+            )
 
             clickOnNextChallengeQuestion(
                 questionNumber = questionNum.value?.plus(1).toString(),
-                challengeName = currentQuestion.title
+                challengeName = currentQuestion.title,
             )
             Log.d(TAG_NEXT, "analytics sent: questionNumber=${questionNum.value?.plus(1)}")
 
@@ -354,11 +351,9 @@ class ChallengeViewModel @Inject constructor(
 
     fun handlePreviousQuestionClick() {
         viewModelScope.launch {
-            if (questionNum.value == 0)
-                return@launch
+            if (questionNum.value == 0) return@launch
 
-            if (answers.isEmpty())
-                return@launch
+            if (answers.isEmpty()) return@launch
 
             answers.removeAll { it.questionId == singleChallengeQuestions.value?.id }
             questionNum.value = questionNum.value?.minus(1)
@@ -371,10 +366,7 @@ class ChallengeViewModel @Inject constructor(
     fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
         userAnswer.forEach { answer ->
             answers.add(
-                ChallengeAnswerItemUiModel(
-                    questionId = answer.second,
-                    answer = answer.first
-                )
+                ChallengeAnswerItemUiModel(questionId = answer.second, answer = answer.first)
             )
         }
     }
@@ -386,18 +378,13 @@ class ChallengeViewModel @Inject constructor(
 
     private fun MutableList<String>.toPairMutableList(id: Long): MutableList<Pair<String, Long>> {
         val data: MutableList<Pair<String, Long>> = mutableListOf()
-        this.forEach {
-            data.add(Pair(it, id))
-        }
+        this.forEach { data.add(Pair(it, id)) }
         return data
     }
 
-    /**
-     * Log out
-     */
+    /** Log out */
     fun logout() {
-        if (isLoading())
-            return
+        if (isLoading()) return
 
         viewModelScope.launch {
             startLoading()
@@ -410,10 +397,7 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * event
-     */
-
+    /** event */
     fun clickOnChallengeViewWinner() {
         eventManager.clickOnChallengeViewWinnerEvent()
     }
@@ -429,5 +413,4 @@ class ChallengeViewModel @Inject constructor(
     fun clickOnNextChallengeQuestion(questionNumber: String, challengeName: String) {
         eventManager.clickOnNextChallengeQuestionEvent(questionNumber, challengeName)
     }
-
 }
