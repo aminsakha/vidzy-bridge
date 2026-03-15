@@ -1,19 +1,12 @@
 package ir.kidzyland.story.view.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeSummeryBinding
 import ir.kidzyland.story.model.challenge.ChallengeUiModel
-import ir.kidzyland.story.view.utils.extension.currentTimeMillis
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.toDayAndMonth
+import ir.kidzyland.story.view.utils.extension.*
 
 class ChallengeSummeryFragment : BaseFragment() {
 
@@ -27,7 +20,7 @@ class ChallengeSummeryFragment : BaseFragment() {
     fun setValue(
         challengeSummery: MutableLiveData<ChallengeUiModel>,
         onShowWinnerClick: (String) -> Unit,
-        onRemindMeClick: () -> Unit
+        onRemindMeClick: () -> Unit,
     ): ChallengeSummeryFragment {
         this.challengeSummery = challengeSummery
         this.onShowWinnerClick = onShowWinnerClick
@@ -36,8 +29,9 @@ class ChallengeSummeryFragment : BaseFragment() {
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         binding = FragmentChallengeSummeryBinding.inflate(layoutInflater, container, false)
         return binding.root
@@ -49,47 +43,44 @@ class ChallengeSummeryFragment : BaseFragment() {
         initView()
     }
 
-    private fun initView() = with(binding) {
-
-        challengeSummery.observe(viewLifecycleOwner) {
-
-            if (it.winnersAnnouncementDateTime < currentTimeMillis) {
-                showCurrentChallengeWinner()
-            } else {
-                showPreviousChallengeWinner(it.winnersAnnouncementDateTime)
-            }
-
-            it.winnersPageUrl?.let { url ->
-                btnShowWinner.setStoryClickListener {
-                    onShowWinnerClick?.invoke(url)
+    private fun initView() =
+        with(binding) {
+            challengeSummery.observe(viewLifecycleOwner) {
+                if (it.winnersAnnouncementDateTime < currentTimeMillis) {
+                    showCurrentChallengeWinner()
+                } else {
+                    showPreviousChallengeWinner(it.winnersAnnouncementDateTime)
                 }
 
-                btnShowLastWinner.setStoryClickListener {
-                    onShowWinnerClick?.invoke(url)
-                }
-            }
+                it.winnersPageUrl?.let { url ->
+                    btnShowWinner.setStoryClickListener { onShowWinnerClick?.invoke(url) }
 
-            btnRemindNextChallenge.setStoryClickListener {
-                onRemindMeClick?.invoke()
+                    btnShowLastWinner.setStoryClickListener { onShowWinnerClick?.invoke(url) }
+                }
+
+                // Disabled: "Remind Me Next One" click path is intentionally turned off.
+                // btnRemindNextChallenge.setStoryClickListener {
+                //     onRemindMeClick?.invoke()
+                // }
             }
         }
 
-    }
+    private fun showCurrentChallengeWinner() =
+        with(binding) {
+            txtChallengeWinnerDate.hide()
+            showWinnerButtonGroup.show()
+            btnShowLastWinner.hide()
+        }
 
-    private fun showCurrentChallengeWinner() = with(binding) {
-        txtChallengeWinnerDate.hide()
-        showWinnerButtonGroup.show()
-        btnShowLastWinner.hide()
-    }
-
-    private fun showPreviousChallengeWinner(winnersAnnouncementDateTime: Long) = with(binding) {
-        txtChallengeWinnerDate.show()
-        showWinnerButtonGroup.gone()
-        btnShowLastWinner.show()
-        txtChallengeWinnerDate.text = getString(
-            R.string.challenge_announcement_winner_date_text,
-            winnersAnnouncementDateTime.toDayAndMonth()
-        )
-    }
-
+    private fun showPreviousChallengeWinner(winnersAnnouncementDateTime: Long) =
+        with(binding) {
+            txtChallengeWinnerDate.show()
+            showWinnerButtonGroup.gone()
+            btnShowLastWinner.show()
+            txtChallengeWinnerDate.text =
+                getString(
+                    R.string.challenge_announcement_winner_date_text,
+                    winnersAnnouncementDateTime.toDayAndMonth(),
+                )
+        }
 }

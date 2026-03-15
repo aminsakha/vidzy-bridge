@@ -150,6 +150,14 @@ class ChallengeAnswersAdapter(
             with(binding.edtQuestion) {
                 val previousText =
                     selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+
+                if (questionImageIsNull)
+                    binding.textInputLayout.post {
+                        binding.textInputLayout.layoutParams.height =
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                        binding.textInputLayout.requestLayout()
+                    }
+
                 if (!previousText.isNullOrEmpty()) {
                     setText(previousText)
                     setSelection(previousText.length)
