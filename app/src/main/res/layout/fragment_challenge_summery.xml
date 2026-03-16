@@ -107,6 +107,8 @@
         app:layout_constraintTop_toBottomOf="@id/txtDescription"
         app:layout_constraintWidth_percent="0.6" />
 
+    <!-- Disabled: "Remind Me Next One" button is temporarily hidden per Challenge feature request. -->
+    <!--
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRemindNextChallenge"
         style="@style/Button.Primary"
@@ -118,6 +120,7 @@
         app:layout_constraintBottom_toTopOf="@+id/btnShowLastWinner"
         app:layout_constraintEnd_toEndOf="@+id/btnShowLastWinner"
         app:layout_constraintStart_toStartOf="@+id/btnShowLastWinner" />
+    -->
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnShowLastWinner"

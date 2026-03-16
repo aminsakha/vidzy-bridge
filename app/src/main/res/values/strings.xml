@@ -200,10 +200,10 @@
     <string name="challenge_who_is_winner_title">میخوای بدونی کیا برنده شدن؟</string>
     <string name="challenge_show_winner_list_button_text">مشاهده برنده‌ها</string>
     <string name="challenge_description_text">اگر از این مسابقه پرنده‌بازی جا موندی، هنوز فرصت داری توی دوره‌های بعدی مسابقه شرکت کنی.</string>
-    <string name="challenge_reminder_sms_text">اگر می‌خوای دوره بعدی رو از دست ندی، روی دکمه زیر کلیک کن تا چالش بعدی رو با پیامک بهت خبر بدیم.</string>
+    <string name="challenge_reminder_sms_text">بزودی چالش بعدی رو برگزار میکنیم، اگه می خوای ازش باخبر بشی زود به زود بهمون سر بزن</string>
     <string name="challenge_reminder_sms_button_text">بعدی رو بهم خبر بده</string>
     <string name="challenge_already_participated_text">قبلا توی این مسابقه شرکت کردی</string>
-    <string name="challenge_announcement_date_text" formatted="false">اعلام برندگان: \n%s از طریق پیامک اطلاع‌رسانی می‌شه.</string>
+    <string name="challenge_announcement_date_text" formatted="false">اعلام برندگان: \n%s اطلاع‌رسانی می‌شود.</string>
     <string name="challenge_next_question_button_text">بعدی</string>
     <string name="challenge_previous_question_button_text">قبلی</string>
     <string name="challenge_register_question_button_text">ارسال نهایی پاسخ‌ها</string>

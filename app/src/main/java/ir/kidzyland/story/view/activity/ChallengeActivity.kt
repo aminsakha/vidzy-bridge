@@ -207,7 +207,10 @@ class ChallengeActivity : BaseActivity() {
                 .setValue(
                     challengeSummery = vm.challengeDetail,
                     onShowWinnerClick = { link -> openUrlInBrowser(link) },
-                    onRemindMeClick = { vm.remindNextChallenge() },
+                    onRemindMeClick = {
+                        // Disabled: reminder API trigger from summary screen is intentionally off.
+                        // vm.remindNextChallenge()
+                    },
                 )
         )
     }

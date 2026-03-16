@@ -1,6 +1,6 @@
 def versionMajor = 4
 def versionMinor = 0
-def versionPatch = 0
+def versionPatch = 1
 def versionDebug = 9
 
 def versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
