@@ -2,7 +2,6 @@ import com.android.build.gradle.api.ApplicationVariant
 import com.android.build.gradle.api.BaseVariantOutput
 import com.android.build.gradle.internal.api.BaseVariantOutputImpl
 import com.android.build.gradle.internal.dsl.BaseAppModuleExtension
-import org.gradle.api.Action
 
 plugins {
     alias(libs.plugins.android.application)
@@ -21,7 +20,7 @@ val targetSdkValue = buildVersions.getValue("target_sdk")
 
 val versionMajor = 5
 val versionMinor = 6
-val versionPatch = 0
+val versionPatch = 1
 val versionDebug = 2
 
 val baseVersionName = "Vidzy_${versionMajor}.${versionMinor}.${versionPatch}"
@@ -53,9 +52,7 @@ android {
         buildConfigField("String", "PAYMENT_SINGLE_REDIRECT_URL", PAYMENT_SINGLE_REDIRECT_URL)
         buildConfigField("String", "OPEN_VIDEO_DEEP_LINK", OPEN_VIDEO_DEEP_LINK)
 
-        vectorDrawables {
-            useSupportLibrary = true
-        }
+        vectorDrawables { useSupportLibrary = true }
 
         renderscriptTargetApi = targetSdkValue
         renderscriptSupportModeEnabled = true
@@ -77,19 +74,19 @@ android {
             versionNameSuffix = ".debug.$versionDebug"
             applicationIdSuffix = ".debug"
             resValue("string", "app_version", "${baseVersionName}${versionNameSuffix}")
-
         }
 
         getByName("release") {
             resValue("string", "app_version", baseVersionName)
 
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = signingConfigs.getByName("release")
 
-            ndk {
-                debugSymbolLevel = "SYMBOL_TABLE"
-            }
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
     }
 
@@ -112,7 +109,7 @@ android {
                 mapOf(
                     "marketApplicationId" to marketApplicationId,
                     "marketBindAddress" to marketBindAddress,
-                    "marketPermission" to "${marketApplicationId}.BILLING"
+                    "marketPermission" to "${marketApplicationId}.BILLING",
                 )
             )
             buildConfigField("String", "IAB_PUBLIC_KEY", MYKET_RSA_KEY)
@@ -128,7 +125,7 @@ android {
             buildConfigField(
                 "String",
                 "MARKET_PAGE",
-                "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\""
+                "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\"",
             )
         }
         create("tv") {
@@ -150,12 +147,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
 }
 
-kapt {
-    correctErrorTypes = true
-}
+kapt { correctErrorTypes = true }
 
 extensions.configure<BaseAppModuleExtension>("android") {
     @Suppress("UnstableApiUsage")
@@ -166,7 +160,8 @@ extensions.configure<BaseAppModuleExtension>("android") {
                     object : Action<BaseVariantOutput> {
                         override fun execute(output: BaseVariantOutput) {
                             if (output is BaseVariantOutputImpl) {
-                                output.outputFileName = "${variant.versionName}_${variant.versionCode}.apk"
+                                output.outputFileName =
+                                    "${variant.versionName}_${variant.versionCode}.apk"
                             }
                         }
                     }
@@ -243,14 +238,6 @@ dependencies {
     implementation(libs.shimmer)
 
     implementation(libs.paging.runtime)
-    implementation(libs.yoyo.animation) {
-        artifact {
-            type = "aar"
-        }
-    }
-    implementation(libs.yoyo.easing) {
-        artifact {
-            type = "aar"
-        }
-    }
+    implementation(libs.yoyo.animation) { artifact { type = "aar" } }
+    implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 }

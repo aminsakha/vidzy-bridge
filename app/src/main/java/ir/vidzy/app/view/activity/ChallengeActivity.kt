@@ -160,7 +160,9 @@ class ChallengeActivity : BaseActivity() {
                         openUrlInBrowser(link)
                     },
                     onRemindMeClick = {
-                        // vm.remindChallengeMe() // Temporarily disabled from Challenge summary UI.
+                        // Disabled by product request: "Remind Me Next One" flow should not be
+                        // callable.
+                        // vm.remindChallengeMe()
                     },
                 )
         )

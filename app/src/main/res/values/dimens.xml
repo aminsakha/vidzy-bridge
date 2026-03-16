@@ -170,6 +170,6 @@
     <dimen name="progress_height">10dp</dimen>
     <dimen name="challenge_percent_progress_text_width">30dp</dimen>
     <dimen name="challenge_answer_button_stroke_width">2dp</dimen>
-    <string name="challenge_question_image_ratio" translatable="false">296:140</string>
+    <string name="challenge_question_image_ratio" translatable="false">296:148</string>
     <dimen name="text_box_corner_radius">8dp</dimen>
 </resources>
