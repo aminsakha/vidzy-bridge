@@ -13,7 +13,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintDimensionRatio="144:75"
+        app:layout_constraintDimensionRatio="144:72"
         app:layout_constraintEnd_toEndOf="parent"
         app:strokeColor="@color/primary_color_purple_50"
         app:strokeWidth="@dimen/challenge_bg_image_item_width">
