@@ -5,24 +5,14 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
 import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.ChallengeAnswerItemModel
-import ir.vidzy.app.model.ChallengeAnswerModel
-import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.model.ChallengeQuestionModel
-import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.DisplayType
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
-import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
-import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
-import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
-import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.*
+import ir.vidzy.domain.usecase.challenge.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -222,19 +212,21 @@ class ChallengeViewModel @Inject constructor(
     }
 
     fun remindChallengeMe() {
-        viewModelScope.launch {
-            startLoading()
-            when (val result = remindNextChallengeUseCase()) {
-                is Result.Success -> {
-                    messageEvent.postValue(MessageEvent(text = result.data))
-                }
-
-                is Result.Error -> {
-                    handleError(result.error)
-                }
-            }
-            stopLoading()
-        }
+        // Disabled by product request: "Remind Me Next One" button is hidden, so its API path
+        // is intentionally disabled to prevent accidental invocation from this feature flow.
+        // viewModelScope.launch {
+        //     startLoading()
+        //     when (val result = remindNextChallengeUseCase()) {
+        //         is Result.Success -> {
+        //             showSuccess(result.data)
+        //         }
+        //
+        //         is Result.Error -> {
+        //             handleError(result.error)
+        //         }
+        //     }
+        //     stopLoading()
+        // }
     }
 
     fun checkUserCanParticipateInChallenge() {
@@ -250,6 +242,7 @@ class ChallengeViewModel @Inject constructor(
                     isChildLoginRequired.value = false
                     getChallengeQuestions()
                 }
+
                 data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
                     true
             }
