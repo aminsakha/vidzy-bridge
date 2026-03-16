@@ -236,7 +236,11 @@ constructor(
                 val data = result.toPresentation()
                 when {
                     data.isParentLoggedIn() -> getAuthorizedChildren()
-                    data.isChildLoggedIn() && data.isAuthorized -> getChallengeQuestions()
+                    data.isChildLoggedIn() && data.isAuthorized -> {
+                        isChildLoginRequired.value = false
+                        getChallengeQuestions()
+                    }
+
                     data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
                 }
             }
@@ -248,11 +252,13 @@ constructor(
             startLoading()
             when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
-                    if (result.data.isEmpty()) hasUnverifiedChild.value = true
-                    else isChildLoginRequired.value = true
+                    isChildLoginRequired.value = true
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    if (result.error == Error.EmptyResult) hasUnverifiedChild.value = true
+                    else handleError(result.error)
+                }
             }
             stopLoading()
         }
@@ -297,7 +303,7 @@ constructor(
                 }
 
             val answerData =
-                ChallengeAnswerModel(challengeEntityId = challengeId, answers = answerItems)
+                ChallengeAnswerUiModel(challengeEntityId = challengeId, answers = answerItems)
                     .toDomain()
 
             when (val result = registerAnswerUseCase(answerData)) {

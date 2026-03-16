@@ -45,12 +45,12 @@ class ChallengeSummeryFragment : BaseFragment() {
 
     private fun initView() =
         with(binding) {
+
             // Disabled by product request: "Remind Me Next One" button is hidden.
             // Keep callback wiring commented to avoid triggering remind flow from this screen.
             // btnRemindNextChallenge.setOnClickListener {
             //     onRemindMeClick?.invoke()
             // }
-
             challengeSummery.observe(viewLifecycleOwner) {
                 txtChallengePrize.text =
                     getString(
