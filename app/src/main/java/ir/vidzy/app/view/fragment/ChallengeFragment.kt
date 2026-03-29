@@ -84,8 +84,7 @@ class ChallengeFragment : BaseFragment() {
                         }
                     }
                 )
-                // lottieChallengeBanner.setAnimationFromUrl(createFileUrlFromHash(jsonAnimationHash))
-                lottieChallengeBanner.setAnimationFromUrl(jsonAnimationHash)
+                lottieChallengeBanner.setAnimationFromUrl(createFileUrlFromHash(jsonAnimationHash))
                 lottieChallengeBanner.playAnimation()
                 return@with
             }
