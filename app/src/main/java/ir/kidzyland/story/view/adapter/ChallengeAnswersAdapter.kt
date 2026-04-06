@@ -8,6 +8,7 @@ import androidx.annotation.RequiresApi
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
+import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.*
 import ir.kidzyland.story.model.challenge.FormOptionUiModel
@@ -19,11 +20,16 @@ class ChallengeAnswersAdapter(
     private val questionImageIsNull: Boolean,
     private val selectedAnswerIds: Set<String>,
     private val maxSelection: Int = 4,
+    private val validator: ChallengeQuestionValidator? = null,
     private val onItemSelected: (String) -> Unit,
+    private val onTextValidationChanged: ((isValid: Boolean) -> Unit)? = null,
     private val onRemoveItem: ((String) -> Unit)? = null,
 ) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
     companion object {
+        private const val DEFAULT_TEXT_BOX_MAX_LENGTH = 45
+        private const val DEFAULT_TEXT_AREA_MAX_LENGTH = 500
+        private const val DEFAULT_MIN_LENGTH = 0
         private const val VIEW_TYPE_TEXT_BOX = 1
         private const val VIEW_TYPE_TEXT_AREA = 2
         private const val VIEW_TYPE_RADIO = 3
@@ -96,102 +102,144 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: FormOptionUiModel) =
-            with(binding.edtQuestion) {
-                val previousText =
-                    selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+        private var textWatcher: TextWatcher? = null
 
-                if (questionImageIsNull)
-                    binding.textInputLayout.post {
-                        binding.textInputLayout.layoutParams.height =
-                            ViewGroup.LayoutParams.WRAP_CONTENT
-                        binding.textInputLayout.requestLayout()
-                    }
-
-                if (!previousText.isNullOrEmpty()) {
-                    setText(previousText)
-                    setSelection(previousText.length)
-                    onItemSelected(previousText)
-                }
-
-                binding.textInputLayout.counterMaxLength = 45
-                val oldFilters = filters ?: emptyArray()
-                filters = oldFilters + InputFilter.LengthFilter(45)
-
-                if (questionImageIsNull) minLines = 3
-
-                addTextChangedListener(
-                    object : TextWatcher {
-                        override fun afterTextChanged(s: Editable?) {
-                            onItemSelected(s.toString())
-                        }
-
-                        override fun beforeTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            count: Int,
-                            after: Int,
-                        ) {}
-
-                        override fun onTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            before: Int,
-                            count: Int,
-                        ) {}
-                    }
-                )
-            }
+        fun bind(item: FormOptionUiModel) {
+            bindTextAnswer(
+                binding = binding,
+                previousWatcher = textWatcher,
+                onWatcherAttached = { textWatcher = it },
+                item = item,
+                defaultMaxLength = DEFAULT_TEXT_BOX_MAX_LENGTH,
+            )
+        }
     }
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: FormOptionUiModel) =
-            with(binding.edtQuestion) {
-                val previousText =
-                    selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+        private var textWatcher: TextWatcher? = null
 
-                if (questionImageIsNull)
-                    binding.textInputLayout.post {
-                        binding.textInputLayout.layoutParams.height =
-                            ViewGroup.LayoutParams.WRAP_CONTENT
-                        binding.textInputLayout.requestLayout()
-                    }
+        fun bind(item: FormOptionUiModel) {
+            bindTextAnswer(
+                binding = binding,
+                previousWatcher = textWatcher,
+                onWatcherAttached = { textWatcher = it },
+                item = item,
+                defaultMaxLength = DEFAULT_TEXT_AREA_MAX_LENGTH,
+            )
+        }
+    }
 
-                if (!previousText.isNullOrEmpty()) {
-                    setText(previousText)
-                    setSelection(previousText.length)
-                    onItemSelected(previousText)
+    private fun bindTextAnswer(
+        binding: RowAnswerTextAreaBinding,
+        previousWatcher: TextWatcher?,
+        onWatcherAttached: (TextWatcher) -> Unit,
+        item: FormOptionUiModel,
+        defaultMaxLength: Int,
+    ) = with(binding) {
+            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+            val maxLength = validator?.maxLength ?: defaultMaxLength
+            val minLength = validator?.minLength ?: DEFAULT_MIN_LENGTH
+            val regex = validator?.regex?.takeIf { it.isNotBlank() }
+
+            if (questionImageIsNull)
+                textInputLayout.post {
+                    textInputLayout.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    textInputLayout.requestLayout()
                 }
 
-                binding.textInputLayout.counterMaxLength = 500
-                val oldFilters = filters ?: emptyArray()
-                filters = oldFilters + InputFilter.LengthFilter(500)
+            textInputLayout.counterMaxLength = maxLength
+            edtQuestion.filters = arrayOf(InputFilter.LengthFilter(maxLength))
 
-                if (questionImageIsNull) minLines = 3
+            if (questionImageIsNull) edtQuestion.minLines = 3
 
-                addTextChangedListener(
-                    object : TextWatcher {
-                        override fun afterTextChanged(s: Editable?) {
-                            onItemSelected(s.toString())
+            previousWatcher?.let { edtQuestion.removeTextChangedListener(it) }
+
+            var hasUserEdited = false
+            var isProgrammaticTextChange = false
+            val watcher =
+                object : TextWatcher {
+                    override fun afterTextChanged(s: Editable?) {
+                        val value = s?.toString().orEmpty()
+                        val isValid = isTextValueValid(value = value, minLength = minLength, regex = regex)
+                        if (!isProgrammaticTextChange) {
+                            hasUserEdited = true
                         }
+                        val shouldShowError = hasUserEdited && value.isNotBlank() && !isValid
 
-                        override fun beforeTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            count: Int,
-                            after: Int,
-                        ) {}
+                        textInputLayout.error =
+                            if (shouldShowError) {
+                                textInputLayout.context.getString(R.string.challenge_invalid_input_error_text)
+                            } else {
+                                null
+                            }
+                        textInputLayout.isErrorEnabled = shouldShowError
 
-                        override fun onTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            before: Int,
-                            count: Int,
-                        ) {}
+                        onTextValidationChanged?.invoke(isValid)
+                        onItemSelected(value)
                     }
-                )
+
+                    override fun beforeTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        count: Int,
+                        after: Int,
+                    ) {}
+
+                    override fun onTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        before: Int,
+                        count: Int,
+                    ) {}
+                }
+
+            edtQuestion.addTextChangedListener(watcher)
+            onWatcherAttached(watcher)
+
+            val resolvedPreviousText = previousText.orEmpty()
+            if (edtQuestion.text?.toString() != resolvedPreviousText) {
+                isProgrammaticTextChange = true
+                edtQuestion.setText(resolvedPreviousText)
+                edtQuestion.setSelection(resolvedPreviousText.length)
+                isProgrammaticTextChange = false
+            } else {
+                val isValid =
+                    isTextValueValid(
+                        value = resolvedPreviousText,
+                        minLength = minLength,
+                        regex = regex,
+                    )
+                textInputLayout.error = null
+                textInputLayout.isErrorEnabled = false
+                onTextValidationChanged?.invoke(isValid)
+                onItemSelected(resolvedPreviousText)
             }
+        }
+
+    private fun isTextValueValid(
+        value: String,
+        minLength: Int,
+        regex: String?,
+    ): Boolean {
+        if (value.isBlank()) {
+            val hasLengthRule = minLength > DEFAULT_MIN_LENGTH
+            val hasRegexRule = !regex.isNullOrBlank()
+            return !hasLengthRule && !hasRegexRule
+        }
+
+        if (value.length < minLength) {
+            return false
+        }
+
+        if (!regex.isNullOrBlank()) {
+            val matchesRegex = runCatching { Regex(regex).matches(value) }.getOrDefault(false)
+            if (!matchesRegex) {
+                return false
+            }
+        }
+
+        return true
     }
 
     inner class RadioAnswerViewHolder(private val binding: RowAnswerRadioBinding) :
