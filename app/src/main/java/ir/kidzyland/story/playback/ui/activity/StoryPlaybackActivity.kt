@@ -1,38 +1,23 @@
 package ir.kidzyland.story.playback.ui.activity
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.view.ViewOutlineProvider
-import android.view.Window
+import android.view.*
 import android.widget.ImageButton
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import androidx.activity.*
 import androidx.annotation.OptIn
 import androidx.core.content.FileProvider
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.size
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.Player
+import androidx.core.view.*
+import androidx.lifecycle.*
+import androidx.media3.common.*
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.recyclerview.widget.DefaultItemAnimator
+import com.bumptech.glide.Glide
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.common.util.concurrent.ListenableFuture
@@ -48,23 +33,11 @@ import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.htmlToString
-import ir.kidzyland.story.view.utils.extension.loadBitmap
-import ir.kidzyland.story.view.utils.extension.loadImageWithRetry
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.visibleOrGone
-import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
+import ir.kidzyland.story.view.utils.extension.*
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.guava.await
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -77,6 +50,7 @@ class StoryPlaybackActivity : BaseActivity() {
     private var controllerShowingJob: Job? = null
     private var isShowingControllers = true
     private var currentPlaybackState: StoryPlaybackState = StoryPlaybackState.Idle
+    private var loadedCoverImageUrl: String? = null
 
     override fun activityName(): String = this.javaClass.simpleName
 
@@ -425,7 +399,11 @@ class StoryPlaybackActivity : BaseActivity() {
             binding.title.text = storyModel.persianName
             val picture = storyModel.previewImage
             if (!picture.isNullOrEmpty()) {
-                binding.coverImage.loadImageWithRetry(createImageUrlFromHash(picture))
+                val coverImageUrl = createImageUrlFromHash(picture)
+                if (loadedCoverImageUrl != coverImageUrl) {
+                    loadedCoverImageUrl = coverImageUrl
+                    loadCoverImage(coverImageUrl)
+                }
             }
             if (storyModel.imagesGallery.isNullOrEmpty()) {
                 storyModel.coverImage?.let { image ->
@@ -535,6 +513,15 @@ class StoryPlaybackActivity : BaseActivity() {
                 preparePlayer(mediaItemBuilder)
             }
         }
+    }
+
+    private fun loadCoverImage(imageUrl: String) {
+        Glide.with(this)
+            .load(imageUrl)
+            .placeholder(R.drawable.ic_image_placeholder)
+            .error(R.drawable.ic_image_placeholder)
+            .dontAnimate()
+            .into(binding.coverImage)
     }
 
     private fun addSlides(slideList: List<Slide>) {
