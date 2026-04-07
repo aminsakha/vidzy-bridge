@@ -1,19 +1,13 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentLoginValidateCodeBinding
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.coroutines.delay
@@ -54,12 +48,15 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
         // otp width and height initialization
         binding.root.post {
+            if (!isAdded || !binding.root.isAttachedToWindow) {
+                return@post
+            }
             val screenWidth =
                 binding.root.width
             val itemWidth =
-                (screenWidth - 10 * resources.getDimensionPixelSize(
+                (screenWidth - 10 * binding.root.resources.getDimensionPixelSize(
                     R.dimen.margin_padding_tiny
-                ) - 2 * resources.getDimensionPixelSize(
+                ) - 2 * binding.root.resources.getDimensionPixelSize(
                     R.dimen.margin_padding_normal
                 )) / 6
 
@@ -81,7 +78,9 @@ open class LoginValidateCodeFragment : BaseFragment() {
             if (hasFocus)
                 lifecycleScope.launch {
                     delay(1000)
-                    binding.otpCodeView.showSoftKey(requireActivity())
+                    val currentActivity = activity ?: return@launch
+                    if (!isAdded || view == null || !binding.root.isAttachedToWindow) return@launch
+                    binding.otpCodeView.showSoftKey(currentActivity)
                 }
         }
 

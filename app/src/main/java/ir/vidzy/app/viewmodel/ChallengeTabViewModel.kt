@@ -1,9 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import androidx.paging.map
+import androidx.paging.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.mappers.toPresentation
@@ -12,9 +10,7 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -51,7 +47,8 @@ class ChallengeTabViewModel @Inject constructor(
 
     private fun getAllChallenges() {
         viewModelScope.launch {
-            getAllChallengesUseCase()
+            //todo page size temporarily increased to 50 till backend be fixed on their order returning
+            getAllChallengesUseCase(pageSize = 50)
                 .cachedIn(viewModelScope)
                 .collectLatest { pagingData ->
                     challengesList.emit(pagingData.map { it.toPresentation() })

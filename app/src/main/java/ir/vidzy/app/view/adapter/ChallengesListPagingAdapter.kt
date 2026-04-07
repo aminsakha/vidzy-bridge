@@ -6,9 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowChallengeItemBinding
 import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.util.extension.loadAdjustable
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.adapter.basePaging.BaseDiffCallback
 import ir.vidzy.app.view.adapter.basePaging.BasePagingAdapter
 
@@ -33,6 +31,8 @@ class ChallengesListPagingAdapter(
 
                 if (challengeData.expired)
                     notActiveGroup.show()
+                else
+                    notActiveGroup.gone()
 
                 root.setVidzyClickListener {
                     onClick(challengeData)
