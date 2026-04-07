@@ -1,18 +1,13 @@
 package ir.vidzy.app.view.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.FragmentChallengeClassicQuestionsBinding
 import ir.vidzy.app.model.ChallengeQuestionUiModel
-import ir.vidzy.app.util.extension.disableButton
-import ir.vidzy.app.util.extension.enableButton
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import android.os.Bundleimport ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter
+import ir.vidzy.app.util.extension.*
 
 class ChallengeClassicQuestionsFragment : BaseFragment() {
 
@@ -26,7 +21,7 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
     private var onSubmitAnswerClick: (() -> Unit)? = null
     private var onValidateAnswers: ((MutableList<Pair<String, Long>>) -> Boolean)? = null
     private var userSelectedAnswers: MutableList<Pair<String, Long>> = mutableListOf()
-    private var answerAdapter: ChallengeQuestionsAdapter? = null
+    private var answerAdapter: _root_ide_package_.ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter? = null
 
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
@@ -83,7 +78,7 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
 
     private fun initQuestionList(questions: List<ChallengeQuestionUiModel>) =
         with(binding.rvAnswerQuestion) {
-            val answerAdapter = ChallengeQuestionsAdapter(
+            val answerAdapter = _root_ide_package_.ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter(
                 objects = questions.toMutableList(),
                 onWriteAnswer = { answer, id ->
                     userSelectedAnswers.removeAll { it.second == id }
