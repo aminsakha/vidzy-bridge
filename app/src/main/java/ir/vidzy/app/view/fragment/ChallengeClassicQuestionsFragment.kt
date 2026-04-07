@@ -12,7 +12,7 @@ import ir.vidzy.app.model.ChallengeQuestionUiModel
 import ir.vidzy.app.util.extension.disableButton
 import ir.vidzy.app.util.extension.enableButton
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter
+import android.os.Bundleimport ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter
 
 class ChallengeClassicQuestionsFragment : BaseFragment() {
 
@@ -20,20 +20,27 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
 
     private lateinit var binding: FragmentChallengeClassicQuestionsBinding
     private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>? = null
+    private var invalidTextQuestionId: MutableLiveData<Long?>? = null
 
     private var onAddAnswer: ((MutableList<Pair<String, Long>>) -> Unit)? = null
     private var onSubmitAnswerClick: (() -> Unit)? = null
+    private var onValidateAnswers: ((MutableList<Pair<String, Long>>) -> Boolean)? = null
     private var userSelectedAnswers: MutableList<Pair<String, Long>> = mutableListOf()
+    private var answerAdapter: ChallengeQuestionsAdapter? = null
 
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
+        invalidTextQuestionId: MutableLiveData<Long?>,
         onAddAnswer: (MutableList<Pair<String, Long>>) -> Unit,
-        onSubmitAnswerClick: () -> Unit
+        onSubmitAnswerClick: () -> Unit,
+        onValidateAnswers: (MutableList<Pair<String, Long>>) -> Boolean
     ): ChallengeClassicQuestionsFragment {
         this.challengeQuestionsList = challengeQuestionsList
+        this.invalidTextQuestionId = invalidTextQuestionId
 
         this.onAddAnswer = onAddAnswer
         this.onSubmitAnswerClick = onSubmitAnswerClick
+        this.onValidateAnswers = onValidateAnswers
         return this
     }
 
@@ -56,12 +63,18 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
         challengeQuestionsList?.observe(viewLifecycleOwner) { questions ->
             initQuestionList(questions)
         }
+
+        invalidTextQuestionId?.observe(viewLifecycleOwner) { invalidQuestionId ->
+            invalidQuestionId?.let { answerAdapter?.showTextValidationError(it) }
+        }
     }
 
     private fun initView() = with(binding) {
         btnSubmitAnswer.apply {
             disableButton()
             setVidzyClickListener {
+                val isValid = onValidateAnswers?.invoke(userSelectedAnswers) ?: true
+                if (!isValid) return@setVidzyClickListener
                 onAddAnswer?.invoke(userSelectedAnswers)
                 onSubmitAnswerClick?.invoke()
             }
@@ -91,6 +104,7 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
                     enableSubmitAnswerButton(questions.size)
                 }
             )
+            this@ChallengeClassicQuestionsFragment.answerAdapter = answerAdapter
             layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
             adapter = answerAdapter
         }

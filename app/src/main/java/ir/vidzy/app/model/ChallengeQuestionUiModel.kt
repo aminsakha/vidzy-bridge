@@ -1,14 +1,14 @@
 package ir.vidzy.app.model
 
-import ir.vidzy.domain.model.ChallengeQuestion
-import ir.vidzy.domain.model.ChallengeQuestionType
+import ir.vidzy.domain.model.*
 
 data class ChallengeQuestionUiModel(
     val id: Long,
     val title: String,
     val type: QuestionOptionUiModel,
     val imageUrl: String? = null,
-    val options: List<FormOptionUiModel>? = null
+    val options: List<FormOptionUiModel>? = null,
+    val validator: ChallengeQuestionValidator? = null
 )
 
 internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
@@ -24,5 +24,6 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
             else -> QuestionOptionUiModel.None
         },
         imageUrl = imageUrl,
-        options = options?.map { it.toPresentation(type) }
+        options = options?.map { it.toPresentation(type) },
+        validator = validator
     )

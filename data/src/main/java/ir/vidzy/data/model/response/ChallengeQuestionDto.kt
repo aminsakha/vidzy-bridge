@@ -9,7 +9,8 @@ data class ChallengeQuestionDto(
     val type: String,
     val order: Int,
     val config: ConfigDto? = null,
-    val options: List<FormOptionDto>? = null
+    val options: List<FormOptionDto>? = null,
+    val validator: ValidatorDto? = null
 )
 
 internal fun ChallengeQuestionDto.toDomain(): ChallengeQuestion = ChallengeQuestion(
@@ -25,5 +26,6 @@ internal fun ChallengeQuestionDto.toDomain(): ChallengeQuestion = ChallengeQuest
         else -> ChallengeQuestionType.NONE
     },
     imageUrl = config?.imageUrl,
-    options = options?.map { it.toDomain() }
+    options = options?.map { it.toDomain() },
+    validator = validator?.toDomain()
 )

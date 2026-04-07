@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.R
 import ir.vidzy.app.model.*
+import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.SuccessEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
@@ -15,11 +16,11 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -67,6 +68,7 @@ constructor(
     var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    val invalidTextQuestionId: MutableLiveData<Long?> = MutableLiveData()
 
     private val answers: MutableList<ChallengeAnswerItemUiModel> = mutableListOf()
     private var displayType: ChallengeDisplayType? = null
@@ -369,6 +371,59 @@ constructor(
                 ChallengeAnswerItemUiModel(questionId = answer.second, answer = answer.first)
             )
         }
+    }
+
+    fun validateCurrentQuestionTextAnswer(userAnswer: MutableList<String>): Boolean {
+        val currentQuestion = singleChallengeQuestions.value ?: return true
+        return validateTextAnswerForQuestion(
+            question = currentQuestion,
+            answer = userAnswer.firstOrNull().orEmpty()
+        )
+    }
+
+    fun validateClassicTextAnswers(userAnswers: MutableList<Pair<String, Long>>): Boolean {
+        val questions = challengeQuestions.value ?: return true
+
+        for (question in questions) {
+            val isTextQuestion =
+                question.type == QuestionOptionUiModel.TextBox ||
+                    question.type == QuestionOptionUiModel.TextArea
+            if (!isTextQuestion) continue
+
+            val answer = userAnswers.firstOrNull { it.second == question.id }?.first.orEmpty()
+            if (!validateTextAnswerForQuestion(question, answer)) return false
+        }
+
+        return true
+    }
+
+    private fun validateTextAnswerForQuestion(
+        question: ChallengeQuestionUiModel,
+        answer: String
+    ): Boolean {
+        val isTextQuestion =
+            question.type == QuestionOptionUiModel.TextBox ||
+                question.type == QuestionOptionUiModel.TextArea
+        if (!isTextQuestion) return true
+
+        val maxLength =
+            question.validator?.maxLength
+                ?: if (question.type == QuestionOptionUiModel.TextBox) 45 else 500
+        val minLength = question.validator?.minLength
+        val regex = question.validator?.regex
+
+        val isMaxLengthValid = answer.length <= maxLength
+        val isMinLengthValid = minLength?.let { answer.length >= it } ?: true
+        val isRegexValid =
+            if (regex.isNullOrEmpty()) true
+            else runCatching { Regex(regex).matches(answer) }.getOrElse { true }
+
+        if (isMaxLengthValid && isMinLengthValid && isRegexValid) return true
+
+        errorEvent.value = R.string.challenge_invalid_input_error.toErrorEvent()
+        invalidTextQuestionId.value = null
+        invalidTextQuestionId.value = question.id
+        return false
     }
 
     private fun checkQuestionPosition() {

@@ -1,29 +1,32 @@
 package ir.vidzy.app.view.adapter
 
 import android.os.Build
-import android.text.Editable
-import android.text.TextWatcher
+import android.text.*
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.RecyclerView
+import com.daimajia.androidanimations.library.Techniques
+import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
-import ir.vidzy.app.databinding.RowAnswerImageChoiceBinding
-import ir.vidzy.app.databinding.RowAnswerRadioBinding
-import ir.vidzy.app.databinding.RowAnswerTextAreaBinding
-import ir.vidzy.app.databinding.RowAnswerTextBoxBinding
+import ir.vidzy.app.databinding.*
 import ir.vidzy.app.model.FormOptionUiModel
 import ir.vidzy.app.model.QuestionOptionUiModel
 import ir.vidzy.app.util.extension.bindImageUrl
+import ir.vidzy.domain.model.ChallengeQuestionValidator
 
 class ChallengeAnswersAdapter(
     items: MutableList<FormOptionUiModel>,
+    private val questionValidator: ChallengeQuestionValidator? = null,
+    private val showTextValidationErrorOnBind: Boolean = false,
     private val maxSelection: Int = 4,
     private val onItemSelected: (String) -> Unit,
     private val onRemoveItem: ((String) -> Unit)? = null,
 ) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
     companion object {
+        private const val DEFAULT_TEXT_BOX_MAX_LENGTH = 45
+        private const val DEFAULT_TEXT_AREA_MAX_LENGTH = 500
         private const val VIEW_TYPE_TEXT_BOX = 1
         private const val VIEW_TYPE_TEXT_AREA = 2
         private const val VIEW_TYPE_RADIO = 3
@@ -45,6 +48,39 @@ class ChallengeAnswersAdapter(
 
     private var selectedPosition = RecyclerView.NO_POSITION
     private val selectedPositions = mutableSetOf<Int>()
+    private var shouldShowTextValidationError = showTextValidationErrorOnBind
+
+    private val questionType: QuestionOptionUiModel? = allItems.firstOrNull()?.type
+    private val maxLength: Int?
+        get() =
+            when (questionType) {
+                QuestionOptionUiModel.TextBox -> questionValidator?.maxLength ?: DEFAULT_TEXT_BOX_MAX_LENGTH
+                QuestionOptionUiModel.TextArea -> questionValidator?.maxLength ?: DEFAULT_TEXT_AREA_MAX_LENGTH
+                else -> null
+            }
+
+    fun showTextValidationError() {
+        shouldShowTextValidationError = true
+        notifyDataSetChanged()
+    }
+
+    private fun applyTextInputRules(
+        maxLength: Int?,
+        text: String
+    ): Boolean {
+        if (maxLength != null && text.length > maxLength) return false
+
+        val minLength = questionValidator?.minLength
+        if (minLength != null && text.length < minLength) return false
+
+        val regex = questionValidator?.regex
+        if (!regex.isNullOrEmpty()) {
+            val matches = runCatching { Regex(regex).matches(text) }.getOrElse { true }
+            if (!matches) return false
+        }
+
+        return true
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (viewType) {
@@ -92,12 +128,31 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private var watcher: TextWatcher? = null
+
+        private fun showError() {
+            binding.textInputLayout.error = " "
+            YoYo.with(Techniques.Shake).playOn(binding.edtQuestion)
+        }
+
+        private fun clearError() {
+            binding.textInputLayout.error = null
+        }
+
         fun bind() =
             with(binding) {
+                maxLength?.let { configuredMaxLength ->
+                    textInputLayout.counterMaxLength = configuredMaxLength
+                    edtQuestion.filters = arrayOf(InputFilter.LengthFilter(configuredMaxLength))
+                }
+
+                watcher?.let { edtQuestion.removeTextChangedListener(it) }
                 edtQuestion.addTextChangedListener(
                     object : TextWatcher {
                         override fun afterTextChanged(s: Editable?) {
-                            onItemSelected(s.toString())
+                            clearError()
+                            val answer = s?.toString().orEmpty()
+                            onItemSelected(answer)
                         }
 
                         override fun beforeTextChanged(
@@ -113,19 +168,44 @@ class ChallengeAnswersAdapter(
                             before: Int,
                             count: Int,
                         ) {}
-                    }
+                    }.also { watcher = it }
                 )
+
+                if (shouldShowTextValidationError) {
+                    val answer = edtQuestion.text?.toString().orEmpty()
+                    if (!applyTextInputRules(maxLength, answer)) showError()
+                    shouldShowTextValidationError = false
+                }
             }
     }
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private var watcher: TextWatcher? = null
+
+        private fun showError() {
+            binding.textInputLayout.error = " "
+            YoYo.with(Techniques.Shake).playOn(binding.edtQuestion)
+        }
+
+        private fun clearError() {
+            binding.textInputLayout.error = null
+        }
+
         fun bind() =
-            with(binding.edtQuestion) {
-                addTextChangedListener(
+            with(binding) {
+                maxLength?.let { configuredMaxLength ->
+                    textInputLayout.counterMaxLength = configuredMaxLength
+                    edtQuestion.filters = arrayOf(InputFilter.LengthFilter(configuredMaxLength))
+                }
+
+                watcher?.let { edtQuestion.removeTextChangedListener(it) }
+                edtQuestion.addTextChangedListener(
                     object : TextWatcher {
                         override fun afterTextChanged(s: Editable?) {
-                            onItemSelected(s.toString())
+                            clearError()
+                            val answer = s?.toString().orEmpty()
+                            onItemSelected(answer)
                         }
 
                         override fun beforeTextChanged(
@@ -141,8 +221,14 @@ class ChallengeAnswersAdapter(
                             before: Int,
                             count: Int,
                         ) {}
-                    }
+                    }.also { watcher = it }
                 )
+
+                if (shouldShowTextValidationError) {
+                    val answer = edtQuestion.text?.toString().orEmpty()
+                    if (!applyTextInputRules(maxLength, answer)) showError()
+                    shouldShowTextValidationError = false
+                }
             }
     }
 
