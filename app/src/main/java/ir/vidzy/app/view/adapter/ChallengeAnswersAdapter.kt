@@ -100,7 +100,11 @@ class ChallengeAnswersAdapter(
                     selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
                 if (!previousText.isNullOrEmpty()) {
                     edtQuestion.setText(previousText)
-                    edtQuestion.setSelection(previousText.length)
+                    edtQuestion.post {
+                        val safeOffset =
+                            previousText.length.coerceAtMost(edtQuestion.text?.length ?: 0)
+                        runCatching { edtQuestion.setSelection(safeOffset) }
+                    }
                     onItemSelected(previousText)
                 }
 
@@ -136,7 +140,10 @@ class ChallengeAnswersAdapter(
                     selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
                 if (!previousText.isNullOrEmpty()) {
                     setText(previousText)
-                    setSelection(previousText.length)
+                    post {
+                        val safeOffset = previousText.length.coerceAtMost(text?.length ?: 0)
+                        runCatching { setSelection(safeOffset) }
+                    }
                     onItemSelected(previousText)
                 }
 

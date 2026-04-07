@@ -1,9 +1,7 @@
 package ir.vidzy.app.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import androidx.paging.PagingData
-import androidx.paging.cachedIn
-import androidx.paging.map
+import androidx.paging.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.ChallengeUiModel
@@ -12,17 +10,17 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class ChallengeTabViewModel @Inject constructor(
+class ChallengeTabViewModel
+@Inject
+constructor(
     private val getAllChallengesUseCase: GetAllChallengesUseCase,
     private val getChallengeBannerUseCase: GetChallengeBannerUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     val challengesList = MutableStateFlow<PagingData<ChallengeUiModel>>(PagingData.empty())
@@ -51,18 +49,16 @@ class ChallengeTabViewModel @Inject constructor(
 
     private fun getAllChallenges() {
         viewModelScope.launch {
-            getAllChallengesUseCase()
-                .cachedIn(viewModelScope)
-                .collectLatest { pagingData ->
-                    challengesList.emit(pagingData.map { it.toPresentation() })
-                }
+            // todo page size temporarily increased to 50 till backend be fixed on their order
+            // returning
+            getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest {
+                pagingData ->
+                challengesList.emit(pagingData.map { it.toPresentation() })
+            }
         }
     }
 
-    /**
-     * event
-     */
-
+    /** event */
     fun clickOnChallengeBanner(bannerId: String) {
         eventManager.clickOnChallengeBannerEvent(bannerId)
     }
@@ -70,5 +66,4 @@ class ChallengeTabViewModel @Inject constructor(
     fun clickOnChallengeItem(challengeId: String) {
         eventManager.clickOnChallengeItemEvent(challengeId)
     }
-
 }
