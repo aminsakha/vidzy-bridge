@@ -11,10 +11,27 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 30700,
-      "versionName": "Parandeh.3.7.0.bazaar",
-      "outputFile": "Parandeh.3.7.0.bazaar.apk"
+      "versionCode": 40000,
+      "versionName": "Parandeh_4.0.0.bazaar",
+      "outputFile": "Parandeh_4.0.0.bazaar_40000.apk"
     }
   ],
-  "elementType": "File"
+  "elementType": "File",
+  "baselineProfiles": [
+    {
+      "minApi": 28,
+      "maxApi": 30,
+      "baselineProfiles": [
+        "baselineProfiles/1/Parandeh_4.0.0.bazaar_40000.dm"
+      ]
+    },
+    {
+      "minApi": 31,
+      "maxApi": 2147483647,
+      "baselineProfiles": [
+        "baselineProfiles/0/Parandeh_4.0.0.bazaar_40000.dm"
+      ]
+    }
+  ],
+  "minSdkVersionForDexing": 23
 }
