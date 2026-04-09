@@ -8,16 +8,16 @@ import android.view.animation.AnimationUtils
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.Fill
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
@@ -31,6 +31,8 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeFileQuestionBinding
 import ir.kidzyland.story.model.FileReadStateUiModel
 import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
+import ir.kidzyland.story.ui.theme.ParandeTheme
+import ir.kidzyland.story.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
 import ir.kidzyland.story.view.adapter.ChallengeFileRulesAdapter
 import ir.kidzyland.story.view.utils.extension.disable
@@ -282,14 +284,19 @@ class ChallengeFileQuestionFragment : BaseFragment() {
     }
 
     private fun initAudioWaveform() = with(binding.audioPlayer) {
+        audioWaveformSeekbar.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
         audioWaveformSeekbar.setContent {
-            ChallengeAudioWaveform()
+            ProvideParandeTheme {
+                ChallengeAudioWaveform()
+            }
         }
     }
 
     @Composable
     private fun ChallengeAudioWaveform() {
-        var waveformProgress by remember { mutableStateOf(0f) }
+        var waveformProgress by remember { mutableFloatStateOf(0f) }
         val combined = MediatorLiveData<Pair<Int?, Int?>>()
 
         combined.addSource(audioPlayTimer) { value1 ->
@@ -316,12 +323,12 @@ class ChallengeFileQuestionFragment : BaseFragment() {
             amplitudeType = AmplitudeType.Min,
             progressBrush = Brush.verticalGradient(
                 listOf(
-                    colorResource(id = R.color.primary_color_500),
-                    colorResource(id = R.color.primary_color_700),
-                    colorResource(id = R.color.primary_color_500)
+                    ParandeTheme.colors.brandPrimary,
+                    ParandeTheme.colors.onPrimaryContainer,
+                    ParandeTheme.colors.brandPrimary,
                 )
             ),
-            waveformBrush = SolidColor(Color.LightGray),
+            waveformBrush = SolidColor(ParandeTheme.colors.borderDivider),
             spikeWidth = 4.dp,
             spikePadding = 2.dp,
             spikeRadius = 4.dp,
