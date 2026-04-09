@@ -6,8 +6,6 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.RecyclerView
-import com.daimajia.androidanimations.library.Techniques
-import com.daimajia.androidanimations.library.YoYo
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.*
 import ir.vidzy.app.model.FormOptionUiModel
@@ -129,14 +127,19 @@ class ChallengeAnswersAdapter(
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
         private var watcher: TextWatcher? = null
+        private var hasUserStartedTyping = false
 
         private fun showError() {
             binding.textInputLayout.error = " "
-            YoYo.with(Techniques.Shake).playOn(binding.edtQuestion)
         }
 
         private fun clearError() {
             binding.textInputLayout.error = null
+        }
+
+        private fun updateValidationState(answer: String) {
+            if (applyTextInputRules(maxLength, answer)) clearError()
+            else showError()
         }
 
         fun bind() =
@@ -146,12 +149,14 @@ class ChallengeAnswersAdapter(
                     edtQuestion.filters = arrayOf(InputFilter.LengthFilter(configuredMaxLength))
                 }
 
+                hasUserStartedTyping = false
                 watcher?.let { edtQuestion.removeTextChangedListener(it) }
                 edtQuestion.addTextChangedListener(
                     object : TextWatcher {
                         override fun afterTextChanged(s: Editable?) {
-                            clearError()
                             val answer = s?.toString().orEmpty()
+                            hasUserStartedTyping = true
+                            updateValidationState(answer)
                             onItemSelected(answer)
                         }
 
@@ -173,8 +178,10 @@ class ChallengeAnswersAdapter(
 
                 if (shouldShowTextValidationError) {
                     val answer = edtQuestion.text?.toString().orEmpty()
-                    if (!applyTextInputRules(maxLength, answer)) showError()
+                    updateValidationState(answer)
                     shouldShowTextValidationError = false
+                } else if (!hasUserStartedTyping) {
+                    clearError()
                 }
             }
     }
@@ -182,14 +189,19 @@ class ChallengeAnswersAdapter(
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
         private var watcher: TextWatcher? = null
+        private var hasUserStartedTyping = false
 
         private fun showError() {
             binding.textInputLayout.error = " "
-            YoYo.with(Techniques.Shake).playOn(binding.edtQuestion)
         }
 
         private fun clearError() {
             binding.textInputLayout.error = null
+        }
+
+        private fun updateValidationState(answer: String) {
+            if (applyTextInputRules(maxLength, answer)) clearError()
+            else showError()
         }
 
         fun bind() =
@@ -199,12 +211,14 @@ class ChallengeAnswersAdapter(
                     edtQuestion.filters = arrayOf(InputFilter.LengthFilter(configuredMaxLength))
                 }
 
+                hasUserStartedTyping = false
                 watcher?.let { edtQuestion.removeTextChangedListener(it) }
                 edtQuestion.addTextChangedListener(
                     object : TextWatcher {
                         override fun afterTextChanged(s: Editable?) {
-                            clearError()
                             val answer = s?.toString().orEmpty()
+                            hasUserStartedTyping = true
+                            updateValidationState(answer)
                             onItemSelected(answer)
                         }
 
@@ -226,8 +240,10 @@ class ChallengeAnswersAdapter(
 
                 if (shouldShowTextValidationError) {
                     val answer = edtQuestion.text?.toString().orEmpty()
-                    if (!applyTextInputRules(maxLength, answer)) showError()
+                    updateValidationState(answer)
                     shouldShowTextValidationError = false
+                } else if (!hasUserStartedTyping) {
+                    clearError()
                 }
             }
     }
