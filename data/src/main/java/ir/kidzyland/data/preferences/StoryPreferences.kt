@@ -3,7 +3,7 @@ package ir.kidzyland.data.preferences
 import android.content.SharedPreferences
 import android.text.TextUtils
 
-class StoryPreferences (private val sharedPreferences: SharedPreferences) {
+class StoryPreferences(private val sharedPreferences: SharedPreferences) {
 
     companion object {
         private const val PREF_KEY_ID = "Pref_key_id"
@@ -14,20 +14,21 @@ class StoryPreferences (private val sharedPreferences: SharedPreferences) {
 
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
 
-        //save logged in user data
+        // save logged in user data
         private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
 
-        //check for update
-        //check for music is mute
+        // check for update
+        // check for music is mute
         private const val PREF_IS_BACKGROUND_MUSIC_MUTE = "Pref_is_Background_music_Mute"
 
-        //nightMode
+        // nightMode
         private const val PREF_NIGHT_MODE = "night_mode"
 
-        //user changed slider waiting timer count
+        // user changed slider waiting timer count
         private const val PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT =
             "Pref_user_changed_slider_waiting_timer_count"
 
+        private const val PREF_SAVED_REFRESH_TOKENS = "Pref_saved_refresh_tokens"
 
         private val expireTolerance = 60 * 1000 // 1 min
 
@@ -35,47 +36,30 @@ class StoryPreferences (private val sharedPreferences: SharedPreferences) {
         private const val EXPIRE_TIME_INTERVAL = 870
     }
 
-
-
-
-    /**
-     * Authentication
-     */
+    /** Authentication */
     var keyId: String?
         get() = sharedPreferences.getString(PREF_KEY_ID, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_KEY_ID, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_KEY_ID, value) }
 
     var userToken: String?
         get() = sharedPreferences.getString(PREF_USER_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_USER_TOKEN, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_USER_TOKEN, value) }
 
     var refreshToken: String?
         get() = sharedPreferences.getString(PREF_REFRESH_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_REFRESH_TOKEN, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_REFRESH_TOKEN, value) }
 
     var parentIdToken: String?
         get() = sharedPreferences.getString(PREF_PARENT_ID_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_PARENT_ID_TOKEN, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_PARENT_ID_TOKEN, value) }
 
     var parentRefreshToken: String?
         get() = sharedPreferences.getString(PREF_PARENT_REFRESH_TOKEN, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_PARENT_REFRESH_TOKEN, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_PARENT_REFRESH_TOKEN, value) }
 
     private var tokenExpireTimeStamp: Long
         get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
-        set(value) = sharedPreferences.edit {
-            it.putLong(PREF_TOKEN_EXPIRE_TIME, value)
-        }
+        set(value) = sharedPreferences.edit { it.putLong(PREF_TOKEN_EXPIRE_TIME, value) }
 
     fun updateToken(userToken: String?, refreshToken: String?) {
         this.userToken = userToken
@@ -83,62 +67,49 @@ class StoryPreferences (private val sharedPreferences: SharedPreferences) {
         updateTokenTime()
     }
 
-
     fun isUserLoggedIn(): Boolean {
         return !TextUtils.isEmpty(userToken)
     }
 
-    /**
-     * Saved logged in data
-     */
-
+    /** Saved logged in data */
     var loggedInMobileNumber: String?
         get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value) }
 
-
-
-    /**
-     * user changed slider waiting timer count in SingleStoryActivity
-     */
+    /** user changed slider waiting timer count in SingleStoryActivity */
     var userChangedSliderWaitingTimerCount: Int
         get() = sharedPreferences.getInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, 10)
-        set(value) = sharedPreferences.edit {
-            it.putInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, value)
-        }
+        set(value) =
+            sharedPreferences.edit {
+                it.putInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, value)
+            }
 
-
-    /**
-     * nightMode
-     */
-
+    /** nightMode */
     var nightMode: String?
         get() = sharedPreferences.getString(PREF_NIGHT_MODE, "AUTO")
-        set(value) = sharedPreferences.edit {
-            it.putString(PREF_NIGHT_MODE, value)
-        }
+        set(value) = sharedPreferences.edit { it.putString(PREF_NIGHT_MODE, value) }
 
+    var savedRefreshTokens: String?
+        get() = sharedPreferences.getString(PREF_SAVED_REFRESH_TOKENS, null)
+        set(value) = sharedPreferences.edit { it.putString(PREF_SAVED_REFRESH_TOKENS, value) }
 
-    /**
-     * backgroundMusic
-     */
+    /** backgroundMusic */
     var isBackgroundMusicMute: Boolean
         get() = sharedPreferences.getBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, true)
-        set(value) = sharedPreferences.edit {
-            it.putBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, value)
-        }
+        set(value) = sharedPreferences.edit { it.putBoolean(PREF_IS_BACKGROUND_MUSIC_MUTE, value) }
 
     fun clearAll() {
-        sharedPreferences.edit().apply {
-            remove(PREF_KEY_ID)
-            remove(PREF_USER_TOKEN)
-            remove(PREF_REFRESH_TOKEN)
-            remove(PREF_PARENT_ID_TOKEN)
-            remove(PREF_PARENT_REFRESH_TOKEN)
-            remove(PREF_TOKEN_EXPIRE_TIME)
-        }.apply()
+        sharedPreferences
+            .edit()
+            .apply {
+                remove(PREF_KEY_ID)
+                remove(PREF_USER_TOKEN)
+                remove(PREF_REFRESH_TOKEN)
+                remove(PREF_PARENT_ID_TOKEN)
+                remove(PREF_PARENT_REFRESH_TOKEN)
+                remove(PREF_TOKEN_EXPIRE_TIME)
+            }
+            .apply()
     }
 
     fun updateTokenTime() {
