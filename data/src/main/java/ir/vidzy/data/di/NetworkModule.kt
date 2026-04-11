@@ -1,7 +1,7 @@
 package ir.vidzy.data.di
 
-
 import android.content.Context
+import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,35 +25,32 @@ import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.CheckConnectivityUtil
 import ir.vidzy.data.util.TokenRefresher
+import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
+import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
-import javax.inject.Qualifier
-import javax.inject.Singleton
 
 // Define custom qualifiers
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class CommonOkHttp
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class CommonOkHttp
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class AuthOkHttp
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class AuthOkHttp
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class CommonRetrofit
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class CommonRetrofit
 
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class AuthRetrofit
-
+@Qualifier @Retention(AnnotationRetention.BINARY) annotation class AuthRetrofit
 
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideGson(): Gson {
+        return Gson()
+    }
 
     @Provides
     @Singleton
@@ -71,7 +68,7 @@ object NetworkModule {
     @Singleton
     fun provideTokenRefresher(
         refreshTokenApiService: RefreshTokenApiService,
-        vidzyPreferences: VidzyPreferences
+        vidzyPreferences: VidzyPreferences,
     ): TokenRefresher {
         return TokenRefresher(refreshTokenApiService, vidzyPreferences)
     }
@@ -87,7 +84,7 @@ object NetworkModule {
     @CommonOkHttp
     fun provideOkHttpClient(
         headerInterceptor: HeaderInterceptor,
-        tokenAuthenticator: TokenAuthenticator
+        tokenAuthenticator: TokenAuthenticator,
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
@@ -101,9 +98,7 @@ object NetworkModule {
     @Provides
     @Singleton
     @AuthOkHttp
-    fun provideAuthOkHttpClient(
-        headerInterceptor: HeaderInterceptor,
-    ): OkHttpClient {
+    fun provideAuthOkHttpClient(headerInterceptor: HeaderInterceptor): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
@@ -117,7 +112,7 @@ object NetworkModule {
     @CommonRetrofit
     fun provideRetrofit(
         @CommonOkHttp okHttpClient: OkHttpClient,
-        environmentLocalDataSource: EnvironmentLocalDataSource
+        environmentLocalDataSource: EnvironmentLocalDataSource,
     ): Retrofit {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
@@ -132,7 +127,7 @@ object NetworkModule {
     @AuthRetrofit
     fun provideAuthRetrofit(
         @AuthOkHttp okHttpClient: OkHttpClient,
-        environmentLocalDataSource: EnvironmentLocalDataSource
+        environmentLocalDataSource: EnvironmentLocalDataSource,
     ): Retrofit {
         return Retrofit.Builder()
             .addCallAdapterFactory(NetworkResponseAdapterFactory())
@@ -153,18 +148,23 @@ object NetworkModule {
     fun provideRefreshTokenApiService(
         environmentLocalDataSource: EnvironmentLocalDataSource
     ): RefreshTokenApiService {
-        // because of circular dependency, have to create another retrofit instance for refreshing token
-        val okHttpClient = OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
-            .build()
+        // because of circular dependency, have to create another retrofit instance for refreshing
+        // token
+        val okHttpClient =
+            OkHttpClient.Builder()
+                .addInterceptor(
+                    HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+                )
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .build()
 
-        val retrofit = Retrofit.Builder()
-            .addConverterFactory(GsonConverterFactory.create())
-            .baseUrl(environmentLocalDataSource.getApiBaseUrl())
-            .client(okHttpClient)
-            .build()
+        val retrofit =
+            Retrofit.Builder()
+                .addConverterFactory(GsonConverterFactory.create())
+                .baseUrl(environmentLocalDataSource.getApiBaseUrl())
+                .client(okHttpClient)
+                .build()
 
         return retrofit.create(RefreshTokenApiService::class.java)
     }
@@ -221,5 +221,4 @@ object NetworkModule {
     @Singleton
     fun provideChallengeApiService(@CommonRetrofit retrofit: Retrofit): ChallengeApiService =
         retrofit.create(ChallengeApiService::class.java)
-
 }
