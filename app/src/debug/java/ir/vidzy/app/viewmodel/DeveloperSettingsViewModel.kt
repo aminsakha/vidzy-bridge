@@ -60,12 +60,23 @@ constructor(
     val savedTokens: MutableLiveData<List<ir.vidzy.domain.model.SavedToken>> =
         MutableLiveData(emptyList())
 
+    val isTokensExpanded = MutableLiveData(false)
+    val isUserInfosExpanded = MutableLiveData(false)
+
     private var currentUserName: String? = null
 
     init {
         userAndDeviceInfo.value = buildDeviceInfo()
         getProfileInfo()
         loadSavedTokens()
+    }
+
+    fun toggleTokensExpanded() {
+        isTokensExpanded.value = isTokensExpanded.value?.not()
+    }
+
+    fun toggleUserInfosExpanded() {
+        isUserInfosExpanded.value = isUserInfosExpanded.value?.not()
     }
 
     private fun loadSavedTokens() {

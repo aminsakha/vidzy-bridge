@@ -32,5 +32,7 @@
     <string name="dev_settings_action_cancel">Cancel</string>
     <string name="dev_settings_token_remove">Remove</string>
     <string name="dev_settings_token_use">Use</string>
-
+    <string name="dev_settings_action_collapse">Collapse</string>
+    <string name="dev_settings_action_expand">Expand</string>
+    <string name="dev_settings_api_logs_label">Api Logs:</string>
 </resources>
