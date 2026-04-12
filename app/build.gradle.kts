@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.compose)
 }
 
 @Suppress("UNCHECKED_CAST")
@@ -141,6 +142,7 @@ android {
         dataBinding = true
         viewBinding = true
         aidl = true
+        compose = true
     }
 
     compileOptions {
@@ -240,4 +242,18 @@ dependencies {
     implementation(libs.paging.runtime)
     implementation(libs.yoyo.animation) { artifact { type = "aar" } }
     implementation(libs.yoyo.easing) { artifact { type = "aar" } }
+
+    debugImplementation(platform(libs.androidx.compose.bom))
+    debugImplementation(libs.androidx.ui)
+    debugImplementation(libs.androidx.ui.graphics)
+    debugImplementation(libs.androidx.ui.tooling.preview)
+    debugImplementation(libs.androidx.material3)
+    debugImplementation(libs.material.icons.extended)
+    debugImplementation(libs.androidx.activity.compose)
+    debugImplementation(libs.androidx.navigation.compose)
+    debugImplementation(libs.androidx.hilt.navigation.compose)
+    debugImplementation(libs.kotlinx.collections.immutable)
+    debugImplementation(libs.retrofit.moshi.converter)
+    debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }

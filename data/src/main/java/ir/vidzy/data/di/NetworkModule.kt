@@ -23,6 +23,7 @@ import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.data.util.ApiMonitorInterceptor
 import ir.vidzy.data.util.CheckConnectivityUtil
 import ir.vidzy.data.util.TokenRefresher
 import java.util.concurrent.TimeUnit
@@ -85,9 +86,11 @@ object NetworkModule {
     fun provideOkHttpClient(
         headerInterceptor: HeaderInterceptor,
         tokenAuthenticator: TokenAuthenticator,
+        apiMonitorInterceptor: ApiMonitorInterceptor,
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
+            .addInterceptor(apiMonitorInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .authenticator(tokenAuthenticator)
             .connectTimeout(30, TimeUnit.SECONDS)
@@ -98,9 +101,13 @@ object NetworkModule {
     @Provides
     @Singleton
     @AuthOkHttp
-    fun provideAuthOkHttpClient(headerInterceptor: HeaderInterceptor): OkHttpClient {
+    fun provideAuthOkHttpClient(
+        headerInterceptor: HeaderInterceptor,
+        apiMonitorInterceptor: ApiMonitorInterceptor,
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
+            .addInterceptor(apiMonitorInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)

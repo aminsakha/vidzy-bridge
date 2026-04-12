@@ -10,6 +10,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityDeveloperSettingsBinding
 import ir.vidzy.app.databinding.DialogDevImportTokensBinding
+import ir.vidzy.app.view.activity.devlog.ApiLogActivity
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.DeveloperSettingsViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
@@ -162,6 +163,10 @@ class DeveloperSettingsActivity : BaseActivity() {
             edtAccessToken.setText(viewModel.accessToken.value)
 
             edtRefreshToken.setText(viewModel.refreshToken.value)
+
+            btnApiLogs.setOnClickListener {
+                startActivity(Intent(this@DeveloperSettingsActivity, ApiLogActivity::class.java))
+            }
         }
 
     private fun showChangeEnvironmentConfirmDialog(isProduction: Boolean) {

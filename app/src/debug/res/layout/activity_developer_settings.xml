@@ -263,6 +263,14 @@
                     android:layout_marginVertical="@dimen/margin_padding_normal"
                     android:background="@color/gray300" />
 
+                <Button
+                    android:id="@+id/btnApiLogs"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="API LOGS"
+                    android:textAllCaps="false" />
+
                 <TextView
                     android:id="@+id/txtUserInfoDescription"
                     style="@style/Text"
