@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.component
+package ir.vidzy.app.view.activity.api_log.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun DevDivider() {
+fun DeveloperSettingDivider() {
     Box(
         modifier =
             Modifier.padding(12.dp)

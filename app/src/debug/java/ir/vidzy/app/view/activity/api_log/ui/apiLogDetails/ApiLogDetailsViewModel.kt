@@ -1,9 +1,9 @@
-package ir.vidzy.app.view.activity.devlog.ui.apiLogDetails
+package ir.vidzy.app.view.activity.api_log.ui.apiLogDetails
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.app.view.activity.devlog.util.prettyPrintJson
+import ir.vidzy.app.view.activity.api_log.util.prettyPrintJson
 import ir.vidzy.data.util.ApiMonitorInterceptor
 import ir.vidzy.domain.model.ApiRequest
 import javax.inject.Inject

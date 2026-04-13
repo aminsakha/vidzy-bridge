@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.component
+package ir.vidzy.app.view.activity.api_log.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,7 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ir.vidzy.app.view.activity.devlog.ui.model.ApiLogRowModel
+import ir.vidzy.app.view.activity.api_log.ui.model.ApiLogRowModel
 
 @Composable
 fun ApiLogRow(data: ApiLogRowModel, modifier: Modifier = Modifier) {

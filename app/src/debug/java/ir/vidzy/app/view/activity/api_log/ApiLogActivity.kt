@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog
+package ir.vidzy.app.view.activity.api_log
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -10,8 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.app.view.activity.devlog.ui.apiLogDetails.ApiLogDetailsScreen
-import ir.vidzy.app.view.activity.devlog.ui.apiLogList.ApiLogListScreen
+import ir.vidzy.app.view.activity.api_log.ui.apiLogDetails.ApiLogDetailsScreen
+import ir.vidzy.app.view.activity.api_log.ui.apiLogList.ApiLogListScreen
 
 @AndroidEntryPoint
 class ApiLogActivity : AppCompatActivity() {

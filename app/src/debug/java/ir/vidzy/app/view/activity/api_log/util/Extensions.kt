@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.util
+package ir.vidzy.app.view.activity.api_log.util
 
 import android.content.ClipData
 import android.content.ClipboardManager

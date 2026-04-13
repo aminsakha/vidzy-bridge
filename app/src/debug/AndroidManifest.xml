@@ -14,7 +14,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".view.activity.devlog.ApiLogActivity"
+            android:name=".view.activity.api_log.ApiLogActivity"
             android:exported="false"
             android:theme="@style/Theme.Material3.DayNight.NoActionBar" />
     </application>

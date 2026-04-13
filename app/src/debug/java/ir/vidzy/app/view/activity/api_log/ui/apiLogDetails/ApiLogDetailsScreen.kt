@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.apiLogDetails
+package ir.vidzy.app.view.activity.api_log.ui.apiLogDetails
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,10 +22,10 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.vidzy.app.view.activity.devlog.ui.component.DevDivider
-import ir.vidzy.app.view.activity.devlog.ui.component.DevTitle
-import ir.vidzy.app.view.activity.devlog.util.copyToClipboard
-import ir.vidzy.app.view.activity.devlog.util.highlight
+import ir.vidzy.app.view.activity.api_log.ui.component.DeveloperSettingDivider
+import ir.vidzy.app.view.activity.api_log.ui.component.DeveloperSettingTitle
+import ir.vidzy.app.view.activity.api_log.util.copyToClipboard
+import ir.vidzy.app.view.activity.api_log.util.highlight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +80,7 @@ fun ApiLogDetailsScreen(
                             .verticalScroll(scrollState)
                             .padding(horizontal = 16.dp)
                 ) {
-                    DevTitle(text = "Request")
+                    DeveloperSettingTitle(text = "Request")
                     ApiDetailsItem("Status Code") {
                         Text(
                             text = log.response.statusCode.toString(),
@@ -129,9 +129,9 @@ fun ApiLogDetailsScreen(
                         )
                     }
 
-                    DevDivider()
+                    DeveloperSettingDivider()
 
-                    DevTitle(text = "Response")
+                    DeveloperSettingTitle(text = "Response")
                     ApiDetailsItem("Response Body") {
                         Text(
                             text =

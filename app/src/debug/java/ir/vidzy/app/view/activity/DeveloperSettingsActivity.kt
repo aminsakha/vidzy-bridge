@@ -10,7 +10,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityDeveloperSettingsBinding
 import ir.vidzy.app.databinding.DialogDevImportTokensBinding
-import ir.vidzy.app.view.activity.devlog.ApiLogActivity
+import ir.vidzy.app.view.activity.api_log.ApiLogActivity
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.DeveloperSettingsViewModel
 import ir.vidzy.data.runtime.RuntimeConfig

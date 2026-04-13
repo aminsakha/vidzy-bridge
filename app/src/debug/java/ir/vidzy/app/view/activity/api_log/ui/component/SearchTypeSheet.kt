@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.component
+package ir.vidzy.app.view.activity.api_log.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ir.vidzy.app.view.activity.devlog.ui.model.ApiSearchType
+import ir.vidzy.app.view.activity.api_log.ui.model.ApiSearchType
 
 @Composable
 fun SearchTypeSheet(

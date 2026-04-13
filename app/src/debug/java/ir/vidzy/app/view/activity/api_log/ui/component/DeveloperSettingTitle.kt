@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.component
+package ir.vidzy.app.view.activity.api_log.ui.component
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,7 +9,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun DevTitle(text: String, modifier: Modifier = Modifier) {
+fun DeveloperSettingTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         color = Color.Black,

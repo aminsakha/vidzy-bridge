@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.model
+package ir.vidzy.app.view.activity.api_log.ui.model
 
 import ir.vidzy.domain.model.ApiRequest
 

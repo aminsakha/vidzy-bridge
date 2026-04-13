@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.apiLogList
+package ir.vidzy.app.view.activity.api_log.ui.apiLogList
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,11 +39,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.vidzy.app.R
-import ir.vidzy.app.view.activity.devlog.ui.component.ApiLogRow
-import ir.vidzy.app.view.activity.devlog.ui.component.DevDivider
-import ir.vidzy.app.view.activity.devlog.ui.component.SearchTypeSheet
-import ir.vidzy.app.view.activity.devlog.ui.model.ApiLogRowModel
-import ir.vidzy.app.view.activity.devlog.ui.model.ApiSearchType
+import ir.vidzy.app.view.activity.api_log.ui.component.ApiLogRow
+import ir.vidzy.app.view.activity.api_log.ui.component.DeveloperSettingDivider
+import ir.vidzy.app.view.activity.api_log.ui.component.SearchTypeSheet
+import ir.vidzy.app.view.activity.api_log.ui.model.ApiLogRowModel
+import ir.vidzy.app.view.activity.api_log.ui.model.ApiSearchType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,7 +90,7 @@ fun ApiLogListScreen(
             ) {
                 items(logs, key = { it.id }) { log ->
                     ApiLogRow(data = log, modifier = Modifier.clickable { onLogClick(log) })
-                    DevDivider()
+                    DeveloperSettingDivider()
                 }
             }
         }

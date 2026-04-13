@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity.devlog.ui.model
+package ir.vidzy.app.view.activity.api_log.ui.model
 
 enum class ApiSearchType(val value: String) {
     Url("Url"),

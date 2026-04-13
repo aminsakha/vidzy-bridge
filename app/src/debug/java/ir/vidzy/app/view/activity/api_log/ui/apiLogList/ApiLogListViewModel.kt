@@ -1,11 +1,11 @@
-package ir.vidzy.app.view.activity.devlog.ui.apiLogList
+package ir.vidzy.app.view.activity.api_log.ui.apiLogList
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.app.view.activity.devlog.ui.model.ApiLogRowModel
-import ir.vidzy.app.view.activity.devlog.ui.model.ApiSearchType
-import ir.vidzy.app.view.activity.devlog.ui.model.toApiLogRowModel
+import ir.vidzy.app.view.activity.api_log.ui.model.ApiLogRowModel
+import ir.vidzy.app.view.activity.api_log.ui.model.ApiSearchType
+import ir.vidzy.app.view.activity.api_log.ui.model.toApiLogRowModel
 import ir.vidzy.data.util.ApiMonitorInterceptor
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
