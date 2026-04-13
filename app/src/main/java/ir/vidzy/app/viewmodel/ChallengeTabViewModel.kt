@@ -48,7 +48,9 @@ constructor(
 
     private fun getAllChallenges() {
         viewModelScope.launch {
-            getAllChallengesUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
+            // todo page size temporarily increased to 50 till backend be fixed on their order
+            // returning
+            getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest { pagingData ->
                 challengesList.emit(pagingData.map { it.toPresentation() })
             }
         }

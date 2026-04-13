@@ -275,7 +275,7 @@
     <string name="challenge_who_is_winner_title">میخوای بدونی کیا برنده شدن؟</string>
     <string name="challenge_show_winner_list_button_text">مشاهده برنده‌ها</string>
     <string name="challenge_reminder_sms_button_text">بعدی رو بهم خبر بده</string>
-    <string name="challenge_reminder_sms_text">اگر می‌خوای دوره بعدی رو از دست ندی، روی دکمه زیر کلیک کن تا چالش بعدی رو با پیامک بهت خبر بدیم.</string>
+    <string name="challenge_reminder_sms_text">بزودی چالش بعدی رو برگزار میکنیم، اگه می خوای ازش باخبر بشی زود به زود بهمون سر بزن.</string>
     <string name="challenge_next_question_button_text">بعدی</string>
     <string name="challenge_previous_question_button_text">قبلی</string>
     <string name="challenge_register_question_button_text">ارسال نهایی</string>
@@ -291,6 +291,7 @@
     <string name="challenge_film_number_text" formatted="false">فیلم شماره %s</string>
     <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
     <string name="challenge_need_login_dialog_text">برای شرکت در چالش‌ها لطفا وارد ویدزی بشو</string>
+    <string name="challenge_video_need_login_dialog_text"> برای تماشای ویدیو چالش لطفا وارد ویدزی بشو</string>
     <string name="challenge_need_login_button_text">وارد شدن</string>
     <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
     <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
