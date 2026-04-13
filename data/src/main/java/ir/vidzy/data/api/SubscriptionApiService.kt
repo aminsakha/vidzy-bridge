@@ -72,10 +72,4 @@ interface SubscriptionApiService {
     @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
     suspend fun checkUserUsageSubscriptionStatus(): GenericResponse<UsageSubscriptionStatusItemDto>
 
-    @NeedAuthentication
-    @GET("api/usersubscription/Inquiry-user-or-sibble-zypod-authorization-and-activation-subscription")
-    suspend fun checkAndActiveZypodCollaborationSubscription(
-        @Query("isFamilyCheck") needFamilyCheck: Boolean
-    ):GenericResponse<Boolean>
-
 }

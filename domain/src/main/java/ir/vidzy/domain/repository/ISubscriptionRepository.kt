@@ -10,6 +10,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface ISubscriptionRepository {
 
+    fun isZypodSubscriptionDialogSkipped(): Boolean
+
+    fun setZypodSubscriptionDialogSkipped(isSkipped: Boolean)
+
     fun saveSubscriptionTimeEnds(milliSeconds: Long)
 
     fun getSubscriptionTimeEnds(): Long
@@ -62,8 +66,6 @@ interface ISubscriptionRepository {
     suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus>
 
     suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
-
-    suspend fun checkAndActiveZypodCollaborationSubscription() : Result<Boolean>
 
     fun isZypodCollaborationSubscription() : Boolean
 

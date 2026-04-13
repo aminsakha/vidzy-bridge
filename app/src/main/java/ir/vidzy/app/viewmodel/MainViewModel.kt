@@ -30,8 +30,9 @@ import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
-import ir.vidzy.domain.usecase.subscription.CheckAndActiveZypodSubscriptionUseCase
+import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -49,7 +50,8 @@ class MainViewModel @Inject constructor(
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val checkPromotionUseCase: CheckPromotionUseCase,
-    private val checkAndActiveZypodSubscriptionUseCase: CheckAndActiveZypodSubscriptionUseCase,
+    private val getZypodSubscriptionDialogSkippedUseCase: GetZypodSubscriptionDialogSkippedUseCase,
+    private val setZypodSubscriptionDialogSkippedUseCase: SetZypodSubscriptionDialogSkippedUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val eventManager: EventManager,
@@ -81,7 +83,6 @@ class MainViewModel @Inject constructor(
     val vpnIsConnected: MutableLiveData<Boolean> = MutableLiveData()
 
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
-
 
     val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
 
@@ -147,6 +148,8 @@ class MainViewModel @Inject constructor(
             if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
                 getAuthorizedChildren()
             }
+
+            updateActiveSubscriptionStatus(result.isAuthorized)
         }.launchIn(viewModelScope)
     }
 
@@ -220,13 +223,18 @@ class MainViewModel @Inject constructor(
      * update subscription status each time main opens
      */
 
-    fun updateActiveSubscriptionStatus() {
+    fun updateActiveSubscriptionStatus(isAuthorized: Boolean) {
+        if (isAuthorized && !getZypodSubscriptionDialogSkippedUseCase()) {
+            zypodCollaborationSubscriptionActivated.value = true
+            setZypodSubscriptionDialogSkippedUseCase(true)
+            return
+        }
+        if (isAuthorized) return
+
         viewModelScope.launch {
             when (val result = updateSubscriptionStatusUseCase()) {
                 is Result.Success -> {
                     hasPremiumService.value = result.data - System.currentTimeMillis() > 0
-                    if (!hasPremiumService.value!!)
-                        checkAndActiveZypodCollaborationSubscription()
                 }
 
                 is Result.Error -> {
@@ -406,25 +414,6 @@ class MainViewModel @Inject constructor(
 
     private fun sendPaymentIsNotSuccessful() {
         eventManager.paymentIsNotSuccessful()
-    }
-
-    /**
-     * zypod collaboration
-     */
-
-    private fun checkAndActiveZypodCollaborationSubscription() {
-        viewModelScope.launch {
-            when (val result =
-                checkAndActiveZypodSubscriptionUseCase()) {
-                is Result.Success -> {
-                    zypodCollaborationSubscriptionActivated.value = result.data
-                }
-
-                else -> {
-                    zypodCollaborationSubscriptionActivated.value = false
-                }
-            }
-        }
     }
 
     /**
