@@ -26,6 +26,7 @@ import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.ChallengeAnswersAdapter
+import kotlin.collections.toMutableList
 
 class ChallengeCardQuestionsFragment : BaseFragment() {
 
@@ -37,9 +38,13 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    private var selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData()
+    private var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
     private var onNextQuestionClick: ((MutableList<String>) -> Unit)? = null
     private var onPreviousQuestionClick: (() -> Unit)? = null
     private var onRegisterQuestionClick: ((MutableList<String>) -> Unit)? = null
+
+    private var currentQuestionAnswer: Set<String> = emptySet()
 
     private var userAnswer: String? = null
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
@@ -47,18 +52,22 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
         singleChallengeQuestion: MutableLiveData<ChallengeQuestionUiModel>,
+        selectedAnswerIds: MutableLiveData<Set<String>>,
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
+        isSubmitAnswerSuccessful: MutableLiveData<Boolean>,
         onNextQuestionClick: (MutableList<String>) -> Unit,
         onPreviousQuestionClick: () -> Unit,
-        onRegisterQuestionClick: (MutableList<String>) -> Unit
+        onRegisterQuestionClick: (MutableList<String>) -> Unit,
     ): ChallengeCardQuestionsFragment {
         this.challengeQuestionsList = challengeQuestionsList
         this.singleChallengeQuestions = singleChallengeQuestion
         this.isFirstQuestion = firstQuestion
         this.isLastQuestion = lastQuestion
         this.questionNum = questionNum
+        this.selectedAnswerIds = selectedAnswerIds
+        this.isSubmitAnswerSuccessful = isSubmitAnswerSuccessful
         this.onNextQuestionClick = onNextQuestionClick
         this.onPreviousQuestionClick = onPreviousQuestionClick
         this.onRegisterQuestionClick = onRegisterQuestionClick
@@ -66,8 +75,9 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         binding = FragmentChallengeCardQuestionsBinding.inflate(layoutInflater, container, false)
         return binding.root
@@ -82,83 +92,91 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     }
 
     @RequiresApi(Build.VERSION_CODES.M)
-    private fun initObserver() = with(binding) {
-
-        isLastQuestion?.observe(viewLifecycleOwner) { isLast ->
-            if (isLast) {
-                btnNextQuestion.text = getString(R.string.challenge_register_question_button_text)
-                RegisterAnswerGroup.show()
-                imgRegisterAnswerWarning.setMargins(
-                    bottomMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_normal),
-                    topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_small)
-                )
-            } else {
-                btnNextQuestion.text = getString(R.string.challenge_next_question_button_text)
-                RegisterAnswerGroup.hide()
-                imgRegisterAnswerWarning.setMargins(
-                    bottomMarginPx = 0,
-                    topMarginPx = 0
-                )
-            }
-        }
-
-        isFirstQuestion?.observe(viewLifecycleOwner) { isFirst ->
-            btnBeforeQuestion.updateState(isFirst)
-        }
-
-        singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
-            data?.let { question ->
-                txtQuestionTitle.text = question.title
-                question.imageUrl?.let { imageHash ->
-                    imgQuestion.apply {
-                        bindImageUrl(
-                            imageUrl = imageHash,
-                            cornerRadius = 0f
-                        )
-                        imgQuestionContainer.show()
-                    }
-                } ?: imgQuestionContainer.gone()
-                handleQuestionAnswers(question.type, question.options)
-            }
-            btnNextQuestion.disableButton()
-        }
-
-        questionNum.observe(viewLifecycleOwner, ::initProgressbar)
-    }
-
-    private fun initView() = with(binding) {
-
-        btnNextQuestion.setVidzyClickListener {
-            val lastAnswerData =
-                if (userAnswer != null) mutableListOf(userAnswer!!) else userSelectedAnswers
-            when {
-                isLastQuestion?.value == true -> onRegisterQuestionClick?.invoke(lastAnswerData)
-                userAnswer != null -> onNextQuestionClick?.invoke(mutableListOf(userAnswer!!))
-                userSelectedAnswers.isNotEmpty() -> onNextQuestionClick?.invoke(userSelectedAnswers)
-            }
-            hideKeyboard()
-        }
-
-        btnBeforeQuestion.setVidzyClickListener {
-            onPreviousQuestionClick?.invoke()
-        }
-
-    }
-
-    private fun initProgressbar(number: Int) = with(binding) {
-        val totalSize = challengeQuestionsList?.value?.size ?: 1
-        val progressNumber = (number + 1).toFloat() / totalSize.toFloat()
-        answerProgressbar.setSmoothProgress(progressNumber, 500)
-        txtEndPercent.text = "${(progressNumber * 100).toInt()}%"
-    }
-
-    private fun handleQuestionAnswers(type: QuestionOptionUiModel, options: List<FormOptionUiModel>?) =
+    private fun initObserver() =
         with(binding) {
-            val emptyData = listOf(
-                FormOptionUiModel(
-                    0L, "", singleChallengeQuestions!!.value!!.type, null
+            isLastQuestion?.observe(viewLifecycleOwner) { isLast ->
+                if (isLast) {
+                    btnNextQuestion.text =
+                        getString(R.string.challenge_register_question_button_text)
+                    RegisterAnswerGroup.show()
+                    imgRegisterAnswerWarning.setMargins(
+                        bottomMarginPx =
+                            resources.getDimensionPixelSize(R.dimen.margin_padding_normal),
+                        topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_small),
+                    )
+                } else {
+                    btnNextQuestion.text = getString(R.string.challenge_next_question_button_text)
+                    RegisterAnswerGroup.hide()
+                    imgRegisterAnswerWarning.setMargins(bottomMarginPx = 0, topMarginPx = 0)
+                }
+            }
+
+            isFirstQuestion?.observe(viewLifecycleOwner) { isFirst ->
+                btnBeforeQuestion.updateState(isFirst)
+            }
+
+            singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
+                data?.let { question ->
+                    txtQuestionTitle.text = question.title
+                    question.imageUrl?.let { imageHash ->
+                        imgQuestion.apply {
+                            bindImageUrl(imageUrl = imageHash, cornerRadius = 0f)
+                            imgQuestionContainer.show()
+                        }
+                    } ?: imgQuestionContainer.gone()
+                    selectedAnswerIds.observe(viewLifecycleOwner) {
+                        currentQuestionAnswer = it
+                        handleQuestionAnswers(question.type, question.options, question.id)
+                    }
+                }
+                btnNextQuestion.disableButton()
+            }
+
+            questionNum.observe(viewLifecycleOwner, ::initProgressbar)
+        }
+
+    private fun initView() =
+        with(binding) {
+            btnNextQuestion.setVidzyClickListener {
+                val lastAnswerData =
+                    if (userAnswer != null) mutableListOf(userAnswer!!) else userSelectedAnswers
+                when {
+                    isLastQuestion?.value == true -> onRegisterQuestionClick?.invoke(lastAnswerData)
+                    userAnswer != null -> onNextQuestionClick?.invoke(mutableListOf(userAnswer!!))
+                    userSelectedAnswers.isNotEmpty() ->
+                        onNextQuestionClick?.invoke(userSelectedAnswers)
+                }
+                hideKeyboard()
+            }
+
+            btnBeforeQuestion.setVidzyClickListener { onPreviousQuestionClick?.invoke() }
+        }
+
+    private fun initProgressbar(number: Int) =
+        with(binding) {
+            val totalSize = challengeQuestionsList?.value?.size ?: 1
+            val progressNumber = (number + 1).toFloat() / totalSize.toFloat()
+            answerProgressbar.setSmoothProgress(progressNumber, 500)
+            txtEndPercent.text = "${(progressNumber * 100).toInt()}%"
+        }
+
+    private fun handleQuestionAnswers(
+        type: QuestionOptionUiModel,
+        options: List<FormOptionUiModel>?,
+        questionId: Long,
+    ) =
+        with(binding) {
+            val emptyData =
+                listOf(
+                    FormOptionUiModel(
+                        0L,
+                        questionId,
+                        "",
+                        singleChallengeQuestions!!.value!!.type,
+                        "",
+                        null,
+                    )
                 )
-            )
 
             // Clear previous answers before setting up the new question
             userAnswer = null
@@ -169,20 +187,21 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         onItemSelect = { answer -> userAnswer = answer },
-                        onRemoveItem = {}
+                        onRemoveItem = {},
                     )
 
-                QuestionOptionUiModel.TextArea -> initOptionList(
-                    options = options?.toMutableList() ?: emptyData,
-                    onItemSelect = { answer -> userAnswer = answer },
-                    onRemoveItem = {}
-                )
+                QuestionOptionUiModel.TextArea ->
+                    initOptionList(
+                        options = options?.toMutableList() ?: emptyData,
+                        onItemSelect = { answer -> userAnswer = answer },
+                        onRemoveItem = {},
+                    )
 
                 QuestionOptionUiModel.Radio ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
                         onItemSelect = { answer -> userAnswer = answer },
-                        onRemoveItem = {}
+                        onRemoveItem = {},
                     )
 
                 QuestionOptionUiModel.ChackBox ->
@@ -191,9 +210,8 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                         onItemSelect = { answer -> userSelectedAnswers.add(answer) },
                         onRemoveItem = { id ->
                             userSelectedAnswers.removeAll { it == id }
-                            if (userSelectedAnswers.isEmpty())
-                                btnNextQuestion.disableButton()
-                        }
+                            if (userSelectedAnswers.isEmpty()) btnNextQuestion.disableButton()
+                        },
                     )
 
                 QuestionOptionUiModel.ImageChoice ->
@@ -203,13 +221,11 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                         onItemSelect = { answer -> userSelectedAnswers.add(answer) },
                         onRemoveItem = { id ->
                             userSelectedAnswers.removeAll { it == id }
-                            if (userSelectedAnswers.isEmpty())
-                                btnNextQuestion.disableButton()
-                        }
+                            if (userSelectedAnswers.isEmpty()) btnNextQuestion.disableButton()
+                        },
                     )
 
-                QuestionOptionUiModel.None ->
-                    rvAnswerQuestion.adapter = null
+                QuestionOptionUiModel.None -> rvAnswerQuestion.adapter = null
             }
         }
 
@@ -217,20 +233,24 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         options: List<FormOptionUiModel>,
         spanCount: Int = 1,
         onItemSelect: (answer: String) -> Unit,
-        onRemoveItem: (optionId: String) -> Unit
-    ) = with(binding.rvAnswerQuestion) {
-        val adapter = ChallengeAnswersAdapter(
-            items = options.toMutableList(),
-            onItemSelected = {
-                binding.btnNextQuestion.enableButton()
-                onItemSelect(it)
-            },
-            onRemoveItem = onRemoveItem
-        )
-        layoutManager = GridLayoutManager(context, spanCount)
-        setHasFixedSize(true)
-        this.adapter = adapter
-    }
+        onRemoveItem: (optionId: String) -> Unit,
+    ) =
+        with(binding.rvAnswerQuestion) {
+            val adapter =
+                ChallengeAnswersAdapter(
+                    items = options.toMutableList(),
+                    selectedAnswerIds = currentQuestionAnswer,
+                    onItemSelected = {
+                        binding.btnNextQuestion.enableButton()
+                        onItemSelect(it)
+                    },
+                    onRemoveItem = onRemoveItem,
+                )
+            adapter.setPreSelectedAnswers()
+            layoutManager = GridLayoutManager(context, spanCount)
+            setHasFixedSize(true)
+            this.adapter = adapter
+        }
 
     private fun MaterialButton.updateState(isFirst: Boolean) {
         isEnabled = !isFirst
