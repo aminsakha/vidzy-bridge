@@ -9,9 +9,9 @@ import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeTabViewModel
@@ -48,9 +48,7 @@ constructor(
 
     private fun getAllChallenges() {
         viewModelScope.launch {
-            // todo page size temporarily increased to 50 till backend be fixed on their order
-            // returning
-            getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest { pagingData ->
+            getAllChallengesUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
                 challengesList.emit(pagingData.map { it.toPresentation() })
             }
         }
