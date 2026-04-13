@@ -161,8 +161,13 @@ class ProfileFragment : BaseFragment() {
 
                 childrenState.isError() -> {
                     binding.childrenLoading.gone()
-                    activity?.let { activity ->
-                        childrenState.getErrorEventOrNull()?.showToast(activity)
+                    childrenState.getErrorOrNull()?.let {
+                        if (it == Error.EmptyResult)
+                            binding.noChildrenTextView.show()
+                        else
+                            activity?.let { activity ->
+                                childrenState.getErrorEventOrNull()?.showToast(activity)
+                            }
                     }
                 }
 
@@ -260,7 +265,7 @@ class ProfileFragment : BaseFragment() {
         viewModel.userSwitched.observe(viewLifecycleOwner) {
             if (it) {
                 handleUserSwitchedChild()
-                userSwitched()
+                userSwitched?.invoke()
             }
         }
 

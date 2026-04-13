@@ -291,6 +291,7 @@
     <string name="challenge_film_number_text" formatted="false">فیلم شماره %s</string>
     <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
     <string name="challenge_need_login_dialog_text">برای شرکت در چالش‌ها لطفا وارد ویدزی بشو</string>
+    <string name="challenge_video_need_login_dialog_text"> برای تماشای ویدیو چالش لطفا وارد ویدزی بشو</string>
     <string name="challenge_need_login_button_text">وارد شدن</string>
     <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
     <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
