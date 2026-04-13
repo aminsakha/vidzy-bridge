@@ -251,9 +251,7 @@ class ChallengeAnswersAdapter(
                 val answerId = item.id.toString()
                 val isSelected = selectedPositions.contains(position)
 
-                imgAnswer.apply {
-                    bindImageUrl(imageUrl = item.config?.imageUrl, cornerRadius = 0F)
-                }
+                imgAnswer.apply { bindImageUrl(imageUrl = item.imageUrl, cornerRadius = 0F) }
 
                 cardItem.apply {
                     strokeColor =
@@ -289,7 +287,7 @@ class ChallengeAnswersAdapter(
 
     fun setPreSelectedAnswers() {
         selectedPositions.clear()
-        items.forEachIndexed { index, item ->
+        allItems.forEachIndexed { index, item ->
             if (selectedAnswerIds.contains(item.id.toString())) {
                 selectedPositions.add(index)
                 onItemSelected(item.id.toString())

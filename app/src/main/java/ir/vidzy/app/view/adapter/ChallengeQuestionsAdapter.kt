@@ -17,95 +17,79 @@ class ChallengeQuestionsAdapter(
     private val onWriteAnswer: (answer: String, questionId: Long) -> Unit,
     private val onItemSelect: (answer: String, questionId: Long) -> Unit,
     private val onItemsSelect: (answer: String, questionId: Long) -> Unit,
-    private val onRemoveItem: (optionId: String) -> Unit
-) : BaseRecyclerAdapter<ChallengeQuestionUiModel, ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder>(
-    objects
-) {
+    private val onRemoveItem: (optionId: String) -> Unit,
+) :
+    BaseRecyclerAdapter<
+        ChallengeQuestionUiModel,
+        ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder,
+    >(objects) {
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
-        viewType: Int
+        viewType: Int,
     ): ChallengeQuestionsViewHolder {
         val binding =
             RowQuestionItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ChallengeQuestionsViewHolder(binding)
     }
 
-    override fun onBindViewHolder(
-        holder: ChallengeQuestionsViewHolder,
-        position: Int
-    ) {
+    override fun onBindViewHolder(holder: ChallengeQuestionsViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
 
     inner class ChallengeQuestionsViewHolder(val binding: RowQuestionItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ChallengeQuestionUiModel) = with(binding) {
+        fun bind(item: ChallengeQuestionUiModel) =
+            with(binding) {
+                txtQuestionTitle.text = item.title
 
-            txtQuestionTitle.text = item.title
+                item.imageUrl?.let { imageHash ->
+                    imgQuestion.apply {
+                        bindImageUrl(imageUrl = imageHash, cornerRadius = 0f)
+                        imgQuestionContainer.show()
+                    }
+                } ?: imgQuestionContainer.gone()
 
-            item.imageUrl?.let { imageHash ->
-                imgQuestion.apply {
-                    bindImageUrl(
-                        imageUrl = imageHash,
-                        cornerRadius = 0f
-                    )
-                    imgQuestionContainer.show()
+                when (item.type) {
+                    QuestionOptionUiModel.TextBox ->
+                        rvAnswerList.initAnswerItem(
+                            item = item,
+                            onItemSelect = { answer -> onWriteAnswer(answer, item.id) },
+                            onRemoveItem = onRemoveItem,
+                        )
+
+                    QuestionOptionUiModel.TextArea ->
+                        rvAnswerList.initAnswerItem(
+                            item = item,
+                            onItemSelect = { answer -> onWriteAnswer(answer, item.id) },
+                            onRemoveItem = onRemoveItem,
+                        )
+
+                    QuestionOptionUiModel.Radio ->
+                        rvAnswerList.initAnswerItem(
+                            item = item,
+                            onItemSelect = { answer -> onItemSelect(answer, item.id) },
+                            onRemoveItem = onRemoveItem,
+                        )
+
+                    QuestionOptionUiModel.ChackBox ->
+                        rvAnswerList.initAnswerItem(
+                            item = item,
+                            onItemSelect = { answer -> onItemsSelect(answer, item.id) },
+                            onRemoveItem = onRemoveItem,
+                        )
+
+                    QuestionOptionUiModel.ImageChoice ->
+                        rvAnswerList.initAnswerItem(
+                            item = item,
+                            spanCount = 2,
+                            onItemSelect = { answer -> onItemsSelect(answer, item.id) },
+                            onRemoveItem = onRemoveItem,
+                        )
+
+                    QuestionOptionUiModel.None -> rvAnswerList.adapter = null
                 }
-            } ?: imgQuestionContainer.gone()
-
-
-            when (item.type) {
-                QuestionOptionUiModel.TextBox ->
-                    rvAnswerList.initAnswerItem(
-                        item = item,
-                        onItemSelect = { answer ->
-                            onWriteAnswer(answer, item.id)
-                        },
-                        onRemoveItem = onRemoveItem
-                    )
-
-                QuestionOptionUiModel.TextArea ->
-                    rvAnswerList.initAnswerItem(
-                        item = item,
-                        onItemSelect = { answer ->
-                            onWriteAnswer(answer, item.id)
-                        },
-                        onRemoveItem = onRemoveItem
-                    )
-
-                QuestionOptionUiModel.Radio ->
-                    rvAnswerList.initAnswerItem(
-                        item = item,
-                        onItemSelect = { answer ->
-                            onItemSelect(answer, item.id)
-                        },
-                        onRemoveItem = onRemoveItem
-                    )
-
-                QuestionOptionUiModel.ChackBox ->
-                    rvAnswerList.initAnswerItem(
-                        item = item,
-                        onItemSelect = { answer ->
-                            onItemsSelect(answer, item.id)
-                        },
-                        onRemoveItem = onRemoveItem
-                    )
-
-                QuestionOptionUiModel.ImageChoice ->
-                    rvAnswerList.initAnswerItem(
-                        item = item,
-                        spanCount = 2,
-                        onItemSelect = { answer ->
-                            onItemsSelect(answer, item.id)
-                        },
-                        onRemoveItem = onRemoveItem
-                    )
-
-                QuestionOptionUiModel.None ->
-                    rvAnswerList.adapter = null
             }
-        }
     }
 }
 
@@ -113,18 +97,16 @@ private fun RecyclerView.initAnswerItem(
     item: ChallengeQuestionUiModel,
     spanCount: Int = 1,
     onItemSelect: (answer: String) -> Unit,
-    onRemoveItem: (optionId: String) -> Unit
+    onRemoveItem: (optionId: String) -> Unit,
 ) {
-    val emptyData = listOf(
-        FormOptionUiModel(
-            0L, "", item.type, null
+    val emptyData = listOf(FormOptionUiModel(0L, 0L, "", item.type, null)).toMutableList()
+    val adapter =
+        ChallengeAnswersAdapter(
+            items = item.options?.toMutableList() ?: emptyData,
+            selectedAnswerIds = emptySet(),
+            onItemSelected = onItemSelect,
+            onRemoveItem = onRemoveItem,
         )
-    ).toMutableList()
-    val adapter = ChallengeAnswersAdapter(
-        items = item.options?.toMutableList() ?: emptyData,
-        onItemSelected = onItemSelect,
-        onRemoveItem = onRemoveItem
-    )
     layoutManager = GridLayoutManager(context, spanCount)
     setHasFixedSize(true)
     this.adapter = adapter

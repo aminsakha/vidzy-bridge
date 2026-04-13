@@ -47,6 +47,9 @@ class MainActivity : BaseActivity() {
         const val PAGE_STATE_KEY = "page_state_key"
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
 
+        // FIXME
+        private const val PROMOTION_DIALOG_TAG = "PromotionDialogFragment"
+
         fun showDownloadPage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)

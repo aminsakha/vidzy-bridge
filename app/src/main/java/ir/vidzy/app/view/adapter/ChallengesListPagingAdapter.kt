@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowChallengeItemBinding
 import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.loadAdjustable
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show

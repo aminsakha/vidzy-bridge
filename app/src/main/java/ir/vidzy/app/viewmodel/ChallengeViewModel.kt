@@ -298,7 +298,7 @@ constructor(
             val answerItems =
                 answers.flatMap { (questionId, answerList) ->
                     answerList.map { answer ->
-                        ChallengeAnswerItemModel(questionId = questionId, answer = answer)
+                        ChallengeAnswerItemUiModel(questionId = questionId, answer = answer)
                     }
                 }
 
