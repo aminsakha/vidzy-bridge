@@ -3,9 +3,8 @@ package ir.vidzy.app.viewmodel
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.google.android.exoplayer2.ExoPlayer
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.analytics.PlaybackStatsListener
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
@@ -14,7 +13,6 @@ import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.data.util.TokenRefresher
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
@@ -44,9 +42,8 @@ class PlayVideoViewModel @Inject constructor(
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
-    private val eventManager: EventManager,
-    val tokenRefresher: TokenRefresher
-) : BaseViewModel() {
+    private val eventManager: EventManager
+): BaseViewModel() {
 
     private var lastRegisterJob: Job? = null
 
@@ -82,7 +79,7 @@ class PlayVideoViewModel @Inject constructor(
 
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var watchTimeStatsListener: PlaybackStatsListener? = null
-    private var watchTimeStatsPlayer: SimpleExoPlayer? = null
+    private var watchTimeStatsPlayer: ExoPlayer? = null
     private var finalWatchTimeSent = false
 
     var isAdVideo: Boolean = false
@@ -223,7 +220,7 @@ class PlayVideoViewModel @Inject constructor(
 
     fun attachWatchTimeStatsListener(player: ExoPlayer?) {
         clearWatchTimeStatsListener()
-        if (!isOnlinePlayer() || player !is SimpleExoPlayer) return
+        if (!isOnlinePlayer() || player !is ExoPlayer) return
 
         watchTimeStatsListener = PlaybackStatsListener(false, null)
         watchTimeStatsPlayer = player

@@ -218,8 +218,9 @@ dependencies {
     implementation(libs.bundles.glide)
     kapt(libs.glide.compiler)
 
-    implementation(libs.exoplayer)
-    implementation(libs.exoplayer.hls)
+    implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.hls)
 
     add("bazaarImplementation", libs.bazaar.poolakey)
     implementation(libs.bazaar.auth)
