@@ -10,6 +10,7 @@ import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDeveloperSettingsBinding
 import ir.kidzyland.story.databinding.DialogDevImportTokensBinding
+import ir.kidzyland.story.view.activity.api_log.ApiLogActivity
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.viewmodel.DeveloperSettingsViewModel
 
@@ -165,6 +166,10 @@ class DeveloperSettingsActivity : BaseActivity() {
             edtAccessToken.setText(viewModel.accessToken.value)
 
             edtRefreshToken.setText(viewModel.refreshToken.value)
+
+            btnApiLogs.setOnClickListener {
+                startActivity(Intent(this@DeveloperSettingsActivity, ApiLogActivity::class.java))
+            }
         }
 
     private fun showChangeEnvironmentConfirmDialog(isProduction: Boolean) {

@@ -20,16 +20,18 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
+            android:textColor="@color/black"
             tools:text="Name" />
 
         <TextView
             android:id="@+id/txtToken"
-            style="@style/Text"
+            style="@style/Text.Regular"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:alpha="0.7"
             android:ellipsize="end"
             android:fontFamily="monospace"
+            android:textColor="@color/black"
             android:textSize="12sp"
             tools:text="dsfhdslkfjklsdjfklsdbfewihtgnklsdv.dfssdfdcd" />
     </LinearLayout>
@@ -48,6 +50,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/dev_settings_token_remove"
-        android:textColor="@android:color/holo_red_dark" />
+        android:textColor="@color/helper_error" />
 
 </LinearLayout>

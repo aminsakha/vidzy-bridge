@@ -59,12 +59,23 @@ constructor(
     val savedTokens: MutableLiveData<List<ir.kidzyland.domain.models.auth.SavedToken>> =
         MutableLiveData(emptyList())
 
+    val isTokensExpanded = MutableLiveData(false)
+    val isUserInfosExpanded = MutableLiveData(false)
+
     private var currentUserName: String? = null
 
     init {
         userAndDeviceInfo.value = buildDeviceInfo()
         getProfileInfo()
         loadSavedTokens()
+    }
+
+    fun toggleTokensExpanded() {
+        isTokensExpanded.value = isTokensExpanded.value?.not()
+    }
+
+    fun toggleUserInfosExpanded() {
+        isUserInfosExpanded.value = isUserInfosExpanded.value?.not()
     }
 
     private fun loadSavedTokens() {
@@ -139,6 +150,14 @@ constructor(
         removeSavedRefreshTokenUseCase(token)
         loadSavedTokens()
         messageEvent.postValue(MessageEvent(textRes = R.string.succeeded))
+    }
+
+    fun onAppClick() {
+        messageEvent.postValue(MessageEvent(text = "App-specific action triggered"))
+    }
+
+    fun onPwaClick() {
+        messageEvent.postValue(MessageEvent(text = "PWA-specific action triggered"))
     }
 
     fun onImportClick() {

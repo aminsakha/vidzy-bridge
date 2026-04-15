@@ -9,12 +9,15 @@
             android:name=".view.activity.DeveloperSettingsActivity"
             android:exported="false"
             android:theme="@style/Story"
-            android:screenOrientation="landscape"
             tools:targetApi="33">
             <intent-filter>
                 <action android:name="ir.parande.action.DEV_SETTINGS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".view.activity.api_log.ApiLogActivity"
+            android:exported="false"
+            android:theme="@style/Story" />
     </application>
 </manifest>

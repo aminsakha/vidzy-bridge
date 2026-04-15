@@ -20,6 +20,7 @@ import ir.kidzyland.data.api.middleware.TokenAuthenticator
 import ir.kidzyland.data.models.response.adapter.NetworkResponseAdapterFactory
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.runtime.RuntimeConfig
+import ir.kidzyland.data.util.ApiMonitorInterceptor
 import ir.kidzyland.data.util.CheckConnectivityUtil
 import ir.kidzyland.data.util.TokenRefresher
 import java.util.concurrent.TimeUnit
@@ -82,9 +83,11 @@ object NetworkModule {
     fun provideOkHttpClient(
         headerInterceptor: HeaderInterceptor,
         tokenAuthenticator: TokenAuthenticator,
+        apiMonitorInterceptor: ApiMonitorInterceptor,
     ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
+            .addInterceptor(apiMonitorInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .authenticator(tokenAuthenticator)
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -95,9 +98,13 @@ object NetworkModule {
     @Provides
     @Singleton
     @AuthOkHttp
-    fun provideAuthOkHttpClient(headerInterceptor: HeaderInterceptor): OkHttpClient {
+    fun provideAuthOkHttpClient(
+        headerInterceptor: HeaderInterceptor,
+        apiMonitorInterceptor: ApiMonitorInterceptor,
+    ): OkHttpClient {
         return OkHttpClient.Builder()
             .addInterceptor(headerInterceptor)
+            .addInterceptor(apiMonitorInterceptor)
             .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
