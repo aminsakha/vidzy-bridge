@@ -211,9 +211,7 @@ class ProfileViewModel @Inject constructor(
      */
 
     fun getAuthorizedChildren() {
-
-        if (otherChildrenState.value.isLoading())
-            return
+        if (otherChildrenState.value.isLoading()) return
 
         _childrenState.value = UiState.Loading
         viewModelScope.launch {
@@ -228,13 +226,7 @@ class ProfileViewModel @Inject constructor(
                         )
                 }
 
-                is Result.Error -> {
-                    if (result.error == Error.EmptyResult)
-                        messageEvent.value =
-                            MessageEvent(textRes = R.string.activity_profile_empty_authorized_child)
-                    else
-                        _childrenState.value = UiState.Error(result.error)
-                }
+                is Result.Error -> _childrenState.value = UiState.Error(result.error)
             }
         }
     }

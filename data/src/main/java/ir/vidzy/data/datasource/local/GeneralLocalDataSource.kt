@@ -2,18 +2,13 @@ package ir.vidzy.data.datasource.local
 
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.db.dao.BannerDAO
-import ir.vidzy.data.model.entity.BannerCategory
-import ir.vidzy.data.model.entity.toFilmBanner
-import ir.vidzy.data.model.entity.toHomeBannerProduct
-import ir.vidzy.data.model.entity.toImageHash
-import ir.vidzy.data.model.entity.toPromotionBanner
+import ir.vidzy.data.model.entity.*
 import ir.vidzy.data.model.response.BannerItemDto
 import ir.vidzy.data.model.response.toEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.HomeProduct
+import ir.vidzy.domain.model.*
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -109,11 +104,12 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
         return Result.Success(banner)
     }
 
-    suspend fun getChallengeBannerImage(): Result<String> {
-        val imageHash =
-            bannerDAO.getByType(BannerCategory.CHALLENGE).firstNotNullOfOrNull { it.toImageHash() }
-                ?: return Result.Error(Error.NotFound)
-        return Result.Success(imageHash)
+    suspend fun getChallengeBanner(): Result<ChallengeBanner> {
+        val challengeBanner =
+            bannerDAO.getByType(BannerCategory.CHALLENGE).firstNotNullOfOrNull {
+                it.toChallengeBanner()
+            } ?: return Result.Error(Error.NotFound)
+        return Result.Success(challengeBanner)
     }
 
     suspend fun getFilmBanners(): Result<List<Banner>> {
