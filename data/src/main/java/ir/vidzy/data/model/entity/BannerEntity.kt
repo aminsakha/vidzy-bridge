@@ -5,38 +5,27 @@ import ir.vidzy.domain.model.*
 
 @Entity(
     tableName = "BannerEntity",
-    indices = [
-        Index(
-            value = ["bannerType", "orderValue"],
-            name = "index_BannerEntity_bannerType_orderValue"
-        )
-    ]
+    indices =
+        [
+            Index(
+                value = ["bannerType", "orderValue"],
+                name = "index_BannerEntity_bannerType_orderValue",
+            )
+        ],
 )
 data class BannerEntity(
-    @PrimaryKey
-    val id: String,
-    @ColumnInfo(name = "entityId")
-    val entityId: Long? = null,
-    @ColumnInfo(name = "postId")
-    val postId: Long? = null,
-    @ColumnInfo(name = "name")
-    val name: String? = null,
-    @ColumnInfo(name = "description")
-    val description: String? = null,
-    @ColumnInfo(name = "orderValue")
-    val orderValue: String? = null,
-    @ColumnInfo(name = "bannerType")
-    val bannerType: String? = null,
-    @ColumnInfo(name = "desktopImage")
-    val desktopImage: String? = null,
-    @ColumnInfo(name = "mobileImage")
-    val mobileImage: String? = null,
-    @ColumnInfo(name = "link")
-    val link: String? = null,
-    @ColumnInfo(name = "jsonAnimation")
-    val jsonAnimation: String? = null,
-    @ColumnInfo(name = "videoHash")
-    val videoHash: String? = null
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "entityId") val entityId: Long? = null,
+    @ColumnInfo(name = "postId") val postId: Long? = null,
+    @ColumnInfo(name = "name") val name: String? = null,
+    @ColumnInfo(name = "description") val description: String? = null,
+    @ColumnInfo(name = "orderValue") val orderValue: String? = null,
+    @ColumnInfo(name = "bannerType") val bannerType: String? = null,
+    @ColumnInfo(name = "desktopImage") val desktopImage: String? = null,
+    @ColumnInfo(name = "mobileImage") val mobileImage: String? = null,
+    @ColumnInfo(name = "link") val link: String? = null,
+    @ColumnInfo(name = "jsonAnimation") val jsonAnimation: String? = null,
+    @ColumnInfo(name = "videoHash") val videoHash: String? = null,
 )
 
 internal object BannerCategory {
@@ -49,6 +38,14 @@ internal object BannerCategory {
 
 internal fun BannerEntity.toImageHash(): String? {
     return mobileImage?.takeIf { it.isNotBlank() } ?: desktopImage?.takeIf { it.isNotBlank() }
+}
+
+internal fun BannerEntity.toChallengeBanner(): ChallengeBanner? {
+    val imageHash = toImageHash()
+    val jsonAnimationHash = jsonAnimation?.takeIf { it.isNotBlank() }
+    if (imageHash.isNullOrBlank() && jsonAnimationHash.isNullOrBlank()) return null
+
+    return ChallengeBanner(imageHash = imageHash, jsonAnimationHash = jsonAnimationHash)
 }
 
 internal fun BannerEntity.toPromotionBanner(): Banner? {
@@ -73,7 +70,7 @@ internal fun BannerEntity.toPromotionBanner(): Banner? {
         gifHash = null,
         jsonAnimationHash = jsonAnimation?.takeIf { it.isNotBlank() },
         link = link?.takeIf { it.isNotBlank() },
-        type = bannerType
+        type = bannerType,
     )
 }
 
@@ -85,7 +82,7 @@ internal fun BannerEntity.toFilmBanner(): Banner? {
         gifHash = null,
         jsonAnimationHash = jsonAnimation?.takeIf { it.isNotBlank() },
         link = link?.takeIf { it.isNotBlank() },
-        type = BannerType.IMAGE
+        type = BannerType.IMAGE,
     )
 }
 
@@ -103,6 +100,6 @@ internal fun BannerEntity.toHomeBannerProduct(): HomeProduct? {
         jsonAnimationHash = jsonAnimation?.takeIf { it.isNotBlank() },
         link = link?.takeIf { it.isNotBlank() },
         gifHash = null,
-        ageRange = null
+        ageRange = null,
     )
 }
