@@ -26,7 +26,6 @@ import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.ChallengeAnswersAdapter
-import kotlin.collections.toMutableList
 
 class ChallengeCardQuestionsFragment : BaseFragment() {
 
@@ -35,19 +34,21 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     private lateinit var binding: FragmentChallengeCardQuestionsBinding
     private var challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>? = null
     private var singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel>? = null
+    private var selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData()
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var questionNum: MutableLiveData<Int> = MutableLiveData(0)
-    private var selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData()
-    private var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
+    private var invalidTextQuestionId: MutableLiveData<Long?>? = null
     private var onNextQuestionClick: ((MutableList<String>) -> Unit)? = null
     private var onPreviousQuestionClick: (() -> Unit)? = null
     private var onRegisterQuestionClick: ((MutableList<String>) -> Unit)? = null
+    private var onValidateTextAnswer: ((MutableList<String>) -> Boolean)? = null
 
     private var currentQuestionAnswer: Set<String> = emptySet()
 
     private var userAnswer: String? = null
     private var userSelectedAnswers: MutableList<String> = mutableListOf()
+    private var answerAdapter: ChallengeAnswersAdapter? = null
 
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
@@ -56,21 +57,23 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
-        isSubmitAnswerSuccessful: MutableLiveData<Boolean>,
+        invalidTextQuestionId: MutableLiveData<Long?>,
         onNextQuestionClick: (MutableList<String>) -> Unit,
         onPreviousQuestionClick: () -> Unit,
         onRegisterQuestionClick: (MutableList<String>) -> Unit,
+        onValidateTextAnswer: (MutableList<String>) -> Boolean,
     ): ChallengeCardQuestionsFragment {
         this.challengeQuestionsList = challengeQuestionsList
         this.singleChallengeQuestions = singleChallengeQuestion
+        this.selectedAnswerIds = selectedAnswerIds
         this.isFirstQuestion = firstQuestion
         this.isLastQuestion = lastQuestion
         this.questionNum = questionNum
-        this.selectedAnswerIds = selectedAnswerIds
-        this.isSubmitAnswerSuccessful = isSubmitAnswerSuccessful
+        this.invalidTextQuestionId = invalidTextQuestionId
         this.onNextQuestionClick = onNextQuestionClick
         this.onPreviousQuestionClick = onPreviousQuestionClick
         this.onRegisterQuestionClick = onRegisterQuestionClick
+        this.onValidateTextAnswer = onValidateTextAnswer
         return this
     }
 
@@ -115,6 +118,12 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                 btnBeforeQuestion.updateState(isFirst)
             }
 
+            selectedAnswerIds.observe(viewLifecycleOwner) {
+                currentQuestionAnswer = it
+                val question = singleChallengeQuestions?.value ?: return@observe
+                handleQuestionAnswers(question.type, question.options, question.id)
+            }
+
             singleChallengeQuestions?.observe(viewLifecycleOwner) { data ->
                 data?.let { question ->
                     txtQuestionTitle.text = question.title
@@ -124,12 +133,16 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                             imgQuestionContainer.show()
                         }
                     } ?: imgQuestionContainer.gone()
-                    selectedAnswerIds.observe(viewLifecycleOwner) {
-                        currentQuestionAnswer = it
-                        handleQuestionAnswers(question.type, question.options, question.id)
-                    }
+                    handleQuestionAnswers(question.type, question.options, question.id)
                 }
                 btnNextQuestion.disableButton()
+            }
+
+            invalidTextQuestionId?.observe(viewLifecycleOwner) { invalidQuestionId ->
+                val currentQuestionId = singleChallengeQuestions?.value?.id ?: return@observe
+                if (invalidQuestionId == currentQuestionId) {
+                    answerAdapter?.showTextValidationError()
+                }
             }
 
             questionNum.observe(viewLifecycleOwner, ::initProgressbar)
@@ -140,6 +153,18 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
             btnNextQuestion.setVidzyClickListener {
                 val lastAnswerData =
                     if (userAnswer != null) mutableListOf(userAnswer!!) else userSelectedAnswers
+
+                val isTextQuestion =
+                    singleChallengeQuestions?.value?.type == QuestionOptionUiModel.TextBox ||
+                        singleChallengeQuestions?.value?.type == QuestionOptionUiModel.TextArea
+                if (isTextQuestion) {
+                    val isValid = onValidateTextAnswer?.invoke(lastAnswerData) ?: true
+                    if (!isValid) {
+                        hideKeyboard()
+                        return@setVidzyClickListener
+                    }
+                }
+
                 when {
                     isLastQuestion?.value == true -> onRegisterQuestionClick?.invoke(lastAnswerData)
                     userAnswer != null -> onNextQuestionClick?.invoke(mutableListOf(userAnswer!!))
@@ -173,12 +198,10 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                         questionId,
                         "",
                         singleChallengeQuestions!!.value!!.type,
-                        "",
                         null,
                     )
                 )
 
-            // Clear previous answers before setting up the new question
             userAnswer = null
             userSelectedAnswers.clear()
 
@@ -239,6 +262,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
             val adapter =
                 ChallengeAnswersAdapter(
                     items = options.toMutableList(),
+                    questionValidator = singleChallengeQuestions?.value?.validator,
                     selectedAnswerIds = currentQuestionAnswer,
                     onItemSelected = {
                         binding.btnNextQuestion.enableButton()
@@ -246,6 +270,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                     },
                     onRemoveItem = onRemoveItem,
                 )
+            answerAdapter = adapter
             adapter.setPreSelectedAnswers()
             layoutManager = GridLayoutManager(context, spanCount)
             setHasFixedSize(true)

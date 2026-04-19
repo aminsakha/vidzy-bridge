@@ -131,15 +131,4 @@ class SubscriptionRemoteDataSource @Inject constructor(
                 nullError = Error.Unknown
             )
 
-    /**
-     * zypod collaboration
-     */
-
-    suspend fun checkAndActiveZypodCollaborationSubscription(needFamilyCheck: Boolean): Result<Boolean> =
-        subscriptionApiService.checkAndActiveZypodCollaborationSubscription(needFamilyCheck)
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it }
-            )
-
 }

@@ -179,13 +179,14 @@ class ChallengeActivity : BaseActivity() {
                     firstQuestion = vm.isFirstQuestion,
                     lastQuestion = vm.isLastQuestion,
                     questionNum = vm.questionNum,
-                    isSubmitAnswerSuccessful = vm.isSubmitAnswerSuccessful,
+                    invalidTextQuestionId = vm.invalidTextQuestionId,
                     onNextQuestionClick = vm::handleNextQuestionClick,
                     onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },
                     onRegisterQuestionClick = {
                         vm.handleNextQuestionClick(it)
                         showSubmitAnswerDialog()
                     },
+                    onValidateTextAnswer = vm::validateCurrentQuestionTextAnswer,
                 )
         )
     }
@@ -195,8 +196,10 @@ class ChallengeActivity : BaseActivity() {
             ChallengeClassicQuestionsFragment()
                 .setValue(
                     challengeQuestionsList = vm.challengeQuestions,
+                    invalidTextQuestionId = vm.invalidTextQuestionId,
                     onAddAnswer = vm::addAnswerToList,
                     onSubmitAnswerClick = ::showSubmitAnswerDialog,
+                    onValidateAnswers = vm::validateClassicTextAnswers,
                 )
         )
     }

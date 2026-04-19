@@ -47,6 +47,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_FORCE_LOG_OUT_ID = "Pref_force_log_out_id"
 
+        private const val PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG = "Pref_show_active_zypod_subscription_dialog"
+
         // app
         private const val PREF_APP_VERSION = "Pref_app_version"
         private const val PREF_VERSION_NAME = "Pref_version_name"
@@ -65,13 +67,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
         private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
-        private const val PREF_CLICK_ON_SETTING_ICON = "Pref_click_on_setting_icon"
-
-        // zypod collaboration
-        private const val PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION =
-            "Pref_need_family_check_zypod_collaboration"
-        private const val PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION =
-            "Pref_last_time_family_check_zypod_collaboration"
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
@@ -189,6 +184,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_SUBSCRIPTION_VOUCHER, "")
         set(value) = sharedPreferences.edit { it.putString(PREF_SUBSCRIPTION_VOUCHER, value) }
 
+    var zypodSubscriptionDialogSkipped: Boolean
+        get() = sharedPreferences.getBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, false)
+        set(value) = sharedPreferences.edit { it.putBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, value) }
+
     /** user usage subscription status */
     var userEndSubscriptionDialogShowed: Boolean
         get() = sharedPreferences.getBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, false)
@@ -277,25 +276,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     var lastSaveUsageTimeDate: Long
         get() = sharedPreferences.getLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, 0)
         set(value) = sharedPreferences.edit { it.putLong(PREF_USAGE_TIMER_LAST_SAVE_DATE, value) }
-
-    /** zypod collaboration */
-    var needFamilyCheckedForZypodCollaboration: Boolean
-        get() = sharedPreferences.getBoolean(PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION, true)
-        set(value) =
-            sharedPreferences.edit {
-                it.putBoolean(PREF_NEED_FAMILY_CHECK_ZYPOD_COLLABORATION, value)
-            }
-
-    var lastFamilyCheckTimeForZypodCollaboration: Long
-        get() =
-            sharedPreferences.getLong(
-                PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION,
-                System.currentTimeMillis(),
-            )
-        set(value) =
-            sharedPreferences.edit {
-                it.putLong(PREF_LAST_TIME_FAMILY_CHECK_ZYPOD_COLLABORATION, value)
-            }
 
     /** Clear preferences */
     fun clearAll() {

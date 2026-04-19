@@ -4,15 +4,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.*
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeTabViewModel
@@ -25,7 +24,7 @@ constructor(
 
     val challengesList = MutableStateFlow<PagingData<ChallengeUiModel>>(PagingData.empty())
 
-    private val _challengeBanner = MutableStateFlow<String?>(null)
+    private val _challengeBanner = MutableStateFlow<ChallengeBannerUiModel?>(null)
     val challengeBanner = _challengeBanner.asStateFlow()
 
     init {
@@ -37,7 +36,7 @@ constructor(
         viewModelScope.launch {
             when (val result = getChallengeBannerUseCase(BuildConfig.FLAVOR)) {
                 is Result.Success -> {
-                    _challengeBanner.value = result.data
+                    _challengeBanner.value = result.data.toPresentation()
                 }
 
                 is Result.Error -> {
@@ -49,10 +48,7 @@ constructor(
 
     private fun getAllChallenges() {
         viewModelScope.launch {
-            // todo page size temporarily increased to 50 till backend be fixed on their order
-            // returning
-            getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest {
-                pagingData ->
+            getAllChallengesUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
                 challengesList.emit(pagingData.map { it.toPresentation() })
             }
         }
