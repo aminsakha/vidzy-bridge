@@ -87,7 +87,7 @@ object DeveloperToolsNotifier {
 
         val notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(ir.vidzy.app.R.drawable.bg_skipp_icon)
+                .setSmallIcon(ir.vidzy.app.R.drawable.ic_handyman)
                 .setContentTitle(
                     context.getString(ir.vidzy.app.R.string.dev_settings_notification_title)
                 )
