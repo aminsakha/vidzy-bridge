@@ -11,6 +11,7 @@ import ir.vidzy.app.model.QuestionOptionUiModel
 import ir.vidzy.app.util.extension.bindImageUrl
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
+import ir.vidzy.domain.model.ChallengeQuestionValidator
 
 class ChallengeQuestionsAdapter(
     objects: MutableList<ChallengeQuestionUiModel>,
@@ -23,6 +24,14 @@ class ChallengeQuestionsAdapter(
         ChallengeQuestionUiModel,
         ChallengeQuestionsAdapter.ChallengeQuestionsViewHolder,
     >(objects) {
+
+    private val invalidQuestionIds: MutableSet<Long> = mutableSetOf()
+
+    fun showTextValidationError(questionId: Long) {
+        invalidQuestionIds.add(questionId)
+        val position = allItems.indexOfFirst { it.id == questionId }
+        if (position != -1) notifyItemChanged(position)
+    }
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
@@ -41,6 +50,8 @@ class ChallengeQuestionsAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(item: ChallengeQuestionUiModel) =
             with(binding) {
+                val showTextValidationError = invalidQuestionIds.remove(item.id)
+
                 txtQuestionTitle.text = item.title
 
                 item.imageUrl?.let { imageHash ->
@@ -54,6 +65,8 @@ class ChallengeQuestionsAdapter(
                     QuestionOptionUiModel.TextBox ->
                         rvAnswerList.initAnswerItem(
                             item = item,
+                            questionValidator = item.validator,
+                            showTextValidationError = showTextValidationError,
                             onItemSelect = { answer -> onWriteAnswer(answer, item.id) },
                             onRemoveItem = onRemoveItem,
                         )
@@ -61,6 +74,8 @@ class ChallengeQuestionsAdapter(
                     QuestionOptionUiModel.TextArea ->
                         rvAnswerList.initAnswerItem(
                             item = item,
+                            questionValidator = item.validator,
+                            showTextValidationError = showTextValidationError,
                             onItemSelect = { answer -> onWriteAnswer(answer, item.id) },
                             onRemoveItem = onRemoveItem,
                         )
@@ -95,14 +110,18 @@ class ChallengeQuestionsAdapter(
 
 private fun RecyclerView.initAnswerItem(
     item: ChallengeQuestionUiModel,
+    questionValidator: ChallengeQuestionValidator? = null,
+    showTextValidationError: Boolean = false,
     spanCount: Int = 1,
     onItemSelect: (answer: String) -> Unit,
     onRemoveItem: (optionId: String) -> Unit,
 ) {
-    val emptyData = listOf(FormOptionUiModel(0L, 0L, "", item.type, null)).toMutableList()
+    val emptyData = listOf(FormOptionUiModel(0L, item.id, "", item.type, null)).toMutableList()
     val adapter =
         ChallengeAnswersAdapter(
             items = item.options?.toMutableList() ?: emptyData,
+            questionValidator = questionValidator,
+            showTextValidationErrorOnBind = showTextValidationError,
             selectedAnswerIds = emptySet(),
             onItemSelected = onItemSelect,
             onRemoveItem = onRemoveItem,

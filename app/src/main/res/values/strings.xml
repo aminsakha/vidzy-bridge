@@ -296,6 +296,7 @@
     <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
     <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
     <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
+    <string name="challenge_invalid_input_error">ورودی نامعتبر است</string>
 
     <string name="dev_settings_environment_label">Environment:</string>
     <string name="dev_settings_env_production">Production</string>
