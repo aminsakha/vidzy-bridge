@@ -17,10 +17,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class FirebaseMessagingService : FirebaseMessagingService() {
 
+    @Inject
+    lateinit var notificationManager: NotificationManager
 
     companion object {
         // Types
@@ -103,7 +106,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
                     image = image,
                     messageId = messageId
                 )
-                NotificationManager.showNotification(applicationContext, notificationUiModel)
+                notificationManager.showNotification(applicationContext, notificationUiModel)
 
             }
         }

@@ -175,7 +175,6 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":blurDialog"))
-    implementation(project(":fetch2"))
     implementation(project(":vidzyProgress"))
     implementation(project(":vidzyDotsIndicator"))
 

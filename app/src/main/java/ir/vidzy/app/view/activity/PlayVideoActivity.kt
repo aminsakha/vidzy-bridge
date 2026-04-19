@@ -23,8 +23,11 @@ import androidx.media3.common.Player.STATE_IDLE
 import androidx.media3.common.Player.STATE_READY
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.trackselection.TrackSelector
@@ -55,8 +58,10 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
+import ir.vidzy.data.runtime.RuntimeConfig
 import kotlinx.coroutines.launch
 import java.io.File
+import javax.inject.Inject
 
 @UnstableApi
 @AndroidEntryPoint
@@ -99,6 +104,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     lateinit var binding: ActivityPlayVideoBinding
     private val viewModel: PlayVideoViewModel by viewModels()
+    @Inject lateinit var downloadCache: SimpleCache
 
     private var videoViewCornerSize = 35
 
@@ -263,19 +269,29 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.offlineVideo.observe(this) { videoModel ->
+
             changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
             exoQuality?.gone()
 
             binding.internetStateTextView.background =
                 ContextCompat.getDrawable(this, R.drawable.bg_text_view_yellow)
-            binding.internetStateTextView.text = getString(R.string.play_activity_offline)
 
-            val file = File(this.filesDir.path)
+            binding.internetStateTextView.text =
+                getString(R.string.play_activity_offline)
+
+            val cacheDataSourceFactory = CacheDataSource.Factory()
+                .setCache(downloadCache)
+                .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+
+            val videoUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash
+
+            val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                .createMediaSource(MediaItem.fromUri(videoUrl))
 
             videoPlayer = ExoPlayer.Builder(this).build()
 
-            val mediaItem: MediaItem = MediaItem.fromUri("${file.path}/${videoModel.videoHash}")
-            videoPlayer!!.setMediaItem(mediaItem)
+            videoPlayer!!.setMediaSource(mediaSource)
             videoPlayer!!.prepare()
 
             binding.exoPlayerView.clipToOutline = true
@@ -285,6 +301,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
             videoPlayer!!.playWhenReady = true
             binding.exoPlayerView.player = videoPlayer
             binding.exoPlayerView.keepScreenOn = true
+
             videoPlayer!!.addListener(this)
         }
 

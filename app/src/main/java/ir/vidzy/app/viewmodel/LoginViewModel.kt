@@ -7,12 +7,12 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
-import ir.tonyodev.fetch2.Fetch
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.UpdateInfoUiModel
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.downloader.DownloadController
 import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
@@ -45,7 +45,7 @@ class LoginViewModel @Inject constructor(
     private val getAboutUsUseCase: GetAboutUsUseCase,
     private val getPrivacyUseCase: GetPrivacyUseCase,
     private val checkUpdateUseCase: CheckUpdateUseCase,
-    private val fetch: Fetch,
+    private val downloadController: DownloadController,
     private val eventManager: EventManager
 ) : BaseViewModel() {
 
@@ -396,16 +396,18 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun handleLoginErrorForDownloadDialog(error: Error) {
-        fetch.getDownloads { downloads ->
-            if (downloads.isEmpty()) {
-                errorEvent.value = error.toEvent()
-                return@getDownloads
-            }
+        viewModelScope.launch {
+            downloadController.downloads.collect { downloads ->
+                if (downloads.isEmpty()) {
+                    errorEvent.value = error.toEvent()
+                    return@collect
+                }
 
-            if (error is Error.Unknown) {
-                showDownloadDialog.value = true
-            } else {
-                errorEvent.value = error.toEvent()
+                if (error is Error.Unknown) {
+                    showDownloadDialog.value = true
+                } else {
+                    errorEvent.value = error.toEvent()
+                }
             }
         }
     }
