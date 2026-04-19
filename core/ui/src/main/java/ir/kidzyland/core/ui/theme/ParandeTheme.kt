@@ -1,4 +1,4 @@
-package ir.kidzyland.story.ui.theme
+package ir.kidzyland.core.ui.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider

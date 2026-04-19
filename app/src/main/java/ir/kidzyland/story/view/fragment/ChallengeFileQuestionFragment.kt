@@ -31,8 +31,8 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeFileQuestionBinding
 import ir.kidzyland.story.model.FileReadStateUiModel
 import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
-import ir.kidzyland.story.ui.theme.ParandeTheme
-import ir.kidzyland.story.ui.theme.ProvideParandeTheme
+import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
 import ir.kidzyland.story.view.adapter.ChallengeFileRulesAdapter
 import ir.kidzyland.story.view.utils.extension.disable

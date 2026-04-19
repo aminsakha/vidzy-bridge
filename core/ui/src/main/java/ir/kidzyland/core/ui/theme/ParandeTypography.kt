@@ -1,4 +1,4 @@
-package ir.kidzyland.story.ui.theme
+package ir.kidzyland.core.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
@@ -6,7 +6,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import ir.kidzyland.story.R
+import ir.kidzyland.core.ui.R
 
 @Immutable
 data class ParandeTypography(
