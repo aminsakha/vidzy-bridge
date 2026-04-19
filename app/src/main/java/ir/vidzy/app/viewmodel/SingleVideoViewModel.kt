@@ -6,19 +6,16 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
-import ir.tonyodev.fetch2.Download
-import ir.tonyodev.fetch2.Fetch
-import ir.tonyodev.fetch2.FetchListener
-import ir.tonyodev.fetch2.Status
-import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.util.downloader.DownloadForegroundService
+import ir.vidzy.app.util.downloader.DownloadController
+import ir.vidzy.app.util.downloader.getEntityId
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -56,9 +53,9 @@ class SingleVideoViewModel @Inject constructor(
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val fetch: Fetch,
+    private val downloadController: DownloadController,
     private val eventManager: EventManager
-) : BaseViewModel(), FetchListener {
+) : BaseViewModel() {
 
     private var registerVideoJob: Job? = null
 
@@ -77,10 +74,10 @@ class SingleVideoViewModel @Inject constructor(
         addSource(needPremiumSubscriptionToWatch) { value = Pair(needTryAgainToWatch.value, it) }
     }
 
-
     val needDownloadPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
-
+    val navigateToDownload = MutableLiveData<Boolean>()
+    private var isDownloadStarting = false
 
     val relativeVideos: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
     val relativeVideosLoading: MutableLiveData<Boolean> = MutableLiveData()
@@ -133,7 +130,7 @@ class SingleVideoViewModel @Inject constructor(
 
     init {
         videoIsDownloading.value = false
-        fetch.addListener(this)
+        observeDownloads()
     }
 
     fun getVideoModel() = this.videoUiModel
@@ -396,25 +393,60 @@ class SingleVideoViewModel @Inject constructor(
         }
     }
 
-    fun checkVideoModelDownloadState() {
-        fetch.getDownloads { downloads ->
-            val currentVideoHash = videoUiModel?.videoHash ?: return@getDownloads
-
-            downloads.forEach { download ->
-                val downloadHash = download.extras.getString(
-                    DownloadForegroundService.VIDEO_HASH, ""
-                )
-
-                if (downloadHash == currentVideoHash) {
-                    videoDownloadState.value = when (download.status) {
-                        Status.COMPLETED -> VideoDownloadState.Completed
-                        Status.DOWNLOADING -> VideoDownloadState.IsDownloading
-                        else -> VideoDownloadState.Paused
-                    }
-                    return@forEach
-                }
+    private fun observeDownloads() {
+        viewModelScope.launch {
+            downloadController.downloads.collect { downloads ->
+                val entityId = getVideoModel()?.entityId ?: return@collect
+                val download = downloads.firstOrNull { it.getEntityId() == entityId }
+                videoDownloadState.value = download?.let { toVideoDownloadState(it) }
+                    ?: VideoDownloadState.NotExist
             }
         }
+    }
+
+    private fun toVideoDownloadState(download: Download): VideoDownloadState {
+        return when (download.state) {
+            Download.STATE_COMPLETED -> VideoDownloadState.Completed
+            Download.STATE_DOWNLOADING,
+            Download.STATE_QUEUED,
+            Download.STATE_RESTARTING -> VideoDownloadState.IsDownloading
+            Download.STATE_STOPPED -> VideoDownloadState.Paused
+            Download.STATE_FAILED -> VideoDownloadState.Paused
+            else -> VideoDownloadState.Paused
+        }
+    }
+
+    fun startDownload() {
+        val storyModel = getVideoModel() ?: return
+        viewModelScope.launch {
+            if (isDownloadStarting) return@launch
+            isDownloadStarting = true
+            loading.value = true
+            try {
+                val handshakeSuccess = downloadController.startDownload(storyModel)
+                if (!handshakeSuccess) {
+                    loading.value = false
+                    return@launch
+                }
+                loading.value = false
+                navigateToDownload.value = false
+                navigateToDownload.value = true
+            } catch (_: Exception) {
+                loading.value = false
+            } finally {
+                isDownloadStarting = false
+            }
+        }
+    }
+
+    fun resumeDownload() {
+        val storyModel = getVideoModel() ?: return
+        downloadController.resumeDownload(storyModel.entityId)
+    }
+
+    fun pauseDownload() {
+        val storyModel = getVideoModel() ?: return
+        downloadController.pauseDownload(storyModel.entityId)
     }
 
     fun handleClickOnDownloadButton() {
@@ -675,96 +707,4 @@ class SingleVideoViewModel @Inject constructor(
             }
         }
     }
-
-    /**
-     * download listeners
-     */
-    override fun onAdded(download: Download) {
-        Logger.d("single_download", "onAdded")
-    }
-
-    override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d("single_download", "onQueued")
-    }
-
-    override fun onWaitingNetwork(download: Download) {
-        Logger.d("single_download", "onWaitingNetwork")
-    }
-
-    override fun onCompleted(download: Download) {
-        Logger.d("single_download", "onCompleted")
-        if (isTheSame(getVideoModel(), download))
-            videoDownloadState.value = VideoDownloadState.Completed
-    }
-
-    override fun onError(
-        download: Download,
-        error: ir.tonyodev.fetch2.Error,
-        throwable: Throwable?
-    ) {
-        Logger.d("single_download", "onError")
-        if (isTheSame(getVideoModel(), download))
-            videoDownloadState.value = VideoDownloadState.Paused
-    }
-
-    override fun onDownloadBlockUpdated(
-        download: Download,
-        downloadBlock: DownloadBlock,
-        totalBlocks: Int
-    ) {
-        Logger.d("single_download", "onDownloadBlockUpdated")
-    }
-
-    override fun onStarted(
-        download: Download,
-        downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int
-    ) {
-        Logger.d("single_download", "onStarted")
-        if (isTheSame(getVideoModel(), download)) {
-            videoDownloadState.value = VideoDownloadState.IsDownloading
-            videoUiModel?.downloadId = download.id
-        }
-    }
-
-    override fun onProgress(
-        download: Download,
-        etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long
-    ) {
-        Logger.d("single_download", "onProgress")
-        if (isTheSame(getVideoModel(), download)) {
-            videoDownloadState.value = VideoDownloadState.IsDownloading
-            videoUiModel?.downloadId = download.id
-        }
-    }
-
-    override fun onPaused(download: Download) {
-        Logger.d("single_download", "onPaused")
-        if (isTheSame(getVideoModel(), download))
-            videoDownloadState.value = VideoDownloadState.Paused
-    }
-
-    override fun onResumed(download: Download) {
-        Logger.d("single_download", "onResumed")
-    }
-
-    override fun onCancelled(download: Download) {
-        Logger.d("single_download", "onCancelled")
-    }
-
-    override fun onRemoved(download: Download) {
-        Logger.d("single_download", "onRemoved")
-    }
-
-    override fun onDeleted(download: Download) {
-        Logger.d("single_download", "onDeleted")
-    }
-
-    private fun isTheSame(videoUiModel: VideoUiModel?, download: Download): Boolean {
-        if (videoUiModel == null) return false
-        val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
-        return videoUiModel.entityId == entityId
-    }
-
 }

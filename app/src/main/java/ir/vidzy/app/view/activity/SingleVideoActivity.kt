@@ -29,7 +29,6 @@ import ir.vidzy.app.databinding.ActivitySingleVideoBinding
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.downloader.DownloadForegroundService
 import ir.vidzy.app.util.extension.fade
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
@@ -295,6 +294,10 @@ class SingleVideoActivity : BaseActivity() {
                 showStopDownloadConfirmationDialog()
         }
 
+        viewModel.navigateToDownload.observe(this) {
+            if (it) MainActivity.showDownloadPage(this)
+        }
+
         viewModel.needDownloadPremiumService.observe(this) {
             DialogManager.showNeedPremiumDialog(
                 this,
@@ -466,8 +469,7 @@ class SingleVideoActivity : BaseActivity() {
             this,
             getString(R.string.single_activity_is_downloading_description),
             onPositive = {
-                viewModel.getVideoModel()
-                    ?.let { DownloadForegroundService.resumePausedVideo(this, it) }
+                viewModel.resumeDownload()
             },
             onNegative = {
 
@@ -479,8 +481,7 @@ class SingleVideoActivity : BaseActivity() {
             this,
             getString(R.string.single_activity_is_paused_description),
             onPositive = {
-                viewModel.getVideoModel()
-                    ?.let { DownloadForegroundService.pauseDownloadingVideo(this, it) }
+                viewModel.getVideoModel()?.let { viewModel.pauseDownload() }
             },
             onNegative = {
 
@@ -509,8 +510,6 @@ class SingleVideoActivity : BaseActivity() {
             }
 
             initAgeRangeView(video.ageRange)
-
-            viewModel.checkVideoModelDownloadState()
 
             // check fav state
             setFavState()
@@ -702,13 +701,13 @@ class SingleVideoActivity : BaseActivity() {
 
 
     private fun handlePermittedToDownload() {
-        val videoModel = viewModel.getVideoModel() ?: return
         viewModel.sendStartDownloadVideo()
         binding.downloadLoading.gone()
         binding.downloadBtn.unFade()
-        DownloadForegroundService.startDownloadVideo(
-            this, video = videoModel
-        )
+        viewModel.getVideoModel()?.let {
+            viewModel.startDownload()
+            Toaster.message(this, R.string.single_download_is_started)
+        }
     }
 
 

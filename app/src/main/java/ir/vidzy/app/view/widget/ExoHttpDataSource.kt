@@ -1,37 +1,27 @@
 package ir.vidzy.app.view.widget
 
-import android.content.Context
 import android.net.Uri
 import androidx.annotation.VisibleForTesting
-import com.google.android.exoplayer2.C
-import com.google.android.exoplayer2.PlaybackException
-import com.google.android.exoplayer2.upstream.BaseDataSource
-import com.google.android.exoplayer2.upstream.DataSourceException
-import com.google.android.exoplayer2.upstream.DataSpec
-import com.google.android.exoplayer2.upstream.HttpDataSource
-import com.google.android.exoplayer2.upstream.HttpDataSource.HttpDataSourceException
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidContentTypeException
-import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException
-import com.google.android.exoplayer2.upstream.HttpDataSource.RequestProperties
-import com.google.android.exoplayer2.upstream.HttpUtil
-import com.google.android.exoplayer2.upstream.TransferListener
-import com.google.android.exoplayer2.util.Assertions
-import com.google.android.exoplayer2.util.Log
-import com.google.android.exoplayer2.util.Util
+import androidx.media3.common.C
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.util.Assertions
+import androidx.media3.common.util.Log
+import androidx.media3.common.util.Util
+import androidx.media3.datasource.BaseDataSource
+import androidx.media3.datasource.DataSourceException
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.datasource.HttpDataSource.*
+import androidx.media3.datasource.HttpUtil
+import androidx.media3.datasource.TransferListener
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.api.RefreshTokenApiService
-import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.TokenRefresher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -39,7 +29,6 @@ import java.net.HttpURLConnection
 import java.net.MalformedURLException
 import java.net.NoRouteToHostException
 import java.net.URL
-import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 
 /**
@@ -88,7 +77,7 @@ class ExoHttpDataSource private constructor(
         }
 
         @Deprecated("Use {@link #setDefaultRequestProperties(Map)} instead. ")
-        override fun getDefaultRequestProperties(): RequestProperties {
+        fun getDefaultRequestProperties(): RequestProperties {
             return defaultRequestProperties
         }
 
@@ -494,7 +483,7 @@ class ExoHttpDataSource private constructor(
     @Throws(IOException::class)
     private fun makeConnection(dataSpec: DataSpec): HttpURLConnection {
         var url = URL(dataSpec.uri.toString())
-        @DataSpec.HttpMethod var httpMethod = dataSpec.httpMethod
+        var httpMethod = dataSpec.httpMethod
         var httpBody = dataSpec.httpBody
         val position = dataSpec.position
         val length = dataSpec.length
@@ -574,7 +563,7 @@ class ExoHttpDataSource private constructor(
     @Throws(IOException::class)
     private fun makeConnection(
         url: URL,
-        @DataSpec.HttpMethod httpMethod: Int,
+        httpMethod: Int,
         httpBody: ByteArray?,
         position: Long,
         length: Long,
