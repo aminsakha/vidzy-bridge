@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -46,9 +45,7 @@ class ProfileFragment : BaseFragment() {
 
     private lateinit var binding: FragmentProfileBinding
 
-    var zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
-
-    private var userSwitched: (() -> Unit)? = null
+    private lateinit var userSwitched: () -> Unit
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -66,11 +63,7 @@ class ProfileFragment : BaseFragment() {
         initObservers()
     }
 
-    fun setValues(
-        zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean>,
-        userSwitched: () -> Unit,
-    ): ProfileFragment {
-        this.zypodCollaborationSubscriptionActivated = zypodCollaborationSubscriptionActivated
+    fun setValues(userSwitched: () -> Unit): ProfileFragment {
         this.userSwitched = userSwitched
         return this
     }
@@ -79,7 +72,6 @@ class ProfileFragment : BaseFragment() {
         super.onResume()
         Logger.d("profileState", "onresume called ")
         viewModel.getChildProfile()
-        viewModel.updateActiveSubscriptionStatus()
         viewModel.initializeBackgroundMusicState(context)
         viewModel.getFavourites()
     }
@@ -124,8 +116,8 @@ class ProfileFragment : BaseFragment() {
 
     private fun initObservers() {
 
-        this.zypodCollaborationSubscriptionActivated.observe(viewLifecycleOwner) {
-            if (it) viewModel.updateActiveSubscriptionStatus()
+        viewModel.zypodCollaborationSubscriptionActivated.observe(viewLifecycleOwner) {
+            if (it) showZypodSubscriptionView()
         }
 
         viewModel.loading.observe(viewLifecycleOwner) { isLoading ->
@@ -429,21 +421,10 @@ class ProfileFragment : BaseFragment() {
 
     private fun showWithSubscriptionUserStatus(subscriptionModel: PurchasedSubscriptionUiModel) =
         with(binding) {
-            val isZypodSubscription = subscriptionModel.isZypodGift()
             withSubscriptionLayout.root.show()
             withoutSubscriptionLayout.root.gone()
             binding.withSubscriptionLayout.subscriptionName.text = subscriptionModel.name
             profileScrollViewHolder.topToBottomOf(userFavouritesHolder, withSubscriptionLayout.root)
-
-            if (isZypodSubscription) {
-                showZypodSubscriptionView()
-            } else {
-                showNoneZypodSubscriptionView()
-            }
-        }
-
-    private fun showNoneZypodSubscriptionView() =
-        with(binding) {
             profileScrollViewHolder.topToBottomOf(
                 withSubscriptionLayout.root,
                 userInformationHolder,
@@ -457,14 +438,12 @@ class ProfileFragment : BaseFragment() {
 
     private fun showZypodSubscriptionView() =
         with(binding) {
+            withoutSubscriptionLayout.root.gone()
+            withSubscriptionLayout.root.show()
             withSubscriptionLayout.timerWidget.root.gone()
             zypodCollaborationSubscription.root.show()
             profileScrollViewHolder.topToBottomOf(
-                withSubscriptionLayout.root,
-                zypodCollaborationSubscription.root,
-            )
-            profileScrollViewHolder.topToBottomOf(
-                withSubscriptionLayout.root,
+                userFavouritesHolder,
                 zypodCollaborationSubscription.root,
             )
         }

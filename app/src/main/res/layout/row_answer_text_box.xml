@@ -9,7 +9,6 @@
         style="@style/TextInputBoxLayout.Answer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:counterMaxLength="45"
         android:paddingTop="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -24,8 +23,7 @@
             android:hint="@string/challenge_question_input_hilt_text"
             android:layoutDirection="rtl"
             android:textAlignment="viewEnd"
-            android:textDirection="rtl"
-            android:maxLength="45" />
+            android:textDirection="rtl" />
 
     </com.google.android.material.textfield.TextInputLayout>
 

@@ -10,9 +10,14 @@ import kotlinx.coroutines.flow.Flow
 
 interface ISubscriptionRepository {
 
+    fun isZypodSubscriptionDialogSkipped(): Boolean
+
+    fun setZypodSubscriptionDialogSkipped(isSkipped: Boolean)
+
     fun saveSubscriptionTimeEnds(milliSeconds: Long)
 
     fun getSubscriptionTimeEnds(): Long
+
     fun getSubscriptionPlanPercentage(): Int
 
     fun subscriptionStatusIsConfirm(): Boolean
@@ -21,36 +26,36 @@ interface ISubscriptionRepository {
 
     suspend fun getAllSubscriptionPlans(page: Int, pageSize: Int): Result<List<Subscription>>
 
-    suspend fun checkVoucher(voucherHash: String ): Result<Voucher>
+    suspend fun checkVoucher(voucherHash: String): Result<Voucher>
 
     suspend fun activeFreeSubscriptionPlan(): Result<Boolean>
 
-    //this is used in direct variant
+    // this is used in direct variant
     suspend fun activeSubscriptionPlan(
         planId: Long,
         voucherHash: String?,
         redirectUri: String,
-        sendLinkToParent: Boolean
+        sendLinkToParent: Boolean,
     ): Result<SubscriptionRequest>
 
     suspend fun validateBazarPaymentAndActivatePodSubscription(
         id: Long,
         cafeBazarProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long,
     ): Result<Boolean>
 
     suspend fun validateMyketPaymentAndActivatePodSubscription(
         id: Long,
         myketProductId: String,
         purchaseToken: String,
-        remainedTime:Long
+        remainedTime: Long,
     ): Result<Boolean>
 
     suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
         bazarProductId: String,
-        voucher: String
+        voucher: String,
     ): String?
 
     fun getVoucher(): String?
@@ -63,11 +68,7 @@ interface ISubscriptionRepository {
 
     suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
 
-    suspend fun checkAndActiveZypodCollaborationSubscription() : Result<Boolean>
-
-    fun isZypodCollaborationSubscription() : Boolean
+    fun isZypodCollaborationSubscription(): Boolean
 
     fun getActiveSubscriptionOfUser(needUpdate: Boolean): Flow<Result<PurchasedSubscription>>
-
-
 }

@@ -2,6 +2,7 @@ package ir.vidzy.app.view.adapter
 
 import android.os.Build
 import android.text.Editable
+import android.text.InputFilter
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -15,16 +16,21 @@ import ir.vidzy.app.databinding.RowAnswerTextBoxBinding
 import ir.vidzy.app.model.FormOptionUiModel
 import ir.vidzy.app.model.QuestionOptionUiModel
 import ir.vidzy.app.util.extension.bindImageUrl
+import ir.vidzy.domain.model.ChallengeQuestionValidator
 
 class ChallengeAnswersAdapter(
     items: MutableList<FormOptionUiModel>,
+    private val questionValidator: ChallengeQuestionValidator? = null,
+    private val showTextValidationErrorOnBind: Boolean = false,
     private val maxSelection: Int = 4,
-    private val selectedAnswerIds: Set<String>,
+    private val selectedAnswerIds: Set<String> = emptySet(),
     private val onItemSelected: (String) -> Unit,
     private val onRemoveItem: ((String) -> Unit)? = null,
 ) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
     companion object {
+        private const val DEFAULT_TEXT_BOX_MAX_LENGTH = 45
+        private const val DEFAULT_TEXT_AREA_MAX_LENGTH = 500
         private const val VIEW_TYPE_TEXT_BOX = 1
         private const val VIEW_TYPE_TEXT_AREA = 2
         private const val VIEW_TYPE_RADIO = 3
@@ -47,6 +53,38 @@ class ChallengeAnswersAdapter(
     private var selectedPosition = RecyclerView.NO_POSITION
     private val selectedPositions = mutableSetOf<Int>()
     private var isNewSelection = false
+    private var shouldShowTextValidationError = showTextValidationErrorOnBind
+
+    private val questionType: QuestionOptionUiModel? = allItems.firstOrNull()?.type
+    private val maxLength: Int?
+        get() =
+            when (questionType) {
+                QuestionOptionUiModel.TextBox ->
+                    questionValidator?.maxLength ?: DEFAULT_TEXT_BOX_MAX_LENGTH
+                QuestionOptionUiModel.TextArea ->
+                    questionValidator?.maxLength ?: DEFAULT_TEXT_AREA_MAX_LENGTH
+                else -> null
+            }
+
+    fun showTextValidationError() {
+        shouldShowTextValidationError = true
+        notifyDataSetChanged()
+    }
+
+    private fun applyTextInputRules(maxLength: Int?, text: String): Boolean {
+        if (maxLength != null && text.length > maxLength) return false
+
+        val minLength = questionValidator?.minLength
+        if (minLength != null && text.length < minLength) return false
+
+        val regex = questionValidator?.regex
+        if (!regex.isNullOrEmpty()) {
+            val matches = runCatching { Regex(regex).matches(text) }.getOrElse { true }
+            if (!matches) return false
+        }
+
+        return true
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return when (viewType) {
@@ -94,11 +132,31 @@ class ChallengeAnswersAdapter(
 
     inner class TextBoxAnswerViewHolder(private val binding: RowAnswerTextBoxBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private var watcher: TextWatcher? = null
+
+        private fun showError() {
+            binding.textInputLayout.error = " "
+        }
+
+        private fun clearError() {
+            binding.textInputLayout.error = null
+        }
+
+        private fun updateValidationState(answer: String) {
+            if (applyTextInputRules(maxLength, answer)) clearError() else showError()
+        }
+
         fun bind(item: FormOptionUiModel) =
             with(binding) {
                 val previousText =
                     selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
-                if (!previousText.isNullOrEmpty()) {
+
+                maxLength?.let { configuredMaxLength ->
+                    textInputLayout.counterMaxLength = configuredMaxLength
+                    edtQuestion.filters = arrayOf(InputFilter.LengthFilter(configuredMaxLength))
+                }
+
+                if (!previousText.isNullOrEmpty() && edtQuestion.text?.toString() != previousText) {
                     edtQuestion.setText(previousText)
                     edtQuestion.post {
                         val safeOffset =
@@ -108,66 +166,111 @@ class ChallengeAnswersAdapter(
                     onItemSelected(previousText)
                 }
 
+                watcher?.let { edtQuestion.removeTextChangedListener(it) }
                 edtQuestion.addTextChangedListener(
                     object : TextWatcher {
-                        override fun afterTextChanged(s: Editable?) {
-                            onItemSelected(s.toString())
+                            override fun afterTextChanged(s: Editable?) {
+                                val answer = s?.toString().orEmpty()
+                                updateValidationState(answer)
+                                onItemSelected(answer)
+                            }
+
+                            override fun beforeTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                count: Int,
+                                after: Int,
+                            ) {}
+
+                            override fun onTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                before: Int,
+                                count: Int,
+                            ) {}
                         }
-
-                        override fun beforeTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            count: Int,
-                            after: Int,
-                        ) {}
-
-                        override fun onTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            before: Int,
-                            count: Int,
-                        ) {}
-                    }
+                        .also { watcher = it }
                 )
+
+                if (shouldShowTextValidationError) {
+                    val answer = edtQuestion.text?.toString().orEmpty()
+                    updateValidationState(answer)
+                    shouldShowTextValidationError = false
+                } else {
+                    clearError()
+                }
             }
     }
 
     inner class TextAreaAnswerViewHolder(private val binding: RowAnswerTextAreaBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private var watcher: TextWatcher? = null
+
+        private fun showError() {
+            binding.textInputLayout.error = " "
+        }
+
+        private fun clearError() {
+            binding.textInputLayout.error = null
+        }
+
+        private fun updateValidationState(answer: String) {
+            if (applyTextInputRules(maxLength, answer)) clearError() else showError()
+        }
+
         fun bind(item: FormOptionUiModel) =
-            with(binding.edtQuestion) {
+            with(binding) {
                 val previousText =
                     selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
-                if (!previousText.isNullOrEmpty()) {
-                    setText(previousText)
-                    post {
-                        val safeOffset = previousText.length.coerceAtMost(text?.length ?: 0)
-                        runCatching { setSelection(safeOffset) }
+
+                maxLength?.let { configuredMaxLength ->
+                    textInputLayout.counterMaxLength = configuredMaxLength
+                    edtQuestion.filters = arrayOf(InputFilter.LengthFilter(configuredMaxLength))
+                }
+
+                if (!previousText.isNullOrEmpty() && edtQuestion.text?.toString() != previousText) {
+                    edtQuestion.setText(previousText)
+                    edtQuestion.post {
+                        val safeOffset =
+                            previousText.length.coerceAtMost(edtQuestion.text?.length ?: 0)
+                        runCatching { edtQuestion.setSelection(safeOffset) }
                     }
                     onItemSelected(previousText)
                 }
 
-                addTextChangedListener(
+                watcher?.let { edtQuestion.removeTextChangedListener(it) }
+                edtQuestion.addTextChangedListener(
                     object : TextWatcher {
-                        override fun afterTextChanged(s: Editable?) {
-                            onItemSelected(s.toString())
+                            override fun afterTextChanged(s: Editable?) {
+                                val answer = s?.toString().orEmpty()
+                                updateValidationState(answer)
+                                onItemSelected(answer)
+                            }
+
+                            override fun beforeTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                count: Int,
+                                after: Int,
+                            ) {}
+
+                            override fun onTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                before: Int,
+                                count: Int,
+                            ) {}
                         }
-
-                        override fun beforeTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            count: Int,
-                            after: Int,
-                        ) {}
-
-                        override fun onTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            before: Int,
-                            count: Int,
-                        ) {}
-                    }
+                        .also { watcher = it }
                 )
+
+                if (shouldShowTextValidationError) {
+                    val answer = edtQuestion.text?.toString().orEmpty()
+                    updateValidationState(answer)
+                    shouldShowTextValidationError = false
+                } else {
+                    clearError()
+                }
             }
     }
 

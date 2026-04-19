@@ -78,6 +78,7 @@ constructor(
     val otherChildrenState: StateFlow<UiState<List<UserUiModel>>> = _childrenState.asStateFlow()
 
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
+    val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     var userPhoneNumber: String = ""
         private set
@@ -118,6 +119,7 @@ constructor(
                 userPhoneNumber = result.phoneNumber ?: ""
                 loggedInChildProfile.value = result.toPresentation()
                 handlePageStateBaseOnProfileData(result.toPresentation())
+                updateActiveSubscriptionStatus(result.isAuthorized)
             }
             .launchIn(viewModelScope)
     }
@@ -286,7 +288,12 @@ constructor(
     }
 
     /** get subscription time ends onCreate */
-    fun updateActiveSubscriptionStatus() {
+    private fun updateActiveSubscriptionStatus(authorized: Boolean) {
+        if (authorized) {
+            zypodCollaborationSubscriptionActivated.value = true
+            return
+        }
+
         getActiveSubscriptionUseCase(needUpdate = true)
             .onEach { result ->
                 when (result) {

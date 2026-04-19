@@ -1,7 +1,6 @@
 package ir.vidzy.app.model
 
-import ir.vidzy.domain.model.ChallengeQuestion
-import ir.vidzy.domain.model.ChallengeQuestionType
+import ir.vidzy.domain.model.*
 
 data class ChallengeQuestionUiModel(
     val id: Long,
@@ -9,6 +8,7 @@ data class ChallengeQuestionUiModel(
     val type: QuestionOptionUiModel,
     val imageUrl: String? = null,
     val options: List<FormOptionUiModel>? = null,
+    val validator: ChallengeQuestionValidator? = null,
 )
 
 internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
@@ -26,4 +26,5 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
             },
         imageUrl = imageUrl,
         options = options?.map { it.toPresentation(type, id) },
+        validator = validator,
     )
