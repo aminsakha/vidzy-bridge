@@ -85,7 +85,7 @@ object DeveloperToolsNotifier {
 
         val notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher) // Using launcher icon for now
+                .setSmallIcon(R.drawable.ic_handyman)
                 .setContentTitle(context.getString(R.string.dev_settings_notification_title))
                 .setContentText(context.getString(R.string.dev_settings_notification_message))
                 .setContentIntent(pendingIntent)

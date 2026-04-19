@@ -254,9 +254,15 @@ constructor(
             getUserProfileUseCase().collectLatest { user ->
                 user?.let {
                     currentUserName = user.name
+                    val name =
+                        if (user.name.isNullOrBlank()) {
+                            "-"
+                        } else {
+                            user.name
+                        }
                     val info = buildString {
                         append(buildDeviceInfo())
-                        append("\nName: ${user.name ?: "-"}")
+                        append("\nName: $name")
                         append("\nSSO ID: ${user.ssoId}")
                         user.phoneNumber?.let { append("\nPhone: $it") }
                     }

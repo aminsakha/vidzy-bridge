@@ -85,7 +85,7 @@
 
                     <Button
                         android:id="@+id/btnApiLogs"
-                        style="@style/Button.Primary"
+                        style="@style/ImageButton.Small"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/dev_settings_api_logs"

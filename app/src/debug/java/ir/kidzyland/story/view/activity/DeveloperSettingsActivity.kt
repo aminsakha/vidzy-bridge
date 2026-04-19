@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzyland.domain.models.auth.SavedToken
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDeveloperSettingsBinding
@@ -119,7 +120,7 @@ class DeveloperSettingsActivity : BaseActivity() {
             }
         }
 
-    private fun updateSavedTokensList(tokens: List<ir.kidzyland.domain.models.auth.SavedToken>) {
+    private fun updateSavedTokensList(tokens: List<SavedToken>) {
         binding.llSavedTokenList.removeAllViews()
         tokens.forEach { savedToken ->
             val itemView =
