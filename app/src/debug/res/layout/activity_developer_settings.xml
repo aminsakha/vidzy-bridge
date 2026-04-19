@@ -57,9 +57,9 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="@{vm.isProduction}"
-                            tools:checked="true"
                             android:text="@string/dev_settings_env_production"
-                            android:textColor="@color/secondaryText" />
+                            android:textColor="@color/secondaryText"
+                            tools:checked="true" />
 
                         <Space
                             android:layout_width="@dimen/margin_padding_normal"
@@ -130,11 +130,11 @@
                         android:text="@string/dev_settings_user_info_label"
                         android:textColor="@color/white" />
 
-                    <TextView
+                    <ImageView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{vm.isUserInfosExpanded ? @string/dev_settings_action_collapse : @string/dev_settings_action_expand}"
-                        tools:text="Collapse" />
+                        android:rotation="@{vm.isUserInfosExpanded ? 180 : 0}"
+                        android:src="@drawable/ic_dev_arrow_down" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -180,11 +180,11 @@
                         android:text="@string/dev_settings_tokens_label"
                         android:textColor="@color/white" />
 
-                    <TextView
+                    <ImageView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@{vm.isTokensExpanded ? @string/dev_settings_action_collapse : @string/dev_settings_action_expand}"
-                        tools:text="Collapse" />
+                        android:rotation="@{vm.isTokensExpanded ? 180 : 0}"
+                        android:src="@drawable/ic_dev_arrow_down" />
                 </LinearLayout>
 
                 <LinearLayout
