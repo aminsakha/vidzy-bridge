@@ -8,9 +8,6 @@ data class PurchasedSubscriptionUiModel(
     val name: String
 ) {
     fun hasSubscription() = endTime > 0 && isConfirm
-
-    fun isZypodGift() = name.contains("زیپاد")
-
 }
 
 fun PurchasedSubscription.toPresentation(): PurchasedSubscriptionUiModel {

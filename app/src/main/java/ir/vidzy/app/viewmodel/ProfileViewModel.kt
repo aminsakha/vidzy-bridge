@@ -79,10 +79,10 @@ class ProfileViewModel @Inject constructor(
         _childrenState.asStateFlow()
 
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
+    val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     var userPhoneNumber: String = ""
         private set
-
 
     private var deviceId: String? = null
 
@@ -102,8 +102,6 @@ class ProfileViewModel @Inject constructor(
         getFirebaseToken()
     }
 
-//    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
-
     fun getChildProfile() {
         // no need to update from remote because updated in home page
         getUserProfileUseCase().onEach { result ->
@@ -114,6 +112,7 @@ class ProfileViewModel @Inject constructor(
             userPhoneNumber = result.phoneNumber ?: ""
             loggedInChildProfile.value = result.toPresentation()
             handlePageStateBaseOnProfileData(result.toPresentation())
+            updateActiveSubscriptionStatus(result.isAuthorized)
         }.launchIn(viewModelScope)
     }
 
@@ -311,7 +310,12 @@ class ProfileViewModel @Inject constructor(
      * get subscription time ends onCreate
      */
 
-    fun updateActiveSubscriptionStatus() {
+    private fun updateActiveSubscriptionStatus(authorized: Boolean) {
+        if (authorized) {
+            zypodCollaborationSubscriptionActivated.value = true
+            return
+        }
+
         getActiveSubscriptionUseCase(needUpdate = true)
             .onEach { result ->
                 when (result) {

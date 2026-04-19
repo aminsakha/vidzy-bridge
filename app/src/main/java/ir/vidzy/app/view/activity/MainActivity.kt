@@ -151,7 +151,6 @@ class MainActivity : BaseActivity() {
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
         viewModel.checkForSubscriptionAndAppUpdate(this)
-        viewModel.updateActiveSubscriptionStatus()
     }
 
     override fun onStart() {
@@ -312,11 +311,9 @@ class MainActivity : BaseActivity() {
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
                     showFragment(
-                        ProfileFragment()
-                            .setValues(
-                                viewModel.zypodCollaborationSubscriptionActivated,
-                                userSwitched = { viewModel.getProfile() },
-                            )
+                        ProfileFragment().setValues {
+                                viewModel.getProfile()
+                        }
                     )
                 }
 

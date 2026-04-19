@@ -17,7 +17,6 @@ import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
 class SubscriptionRepository @Inject constructor(
@@ -26,6 +25,12 @@ class SubscriptionRepository @Inject constructor(
 ) : ISubscriptionRepository {
 
     fun userNotLoggedIn() = !preferences.isUserLoggedIn()
+
+    override fun isZypodSubscriptionDialogSkipped(): Boolean = preferences.zypodSubscriptionDialogSkipped
+
+    override fun setZypodSubscriptionDialogSkipped(isSkipped: Boolean) {
+        preferences.zypodSubscriptionDialogSkipped = isSkipped
+    }
 
     override suspend fun getAllSubscriptionPlans(
         page: Int,
@@ -201,19 +206,6 @@ class SubscriptionRepository @Inject constructor(
                 }
         }
 
-    override suspend fun checkAndActiveZypodCollaborationSubscription(): Result<Boolean> {
-        checkNeedFamilyZypodCollaboration()
-        val needFamilyCheck = preferences.needFamilyCheckedForZypodCollaboration
-        return subscriptionRemoteDataSource.checkAndActiveZypodCollaborationSubscription(
-            needFamilyCheck
-        )
-            .mapResultOrError { data ->
-                preferences.needFamilyCheckedForZypodCollaboration = false
-                preferences.lastFamilyCheckTimeForZypodCollaboration = System.currentTimeMillis()
-                data
-            }
-    }
-
     override fun isZypodCollaborationSubscription(): Boolean {
         val subscriptionName = preferences.subscriptionName
         return subscriptionName.contains("زیپاد")
@@ -247,13 +239,6 @@ class SubscriptionRepository @Inject constructor(
         preferences.subscriptionStatus = status
         preferences.usedSubscriptionPercentage = usedSubscriptionPercentage
         preferences.subscriptionName = subscriptionPlanName
-    }
-
-    private fun checkNeedFamilyZypodCollaboration() {
-        val lastSavedTime = preferences.lastFamilyCheckTimeForZypodCollaboration
-        val currentTime = System.currentTimeMillis()
-        val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.MILLISECONDS)
-        if (days > 0) preferences.needFamilyCheckedForZypodCollaboration = true
     }
 
     private fun getCachedSubscriptionStatus(): Result<PurchasedSubscription> {
