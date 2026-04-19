@@ -1,4 +1,6 @@
 <resources>
+    <string name="app_name">Debug Vidzy</string>
+
     <string name="dev_settings_environment_label">Environment:</string>
     <string name="dev_settings_env_production">Production</string>
     <string name="dev_settings_env_sandbox">Sandbox</string>
