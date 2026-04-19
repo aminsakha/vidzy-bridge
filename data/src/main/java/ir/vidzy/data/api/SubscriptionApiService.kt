@@ -20,17 +20,13 @@ interface SubscriptionApiService {
         @Query("enable") enable: Boolean = true,
     ): GenericResponse<SubscriptionItemDto>
 
-
     @NeedAuthentication
     @GET("api/usersubscription/getLastActiveSubscriptionOfUser")
     suspend fun getActiveSubscriptionPlan(): GenericResponse<ActiveSubscriptionItemDto>
 
     @NeedAuthentication
     @GET("api/usersubscription/validate-voucher")
-    suspend fun checkVoucher(
-        @Query("hash") voucherHash: String,
-    ): GenericResponse<VoucherItemDto>
-
+    suspend fun checkVoucher(@Query("hash") voucherHash: String): GenericResponse<VoucherItemDto>
 
     @NeedAuthentication
     @GET("api/usersubscription/requestSubscriptionPlanByUser")
@@ -47,7 +43,7 @@ interface SubscriptionApiService {
         @Query("subscriptionPlanId") subscriptionPlanId: Long,
         @Query("bazarProductId") bazarProductId: String,
         @Query("purchaseToken") purchaseToken: String,
-        @Query("vouchers") vouchers: Array<String?>
+        @Query("vouchers") vouchers: Array<String?>,
     ): GenericResponse<Boolean>
 
     @NeedAuthentication
@@ -55,21 +51,18 @@ interface SubscriptionApiService {
     suspend fun validateMyketPaymentAndActivatePodSubscription(
         @Query("subscriptionPlanId") subscriptionPlanId: Long,
         @Query("myketProductId") myketProductId: String,
-        @Query("purchaseToken") purchaseToken: String
+        @Query("purchaseToken") purchaseToken: String,
     ): GenericResponse<Boolean>
-
 
     @NeedAuthentication
     @GET("api/usersubscription/getBazarJWT")
     suspend fun getBazaarJWT(
         @Query("subscriptionPlanId") subscriptionPlanId: Long,
         @Query("bazarProductId") bazarProductId: String,
-        @Query("vouchers") vouchers: Array<String>
+        @Query("vouchers") vouchers: Array<String>,
     ): GenericResponse<String>
-
 
     @NeedAuthentication
     @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
     suspend fun checkUserUsageSubscriptionStatus(): GenericResponse<UsageSubscriptionStatusItemDto>
-
 }

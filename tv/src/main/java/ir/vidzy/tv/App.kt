@@ -5,17 +5,12 @@ import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
 import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.domain.usecase.environment.SetEnvironmentUseCase
 import javax.inject.Inject
 
 @HiltAndroidApp
 class App : Application() {
 
-    @Inject
-    lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
-
-    @Inject
-    lateinit var setEnvironmentUseCase: SetEnvironmentUseCase
+    @Inject lateinit var environmentLocalDataSource: EnvironmentLocalDataSource
 
     override fun onCreate() {
         super.onCreate()
@@ -23,8 +18,6 @@ class App : Application() {
             FirebaseApp.initializeApp(this)
         }
 
-        setEnvironmentUseCase(isProduction = true)
         RuntimeConfig.initialize(environmentLocalDataSource)
-
     }
 }

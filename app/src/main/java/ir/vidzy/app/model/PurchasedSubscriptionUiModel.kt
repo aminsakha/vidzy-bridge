@@ -5,7 +5,7 @@ import ir.vidzy.domain.model.PurchasedSubscription
 data class PurchasedSubscriptionUiModel(
     val isConfirm: Boolean,
     val endTime: Long,
-    val name: String
+    val name: String,
 ) {
     fun hasSubscription() = endTime > 0 && isConfirm
 }

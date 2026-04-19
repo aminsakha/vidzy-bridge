@@ -34,16 +34,18 @@ import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUse
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 @HiltViewModel
-class MainViewModel @Inject constructor(
+class MainViewModel
+@Inject
+constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val checkUpdateUseCase: CheckUpdateUseCase,
@@ -56,7 +58,7 @@ class MainViewModel @Inject constructor(
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val eventManager: EventManager,
     private val logoutUseCase: LogoutUseCase,
-    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -67,16 +69,16 @@ class MainViewModel @Inject constructor(
     val promotionReady: SingleLiveEvent<PromotionUiModel> = SingleLiveEvent()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
-    //subscription
+    // subscription
     val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
     val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     // It is false by default. It will be set to true when the app starts from the splash screen,
-    // and then it will be set back to false after checking for authorized children on the home page.
+    // and then it will be set back to false after checking for authorized children on the home
+    // page.
     var needToCheckAuthorizedChildren: Boolean = false
     val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
-
 
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -91,9 +93,11 @@ class MainViewModel @Inject constructor(
     var selectedPlane: SubscriptionUiModel? = null
 
     enum class MainPageState {
-        PROFILE, HOME, DOWNLOAD, CHALLENGE
+        PROFILE,
+        HOME,
+        DOWNLOAD,
+        CHALLENGE,
     }
-
 
     init {
         // set initial value
@@ -103,17 +107,17 @@ class MainViewModel @Inject constructor(
         setMainPageState(MainPageState.HOME)
     }
 
-
-    /**
-     * page state
-     */
+    /** page state */
     fun setMainPageState(mainPageState: MainPageState) {
         this.mainPageState.value = mainPageState
     }
 
     fun isHomePageState() = mainPageState.value == MainPageState.HOME
+
     fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
+
     fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
+
     fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
     private fun updateProfile() {
@@ -126,38 +130,41 @@ class MainViewModel @Inject constructor(
     }
 
     fun getProfile() {
-        getUserProfileUseCase().onEach { result ->
-            if (result == null) {
-                notLoggedIn.value = true
-                return@onEach
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    notLoggedIn.value = true
+                    return@onEach
+                }
+
+                notLoggedIn.value = false
+                profileUpdated.value = result.toPresentation()
+
+                // check children authorization
+                val isNotCached = !result.isCached
+                val isUnauthorized = profileUpdated.value?.isAuthorized == false
+                val isChild = profileUpdated.value?.isChildLoggedIn() == true
+
+                if (isNotCached && isUnauthorized && isChild) {
+                    logout()
+                    return@onEach
+                }
+
+                if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
+                    getAuthorizedChildren()
+                }
+
+                updateActiveSubscriptionStatus(result.isAuthorized)
             }
-
-            notLoggedIn.value = false
-            profileUpdated.value = result.toPresentation()
-
-            // check children authorization
-            val isNotCached = !result.isCached
-            val isUnauthorized = profileUpdated.value?.isAuthorized == false
-            val isChild = profileUpdated.value?.isChildLoggedIn() == true
-
-            if (isNotCached && isUnauthorized && isChild) {
-                logout()
-                return@onEach
-            }
-
-            if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
-                getAuthorizedChildren()
-            }
-
-            updateActiveSubscriptionStatus(result.isAuthorized)
-        }.launchIn(viewModelScope)
+            .launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            when (val response = getAuthorizedChildrenUseCase().also {
-                needToCheckAuthorizedChildren = false
-            }) {
+            when (
+                val response =
+                    getAuthorizedChildrenUseCase().also { needToCheckAuthorizedChildren = false }
+            ) {
                 is Result.Success -> {
                     if (response.data.isNotEmpty()) {
                         needForceLogout.value = true
@@ -165,11 +172,9 @@ class MainViewModel @Inject constructor(
                 }
 
                 else -> {
-                    //do nothing
+                    // do nothing
                 }
             }
-
-
         }
     }
 
@@ -177,9 +182,7 @@ class MainViewModel @Inject constructor(
         needToCheckAuthorizedChildren = true
     }
 
-    /**
-     * handle payment
-     */
+    /** handle payment */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
         val paid = paymentUri?.getQueryParameter("paid")
@@ -189,27 +192,30 @@ class MainViewModel @Inject constructor(
         val price = paymentUri?.getQueryParameter("price")
         val trackingId = paymentUri?.getQueryParameter("trackingId")
 
-        selectedPlane = SubscriptionUiModel(
-            name = productName ?: "",
-            price = price?.toInt() ?: 0,
-            voucher = trackingId,
-            id = 0,
-            periodType = SubscriptionDuration.DAILY,
-            periodCount = 0,
-            taxRate = 0f,
-            seconds = 0L,
-            cafeBazarProductId = "",
-            myketProductId = "",
-            productId = 0L,
-            imageHash = null,
-            beforeDiscountPrice = 0,
-            discountPrice = 0
-        )
+        selectedPlane =
+            SubscriptionUiModel(
+                name = productName ?: "",
+                price = price?.toInt() ?: 0,
+                voucher = trackingId,
+                id = 0,
+                periodType = SubscriptionDuration.DAILY,
+                periodCount = 0,
+                taxRate = 0f,
+                seconds = 0L,
+                cafeBazarProductId = "",
+                myketProductId = "",
+                productId = 0L,
+                imageHash = null,
+                beforeDiscountPrice = 0,
+                discountPrice = 0,
+            )
 
-        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
-            secondsLeft?.let { seconds ->
-                saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L)
-            }
+        if (
+            (!paid.isNullOrEmpty() && paid == "True") ||
+                isFree.toBoolean() ||
+                paidByWallet.toBoolean()
+        ) {
+            secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
             sendIsBoughtSubscription()
             isPaymentSuccess.value = true
         } else {
@@ -218,11 +224,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-
-    /**
-     * update subscription status each time main opens
-     */
-
+    /** update subscription status each time main opens */
     fun updateActiveSubscriptionStatus(isAuthorized: Boolean) {
         if (isAuthorized && !getZypodSubscriptionDialogSkippedUseCase()) {
             zypodCollaborationSubscriptionActivated.value = true
@@ -246,16 +248,10 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Check For Update
-     */
-
+    /** Check For Update */
     fun checkForSubscriptionAndAppUpdate(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = checkUpdateUseCase(
-                BuildConfig.VERSION_CODE,
-                BuildConfig.FLAVOR
-            )) {
+            when (val result = checkUpdateUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
@@ -280,10 +276,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Promotion
-     */
-
+    /** Promotion */
     private fun getPromotionBanner(context: Context) {
         viewModelScope.launch {
             val result = checkPromotionUseCase().also { isVpnConnected(context) }
@@ -305,9 +298,7 @@ class MainViewModel @Inject constructor(
         eventManager.endPromotionVideoBannerEvent()
     }
 
-    /**
-     * start playing song
-     */
+    /** start playing song */
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
             if (MusicManager.getInstance().mediaPlayer == null) {
@@ -321,9 +312,7 @@ class MainViewModel @Inject constructor(
         MusicManager.getInstance().stopMusic()
     }
 
-    /**
-     * toggle music mute-unMute
-     */
+    /** toggle music mute-unMute */
     fun toggleMainIntro() {
         if (isMute.value == false) {
             muteBackgroundMusic()
@@ -336,10 +325,7 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Firebase send events methods
-     */
-
+    /** Firebase send events methods */
     fun clickOnDownloadIconHomePage() {
         eventManager.clickOnDownloadIconHomePage()
     }
@@ -364,32 +350,21 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnChallengeTabEvent()
     }
 
-    /**
-     * Media player initialization
-     */
+    /** Media player initialization */
     private fun initializeMediaPlayer(context: Context) {
         MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
     }
 
-    /**
-     * Background music initialization
-     */
+    /** Background music initialization */
     fun initializeBackgroundMusicState(context: Context) {
         initializeMediaPlayer(context)
         isMute.value = readMusicStateUseCase()
-        if (isMute.value!!)
-            muteBackgroundMusic()
-        else
-            unMuteBackgroundMusic()
-
+        if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
     }
 
     fun resumeBackgroundMusicState() {
         isMute.value = readMusicStateUseCase()
-        if (isMute.value!!)
-            muteBackgroundMusic()
-        else
-            unMuteBackgroundMusic()
+        if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
     }
 
     private fun muteBackgroundMusic() {
@@ -416,24 +391,18 @@ class MainViewModel @Inject constructor(
         eventManager.paymentIsNotSuccessful()
     }
 
-    /**
-     * Log out
-     */
+    /** Log out */
     fun logout() {
-        if (isLoading())
-            return
+        if (isLoading()) return
 
         loading.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = logoutUseCase().also {
-                withContext(Dispatchers.Main) {
-                    loading.value = false
-                }
-            }) {
+            when (
+                val result =
+                    logoutUseCase().also { withContext(Dispatchers.Main) { loading.value = false } }
+            ) {
                 is Result.Success -> {
-                    withContext(Dispatchers.Main) {
-                        userLoggedOut.value = true
-                    }
+                    withContext(Dispatchers.Main) { userLoggedOut.value = true }
                 }
 
                 is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }

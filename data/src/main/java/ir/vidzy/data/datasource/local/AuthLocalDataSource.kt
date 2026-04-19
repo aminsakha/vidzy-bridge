@@ -1,10 +1,13 @@
 package ir.vidzy.data.datasource.local
 
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import ir.vidzy.data.db.dao.FavDAO
 import ir.vidzy.data.db.dao.UserDAO
 import ir.vidzy.data.model.entity.UserEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.SavedToken
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,6 +18,7 @@ constructor(
     private val userDAO: UserDAO,
     private val favDAO: FavDAO,
     private val vidzyPreferences: VidzyPreferences,
+    private val gson: Gson,
 ) {
 
     fun userNotLoggedIn(): Boolean = vidzyPreferences.userNotLoggedIn()
@@ -79,5 +83,28 @@ constructor(
 
     fun setRefreshToken(refreshToken: String) {
         vidzyPreferences.refreshToken = refreshToken
+    }
+
+    fun getSavedRefreshTokens(): List<SavedToken> {
+        val json = vidzyPreferences.savedRefreshTokens ?: return emptyList()
+        return try {
+            val type = object : TypeToken<List<SavedToken>>() {}.type
+            gson.fromJson(json, type)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun addSavedRefreshToken(token: String, name: String?) {
+        val currentTokens = getSavedRefreshTokens().toMutableList()
+        if (currentTokens.none { it.token == token }) {
+            currentTokens.add(0, SavedToken(name, token))
+            vidzyPreferences.savedRefreshTokens = gson.toJson(currentTokens)
+        }
+    }
+
+    fun removeSavedRefreshToken(token: String) {
+        val currentTokens = getSavedRefreshTokens().filter { it.token != token }
+        vidzyPreferences.savedRefreshTokens = gson.toJson(currentTokens)
     }
 }

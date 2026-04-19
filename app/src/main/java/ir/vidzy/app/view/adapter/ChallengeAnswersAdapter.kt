@@ -159,7 +159,8 @@ class ChallengeAnswersAdapter(
                 if (!previousText.isNullOrEmpty() && edtQuestion.text?.toString() != previousText) {
                     edtQuestion.setText(previousText)
                     edtQuestion.post {
-                        val safeOffset = previousText.length.coerceAtMost(edtQuestion.text?.length ?: 0)
+                        val safeOffset =
+                            previousText.length.coerceAtMost(edtQuestion.text?.length ?: 0)
                         runCatching { edtQuestion.setSelection(safeOffset) }
                     }
                     onItemSelected(previousText)
@@ -168,26 +169,27 @@ class ChallengeAnswersAdapter(
                 watcher?.let { edtQuestion.removeTextChangedListener(it) }
                 edtQuestion.addTextChangedListener(
                     object : TextWatcher {
-                        override fun afterTextChanged(s: Editable?) {
-                            val answer = s?.toString().orEmpty()
-                            updateValidationState(answer)
-                            onItemSelected(answer)
+                            override fun afterTextChanged(s: Editable?) {
+                                val answer = s?.toString().orEmpty()
+                                updateValidationState(answer)
+                                onItemSelected(answer)
+                            }
+
+                            override fun beforeTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                count: Int,
+                                after: Int,
+                            ) {}
+
+                            override fun onTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                before: Int,
+                                count: Int,
+                            ) {}
                         }
-
-                        override fun beforeTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            count: Int,
-                            after: Int,
-                        ) {}
-
-                        override fun onTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            before: Int,
-                            count: Int,
-                        ) {}
-                    }.also { watcher = it }
+                        .also { watcher = it }
                 )
 
                 if (shouldShowTextValidationError) {
@@ -229,7 +231,8 @@ class ChallengeAnswersAdapter(
                 if (!previousText.isNullOrEmpty() && edtQuestion.text?.toString() != previousText) {
                     edtQuestion.setText(previousText)
                     edtQuestion.post {
-                        val safeOffset = previousText.length.coerceAtMost(edtQuestion.text?.length ?: 0)
+                        val safeOffset =
+                            previousText.length.coerceAtMost(edtQuestion.text?.length ?: 0)
                         runCatching { edtQuestion.setSelection(safeOffset) }
                     }
                     onItemSelected(previousText)
@@ -238,26 +241,27 @@ class ChallengeAnswersAdapter(
                 watcher?.let { edtQuestion.removeTextChangedListener(it) }
                 edtQuestion.addTextChangedListener(
                     object : TextWatcher {
-                        override fun afterTextChanged(s: Editable?) {
-                            val answer = s?.toString().orEmpty()
-                            updateValidationState(answer)
-                            onItemSelected(answer)
+                            override fun afterTextChanged(s: Editable?) {
+                                val answer = s?.toString().orEmpty()
+                                updateValidationState(answer)
+                                onItemSelected(answer)
+                            }
+
+                            override fun beforeTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                count: Int,
+                                after: Int,
+                            ) {}
+
+                            override fun onTextChanged(
+                                s: CharSequence?,
+                                start: Int,
+                                before: Int,
+                                count: Int,
+                            ) {}
                         }
-
-                        override fun beforeTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            count: Int,
-                            after: Int,
-                        ) {}
-
-                        override fun onTextChanged(
-                            s: CharSequence?,
-                            start: Int,
-                            before: Int,
-                            count: Int,
-                        ) {}
-                    }.also { watcher = it }
+                        .also { watcher = it }
                 )
 
                 if (shouldShowTextValidationError) {

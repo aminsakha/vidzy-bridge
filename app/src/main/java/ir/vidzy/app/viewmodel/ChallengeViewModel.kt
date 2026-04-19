@@ -15,11 +15,11 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -383,7 +383,7 @@ constructor(
         val currentQuestion = singleChallengeQuestions.value ?: return true
         return validateTextAnswerForQuestion(
             question = currentQuestion,
-            answer = userAnswer.firstOrNull().orEmpty()
+            answer = userAnswer.firstOrNull().orEmpty(),
         )
     }
 
@@ -405,7 +405,7 @@ constructor(
 
     private fun validateTextAnswerForQuestion(
         question: ChallengeQuestionUiModel,
-        answer: String
+        answer: String,
     ): Boolean {
         val isTextQuestion =
             question.type == QuestionOptionUiModel.TextBox ||

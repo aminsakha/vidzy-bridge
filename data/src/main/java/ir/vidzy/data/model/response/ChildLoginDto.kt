@@ -10,10 +10,10 @@ data class ChildLoginDto(
     val age: Int,
     val gender: Int,
     val image: String,
-    val name: String,
+    val name: String?,
     val ssoId: String,
     val userId: String,
-    val username: String
+    val username: String,
 )
 
 internal fun ChildLoginDto.toDomain(phoneNumber: String): User {
@@ -27,6 +27,6 @@ internal fun ChildLoginDto.toDomain(phoneNumber: String): User {
         userType = UserType.CHILD,
         isAuthorized = true,
         phoneNumber = phoneNumber,
-        isCached = false
+        isCached = false,
     )
 }

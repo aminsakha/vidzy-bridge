@@ -47,7 +47,8 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         private const val PREF_FORCE_LOG_OUT_ID = "Pref_force_log_out_id"
 
-        private const val PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG = "Pref_show_active_zypod_subscription_dialog"
+        private const val PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG =
+            "Pref_show_active_zypod_subscription_dialog"
 
         // app
         private const val PREF_APP_VERSION = "Pref_app_version"
@@ -80,6 +81,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // progressive downloader files
         private const val PREF_PROGRESSIVE_DOWNLOADER = "Pref_progressive_downloader"
+
+        // developer settings
+        private const val PREF_SAVED_REFRESH_TOKENS = "Pref_saved_refresh_tokens"
     }
 
     private inline fun SharedPreferences.edit(operation: (SharedPreferences.Editor) -> Unit) {
@@ -186,7 +190,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
     var zypodSubscriptionDialogSkipped: Boolean
         get() = sharedPreferences.getBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, false)
-        set(value) = sharedPreferences.edit { it.putBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, value) }
+        set(value) =
+            sharedPreferences.edit {
+                it.putBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, value)
+            }
 
     /** user usage subscription status */
     var userEndSubscriptionDialogShowed: Boolean
@@ -250,6 +257,11 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     var isDeletedProgressiveDownloaderFiles: Boolean
         get() = sharedPreferences.getBoolean(PREF_PROGRESSIVE_DOWNLOADER, false)
         set(value) = sharedPreferences.edit { it.putBoolean(PREF_PROGRESSIVE_DOWNLOADER, value) }
+
+    /** developer settings */
+    var savedRefreshTokens: String?
+        get() = sharedPreferences.getString(PREF_SAVED_REFRESH_TOKENS, null)
+        set(value) = sharedPreferences.edit { it.putString(PREF_SAVED_REFRESH_TOKENS, value) }
 
     /** setting */
     var parentPassword: String?

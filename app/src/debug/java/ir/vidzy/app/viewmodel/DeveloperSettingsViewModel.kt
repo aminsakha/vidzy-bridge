@@ -12,19 +12,22 @@ import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.domain.base.Result.Error
 import ir.vidzy.domain.base.Result.Success
 import ir.vidzy.domain.model.environment.EnvironmentType
+import ir.vidzy.domain.usecase.authentication.AddSavedRefreshTokenUseCase
 import ir.vidzy.domain.usecase.authentication.GetRefreshTokenUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavedRefreshTokensUseCase
 import ir.vidzy.domain.usecase.authentication.GetTokenUseCase
 import ir.vidzy.domain.usecase.authentication.LoginUserUseCase
+import ir.vidzy.domain.usecase.authentication.RemoveSavedRefreshTokenUseCase
 import ir.vidzy.domain.usecase.authentication.SetAccessTokenUseCase
 import ir.vidzy.domain.usecase.authentication.SetRefreshTokenUseCase
 import ir.vidzy.domain.usecase.environment.GetEnvironmentApiBaseUrlUseCase
 import ir.vidzy.domain.usecase.environment.IsProductionEnvironmentUseCase
 import ir.vidzy.domain.usecase.environment.SetEnvironmentUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class DeveloperSettingsViewModel
@@ -39,6 +42,9 @@ constructor(
     private val setAccessTokenUseCase: SetAccessTokenUseCase,
     private val setRefreshTokenUseCase: SetRefreshTokenUseCase,
     private val getEnvironmentApiBaseUrlUseCase: GetEnvironmentApiBaseUrlUseCase,
+    private val getSavedRefreshTokensUseCase: GetSavedRefreshTokensUseCase,
+    private val addSavedRefreshTokenUseCase: AddSavedRefreshTokenUseCase,
+    private val removeSavedRefreshTokenUseCase: RemoveSavedRefreshTokenUseCase,
 ) : BaseViewModel() {
 
     val isProduction: MutableLiveData<Boolean> = MutableLiveData(isProductionEnvironmentUseCase())
@@ -47,12 +53,34 @@ constructor(
     val userAndDeviceInfo: MutableLiveData<String> = MutableLiveData()
     val restartEventFromScratch = MutableLiveData<Boolean>()
     val refreshTokenLoading: MutableLiveData<Boolean> = MutableLiveData(false)
+    val copyTokenEvent = MutableLiveData<Boolean>()
+    val pasteTokenEvent = MutableLiveData<Boolean>()
+    val exportTokensEvent = MutableLiveData<String>()
+    val importTokensEvent = MutableLiveData<Boolean>()
+    val savedTokens: MutableLiveData<List<ir.vidzy.domain.model.SavedToken>> =
+        MutableLiveData(emptyList())
+
+    val isTokensExpanded = MutableLiveData(false)
+    val isUserInfosExpanded = MutableLiveData(false)
 
     private var currentUserName: String? = null
 
     init {
         userAndDeviceInfo.value = buildDeviceInfo()
         getProfileInfo()
+        loadSavedTokens()
+    }
+
+    fun toggleTokensExpanded() {
+        isTokensExpanded.value = isTokensExpanded.value?.not()
+    }
+
+    fun toggleUserInfosExpanded() {
+        isUserInfosExpanded.value = isUserInfosExpanded.value?.not()
+    }
+
+    private fun loadSavedTokens() {
+        savedTokens.value = getSavedRefreshTokensUseCase()
     }
 
     fun setEnvironmentVariables(isProduction: Boolean) {
@@ -69,7 +97,6 @@ constructor(
             delay(1000)
             restartEventFromScratch.postValue(false)
         }
-
     }
 
     private fun updateEnvironmentFlag(value: Boolean) {
@@ -103,10 +130,63 @@ constructor(
         }
     }
 
+    fun onCopyTokenClick() {
+        copyTokenEvent.value = true
+    }
+
+    fun onPasteTokenClick() {
+        pasteTokenEvent.value = true
+    }
+
+    fun onSaveTokenClick() {
+        val token = refreshToken.value
+        if (!token.isNullOrBlank()) {
+            addSavedRefreshTokenUseCase(token, currentUserName)
+            loadSavedTokens()
+            messageEvent.postValue(MessageEvent(textRes = R.string.succeeded))
+        }
+    }
+
+    fun onRemoveTokenClick(token: String) {
+        removeSavedRefreshTokenUseCase(token)
+        loadSavedTokens()
+        messageEvent.postValue(MessageEvent(textRes = R.string.succeeded))
+    }
+
+    fun onAppClick() {
+        // Handle App specific action
+    }
+
+    fun onPwaClick() {
+        // Handle PWA specific action
+    }
+
+    fun onImportClick() {
+        importTokensEvent.value = true
+    }
+
+    fun importTokens(text: String) {
+        if (text.isBlank()) return
+        val tokens = text.split(",").map { it.trim() }.filter { it.isNotBlank() }
+        if (tokens.isEmpty()) return
+
+        // Add them in reverse order to maintain the original order since addSavedRefreshToken adds
+        // to the top (index 0)
+        tokens.reversed().forEach { addSavedRefreshTokenUseCase(it, "Imported") }
+        loadSavedTokens()
+        messageEvent.postValue(MessageEvent(textRes = R.string.succeeded))
+    }
+
+    fun onExportClick() {
+        val tokens = savedTokens.value ?: emptyList()
+        if (tokens.isNotEmpty()) {
+            exportTokensEvent.value = tokens.joinToString(",") { it.token }
+        } else {
+            messageEvent.postValue(MessageEvent(text = "No tokens to export"))
+        }
+    }
+
     private fun clearTokens() {
-        // FIXME: Needs to be considerate
-//        setRefreshTokenUseCase(refreshToken = null)
-//        setAccessTokenUseCase(accessToken = null)
         refreshToken.value = null
         accessToken.value = null
     }
@@ -116,7 +196,9 @@ constructor(
             is Error -> {
                 Logger.e("Manual refresh token login failed: ${result.error}")
                 accessToken.postValue(null)
-                messageEvent.postValue(MessageEvent(textRes = R.string.dev_settings_refresh_token_error))
+                messageEvent.postValue(
+                    MessageEvent(textRes = R.string.dev_settings_refresh_token_error)
+                )
                 messageEvent.postValue(MessageEvent(text = result.error.message ?: ""))
             }
 
@@ -126,6 +208,11 @@ constructor(
                     accessToken.postValue(null)
                     return
                 }
+
+                // Save token if successful
+                addSavedRefreshTokenUseCase(token, currentUserName)
+                loadSavedTokens()
+
                 messageEvent.postValue(MessageEvent(textRes = R.string.succeeded))
                 setAccessToken(newAccessToken)
                 accessToken.postValue(newAccessToken)
@@ -145,7 +232,8 @@ constructor(
 
     private fun buildDeviceInfo(): String {
         val envName =
-            if (isProductionEnvironmentUseCase()) EnvironmentType.PRODUCTION.name else EnvironmentType.SANDBOX.name
+            if (isProductionEnvironmentUseCase()) EnvironmentType.PRODUCTION.name
+            else EnvironmentType.SANDBOX.name
         return buildString {
             append("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
             append("\nOS Version: ${Build.VERSION.SDK_INT}")

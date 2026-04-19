@@ -10,7 +10,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.view.activity.DeveloperSettingsActivity
-import kotlin.jvm.java
 
 object DeveloperToolsNotifier {
 
@@ -19,19 +18,31 @@ object DeveloperToolsNotifier {
 
     fun show(context: Context) {
         if (!BuildConfig.DEBUG) return
-        android.util.Log.d("DeveloperToolsNotifier", "DEBUG build: attempting to show developer notification")
+        android.util.Log.d(
+            "DeveloperToolsNotifier",
+            "DEBUG build: attempting to show developer notification",
+        )
 
         // Android 13+ explicit POST_NOTIFICATIONS permission check
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            android.util.Log.d("DeveloperToolsNotifier", "Android 13+ detected, checking POST_NOTIFICATIONS permission")
+            android.util.Log.d(
+                "DeveloperToolsNotifier",
+                "Android 13+ detected, checking POST_NOTIFICATIONS permission",
+            )
             val hasPermission =
                 context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED
             if (!hasPermission) {
-                android.util.Log.w("DeveloperToolsNotifier", "POST_NOTIFICATIONS permission NOT granted — notification will NOT be shown")
+                android.util.Log.w(
+                    "DeveloperToolsNotifier",
+                    "POST_NOTIFICATIONS permission NOT granted — notification will NOT be shown",
+                )
                 return
             } else {
-                android.util.Log.d("DeveloperToolsNotifier", "POST_NOTIFICATIONS permission GRANTED")
+                android.util.Log.d(
+                    "DeveloperToolsNotifier",
+                    "POST_NOTIFICATIONS permission GRANTED",
+                )
             }
         }
 
@@ -44,7 +55,10 @@ object DeveloperToolsNotifier {
                         NotificationManager.IMPORTANCE_LOW,
                     )
                     .apply {
-                        description = context.getString(ir.vidzy.app.R.string.dev_settings_notification_message)
+                        description =
+                            context.getString(
+                                ir.vidzy.app.R.string.dev_settings_notification_message
+                            )
                         setShowBadge(false)
                     }
             notificationManager.createNotificationChannel(channel)
@@ -52,7 +66,10 @@ object DeveloperToolsNotifier {
         }
 
         if (!notificationManager.areNotificationsEnabled()) {
-            android.util.Log.w("DeveloperToolsNotifier", "System notifications are DISABLED for this app — cannot show developer notification")
+            android.util.Log.w(
+                "DeveloperToolsNotifier",
+                "System notifications are DISABLED for this app — cannot show developer notification",
+            )
             return
         }
 
@@ -70,9 +87,13 @@ object DeveloperToolsNotifier {
 
         val notification =
             NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(ir.vidzy.app.R.drawable.bg_skipp_icon)
-                .setContentTitle(context.getString(ir.vidzy.app.R.string.dev_settings_notification_title))
-                .setContentText(context.getString(ir.vidzy.app.R.string.dev_settings_notification_message))
+                .setSmallIcon(ir.vidzy.app.R.drawable.ic_handyman)
+                .setContentTitle(
+                    context.getString(ir.vidzy.app.R.string.dev_settings_notification_title)
+                )
+                .setContentText(
+                    context.getString(ir.vidzy.app.R.string.dev_settings_notification_message)
+                )
                 .setContentIntent(pendingIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

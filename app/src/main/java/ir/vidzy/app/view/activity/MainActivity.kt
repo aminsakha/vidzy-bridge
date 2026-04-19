@@ -310,11 +310,7 @@ class MainActivity : BaseActivity() {
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(
-                        ProfileFragment().setValues {
-                                viewModel.getProfile()
-                        }
-                    )
+                    showFragment(ProfileFragment().setValues { viewModel.getProfile() })
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
