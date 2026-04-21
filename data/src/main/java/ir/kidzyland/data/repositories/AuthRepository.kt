@@ -1,6 +1,5 @@
 package ir.kidzyland.data.repositories
 
-
 import ir.kidzyland.data.models.entity.UserEntity
 import ir.kidzyland.data.models.entity.toEntity
 import ir.kidzyland.data.models.response.ProfileMetaDataDTO
@@ -12,6 +11,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.base.onResult
 import ir.kidzyland.domain.models.auth.OTP
+import ir.kidzyland.domain.models.auth.SavedToken
 import ir.kidzyland.domain.models.auth.VerifyOtpForParent
 import ir.kidzyland.domain.models.profile.ChildLogin
 import ir.kidzyland.domain.models.profile.User
@@ -19,7 +19,9 @@ import ir.kidzyland.domain.models.profile.toUser
 import ir.kidzyland.domain.repositories.IAuthRepository
 import javax.inject.Inject
 
-class AuthRepository @Inject constructor(
+class AuthRepository
+@Inject
+constructor(
     override val storyPreferences: StoryPreferences,
     val authRemoteDataSource: AuthRemoteDataSource,
     val authLocalDataSource: AuthLocalDataSource,
@@ -37,7 +39,6 @@ class AuthRepository @Inject constructor(
 
     override fun getRefreshToken(): String? = authLocalDataSource.getRefreshToken()
 
-
     override fun setRefreshToken(refreshToken: String) {
         authLocalDataSource.setRefreshToken(refreshToken)
     }
@@ -52,26 +53,26 @@ class AuthRepository @Inject constructor(
     }
 
     override suspend fun verifyOtpForParent(
-        code: String, mobileNumber: String
+        code: String,
+        mobileNumber: String,
     ): Result<VerifyOtpForParent> {
         return authLocalDataSource.getKeyId()?.let { keyId ->
-            return authRemoteDataSource.verifyOtpForParent(
-                code = code, mobileNumber = mobileNumber, keyId = keyId
-            ).onResult { data ->
-                data?.let {
-                    authLocalDataSource.saveMobileAndVerifiedData(data, mobileNumber)
+            return authRemoteDataSource
+                .verifyOtpForParent(code = code, mobileNumber = mobileNumber, keyId = keyId)
+                .onResult { data ->
+                    data?.let { authLocalDataSource.saveMobileAndVerifiedData(data, mobileNumber) }
                 }
-            }
         } ?: Result.Error(Error.Unknown)
     }
 
     override suspend fun getAuthorizedChildren(): Result<List<User>> {
-        val refreshTokenResponse = authLocalDataSource.getParentRefreshToken()?.let {
-            authRemoteDataSource.refreshExpiredToken(refreshToken = it)
-        }
+        val refreshTokenResponse =
+            authLocalDataSource.getParentRefreshToken()?.let {
+                authRemoteDataSource.refreshExpiredToken(refreshToken = it)
+            }
         return if (refreshTokenResponse is Result.Success) {
             authRemoteDataSource.getAuthorizedChildren(
-                parentAccessToken = refreshTokenResponse.data.accessToken,
+                parentAccessToken = refreshTokenResponse.data.accessToken
             )
         } else {
             Result.Error(Error.NotLoggedIn)
@@ -80,17 +81,16 @@ class AuthRepository @Inject constructor(
 
     override suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String> {
         val accessToken =
-            (authRemoteDataSource.refreshExpiredToken(refreshToken) as? Result.Success)?.data?.accessToken
+            (authRemoteDataSource.refreshExpiredToken(refreshToken) as? Result.Success)
+                ?.data
+                ?.accessToken
         return accessToken?.let {
             // Step 2: persist new tokens (access + refresh + time)
             authLocalDataSource.updateToken(accessToken = accessToken, refreshToken = refreshToken)
             // Step 3: fetch & build real UserEntity from profile
             val userMetaDataResult = profileRemoteDataSource.getUserMetaData()
             return if (userMetaDataResult is Result.Success) {
-                saveUser(
-                    accessToken = accessToken,
-                    profileMetaDataDTO = userMetaDataResult.data,
-                )
+                saveUser(accessToken = accessToken, profileMetaDataDTO = userMetaDataResult.data)
                 favouriteRepository.getFavouritesFromServerAndSaveInDb()
                 Result.Success(accessToken)
             } else {
@@ -99,11 +99,7 @@ class AuthRepository @Inject constructor(
         } ?: Result.Error(Error.Unknown)
     }
 
-
-    override suspend fun loginAuthorizedChild(
-        ssoId: Long,
-        deviceId: String,
-    ): Result<ChildLogin> {
+    override suspend fun loginAuthorizedChild(ssoId: Long, deviceId: String): Result<ChildLogin> {
         val keyId = authLocalDataSource.getKeyId()
         val parentIdToken = getParentIdToken()
 
@@ -123,25 +119,20 @@ class AuthRepository @Inject constructor(
         ssoId: Long,
         deviceId: String,
         parentIdToken: String,
-    ): Result<ChildLogin> = authRemoteDataSource.loginAuthorizedChild(
-        phoneNumber = phoneNumber,
-        keyId = keyId,
-        ssoId = ssoId,
-        deviceId = deviceId,
-        parentIdToken = parentIdToken,
-    ).onResult { data ->
-        data?.let {
-            saveChildLoginConfig(
+    ): Result<ChildLogin> =
+        authRemoteDataSource
+            .loginAuthorizedChild(
                 phoneNumber = phoneNumber,
-                childLogin = data,
+                keyId = keyId,
+                ssoId = ssoId,
+                deviceId = deviceId,
+                parentIdToken = parentIdToken,
             )
-        }
-    }
+            .onResult { data ->
+                data?.let { saveChildLoginConfig(phoneNumber = phoneNumber, childLogin = data) }
+            }
 
-
-    private suspend fun saveChildLoginConfig(
-        childLogin: ChildLogin, phoneNumber: String
-    ) {
+    private suspend fun saveChildLoginConfig(childLogin: ChildLogin, phoneNumber: String) {
         authLocalDataSource.updateToken(
             accessToken = childLogin.accessToken,
             refreshToken = childLogin.refreshToken,
@@ -151,27 +142,37 @@ class AuthRepository @Inject constructor(
     }
 
     private suspend fun getParentIdToken(): String? {
-        val result = authLocalDataSource.getParentRefreshToken()?.let { parentRefreshToken ->
-            authRemoteDataSource.refreshExpiredToken(refreshToken = parentRefreshToken)
-        }
+        val result =
+            authLocalDataSource.getParentRefreshToken()?.let { parentRefreshToken ->
+                authRemoteDataSource.refreshExpiredToken(refreshToken = parentRefreshToken)
+            }
         return (result as? Result.Success)?.data?.idToken
     }
 
-    private suspend fun saveUser(
-        accessToken: String,
-        profileMetaDataDTO: ProfileMetaDataDTO,
-    ) {
-        val userEntity = UserEntity(
-            id = profileMetaDataDTO.ssoId.toLongOrNull() ?: -1,
-            username = accessToken,
-            name = profileMetaDataDTO.name,
-            image = profileMetaDataDTO.image,
-            age = profileMetaDataDTO.age,
-            gender = profileMetaDataDTO.gender ?: 0,
-            isAuthorized = false,
-            isChild = profileMetaDataDTO.isChild,
-            phoneNumber = ""
-        )
+    override fun getSavedRefreshTokens(): List<SavedToken> =
+        authLocalDataSource.getSavedRefreshTokens()
+
+    override fun addSavedRefreshToken(token: String, name: String?) {
+        authLocalDataSource.addSavedRefreshToken(token, name)
+    }
+
+    override fun removeSavedRefreshToken(token: String) {
+        authLocalDataSource.removeSavedRefreshToken(token)
+    }
+
+    private suspend fun saveUser(accessToken: String, profileMetaDataDTO: ProfileMetaDataDTO) {
+        val userEntity =
+            UserEntity(
+                id = profileMetaDataDTO.ssoId.toLongOrNull() ?: -1,
+                username = accessToken,
+                name = profileMetaDataDTO.name,
+                image = profileMetaDataDTO.image,
+                age = profileMetaDataDTO.age,
+                gender = profileMetaDataDTO.gender ?: 0,
+                isAuthorized = false,
+                isChild = profileMetaDataDTO.isChild,
+                phoneNumber = "",
+            )
         authLocalDataSource.saveUser(userEntity)
     }
 }

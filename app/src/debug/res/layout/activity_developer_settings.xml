@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="vm"
+            type="ir.kidzyland.story.viewmodel.DeveloperSettingsViewModel" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:animateLayoutChanges="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/content_top_padding"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtBaseUrl"
+                    style="@style/Text.Bold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/margin_padding_large"
+                    android:gravity="start"
+                    android:text="@string/dev_settings_environment_label" />
+
+                <RadioGroup
+                    android:id="@+id/rgEnvironment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbProduction"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="@{vm.isProduction}"
+                        android:text="@string/dev_settings_env_production" />
+
+                    <Space
+                        android:layout_width="@dimen/margin_padding_normal"
+                        android:layout_height="@dimen/default_margin" />
+
+                    <RadioButton
+                        android:id="@+id/rbSandbox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="@{!vm.isProduction}"
+                        android:text="@string/dev_settings_env_sandbox" />
+                </RadioGroup>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_height"
+                    android:layout_marginVertical="@dimen/margin_padding_normal"
+                    android:background="@color/gray300" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/txtApiLogs"
+                        style="@style/Text.Bold"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:text="@string/dev_settings_api_logs_label" />
+
+                    <Button
+                        android:id="@+id/btnApiLogs"
+                        style="@style/ImageButton.Small"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dev_settings_api_logs"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_height"
+                    android:layout_marginVertical="@dimen/margin_padding_normal"
+                    android:background="@color/gray300" />
+
+                <LinearLayout
+                    android:id="@+id/llUserInfosHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:onClick="@{() -> vm.toggleUserInfosExpanded()}"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Text.Bold"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:text="@string/dev_settings_info_label" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:rotation="@{vm.isUserInfosExpanded ? 180 : 0}"
+                        android:src="@drawable/ic_dev_arrow_down" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/txtUserInfoDescription"
+                    style="@style/Text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:gravity="start"
+                    android:paddingTop="@dimen/dev_settings_info_padding_top"
+                    android:textSize="@dimen/text_size_header"
+                    android:visibility="@{vm.isUserInfosExpanded ? View.VISIBLE : View.GONE}"
+                    tools:text="Device Model: Samsung S24\nAndroid Version: 15" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/divider_height"
+                    android:layout_marginVertical="@dimen/margin_padding_normal"
+                    android:background="@color/gray300" />
+
+                <LinearLayout
+                    android:id="@+id/llTokensHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:onClick="@{() -> vm.toggleTokensExpanded()}"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/txtTokens"
+                        style="@style/Text.Bold"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:text="@string/dev_settings_tokens_label" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:rotation="@{vm.isTokensExpanded ? 180 : 0}"
+                        android:src="@drawable/ic_dev_arrow_down" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/llTokensContent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{vm.isTokensExpanded ? View.VISIBLE : View.GONE}">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/edtAccessTokenParent"
+                            style="@style/TextInputBoxLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/dev_settings_access_token_hint"
+                            app:layout_constraintEnd_toStartOf="@+id/pbSetAccessToken"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edtAccessToken"
+                                style="@style/TextBoxInputEditText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginRight="@dimen/margin_padding_small"
+                                android:fontFamily="monospace"
+                                android:imeOptions="actionDone"
+                                android:inputType="textMultiLine"
+                                android:maxLines="10"
+                                android:text="@={vm.accessToken}" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <ProgressBar
+                            android:id="@+id/pbSetAccessToken"
+                            style="?android:attr/progressBarStyleSmall"
+                            android:layout_width="@dimen/dev_settings_progress_size"
+                            android:layout_height="@dimen/dev_settings_progress_size"
+                            android:layout_marginTop="@dimen/margin_padding_large"
+                            android:background="@drawable/bg_dev_circle_button"
+                            android:backgroundTint="@color/primary_color"
+                            android:clickable="false"
+                            android:indeterminate="true"
+                            android:indeterminateTint="@color/white"
+                            android:visibility="@{vm.refreshTokenLoading ? View.VISIBLE : View.GONE}"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@id/edtAccessTokenParent" />
+
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/edtRefreshTokenParent"
+                            style="@style/TextInputBoxLayout"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/margin_padding_xSmall"
+                            android:hint="@string/dev_settings_refresh_token_hint"
+                            app:layout_constraintEnd_toStartOf="@+id/btnSetRefreshToken"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edtRefreshToken"
+                                style="@style/TextBoxInputEditText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginRight="@dimen/margin_padding_small"
+                                android:fontFamily="monospace"
+                                android:imeOptions="actionDone"
+                                android:inputType="textMultiLine"
+                                android:maxLines="10"
+                                android:text="@={vm.refreshToken}" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <androidx.appcompat.widget.AppCompatImageButton
+                            android:id="@+id/btnSetRefreshToken"
+                            style="@style/ImageButton.Small"
+                            android:layout_marginTop="@dimen/margin_padding_xNormal"
+                            android:background="@drawable/bg_dev_circle_button"
+                            android:backgroundTint="@color/primary_color"
+                            android:contentDescription="@string/dev_settings_action_apply"
+                            android:enabled="@{vm.refreshTokenLoading ? false : true}"
+                            android:onClick="@{() -> vm.setRefreshToken()}"
+                            android:src="@drawable/ic_dev_check"
+                            android:tint="@color/white"
+                            app:layout_constraintBottom_toBottomOf="@+id/edtRefreshTokenParent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toTopOf="@+id/edtRefreshTokenParent" />
+
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/margin_padding_normal">
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> vm.onCopyTokenClick()}"
+                            android:text="@string/dev_settings_action_copy"
+                            android:textAllCaps="false" />
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> vm.onPasteTokenClick()}"
+                            android:text="@string/dev_settings_action_paste"
+                            android:textAllCaps="false" />
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> vm.setRefreshToken()}"
+                            android:text="@string/dev_settings_action_set"
+                            android:textAllCaps="false" />
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> vm.onSaveTokenClick()}"
+                            android:text="@string/dev_settings_action_save"
+                            android:textAllCaps="false" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/margin_padding_normal">
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:enabled="false"
+                            android:onClick="@{() -> vm.onAppClick()}"
+                            android:text="@string/dev_settings_action_app"
+                            android:textAllCaps="false" />
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:enabled="false"
+                            android:onClick="@{() -> vm.onPwaClick()}"
+                            android:text="@string/dev_settings_action_pwa"
+                            android:textAllCaps="false" />
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> vm.onImportClick()}"
+                            android:text="@string/dev_settings_action_import"
+                            android:textAllCaps="false" />
+
+                        <Button
+                            style="@style/Widget.MaterialComponents.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> vm.onExportClick()}"
+                            android:text="@string/dev_settings_action_export"
+                            android:textAllCaps="false" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/divider_height"
+                        android:layout_marginVertical="@dimen/margin_padding_normal"
+                        android:background="@color/gray300" />
+
+                    <LinearLayout
+                        android:id="@+id/llSavedTokenList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</layout>

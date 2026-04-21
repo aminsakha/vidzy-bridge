@@ -10,9 +10,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class EnvironmentLocalDataSource @Inject constructor(
+class EnvironmentLocalDataSource
+@Inject
+constructor(
     private val storyPreferences: StoryPreferences,
-    private val environmentPreferences: EnvironmentPreferences
+    private val environmentPreferences: EnvironmentPreferences,
 ) {
 
     var accessToken: String?
@@ -37,12 +39,10 @@ class EnvironmentLocalDataSource @Inject constructor(
         return when (currentEnvironmentType) {
             EnvironmentType.PRODUCTION -> ProductionEnvironmentConfig
             EnvironmentType.SANDBOX -> SandboxEnvironmentConfig
-            null -> SandboxEnvironmentConfig
         }
     }
 
     fun getApiBaseUrl(): String {
         return getEnvironmentConfig().apiBaseUrl
     }
-
 }
