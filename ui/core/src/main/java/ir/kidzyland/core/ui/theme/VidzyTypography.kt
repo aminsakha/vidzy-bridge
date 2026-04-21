@@ -1,10 +1,10 @@
-package ir.vidzy.app.view.ui.theme
+package ir.kidzyland.core.ui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.unit.sp
-import ir.vidzy.app.R
+import ir.kidzyland.core.ui.R
 
 @Immutable
 data class VidzyTypography(

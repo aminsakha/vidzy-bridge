@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.ui.theme
+package ir.kidzyland.core.ui.theme
 
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalLayoutDirection

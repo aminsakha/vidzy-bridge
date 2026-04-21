@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.ui.components
+package ir.kidzyland.core.ui.components
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -10,8 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ir.vidzy.app.view.ui.theme.ProvideVidzyTheme
-import ir.vidzy.app.view.ui.theme.VidzyTheme
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
 fun VidzyBadge(
