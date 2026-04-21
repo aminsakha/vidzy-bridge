@@ -1,6 +1,7 @@
 package ir.kidzyland.story.model.challenge
 
 import ir.kidzyland.domain.models.challenge.ChallengeQuestion
+import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
 import ir.kidzyland.domain.models.challenge.QuestionType
 
 
@@ -11,6 +12,7 @@ data class ChallengeQuestionUiModel(
     val imageUrl: String? = null,
     val maxFileSize: Long? = null,
     val limitFileSize: Boolean? = null,
+    val validator: ChallengeQuestionValidator? = null,
     val options: List<FormOptionUiModel>? = null
 )
 
@@ -30,5 +32,6 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
         imageUrl = imageUrl,
         maxFileSize = maxFileSize,
         limitFileSize = limitFileSize,
+        validator = validator,
         options = options?.map { it.toPresentation(type, id) }
     )
