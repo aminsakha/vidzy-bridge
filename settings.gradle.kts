@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 rootProject.name = "Story"
 
 include(
+    ":core:ui",
     ":domain",
     ":data",
     ":app",

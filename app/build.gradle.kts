@@ -101,12 +101,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin { jvmToolchain(17) }
-
-    composeOptions { kotlinCompilerExtensionVersion = "1.5.0" }
+    kotlin {
+        jvmToolchain(17)
+    }
 }
 
 dependencies {
+    implementation(project(":core:ui"))
     implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":slider"))
@@ -134,17 +135,15 @@ dependencies {
     implementation(libs.otp.view)
     implementation(libs.lottie)
 
-    // Compose
+    // Compose (incremental View + Compose interoperability)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
-    implementation(libs.compose.ui.tooling.preview)
-    implementation(libs.compose.ui.tooling)
-    implementation(libs.compose.ui.graphics)
-    implementation(libs.compose.material3)
     implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
     implementation(libs.activity.compose)
-    implementation(libs.compose.navigation)
-    implementation(libs.hilt.navigation.compose)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
 
     debugImplementation(libs.kotlinx.collections.immutable)
     debugImplementation(libs.okhttp.logging)
