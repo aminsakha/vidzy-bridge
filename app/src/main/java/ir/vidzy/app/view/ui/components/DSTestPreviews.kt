@@ -105,21 +105,21 @@ private fun VidzyDesignSystemPlayground() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             VidzyBadge(
                 text = "موفق",
-                containerColor = colors.feedbackSuccess,
+                containerColor = colors.success,
                 contentColor = colors.textOnPrimary,
-                borderColor = colors.feedbackSuccess,
+                borderColor = colors.success,
             )
             VidzyBadge(
                 text = "خطا",
-                containerColor = colors.feedbackError,
+                containerColor = colors.error,
                 contentColor = colors.textOnPrimary,
-                borderColor = colors.feedbackError,
+                borderColor = colors.error,
             )
             VidzyBadge(
                 text = "هشدار",
-                containerColor = colors.feedbackWarning,
+                containerColor = colors.warning,
                 contentColor = colors.textOnSurface,
-                borderColor = colors.feedbackWarning,
+                borderColor = colors.warning,
             )
         }
 
@@ -159,7 +159,7 @@ private fun VidzyDesignSystemPlayground() {
                 Text("اشتراک فعال", style = typography.titleMedium, color = colors.textOnSurface)
                 VidzyBadge(
                     text = "فعال",
-                    containerColor = colors.feedbackSuccess,
+                    containerColor = colors.success,
                     contentColor = colors.textOnPrimary,
                 )
             }
@@ -171,7 +171,7 @@ private fun VidzyDesignSystemPlayground() {
                 Text("هشدار خرید", style = typography.paragraphSmall, color = colors.textOnSurfaceVariant)
                 VidzyBadge(
                     text = "نیاز به توجه",
-                    containerColor = colors.feedbackWarning,
+                    containerColor = colors.warning,
                     contentColor = colors.textOnSurface,
                     borderColor = colors.borderDefault,
                 )

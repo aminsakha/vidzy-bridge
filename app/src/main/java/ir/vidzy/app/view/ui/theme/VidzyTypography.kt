@@ -125,8 +125,3 @@ internal fun vidzyTypography() =
                 fontSize = 12.sp,
             ),
     )
-
-@Suppress("Unused")
-@Deprecated("Use label", ReplaceWith("label"))
-val VidzyTypography.labelLarge: TextStyle
-    get() = label
