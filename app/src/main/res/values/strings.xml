@@ -252,6 +252,7 @@
     <string name="challenge_empty_list_text">متاسفانه مشکلی پیش اومده. دوباره تلاش کن!</string>
     <string name="challenge_file_size_error_text">اندازه فایلی که انتخاب کردی از حد مجاز بیشتره</string>
     <string name="challenge_open_file_error_text">متاسفانه امکان باز کردن فایل وجود نداره</string>
+    <string name="challenge_invalid_input_error_text">ورودی نامعتبر است</string>
     <string name="challenge_submit_answer_warning_text">بعد از ارسال نهایی پاسخ‌ها امکان ویرایش وجود ندارد</string>
 
     <!--media playback-->
@@ -276,11 +277,23 @@
     <string name="dev_settings_action_apply">Apply</string>
     <string name="dev_settings_action_paste">Paste</string>
     <string name="dev_settings_action_copy">Copy</string>
+    <string name="dev_settings_action_set">Set</string>
+    <string name="dev_settings_action_save">Save</string>
+    <string name="dev_settings_action_app">App</string>
+    <string name="dev_settings_action_pwa">PWA</string>
+    <string name="dev_settings_action_import">Import</string>
+    <string name="dev_settings_action_export">Export</string>
+    <string name="dev_settings_import_dialog_title">Import Tokens</string>
+    <string name="dev_settings_import_dialog_hint">Paste comma separated tokens here</string>
+    <string name="dev_settings_import_dialog_description">Multiple tokens should be separated by commas.</string>
     <string name="dev_settings_action_save_token">Save token</string>
     <string name="dev_settings_refresh_token_error">Failed to update refresh token. Try again.</string>
     <string name="dev_settings_notification_title">Developer Tools</string>
     <string name="dev_settings_notification_message">Tap to open developer settings</string>
     <string name="dev_settings_notification_channel">Developer Settings</string>
+    <string name="dev_settings_action_cancel">Cancel</string>
+    <string name="dev_settings_token_remove">Remove</string>
+    <string name="dev_settings_token_use">Use</string>
 
 
 

@@ -81,7 +81,6 @@
         android:layout_marginVertical="@dimen/margin_padding_xTiny"
         app:layout_constraintBottom_toTopOf="@+id/btnNextQuestion"
         app:layout_constraintEnd_toStartOf="@+id/imgQuestion"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/txtQuestionTitle"
         app:layout_constraintVertical_bias="0.75" />

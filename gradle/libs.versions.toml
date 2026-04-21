@@ -84,6 +84,9 @@ espresso = "3.5.1"
 resumableUploadJava = "0.5.1"
 resumableUploadAndroid = "0.1.12"
 
+kotlinxImmutable = "0.3.8"
+
+
 [libraries]
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -181,6 +184,8 @@ persian-date = {group = "com.github.samanzamani", name="PersianDate", version.re
 resumable-upload-android = { group = "io.tus.android.client", name = "tus-android-client", version.ref = "resumableUploadAndroid" }
 resumable-upload-java = { group = "io.tus.java.client", name = "tus-java-client", version.ref = "resumableUploadJava" }
 
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxImmutable" }
+lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 [bundles]
 media3 = [
     "media3-exoplayer",

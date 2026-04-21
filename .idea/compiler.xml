@@ -3,6 +3,10 @@
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="17">
       <module name="Story.blurDialog" target="21" />
+      <module name="Story.connectivitymanager" target="21" />
+      <module name="Story.fetch2" target="21" />
+      <module name="Story.fetch2core" target="21" />
+      <module name="Story.keyboardvisibility" target="21" />
       <module name="Story.logger" target="21" />
       <module name="Story.objectcache" target="21" />
       <module name="Story.shadowLayout" target="21" />

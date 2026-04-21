@@ -16,5 +16,10 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".view.activity.api_log.ApiLogActivity"
+            android:screenOrientation="landscape"
+            android:exported="false"
+            android:theme="@style/Story" />
     </application>
 </manifest>

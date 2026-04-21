@@ -8,6 +8,7 @@ data class ChallengeQuestionDTO(
     val title: String,
     val type: String,
     val config: ConfigDTO? = null,
+    val validator: ValidatorDTO? = null,
     val options: List<QuestionOptionDTO>? = null
 )
 
@@ -26,5 +27,6 @@ internal fun ChallengeQuestionDTO.toDomain(): ChallengeQuestion = ChallengeQuest
     imageUrl = config?.imageUrl,
     maxFileSize = config?.maxFileSize,
     limitFileSize = config?.limitFileSize,
+    validator = validator?.toDomain(),
     options = options?.map { it.toDomain(id) }
 )

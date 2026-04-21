@@ -8,7 +8,6 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-
 val adtraceKey = project.property("ADTRACE_KEY") as String
 
 fun String.asStringLiteral(): String = "\"${trim('"')}\""
@@ -28,9 +27,7 @@ android {
 
         buildConfigField("String", "ADTRACE_KEY", adtraceKey.asStringLiteral())
 
-        vectorDrawables {
-            useSupportLibrary = true
-        }
+        vectorDrawables { useSupportLibrary = true }
 
         renderscriptTargetApi = libs.versions.targetSdk.get().toInt()
         renderscriptSupportModeEnabled = true
@@ -62,7 +59,7 @@ android {
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
             signingConfig = signingConfigs.getByName("release")
         }
@@ -148,14 +145,15 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
 
-    implementation(libs.yoyo) {
-        artifact { type = "aar" }
-    }
-    implementation(libs.yoyo.easing) {
-        artifact { type = "aar" }
-    }
+    debugImplementation(libs.kotlinx.collections.immutable)
+    debugImplementation(libs.okhttp.logging)
+    debugImplementation(libs.gson)
+
+    implementation(libs.yoyo) { artifact { type = "aar" } }
+    implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
     implementation(libs.lifecycle.runtime)
+    implementation(libs.lifecycle.runtime.compose)
     kapt(libs.lifecycle.compiler)
     implementation(libs.lifecycle.combine.livedata)
 
@@ -179,14 +177,14 @@ dependencies {
 
     implementation(libs.paging.runtime)
 
-    //media3
+    // media3
     implementation(libs.bundles.media3)
 
-    //data
+    // data
     implementation(libs.persian.date)
 
-    //audio waveform
-//    implementation(libs.audio.waveform)
+    // audio waveform
+    //    implementation(libs.audio.waveform)
 }
 
 android.applicationVariants.all {
