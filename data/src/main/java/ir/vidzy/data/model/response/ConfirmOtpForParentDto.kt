@@ -10,21 +10,22 @@ data class ConfirmOtpForParentDto(
     val ssoId: String,
     val userId: Long,
     val username: String,
-    val firstname: String,
-    val lastname: String,
+    val firstname: String?,
+    val lastname: String?,
     val picture: String,
 )
 
 internal fun ConfirmOtpForParentDto.toEntity(mobileNumber: String?): UserEntity {
+    val name = firstname?.let { "$it $lastname" }
     return UserEntity(
         id = ssoId.toLong(),
         username = username,
-        name = firstname + lastname,
+        name = name,
         image = picture,
         age = 0,
         gender = 0,
         isAuthorized = false,
         isChild = false,
-        phoneNumber = mobileNumber
+        phoneNumber = mobileNumber,
     )
 }

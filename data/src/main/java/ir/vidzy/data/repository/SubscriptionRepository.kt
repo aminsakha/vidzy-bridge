@@ -15,49 +15,53 @@ import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
-class SubscriptionRepository @Inject constructor(
+class SubscriptionRepository
+@Inject
+constructor(
     private val subscriptionRemoteDataSource: SubscriptionRemoteDataSource,
-    private val preferences: VidzyPreferences
+    private val preferences: VidzyPreferences,
 ) : ISubscriptionRepository {
 
     fun userNotLoggedIn() = !preferences.isUserLoggedIn()
 
+    override fun isZypodSubscriptionDialogSkipped(): Boolean =
+        preferences.zypodSubscriptionDialogSkipped
+
+    override fun setZypodSubscriptionDialogSkipped(isSkipped: Boolean) {
+        preferences.zypodSubscriptionDialogSkipped = isSkipped
+    }
+
     override suspend fun getAllSubscriptionPlans(
         page: Int,
-        pageSize: Int
+        pageSize: Int,
     ): Result<List<Subscription>> = subscriptionRemoteDataSource.getAllPlans(page, pageSize)
 
     override suspend fun updateSubscriptionStatus(): Result<Long> =
         requireLogin(::userNotLoggedIn) {
-            subscriptionRemoteDataSource.getActiveSubscriptionPlan()
+            subscriptionRemoteDataSource
+                .getActiveSubscriptionPlan()
                 .mapResultOrHandleError(
                     call = { data ->
                         setSubscriptionParameters(
                             data.remained,
                             data.status,
                             data.usedSubscriptionPercentage,
-                            data.plan.name
+                            data.plan.name,
                         )
                         getSubscriptionTimeEnds()
                     },
                     error = { error ->
                         if (error == Error.NotFound) {
-                            setSubscriptionParameters(
-                                0,
-                                "",
-                                0,
-                                ""
-                            )
+                            setSubscriptionParameters(0, "", 0, "")
                             error
                         } else {
                             error
                         }
-                    }
+                    },
                 )
         }
 
@@ -67,41 +71,36 @@ class SubscriptionRepository @Inject constructor(
 
     override fun getSubscriptionTimeEnds(): Long = preferences.subscriptionTimeEnds
 
-    override fun getSubscriptionPlanPercentage(): Int =
-        preferences.usedSubscriptionPercentage
+    override fun getSubscriptionPlanPercentage(): Int = preferences.usedSubscriptionPercentage
 
     override fun subscriptionStatusIsConfirm(): Boolean {
-        if (!preferences.isUserLoggedIn())
-            return false
+        if (!preferences.isUserLoggedIn()) return false
         return preferences.subscriptionIsConfirm()
     }
 
     override suspend fun checkVoucher(voucherHash: String): Result<Voucher> =
         requireLogin(::userNotLoggedIn) {
-            subscriptionRemoteDataSource.checkVoucher(voucherHash)
-                .also {
-                    if (it is Result.Success)
-                        preferences.voucherHash = it.data.hash
-                }
+            subscriptionRemoteDataSource.checkVoucher(voucherHash).also {
+                if (it is Result.Success) preferences.voucherHash = it.data.hash
+            }
         }
 
     override suspend fun activeFreeSubscriptionPlan(): Result<Boolean> =
-        subscriptionRemoteDataSource.getAllPlans(0, 100)
-            .mapResultsTrueOrFalse {
-                val subscriptionList: List<Subscription> = it
-                var isActiveFreeSubscription = false
-                for (subscription in subscriptionList) {
-                    if (subscription.price == 0) {
-                        if (requestFreePlans(subscription)) {
-                            subscriptionRemoteDataSource.getActiveSubscriptionPlan()
-                            isActiveFreeSubscription = true
-                        } else {
-                            isActiveFreeSubscription = false
-                        }
+        subscriptionRemoteDataSource.getAllPlans(0, 100).mapResultsTrueOrFalse {
+            val subscriptionList: List<Subscription> = it
+            var isActiveFreeSubscription = false
+            for (subscription in subscriptionList) {
+                if (subscription.price == 0) {
+                    if (requestFreePlans(subscription)) {
+                        subscriptionRemoteDataSource.getActiveSubscriptionPlan()
+                        isActiveFreeSubscription = true
+                    } else {
+                        isActiveFreeSubscription = false
                     }
                 }
-                isActiveFreeSubscription
             }
+            isActiveFreeSubscription
+        }
 
     private suspend fun requestFreePlans(subscription: Subscription): Boolean =
         when (activeSubscriptionPlan(subscription.id, "", "", false)) {
@@ -113,14 +112,14 @@ class SubscriptionRepository @Inject constructor(
         planId: Long,
         voucherHash: String?,
         redirectUri: String,
-        sendLinkToParent: Boolean
+        sendLinkToParent: Boolean,
     ): Result<SubscriptionRequest> =
         requireLogin(::userNotLoggedIn) {
             subscriptionRemoteDataSource.requestPlans(
                 planId,
                 voucherHash,
                 redirectUri,
-                sendLinkToParent
+                sendLinkToParent,
             )
         }
 
@@ -128,40 +127,40 @@ class SubscriptionRepository @Inject constructor(
         id: Long,
         cafeBazarProductId: String,
         purchaseToken: String,
-        remainedTime: Long
+        remainedTime: Long,
     ): Result<Boolean> =
-        subscriptionRemoteDataSource.validateBazarPaymentAndActivatePodSubscription(
-            id,
-            cafeBazarProductId,
-            purchaseToken,
-            preferences.voucherHash ?: ""
-        ).mapResultOrError { data ->
-            resetVoucherPref()
-            preferences.userEndSubscriptionDialogShowed = false
-            setSubscriptionTimeLeft(remainedTime)
-            data
-        }
+        subscriptionRemoteDataSource
+            .validateBazarPaymentAndActivatePodSubscription(
+                id,
+                cafeBazarProductId,
+                purchaseToken,
+                preferences.voucherHash ?: "",
+            )
+            .mapResultOrError { data ->
+                resetVoucherPref()
+                preferences.userEndSubscriptionDialogShowed = false
+                setSubscriptionTimeLeft(remainedTime)
+                data
+            }
 
     override suspend fun validateMyketPaymentAndActivatePodSubscription(
         id: Long,
         myketProductId: String,
         purchaseToken: String,
-        remainedTime: Long
+        remainedTime: Long,
     ): Result<Boolean> =
-        subscriptionRemoteDataSource.validateMyketPaymentAndActivatePodSubscription(
-            id,
-            myketProductId,
-            purchaseToken
-        ).mapResultOrError { data ->
-            resetVoucherPref()
-            setSubscriptionTimeLeft(remainedTime)
-            data
-        }
+        subscriptionRemoteDataSource
+            .validateMyketPaymentAndActivatePodSubscription(id, myketProductId, purchaseToken)
+            .mapResultOrError { data ->
+                resetVoucherPref()
+                setSubscriptionTimeLeft(remainedTime)
+                data
+            }
 
     override suspend fun getBazaarJWT(
         subscriptionPlanId: Long,
         bazarProductId: String,
-        voucher: String
+        voucher: String,
     ): String? =
         subscriptionRemoteDataSource.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
 
@@ -178,60 +177,48 @@ class SubscriptionRepository @Inject constructor(
 
     override suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> =
         requireLogin(::userNotLoggedIn) {
-            subscriptionRemoteDataSource.checkUserUsageSubscriptionStatus()
-                .mapResultOrError { data ->
-                    val isEndDialogShowedBefore = preferences.userEndSubscriptionDialogShowed
-                    if (data.isCandidForPurchase && !isEndDialogShowedBefore)
-                        preferences.userEndSubscriptionDialogShowed = true
-                    data.toDomain(isEndDialogShowedBefore)
-                }
+            subscriptionRemoteDataSource.checkUserUsageSubscriptionStatus().mapResultOrError { data
+                ->
+                val isEndDialogShowedBefore = preferences.userEndSubscriptionDialogShowed
+                if (data.isCandidForPurchase && !isEndDialogShowedBefore)
+                    preferences.userEndSubscriptionDialogShowed = true
+                data.toDomain(isEndDialogShowedBefore)
+            }
         }
 
     override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> =
         requireLogin(::userNotLoggedIn) {
-            subscriptionRemoteDataSource.getActiveSubscriptionOfUserInfo()
-                .mapResultOrError {
-                    setSubscriptionParameters(
-                        it.remained,
-                        it.status,
-                        it.usedSubscriptionPercentage,
-                        it.plan.name
-                    )
-                    it.toDomain()
-                }
-        }
-
-    override suspend fun checkAndActiveZypodCollaborationSubscription(): Result<Boolean> {
-        checkNeedFamilyZypodCollaboration()
-        val needFamilyCheck = preferences.needFamilyCheckedForZypodCollaboration
-        return subscriptionRemoteDataSource.checkAndActiveZypodCollaborationSubscription(
-            needFamilyCheck
-        )
-            .mapResultOrError { data ->
-                preferences.needFamilyCheckedForZypodCollaboration = false
-                preferences.lastFamilyCheckTimeForZypodCollaboration = System.currentTimeMillis()
-                data
+            subscriptionRemoteDataSource.getActiveSubscriptionOfUserInfo().mapResultOrError {
+                setSubscriptionParameters(
+                    it.remained,
+                    it.status,
+                    it.usedSubscriptionPercentage,
+                    it.plan.name,
+                )
+                it.toDomain()
             }
-    }
+        }
 
     override fun isZypodCollaborationSubscription(): Boolean {
         val subscriptionName = preferences.subscriptionName
         return subscriptionName.contains("زیپاد")
     }
 
-    override fun getActiveSubscriptionOfUser(needUpdate: Boolean): Flow<Result<PurchasedSubscription>> =
-        flow {
-            val cachedSubscription =
-                requireLogin(::userNotLoggedIn) { getCachedSubscriptionStatus() }
-            emit(cachedSubscription)
-            if (needUpdate) {
-                val updatedSubscription = requireLogin(::userNotLoggedIn) {
-                    subscriptionRemoteDataSource.getActiveSubscriptionOfUserInfo()
+    override fun getActiveSubscriptionOfUser(
+        needUpdate: Boolean
+    ): Flow<Result<PurchasedSubscription>> = flow {
+        val cachedSubscription = requireLogin(::userNotLoggedIn) { getCachedSubscriptionStatus() }
+        emit(cachedSubscription)
+        if (needUpdate) {
+            val updatedSubscription =
+                requireLogin(::userNotLoggedIn) {
+                    subscriptionRemoteDataSource
+                        .getActiveSubscriptionOfUserInfo()
                         .mapResultOrError { it.toDomain() }
                 }
-                emit(updatedSubscription)
-            }
+            emit(updatedSubscription)
         }
+    }
 
     private fun setSubscriptionTimeLeft(milliSeconds: Long) {
         preferences.subscriptionTimeEnds = milliSeconds
@@ -241,19 +228,12 @@ class SubscriptionRepository @Inject constructor(
         milliSeconds: Long,
         status: String,
         usedSubscriptionPercentage: Int,
-        subscriptionPlanName: String
+        subscriptionPlanName: String,
     ) {
         preferences.subscriptionTimeEnds = milliSeconds
         preferences.subscriptionStatus = status
         preferences.usedSubscriptionPercentage = usedSubscriptionPercentage
         preferences.subscriptionName = subscriptionPlanName
-    }
-
-    private fun checkNeedFamilyZypodCollaboration() {
-        val lastSavedTime = preferences.lastFamilyCheckTimeForZypodCollaboration
-        val currentTime = System.currentTimeMillis()
-        val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.MILLISECONDS)
-        if (days > 0) preferences.needFamilyCheckedForZypodCollaboration = true
     }
 
     private fun getCachedSubscriptionStatus(): Result<PurchasedSubscription> {
@@ -266,5 +246,4 @@ class SubscriptionRepository @Inject constructor(
 
         return Result.Success(PurchasedSubscription(isConfirm, remainedTimeMillis, name))
     }
-
 }

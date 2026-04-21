@@ -156,7 +156,7 @@
                 app:layout_constraintWidth_percent=".2"
                 app:layout_constraintDimensionRatio="1:1"
                 android:layout_marginLeft="@dimen/margin_padding_xxNormal"
-                android:layout_marginTop="@dimen/margin_padding_xxNormal"
+                android:layout_marginTop="@dimen/margin_padding_very_tiny"
                 android:layout_marginRight="@dimen/margin_padding_xxNormal"
                 android:paddingBottom="@dimen/margin_padding_xxNormal"
                 android:elevation="@dimen/elevation_level_3"

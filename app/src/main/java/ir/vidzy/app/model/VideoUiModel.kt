@@ -1,9 +1,10 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
-import ir.tonyodev.fetch2.Download
-import ir.tonyodev.fetch2.Status
-import ir.vidzy.app.util.downloader.DownloadForegroundService
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
+import ir.vidzy.app.util.downloader.DownloadMetadata
+import ir.vidzy.app.util.downloader.getEntityId
 import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
@@ -65,48 +66,50 @@ fun Video.toPresentation(): VideoUiModel {
 }
 
 fun Download.toPresentation(): VideoUiModel {
-    val extras = this.extras
-    val state = when (this.status) {
-        Status.DOWNLOADING -> {
-            DownloadStateUiModel.IS_DOWNLOADING
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
+    val state =
+        when (this.state) {
+            Download.STATE_DOWNLOADING,
+            Download.STATE_QUEUED,
+            Download.STATE_RESTARTING -> {
+                DownloadStateUiModel.IS_DOWNLOADING
+            }
+
+            Download.STATE_COMPLETED -> {
+                DownloadStateUiModel.DOWNLOAD_COMPLETED
+            }
+
+            Download.STATE_STOPPED -> {
+                DownloadStateUiModel.IS_PAUSED
+            }
+
+            Download.STATE_FAILED -> {
+                DownloadStateUiModel.HAS_ERROR
+            }
+
+            else -> {
+                DownloadStateUiModel.IS_PAUSED
+            }
         }
 
-        Status.QUEUED -> {
-            DownloadStateUiModel.IS_DOWNLOADING
-        }
+    val totalSize = if (this.contentLength == C.LENGTH_UNSET.toLong()) 0L else this.contentLength
 
-        Status.COMPLETED -> {
-            DownloadStateUiModel.DOWNLOAD_COMPLETED
-        }
-
-        Status.PAUSED -> {
-            DownloadStateUiModel.IS_PAUSED
-        }
-
-        Status.FAILED -> {
-            DownloadStateUiModel.HAS_ERROR
-        }
-
-        else -> {
-            DownloadStateUiModel.IS_PAUSED
-        }
-    }
     return VideoUiModel(
         postId = 0,
-        entityId = extras.getString(DownloadForegroundService.ENTITY_ID, "1").toLong(),
+        entityId =  metadata?.entityId ?: getEntityId(),
         type = ProductType.Film,
-        image = extras.getString(DownloadForegroundService.THUMBNAIL, ""),
-        videoHash = extras.getString(DownloadForegroundService.VIDEO_HASH, ""),
-        title = tag ?: "",
+        image = metadata?.thumbnail,
+        videoHash = metadata?.videoHash?: "",
+        title = metadata?.title ?: "",
         isFaved = false,
         ageRange = null,
         duration = null,
         description = null,
         downloadState = state,
-        downloadedBytes = downloaded,
-        size = total,
-        downloadLink = url,
-        downloadId = extras.getString(DownloadForegroundService.DOWNLOAD_ID, "0").toInt(),
+        downloadedBytes = bytesDownloaded,
+        size = totalSize,
+        downloadLink = request.uri.toString(),
+        downloadId = null,
     )
 }
 

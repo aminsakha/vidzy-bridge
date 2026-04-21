@@ -12,26 +12,14 @@ interface IAuthRepository {
 
     suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String>
 
-    /**
-     * New login flow
-     */
-
+    /** New login flow */
     suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Int>
 
-    suspend fun confirmParentOtpCode(
-        otpCode: String,
-        phoneNumber: String
-    ): Result<Unit>
+    suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<Unit>
 
-    suspend fun loginAuthorizedChild(
-        childSSOId: Long,
-        deviceId: String?
-    ): Result<Boolean>
+    suspend fun loginAuthorizedChild(childSSOId: Long, deviceId: String?): Result<Boolean>
 
-    suspend fun switchAuthorizedChild(
-        childSSOId: Long,
-        deviceId: String?
-    ): Result<String>
+    suspend fun switchAuthorizedChild(childSSOId: Long, deviceId: String?): Result<String>
 
     fun getToken(): String?
 
@@ -40,4 +28,10 @@ interface IAuthRepository {
     fun getRefreshToken(): String?
 
     fun setRefreshToken(refreshToken: String)
+
+    fun getSavedRefreshTokens(): List<ir.vidzy.domain.model.SavedToken>
+
+    fun addSavedRefreshToken(token: String, name: String?)
+
+    fun removeSavedRefreshToken(token: String)
 }

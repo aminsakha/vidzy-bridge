@@ -30,6 +30,8 @@ import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,11 +42,11 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor(
+class ProfileViewModel
+@Inject
+constructor(
     private val getSupportNumberUseCase: GetSupportNumberUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
@@ -55,7 +57,7 @@ class ProfileViewModel @Inject constructor(
     private val getFavoritesUseCase: GetFavoritesUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     var loggedInChildProfile: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -71,60 +73,63 @@ class ProfileViewModel @Inject constructor(
         MutableLiveData<UiState<PurchasedSubscriptionUiModel>>(UiState.NotLoading)
     val subscriptionState: LiveData<UiState<PurchasedSubscriptionUiModel>> = _subscriptionState
 
-
     var authorizedChildrenList: List<UserUiModel> = emptyList()
-    private val _childrenState =
-        MutableStateFlow<UiState<List<UserUiModel>>>(UiState.NotLoading)
-    val otherChildrenState: StateFlow<UiState<List<UserUiModel>>> =
-        _childrenState.asStateFlow()
+    private val _childrenState = MutableStateFlow<UiState<List<UserUiModel>>>(UiState.NotLoading)
+    val otherChildrenState: StateFlow<UiState<List<UserUiModel>>> = _childrenState.asStateFlow()
 
     val userSwitched: MutableLiveData<Boolean> = MutableLiveData()
+    val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
 
     var userPhoneNumber: String = ""
         private set
 
-
     private var deviceId: String? = null
 
-    enum class ProfileState { LOADING, NOT_LOGIN, CHILD_LOGIN, PARENT_LOGIN, NOT_LOADING }
+    enum class ProfileState {
+        LOADING,
+        NOT_LOGIN,
+        CHILD_LOGIN,
+        PARENT_LOGIN,
+        NOT_LOADING,
+    }
 
     val pageState: MutableLiveData<ProfileState> = MutableLiveData()
+
     private fun setPageState(profileState: ProfileState) {
         pageState.value = profileState
     }
 
     private var subscriptionTimerJob: Job? = null
 
-
-
     init {
         enterProfilePage()
         getFirebaseToken()
     }
 
-//    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
+    //    fun getParentPhoneNumber() = profileRepositoryUseCase.getSavedMobileNumber()
 
     fun getChildProfile() {
         // no need to update from remote because updated in home page
-        getUserProfileUseCase().onEach { result ->
-            if (result == null) {
-                setPageState(ProfileState.NOT_LOGIN)
-                return@onEach
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    setPageState(ProfileState.NOT_LOGIN)
+                    return@onEach
+                }
+                userPhoneNumber = result.phoneNumber ?: ""
+                loggedInChildProfile.value = result.toPresentation()
+                handlePageStateBaseOnProfileData(result.toPresentation())
+                updateActiveSubscriptionStatus(result.isAuthorized)
             }
-            userPhoneNumber = result.phoneNumber ?: ""
-            loggedInChildProfile.value = result.toPresentation()
-            handlePageStateBaseOnProfileData(result.toPresentation())
-        }.launchIn(viewModelScope)
+            .launchIn(viewModelScope)
     }
 
     private fun handlePageStateBaseOnProfileData(userUiModel: UserUiModel) {
         if (userUiModel.isParentLoggedIn()) {
             setPageState(ProfileState.PARENT_LOGIN)
         }
-        if (userUiModel.isChildLoggedIn())
-            setPageState(ProfileState.CHILD_LOGIN)
+        if (userUiModel.isChildLoggedIn()) setPageState(ProfileState.CHILD_LOGIN)
     }
-
 
     fun getUserName(): String? = loggedInChildProfile.value?.name
 
@@ -136,7 +141,6 @@ class ProfileViewModel @Inject constructor(
 
     fun authorizedChildrenListIsLoaded() = authorizedChildrenList.size != 0
 
-
     // favourites
     fun getFavourites() {
         viewModelScope.launch {
@@ -145,16 +149,14 @@ class ProfileViewModel @Inject constructor(
                     val list = result.data
                     Logger.d("favourites", "getFavourites size is : ${list.size} ")
                     if (!list.isNullOrEmpty()) {
-                        favouritesVideos.value =
-                            list.toMutableList()
+                        favouritesVideos.value = list.toMutableList()
                     } else {
                         favouritesVideos.value = arrayListOf()
                     }
                 }
 
                 is Result.Error -> {
-                    if (result.error == Error.EmptyResult)
-                        favouritesVideos.value = arrayListOf()
+                    if (result.error == Error.EmptyResult) favouritesVideos.value = arrayListOf()
                 }
             }
         }
@@ -163,14 +165,13 @@ class ProfileViewModel @Inject constructor(
     fun removeFromFavourites(entityId: Long, postId: Long) {
         viewModelScope.launch {
             startLoading()
-            when (val result =
-                removeFromFavoritesUseCase(
-                    entityId,
-                    postId
-                )
-                    .also { stopLoading() }) {
+            when (
+                val result = removeFromFavoritesUseCase(entityId, postId).also { stopLoading() }
+            ) {
                 is Result.Success -> {
-                    messageEvent.postValue(MessageEvent(textRes = R.string.video_remove_from_favourite))
+                    messageEvent.postValue(
+                        MessageEvent(textRes = R.string.video_remove_from_favourite)
+                    )
                     getFavourites()
                 }
 
@@ -181,24 +182,18 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Log out
-     */
+    /** Log out */
     fun logout() {
-        if (isLoading())
-            return
+        if (isLoading()) return
 
         loading.value = true
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = logoutUseCase().also {
-                withContext(Dispatchers.Main) {
-                    loading.value = false
-                }
-            }) {
+            when (
+                val result =
+                    logoutUseCase().also { withContext(Dispatchers.Main) { loading.value = false } }
+            ) {
                 is Result.Success -> {
-                    withContext(Dispatchers.Main) {
-                        userLoggedOut.value = true
-                    }
+                    withContext(Dispatchers.Main) { userLoggedOut.value = true }
                 }
 
                 is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
@@ -206,19 +201,13 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    /**
-     *  switch account
-     */
-
+    /** switch account */
     fun getAuthorizedChildren() {
-
-        if (otherChildrenState.value.isLoading())
-            return
+        if (otherChildrenState.value.isLoading()) return
 
         _childrenState.value = UiState.Loading
         viewModelScope.launch {
-            when (val result =
-                getAuthorizedChildrenUseCase()) {
+            when (val result = getAuthorizedChildrenUseCase()) {
                 is Result.Success -> {
                     _childrenState.value =
                         UiState.Data(
@@ -228,13 +217,7 @@ class ProfileViewModel @Inject constructor(
                         )
                 }
 
-                is Result.Error -> {
-                    if (result.error == Error.EmptyResult)
-                        messageEvent.value =
-                            MessageEvent(textRes = R.string.activity_profile_empty_authorized_child)
-                    else
-                        _childrenState.value = UiState.Error(result.error)
-                }
+                is Result.Error -> _childrenState.value = UiState.Error(result.error)
             }
         }
     }
@@ -242,8 +225,12 @@ class ProfileViewModel @Inject constructor(
     fun switchAuthorizedChild(ssoId: Long) {
         setPageState(ProfileState.LOADING)
         viewModelScope.launch {
-            when (val result = switchAuthorizedChildUseCase(ssoId, deviceId)
-                .also { setPageState(ProfileState.NOT_LOADING) }) {
+            when (
+                val result =
+                    switchAuthorizedChildUseCase(ssoId, deviceId).also {
+                        setPageState(ProfileState.NOT_LOADING)
+                    }
+            ) {
                 is Result.Success -> {
                     getChildProfile()
                     childSwitchedSuccessfulEvent()
@@ -254,24 +241,18 @@ class ProfileViewModel @Inject constructor(
                     errorEvent.postValue(result.error.toEvent())
                 }
             }
-
         }
     }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (task.isSuccessful) {
-                task.result?.let {
-                    deviceId = it
-                }
+                task.result?.let { deviceId = it }
             }
         }
     }
 
-
-    /**
-     * toggle music mute-unMute
-     */
+    /** toggle music mute-unMute */
     fun toggleMainIntro() {
         if (isMute.value == false) {
             muteBackgroundMusic()
@@ -284,24 +265,16 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Background music initialization
-     */
+    /** Background music initialization */
     fun initializeBackgroundMusicState(context: Context?) {
         context?.let {
             initializeMediaPlayer(it)
             isMute.value = readMusicStateUseCase()
-            if (isMute.value!!)
-                muteBackgroundMusic()
-            else
-                unMuteBackgroundMusic()
+            if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
         }
-
     }
 
-    /**
-     * Media player initialization
-     */
+    /** Media player initialization */
     private fun initializeMediaPlayer(context: Context) {
         MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
     }
@@ -314,12 +287,13 @@ class ProfileViewModel @Inject constructor(
         MusicManager.getInstance().unMuteMusic()
     }
 
+    /** get subscription time ends onCreate */
+    private fun updateActiveSubscriptionStatus(authorized: Boolean) {
+        if (authorized) {
+            zypodCollaborationSubscriptionActivated.value = true
+            return
+        }
 
-    /**
-     * get subscription time ends onCreate
-     */
-
-    fun updateActiveSubscriptionStatus() {
         getActiveSubscriptionUseCase(needUpdate = true)
             .onEach { result ->
                 when (result) {
@@ -332,41 +306,38 @@ class ProfileViewModel @Inject constructor(
                         _subscriptionState.value = UiState.Error(result.error)
                     }
                 }
-            }.launchIn(viewModelScope)
+            }
+            .launchIn(viewModelScope)
     }
 
     fun getSupportNumber() = getSupportNumberUseCase()
 
-    /**
-     * Timer calculator
-     */
-
+    /** Timer calculator */
     private fun startSubscriptionTimer(seconds: Long) {
         subscriptionTimerJob?.cancel()
 
-        subscriptionTimerJob =viewModelScope.launch {
-            var remaining = seconds
-            while (remaining >= 0) {
-                Logger.d("FormattedTimeModel", "FormattedTimeModel is : $remaining")
-                val day = TimeUnit.SECONDS.toDays(remaining).toInt()
-                val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
-                val minute =
-                    TimeUnit.SECONDS.toMinutes(remaining) - TimeUnit.SECONDS.toHours(remaining) * 60
-                val second =
-                    TimeUnit.SECONDS.toSeconds(remaining) - TimeUnit.SECONDS.toMinutes(remaining) * 60
-                remainTimerModel.value = FormattedTimeUiModel(day, hours, minute, second)
+        subscriptionTimerJob =
+            viewModelScope.launch {
+                var remaining = seconds
+                while (remaining >= 0) {
+                    Logger.d("FormattedTimeModel", "FormattedTimeModel is : $remaining")
+                    val day = TimeUnit.SECONDS.toDays(remaining).toInt()
+                    val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
+                    val minute =
+                        TimeUnit.SECONDS.toMinutes(remaining) -
+                            TimeUnit.SECONDS.toHours(remaining) * 60
+                    val second =
+                        TimeUnit.SECONDS.toSeconds(remaining) -
+                            TimeUnit.SECONDS.toMinutes(remaining) * 60
+                    remainTimerModel.value = FormattedTimeUiModel(day, hours, minute, second)
 
-                delay(1000)
-                remaining--
+                    delay(1000)
+                    remaining--
+                }
             }
-        }
     }
 
-
-    /**
-     * event
-     */
-
+    /** event */
     fun enterProfilePage() {
         eventManager.enterProfilePage()
     }
@@ -386,5 +357,4 @@ class ProfileViewModel @Inject constructor(
     fun childSwitchedSuccessfulEvent() {
         eventManager.childSwitchedSuccessful()
     }
-
 }

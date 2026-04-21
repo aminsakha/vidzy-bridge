@@ -210,6 +210,7 @@
     <string name="home_banner_watch">تماشا</string>
     <!--foreground service -->
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
+    <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
     <!--vpn dialog -->
@@ -291,32 +292,11 @@
     <string name="challenge_film_number_text" formatted="false">فیلم شماره %s</string>
     <string name="challenge_has_unverified_dialog_text">برای شرکت در چالش‌ها باید در برنامه زیپاد، فرزند احراز شده داشته باشی</string>
     <string name="challenge_need_login_dialog_text">برای شرکت در چالش‌ها لطفا وارد ویدزی بشو</string>
+    <string name="challenge_video_need_login_dialog_text"> برای تماشای ویدیو چالش لطفا وارد ویدزی بشو</string>
     <string name="challenge_need_login_button_text">وارد شدن</string>
     <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
     <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
     <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
-
-    <string name="dev_settings_environment_label">Environment:</string>
-    <string name="dev_settings_env_production">Production</string>
-    <string name="dev_settings_env_sandbox">Sandbox</string>
-    <string name="succeeded">succeeded</string>
-    <string name="dev_settings_tokens_label">User Tokens:</string>
-    <string name="dev_settings_access_token_hint">Access token</string>
-    <string name="dev_settings_refresh_token_hint">Refresh token</string>
-    <string name="dev_settings_should_expire">Force expire next request</string>
-    <string name="dev_settings_user_info_label">User Info:</string>
-    <string name="dev_settings_clear_data">Clear data and restart</string>
-    <string name="dev_settings_change_env_message">Switch to %1$s? Current data will be cleared and the app will restart.</string>
-    <string name="dev_settings_delete_token_message">Delete %1$s?</string>
-    <string name="dev_settings_clear_data_message">All cached data will be cleared and the app will restart.</string>
-    <string name="dev_settings_action_apply">Apply</string>
-    <string name="dev_settings_action_paste">Paste</string>
-    <string name="dev_settings_action_copy">Copy</string>
-    <string name="dev_settings_action_save_token">Save token</string>
-    <string name="dev_settings_refresh_token_error">Failed to update refresh token. Try again.</string>
-    <string name="dev_settings_notification_title">Developer Tools</string>
-    <string name="dev_settings_notification_message">Tap to open developer settings</string>
-    <string name="dev_settings_notification_channel">Developer Settings</string>
-
+    <string name="challenge_invalid_input_error">ورودی نامعتبر است</string>
 
 </resources>

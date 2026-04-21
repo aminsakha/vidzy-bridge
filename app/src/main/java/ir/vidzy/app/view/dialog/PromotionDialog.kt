@@ -7,14 +7,12 @@ import android.util.Log
 import android.view.*
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
 import com.airbnb.lottie.LottieAnimationView
-import com.google.android.exoplayer2.MediaItem
-import com.google.android.exoplayer2.Player.Listener
-import com.google.android.exoplayer2.Player.STATE_ENDED
-import com.google.android.exoplayer2.Player.STATE_READY
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
-import com.google.android.exoplayer2.ui.PlayerView
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
@@ -32,7 +30,7 @@ class PromotionDialog : BaseDialog() {
     private lateinit var onEndPromotionBanner: () -> Unit
     private lateinit var onOpenLink: (String?) -> Unit
 
-    private var exoPlayer: SimpleExoPlayer? = null
+    private var exoPlayer: ExoPlayer? = null
 
     private val params = FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -128,20 +126,20 @@ class PromotionDialog : BaseDialog() {
         val playerView = PlayerView(binding.promotionContent.context)
         binding.dataLoading.show()
         playerView.layoutParams = params
-        playerView.resizeMode = RESIZE_MODE_FILL
+        playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
         playerView.clipToOutline = true
         binding.promotionContent.addView(playerView)
         val mediaItem: MediaItem =
             MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
-        exoPlayer = SimpleExoPlayer.Builder(binding.promotionContent.context).build()
-        exoPlayer?.addListener(object : Listener {
+        exoPlayer = ExoPlayer.Builder(binding.promotionContent.context).build()
+        exoPlayer?.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 super.onPlaybackStateChanged(playbackState)
-                if (playbackState == STATE_READY) {
+                if (playbackState == Player.STATE_READY) {
                     Logger.d("promotion", "state is : STATE_READY")
                     binding.dataLoading.gone()
                 }
-                if (playbackState == STATE_ENDED) {
+                if (playbackState == Player.STATE_ENDED) {
                     if (::onEndPromotionBanner.isInitialized)
                         onEndPromotionBanner()
                     try {

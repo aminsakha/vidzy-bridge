@@ -19,6 +19,7 @@ class ChallengeActivity : BaseActivity() {
 
     private lateinit var binding: ActivityChallengeBinding
     private val vm: ChallengeViewModel by viewModels()
+    private var dialogManager: DialogManager? = null
 
     companion object {
 
@@ -124,7 +125,7 @@ class ChallengeActivity : BaseActivity() {
         }
 
         vm.isChildLoginRequired.observe(this) { isChildLoginRequired ->
-            if (isChildLoginRequired) showLoginWithChildRequiredDialog()
+            if (isChildLoginRequired) showLoginWithChildRequiredDialog() else dialogManager = null
         }
 
         vm.userLoggedOut.observe(this) { loggedOut ->
@@ -174,15 +175,18 @@ class ChallengeActivity : BaseActivity() {
                 .setValue(
                     challengeQuestionsList = vm.challengeQuestions,
                     singleChallengeQuestion = vm.singleChallengeQuestions,
+                    selectedAnswerIds = vm.selectedAnswerIds,
                     firstQuestion = vm.isFirstQuestion,
                     lastQuestion = vm.isLastQuestion,
                     questionNum = vm.questionNum,
+                    invalidTextQuestionId = vm.invalidTextQuestionId,
                     onNextQuestionClick = vm::handleNextQuestionClick,
                     onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },
                     onRegisterQuestionClick = {
                         vm.handleNextQuestionClick(it)
                         showSubmitAnswerDialog()
                     },
+                    onValidateTextAnswer = vm::validateCurrentQuestionTextAnswer,
                 )
         )
     }
@@ -192,8 +196,10 @@ class ChallengeActivity : BaseActivity() {
             ChallengeClassicQuestionsFragment()
                 .setValue(
                     challengeQuestionsList = vm.challengeQuestions,
+                    invalidTextQuestionId = vm.invalidTextQuestionId,
                     onAddAnswer = vm::addAnswerToList,
                     onSubmitAnswerClick = ::showSubmitAnswerDialog,
+                    onValidateAnswers = vm::validateClassicTextAnswers,
                 )
         )
     }
@@ -230,7 +236,8 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showLoginWithChildRequiredDialog() {
-        DialogManager.showMustLogOutDialog(
+        dialogManager = DialogManager
+        dialogManager?.showMustLogOutDialog(
             this,
             getString(R.string.activity_main_must_logout_authorized_children),
             onLogoutClicked = {},
@@ -248,7 +255,8 @@ class ChallengeActivity : BaseActivity() {
     }
 
     private fun showLoginRequiredDialog() {
-        DialogManager.showInformationDialog(
+        dialogManager = DialogManager
+        dialogManager?.showInformationDialog(
             context = this@ChallengeActivity,
             message = getString(R.string.challenge_need_login_dialog_text),
             positiveButtonTextRes = R.string.challenge_need_login_button_text,
