@@ -6,33 +6,47 @@ sealed class AppAnalyticsEvents(
     override val params: Map<String, Any?> = emptyMap(),
 ) : AnalyticsEventModel() {
 
-    companion object Param {
-        const val X_PREFIX = "X_FEATURE"
+    /**Login And Switch Account*/
+    enum class SelectChildEntryPoint(val raw: String) {
+        LOGIN("login"), PROFILE("profile")
     }
 
-    data object WithOutParam :
-        AppAnalyticsEvents(
-            firebaseKey = "${X_PREFIX}WITHOUT_PARAM",
-            adTraceKey = "12dsfsd"
-        )
+    data object StartLogin : AppAnalyticsEvents(
+        firebaseKey = "LOGIN_START",
+        adTraceKey = ""
+    )
 
-    data class OneParam(val isOpen: Boolean) :
-        AppAnalyticsEvents(
-            firebaseKey = "${X_PREFIX}ONE_PARAM",
-            adTraceKey = "12dsfsd",
-            params = mapOf("isOpen" to isOpen),
-        )
+    data object RequestOtp : AppAnalyticsEvents(
+        firebaseKey = "OTP_REQUESTED",
+        adTraceKey = ""
+    )
 
-    data class MultiParam(
-        val isOpen: Boolean,
-        val isClose: Boolean
-    ) :
-        AppAnalyticsEvents(
-            firebaseKey = "${X_PREFIX}MULTI_PARAM",
-            adTraceKey = "12dsfsd",
-            params = mapOf(
-                "isOpen" to isOpen,
-                "isClose" to isClose
-            ),
-        )
+    data object VerifiedOtp : AppAnalyticsEvents(
+        firebaseKey = "OTP_VERIFIED",
+        adTraceKey = ""
+    )
+
+    data class SelectChild(val entryPoint: SelectChildEntryPoint) : AppAnalyticsEvents(
+        firebaseKey = "SELECT_FROM_CHILDREN",
+        adTraceKey = "",
+        params = mapOf("entryPoint" to entryPoint.raw)
+    )
+
+    data class LoginSuccess(val userType: String) : AppAnalyticsEvents(
+        firebaseKey = "SUCCESS_LOGIN",
+        adTraceKey = "",
+        params = mapOf("userType" to userType)
+    )
+
+    data class SwitchProfileSuccess(val sourceScreen: String) : AppAnalyticsEvents(
+        firebaseKey = "PROFILE_SWITCH",
+        adTraceKey = "",
+        params = mapOf("sourceScreen" to sourceScreen)
+    )
+
+    data class SwitchProfileFailed(val errorMessage: String) : AppAnalyticsEvents(
+        firebaseKey = "PROFILE_SWITCH_ERROR",
+        adTraceKey = "",
+        params = mapOf("errorMessage" to errorMessage)
+    )
 }
