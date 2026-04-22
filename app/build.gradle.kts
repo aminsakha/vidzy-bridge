@@ -101,9 +101,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        jvmToolchain(17)
-    }
+    kotlin { jvmToolchain(17) }
 }
 
 dependencies {
@@ -143,6 +141,8 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.animation)
     implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.navigation)
+    implementation(libs.hilt.navigation.compose)
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.compose.navigation)
     implementation(libs.hilt.navigation.compose)
