@@ -16,47 +16,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ir.kidzyland.story.ui.theme.ParandeTheme
-import ir.kidzyland.story.ui.theme.ProvideParandeTheme
+import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
 @Composable
 fun ParandeFoundationBadge(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(
             text = "پرنده هدینگ بزرگ",
-            style = ParandeTheme.typography.headingLarge.copy(
-                color = ParandeTheme.colors.textOnSurface,
-            ),
+            style =
+                ParandeTheme.typography.headingLarge.copy(color = ParandeTheme.colors.textOnSurface),
         )
 
         BasicText(
             text = "پرنده عنوان بزرگ",
-            style = ParandeTheme.typography.titleLarge.copy(
-                color = ParandeTheme.colors.textOnSurface,
-            ),
+            style =
+                ParandeTheme.typography.titleLarge.copy(color = ParandeTheme.colors.textOnSurface),
         )
 
         BasicText(
             text = "پرنده لیبل متوسط",
-            style = ParandeTheme.typography.labelMedium.copy(
-                color = ParandeTheme.colors.textOnSurfaceVariant,
-            ),
+            style =
+                ParandeTheme.typography.labelMedium.copy(
+                    color = ParandeTheme.colors.textOnSurfaceVariant
+                ),
         )
 
         Text(
             text = "این یک متن نمونه برای ارزیابی تایپوگرافی پرنده است",
             style = ParandeTheme.typography.paragraphLarge,
-            color = ParandeTheme.colors.textOnSurface
+            color = ParandeTheme.colors.textOnSurface,
         )
 
         Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(ParandeTheme.colors.brandSecondary),
+            modifier =
+                Modifier.size(24.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(ParandeTheme.colors.brandSecondary)
         )
     }
 }
@@ -66,11 +62,11 @@ fun ParandeFoundationBadge(modifier: Modifier = Modifier) {
 private fun ParandeFoundationBadgeLightPreview() {
     ProvideParandeTheme(darkTheme = false) {
         ParandeFoundationBadge(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ParandeTheme.colors.surfaceBackground)
-                .border(width = 1.dp, color = ParandeTheme.colors.borderDivider)
-                .padding(15.dp)
+            modifier =
+                Modifier.fillMaxWidth()
+                    .background(ParandeTheme.colors.surfaceBackground)
+                    .border(width = 1.dp, color = ParandeTheme.colors.borderDivider)
+                    .padding(15.dp)
         )
     }
 }
@@ -80,11 +76,11 @@ private fun ParandeFoundationBadgeLightPreview() {
 private fun ParandeFoundationBadgeDarkPreview() {
     ProvideParandeTheme(darkTheme = true) {
         ParandeFoundationBadge(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ParandeTheme.colors.surfaceBackground)
-                .border(width = 1.dp, color = ParandeTheme.colors.borderDivider)
-                .padding(15.dp)
+            modifier =
+                Modifier.fillMaxWidth()
+                    .background(ParandeTheme.colors.surfaceBackground)
+                    .border(width = 1.dp, color = ParandeTheme.colors.borderDivider)
+                    .padding(15.dp)
         )
     }
 }

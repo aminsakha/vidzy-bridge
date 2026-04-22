@@ -8,6 +8,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.activity.DeveloperSettingsActivity
@@ -88,6 +89,7 @@ object DeveloperToolsNotifier {
                 .setSmallIcon(R.drawable.ic_handyman)
                 .setContentTitle(context.getString(R.string.dev_settings_notification_title))
                 .setContentText(context.getString(R.string.dev_settings_notification_message))
+                .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
                 .setContentIntent(pendingIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
