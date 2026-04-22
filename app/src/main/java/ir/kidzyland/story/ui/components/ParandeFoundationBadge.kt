@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ir.kidzyland.story.ui.theme.ParandeTheme
-import ir.kidzyland.story.ui.theme.ProvideParandeTheme
+import ir.kidzyland.core.ui.theme.ParandeTheme
+import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
 @Composable
 fun ParandeFoundationBadge(modifier: Modifier = Modifier) {

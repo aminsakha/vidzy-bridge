@@ -144,6 +144,8 @@ dependencies {
     implementation(libs.compose.animation)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.compose.navigation)
+    implementation(libs.hilt.navigation.compose)
 
     debugImplementation(libs.kotlinx.collections.immutable)
     debugImplementation(libs.okhttp.logging)
