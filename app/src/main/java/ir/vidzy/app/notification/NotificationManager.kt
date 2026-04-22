@@ -1,16 +1,12 @@
 package ir.vidzy.app.notification
 
 import android.Manifest
-import android.app.Notification
-import android.app.NotificationChannel
+import android.app.*
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Color
+import android.graphics.*
 import android.net.Uri
 import android.os.Build
 import android.util.Log
@@ -79,7 +75,7 @@ class NotificationManager @Inject constructor(
         context: Context,
         title: String,
         message: String,
-        smallIcon: Int = R.mipmap.ic_notification_small,
+        smallIcon: Int = R.drawable.notif_small_icon,
         largeIcon: Bitmap? = null,
         pendingIntent: PendingIntent
     ): NotificationCompat.Builder {
@@ -92,6 +88,7 @@ class NotificationManager @Inject constructor(
 
         return NotificationCompat.Builder(context, channelId)
             .setSmallIcon(smallIcon)
+            .setColor(ContextCompat.getColor(context, R.color.primary_color_purple_500))
             .setLargeIcon(notificationIcon)
             .setContentTitle(title)
             .setContentText(message)
@@ -144,8 +141,8 @@ class NotificationManager @Inject constructor(
         val builder = NotificationCompat.Builder(context, DOWNLOAD_CHANNEL_ID)
             .setContentTitle(notificationModel.title)
             .setContentText(notificationModel.message)
-            .setSmallIcon(R.mipmap.ic_notification_small)
-            .setColor(ContextCompat.getColor(context, R.color.button_primary_color))
+            .setSmallIcon(R.drawable.notif_small_icon)
+            .setColor(ContextCompat.getColor(context, R.color.primary_color_purple_500))
             .setOngoing(ongoing)
             .setAutoCancel(!ongoing)
             .setOnlyAlertOnce(true)
