@@ -23,17 +23,11 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MusicPreferenceViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
-import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
-
-    // Deep Link Actions
-    companion object {
-        const val DEEPLINK_DOMAIN = "kidzy.land"
-    }
-
     /** setting (timer) */
     val usageTimerViewModel: UsageTimerViewModel by viewModels()
     val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
