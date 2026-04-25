@@ -68,10 +68,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 override fun handleOnBackPressed() {
                     handleBackPressed()
                 }
-            }
+            },
         )
     }
-
 
     private fun initView() {
         binding.apply {
@@ -87,21 +86,14 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 }
             }
 
-            btnAbout.setStoryClickListener {
-                viewModel.showAboutUs()
-            }
+            btnAbout.setStoryClickListener { viewModel.showAboutUs() }
 
-            btnPrivacy.setStoryClickListener {
-                viewModel.showPrivacyPolicy()
-            }
+            btnPrivacy.setStoryClickListener { viewModel.showPrivacyPolicy() }
 
-            btnBack.setStoryClickListener {
-                onBackPressed()
-            }
+            btnBack.setStoryClickListener { onBackPressed() }
 
             binding.loginReason.btnLoginReason.setStoryClickListener {
-                viewModel.sendLoginReasonRegisterClickedEvent()
-
+                viewModel.onStartClick()
                 binding.loginReason.loginInfoParent.gone()
                 viewModel.showEnterPhoneNum()
             }
@@ -124,7 +116,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 when (loginState) {
                     LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
                     LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
-                    LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
+                    LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN ->
+                        showDependentUsersLoginFragment()
                     LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
                     LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
                     LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
@@ -143,9 +136,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 binding.btnPrivacy.hide()
             }
 
-
             changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
-
 
             if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
                 binding.btnLoginActionParent.hide()
@@ -154,9 +145,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             }
         }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
@@ -171,7 +160,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 listenForOtpCode()
             }
         }
-
     }
 
     private fun changeBottomConstraint(view: View, targetViewId: Int) {
@@ -181,8 +169,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     /**
-     * Read Otp code from sms
-     * Start listening for SMS User Consent broadcasts from senderPhoneNumber
+     * Read Otp code from sms Start listening for SMS User Consent broadcasts from senderPhoneNumber
      */
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private fun listenForOtpCode() {
@@ -194,11 +181,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
             // Fix for Android 14+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                registerReceiver(
-                    smsReceiver,
-                    intentFilter,
-                    RECEIVER_EXPORTED
-                )
+                registerReceiver(smsReceiver, intentFilter, RECEIVER_EXPORTED)
             } else {
                 registerReceiver(smsReceiver, intentFilter)
             }
@@ -206,14 +189,10 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             val client = SmsRetriever.getClient(this)
             val task: Task<Void> = client.startSmsRetriever()
             task.addOnSuccessListener(
-                OnSuccessListener<Void?> {
-                    AppLog.d("SmsRetriever start successfully")
-                }
+                OnSuccessListener<Void?> { AppLog.d("SmsRetriever start successfully") }
             )
             task.addOnFailureListener(
-                OnFailureListener {
-                    AppLog.d("SmsRetriever start has error, ${it.stackTrace}")
-                }
+                OnFailureListener { AppLog.d("SmsRetriever start has error, ${it.stackTrace}") }
             )
         } catch (e: java.lang.Exception) {
             AppLog.d("SmsRetriever start has error, ${e.stackTrace}")
@@ -222,19 +201,13 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
     override fun onResume() {
         super.onResume()
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 
     override fun onOTPReceived(otp: String?) {
         AppLog.d("otp received, $otp")
 
-        otp?.let {
-            extractSixDigitNumber(it)?.let { code ->
-                viewModel.setRetrievedOtpCode(code)
-            }
-        }
+        otp?.let { extractSixDigitNumber(it)?.let { code -> viewModel.setRetrievedOtpCode(code) } }
 
         smsReceiver?.let {
             unregisterReceiver(it)
@@ -256,15 +229,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         return matchResult?.value
     }
 
-    /**
-     * Fragments
-     */
-
+    /** Fragments */
     private fun showLoginInfo() {
-        binding.apply {
-            loginReason.loginInfoParent.show()
-            viewModel.sendLoginReasonOpenEvent()
-        }
+        binding.apply { loginReason.loginInfoParent.show() }
     }
 
     private fun showEnterMobileFragment() {
@@ -312,7 +279,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         if (!viewModel.isBackPressedDisabled()) {
             when {
                 viewModel.isLoginInfoState() -> {
-                    viewModel.sendLoginReasonDismissedEvent()
                     showHomeActivity()
                 }
 
