@@ -1,18 +1,15 @@
 package ir.kidzyland.story.util
 
-
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceEvent
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.data.BuildConfig
+import ir.kidzyland.story.view.utils.AppLog
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Send event to Firebase and Metrix
- */
+/** Send event to Firebase and Metrix */
 @Singleton
 class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAnalytics) {
     companion object {
@@ -20,7 +17,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
         // Firebase
 
-        //play story
+        // play story
         private const val FIREBASE_PLAY_STORY = "play_story"
         private const val FIREBASE_PLAYER_WENT_BACKGROUND = "player_went_background"
         private const val FIREBASE_OPEN_STORY_BY_STATION = "open_story_by_station"
@@ -112,6 +109,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_CHANGE_NIGHT_MODE = "change_night_mode"
         private const val FIREBASE_RATE_STORY = "rate_story"
 
+        // challenge
+        private const val FIREBASE_CHALLENGE_VIEW_QUESTIONS = "challenge_join"
+        private const val FIREBASE_CHALLENGE_START_ANSWER = "challenge_start"
+        private const val FIREBASE_CHALLENGE_SUBMIT_ANSWER = "challenge_submit"
+        private const val FIREBASE_CHALLENGE_ERRORS = "challenge_error"
+        private const val FIREBASE_CHALLENGE_SHOW_WINNER = "challenge_winner_show"
 
         // Ad trace
 
@@ -122,7 +125,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_OPEN_PLAYER_BY_NOTIFICATION = "r0xiho"
         private const val AD_TRACE_OPEN_SUBMITTED_STORY = "ars9ze"
         private const val AD_TRACE_PLAY_SUBMITTED_STORY = "utc8lg"
-
 
         private const val AD_TRACE_PLAY_STORY_ERROR = "t1cagw"
         private const val AD_TRACE_PLAY_STORY_SCREEN_TIME = "5t2oyf"
@@ -184,7 +186,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_DOWNLOAD_ERROR = "lbj9l8"
         private const val AD_TRACE_STORY_SLIDER_CHANGED_BY_USER = "nqlk0c"
 
-
         private const val AD_TRACE_FROM_ENTER_TO_FIRST_PLAY_DURATION = "3qwc8c"
         private const val AD_TRACE_USER_REGISTER_DURATION = "4iesof"
         private const val AD_TRACE_STORY_REGISTER_DURATION = "bb3fdi"
@@ -195,7 +196,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val AD_TRACE_CHANGE_NIGHT_MODE = "krfcr3"
         private const val AD_TRACE_RATE_STORY = "kc02o6"
 
-
+        // challenge
+        private const val ADTRACE_CHALLENGE_VIEW_QUESTIONS = "rk48rx"
+        private const val ADTRACE_CHALLENGE_START_ANSWER = "izw6d1"
+        private const val ADTRACE_CHALLENGE_SUBMIT_ANSWER = "rdbu6u"
+        private const val ADTRACE_CHALLENGE_ERRORS = "2fc0pr"
+        private const val ADTRACE_CHALLENGE_SHOW_WINNER = "x93kwy"
     }
 
     private var sessions: Set<Pair<String, Long>> = setOf()
@@ -205,13 +211,18 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     private fun getSession(eventKey: String): Long? {
-        return sessions.firstOrNull { it.first == eventKey }?.let {
-            sessions = sessions.minus(it)
-            it.second
-        } ?: run {
-            AppLog.d("${ANALYTICS_EVENTS} =>> Event $eventKey is not started! Call startSession first.")
-            null
-        }
+        return sessions
+            .firstOrNull { it.first == eventKey }
+            ?.let {
+                sessions = sessions.minus(it)
+                it.second
+            }
+            ?: run {
+                AppLog.d(
+                    "${ANALYTICS_EVENTS} =>> Event $eventKey is not started! Call startSession first."
+                )
+                null
+            }
     }
 
     fun loginReasonOpen() {
@@ -275,9 +286,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun mobileNumberError(errorType: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :mobileNumberError() , error type : $errorType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, errorType)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, errorType) }
         sendFirebaseEvent(FIREBASE_MOBILE_NUMBER_ERROR, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -365,10 +374,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun playStoryEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_PLAY_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -379,9 +389,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun openSubmittedStoryEvent(title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :openSubmittedStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
         sendFirebaseEvent(FIREBASE_OPEN_SUBMITTED_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -391,9 +399,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun playSubmittedStoryEvent(title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :playSubmittedStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
         sendFirebaseEvent(FIREBASE_PLAY_SUBMITTED_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -402,11 +408,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun openStoryByStationEvent(title: String, stationType: StoryStationType) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :openStoryByStationEvent(), title: String :$title: String, stationType: $stationType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :openStoryByStationEvent(), title: String :$title: String, stationType: $stationType"
+        )
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+                putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
+            }
         sendFirebaseEvent(FIREBASE_OPEN_STORY_BY_STATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -416,11 +425,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryByStationEvent(title: String, stationType: StoryStationType) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryByStationEvent(), title: String :$title: String, stationType: $stationType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :playStoryByStationEvent(), title: String :$title: String, stationType: $stationType"
+        )
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+                putString(FirebaseAnalytics.Param.CONTENT_TYPE, stationType.storyStationType)
+            }
         sendFirebaseEvent(FIREBASE_PLAY_STORY_BY_STATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -443,12 +455,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun playStoryErrorEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryErrorEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_PLAY_STORY_ERROR, bundle)
-
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
@@ -458,12 +470,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun registerStoryErrorEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :registerStoryErrorEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_REGISTER_STORY_ERROR, bundle)
-
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
@@ -472,12 +484,15 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun playStoryScreenTimeEvent(entityId: Long, title: String, screenTimeInMillis: Long) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :playStoryScreenTimeEvent(), title :$title, screenTime = $screenTimeInMillis")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putLong(FirebaseAnalytics.Param.EXTEND_SESSION, screenTimeInMillis)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :playStoryScreenTimeEvent(), title :$title, screenTime = $screenTimeInMillis"
+        )
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+                putLong(FirebaseAnalytics.Param.EXTEND_SESSION, screenTimeInMillis)
+            }
         sendFirebaseEvent(FIREBASE_PLAY_STORY_SCREEN_TIME, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -504,12 +519,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE)
     }
 
-
     fun bannerClickedEvent(bannerLink: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :bannerClickedEvent() , bannerLink is :$bannerLink")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, bannerLink)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, bannerLink) }
         sendFirebaseEvent(FIREBASE_BANNER_CLICKED, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -521,21 +533,17 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         AppLog.d("${ANALYTICS_EVENTS} =>>  :openListPageErrorEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_LIST_PAGE_ERROR)
         sendAdTraceEvent(AD_TRACE_OPEN_LIST_PAGE_ERROR)
-
     }
 
     fun openHomePageErrorEvent() {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :openHomePageErrorEvent()")
         sendFirebaseEvent(FIREBASE_OPEN_HOME_PAGE_ERROR)
         sendAdTraceEvent(AD_TRACE_OPEN_HOME_PAGE_ERROR)
-
     }
 
     fun openHomePageScreenTimeEvent(time: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :openHomePageScreenTimeEvent(), screenTime = $time")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, time)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, time) }
         sendFirebaseEvent(FIREBASE_OPEN_HOME_PAGE_SCREEN_TIME, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -545,10 +553,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun clickOnShare(title: String, entityId: Long) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnShare(), title : $title")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-        }
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+            }
         sendFirebaseEvent(FIREBASE_CLICK_ON_SHARE, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -573,7 +582,6 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         AppLog.d("${ANALYTICS_EVENTS} =>>  :sendOtpCode()")
         sendFirebaseEvent(FIREBASE_SEND_OTP_CODE)
         sendAdTraceEvent(AD_TRACE_SEND_OTP_CODE)
-
     }
 
     fun getToken() {
@@ -600,12 +608,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_CLICK_ON_VOICE_SEARCH)
     }
 
-
     fun arriveEndOfStoriesListEvent(category: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :arriveEndOfStoriesListEvent(), category :$category")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, category)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, category) }
         sendFirebaseEvent(FIREBASE_ARRIVE_END_OF_STORIES_LIST, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -622,10 +627,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun guestOpenLoginPageFromStoryEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :guestOpenLoginPageFromStory(), title :$title")
 
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_GUEST_OPEN_LOGIN_PAGE_FROM_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -655,18 +661,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     fun addFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :addFavoriteStory()")
 
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.LOCATION, place.place)
-        }
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.LOCATION, place.place)
+            }
         sendFirebaseEvent(FIREBASE_ADD_FAVORITE_STORY, bundle)
 
-
         val hashMap = HashMap<String, String>()
-        title?.let {
-            hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        }
+        title?.let { hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title }
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         hashMap[FirebaseAnalytics.Param.LOCATION] = place.place
 
@@ -675,17 +679,16 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun removeFavoriteStory(entityId: Long, title: String?, place: DetailsPlace) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :removeFavoriteStory()")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.LOCATION, place.place)
-        }
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.LOCATION, place.place)
+            }
         sendFirebaseEvent(FIREBASE_REMOVE_FAVORITE_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
-        title?.let {
-            hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
-        }
+        title?.let { hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title }
         hashMap[FirebaseAnalytics.Param.ITEM_ID] = entityId.toString()
         hashMap[FirebaseAnalytics.Param.LOCATION] = place.place
 
@@ -693,10 +696,10 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun clickOnMuteUnMuteButtonEvent(muteState: String) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :clickOnMuteUnMuteButtonEvent() , mute state : $muteState")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, muteState)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :clickOnMuteUnMuteButtonEvent() , mute state : $muteState"
+        )
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, muteState) }
         sendFirebaseEvent(FIREBASE_CLICK_ON_MUTE_UN_MUTE_SOUND_BUTTON, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -705,11 +708,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryEvent(searchWord: String, searchType: String) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
-            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :searchStoryEvent(), searchWord :$searchWord, searchType: $searchType"
+        )
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+                putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
+            }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -719,11 +725,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryErrorEvent(searchWord: String, error: String, searchType: String) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryErrorEvent(), searchWord :$searchWord, error: $error, searchType: $searchType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
-            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :searchStoryErrorEvent(), searchWord :$searchWord, error: $error, searchType: $searchType"
+        )
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+                putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
+            }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY_ERROR, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -733,11 +742,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryResultEvent(searchWord: String, searchType: String) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryResultEvent(), searchWord :$searchWord , searchType: $searchType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
-            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :searchStoryResultEvent(), searchWord :$searchWord , searchType: $searchType"
+        )
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+                putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
+            }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY_RESULT, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -747,11 +759,14 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     }
 
     fun searchStoryResultByZeroValueEvent(searchWord: String, searchType: String) {
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :searchStoryResultByZeroValueEvent(), searchWord :$searchWord, searchType: $searchType")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
-            putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :searchStoryResultByZeroValueEvent(), searchWord :$searchWord, searchType: $searchType"
+        )
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.ITEM_NAME, searchWord)
+                putString(FirebaseAnalytics.Param.CONTENT_TYPE, searchType)
+            }
         sendFirebaseEvent(FIREBASE_SEARCH_STORY_RESULT_BY_ZERO_VALUE, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -762,12 +777,12 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun userChangedStorySliderEvent(ssoId: String, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :userChangedStorySlider(), title :$title")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putString(FirebaseAnalytics.Param.CAMPAIGN, ssoId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_STORY_SLIDER_CHANGED_BY_USER, bundle)
-
 
         val hashMap = HashMap<String, String>()
         hashMap[FirebaseAnalytics.Param.ITEM_NAME] = title
@@ -775,13 +790,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         sendAdTraceEvent(AD_TRACE_STORY_SLIDER_CHANGED_BY_USER, hashMap)
     }
 
-
     fun storyEndedEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :storyEndedEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_STORY_ENDED, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -792,9 +807,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun selectCategoryEvent(category: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :selectCategoryEvent(), category :$category")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, category)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, category) }
         sendFirebaseEvent(FIREBASE_SELECT_CATEGORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -804,9 +817,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun selectSubCategoryEvent(subCategory: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :selectSubCategoryEvent(), subCategory :$subCategory")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, subCategory)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, subCategory) }
         sendFirebaseEvent(FIREBASE_SELECT_SUB_CATEGORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -834,10 +845,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun startDownloadStoryEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :startDownloadStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_START_DOWNLOAD, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -848,10 +860,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :deleteDownloadStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_DELETE_DOWNLOAD, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -862,10 +875,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun pauseDownloadedStoryEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :pauseDownloadedStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_PAUSE_DOWNLOAD, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -876,10 +890,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun resumeDownloadedStoryEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :resumeDownloadedStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_RESUME_DOWNLOAD, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -890,10 +905,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun downloadStoryErrorEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :downloadStoryErrorEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_DOWNLOAD_ERROR, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -904,10 +920,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun downloadStoryDoneEvent(entityId: Long, title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :downloadStoryDoneEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle =
+            Bundle().apply {
+                putLong(FirebaseAnalytics.Param.ITEM_ID, entityId)
+                putString(FirebaseAnalytics.Param.ITEM_NAME, title)
+            }
         sendFirebaseEvent(FIREBASE_DOWNLOAD_DONE, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -918,11 +935,9 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     private fun sendAdTraceEvent(key: String, hashMap: HashMap<String, String>? = null) {
         if (!BuildConfig.DEBUG) {
-            AdTrace.trackEvent(AdTraceEvent(key).apply {
-                hashMap?.forEach {
-                    addEventParameter(it.key, it.value)
-                }
-            })
+            AdTrace.trackEvent(
+                AdTraceEvent(key).apply { hashMap?.forEach { addEventParameter(it.key, it.value) } }
+            )
         }
     }
 
@@ -938,12 +953,13 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun fromEnterToFirstPlayDurationEvent() {
         val startTime = getSession(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION) ?: return
-        val durationSec = (System.currentTimeMillis() - startTime)/1000
+        val durationSec = (System.currentTimeMillis() - startTime) / 1000
 
-        AppLog.d("${ANALYTICS_EVENTS} =>>  :fromEnterToFirstPlayDurationEvent(), duration :$durationSec")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, durationSec.toString())
-        }
+        AppLog.d(
+            "${ANALYTICS_EVENTS} =>>  :fromEnterToFirstPlayDurationEvent(), duration :$durationSec"
+        )
+        val bundle =
+            Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, durationSec.toString()) }
         sendFirebaseEvent(FIREBASE_FROM_ENTER_TO_FIRST_PLAY_DURATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -953,9 +969,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun userRegisterDurationEvent(duration: Int) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :userRegisterDurationEvent(), duration :$duration")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
-        }
+        val bundle =
+            Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString()) }
         sendFirebaseEvent(FIREBASE_USER_REGISTER_DURATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -965,9 +980,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun storyRegisterDurationEvent(duration: Int) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :storyRegisterDurationEvent(), duration :$duration")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
-        }
+        val bundle =
+            Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString()) }
         sendFirebaseEvent(FIREBASE_STORY_REGISTER_DURATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -977,9 +991,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun storyPreparationDurationEvent(duration: Int) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :storyPreparationDurationEvent(), duration :$duration")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
-        }
+        val bundle =
+            Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString()) }
         sendFirebaseEvent(FIREBASE_STORY_PREPARATION_DURATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -989,9 +1002,8 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun storyDownloadDurationEvent(duration: Int) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :storyDownloadDurationEvent(), duration :$duration")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString())
-        }
+        val bundle =
+            Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, duration.toString()) }
         sendFirebaseEvent(FIREBASE_DOWNLOAD_STORY_DURATION, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -1001,9 +1013,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     fun rateStoryEvent(title: String) {
         AppLog.d("${ANALYTICS_EVENTS} =>>  :rateStoryEvent(), title :$title")
-        val bundle = Bundle().apply {
-            putString(FirebaseAnalytics.Param.ITEM_NAME, title)
-        }
+        val bundle = Bundle().apply { putString(FirebaseAnalytics.Param.ITEM_NAME, title) }
         sendFirebaseEvent(FIREBASE_RATE_STORY, bundle)
 
         val hashMap = HashMap<String, String>()
@@ -1013,7 +1023,7 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
     enum class DetailsPlace(val place: String) {
         MAIN_POP_UP("Main Activity Pop Up"),
-        DETAILS_ACTIVITY("Details Activity")
+        DETAILS_ACTIVITY("Details Activity"),
     }
 
     enum class StoryStationType(val storyStationType: String) {
@@ -1026,5 +1036,53 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         FROM_SEARCH_ACTIVITY_SUGGESTED_LIST("from search activity suggested list"),
         FROM_PLAYER_ACTIVITY_SUGGESTED_LIST("from player activity suggested list"),
         NOT_SET("station not set"),
+    }
+
+    /** Challenge */
+    fun challengeViewQuestionsEvent(challengeTitle: String) {
+        val bundle =
+            Bundle().apply {
+                putString("challenge_title", challengeTitle)
+                putString("entry_point", "navigation")
+            }
+        sendFirebaseEvent(FIREBASE_CHALLENGE_VIEW_QUESTIONS, bundle)
+        val hashMap = hashMapOf("challenge_title" to challengeTitle, "entry_point" to "navigation")
+        sendAdTraceEvent(ADTRACE_CHALLENGE_VIEW_QUESTIONS, hashMap)
+    }
+
+    fun challengeStartAnswerEvent(challengeTitle: String, questionType: String, progressStep: Int) {
+        val bundle =
+            Bundle().apply {
+                putString("challenge_title", challengeTitle)
+                putString("question_type", questionType)
+                putString("progress_step", progressStep.toString())
+            }
+        sendFirebaseEvent(FIREBASE_CHALLENGE_START_ANSWER, bundle)
+        val hashMap =
+            hashMapOf(
+                "challenge_title" to challengeTitle,
+                "question_type" to questionType,
+                "progress_step" to progressStep.toString(),
+            )
+        sendAdTraceEvent(ADTRACE_CHALLENGE_START_ANSWER, hashMap)
+    }
+
+    fun challengeSubmitAnswerEvent(challengeTitle: String) {
+        val bundle = Bundle().apply { putString("challenge_title", challengeTitle) }
+        sendFirebaseEvent(FIREBASE_CHALLENGE_SUBMIT_ANSWER, bundle)
+        val hashMap = hashMapOf("challenge_title" to challengeTitle)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_SUBMIT_ANSWER, hashMap)
+    }
+
+    fun challengeErrorsEvent(errorMessage: String) {
+        val bundle = Bundle().apply { putString("error_message", errorMessage) }
+        sendFirebaseEvent(FIREBASE_CHALLENGE_ERRORS, bundle)
+        val hashMap = hashMapOf("error_message" to errorMessage)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_ERRORS, hashMap)
+    }
+
+    fun challengeWinnerPageViewedEvent() {
+        sendFirebaseEvent(FIREBASE_CHALLENGE_SHOW_WINNER)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_SHOW_WINNER)
     }
 }
