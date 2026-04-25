@@ -240,7 +240,6 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
             viwe.setVidzyClickListener {
                 if (!viewModel.isChallengePageState()) {
-                    viewModel.clickOnChallengeIconHomePage()
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                 }
             }

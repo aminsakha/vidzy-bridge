@@ -34,3 +34,12 @@ sealed class QuestionOptionModel {
     data object ChackBox : QuestionOptionModel()
     data object ImageChoice : QuestionOptionModel()
 }
+
+internal fun QuestionOptionModel.questionTypeToString(): String = when(this) {
+    QuestionOptionModel.ChackBox -> "chack_box"
+    QuestionOptionModel.ImageChoice -> "Image_choice"
+    QuestionOptionModel.Radio -> "radio"
+    QuestionOptionModel.TextArea -> "text_area"
+    QuestionOptionModel.TextBox -> "text_box"
+    QuestionOptionModel.None -> "none"
+}
