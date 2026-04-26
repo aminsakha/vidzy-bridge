@@ -49,7 +49,6 @@ import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -80,7 +79,7 @@ class HomeActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val hasPermission =
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
+                    PackageManager.PERMISSION_GRANTED
 
             if (hasPermission) {
                 DeveloperToolsNotifier.show(this)
@@ -142,8 +141,7 @@ class HomeActivity : BaseActivity() {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
                         StoryPlaybackActivity.playStory(this, productId.toLong())
-                    } catch (e: NumberFormatException) {
-                    }
+                    } catch (e: NumberFormatException) {}
                 }
             }
 
@@ -157,8 +155,7 @@ class HomeActivity : BaseActivity() {
                                 storyStationType =
                                     EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK,
                             )
-                        } catch (e: NumberFormatException) {
-                        }
+                        } catch (e: NumberFormatException) {}
                     }
                 }
             }
@@ -365,13 +362,13 @@ class HomeActivity : BaseActivity() {
             viewModel.getSelectedSlider(index)
                 ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
 
-        val link =
-            banner.link?.trim()
-                ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
+        val link = banner.link?.trim()
+
+        viewModel.sendBannerClickedEvent(banner.entityId.toString())
+
+        link ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
 
         if (link.isBlank()) return AppLog.e("HomeActivity -> Blank banner link for index: $index")
-
-        viewModel.sendBannerClickedEvent(link)
 
         if (link.startsWith("http", ignoreCase = true)) {
             if (banner.openWithWebView) WebViewActivity.show(this, link) else openUrlInBrowser(link)

@@ -77,16 +77,11 @@ sealed class AppAnalyticsEvents(
         )
 
     /** Common */
-    enum class BannerPlacement(val raw: String) {
-        HOME_PAGE("home_page"),
-        PLAYER_END("player_end"),
-    }
-
-    data class BannerClick(val bannerName: String, val placement: BannerPlacement) :
+    data class BannerClick(val bannerInfo: String) :
         AppAnalyticsEvents(
             firebaseKey = "banner_click",
             adTraceKey = "ltvj0e",
-            params = mapOf("banner_name" to bannerName, "placement" to placement.raw),
+            params = mapOf("banner_name" to bannerInfo),
         )
 
     data class SearchQueryEntered(
