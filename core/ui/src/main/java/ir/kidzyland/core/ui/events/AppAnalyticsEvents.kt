@@ -128,12 +128,11 @@ sealed class AppAnalyticsEvents(
             params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
         )
 
-    data class NavigationItemClicked(val navItemName: String, val navDestination: String) :
+    data class NavigationItemClicked(val navItemName: String, val sourceScreen: String) :
         AppAnalyticsEvents(
             firebaseKey = "navigation_click",
             adTraceKey = "6h0qob",
-            params =
-                mapOf("navigation_item" to navItemName, "navigation_destination" to navDestination),
+            params = mapOf("navigation_item" to navItemName, "source_screen" to sourceScreen),
         )
 
     /** Download */
@@ -179,4 +178,45 @@ sealed class AppAnalyticsEvents(
             adTraceKey = "mp8auw",
             params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
         )
+
+    /** Challenge */
+    data class ChallengeJoined(val challengeTitle: String, val entryPoint: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "challenge_join",
+            adTraceKey = "rk48rx",
+            params = mapOf("challenge_title" to challengeTitle, "entry_point" to entryPoint),
+        )
+
+    data class ChallengeStated(
+        val challengeTitle: String,
+        val questionType: String,
+        val progressStep: Int,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "challenge_start",
+            adTraceKey = "izw6d1",
+            params =
+                mapOf(
+                    "challenge_title" to challengeTitle,
+                    "question_type" to questionType,
+                    "progress_step" to progressStep.toString(),
+                ),
+        )
+
+    data class ChallengeSubmit(val challengeTitle: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "challenge_submit",
+            adTraceKey = "rdbu6u",
+            params = mapOf("challenge_title" to challengeTitle),
+        )
+
+    data class ChallengeError(val errorMessage: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "challenge_error",
+            adTraceKey = "2fc0pr",
+            params = mapOf("error_message" to errorMessage),
+        )
+
+    data object ChallengeWinnerShowed :
+        AppAnalyticsEvents(firebaseKey = "challenge_winner_show", adTraceKey = "x93kwy")
 }
