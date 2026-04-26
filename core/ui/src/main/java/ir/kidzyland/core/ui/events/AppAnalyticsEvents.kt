@@ -12,65 +12,127 @@ sealed class AppAnalyticsEvents(
         PROFILE("profile"),
     }
 
-    data object StartLogin : AppAnalyticsEvents(firebaseKey = "LOGIN_START", adTraceKey = "")
+    data object StartLogin : AppAnalyticsEvents(firebaseKey = "login_start", adTraceKey = "hv44bm")
 
-    data object RequestOtp : AppAnalyticsEvents(firebaseKey = "OTP_REQUESTED", adTraceKey = "")
+    data object RequestOtp :
+        AppAnalyticsEvents(firebaseKey = "otp_requested", adTraceKey = "ukv4gc")
 
-    data object VerifiedOtp : AppAnalyticsEvents(firebaseKey = "OTP_VERIFIED", adTraceKey = "")
+    data object VerifiedOtp :
+        AppAnalyticsEvents(firebaseKey = "otp_verified", adTraceKey = "g3r2cm")
 
     data class SelectChild(val entryPoint: SelectChildEntryPoint) :
         AppAnalyticsEvents(
-            firebaseKey = "SELECT_FROM_CHILDREN",
-            adTraceKey = "",
-            params = mapOf("entryPoint" to entryPoint.raw),
+            firebaseKey = "select_from_children",
+            adTraceKey = "nwbh86",
+            params = mapOf("entry_point" to entryPoint.raw),
         )
 
-    data class LoginSuccess(val userType: String) :
+    data class LoginSucceeded(val userType: String) :
         AppAnalyticsEvents(
-            firebaseKey = "SUCCESS_LOGIN",
-            adTraceKey = "",
-            params = mapOf("userType" to userType),
+            firebaseKey = "success_login",
+            adTraceKey = "t46911",
+            params = mapOf("login_type" to userType),
         )
 
-    data class SwitchProfileSuccess(val sourceScreen: String) :
+    data class ProfileSwitched(val sourceScreen: String) :
         AppAnalyticsEvents(
-            firebaseKey = "PROFILE_SWITCH",
-            adTraceKey = "",
-            params = mapOf("sourceScreen" to sourceScreen),
+            firebaseKey = "profile_switch",
+            adTraceKey = "a6eq1r",
+            params = mapOf("source_screen" to sourceScreen),
         )
 
     data class SwitchProfileFailed(val errorMessage: String) :
         AppAnalyticsEvents(
-            firebaseKey = "PROFILE_SWITCH_ERROR",
-            adTraceKey = "",
-            params = mapOf("errorMessage" to errorMessage),
+            firebaseKey = "profile_switch_error",
+            adTraceKey = "quzqn5",
+            params = mapOf("error_type" to errorMessage),
         )
 
     /** Player */
     enum class PlayVideoProgress(val raw: String) {
-        VIDEO_25_PERCENT("video_25_percent"),
-        VIDEO_50_PERCENT("video_50_percent"),
-        VIDEO_75_PERCENT("video_75_percent"),
+        VIDEO_25_PERCENT("25_percent"),
+        VIDEO_50_PERCENT("50_percent"),
+        VIDEO_75_PERCENT("75_percent"),
     }
 
-    data class PlayStory(val contentTitle: String) :
+    data class StoryPlayed(val contentTitle: String, val storyProgress: PlayVideoProgress) :
         AppAnalyticsEvents(
-            firebaseKey = "STORY_PLAY",
-            adTraceKey = "",
-            params = mapOf("contentTitle" to contentTitle),
+            firebaseKey = "story_play",
+            adTraceKey = "6jqgj4",
+            params = mapOf("content_title" to contentTitle, "story_progress" to storyProgress.raw),
         )
 
-    data class CompleteStory(val contentTitle: String) :
+    data class StoryCompleted(val contentTitle: String) :
         AppAnalyticsEvents(
-            firebaseKey = "STORY_COMPLETE",
-            adTraceKey = "",
-            params = mapOf("contentTitle" to contentTitle),
+            firebaseKey = "story_complete",
+            adTraceKey = "1tny4u",
+            params = mapOf("content_title" to contentTitle),
         )
 
     data class StoryPlayFailed(val error: String) :
         AppAnalyticsEvents(
-            firebaseKey = "STORY_ERROR",
-            adTraceKey = "",
-            params = mapOf("errorType" to error),
+            firebaseKey = "story_error",
+            adTraceKey = "l1m8gz",
+            params = mapOf("error_type" to error),
+        )
+
+    /** Common */
+    enum class BannerPlacement(val raw: String) {
+        HOME_PAGE("home_page"),
+        PLAYER_END("player_end"),
+    }
+
+    data class BannerClick(val bannerName: String, val placement: BannerPlacement) :
+        AppAnalyticsEvents(
+            firebaseKey = "banner_click",
+            adTraceKey = "ltvj0e",
+            params = mapOf("banner_name" to bannerName, "placement" to placement.raw),
+        )
+
+    data class SearchQueryEntered(
+        val resultItemCount: Int,
+        val searchType: String,
+        val sourceScreen: String,
+        val searchQuery: String,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "search_click",
+            adTraceKey = "9kxx27",
+            params =
+                mapOf(
+                    "results_count" to resultItemCount,
+                    "search_type" to searchType,
+                    "source_screen" to sourceScreen,
+                    "search_term" to searchQuery,
+                ),
+        )
+
+    data class CategorySelected(val categoryName: String, val sourceScreen: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "section_select",
+            adTraceKey = "748enj",
+            params = mapOf("section_name" to categoryName, "source_screen" to sourceScreen),
+        )
+
+    data class MovieSelected(val contentName: String, val sourceScreen: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "content_select",
+            adTraceKey = "gx16lc",
+            params = mapOf("content_title" to contentName, "source_screen" to sourceScreen),
+        )
+
+    data class MovieDetailsViewed(val contentName: String, val sourceScreen: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "content_view",
+            adTraceKey = "fvo9i2",
+            params = mapOf("content_title" to contentName, "source_screen" to sourceScreen),
+        )
+
+    data class NavigationItemClicked(val navItemName: String, val navDestination: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "navigation_click",
+            adTraceKey = "6h0qob",
+            params =
+                mapOf("navigation_item" to navItemName, "navigation_destination" to navDestination),
         )
 }

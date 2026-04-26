@@ -436,6 +436,6 @@ constructor(
     }
 
     private fun sendSuccessLoginEvent(userType: UserType) {
-        sendEventUseCase(AppAnalyticsEvents.LoginSuccess(userType.name.lowercase()))
+        sendEventUseCase(AppAnalyticsEvents.LoginSucceeded(userType.name.lowercase()))
     }
 }

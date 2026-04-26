@@ -373,7 +373,7 @@ constructor(
 
     /** Event */
     private fun sendSwitchProfileSuccessEvent() {
-        sendEventUseCase(AppAnalyticsEvents.SwitchProfileSuccess("profile"))
+        sendEventUseCase(AppAnalyticsEvents.ProfileSwitched("profile"))
     }
 
     private fun sendSwitchProfileFailedEvent(messageError: String) {
