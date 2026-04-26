@@ -1,17 +1,33 @@
 package ir.kidzyland.story.playback.ui.activity
 
-import android.content.*
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.view.*
+import android.view.View
+import android.view.ViewOutlineProvider
+import android.view.Window
 import android.widget.ImageButton
-import androidx.activity.*
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.annotation.OptIn
 import androidx.core.content.FileProvider
-import androidx.core.view.*
-import androidx.lifecycle.*
-import androidx.media3.common.*
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.size
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.Player
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -23,6 +39,7 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayVideoProgress
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.story.StoryUiModel
@@ -33,11 +50,22 @@ import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.changeState
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.htmlToString
+import ir.kidzyland.story.view.utils.extension.loadBitmap
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.visibleOrGone
+import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -51,6 +79,9 @@ class StoryPlaybackActivity : BaseActivity() {
     private var isShowingControllers = true
     private var currentPlaybackState: StoryPlaybackState = StoryPlaybackState.Idle
     private var loadedCoverImageUrl: String? = null
+    private var emitted25 = false
+    private var emitted50 = false
+    private var emitted75 = false
 
     override fun activityName(): String = this.javaClass.simpleName
 
@@ -369,12 +400,49 @@ class StoryPlaybackActivity : BaseActivity() {
                      * {@link #STATE_READY} or {@link #STATE_ENDED}.
                      */
                     if (playbackState == STATE_ENDED) {
+                        viewModel.sendStoryCompletedEvent()
                         viewModel.showSuggestionsIfAvailable()
                     }
                     super.onPlaybackStateChanged(playbackState)
                 }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) {
+                        observePlayerProgress(controller!!)
+                    }
+                    super.onIsPlayingChanged(isPlaying)
+                }
             }
         )
+    }
+
+    private fun observePlayerProgress(player: Player) {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.startTrackingPlayerProgress(player).collect { (pos, dur) ->
+                    if (dur == 0L) return@collect
+
+                    val percent = (pos * 100f) / dur
+
+                    when {
+                        percent >= 25 && !emitted25 -> {
+                            emitted25 = true
+                            viewModel.sendStoryPlayedEvent(PlayVideoProgress.VIDEO_25_PERCENT)
+                        }
+
+                        percent >= 50 && !emitted50 -> {
+                            emitted50 = true
+                            viewModel.sendStoryPlayedEvent(PlayVideoProgress.VIDEO_50_PERCENT)
+                        }
+
+                        percent >= 75 && !emitted75 -> {
+                            emitted75 = true
+                            viewModel.sendStoryPlayedEvent(PlayVideoProgress.VIDEO_75_PERCENT)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun releaseController() {
