@@ -114,18 +114,18 @@ sealed class AppAnalyticsEvents(
             params = mapOf("section_name" to categoryName, "source_screen" to sourceScreen),
         )
 
-    data class MovieSelected(val contentName: String, val sourceScreen: String) :
+    data class MovieSelected(val contentTitle: String, val sourceScreen: String) :
         AppAnalyticsEvents(
             firebaseKey = "content_select",
             adTraceKey = "gx16lc",
-            params = mapOf("content_title" to contentName, "source_screen" to sourceScreen),
+            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
         )
 
-    data class MovieDetailsViewed(val contentName: String, val sourceScreen: String) :
+    data class MovieDetailsViewed(val contentTitle: String, val sourceScreen: String) :
         AppAnalyticsEvents(
             firebaseKey = "content_view",
             adTraceKey = "fvo9i2",
-            params = mapOf("content_title" to contentName, "source_screen" to sourceScreen),
+            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
         )
 
     data class NavigationItemClicked(val navItemName: String, val navDestination: String) :
@@ -134,5 +134,49 @@ sealed class AppAnalyticsEvents(
             adTraceKey = "6h0qob",
             params =
                 mapOf("navigation_item" to navItemName, "navigation_destination" to navDestination),
+        )
+
+    /** Download */
+    data class DownloadStarted(val contentTitle: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "download_start",
+            adTraceKey = "wqmvt1",
+            params = mapOf("content_title" to contentTitle),
+        )
+
+    data class DownloadCompleted(val contentTitle: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "download_complete",
+            adTraceKey = "5ig3tg",
+            params = mapOf("content_title" to contentTitle),
+        )
+
+    data class DownloadError(val errorMessage: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "download_error",
+            adTraceKey = "dpa0oe",
+            params = mapOf("error_type" to errorMessage),
+        )
+
+    data class DownloadRemoved(val contentTitle: String, val sourceScreen: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "download_remove",
+            adTraceKey = "f0mf7v",
+            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
+        )
+
+    /** Favorite */
+    data class FavoriteAdded(val contentTitle: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "favorites_add",
+            adTraceKey = "4b3cbi",
+            params = mapOf("content_title" to contentTitle),
+        )
+
+    data class FavoriteRemoved(val contentTitle: String, val sourceScreen: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "favorites_remove",
+            adTraceKey = "mp8auw",
+            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
         )
 }
