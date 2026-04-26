@@ -70,8 +70,8 @@
             app:layout_constraintStart_toStartOf="@id/bgConditionsView"
             app:layout_constraintTop_toBottomOf="@+id/imgStarRight" />
 
-        <ImageView
-            android:id="@+id/imgBanner"
+        <FrameLayout
+            android:id="@+id/bannerContainer"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginTop="@dimen/margin_padding_normal"
@@ -81,7 +81,17 @@
             app:layout_constraintDimensionRatio="245:163"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/bgConditionsView"
-            app:layout_constraintWidth_percent="0.5" />
+            app:layout_constraintWidth_percent="0.5">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/imgBanner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_challenge_banner_image_mask"
+                android:clipToOutline="true"
+                android:scaleType="centerCrop" />
+
+        </FrameLayout>
 
         <ir.kidzyland.story.view.widget.ImageButton
             android:id="@+id/btnOpenStory"
@@ -89,8 +99,8 @@
             android:layout_marginStart="@dimen/margin_padding_normal"
             android:layout_marginBottom="@dimen/margin_padding_small"
             app:ib_icon="@drawable/ic_play_story"
-            app:layout_constraintBottom_toBottomOf="@id/imgBanner"
-            app:layout_constraintStart_toStartOf="@id/imgBanner" />
+            app:layout_constraintBottom_toBottomOf="@id/bannerContainer"
+            app:layout_constraintStart_toStartOf="@id/bannerContainer" />
 
         <TextView
             android:id="@+id/txtStartChallengeTitle"
@@ -133,7 +143,7 @@
             android:layout_marginBottom="@dimen/margin_padding_xTiny"
             android:text="@string/challenge_start_challenge_button_text"
             app:layout_constraintBottom_toTopOf="@+id/btnShowWinner"
-            app:layout_constraintEnd_toStartOf="@+id/imgBanner"
+            app:layout_constraintEnd_toStartOf="@+id/bannerContainer"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintVertical_bias="1.0" />
@@ -145,8 +155,8 @@
             android:layout_height="@dimen/challenge_winner_button_height"
             android:layout_marginEnd="@dimen/margin_padding_xSmall"
             android:text="@string/challenge_last_winner_button_text"
-            app:layout_constraintBottom_toBottomOf="@+id/imgBanner"
-            app:layout_constraintEnd_toStartOf="@+id/imgBanner"
+            app:layout_constraintBottom_toBottomOf="@+id/bannerContainer"
+            app:layout_constraintEnd_toStartOf="@+id/bannerContainer"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent" />
 
@@ -157,7 +167,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/margin_padding_xSmall"
             android:layout_marginBottom="@dimen/margin_padding_xTiny"
-            app:layout_constraintEnd_toStartOf="@+id/imgBanner"
+            app:layout_constraintEnd_toStartOf="@+id/bannerContainer"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toTopOf="@+id/btnStartChallenge"
             tools:text="این مسابقه ساعت 24 روز چهارشنبه تموم میشه" />
@@ -181,7 +191,7 @@
             app:layout_constraintBottom_toBottomOf="@+id/txtUserParticipated"
             app:layout_constraintEnd_toEndOf="@id/btnShowWinner"
             app:layout_constraintStart_toStartOf="@id/btnShowWinner"
-            app:layout_constraintTop_toTopOf="@id/imgBanner" />
+            app:layout_constraintTop_toTopOf="@id/bannerContainer" />
 
         <TextView
             android:id="@+id/txtUserParticipated"
@@ -211,4 +221,3 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
-

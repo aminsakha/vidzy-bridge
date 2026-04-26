@@ -3,6 +3,7 @@ package ir.kidzyland.story.view.fragment
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.view.*
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.MutableLiveData
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeDetailBinding
@@ -60,11 +61,19 @@ class ChallengeDetailFragment : BaseFragment() {
         with(binding) {
             txtChallengePrize.text = data.prize
             txtConditions.text = data.termsAndConditions
-            imgBanner.loadRoundedImageWithRetry(
-                imageUrl = createImageUrlFromHash(data.targetProducts.firstOrNull()?.imageHash),
-                cornerInPixel = resources.getDimensionPixelSize(R.dimen.corner_radius_xNormal),
-                placeholder = R.drawable.ic_image_placeholder,
-            )
+
+            val bannerImageUrl =
+                data.targetProducts.firstOrNull()?.imageHash?.let { createImageUrlFromHash(it) }
+            imgBanner.doOnLayout {
+                if (bannerImageUrl.isNullOrBlank()) {
+                    imgBanner.setImageResource(R.drawable.ic_image_placeholder)
+                } else {
+                    imgBanner.loadImageWithRetry(
+                        imageUrl = bannerImageUrl,
+                        placeholder = R.drawable.ic_image_placeholder,
+                    )
+                }
+            }
 
             btnStartChallenge.setStoryClickListener { onStartClick?.invoke() }
 
