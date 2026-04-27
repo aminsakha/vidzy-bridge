@@ -327,7 +327,7 @@ constructor(
     /** events */
     private fun sendStoryDetailsViewedEvent() {
         sendEventUseCase(
-            AppAnalyticsEvents.StoryDetailsViewed(
+            AppAnalyticsEvents.StoryDetailsView(
                 contentTitle = story.value?.persianName ?: story.value?.englishName ?: "",
                 sourceScreen = story.value?.category ?: "",
             )
@@ -335,12 +335,12 @@ constructor(
     }
 
     private fun sendFavoriteAddedEvent(contentTitle: String) {
-        sendEventUseCase(AppAnalyticsEvents.FavoriteAdded(contentTitle = contentTitle))
+        sendEventUseCase(AppAnalyticsEvents.FavoriteAdd(contentTitle = contentTitle))
     }
 
     private fun sendRemoveFavoriteEvent(contentTitle: String) {
         sendEventUseCase(
-            AppAnalyticsEvents.FavoriteRemoved(
+            AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
                 sourceScreen = AppAnalyticsEvents.SourceScreens.DETAIL,
             )

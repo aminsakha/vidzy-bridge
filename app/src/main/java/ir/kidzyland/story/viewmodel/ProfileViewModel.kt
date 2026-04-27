@@ -244,7 +244,6 @@ constructor(
                     setPageState(ProfileState.CHILD_LOGIN)
                     delay(100)
                     getChildProfile()
-                    childSwitchedSuccessfulEvent()
                     userSwitched.value = true
                     authorizedChildrenHolderIsClosed.value = true
                     sendSwitchProfileSuccessEvent()
@@ -373,7 +372,7 @@ constructor(
 
     /** Event */
     private fun sendSwitchProfileSuccessEvent() {
-        sendEventUseCase(AppAnalyticsEvents.ProfileSwitched("profile"))
+        sendEventUseCase(AppAnalyticsEvents.ProfileSwitch(AppAnalyticsEvents.SourceScreens.PROFILE))
     }
 
     private fun sendSwitchProfileFailedEvent(messageError: String) {
@@ -382,7 +381,7 @@ constructor(
 
     private fun sendDownloadRemovedEvent(contentTitle: String) {
         sendEventUseCase(
-            AppAnalyticsEvents.DownloadRemoved(
+            AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
                 sourceScreen = AppAnalyticsEvents.SourceScreens.PROFILE,
             )

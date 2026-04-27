@@ -18,9 +18,9 @@ import androidx.paging.LoadState
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.gone
@@ -55,128 +55,137 @@ class SearchActivity : BaseActivity() {
         initViews()
         initObservers()
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                showHomeActivity()
-            }
-        })
-    }
-
-    private fun initViews() = with(binding) {
-        // search list
-        initSearchedListLayout()
-
-        btnBack.setStoryClickListener {
-            onBackPressed()
-        }
-
-        // Search actions
-        btnSearch.setStoryClickListener {
-            handleClickOnSearchButton()
-        }
-
-        edtSearchFor.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-            }
-
-            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
-                viewModel.changeSearchButtonState(p0.isNullOrEmpty())
-            }
-
-            override fun afterTextChanged(p0: Editable?) {
-            }
-        })
-
-        edtSearchFor.setOnEditorActionListener(object : TextView.OnEditorActionListener {
-            override fun onEditorAction(
-                p0: TextView,
-                actionId: Int,
-                event: KeyEvent?
-            ): Boolean {
-                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    hideKeyboard(edtSearchFor)
-                    searchForTheWord()
-                    return true
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    showHomeActivity()
                 }
-                return false
-            }
-        })
+            },
+        )
     }
 
-    private fun handleClickOnSearchButton() = with(binding) {
-        hideKeyboard(edtSearchFor)
+    private fun initViews() =
+        with(binding) {
+            // search list
+            initSearchedListLayout()
 
-        when (viewModel.searchButtonMode.value) {
-            SearchViewModel.SearchButtonMode.VOICE_READY -> {
-                askSpeechInput()
-                viewModel.sendClickOnVoiceSearchEvent()
-            }
+            btnBack.setStoryClickListener { onBackPressed() }
 
-            SearchViewModel.SearchButtonMode.SEARCH_READY -> {
-                searchForTheWord()
-            }
+            // Search actions
+            btnSearch.setStoryClickListener { handleClickOnSearchButton() }
 
-            else -> {
-                edtSearchFor.text.clear()
-            }
-        }
-    }
+            edtSearchFor.addTextChangedListener(
+                object : TextWatcher {
+                    override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
 
-    private fun initSearchedListLayout() = with(binding) {
+                    override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                        viewModel.changeSearchButtonState(p0.isNullOrEmpty())
+                    }
 
-        val layoutManager =
-            LinearLayoutManager(this@SearchActivity, LinearLayoutManager.HORIZONTAL, false)
-        layoutManager.reverseLayout = true
-        searchList.layoutManager = layoutManager
-        searchList.itemAnimator = DefaultItemAnimator()
-        searchList.setHasFixedSize(true)
-        val adapter = SearchStoryAdapter(searchList, onClick = { story ->
-            StoryDetailsActivity.showStory(
-                context = this@SearchActivity, entityId = story.entityId,
-                storyStationType = getActivityStationType()
+                    override fun afterTextChanged(p0: Editable?) {}
+                }
             )
-        }).apply {
-            loadStateListener {
-                when (val refreshState = it.refresh) {
-                    is LoadState.Loading -> {
-                    }
 
-                    is LoadState.NotLoading -> {
-                    }
-
-                    is LoadState.Error -> {
-                        viewModel.sendSearchStoryErrorEvent(refreshState.error.toString())
+            edtSearchFor.setOnEditorActionListener(
+                object : TextView.OnEditorActionListener {
+                    override fun onEditorAction(
+                        p0: TextView,
+                        actionId: Int,
+                        event: KeyEvent?,
+                    ): Boolean {
+                        if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                            hideKeyboard(edtSearchFor)
+                            searchForTheWord()
+                            return true
+                        }
+                        return false
                     }
                 }
-            }
+            )
+        }
 
-            //Customize skeleton line height to improve UI
-            changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
+    private fun handleClickOnSearchButton() =
+        with(binding) {
+            hideKeyboard(edtSearchFor)
 
-            newPageLoading.observe(this@SearchActivity) { isLoading ->
-                binding.moreLoading.changeState(isLoading)
+            when (viewModel.searchButtonMode.value) {
+                SearchViewModel.SearchButtonMode.VOICE_READY -> {
+                    askSpeechInput()
+                    viewModel.sendClickOnVoiceSearchEvent()
+                }
+
+                SearchViewModel.SearchButtonMode.SEARCH_READY -> {
+                    searchForTheWord()
+                }
+
+                else -> {
+                    edtSearchFor.text.clear()
+                }
             }
         }
 
-        searchList.apply {
-            setAdapter(adapter)
-            setLayoutManager(layoutManager)
-            setHasFixedSize(true)
-        }
+    private fun initSearchedListLayout() =
+        with(binding) {
+            val layoutManager =
+                LinearLayoutManager(this@SearchActivity, LinearLayoutManager.HORIZONTAL, false)
+            layoutManager.reverseLayout = true
+            searchList.layoutManager = layoutManager
+            searchList.itemAnimator = DefaultItemAnimator()
+            searchList.setHasFixedSize(true)
+            val adapter =
+                SearchStoryAdapter(
+                        searchList,
+                        onClick = { story ->
+                            StoryDetailsActivity.showStory(
+                                context = this@SearchActivity,
+                                entityId = story.entityId,
+                                storyStationType = getActivityStationType(),
+                            )
+                        },
+                    )
+                    .apply {
+                        loadStateListener {
+                            when (val refreshState = it.refresh) {
+                                is LoadState.Loading -> {}
 
-        lifecycleScope.launch {
-            viewModel.allStoriesPaging.collectLatest { data ->
-                adapter.submitData(data)
+                                is LoadState.NotLoading -> {}
+
+                                is LoadState.Error -> {
+                                    viewModel.sendSearchStoryErrorEvent(
+                                        refreshState.error.toString()
+                                    )
+                                }
+                            }
+                        }
+
+                        // Customize skeleton line height to improve UI
+                        changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
+
+                        newPageLoading.observe(this@SearchActivity) { isLoading ->
+                            binding.moreLoading.changeState(isLoading)
+                        }
+                    }
+
+            searchList.apply {
+                setAdapter(adapter)
+                setLayoutManager(layoutManager)
+                setHasFixedSize(true)
+            }
+
+            lifecycleScope.launch {
+                viewModel.allStoriesPaging.collectLatest { data -> adapter.submitData(data) }
             }
         }
-    }
 
     private fun getActivityStationType() =
-        if (viewModel.isSuggestedStories()) EventManager.StoryStationType.FROM_SEARCH_ACTIVITY_SUGGESTED_LIST
+        if (viewModel.isSuggestedStories())
+            EventManager.StoryStationType.FROM_SEARCH_ACTIVITY_SUGGESTED_LIST
         else EventManager.StoryStationType.FROM_SEARCH_ACTIVITY
 
     private fun searchForTheWord() {
         binding.edtSearchFor.text.toString().let { word ->
+            viewModel.sendSearchQueryEnterEvent(searchQuery = word, searchType = "voice")
             viewModel.searchTheWord(word)
         }
     }
@@ -186,48 +195,41 @@ class SearchActivity : BaseActivity() {
             if (nightMode) {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_night)
                 binding.storyNotFound.setTextColor(resources.getColor(R.color.white))
-                binding.suggestedStoriesTitle.setTextColor(resources.getColor(R.color.primary_color_200))
-
+                binding.suggestedStoriesTitle.setTextColor(
+                    resources.getColor(R.color.primary_color_200)
+                )
             } else {
                 binding.bgSearch.setImageResource(R.drawable.bg_search_day)
                 binding.edtSearchFor.setTextColor(resources.getColor(R.color.tertiaryText))
-                binding.suggestedStoriesTitle.setTextColor(resources.getColor(R.color.primary_color_800))
+                binding.suggestedStoriesTitle.setTextColor(
+                    resources.getColor(R.color.primary_color_800)
+                )
             }
         }
 
-        viewModel.loading.observe(this) { isLoading ->
-            binding.loading.changeState(isLoading)
-        }
+        viewModel.loading.observe(this) { isLoading -> binding.loading.changeState(isLoading) }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
         viewModel.isSuggestedStories.observe(this) {
             if (it) {
                 viewModel.sendSearchStoryResultByZeroValueEvent()
                 showNoDataView()
-            } else
-                hideNoData()
-
+            } else hideNoData()
         }
 
         viewModel.searchButtonMode.observe(this) {
-
             when (it) {
                 SearchViewModel.SearchButtonMode.VOICE_READY -> {
                     binding.btnSearch.setImageResource(R.drawable.ic_mic_search_white)
-
                 }
 
                 SearchViewModel.SearchButtonMode.SEARCH_READY -> {
                     binding.btnSearch.setImageResource(R.drawable.ic_magnifire)
-
                 }
 
                 SearchViewModel.SearchButtonMode.CLEAR_READY -> {
                     binding.btnSearch.setImageResource(R.drawable.ic_close_narrow)
-
                 }
             }
         }
@@ -257,6 +259,7 @@ class SearchActivity : BaseActivity() {
             val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             res?.get(0).toString()
             res?.get(0)?.let {
+                viewModel.sendSearchQueryEnterEvent(searchQuery = it, searchType = "voice")
                 binding.edtSearchFor.setText(it)
                 viewModel.searchTheWord(it)
             }
@@ -270,15 +273,12 @@ class SearchActivity : BaseActivity() {
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             i.putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
             )
-            i.putExtra(
-                RecognizerIntent.EXTRA_LANGUAGE, "fa"
-            )
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa")
             i.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_search_hint))
 
             startActivityForResult(i, RQ_SPEECH_REC)
         }
     }
-
 }

@@ -78,7 +78,7 @@ constructor(
 
     private fun sendRemoveFavoriteEvent(contentTitle: String) {
         sendEventUseCase(
-            AppAnalyticsEvents.FavoriteRemoved(
+            AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
                 sourceScreen = AppAnalyticsEvents.SourceScreens.FAVORITE,
             )

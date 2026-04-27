@@ -307,7 +307,7 @@ constructor(
 
     fun sendSelectCategoryEvent(categoryName: String) {
         sendEventUseCase(
-            AppAnalyticsEvents.CategorySelected(
+            AppAnalyticsEvents.CategorySelect(
                 categoryName = categoryName,
                 sourceScreen = SourceScreens.HOME,
             )
@@ -322,7 +322,7 @@ constructor(
         navItemName: AppAnalyticsEvents.NavigationItem,
         sourceScreen: AppAnalyticsEvents.SourceScreens,
     ) {
-        sendEventUseCase(AppAnalyticsEvents.NavigationItemClicked(navItemName, sourceScreen))
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName, sourceScreen))
     }
 
     fun sendUserChangedNightModeEvent(mode: String) {

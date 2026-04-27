@@ -328,11 +328,11 @@ constructor(
 
     /** event */
     private fun sendDownloadStartedEvent(contentTitle: String) {
-        sendEventUseCase(AppAnalyticsEvents.DownloadStarted(contentTitle))
+        sendEventUseCase(AppAnalyticsEvents.DownloadStart(contentTitle))
     }
 
     private fun sendDownloadCompletedEvent(contentTitle: String) {
-        sendEventUseCase(AppAnalyticsEvents.DownloadCompleted(contentTitle))
+        sendEventUseCase(AppAnalyticsEvents.DownloadComplete(contentTitle))
     }
 
     private fun sendDownloadErrorEvent(errorMessage: String) {

@@ -81,7 +81,7 @@ constructor(
     /** event */
     private fun sendDownloadRemovedEvent(contentTitle: String) {
         sendEventUseCase(
-            AppAnalyticsEvents.DownloadRemoved(
+            AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
                 sourceScreen = AppAnalyticsEvents.SourceScreens.DOWNLOAD,
             )

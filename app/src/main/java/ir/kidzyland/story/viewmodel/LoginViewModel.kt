@@ -428,7 +428,7 @@ constructor(
     }
 
     private fun sendConfirmOTPCodeEvent() {
-        sendEventUseCase(AppAnalyticsEvents.VerifiedOtp)
+        sendEventUseCase(AppAnalyticsEvents.VerifyOtp)
     }
 
     private fun onSelectChildClick() {
@@ -436,6 +436,6 @@ constructor(
     }
 
     private fun sendSuccessLoginEvent(userType: UserType) {
-        sendEventUseCase(AppAnalyticsEvents.LoginSucceeded(userType.name.lowercase()))
+        sendEventUseCase(AppAnalyticsEvents.LoginSuccess(userType.name.lowercase()))
     }
 }
