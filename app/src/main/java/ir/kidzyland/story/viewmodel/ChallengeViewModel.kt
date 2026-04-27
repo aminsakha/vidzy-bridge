@@ -307,7 +307,7 @@ constructor(
                 }
             }
             .launchIn(viewModelScope)
-    }t
+    }
 
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
