@@ -7,32 +7,59 @@ sealed class AppAnalyticsEvents(
 ) : AnalyticsEventModel() {
 
     companion object Param {
-        const val X_PREFIX = "X_FEATURE"
+        const val LOGIN_PREFIX = "login_"
+        const val PROFILE_PREFIX = "profile_"
     }
 
-    data object WithOutParam :
+    enum class SourceScreens(val raw: String) {
+        HOME("home_screen"),
+        DOWNLOAD("download_screen"),
+        PROFILE("profile_screen"),
+        FAVORITE("favorite_screen"),
+        DETAIL("detail_screen"),
+        SEARCH("search_screen"),
+    }
+
+    /** Login And Switch Account */
+    enum class SelectChildEntryPoint(val raw: String) {
+        LOGIN("login"),
+        PROFILE("profile"),
+    }
+
+    data object StartLogin :
+        AppAnalyticsEvents(firebaseKey = "${LOGIN_PREFIX}start", adTraceKey = "a8wta9")
+
+    data object RequestOtp :
+        AppAnalyticsEvents(firebaseKey = "${LOGIN_PREFIX}otp_request", adTraceKey = "kw6qh8")
+
+    data object VerifyOtp :
+        AppAnalyticsEvents(firebaseKey = "${LOGIN_PREFIX}otp_verify", adTraceKey = "3g7dhb")
+
+    data class SelectChild(val entryPoint: SelectChildEntryPoint) :
         AppAnalyticsEvents(
-            firebaseKey = "${X_PREFIX}WITHOUT_PARAM",
-            adTraceKey = "12dsfsd"
+            firebaseKey = "${LOGIN_PREFIX}child_select",
+            adTraceKey = "jv0vdk",
+            params = mapOf("entry_point" to entryPoint.raw),
         )
 
-    data class OneParam(val isOpen: Boolean) :
+    data class LoginSuccess(val userType: String) :
         AppAnalyticsEvents(
-            firebaseKey = "${X_PREFIX}ONE_PARAM",
-            adTraceKey = "12dsfsd",
-            params = mapOf("isOpen" to isOpen),
+            firebaseKey = "${LOGIN_PREFIX}success",
+            adTraceKey = "68su02",
+            params = mapOf("login_type" to userType),
         )
 
-    data class MultiParam(
-        val isOpen: Boolean,
-        val isClose: Boolean
-    ) :
+    data class ProfileSwitch(val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
-            firebaseKey = "${X_PREFIX}MULTI_PARAM",
-            adTraceKey = "12dsfsd",
-            params = mapOf(
-                "isOpen" to isOpen,
-                "isClose" to isClose
-            ),
+            firebaseKey = "${PROFILE_PREFIX}switch",
+            adTraceKey = "oqdr9i",
+            params = mapOf("source_screen" to sourceScreen.raw),
+        )
+
+    data class SwitchProfileFailed(val errorMessage: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${PROFILE_PREFIX}switch_error",
+            adTraceKey = "0d2hcu",
+            params = mapOf("error_type" to errorMessage),
         )
 }
