@@ -6,8 +6,14 @@ sealed class AppAnalyticsEvents(
     override val params: Map<String, Any?> = emptyMap(),
 ) : AnalyticsEventModel() {
 
+    companion object Param {
+        const val DOWNLOAD_PREFIX = "DOWNLOAD_"
+    }
+
     enum class SourceScreens(val raw: String) {
-        HOME("home_screen")
+        HOME("home_screen"),
+        DOWNLOAD("download_screen"),
+        PROFILE("profile_screen"),
     }
 
     /** Login And Switch Account */
@@ -141,30 +147,30 @@ sealed class AppAnalyticsEvents(
     /** Download */
     data class DownloadStarted(val contentTitle: String) :
         AppAnalyticsEvents(
-            firebaseKey = "download_start",
+            firebaseKey = "${DOWNLOAD_PREFIX}start",
             adTraceKey = "wqmvt1",
             params = mapOf("content_title" to contentTitle),
         )
 
     data class DownloadCompleted(val contentTitle: String) :
         AppAnalyticsEvents(
-            firebaseKey = "download_complete",
+            firebaseKey = "${DOWNLOAD_PREFIX}complete",
             adTraceKey = "5ig3tg",
             params = mapOf("content_title" to contentTitle),
         )
 
     data class DownloadError(val errorMessage: String) :
         AppAnalyticsEvents(
-            firebaseKey = "download_error",
+            firebaseKey = "${DOWNLOAD_PREFIX}error",
             adTraceKey = "dpa0oe",
             params = mapOf("error_type" to errorMessage),
         )
 
-    data class DownloadRemoved(val contentTitle: String, val sourceScreen: String) :
+    data class DownloadRemoved(val contentTitle: String, val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
-            firebaseKey = "download_remove",
+            firebaseKey = "${DOWNLOAD_PREFIX}remove",
             adTraceKey = "f0mf7v",
-            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
+            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen.raw),
         )
 
     /** Favorite */

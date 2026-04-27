@@ -319,7 +319,8 @@ constructor(
     fun sendStoryPlayedEvent(storyProgress: PlayVideoProgress) {
         sendEventUseCase(
             AppAnalyticsEvents.StoryPlayed(
-                contentTitle = _storyModel.value?.persianName ?: "",
+                contentTitle =
+                    _storyModel.value?.persianName ?: _storyModel.value?.englishName ?: "",
                 storyProgress = storyProgress,
             )
         )
@@ -327,7 +328,10 @@ constructor(
 
     fun sendStoryCompletedEvent() {
         sendEventUseCase(
-            AppAnalyticsEvents.StoryCompleted(contentTitle = _storyModel.value?.persianName ?: "")
+            AppAnalyticsEvents.StoryCompleted(
+                contentTitle =
+                    _storyModel.value?.persianName ?: _storyModel.value?.englishName ?: ""
+            )
         )
     }
 

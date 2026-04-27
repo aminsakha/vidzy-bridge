@@ -340,7 +340,7 @@ constructor(
     private fun sendStoryDetailsViewedEvent() {
         sendEventUseCase(
             AppAnalyticsEvents.StoryDetailsViewed(
-                contentTitle = story.value?.persianName ?: "",
+                contentTitle = story.value?.persianName ?: story.value?.englishName ?: "",
                 sourceScreen = story.value?.category ?: "",
             )
         )

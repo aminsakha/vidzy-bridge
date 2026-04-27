@@ -339,7 +339,7 @@ constructor(
     }
 
     fun deleteDownloadedStory(story: StoryUiModel) {
-        deleteDownloadedStoryEvent(story.entityId, story.englishName ?: "")
+        sendDownloadRemovedEvent(story.persianName ?: story.englishName ?: "")
         downloadController.removeDownload(story.entityId)
     }
 
@@ -380,8 +380,13 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.SwitchProfileFailed(messageError))
     }
 
-    private fun deleteDownloadedStoryEvent(entityId: Long, title: String) {
-        eventManager.deleteDownloadedStoryEvent(entityId, title)
+    private fun sendDownloadRemovedEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.DownloadRemoved(
+                contentTitle = contentTitle,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.PROFILE,
+            )
+        )
     }
 
     fun clickOnSwitchAccountEvent() {
