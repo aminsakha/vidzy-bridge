@@ -1,27 +1,35 @@
 @file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.kidzyland.story.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.util.EventManager
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
-import ir.kidzyland.domain.usecases.favorite.*
+import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
+import ir.kidzyland.domain.usecases.favorite.FavoritePostUseCase
+import ir.kidzyland.domain.usecases.favorite.SaveInFavoritesUseCase
+import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toPresentation
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class StoryDetailsViewModel @Inject constructor(
+class StoryDetailsViewModel
+@Inject
+constructor(
     private val getStoryUseCase: GetStoryUsecase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
     private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
@@ -30,6 +38,7 @@ class StoryDetailsViewModel @Inject constructor(
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val downloadController: DownloadController,
     private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
@@ -49,12 +58,14 @@ class StoryDetailsViewModel @Inject constructor(
 
     sealed class StoryDownloadState {
         object Completed : StoryDownloadState()
+
         object Paused : StoryDownloadState()
+
         object IsDownloading : StoryDownloadState()
+
         object NotExist : StoryDownloadState()
 
-        fun isDownloaded(): Boolean =
-            this is Completed
+        fun isDownloaded(): Boolean = this is Completed
 
         fun isExistInPausedDownloadList(): Boolean = this is Paused
 
@@ -66,6 +77,7 @@ class StoryDetailsViewModel @Inject constructor(
     fun setStoryModel(storyModel: StoryUiModel) {
         story.value = storyModel
         storyId = storyModel.entityId
+        sendStoryDetailsViewedEvent()
         checkStoryModelDownloadState()
     }
 
@@ -82,13 +94,10 @@ class StoryDetailsViewModel @Inject constructor(
 
     fun getOneStory(entityId: Long) {
         viewModelScope.launch {
-            getStoryUseCase(entityId).loadResult(
-                isLoading = {
-                    storyDetailsLoading.value = it
-                }
-            ) {
+            getStoryUseCase(entityId).loadResult(isLoading = { storyDetailsLoading.value = it }) {
                 val storyModel = it.data.toPresentation()
                 story.value = storyModel
+                sendStoryDetailsViewedEvent()
                 checkStoryModelDownloadState()
                 sendNeededEvents()
             }
@@ -96,24 +105,16 @@ class StoryDetailsViewModel @Inject constructor(
     }
 
     private fun sendNeededEvents() {
-        sendOpenStoryByStationEvent(
-            getStoryModel()?.persianName ?: "",
-            storyStation
-        )
+        sendOpenStoryByStationEvent(getStoryModel()?.persianName ?: "", storyStation)
 
         if (submitted) {
             sendOpenSubmittedStoryEvent(getStoryModel()?.persianName ?: "")
         }
     }
 
-
     private fun toggleFavoriteState() {
         getStoryModel()?.let { story ->
-            if (!story.isFaved)
-                favStory(story)
-            else
-                unFaveStory(story)
-
+            if (!story.isFaved) favStory(story) else unFaveStory(story)
         }
     }
 
@@ -125,17 +126,14 @@ class StoryDetailsViewModel @Inject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (
-                val result =
-                    unFavoritePostUseCase(postId = story.id).also { stopLoading() }
-            ) {
+            when (val result = unFavoritePostUseCase(postId = story.id).also { stopLoading() }) {
                 is Result.Success -> {
                     isFav.value = false
                     story.isFaved = false
                     messageEvent.value =
                         MessageEvent(
                             textRes = R.string.story_details_remove_from_favourites,
-                            iconRes = R.drawable.ic_fav
+                            iconRes = R.drawable.ic_fav,
                         )
                     deleteFavoriteUseCase(postId = story.id)
                     sendRemoveFavoriteEvent(story.entityId, story.persianName)
@@ -146,7 +144,6 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-
     private fun favStory(story: StoryUiModel) {
         if (isLoading()) {
             messageEvent.value = MessageEvent(textRes = R.string.be_patient)
@@ -155,17 +152,14 @@ class StoryDetailsViewModel @Inject constructor(
 
         startLoading()
         viewModelScope.launch {
-            when (
-                val result =
-                    favoritePostUseCase(postId = story.id).also { stopLoading() }
-            ) {
+            when (val result = favoritePostUseCase(postId = story.id).also { stopLoading() }) {
                 is Result.Success -> {
                     isFav.value = true
                     story.isFaved = true
                     messageEvent.value =
                         MessageEvent(
                             textRes = R.string.story_details_add_to_favourites,
-                            iconRes = R.drawable.ic_fav_star
+                            iconRes = R.drawable.ic_fav_star,
                         )
                     saveInFavoritesUseCase(postId = story.id)
                     sendAddToFavoriteEvent(story.entityId, story.persianName)
@@ -176,11 +170,7 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-
-    /**
-     * send events
-     */
-
+    /** send events */
     fun sendClickOnShare() {
         eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
     }
@@ -197,7 +187,7 @@ class StoryDetailsViewModel @Inject constructor(
         eventManager.removeFavoriteStory(
             entityId,
             title,
-            EventManager.DetailsPlace.DETAILS_ACTIVITY
+            EventManager.DetailsPlace.DETAILS_ACTIVITY,
         )
     }
 
@@ -222,10 +212,7 @@ class StoryDetailsViewModel @Inject constructor(
             val story = story.value ?: return
 
             story.submitted = submitted
-            sendPlayStoryByStationEvent(
-                story.persianName.toString(),
-                storyStation
-            )
+            sendPlayStoryByStationEvent(story.persianName.toString(), storyStation)
             storyIsReadyForPlaying.value = true
         } else {
             sendGuestOpenLoginPageFromStoryEvent()
@@ -233,9 +220,7 @@ class StoryDetailsViewModel @Inject constructor(
         }
 
         if (submitted) {
-            sendOpenSubmittedStoryEvent(
-                story.value?.persianName ?: ""
-            )
+            sendOpenSubmittedStoryEvent(story.value?.persianName ?: "")
         }
     }
 
@@ -247,9 +232,7 @@ class StoryDetailsViewModel @Inject constructor(
         }
     }
 
-    /**
-     * download
-     */
+    /** download */
     private fun isDownloadedStory() = storyDownloadState.value?.isDownloaded() ?: false
 
     private fun isExistInPausedDownloadList() =
@@ -262,8 +245,8 @@ class StoryDetailsViewModel @Inject constructor(
         val entityId = getStoryModel()?.entityId ?: return
         viewModelScope.launch {
             val download = downloadController.getDownload(entityId)
-            storyDownloadState.value = download?.let { toStoryDownloadState(it) }
-                ?: StoryDownloadState.NotExist
+            storyDownloadState.value =
+                download?.let { toStoryDownloadState(it) } ?: StoryDownloadState.NotExist
         }
     }
 
@@ -272,8 +255,8 @@ class StoryDetailsViewModel @Inject constructor(
             downloadController.downloads.collect { downloads ->
                 val entityId = getStoryModel()?.entityId ?: return@collect
                 val download = downloads.firstOrNull { it.getEntityId() == entityId }
-                storyDownloadState.value = download?.let { toStoryDownloadState(it) }
-                    ?: StoryDownloadState.NotExist
+                storyDownloadState.value =
+                    download?.let { toStoryDownloadState(it) } ?: StoryDownloadState.NotExist
             }
         }
     }
@@ -353,4 +336,13 @@ class StoryDetailsViewModel @Inject constructor(
         navigateToProfile.value = false
     }
 
+    /** events */
+    private fun sendStoryDetailsViewedEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.StoryDetailsViewed(
+                contentTitle = story.value?.persianName ?: "",
+                sourceScreen = story.value?.category ?: "",
+            )
+        )
+    }
 }

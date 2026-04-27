@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
@@ -209,20 +210,45 @@ class HomeActivity : BaseActivity() {
 
             binding.slider.setItemClickListener { _, _, index, _ -> handleSliderAction(index) }
 
-            playMute.setStoryClickListener { viewModel.toggleMainIntro() }
+            playMute.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE,
+                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
+                )
+                viewModel.toggleMainIntro()
+            }
 
             btnSearch.setStoryClickListener {
-                viewModel.sendSearchFromHomePageEvent()
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.SEARCH,
+                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
+                )
                 SearchActivity.showSearch(this@HomeActivity)
             }
 
             btnChallenge.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE,
+                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
+                )
                 ChallengeActivity.showChallenge(this@HomeActivity)
             }
 
-            btnProfileParent.setStoryClickListener { onProfileClickHandler() }
+            btnProfileParent.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE,
+                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
+                )
+                onProfileClickHandler()
+            }
 
-            userAvatarParent.setStoryClickListener { onProfileClickHandler() }
+            userAvatarParent.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE,
+                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
+                )
+                onProfileClickHandler()
+            }
 
             // category list
             val rowCount = getCatGridSize()

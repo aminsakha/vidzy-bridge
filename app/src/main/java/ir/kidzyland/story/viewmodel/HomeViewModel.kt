@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -304,12 +305,24 @@ constructor(
         eventManager.sendScreenViewEvent(activityName)
     }
 
-    fun sendSelectCategoryEvent(category: String) {
-        eventManager.selectCategoryEvent(category)
+    fun sendSelectCategoryEvent(categoryName: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.CategorySelected(
+                categoryName = categoryName,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
     }
 
     fun sendBannerClickedEvent(bannerInfo: String) {
         sendEventUseCase(AppAnalyticsEvents.BannerClick(bannerInfo = bannerInfo))
+    }
+
+    fun sendNavigationItemClickedEvent(
+        navItemName: AppAnalyticsEvents.NavigationItem,
+        sourceScreen: AppAnalyticsEvents.SourceScreens,
+    ) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClicked(navItemName, sourceScreen))
     }
 
     fun sendUserChangedNightModeEvent(mode: String) {
