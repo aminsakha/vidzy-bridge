@@ -136,7 +136,7 @@ constructor(
                             iconRes = R.drawable.ic_fav,
                         )
                     deleteFavoriteUseCase(postId = story.id)
-                    sendRemoveFavoriteEvent(story.entityId, story.persianName)
+                    sendRemoveFavoriteEvent(story.persianName ?: story.englishName ?: "")
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -162,7 +162,7 @@ constructor(
                             iconRes = R.drawable.ic_fav_star,
                         )
                     saveInFavoritesUseCase(postId = story.id)
-                    sendAddToFavoriteEvent(story.entityId, story.persianName)
+                    sendFavoriteAddedEvent(story.persianName ?: story.englishName ?: "")
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -177,18 +177,6 @@ constructor(
 
     fun sendGuestOpenLoginPageFromStoryEvent() {
         eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
-    }
-
-    private fun sendAddToFavoriteEvent(entityId: Long, title: String?) {
-        eventManager.addFavoriteStory(entityId, title, EventManager.DetailsPlace.DETAILS_ACTIVITY)
-    }
-
-    private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
-        eventManager.removeFavoriteStory(
-            entityId,
-            title,
-            EventManager.DetailsPlace.DETAILS_ACTIVITY,
-        )
     }
 
     fun sendOpenStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
@@ -342,6 +330,19 @@ constructor(
             AppAnalyticsEvents.StoryDetailsViewed(
                 contentTitle = story.value?.persianName ?: story.value?.englishName ?: "",
                 sourceScreen = story.value?.category ?: "",
+            )
+        )
+    }
+
+    private fun sendFavoriteAddedEvent(contentTitle: String) {
+        sendEventUseCase(AppAnalyticsEvents.FavoriteAdded(contentTitle = contentTitle))
+    }
+
+    private fun sendRemoveFavoriteEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.FavoriteRemoved(
+                contentTitle = contentTitle,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.DETAIL,
             )
         )
     }

@@ -7,13 +7,16 @@ sealed class AppAnalyticsEvents(
 ) : AnalyticsEventModel() {
 
     companion object Param {
-        const val DOWNLOAD_PREFIX = "DOWNLOAD_"
+        const val DOWNLOAD_PREFIX = "download_"
+        const val FAVORITE_PREFIX = "favorite_"
     }
 
     enum class SourceScreens(val raw: String) {
         HOME("home_screen"),
         DOWNLOAD("download_screen"),
         PROFILE("profile_screen"),
+        FAVORITE("favorite_screen"),
+        DETAIL("detail_screen"),
     }
 
     /** Login And Switch Account */
@@ -176,16 +179,16 @@ sealed class AppAnalyticsEvents(
     /** Favorite */
     data class FavoriteAdded(val contentTitle: String) :
         AppAnalyticsEvents(
-            firebaseKey = "favorites_add",
+            firebaseKey = "${FAVORITE_PREFIX}add",
             adTraceKey = "4b3cbi",
             params = mapOf("content_title" to contentTitle),
         )
 
-    data class FavoriteRemoved(val contentTitle: String, val sourceScreen: String) :
+    data class FavoriteRemoved(val contentTitle: String, val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
-            firebaseKey = "favorites_remove",
+            firebaseKey = "f${FAVORITE_PREFIX}remove",
             adTraceKey = "mp8auw",
-            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen),
+            params = mapOf("content_title" to contentTitle, "source_screen" to sourceScreen.raw),
         )
 
     /** Challenge */
