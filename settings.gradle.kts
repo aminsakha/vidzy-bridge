@@ -41,4 +41,4 @@ include(":vidzyProgress")
 include(":vidzyDotsIndicator")
 
 include(":tv")
-include(":ui:core")
+include(":core:ui")
