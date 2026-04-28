@@ -53,9 +53,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initView() {
-
-        viewModel.sendOpenAppLoginModeEvent()
-
         binding.toolBar.titleTextView.text =
             resources.getText(R.string.layout_login_register_or_login)
 

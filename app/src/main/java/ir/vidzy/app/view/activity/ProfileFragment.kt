@@ -313,6 +313,7 @@ class ProfileFragment : BaseFragment() {
 
     private fun showSubscriptionActivity() {
         activity?.let {
+            viewModel.sendSubscriptionViewEvent()
             SubscriptionActivity.showSubscription(it, BuildConfig.PAYMENT_REDIRECT_URL)
         }
     }

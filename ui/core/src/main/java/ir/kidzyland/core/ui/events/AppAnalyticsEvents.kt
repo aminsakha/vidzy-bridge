@@ -9,6 +9,7 @@ sealed class AppAnalyticsEvents(
     companion object Param {
         const val LOGIN_PREFIX = "login_"
         const val PROFILE_PREFIX = "profile_"
+        const val SUBSCRIPTION_PREFIX = "subscription_"
     }
 
     enum class SourceScreens(val raw: String) {
@@ -18,6 +19,7 @@ sealed class AppAnalyticsEvents(
         FAVORITE("favorite_screen"),
         DETAIL("detail_screen"),
         SEARCH("search_screen"),
+        PLAY_VIDEO("play_video_screen"),
     }
 
     /** Login And Switch Account */
@@ -61,5 +63,40 @@ sealed class AppAnalyticsEvents(
             firebaseKey = "${PROFILE_PREFIX}switch_error",
             adTraceKey = "0d2hcu",
             params = mapOf("error_type" to errorMessage),
+        )
+
+    data class SubscriptionView(val sourceScreen: SourceScreens) :
+        AppAnalyticsEvents(
+            firebaseKey = "${SUBSCRIPTION_PREFIX}view",
+            adTraceKey = "yv4r1q",
+            params = mapOf("source_screen" to sourceScreen.raw),
+        )
+
+    data class SubscriptionPlanSelect(val planName: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${SUBSCRIPTION_PREFIX}plan_select",
+            adTraceKey = "auac51",
+            params = mapOf("plan_id" to planName),
+        )
+
+    data class SubscriptionPurchaseSelect(val planName: String, val marketType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${SUBSCRIPTION_PREFIX}purchase_start",
+            adTraceKey = "hbi4fs",
+            params = mapOf("plan_id" to planName, "payment_method" to marketType),
+        )
+
+    data class SubscriptionPurchaseSuccess(val planName: String, val marketType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${SUBSCRIPTION_PREFIX}purchase_success",
+            adTraceKey = "udd9i9",
+            params = mapOf("plan_id" to planName, "payment_method" to marketType),
+        )
+
+    data class SubscriptionPurchaseFail(val errorMessage: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${SUBSCRIPTION_PREFIX}purchase_fail",
+            adTraceKey = "w2e5oc",
+            params = mapOf("failure_reason" to errorMessage),
         )
 }

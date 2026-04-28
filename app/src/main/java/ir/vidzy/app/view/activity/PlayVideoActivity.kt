@@ -59,9 +59,8 @@ import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
-import kotlinx.coroutines.launch
-import java.io.File
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @UnstableApi
 @AndroidEntryPoint
@@ -236,7 +235,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.dpadIsSelected.observe(this) {
-            if (!binding.exoPlayerView.isControllerFullyVisible) binding.exoPlayerView.showController()
+            if (!binding.exoPlayerView.isControllerFullyVisible)
+                binding.exoPlayerView.showController()
         }
 
         viewModel.activeSkippAdsButton.observe(this) { isActive ->
@@ -269,25 +269,25 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.offlineVideo.observe(this) { videoModel ->
-
             changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
             exoQuality?.gone()
 
             binding.internetStateTextView.background =
                 ContextCompat.getDrawable(this, R.drawable.bg_text_view_yellow)
 
-            binding.internetStateTextView.text =
-                getString(R.string.play_activity_offline)
+            binding.internetStateTextView.text = getString(R.string.play_activity_offline)
 
-            val cacheDataSourceFactory = CacheDataSource.Factory()
-                .setCache(downloadCache)
-                .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
-                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+            val cacheDataSourceFactory =
+                CacheDataSource.Factory()
+                    .setCache(downloadCache)
+                    .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                    .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
             val videoUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash
 
-            val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                .createMediaSource(MediaItem.fromUri(videoUrl))
+            val mediaSource =
+                ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(videoUrl))
 
             videoPlayer = ExoPlayer.Builder(this).build()
 
@@ -311,7 +311,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
-                        viewModel.sendClickOnYesPremiumTimeDialog()
+                        viewModel.sendSubscriptionViewEvent()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL,
@@ -331,7 +331,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
-                        viewModel.sendClickOnYesPremiumTimeDialog()
+                        viewModel.sendSubscriptionViewEvent()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL,
@@ -362,8 +362,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 val headersMap: MutableMap<String, String> = HashMap()
                 headersMap["Authorization"] = "Bearer ${stream.userToken}"
                 val dataSourceFactory: DefaultHttpDataSource.Factory =
-                    DefaultHttpDataSource.Factory()
-                        .setDefaultRequestProperties(headersMap)
+                    DefaultHttpDataSource.Factory().setDefaultRequestProperties(headersMap)
 
                 // Create a HLS media source pointing to a playlist uri.
                 val hlsMediaSource: HlsMediaSource =
@@ -422,31 +421,33 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         binding.backButton.setVidzyClickListener { finish() }
 
-        binding.exoPlayerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
-            viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
-            if (visibility == View.VISIBLE) {
-                binding.actionLinkButton.setMargins(
-                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
-                    0,
-                    0,
-                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
-                )
-                binding.skippButton.setMargins(
-                    0,
-                    0,
-                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
-                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
-                )
-            }
-            viewModel.apply {
-                if (isAdVideo)
-                    changeAdsState(
-                        visibility == View.VISIBLE,
-                        videoStream.advertisement?.actionLink != null,
-                        videoStream.advertisement?.isSkippable,
+        binding.exoPlayerView.setControllerVisibilityListener(
+            PlayerView.ControllerVisibilityListener { visibility ->
+                viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+                if (visibility == View.VISIBLE) {
+                    binding.actionLinkButton.setMargins(
+                        resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                        0,
+                        0,
+                        resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
                     )
+                    binding.skippButton.setMargins(
+                        0,
+                        0,
+                        resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                        resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
+                    )
+                }
+                viewModel.apply {
+                    if (isAdVideo)
+                        changeAdsState(
+                            visibility == View.VISIBLE,
+                            videoStream.advertisement?.actionLink != null,
+                            videoStream.advertisement?.isSkippable,
+                        )
+                }
             }
-        })
+        )
 
         binding.registerAgainButton.setVidzyClickListener {
             if (!viewModel.isVideoModelInitialized) {
@@ -484,10 +485,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
             }
         }
 
-        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener {
-            _,
-            _,
-            keyEvent ->
+        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { _, _, keyEvent
+            ->
             Logger.d("DefaultTimeBar", "keyEvent is : $keyEvent")
             if (
                 keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
@@ -592,16 +591,15 @@ class PlayVideoActivity : BaseActivity(), Listener {
             return
         }
 
-        val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
-            this,
-            getString(R.string.video_qualitySelector),
-            videoPlayer!!,
-            C.TRACK_TYPE_VIDEO
-        )
+        val trackSelectionDialogBuilder =
+            TrackSelectionDialogBuilder(
+                this,
+                getString(R.string.video_qualitySelector),
+                videoPlayer!!,
+                C.TRACK_TYPE_VIDEO,
+            )
 
-        trackSelectionDialogBuilder.setTrackNameProvider { format ->
-            format.height.toString()
-        }
+        trackSelectionDialogBuilder.setTrackNameProvider { format -> format.height.toString() }
         val trackDialog = trackSelectionDialogBuilder.build()
         trackDialog.show()
     }
@@ -623,7 +621,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         if (hasAdVideo) {
             binding.exoPlayerView.controllerShowTimeoutMs = 0
             binding.exoPlayerView.controllerHideOnTouch = false
-            if (!binding.exoPlayerView.isControllerFullyVisible) binding.exoPlayerView.showController()
+            if (!binding.exoPlayerView.isControllerFullyVisible)
+                binding.exoPlayerView.showController()
 
             if (adsHash!!.isNotEmpty())
                 binding.imageViewSkip.loadImageWithRoundedCorners(
@@ -633,7 +632,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 )
 
             val progressBar = (findViewById<View>(R.id.exo_progress) as DefaultTimeBar)
-            progressBar.setPlayedColor(ContextCompat.getColor(this,R.color.yellow_500))
+            progressBar.setPlayedColor(ContextCompat.getColor(this, R.color.yellow_500))
             findViewById<LinearLayout>(R.id.playerHolder).gone()
             progressBar.hideScrubber(false)
             binding.lockController.show()

@@ -4,18 +4,23 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.downloader.DownloadController
 import ir.vidzy.data.firebase.EventManager
-import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class DownloadVideoViewModel @Inject constructor(
+class DownloadVideoViewModel
+@Inject
+constructor(
     private val downloadController: DownloadController,
-    private val eventManager: EventManager
+    private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val videos: MutableLiveData<List<VideoUiModel>> = MutableLiveData()
@@ -29,15 +34,10 @@ class DownloadVideoViewModel @Inject constructor(
         getAllDownloadsVideos()
     }
 
-    /**
-     * firebase events
-     */
+    /** firebase events */
     fun getPageConnectionMode(): String {
-        return isInternetConnected.value?.let {
-            if (it) "online" else "offline"
-        } ?: kotlin.run {
-            "online"
-        }
+        return isInternetConnected.value?.let { if (it) "online" else "offline" }
+            ?: kotlin.run { "online" }
     }
 
     fun sendClickOnPlayDownloadedVideo(name: String) {
@@ -56,9 +56,7 @@ class DownloadVideoViewModel @Inject constructor(
         eventManager.clickOnPauseDownloadedVideo(name, getPageConnectionMode())
     }
 
-    /**
-     * all downloads
-     */
+    /** all downloads */
     fun getAllDownloadsVideos() {
         viewModelScope.launch { downloadController.refreshDownloads() }
     }
@@ -79,9 +77,9 @@ class DownloadVideoViewModel @Inject constructor(
     private fun observeDownloads() {
         viewModelScope.launch {
             downloadController.downloads.collect { downloads ->
-                videos.value =
-                    downloads.map { item -> item.toPresentation() }.toMutableList()
-                downloads.firstOrNull { it.state == Download.STATE_DOWNLOADING }
+                videos.value = downloads.map { item -> item.toPresentation() }.toMutableList()
+                downloads
+                    .firstOrNull { it.state == Download.STATE_DOWNLOADING }
                     ?.let { downloadingVideo.value = it }
             }
         }
@@ -93,4 +91,8 @@ class DownloadVideoViewModel @Inject constructor(
         }
     }
 
+    /** event */
+    fun sendSubscriptionViewEvent() {
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DOWNLOAD))
+    }
 }

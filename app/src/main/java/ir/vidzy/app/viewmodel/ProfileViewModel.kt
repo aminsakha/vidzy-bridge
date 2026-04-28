@@ -8,6 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
 import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.PurchasedSubscriptionUiModel
@@ -58,6 +61,7 @@ constructor(
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
     private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     var loggedInChildProfile: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -233,11 +237,12 @@ constructor(
             ) {
                 is Result.Success -> {
                     getChildProfile()
-                    childSwitchedSuccessfulEvent()
+                    sendSwitchProfileSuccessEvent()
                     userSwitched.value = true
                 }
 
                 is Result.Error -> {
+                    sendSwitchProfileFailedEvent(result.error.message ?: "")
                     errorEvent.postValue(result.error.toEvent())
                 }
             }
@@ -338,6 +343,18 @@ constructor(
     }
 
     /** event */
+    private fun sendSwitchProfileSuccessEvent() {
+        sendEventUseCase(AppAnalyticsEvents.ProfileSwitch(AppAnalyticsEvents.SourceScreens.PROFILE))
+    }
+
+    private fun sendSwitchProfileFailedEvent(messageError: String) {
+        sendEventUseCase(AppAnalyticsEvents.SwitchProfileFailed(messageError))
+    }
+
+    fun sendSubscriptionViewEvent() {
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.PROFILE))
+    }
+
     fun enterProfilePage() {
         eventManager.enterProfilePage()
     }

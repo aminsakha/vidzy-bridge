@@ -7,6 +7,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoUiModel
@@ -23,18 +26,19 @@ import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
-
 
 @HiltViewModel
-class PlayVideoViewModel @Inject constructor(
+class PlayVideoViewModel
+@Inject
+constructor(
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
@@ -42,11 +46,11 @@ class PlayVideoViewModel @Inject constructor(
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
-    private val eventManager: EventManager
-): BaseViewModel() {
+    private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
+) : BaseViewModel() {
 
     private var lastRegisterJob: Job? = null
-
 
     lateinit var videoUiModel: VideoUiModel
     val video: MutableLiveData<VideoUiModel> = MutableLiveData()
@@ -57,18 +61,14 @@ class PlayVideoViewModel @Inject constructor(
     val videoTitleChanged: MutableLiveData<String> = MutableLiveData()
     var needRegisterAgain: MutableLiveData<Boolean> = MutableLiveData()
 
-
     val needWatchingPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needRegisterPremiumService: MutableLiveData<Boolean> = MutableLiveData()
     val needInformationDialog: MutableLiveData<Boolean> = MutableLiveData()
 
-
     val isUsingIranianIp: MutableLiveData<Boolean> = MutableLiveData()
-
 
     val hlsControllerIsVisible: MutableLiveData<Boolean> = MutableLiveData()
     var hlsVideoPlayer: ExoPlayer? = null
-
 
     var hlsStream: MutableLiveData<Stream?> = MutableLiveData()
     var adsActionLink: MutableLiveData<String?> = MutableLiveData()
@@ -84,12 +84,12 @@ class PlayVideoViewModel @Inject constructor(
 
     var isAdVideo: Boolean = false
     lateinit var videoStream: Stream
-    val isVideoStreamInitialized get() = this::videoStream.isInitialized
+    val isVideoStreamInitialized
+        get() = this::videoStream.isInitialized
 
     var skippTimer: Job? = null
     val remainedSkippTime: MutableLiveData<Int> = MutableLiveData()
     val newVideoIsReady: MutableLiveData<Boolean> = MutableLiveData()
-
 
     val dpadIsSelected: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -97,10 +97,12 @@ class PlayVideoViewModel @Inject constructor(
 
     var challengeVideoId: Long? = null
 
-    val isVideoModelInitialized get() = ::videoUiModel.isInitialized
+    val isVideoModelInitialized
+        get() = ::videoUiModel.isInitialized
 
     enum class PlayerType {
-        ONLINE, OFFLINE
+        ONLINE,
+        OFFLINE,
     }
 
     fun setChallengeVideoId(challengeVideoId: Long) {
@@ -113,10 +115,7 @@ class PlayVideoViewModel @Inject constructor(
         needRegisterAgain.value = false
     }
 
-
-    /**
-     * player type
-     */
+    /** player type */
     fun setPlayerType(playerType: PlayerType) {
         this.playerType.value = playerType
     }
@@ -132,21 +131,16 @@ class PlayVideoViewModel @Inject constructor(
                         isUsingIranianIp.value = result.data
                     }
 
-                    is Result.Error -> {
-
-                    }
+                    is Result.Error -> {}
                 }
             }
     }
-
 
     fun getVideoTitle(): String = if (isVideoModelInitialized) videoUiModel.title else ""
 
     fun getVideoImage(): String? = if (isVideoModelInitialized) videoUiModel.image else ""
 
-    /**
-     * Video player
-     */
+    /** Video player */
     fun setVideo(videoUiModel: VideoUiModel) {
         lastRegisterJob?.cancel()
         stopLoading()
@@ -157,14 +151,11 @@ class PlayVideoViewModel @Inject constructor(
         this.videoUiModel = videoUiModel
 
         videoTitleChanged.value = videoUiModel.title
-        if (isOnlinePlayer())
-            registerVideo(videoUiModel.entityId)
+        if (isOnlinePlayer()) registerVideo(videoUiModel.entityId)
         else {
-            //play offline video
+            // play offline video
             offlineVideo.value = videoUiModel
         }
-
-
     }
 
     fun getVideoData(videoId: Long) {
@@ -185,17 +176,16 @@ class PlayVideoViewModel @Inject constructor(
     private fun getNextVideoData(videoId: Long) {
         startLoading()
         viewModelScope.launch {
-            when (val result =
-                getNextVideoUseCase(videoId).also { stopLoading() }) {
+            when (val result = getNextVideoUseCase(videoId).also { stopLoading() }) {
                 is Result.Success -> {
                     video.value = result.data.toPresentation()
                 }
 
-                is Result.Error -> {
-                }
+                is Result.Error -> {}
             }
         }
     }
+
     fun pauseVideo() {
         lastRegisterJob?.cancel()
         videoIsPlaying.postValue(false)
@@ -203,19 +193,14 @@ class PlayVideoViewModel @Inject constructor(
     }
 
     fun resumeVideo() {
-        val needSubscribe = needRegisterPremiumService.value?.let {
-            it
-        } ?: kotlin.run {
-            false
-        }
+        val needSubscribe = needRegisterPremiumService.value?.let { it } ?: kotlin.run { false }
         lastRegisterJob?.let {
             if (isVideoModelInitialized && (lastRegisterJob!!.isCancelled || needSubscribe)) {
                 registerVideo(videoUiModel.entityId)
             }
         }
 
-        if (isAdVideo)
-            hlsVideoPlayer?.play()
+        if (isAdVideo) hlsVideoPlayer?.play()
     }
 
     fun attachWatchTimeStatsListener(player: ExoPlayer?) {
@@ -229,91 +214,93 @@ class PlayVideoViewModel @Inject constructor(
 
     fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
         startLoading()
-        lastRegisterJob = viewModelScope.launch {
-            videoIsLoading.postValue(true)
-            when (val result = registerVideoForStreamUseCase(
-                entityId,
-                BuildConfig.FLAVOR
-            ).also {
-                newVideoIsReady.value = true
-                stopLoading()
-            }) {
-                is Result.Success -> {
-                    hlsVideoPlayer?.release()
-                    publishMiddleSent = false
-                    newVideoIsReady.value = false
-                    isUsingIranianIp()
-                    if (secondRegister) {
-                        isAdVideo = false
-                        hlsStream.value = result.data
-                    } else {
-                        needRegisterPremiumService.postValue(false)
-                        needRegisterAgain.value = false
-
-
-                        result.data.advertisement?.let {
-                            isAdVideo = true
-                            videoStream = result.data
-                        } ?: kotlin.run {
-                            isAdVideo = false
-                        }
-                        hlsStream.value = result.data
-
-                        sendPlayVideoEvent(getVideoTitle())
-                    }
-
-                }
-
-                is Result.Error -> {
-                    needRegisterAgain.postValue(true)
-                    when (result.error) {
-                        Error.NotFound -> {
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error_not_found))
-                        }
-
-                        Error.AccessDenied -> {
-                            pauseVideo()
-                            val needDialog: Boolean =
-                                getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() > 0
-                            if (needDialog)
-                                needInformationDialog.value = true
-
-                            needRegisterPremiumService.value = true
-
-                        }
-
-                        Error.NotLoggedIn, Error.TokenExpired -> {
+        lastRegisterJob =
+            viewModelScope.launch {
+                videoIsLoading.postValue(true)
+                when (
+                    val result =
+                        registerVideoForStreamUseCase(entityId, BuildConfig.FLAVOR).also {
+                            newVideoIsReady.value = true
                             stopLoading()
-                            videoIsLoading.value = false
-                            needRegisterAgain.postValue(true)
                         }
+                ) {
+                    is Result.Success -> {
+                        hlsVideoPlayer?.release()
+                        publishMiddleSent = false
+                        newVideoIsReady.value = false
+                        isUsingIranianIp()
+                        if (secondRegister) {
+                            isAdVideo = false
+                            hlsStream.value = result.data
+                        } else {
+                            needRegisterPremiumService.postValue(false)
+                            needRegisterAgain.value = false
 
-                        else -> {
-                            eventManager.videoErrorEvent()
-                            errorEvent.postValue(ErrorEvent(textRes = R.string.video_play_source_error))
+                            result.data.advertisement?.let {
+                                isAdVideo = true
+                                videoStream = result.data
+                            } ?: kotlin.run { isAdVideo = false }
+                            hlsStream.value = result.data
+
+                            sendPlayVideoEvent(getVideoTitle())
+                        }
+                    }
+
+                    is Result.Error -> {
+                        needRegisterAgain.postValue(true)
+                        when (result.error) {
+                            Error.NotFound -> {
+                                errorEvent.postValue(
+                                    ErrorEvent(textRes = R.string.video_play_source_error_not_found)
+                                )
+                            }
+
+                            Error.AccessDenied -> {
+                                pauseVideo()
+                                val needDialog: Boolean =
+                                    getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() >
+                                        0
+                                if (needDialog) needInformationDialog.value = true
+
+                                needRegisterPremiumService.value = true
+                            }
+
+                            Error.NotLoggedIn,
+                            Error.TokenExpired -> {
+                                stopLoading()
+                                videoIsLoading.value = false
+                                needRegisterAgain.postValue(true)
+                            }
+
+                            else -> {
+                                eventManager.videoErrorEvent()
+                                errorEvent.postValue(
+                                    ErrorEvent(textRes = R.string.video_play_source_error)
+                                )
+                            }
                         }
                     }
                 }
+                videoIsLoading.postValue(false)
             }
-            videoIsLoading.postValue(false)
-        }
     }
 
     private inline fun premiumTimer(
         delayMillis: Long = 0,
         repeatMillis: Long = 20000,
-        crossinline action: () -> Unit
-    ) = viewModelScope.launch {
-        delay(delayMillis)
-        if (repeatMillis > 0) {
-            while (true) {
+        crossinline action: () -> Unit,
+    ) =
+        viewModelScope.launch {
+            delay(delayMillis)
+            if (repeatMillis > 0) {
+                while (true) {
+                    action()
+                    delay(repeatMillis)
+                }
+            } else {
                 action()
-                delay(repeatMillis)
             }
-        } else {
-            action()
         }
-    }
 
     private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
         val stats = statsListener?.combinedPlaybackStats ?: return null
@@ -333,44 +320,37 @@ class PlayVideoViewModel @Inject constructor(
 
         finalWatchTimeSent = true
         watchTimeScope.launch {
-            when (val result = saveWatchTimeUseCase(entityId, seconds.toLong(), BuildConfig.FLAVOR)) {
+            when (
+                val result = saveWatchTimeUseCase(entityId, seconds.toLong(), BuildConfig.FLAVOR)
+            ) {
                 is Result.Success -> Logger.d("javad", "final watch time sent: ${result.data}")
-                is Result.Error -> Logger.d("javad", "final watch time send failed: ${result.error}")
+                is Result.Error ->
+                    Logger.d("javad", "final watch time send failed: ${result.error}")
             }
         }
     }
 
     private fun clearWatchTimeStatsListener() {
         watchTimeStatsPlayer?.let { player ->
-            watchTimeStatsListener?.let { listener ->
-                player.removeAnalyticsListener(listener)
-            }
+            watchTimeStatsListener?.let { listener -> player.removeAnalyticsListener(listener) }
         }
         watchTimeStatsListener = null
         watchTimeStatsPlayer = null
     }
 
-
-    /**
-     * send events
-     */
-
+    /** send events */
+    fun sendSubscriptionViewEvent() {
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.PLAY_VIDEO))
+    }
 
     private fun sendPlayVideoEvent(title: String) {
         eventManager.playVideoEvent(title)
 
-        val entityId = if (isVideoModelInitialized) videoUiModel.entityId
-        else challengeVideoId ?: 0
+        val entityId = if (isVideoModelInitialized) videoUiModel.entityId else challengeVideoId ?: 0
 
-        val postId = if (isVideoModelInitialized) videoUiModel.postId
-        else 0
+        val postId = if (isVideoModelInitialized) videoUiModel.postId else 0
 
-        viewModelScope.launch {
-            createPlayEventUseCase(
-                entityId = entityId,
-                postId = postId
-            )
-        }
+        viewModelScope.launch { createPlayEventUseCase(entityId = entityId, postId = postId) }
     }
 
     fun sendEndVideoEvent() {
@@ -389,10 +369,6 @@ class PlayVideoViewModel @Inject constructor(
         eventManager.clickOnAdsLinkSinglePage(link)
     }
 
-    fun sendClickOnYesPremiumTimeDialog() {
-        eventManager.clickOnYesPremiumTimeDialog()
-    }
-
     fun sendClickOnNoPremiumTimeDialog() {
         eventManager.clickOnNoPremiumTimeDialog()
     }
@@ -400,14 +376,9 @@ class PlayVideoViewModel @Inject constructor(
     fun getNextVideo() {
         if (isAdVideo) {
             if (isVideoStreamInitialized) {
-                hlsStream?.value?.advertisement?.videoHash?.let {
-                    sendEndAdsEvent(it)
-                }
-                viewModelScope.launch {
-                    isAdVideo = false
-                }
+                hlsStream?.value?.advertisement?.videoHash?.let { sendEndAdsEvent(it) }
+                viewModelScope.launch { isAdVideo = false }
                 hlsStream.value = videoStream
-
             }
         } else {
             // play next video
@@ -428,12 +399,10 @@ class PlayVideoViewModel @Inject constructor(
                     if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
                         Logger.d("setSkippTimer_javad", "spendTime $spendTime")
                         remainedSkippTime.value = skipAfterInSeconds - spendTime
-                        if (skipAfterInSeconds == spendTime)
-                            skippTimer?.cancel()
+                        if (skipAfterInSeconds == spendTime) skippTimer?.cancel()
                     }
                 }
         }
-
     }
 
     override fun onCleared() {
