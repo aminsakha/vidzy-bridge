@@ -11,10 +11,14 @@ import android.widget.LinearLayout
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.common.Player.Listener
 import androidx.media3.common.Player.PositionInfo
 import androidx.media3.common.Player.STATE_BUFFERING
@@ -38,6 +42,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
@@ -74,6 +79,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
         private const val EXTRA_VIDEO_ID = "video_extra_id"
         private const val EXTRA_CHALLENGE_VIDEO_ID = "challenge_video_extra_id"
         private const val EXTRA_IS_OFFLINE_PLAYER_TYPE = "extra_is_offline_player_type"
+        private var emitted25 = false
+        private var emitted50 = false
+        private var emitted75 = false
 
         fun showVideo(context: Context, video: VideoUiModel) {
             val intent = Intent(context, PlayVideoActivity::class.java)
@@ -317,10 +325,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                             BuildConfig.PAYMENT_REDIRECT_URL,
                         )
                     },
-                    onCloseClicked = {
-                        viewModel.sendClickOnNoPremiumTimeDialog()
-                        finish()
-                    },
+                    onCloseClicked = { finish() },
                 )
             }
         }
@@ -337,10 +342,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                             BuildConfig.PAYMENT_REDIRECT_URL,
                         )
                     },
-                    onCloseClicked = {
-                        viewModel.sendClickOnNoPremiumTimeDialog()
-                        finish()
-                    },
+                    onCloseClicked = { finish() },
                 )
             }
         }
@@ -386,7 +388,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 // Set the media source to be played.
                 videoPlayer!!.setMediaSource(hlsMediaSource)
 
-                videoPlayer!!.addListener(this)
+                addControllerListener()
 
                 // Prepare the player.
                 videoPlayer!!.playWhenReady = true
@@ -403,6 +405,65 @@ class PlayVideoActivity : BaseActivity(), Listener {
         viewModel.video.observe(this) { setVideo(it) }
     }
 
+    private fun addControllerListener() {
+        videoPlayer!!.addListener(
+            object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    /**
+                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING},
+                     * {@link #STATE_READY} or {@link #STATE_ENDED}.
+                     */
+                    if (playbackState == STATE_ENDED) {
+                        viewModel.sendVideoCompleteEvent()
+                    }
+                    super.onPlaybackStateChanged(playbackState)
+                }
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) {
+                        observePlayerProgress(videoPlayer!!)
+                    }
+                    super.onIsPlayingChanged(isPlaying)
+                }
+            }
+        )
+    }
+
+    private fun observePlayerProgress(player: Player) {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.startTrackingPlayerProgress(player).collect { (pos, dur) ->
+                    if (dur == 0L) return@collect
+
+                    val percent = (pos * 100f) / dur
+
+                    when {
+                        percent >= 25 && !emitted25 -> {
+                            emitted25 = true
+                            viewModel.sendVideoPlayEvent(
+                                AppAnalyticsEvents.PlayVideoProgress.VIDEO_25_PERCENT
+                            )
+                        }
+
+                        percent >= 50 && !emitted50 -> {
+                            emitted50 = true
+                            viewModel.sendVideoPlayEvent(
+                                AppAnalyticsEvents.PlayVideoProgress.VIDEO_50_PERCENT
+                            )
+                        }
+
+                        percent >= 75 && !emitted75 -> {
+                            emitted75 = true
+                            viewModel.sendVideoPlayEvent(
+                                AppAnalyticsEvents.PlayVideoProgress.VIDEO_75_PERCENT
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun initViews() {
 
         initializeControllerViewsForTv()
@@ -417,7 +478,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         binding.exoPlayerView.clipToOutline = true
         binding.exoPlayerView.useController = true
 
-        videoPlayer?.addListener(this)
+        addControllerListener()
 
         binding.backButton.setVidzyClickListener { finish() }
 
@@ -468,7 +529,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                         videoStream.advertisement != null &&
                         videoStream.advertisement!!.isSkippable
                 ) {
-                    viewModel.sendClickOnSkippIcon(videoStream.advertisement!!.videoHash)
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch { isAdVideo = false }
@@ -479,10 +539,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         binding.actionLinkButton.setVidzyClickListener {
-            viewModel.apply {
-                adsActionLink.value = hlsStream.value?.advertisement?.actionLink
-                viewModel.sendClickOnAdsLink(viewModel.adsActionLink.value!!)
-            }
+            viewModel.apply { adsActionLink.value = hlsStream.value?.advertisement?.actionLink }
         }
 
         (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { _, _, keyEvent

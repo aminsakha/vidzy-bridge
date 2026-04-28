@@ -3,6 +3,7 @@ package ir.vidzy.app.viewmodel
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,7 +16,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -46,7 +47,6 @@ constructor(
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
-    private val eventManager: EventManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -167,6 +167,7 @@ constructor(
                 }
 
                 is Result.Error -> {
+                    sendVideoPlayFailEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -242,7 +243,7 @@ constructor(
                             } ?: kotlin.run { isAdVideo = false }
                             hlsStream.value = result.data
 
-                            sendPlayVideoEvent(getVideoTitle())
+                            sendVideoStartPlayEvent()
                         }
                     }
 
@@ -250,6 +251,7 @@ constructor(
                         needRegisterAgain.postValue(true)
                         when (result.error) {
                             Error.NotFound -> {
+                                sendVideoPlayFailEvent("Story Not Found")
                                 errorEvent.postValue(
                                     ErrorEvent(textRes = R.string.video_play_source_error_not_found)
                                 )
@@ -273,7 +275,7 @@ constructor(
                             }
 
                             else -> {
-                                eventManager.videoErrorEvent()
+                                sendVideoPlayFailEvent(result.error.message ?: "")
                                 errorEvent.postValue(
                                     ErrorEvent(textRes = R.string.video_play_source_error)
                                 )
@@ -338,51 +340,57 @@ constructor(
         watchTimeStatsPlayer = null
     }
 
+    fun startTrackingPlayerProgress(player: Player) = flow {
+        while (true) {
+            val duration = player.duration.takeIf { it > 0 } ?: 0L
+            val position = player.currentPosition
+            emit(position to duration)
+            delay(1000)
+        }
+    }
+
     /** send events */
     fun sendSubscriptionViewEvent() {
         sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.PLAY_VIDEO))
     }
 
-    private fun sendPlayVideoEvent(title: String) {
-        eventManager.playVideoEvent(title)
+    fun sendVideoPlayEvent(videoProgress: AppAnalyticsEvents.PlayVideoProgress) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoPlay(
+                contentTitle = video.value?.title ?: "",
+                contentType = video.value?.type?.name?.lowercase() ?: "",
+                videoProgress = videoProgress,
+            )
+        )
+    }
 
+    fun sendVideoCompleteEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoComplete(
+                contentTitle = video.value?.title ?: "",
+                contentType = video.value?.type?.name?.lowercase() ?: "",
+            )
+        )
+    }
+
+    private fun sendVideoPlayFailEvent(errorMessage: String) {
+        sendEventUseCase(AppAnalyticsEvents.VideoPlayFailed(error = errorMessage))
+    }
+
+    private fun sendVideoStartPlayEvent() {
         val entityId = if (isVideoModelInitialized) videoUiModel.entityId else challengeVideoId ?: 0
-
         val postId = if (isVideoModelInitialized) videoUiModel.postId else 0
-
         viewModelScope.launch { createPlayEventUseCase(entityId = entityId, postId = postId) }
-    }
-
-    fun sendEndVideoEvent() {
-        eventManager.videoEndEvent()
-    }
-
-    fun sendEndAdsEvent(videoHash: String) {
-        eventManager.endAdsSinglePage(videoHash)
-    }
-
-    fun sendClickOnSkippIcon(videoHash: String) {
-        eventManager.clickOnSkippAdsSinglePage(videoHash)
-    }
-
-    fun sendClickOnAdsLink(link: String) {
-        eventManager.clickOnAdsLinkSinglePage(link)
-    }
-
-    fun sendClickOnNoPremiumTimeDialog() {
-        eventManager.clickOnNoPremiumTimeDialog()
     }
 
     fun getNextVideo() {
         if (isAdVideo) {
             if (isVideoStreamInitialized) {
-                hlsStream?.value?.advertisement?.videoHash?.let { sendEndAdsEvent(it) }
                 viewModelScope.launch { isAdVideo = false }
                 hlsStream.value = videoStream
             }
         } else {
             // play next video
-            sendEndVideoEvent()
             getNextVideoData(videoUiModel.entityId)
         }
     }

@@ -10,6 +10,7 @@ sealed class AppAnalyticsEvents(
         const val LOGIN_PREFIX = "login_"
         const val PROFILE_PREFIX = "profile_"
         const val SUBSCRIPTION_PREFIX = "subscription_"
+        const val VIDEO_PREFIX = "video_"
     }
 
     enum class SourceScreens(val raw: String) {
@@ -65,6 +66,7 @@ sealed class AppAnalyticsEvents(
             params = mapOf("error_type" to errorMessage),
         )
 
+    /** Subscription */
     data class SubscriptionView(val sourceScreen: SourceScreens) :
         AppAnalyticsEvents(
             firebaseKey = "${SUBSCRIPTION_PREFIX}view",
@@ -98,5 +100,42 @@ sealed class AppAnalyticsEvents(
             firebaseKey = "${SUBSCRIPTION_PREFIX}purchase_fail",
             adTraceKey = "w2e5oc",
             params = mapOf("failure_reason" to errorMessage),
+        )
+
+    /** Player */
+    enum class PlayVideoProgress(val raw: String) {
+        VIDEO_25_PERCENT("25_percent"),
+        VIDEO_50_PERCENT("50_percent"),
+        VIDEO_75_PERCENT("75_percent"),
+    }
+
+    data class VideoPlay(
+        val contentTitle: String,
+        val contentType: String,
+        val videoProgress: PlayVideoProgress,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "${VIDEO_PREFIX}play",
+            adTraceKey = "nu12ge",
+            params =
+                mapOf(
+                    "content_title" to contentTitle,
+                    "content_type" to contentType,
+                    "video_progress" to videoProgress.raw,
+                ),
+        )
+
+    data class VideoComplete(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${VIDEO_PREFIX}complete",
+            adTraceKey = "tl8k6r",
+            params = mapOf("content_title" to contentTitle, "content_type" to contentType),
+        )
+
+    data class VideoPlayFailed(val error: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${VIDEO_PREFIX}error",
+            adTraceKey = "0ic6nx",
+            params = mapOf("error_type" to error),
         )
 }
