@@ -22,23 +22,26 @@ fun VidzyBadge(
     borderColor: Color = Color.Unspecified,
 ) {
     val colors = VidzyTheme.colors
-    val resolvedContainerColor = if (containerColor == Color.Unspecified) colors.brandPrimary else containerColor
-    val resolvedContentColor = if (contentColor == Color.Unspecified) colors.textOnPrimary else contentColor
-    val resolvedBorderColor = if (borderColor == Color.Unspecified) colors.borderDivider else borderColor
+    val resolvedContainerColor =
+        if (containerColor == Color.Unspecified) colors.brandPrimary else containerColor
+    val resolvedContentColor =
+        if (contentColor == Color.Unspecified) colors.textOnPrimary else contentColor
+    val resolvedBorderColor =
+        if (borderColor == Color.Unspecified) colors.borderDivider else borderColor
 
     Box(
         modifier =
             modifier
-                .border(width = 1.dp, color = resolvedBorderColor, shape = RoundedCornerShape(999.dp))
+                .border(
+                    width = 1.dp,
+                    color = resolvedBorderColor,
+                    shape = RoundedCornerShape(999.dp),
+                )
                 .background(color = resolvedContainerColor, shape = RoundedCornerShape(999.dp))
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = text,
-            style = VidzyTheme.typography.label,
-            color = resolvedContentColor,
-        )
+        Text(text = text, style = VidzyTheme.typography.label, color = resolvedContentColor)
     }
 }
 
@@ -51,7 +54,6 @@ private fun SectionTitle(title: String) {
     )
 }
 
-
 @Composable
 private fun VidzyDesignSystemPlayground() {
     val colors = VidzyTheme.colors
@@ -59,8 +61,7 @@ private fun VidzyDesignSystemPlayground() {
 
     Column(
         modifier =
-            Modifier
-                .fillMaxWidth()
+            Modifier.fillMaxWidth()
                 .background(colors.surfaceBackground)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
@@ -126,8 +127,7 @@ private fun VidzyDesignSystemPlayground() {
         SectionTitle("نمونه تایپوگرافی")
         Column(
             modifier =
-                Modifier
-                    .fillMaxWidth()
+                Modifier.fillMaxWidth()
                     .background(colors.surfaceCard, RoundedCornerShape(12.dp))
                     .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -141,7 +141,11 @@ private fun VidzyDesignSystemPlayground() {
             Text("دکمه کوچک", style = typography.buttonSmall, color = colors.textOnSurfaceVariant)
             Text("پاراگراف بزرگ", style = typography.paragraphLarge, color = colors.textOnSurface)
             Text("پاراگراف متوسط", style = typography.paragraphMedium, color = colors.textOnSurface)
-            Text("پاراگراف کوچک", style = typography.paragraphSmall, color = colors.textOnSurfaceVariant)
+            Text(
+                "پاراگراف کوچک",
+                style = typography.paragraphSmall,
+                color = colors.textOnSurfaceVariant,
+            )
             Text("بدنه بزرگ", style = typography.bodyLarge, color = colors.textOnSurface)
             Text("بدنه متوسط", style = typography.bodyMedium, color = colors.textOnSurface)
             Text("بدنه کوچک", style = typography.bodySmall, color = colors.textOnSurfaceVariant)
@@ -168,7 +172,11 @@ private fun VidzyDesignSystemPlayground() {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("هشدار خرید", style = typography.paragraphSmall, color = colors.textOnSurfaceVariant)
+                Text(
+                    "هشدار خرید",
+                    style = typography.paragraphSmall,
+                    color = colors.textOnSurfaceVariant,
+                )
                 VidzyBadge(
                     text = "نیاز به توجه",
                     containerColor = colors.warning,
@@ -196,8 +204,5 @@ private fun VidzyDesignSystemPlayground() {
 @Preview(name = "Vidzy DS Playground", showBackground = true, widthDp = 420, heightDp = 920)
 @Composable
 private fun VidzyBadgeDesignSystemPreview() {
-    ProvideVidzyTheme {
-        VidzyDesignSystemPlayground()
-    }
+    ProvideVidzyTheme { VidzyDesignSystemPlayground() }
 }
-
