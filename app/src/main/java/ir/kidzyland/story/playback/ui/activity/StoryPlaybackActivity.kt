@@ -39,7 +39,7 @@ import com.daimajia.androidanimations.library.YoYo
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
-import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayVideoProgress
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayStoryProgress
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.story.StoryUiModel
@@ -427,17 +427,17 @@ class StoryPlaybackActivity : BaseActivity() {
                     when {
                         percent >= 25 && !emitted25 -> {
                             emitted25 = true
-                            viewModel.sendStoryPlayedEvent(PlayVideoProgress.VIDEO_25_PERCENT)
+                            viewModel.sendStoryPlayedEvent(PlayStoryProgress.STORY_25_PERCENT)
                         }
 
                         percent >= 50 && !emitted50 -> {
                             emitted50 = true
-                            viewModel.sendStoryPlayedEvent(PlayVideoProgress.VIDEO_50_PERCENT)
+                            viewModel.sendStoryPlayedEvent(PlayStoryProgress.STORY_50_PERCENT)
                         }
 
                         percent >= 75 && !emitted75 -> {
                             emitted75 = true
-                            viewModel.sendStoryPlayedEvent(PlayVideoProgress.VIDEO_75_PERCENT)
+                            viewModel.sendStoryPlayedEvent(PlayStoryProgress.STORY_75_PERCENT)
                         }
                     }
                 }

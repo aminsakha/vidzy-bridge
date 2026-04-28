@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
-import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayVideoProgress
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayStoryProgress
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
@@ -316,7 +316,7 @@ constructor(
     }
 
     /** events */
-    fun sendStoryPlayedEvent(storyProgress: PlayVideoProgress) {
+    fun sendStoryPlayedEvent(storyProgress: PlayStoryProgress) {
         sendEventUseCase(
             AppAnalyticsEvents.StoryPlay(
                 contentTitle =

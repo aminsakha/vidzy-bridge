@@ -73,13 +73,13 @@ sealed class AppAnalyticsEvents(
         )
 
     /** Player */
-    enum class PlayVideoProgress(val raw: String) {
-        VIDEO_25_PERCENT("25_percent"),
-        VIDEO_50_PERCENT("50_percent"),
-        VIDEO_75_PERCENT("75_percent"),
+    enum class PlayStoryProgress(val raw: String) {
+        STORY_25_PERCENT("25_percent"),
+        STORY_50_PERCENT("50_percent"),
+        STORY_75_PERCENT("75_percent"),
     }
 
-    data class StoryPlay(val contentTitle: String, val storyProgress: PlayVideoProgress) :
+    data class StoryPlay(val contentTitle: String, val storyProgress: PlayStoryProgress) :
         AppAnalyticsEvents(
             firebaseKey = "${STORY_PREFIX}play",
             adTraceKey = "6jqgj4",
