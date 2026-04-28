@@ -441,7 +441,10 @@ class HomeActivity : BaseActivity() {
             setIcon(icon)
             setStoryClickListener {
                 viewModel.changeNighMode(nextMode)
-                viewModel.sendUserChangedNightModeEvent(nextMode.name)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE,
+                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
+                )
                 Toaster.message(
                     context = this@HomeActivity,
                     messageRes = messageRes,

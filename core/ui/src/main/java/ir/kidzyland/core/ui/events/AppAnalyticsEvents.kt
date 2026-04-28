@@ -106,6 +106,7 @@ sealed class AppAnalyticsEvents(
         SEARCH("search"),
         CHALLENGE("challenge"),
         PROFILE("profile"),
+        NIGHT_MODE("night_mode"),
     }
 
     data class BannerClick(val bannerInfo: String) :
