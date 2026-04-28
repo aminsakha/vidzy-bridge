@@ -7,6 +7,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.PromotionUiModel
@@ -59,6 +62,7 @@ constructor(
     private val eventManager: EventManager,
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -326,16 +330,8 @@ constructor(
     }
 
     /** Firebase send events methods */
-    fun clickOnDownloadIconHomePage() {
-        eventManager.clickOnDownloadIconHomePage()
-    }
-
-    fun clickOnHomeIconNavigation() {
-        eventManager.clickOnHomeIconNavigation()
-    }
-
-    fun clickOnProfileIconHomePage() {
-        eventManager.clickOnProfileIconHomePage()
+    fun snedNavigationItemClick(navItemName: NavigationItem) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName = navItemName))
     }
 
     fun sendClickOnNoUpdateDialog() {
@@ -344,10 +340,6 @@ constructor(
 
     fun sendClickOnYesUpdateDialog() {
         eventManager.clickOnYesUpdateDialog()
-    }
-
-    fun clickOnChallengeIconHomePage() {
-        eventManager.clickOnChallengeTabEvent()
     }
 
     /** Media player initialization */

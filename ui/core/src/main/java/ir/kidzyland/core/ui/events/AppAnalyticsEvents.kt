@@ -21,6 +21,8 @@ sealed class AppAnalyticsEvents(
         DETAIL("detail_screen"),
         SEARCH("search_screen"),
         PLAY_VIDEO("play_video_screen"),
+        SERIAL_LIST("serial_list_screen"),
+        FILM_LIST("film_list_screen"),
     }
 
     /** Login And Switch Account */
@@ -137,5 +139,80 @@ sealed class AppAnalyticsEvents(
             firebaseKey = "${VIDEO_PREFIX}error",
             adTraceKey = "0ic6nx",
             params = mapOf("error_type" to error),
+        )
+
+    /** Common */
+    enum class NavigationItem(val raw: String) {
+        HOME("home"),
+        CHALLENGE("challenge"),
+        DOWNLOADS("downloads"),
+        PROFILE("profile"),
+    }
+
+    data class BannerClick(val bannerInfo: String, val sourceScreen: SourceScreens) :
+        AppAnalyticsEvents(
+            firebaseKey = "banner_click",
+            adTraceKey = "o9nwo6",
+            params = mapOf("banner_name" to bannerInfo, "source_screen" to sourceScreen.raw),
+        )
+
+    data class SearchQueryEnter(
+        val searchType: String,
+        val sourceScreen: SourceScreens,
+        val searchQuery: String,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "search_click",
+            adTraceKey = "lkhjf4",
+            params =
+                mapOf(
+                    "search_type" to searchType,
+                    "source_screen" to sourceScreen.raw,
+                    "search_term" to searchQuery,
+                ),
+        )
+
+    data class CategoryMoreClick(val categoryName: String, val sourceScreen: SourceScreens) :
+        AppAnalyticsEvents(
+            firebaseKey = "section_select",
+            adTraceKey = "laj111",
+            params = mapOf("section_name" to categoryName, "source_screen" to sourceScreen.raw),
+        )
+
+    data class ContentSeasonView(val contentTitle: String, val sourceScreen: SourceScreens) :
+        AppAnalyticsEvents(
+            firebaseKey = "content_season_view",
+            adTraceKey = "88e5wd",
+            params =
+                mapOf(
+                    "content_title" to contentTitle,
+                    "content_type" to "serial",
+                    "source_screen" to sourceScreen.raw,
+                ),
+        )
+
+    data class VideoDetailView(
+        val contentTitle: String,
+        val contentType: String,
+        val pageName: String,
+        val sourceScreen: SourceScreens,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "content_detail_view",
+            adTraceKey = "z2yj8x",
+            params =
+                mapOf(
+                    "content_title" to contentTitle,
+                    "content_type" to contentType,
+                    "page_name" to pageName,
+                    "source_screen" to sourceScreen.raw,
+                ),
+        )
+
+    data class NavigationItemClick(val navItemName: NavigationItem) :
+        AppAnalyticsEvents(
+            firebaseKey = "navigation_click",
+            adTraceKey = "f34wxs",
+            params = mapOf("navigation_item" to navItemName.raw),
         )
 }

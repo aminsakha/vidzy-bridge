@@ -182,11 +182,13 @@ constructor(
         when (searchType) {
             "keyboard" -> {
                 clickOnSearchBoxHomePage(keyword)
+                sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
                 voiceSearchHomePage(keyword)
+                sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
@@ -286,6 +288,16 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.HOME))
     }
 
+    private fun sendSearchQueryEnterEvent(searchType: String, searchQuery: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.SearchQueryEnter(
+                searchType = searchType,
+                sourceScreen = SourceScreens.HOME,
+                searchQuery = searchQuery,
+            )
+        )
+    }
+
     fun sendClickOnVideo(title: String, type: ProductType) {
         eventManager.clickOnVideo(title, type)
     }
@@ -325,8 +337,13 @@ constructor(
         }
     }
 
-    fun sendClickOnHomeBanner(parameter: String) {
-        eventManager.clickOnHomeBannerEvent(parameter)
+    fun sendBannerClickEvent(parameter: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.BannerClick(
+                bannerInfo = parameter,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
     }
 
     fun clickOnSearchBoxHomePage(name: String) {

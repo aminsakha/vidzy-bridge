@@ -20,6 +20,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
@@ -237,7 +238,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowDownloads, binding.btnShowDownloadsTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isDownloadsPageState()) {
-                    viewModel.clickOnDownloadIconHomePage()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.DOWNLOADS)
                     viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
                 }
             }
@@ -247,7 +248,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowProfile, binding.btnShowProfileTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isProfilePageState()) {
-                    viewModel.clickOnProfileIconHomePage()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.PROFILE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                 }
             }
@@ -257,7 +258,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowHome, binding.btnShowHomeTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isHomePageState()) {
-                    viewModel.clickOnHomeIconNavigation()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.HOME)
                     viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
                 }
             }
@@ -267,7 +268,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
             viwe.setVidzyClickListener {
                 if (!viewModel.isChallengePageState()) {
-                    viewModel.clickOnChallengeIconHomePage()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                 }
             }

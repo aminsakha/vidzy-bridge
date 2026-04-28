@@ -456,7 +456,7 @@ class HomeFragment : BaseFragment() {
 
                     override fun onClick(position: Int, carouselItem: CarouselItem) {
                         carouselItem.caption?.let {
-                            viewModel.sendClickOnHomeBanner(it)
+                            viewModel.sendBannerClickEvent(it)
                             handleBannerAction(it)
                         }
                     }
