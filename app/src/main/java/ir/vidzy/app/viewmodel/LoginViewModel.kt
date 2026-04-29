@@ -255,6 +255,7 @@ constructor(
                     when (result.error) {
                         Error.TestUser -> showSuccessLogin()
                         Error.EmptyResult -> {
+                            sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
                             showSuccessLogin()
                         }
 
@@ -273,8 +274,8 @@ constructor(
                 val result = loginAuthorizedChildUseCase(ssoId, deviceId).also { stopLoading() }
             ) {
                 is Result.Success -> {
-                    onSelectChildClick()
                     sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
+                    showSuccessLogin()
                 }
 
                 is Result.Error -> {
@@ -477,7 +478,7 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.VerifyOtp)
     }
 
-    private fun onSelectChildClick() {
+    fun onSelectChildClick() {
         sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
     }
 
