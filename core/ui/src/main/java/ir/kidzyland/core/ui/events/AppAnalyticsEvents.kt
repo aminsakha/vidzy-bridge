@@ -11,6 +11,7 @@ sealed class AppAnalyticsEvents(
         const val PROFILE_PREFIX = "profile_"
         const val SUBSCRIPTION_PREFIX = "subscription_"
         const val VIDEO_PREFIX = "video_"
+        const val DOWNLOAD_PREFIX = "download_"
     }
 
     enum class SourceScreens(val raw: String) {
@@ -214,5 +215,43 @@ sealed class AppAnalyticsEvents(
             firebaseKey = "navigation_click",
             adTraceKey = "f34wxs",
             params = mapOf("item" to navItemName.raw),
+        )
+
+    /** Download */
+    data class DownloadStart(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${DOWNLOAD_PREFIX}start",
+            adTraceKey = "ap91sr",
+            params = mapOf(
+                "name" to contentTitle,
+                "type" to contentType
+            )
+        )
+
+    data class DownloadComplete(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${DOWNLOAD_PREFIX}complete",
+            adTraceKey = "wdxbf0",
+            params = mapOf(
+                "name" to contentTitle,
+                "type" to contentType
+            )
+        )
+
+    data class DownloadError(val errorMessage: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${DOWNLOAD_PREFIX}error",
+            adTraceKey = "bbk7jn",
+            params = mapOf("error_type" to errorMessage),
+        )
+
+    data class DownloadRemove(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${DOWNLOAD_PREFIX}remove",
+            adTraceKey = "uxft8r",
+            params = mapOf(
+                "name" to contentTitle,
+                "type" to contentType
+            )
         )
 }

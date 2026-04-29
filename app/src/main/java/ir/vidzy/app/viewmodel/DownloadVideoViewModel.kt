@@ -10,16 +10,14 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.downloader.DownloadController
-import ir.vidzy.data.firebase.EventManager
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class DownloadVideoViewModel
 @Inject
 constructor(
     private val downloadController: DownloadController,
-    private val eventManager: EventManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -40,29 +38,13 @@ constructor(
             ?: kotlin.run { "online" }
     }
 
-    fun sendClickOnPlayDownloadedVideo(name: String) {
-        eventManager.clickOnPlayDownloadedVideo(name, getPageConnectionMode())
-    }
-
-    fun sendClickOnRemoveDownloadedVideo(name: String) {
-        eventManager.clickOnRemoveDownloadedVideo(name, getPageConnectionMode())
-    }
-
-    fun sendClickOnResumeDownloadingVideo(name: String) {
-        eventManager.clickOnResumeDownloadedVideo(name, getPageConnectionMode())
-    }
-
-    fun sendClickOnPauseDownloadingVideo(name: String) {
-        eventManager.clickOnPauseDownloadedVideo(name, getPageConnectionMode())
-    }
-
     /** all downloads */
     fun getAllDownloadsVideos() {
         viewModelScope.launch { downloadController.refreshDownloads() }
     }
 
-    fun removeDownloadStory(videoModel: VideoUiModel) {
-        eventManager.clickOnRemoveDownloadedVideo(videoModel.title, videoModel.title)
+    fun removeDownloadVideo(videoModel: VideoUiModel) {
+        sendDownloadRemovedEvent(videoModel.title, videoModel.type.name.lowercase())
         downloadController.removeDownload(videoModel.entityId)
     }
 
@@ -94,5 +76,14 @@ constructor(
     /** event */
     fun sendSubscriptionViewEvent() {
         sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DOWNLOAD))
+    }
+
+    private fun sendDownloadRemovedEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.DownloadRemove(
+                contentTitle = contentTitle,
+                contentType = contentType,
+            )
+        )
     }
 }

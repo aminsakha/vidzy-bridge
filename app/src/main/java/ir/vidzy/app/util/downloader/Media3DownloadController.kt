@@ -11,8 +11,11 @@ import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
 import dagger.hilt.android.qualifiers.ApplicationContext
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.runtime.RuntimeConfig
@@ -50,6 +53,7 @@ class Media3DownloadController @Inject constructor(
     private val downloadUseCase: DownloadRequestUseCase,
     private val notificationManager: NotificationManager,
     private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase
 ) : DownloadController, DownloadManager.Listener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -170,10 +174,15 @@ class Media3DownloadController @Inject constructor(
         when (download.state) {
             Download.STATE_COMPLETED -> {
                 errorRetryCounter.remove(download.request.id)
+                sendDownloadCompletedEvent(
+                    download.toPresentation().title,
+                    download.toPresentation().type.name.lowercase()
+                )
                 notificationHelper.notifyCompletion(download)
             }
 
             Download.STATE_FAILED -> {
+                sendDownloadErrorEvent(finalException?.message ?: "")
                 handleFailure(download, finalException)
             }
 
@@ -250,6 +259,8 @@ class Media3DownloadController @Inject constructor(
             .setData(metadata.toByteArray())
             .build()
 
+        sendDownloadStartedEvent(videoModel.title, videoModel.type.name.lowercase())
+
         DownloadService.sendAddDownload(
             context,
             Media3DownloadService::class.java,
@@ -311,5 +322,18 @@ class Media3DownloadController @Inject constructor(
                 }
             }
         }
+    }
+
+    /** event */
+    private fun sendDownloadStartedEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(AppAnalyticsEvents.DownloadStart(contentTitle, contentType))
+    }
+
+    private fun sendDownloadCompletedEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(AppAnalyticsEvents.DownloadComplete(contentTitle, contentType))
+    }
+
+    private fun sendDownloadErrorEvent(errorMessage: String) {
+        sendEventUseCase(AppAnalyticsEvents.DownloadError(errorMessage))
     }
 }

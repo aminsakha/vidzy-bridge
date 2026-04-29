@@ -150,22 +150,18 @@ class DownloadVideoFragment : BaseFragment() {
     }
 
     private fun resumePausedVideo(video: VideoUiModel) {
-        viewModel.sendClickOnResumeDownloadingVideo(video.title)
         viewModel.resumeDownload(video)
     }
 
     private fun pauseDownloadingVideo(video: VideoUiModel) {
-        viewModel.sendClickOnPauseDownloadingVideo(video.title)
         viewModel.pauseDownload(video)
     }
 
     private fun playOfflineVideo(video: VideoUiModel) {
-        viewModel.sendClickOnPlayDownloadedVideo(video.title)
         context?.let { PlayVideoActivity.showOfflineVideo(it, video) }
     }
 
     private fun clickOnRemoveDownloadVideo(video: VideoUiModel) {
-        viewModel.sendClickOnRemoveDownloadedVideo(video.title)
         if (video.downloadState == DownloadStateUiModel.IS_DOWNLOADING) {
             context?.let {
                 Toaster.message(
@@ -187,7 +183,7 @@ class DownloadVideoFragment : BaseFragment() {
     }
 
     private fun removeDownloadVideo(video: VideoUiModel) {
-        viewModel.removeDownloadStory(video)
+        viewModel.removeDownloadVideo(video)
     }
 
     private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {
