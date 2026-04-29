@@ -5,10 +5,10 @@ variables:
 
 # Common function to generate APK filename matching Android Studio naming
 .generate_apk_filename: &generate_apk_filename
-  - VERSION_MAJOR=$(grep 'def versionMajor' app/build.gradle | grep -o '[0-9]\+')
-  - VERSION_MINOR=$(grep 'def versionMinor' app/build.gradle | grep -o '[0-9]\+')
-  - VERSION_PATCH=$(grep 'def versionPatch' app/build.gradle | grep -o '[0-9]\+')
-  - VERSION_DEBUG=$(grep 'def versionDebug' app/build.gradle | grep -o '[0-9]\+')
+  - VERSION_MAJOR=$(grep 'val versionMajor' app/build.gradle.kts | grep -o '[0-9]\+')
+  - VERSION_MINOR=$(grep 'val versionMinor' app/build.gradle.kts | grep -o '[0-9]\+')
+  - VERSION_PATCH=$(grep 'val versionPatch' app/build.gradle.kts | grep -o '[0-9]\+')
+  - VERSION_DEBUG=$(grep 'val versionDebug' app/build.gradle.kts | grep -o '[0-9]\+')
   - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
   - APK_FILENAME="Parandeh_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
 
