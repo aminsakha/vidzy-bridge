@@ -29,6 +29,7 @@ import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
 import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
@@ -47,6 +48,7 @@ class MainViewModel
 @Inject
 constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val isUserLogInUseCase: IsUserLogInUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val checkUpdateUseCase: CheckUpdateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
@@ -121,6 +123,7 @@ constructor(
     fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
     private fun updateProfile() {
+        if (!isUserLogInUseCase()) return
         viewModelScope.launch {
             when (updateUserProfileUseCase()) {
                 is Result.Success -> {}
