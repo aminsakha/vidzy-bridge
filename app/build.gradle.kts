@@ -6,11 +6,11 @@ import com.android.build.gradle.internal.dsl.BaseAppModuleExtension
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.parcelize)
-    alias(libs.plugins.kotlin.compose)
 }
 
 @Suppress("UNCHECKED_CAST")
@@ -141,6 +141,7 @@ android {
         buildConfig = true
         dataBinding = true
         viewBinding = true
+        compose = true
         aidl = true
         compose = true
     }
@@ -176,6 +177,7 @@ extensions.configure<BaseAppModuleExtension>("android") {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
+    implementation(project(":core:ui"))
     implementation(project(":blurDialog"))
     implementation(project(":vidzyProgress"))
     implementation(project(":vidzyDotsIndicator"))
@@ -184,6 +186,14 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.activity.ktx)
     implementation(libs.fragment.ktx)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.compose.animation)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.bundles.firebase)
