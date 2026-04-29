@@ -54,8 +54,11 @@ class LoginDependentUsersFragment : BaseFragment() {
         val loginUsersAdapter =
             viewModel.dependentUsers.value?.let {
                 LoginUsersAdapter(it) { dependentUser ->
-                    viewModel.setUserData(dependentUser.ssoId)
-                    viewModel.childLogin()
+                    viewModel.apply {
+                        setUserData(dependentUser.ssoId)
+                        onSelectChildClick()
+                        childLogin()
+                    }
                 }
             }
         binding.dependentUsersList.adapter = loginUsersAdapter

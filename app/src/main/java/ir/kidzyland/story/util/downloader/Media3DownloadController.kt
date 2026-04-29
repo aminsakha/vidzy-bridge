@@ -20,9 +20,6 @@ import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.notification.NotificationManager
 import ir.kidzyland.story.util.EventManager
-import java.util.Collections
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,6 +34,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 
 private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
@@ -177,7 +177,11 @@ constructor(
         when (download.state) {
             Download.STATE_COMPLETED -> {
                 errorRetryCounter.remove(download.request.id)
-                download.toStoryModel().persianName?.let { sendDownloadCompletedEvent(it) }
+                val story = download.toStoryModel()
+                sendDownloadCompletedEvent(
+                    contentTitle = story.persianName ?: story.englishName ?: "",
+                    categoryName = story.category ?: ""
+                )
                 notificationHelper.notifyCompletion(download)
             }
 
@@ -266,7 +270,10 @@ constructor(
                 .setData(metadata.toByteArray())
                 .build()
 
-        storyModel.persianName?.let { sendDownloadStartedEvent(contentTitle = it) }
+        sendDownloadStartedEvent(
+            contentTitle = storyModel.persianName ?: storyModel.englishName ?: "",
+            categoryName = storyModel.category ?: ""
+        )
 
         DownloadService.sendAddDownload(context, Media3DownloadService::class.java, request, true)
     }
@@ -327,12 +334,22 @@ constructor(
     }
 
     /** event */
-    private fun sendDownloadStartedEvent(contentTitle: String) {
-        sendEventUseCase(AppAnalyticsEvents.DownloadStart(contentTitle))
+    private fun sendDownloadStartedEvent(contentTitle: String, categoryName: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.DownloadStart(
+                contentTitle = contentTitle,
+                categoryName = categoryName
+            )
+        )
     }
 
-    private fun sendDownloadCompletedEvent(contentTitle: String) {
-        sendEventUseCase(AppAnalyticsEvents.DownloadComplete(contentTitle))
+    private fun sendDownloadCompletedEvent(contentTitle: String, categoryName: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.DownloadComplete(
+                contentTitle = contentTitle,
+                categoryName = categoryName
+            )
+        )
     }
 
     private fun sendDownloadErrorEvent(errorMessage: String) {

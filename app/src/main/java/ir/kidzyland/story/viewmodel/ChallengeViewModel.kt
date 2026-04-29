@@ -35,14 +35,14 @@ import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
-import java.io.File
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -661,9 +661,12 @@ constructor(
 
     private fun sendChallengeDetailShowEvent() {
         sendEventUseCase(
-            AppAnalyticsEvents.ChallengeJoin(
+            AppAnalyticsEvents.ChallengeDetailView(
                 challengeTitle = challengeDetail.value?.name ?: "",
-                entryPoint = AppAnalyticsEvents.EntryPoint.NAVIGATION,
+                isActive = challengeDetail.value?.expired?.not() ?: false,
+                isStart = ((System.currentTimeMillis() >= (challengeDetail.value?.fromDateTime
+                    ?: 0L))),
+                entryPoint = AppAnalyticsEvents.SourceScreens.NAVIGATION,
             )
         )
     }

@@ -34,7 +34,6 @@ import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +43,7 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @UnstableApi
 @HiltViewModel
@@ -246,11 +246,14 @@ constructor(
                     getChildProfile()
                     userSwitched.value = true
                     authorizedChildrenHolderIsClosed.value = true
-                    sendSwitchProfileSuccessEvent()
+                    sendSwitchProfileResultEvent(isSuccess = true)
                 }
 
                 is Result.Error -> {
-                    sendSwitchProfileFailedEvent(result.error.message ?: "")
+                    sendSwitchProfileResultEvent(
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: ""
+                    )
                     errorEvent.postValue(result.error.toEvent())
                 }
             }
@@ -338,7 +341,10 @@ constructor(
     }
 
     fun deleteDownloadedStory(story: StoryUiModel) {
-        sendDownloadRemovedEvent(story.persianName ?: story.englishName ?: "")
+        sendDownloadRemovedEvent(
+            contentTitle = story.persianName ?: story.englishName ?: "",
+            categoryName = story.category ?: ""
+        )
         downloadController.removeDownload(story.entityId)
     }
 
@@ -371,21 +377,27 @@ constructor(
     }
 
     /** Event */
-    private fun sendSwitchProfileSuccessEvent() {
-        sendEventUseCase(AppAnalyticsEvents.ProfileSwitch(AppAnalyticsEvents.SourceScreens.PROFILE))
+    private fun sendSwitchProfileResultEvent(isSuccess: Boolean, errorMessage: String = "") {
+        sendEventUseCase(
+            AppAnalyticsEvents.ProfileSwitch(
+                sourceScreen = AppAnalyticsEvents.SourceScreens.PROFILE,
+                isSuccess = isSuccess,
+                errorMessage = errorMessage
+            )
+        )
     }
 
-    private fun sendSwitchProfileFailedEvent(messageError: String) {
-        sendEventUseCase(AppAnalyticsEvents.SwitchProfileFailed(messageError))
-    }
-
-    private fun sendDownloadRemovedEvent(contentTitle: String) {
+    private fun sendDownloadRemovedEvent(contentTitle: String, categoryName: String) {
         sendEventUseCase(
             AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
-                sourceScreen = AppAnalyticsEvents.SourceScreens.PROFILE,
+                categoryName = categoryName
             )
         )
+    }
+
+    fun onSelectChildClick() {
+        sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
     }
 
     fun clickOnSwitchAccountEvent() {

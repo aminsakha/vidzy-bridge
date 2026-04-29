@@ -211,42 +211,27 @@ class HomeActivity : BaseActivity() {
             binding.slider.setItemClickListener { _, _, index, _ -> handleSliderAction(index) }
 
             playMute.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(
-                    navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE,
-                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
-                )
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE)
                 viewModel.toggleMainIntro()
             }
 
             btnSearch.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(
-                    navItemName = AppAnalyticsEvents.NavigationItem.SEARCH,
-                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
-                )
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.SEARCH)
                 SearchActivity.showSearch(this@HomeActivity)
             }
 
             btnChallenge.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(
-                    navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE,
-                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
-                )
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE)
                 ChallengeActivity.showChallenge(this@HomeActivity)
             }
 
             btnProfileParent.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(
-                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE,
-                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
-                )
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
                 onProfileClickHandler()
             }
 
             userAvatarParent.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(
-                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE,
-                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
-                )
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
                 onProfileClickHandler()
             }
 
@@ -441,10 +426,7 @@ class HomeActivity : BaseActivity() {
             setIcon(icon)
             setStoryClickListener {
                 viewModel.changeNighMode(nextMode)
-                viewModel.sendNavigationItemClickedEvent(
-                    navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE,
-                    sourceScreen = AppAnalyticsEvents.SourceScreens.HOME,
-                )
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE)
                 Toaster.message(
                     context = this@HomeActivity,
                     messageRes = messageRes,

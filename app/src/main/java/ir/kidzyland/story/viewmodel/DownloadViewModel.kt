@@ -14,8 +14,8 @@ import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.view.utils.AppLog
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class DownloadViewModel
@@ -43,7 +43,10 @@ constructor(
     }
 
     fun removeDownloadStory(storyModel: StoryUiModel) {
-        sendDownloadRemovedEvent(storyModel.persianName ?: storyModel.englishName ?: "")
+        sendDownloadRemovedEvent(
+            contentTitle = storyModel.persianName ?: storyModel.englishName ?: "",
+            categoryName = storyModel.category ?: ""
+        )
         downloadController.removeDownload(storyModel.entityId)
     }
 
@@ -79,11 +82,11 @@ constructor(
     }
 
     /** event */
-    private fun sendDownloadRemovedEvent(contentTitle: String) {
+    private fun sendDownloadRemovedEvent(contentTitle: String, categoryName: String) {
         sendEventUseCase(
             AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
-                sourceScreen = AppAnalyticsEvents.SourceScreens.DOWNLOAD,
+                categoryName = categoryName
             )
         )
     }

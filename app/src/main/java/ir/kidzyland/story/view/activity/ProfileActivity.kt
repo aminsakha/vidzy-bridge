@@ -456,6 +456,7 @@ class ProfileActivity : BaseActivity() {
                     RtlGridLayoutManager(this@ProfileActivity, 2)
                 val dependentUsersAdapter =
                     SwitchChildrenAdapter(authorizedChildren.toMutableList()) { user ->
+                        viewModel.onSelectChildClick()
                         showSwitchAccountDialog(user.ssoId, user.name ?: "")
                     }
                 childrenListRecyclerview.adapter = dependentUsersAdapter

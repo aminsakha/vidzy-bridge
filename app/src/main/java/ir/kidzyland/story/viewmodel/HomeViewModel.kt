@@ -35,12 +35,12 @@ import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.util.getCurrentTime
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -315,14 +315,16 @@ constructor(
     }
 
     fun sendBannerClickedEvent(bannerInfo: String) {
-        sendEventUseCase(AppAnalyticsEvents.BannerClick(bannerInfo = bannerInfo))
+        sendEventUseCase(
+            AppAnalyticsEvents.BannerClick(
+                bannerInfo = bannerInfo,
+                sourceScreen = SourceScreens.HOME
+            )
+        )
     }
 
-    fun sendNavigationItemClickedEvent(
-        navItemName: AppAnalyticsEvents.NavigationItem,
-        sourceScreen: AppAnalyticsEvents.SourceScreens,
-    ) {
-        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName, sourceScreen))
+    fun sendNavigationItemClickedEvent(navItemName: AppAnalyticsEvents.NavigationItem) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
     }
 
     fun sendUserChangedNightModeEvent(mode: String) {

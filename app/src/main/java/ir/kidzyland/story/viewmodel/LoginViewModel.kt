@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
-import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SelectChildEntryPoint
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.LoginType
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -26,10 +26,10 @@ import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
 import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.utils.extension.toEvent
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel
@@ -247,7 +247,7 @@ constructor(
                     stopLoading()
                     when (result.error) {
                         Error.EmptyResult -> {
-                            sendSuccessLoginEvent(UserType.PARENT)
+                            sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
                             showSuccessLogin()
                         }
 
@@ -316,11 +316,16 @@ constructor(
         viewModelScope.launch {
             when (val result = loginAuthorizedChild(ssoId = ssoId, deviceId = deviceId)) {
                 is Result.Success -> {
-                    onSelectChildClick()
-                    sendSuccessLoginEvent(UserType.CHILD)
+                    sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
+                    showSuccessLogin()
                 }
 
                 is Result.Error -> {
+                    sendLoginResultEvent(
+                        userType = UserType.CHILD,
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: ""
+                    )
                     errorEvent.value = result.error.toEvent()
                 }
             }
@@ -420,7 +425,7 @@ constructor(
 
     /** send events methods */
     fun onStartClick() {
-        sendEventUseCase(AppAnalyticsEvents.StartLogin)
+        sendEventUseCase(AppAnalyticsEvents.StartLogin(LoginType.MANUAL))
     }
 
     private fun sendRequestOtpEvent() {
@@ -431,11 +436,21 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.VerifyOtp)
     }
 
-    private fun onSelectChildClick() {
-        sendEventUseCase(AppAnalyticsEvents.SelectChild(SelectChildEntryPoint.LOGIN))
+    fun onSelectChildClick() {
+        sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
     }
 
-    private fun sendSuccessLoginEvent(userType: UserType) {
-        sendEventUseCase(AppAnalyticsEvents.LoginSuccess(userType.name.lowercase()))
+    private fun sendLoginResultEvent(
+        userType: UserType,
+        isSuccess: Boolean,
+        errorMessage: String = ""
+    ) {
+        sendEventUseCase(
+            AppAnalyticsEvents.LoginResult(
+                userType = userType.name.lowercase(),
+                isSuccess = isSuccess,
+                errorMessage = errorMessage
+            )
+        )
     }
 }

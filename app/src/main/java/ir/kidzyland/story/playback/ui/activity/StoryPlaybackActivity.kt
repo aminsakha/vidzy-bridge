@@ -59,13 +59,13 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.visibleOrGone
 import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
-import java.io.File
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
+import java.io.File
+import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -82,6 +82,7 @@ class StoryPlaybackActivity : BaseActivity() {
     private var emitted25 = false
     private var emitted50 = false
     private var emitted75 = false
+    private var emitted80 = false
 
     override fun activityName(): String = this.javaClass.simpleName
 
@@ -400,7 +401,6 @@ class StoryPlaybackActivity : BaseActivity() {
                      * {@link #STATE_READY} or {@link #STATE_ENDED}.
                      */
                     if (playbackState == STATE_ENDED) {
-                        viewModel.sendStoryCompletedEvent()
                         viewModel.showSuggestionsIfAvailable()
                     }
                     super.onPlaybackStateChanged(playbackState)
@@ -438,6 +438,11 @@ class StoryPlaybackActivity : BaseActivity() {
                         percent >= 75 && !emitted75 -> {
                             emitted75 = true
                             viewModel.sendStoryPlayedEvent(PlayStoryProgress.STORY_75_PERCENT)
+                        }
+
+                        percent > 80 && !emitted80 -> {
+                            emitted80 = true
+                            viewModel.sendStoryCompletedEvent()
                         }
                     }
                 }

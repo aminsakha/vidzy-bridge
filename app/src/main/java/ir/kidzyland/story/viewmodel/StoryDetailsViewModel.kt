@@ -23,8 +23,8 @@ import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class StoryDetailsViewModel
@@ -162,7 +162,10 @@ constructor(
                             iconRes = R.drawable.ic_fav_star,
                         )
                     saveInFavoritesUseCase(postId = story.id)
-                    sendFavoriteAddedEvent(story.persianName ?: story.englishName ?: "")
+                    sendFavoriteAddedEvent(
+                        contentTitle = story.persianName ?: story.englishName ?: "",
+                        categoryName = story.category ?: ""
+                    )
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -334,8 +337,13 @@ constructor(
         )
     }
 
-    private fun sendFavoriteAddedEvent(contentTitle: String) {
-        sendEventUseCase(AppAnalyticsEvents.FavoriteAdd(contentTitle = contentTitle))
+    private fun sendFavoriteAddedEvent(contentTitle: String, categoryName: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.FavoriteAdd(
+                contentTitle = contentTitle,
+                categoryName = categoryName
+            )
+        )
     }
 
     private fun sendRemoveFavoriteEvent(contentTitle: String) {
