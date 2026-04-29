@@ -595,7 +595,6 @@ class SingleVideoActivity : BaseActivity() {
         }
 
     private fun handlePermittedToDownload() {
-        viewModel.sendStartDownloadVideo()
         binding.downloadLoading.gone()
         binding.downloadBtn.unFade()
         viewModel.getVideoModel()?.let {

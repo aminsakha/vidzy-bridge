@@ -83,12 +83,10 @@ class ProfileFragment : BaseFragment() {
             initFavoriteList()
 
             moreOptionButton.setVidzyClickListener {
-                viewModel.clickOnMenuProfileEvent()
                 showMoreOptionsDialog()
             }
 
             withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
-                viewModel.sendOpenSubscriptionFromProfilePage()
                 showSubscriptionActivity()
             }
 
@@ -107,7 +105,6 @@ class ProfileFragment : BaseFragment() {
             }
 
             listOf(moreChildrenIcon, moreChildrenTextView).forEach { view ->
-                viewModel.clickOnSwitchAccountEvent()
                 view.setVidzyClickListener {
                     handleClickOnShowingMoreChildren(binding.childrenListRecyclerview.isShown)
                 }
@@ -500,7 +497,7 @@ class ProfileFragment : BaseFragment() {
             DialogManager.showUnFavDialog(
                 it,
                 video.thumbnail,
-                onRemoveClick = { viewModel.removeFromFavourites(video.entityId, video.postId) },
+                onRemoveClick = { viewModel.removeFromFavourites(video) },
             )
         }
     }

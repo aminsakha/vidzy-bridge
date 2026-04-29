@@ -471,7 +471,7 @@ constructor(
                         }
                 ) {
                     is Result.Success -> {
-                        sendClickOnFave(title = getVideoTitle() ?: "")
+                        sendFavoriteAddedEvent(videoModel.title, videoModel.type.name.lowercase())
                         messageEvent.value =
                             MessageEvent(textRes = R.string.video_added_to_favourite)
                         videoModel.isFaved = true
@@ -513,6 +513,7 @@ constructor(
                         }
                 ) {
                     is Result.Success -> {
+                        sendRemoveFavoriteEvent(videoModel.title, videoModel.type.name.lowercase())
                         messageEvent.value =
                             MessageEvent(textRes = R.string.video_remove_from_favourite)
                         videoModel.isFaved = false
@@ -617,12 +618,17 @@ constructor(
         )
     }
 
-    fun sendStartDownloadVideo() {
-        eventManager.sendDownloadStart(videoUiModel?.title ?: "")
+    private fun sendFavoriteAddedEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(AppAnalyticsEvents.FavoriteAdd(contentTitle, contentType))
     }
 
-    private fun sendClickOnFave(title: String) {
-        eventManager.clickOnFave(title)
+    private fun sendRemoveFavoriteEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.FavoriteRemove(
+                contentTitle = contentTitle,
+                contentType = contentType
+            )
+        )
     }
 
     fun sendClickOnShare() {

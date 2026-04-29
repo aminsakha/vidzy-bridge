@@ -12,6 +12,7 @@ sealed class AppAnalyticsEvents(
         const val SUBSCRIPTION_PREFIX = "subscription_"
         const val VIDEO_PREFIX = "video_"
         const val DOWNLOAD_PREFIX = "download_"
+        const val FAVORITE_PREFIX = "favorite_"
     }
 
     enum class SourceScreens(val raw: String) {
@@ -254,4 +255,20 @@ sealed class AppAnalyticsEvents(
                 "type" to contentType
             )
         )
+
+    /** Favorite */
+    data class FavoriteAdd(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${FAVORITE_PREFIX}add",
+            adTraceKey = "4b3cbi",
+            params = mapOf("name" to contentTitle, "type" to contentType)
+        )
+
+    data class FavoriteRemove(val contentTitle: String, val contentType: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${FAVORITE_PREFIX}remove",
+            adTraceKey = "mp8auw",
+            params = mapOf("name" to contentTitle, "type" to contentType)
+        )
+
 }
