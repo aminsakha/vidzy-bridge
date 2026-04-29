@@ -95,7 +95,7 @@ cache:
 assembleDebugDirect:
   stage: build
   tags:
-    - ${DEVELOP_RUNNER_TAG}
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
     - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assembleDirectDebug
@@ -111,7 +111,7 @@ assembleDebugDirect:
 assembleDebugBazaar:
   stage: build
   tags:
-    - ${DEVELOP_RUNNER_TAG}
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
     - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assembleBazaarDebug
@@ -128,7 +128,7 @@ assembleDebugBazaar:
 assembleDebugPlayStore:
   stage: build
   tags:
-    - ${DEVELOP_RUNNER_TAG}
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
     - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assemblePlaystoreDebug
@@ -145,7 +145,7 @@ assembleDebugPlayStore:
 assembleDebugMyket:
   stage: build
   tags:
-    - ${DEVELOP_RUNNER_TAG}
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   script:
     - export JAVA_HOME=/opt/java/openjdk
     - ./gradlew --no-daemon --offline --no-parallel --no-build-cache --stacktrace assembleMyketDebug
