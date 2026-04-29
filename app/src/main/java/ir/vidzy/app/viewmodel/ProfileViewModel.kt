@@ -236,12 +236,15 @@ constructor(
             ) {
                 is Result.Success -> {
                     getChildProfile()
-                    sendSwitchProfileSuccessEvent()
+                    sendSwitchProfileEvent(isSuccess = true)
                     userSwitched.value = true
                 }
 
                 is Result.Error -> {
-                    sendSwitchProfileFailedEvent(result.error.message ?: "")
+                    sendSwitchProfileEvent(
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: ""
+                    )
                     errorEvent.postValue(result.error.toEvent())
                 }
             }
@@ -342,12 +345,14 @@ constructor(
     }
 
     /** event */
-    private fun sendSwitchProfileSuccessEvent() {
-        sendEventUseCase(AppAnalyticsEvents.ProfileSwitch(AppAnalyticsEvents.SourceScreens.PROFILE))
-    }
-
-    private fun sendSwitchProfileFailedEvent(messageError: String) {
-        sendEventUseCase(AppAnalyticsEvents.SwitchProfileFailed(messageError))
+    private fun sendSwitchProfileEvent(isSuccess: Boolean, errorMessage: String = "") {
+        sendEventUseCase(
+            AppAnalyticsEvents.ProfileSwitch(
+                sourceScreen = SourceScreens.PROFILE,
+                isSuccess = isSuccess,
+                errorMessage = errorMessage
+            )
+        )
     }
 
     fun sendSubscriptionViewEvent() {
@@ -371,5 +376,9 @@ constructor(
                 contentType = contentType
             )
         )
+    }
+
+    fun onSelectChildClick() {
+        sendEventUseCase(AppAnalyticsEvents.SelectChild(SourceScreens.PROFILE))
     }
 }

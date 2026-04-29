@@ -64,8 +64,8 @@ import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @UnstableApi
 @AndroidEntryPoint
@@ -82,6 +82,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         private var emitted25 = false
         private var emitted50 = false
         private var emitted75 = false
+        private var emitted80 = false
 
         fun showVideo(context: Context, video: VideoUiModel) {
             val intent = Intent(context, PlayVideoActivity::class.java)
@@ -408,16 +409,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
     private fun addControllerListener() {
         videoPlayer!!.addListener(
             object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    /**
-                     * Playback state. One of {@link #STATE_IDLE}, {@link #STATE_BUFFERING},
-                     * {@link #STATE_READY} or {@link #STATE_ENDED}.
-                     */
-                    if (playbackState == STATE_ENDED) {
-                        viewModel.sendVideoCompleteEvent()
-                    }
-                    super.onPlaybackStateChanged(playbackState)
-                }
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) {
@@ -457,6 +448,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
                             viewModel.sendVideoPlayEvent(
                                 AppAnalyticsEvents.PlayVideoProgress.VIDEO_75_PERCENT
                             )
+                        }
+
+                        percent > 80 && !emitted80 -> {
+                            emitted80 = true
+                            viewModel.sendVideoCompleteEvent()
                         }
                     }
                 }

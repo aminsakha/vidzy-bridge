@@ -36,10 +36,10 @@ import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionViewModel
@@ -384,13 +384,13 @@ constructor(
                         when {
                             sendLikToParent -> {
                                 stopLoading()
-                                sendSubscriptionPurchaseSuccessEvent()
+                                sendSubscriptionPurchaseResultEvent(isSuccess = true)
                                 paymentIsSuccessful.value = true
                             }
 
                             isActivated -> {
                                 // it is a free plan, so activated
-                                sendSubscriptionPurchaseSuccessEvent()
+                                sendSubscriptionPurchaseResultEvent(isSuccess = true)
                                 paidByWallet = true
                                 paymentUrl.value =
                                     createRedirectUrl(
@@ -415,7 +415,10 @@ constructor(
                 is Result.Error -> {
                     stopLoading()
                     if (!isIranianMarket) {
-                        sendSubscriptionPurchaseFailEvent(response.error.message ?: "")
+                        sendSubscriptionPurchaseResultEvent(
+                            isSuccess = false,
+                            errorMessage = response.error.message ?: ""
+                        )
                         handleError(response.error)
                     }
                 }
@@ -578,17 +581,15 @@ constructor(
         )
     }
 
-    fun sendSubscriptionPurchaseSuccessEvent() {
+    fun sendSubscriptionPurchaseResultEvent(isSuccess: Boolean, errorMessage: String = "") {
         sendEventUseCase(
-            AppAnalyticsEvents.SubscriptionPurchaseSuccess(
+            AppAnalyticsEvents.SubscriptionPurchaseResult(
                 planName = selectedPlan?.name ?: "",
                 marketType = BuildConfig.FLAVOR.lowercase(),
+                isSuccess = isSuccess,
+                errorMessage = errorMessage
             )
         )
-    }
-
-    fun sendSubscriptionPurchaseFailEvent(errorMessage: String) {
-        sendEventUseCase(AppAnalyticsEvents.SubscriptionPurchaseFail(errorMessage = errorMessage))
     }
 
     override fun onCleared() {

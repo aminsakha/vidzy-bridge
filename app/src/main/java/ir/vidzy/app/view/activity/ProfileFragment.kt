@@ -361,6 +361,7 @@ class ProfileFragment : BaseFragment() {
                     LinearLayoutManager(activity, LinearLayoutManager.VERTICAL, false)
                 val dependentUsersAdapter =
                     SwitchChildrenAdapter(authorizedChildren.toMutableList()) { dependentUser ->
+                        viewModel.onSelectChildClick()
                         showSwitchAccountDialog(dependentUser.ssoId, dependentUser.name ?: "")
                     }
                 childrenListRecyclerview.adapter = dependentUsersAdapter
