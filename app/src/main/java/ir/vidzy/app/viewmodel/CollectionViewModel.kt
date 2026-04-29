@@ -24,9 +24,9 @@ import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.serial.GetAllSerialsUseCase
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class CollectionViewModel
@@ -152,13 +152,11 @@ constructor(
 
         when (searchType) {
             "keyboard" -> {
-                clickOnSearchBoxSerialsPage(keyword)
                 sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-                voiceSearchSerialsPageEvent(keyword)
                 sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
@@ -269,6 +267,14 @@ constructor(
         )
     }
 
+    fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle, sourceScreen = SourceScreens.SERIAL_LIST
+            )
+        )
+    }
+
     fun enterCollectionActivity() {
         eventManager.enterCollectionActivity()
     }
@@ -278,22 +284,6 @@ constructor(
             eventManager.collectionScreenEndList()
             canSendCollectionListEvent = false
         }
-    }
-
-    fun clickOnSerialSearchedSerialsEvent(name: String) {
-        eventManager.clickOnSerialSearchedSerialPageEvent(name)
-    }
-
-    fun clickOnSerialSerialsPageEvent(name: String) {
-        eventManager.clickOnSerialSerialsPageEvent(name)
-    }
-
-    fun clickOnSearchBoxSerialsPage(keyword: String) {
-        eventManager.clickOnSearchBoxSerialsPage(keyword)
-    }
-
-    fun voiceSearchSerialsPageEvent(keyword: String) {
-        eventManager.voiceSearchSerialsPage(keyword)
     }
 
     /** Rate */

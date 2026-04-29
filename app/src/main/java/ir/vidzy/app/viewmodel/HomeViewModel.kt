@@ -26,9 +26,9 @@ import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -181,13 +181,11 @@ constructor(
 
         when (searchType) {
             "keyboard" -> {
-                clickOnSearchBoxHomePage(keyword)
                 sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-                voiceSearchHomePage(keyword)
                 sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
@@ -298,20 +296,36 @@ constructor(
         )
     }
 
+    fun sendCategoryMoreClickEvent(categoryTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.CategoryMoreClick(categoryTitle)
+        )
+    }
+
+    fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle, sourceScreen = SourceScreens.HOME
+            )
+        )
+    }
+
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = SourceScreens.HOME
+            )
+        )
+    }
+
     fun sendClickOnVideo(title: String, type: ProductType) {
         eventManager.clickOnVideo(title, type)
     }
 
     fun sendClickOnFilmIconHomePage() {
         eventManager.clickOnFilmIconHomePage()
-    }
-
-    fun sendClickOnCollectionIconHomePage() {
-        eventManager.clickOnCollectionIconHomePage()
-    }
-
-    fun sendClickOnTagGroupHomePage(tag: String) {
-        eventManager.clickOnTagHomePage(tag)
     }
 
     fun clickOnSerialSearchedHomeEvent(name: String) {

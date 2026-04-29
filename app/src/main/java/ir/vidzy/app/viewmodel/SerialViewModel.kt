@@ -3,6 +3,9 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.EmptyStateCauseUiModel
@@ -11,10 +14,8 @@ import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.serial.GetSeasonsOfSerialWithEpisodesUseCase
 import ir.vidzy.domain.usecase.video.DislikeProductToggleActionUseCase
 import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
@@ -31,7 +32,7 @@ class SerialViewModel @Inject constructor(
     private val likeProductToggleActionUseCase: LikeProductToggleActionUseCase,
     private val dislikeProductToggleActionUseCase: DislikeProductToggleActionUseCase,
     private val getVideoUseCase: GetVideoUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     private var serialId: Long? = null
@@ -104,6 +105,7 @@ class SerialViewModel @Inject constructor(
             when (val result = getVideoUseCase(entityId)) {
                 is Result.Success -> {
                     serial.value = result.data.toPresentation()
+                    sendContentSeasonViewEvent(serial.value?.title ?: "")
                 }
 
                 is Result.Error -> {
@@ -117,22 +119,13 @@ class SerialViewModel @Inject constructor(
     /**
      * send firebase events
      */
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
+    private fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle, sourceScreen = SourceScreens.DEEPLINK
+            )
+        )
     }
-
-    private fun sendOpenCollectionEvent(title: String) {
-        eventManager.openCollectionEvent(title)
-    }
-
-    fun clickOnSeasonDetail(name: String) {
-        eventManager.clickOnSeasonDetail(name)
-    }
-
-    fun autoPlayTeaser(name: String) {
-        eventManager.autoPlayTeaser(name)
-    }
-
 
     /**
      * activity info

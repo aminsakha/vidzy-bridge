@@ -95,6 +95,7 @@ class FavouritesActivity : BaseActivity() {
         binding.favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
         binding.favouritesRecyclerView.setHasFixedSize(true)
         val adapter = FavouritesVideoAdapter(arrayListOf(), onItemClick = { video, i ->
+            viewModel.sendVideoDetailViewEvent(video.name, video.type.name.lowercase())
             SingleVideoActivity.showVideo(this, video = video.toPresentation())
         }, onRemoveClick = { video, i ->
             DialogManager.showUnFavDialog(this, video.thumbnail, onRemoveClick = {

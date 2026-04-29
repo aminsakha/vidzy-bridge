@@ -5,13 +5,19 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
-import java.util.ArrayList
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityGridVideoListBinding
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isLandscapeDevice
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
@@ -127,8 +133,10 @@ class GridVideoListActivity : BaseActivity() {
                 onClick = { video ->
                     when {
                         video.isVideo() -> {
-                            if (viewModel.isSeasonDataType())
-                                viewModel.clickOnEpisode(video.title)
+                            viewModel.sendVideoDetailViewEvent(
+                                video.title,
+                                video.type.name.lowercase()
+                            )
                             SingleVideoActivity.showVideo(this, video)
                         }
 
@@ -140,8 +148,10 @@ class GridVideoListActivity : BaseActivity() {
                             )
                         }
 
-
-                        video.isSerial() -> SerialActivity.showSerial(this, video.entityId)
+                        video.isSerial() -> {
+                            viewModel.sendContentSeasonViewEvent(video.title)
+                            SerialActivity.showSerial(this, video.entityId)
+                        }
                     }
                 })
         binding.videosList.addOnScrollListener(object :

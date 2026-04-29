@@ -23,6 +23,8 @@ sealed class AppAnalyticsEvents(
         PLAY_VIDEO("play_video_screen"),
         SERIAL_LIST("serial_list_screen"),
         FILM_LIST("film_list_screen"),
+        EPISODE_LIST("episode_list_screen"),
+        DEEPLINK("deeplink")
     }
 
     /** Login And Switch Account */
@@ -172,11 +174,11 @@ sealed class AppAnalyticsEvents(
                 ),
         )
 
-    data class CategoryMoreClick(val categoryName: String, val sourceScreen: SourceScreens) :
+    data class CategoryMoreClick(val categoryName: String) :
         AppAnalyticsEvents(
-            firebaseKey = "section_select",
+            firebaseKey = "category_select",
             adTraceKey = "laj111",
-            params = mapOf("section_name" to categoryName, "source_screen" to sourceScreen.raw),
+            params = mapOf("name" to categoryName),
         )
 
     data class ContentSeasonView(val contentTitle: String, val sourceScreen: SourceScreens) :
@@ -185,16 +187,15 @@ sealed class AppAnalyticsEvents(
             adTraceKey = "88e5wd",
             params =
                 mapOf(
-                    "content_title" to contentTitle,
-                    "content_type" to "serial",
-                    "source_screen" to sourceScreen.raw,
+                    "name" to contentTitle,
+                    "type" to "serial",
+                    "source" to sourceScreen.raw,
                 ),
         )
 
     data class VideoDetailView(
         val contentTitle: String,
         val contentType: String,
-        val pageName: String,
         val sourceScreen: SourceScreens,
     ) :
         AppAnalyticsEvents(
@@ -202,10 +203,9 @@ sealed class AppAnalyticsEvents(
             adTraceKey = "z2yj8x",
             params =
                 mapOf(
-                    "content_title" to contentTitle,
-                    "content_type" to contentType,
-                    "page_name" to pageName,
-                    "source_screen" to sourceScreen.raw,
+                    "name" to contentTitle,
+                    "type" to contentType,
+                    "source" to sourceScreen.raw,
                 ),
         )
 
@@ -213,6 +213,6 @@ sealed class AppAnalyticsEvents(
         AppAnalyticsEvents(
             firebaseKey = "navigation_click",
             adTraceKey = "f34wxs",
-            params = mapOf("navigation_item" to navItemName.raw),
+            params = mapOf("item" to navItemName.raw),
         )
 }

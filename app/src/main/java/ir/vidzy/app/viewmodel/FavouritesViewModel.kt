@@ -3,10 +3,11 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -19,7 +20,7 @@ import javax.inject.Inject
 class FavouritesViewModel @Inject constructor(
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val getFavoritesUseCase: GetFavoritesUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
 
@@ -78,6 +79,17 @@ class FavouritesViewModel @Inject constructor(
                 is Result.Error -> handleError(result.error)
             }
         }
+    }
+
+    /** event */
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.FAVORITE
+            )
+        )
     }
 
 }

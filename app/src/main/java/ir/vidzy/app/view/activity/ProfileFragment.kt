@@ -307,7 +307,12 @@ class ProfileFragment : BaseFragment() {
     /** show activities */
     private fun showSingleActivity(video: Video) {
         activity?.let {
-            SingleVideoActivity.showVideo(context = it, video = video.toPresentation())
+            val videoUiModel = video.toPresentation()
+            viewModel.sendVideoDetailViewEvent(
+                videoUiModel.title,
+                videoUiModel.type.name.lowercase()
+            )
+            SingleVideoActivity.showVideo(context = it, video = videoUiModel)
         }
     }
 

@@ -37,9 +37,9 @@ import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
 import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SingleVideoViewModel
@@ -176,9 +176,12 @@ constructor(
         viewModelScope.launch {
             when (val result = getVideoUseCase(videoId)) {
                 is Result.Success -> {
+                    val data = result.data.toPresentation()
                     needPremiumSubscriptionToWatch.value = result.data.videoHash.isNullOrEmpty()
                     favedStateSwitched.value = result.data.isFaved
-                    video.value = result.data.toPresentation()
+                    video.value = data
+
+                    sendVideoDetailViewEvent(data.title, data.type.name.lowercase())
                 }
 
                 is Result.Error -> {
@@ -602,6 +605,16 @@ constructor(
     /** send events */
     fun sendSubscriptionViewEvent() {
         sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.DETAIL))
+    }
+
+    private fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = SourceScreens.DEEPLINK
+            )
+        )
     }
 
     fun sendStartDownloadVideo() {

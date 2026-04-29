@@ -16,7 +16,6 @@ import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
@@ -26,10 +25,10 @@ import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.video.GetAllFilmsUseCase
 import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
-import java.util.Calendar
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.util.Calendar
+import javax.inject.Inject
 
 @HiltViewModel
 class FilmsViewModel
@@ -41,7 +40,6 @@ constructor(
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
-    private val eventManager: EventManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -175,13 +173,11 @@ constructor(
 
         when (searchType) {
             "keyboard" -> {
-                clickOnSearchBoxMovies(keyword)
                 sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-                voiceSearchMoviesPage(keyword)
                 sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
@@ -303,16 +299,14 @@ constructor(
         )
     }
 
-    fun clickOnSearchBoxMovies(name: String) {
-        eventManager.clickOnSearchBoxMoviesPage(name)
-    }
-
-    fun voiceSearchMoviesPage(name: String) {
-        eventManager.voiceSearchMoviesPage(name)
-    }
-
-    fun clickOnMovieMoviesPage(name: String) {
-        eventManager.clickOnMovieMoviesPage(name)
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.FILM_LIST
+            )
+        )
     }
 
     /** Rate */

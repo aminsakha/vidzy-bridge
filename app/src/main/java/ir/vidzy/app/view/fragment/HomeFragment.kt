@@ -208,7 +208,13 @@ class HomeFragment : BaseFragment() {
                                     }
                                 }
 
-                                context?.let { SingleVideoActivity.showVideo(it, video) }
+                                context?.let {
+                                    viewModel.sendVideoDetailViewEvent(
+                                        video.title,
+                                        video.type.name.lowercase()
+                                    )
+                                    SingleVideoActivity.showVideo(it, video)
+                                }
                             }
 
                             video.isSeason() -> {
@@ -227,23 +233,24 @@ class HomeFragment : BaseFragment() {
                                 } else {
                                     viewModel.clickOnSerialHomeEvent(video.title)
                                 }
-                                context?.let { SerialActivity.showSerial(it, serial = video) }
+                                context?.let {
+                                    viewModel.sendContentSeasonViewEvent(video.title)
+                                    SerialActivity.showSerial(it, serial = video)
+                                }
                             }
                         }
                     },
                     onMoreItemClick = {
                         if (!it.supportsShowMore()) return@HomeDataAdapter
-
+                        viewModel.sendCategoryMoreClickEvent(it.title)
                         when {
                             it.isFilmGroup() -> {
-                                viewModel.sendClickOnFilmIconHomePage()
                                 context?.let { context ->
                                     FilmsActivity.showMoviesActivity(context)
                                 }
                             }
 
                             it.isSerialGroup() -> {
-                                viewModel.sendClickOnCollectionIconHomePage()
                                 context?.let { context ->
                                     CollectionActivity.showCollectionActivity(context)
                                 }
@@ -252,7 +259,6 @@ class HomeFragment : BaseFragment() {
                             it.isOtherGroup() -> {
                                 val tags = it.showMoreTags()
                                 if (tags.isEmpty()) return@HomeDataAdapter
-                                viewModel.sendClickOnTagGroupHomePage(it.englishTagName)
                                 context?.let { context ->
                                     GridVideoListActivity.showTagDataActivity(context, tags)
                                 }
@@ -285,7 +291,13 @@ class HomeFragment : BaseFragment() {
                     onClick = { video ->
                         when {
                             video.isVideo() -> {
-                                context?.let { SingleVideoActivity.showVideo(it, video) }
+                                context?.let {
+                                    viewModel.sendVideoDetailViewEvent(
+                                        video.title,
+                                        video.type.name.lowercase()
+                                    )
+                                    SingleVideoActivity.showVideo(it, video)
+                                }
                             }
 
                             video.isSeason() -> {
@@ -299,6 +311,7 @@ class HomeFragment : BaseFragment() {
                             }
 
                             video.isSerial() -> {
+                                viewModel.sendContentSeasonViewEvent(video.title)
                                 context?.let { SerialActivity.showSerial(it, video) }
                             }
                         }

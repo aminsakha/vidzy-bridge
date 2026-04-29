@@ -127,7 +127,10 @@ class FilmsActivity : BaseActivity() {
             FilmsAdapter(
                 itemWidth,
                 mutableListOf(),
-                onClick = { film -> SingleVideoActivity.showVideo(this@FilmsActivity, film) },
+                onClick = { film ->
+                    viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
+                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                },
                 this@FilmsActivity,
             )
 
@@ -136,7 +139,7 @@ class FilmsActivity : BaseActivity() {
                 itemWidth,
                 mutableListOf(),
                 onClick = { film ->
-                    viewModel.clickOnMovieMoviesPage(film.title)
+                    viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
                     SingleVideoActivity.showVideo(this@FilmsActivity, film)
                 },
                 this@FilmsActivity,
