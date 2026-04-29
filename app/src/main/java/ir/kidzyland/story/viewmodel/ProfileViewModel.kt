@@ -28,7 +28,6 @@ import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.model.story.toStoryModel
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.AppLog
@@ -60,8 +59,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val downloadController: DownloadController,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     private val TAG = "ProfileViewModel"
@@ -310,7 +308,6 @@ constructor(
                             iconRes = R.drawable.ic_fav,
                         )
                     deleteFavoriteUseCase(story.id)
-                    sendRemoveFavoriteEvent(story.entityId, story.persianName)
                 }
 
                 is Result.Error -> {
@@ -367,7 +364,6 @@ constructor(
                     deleteAllFavoritesUseCase()
                     resetNightMode()
                     userLoggedOut.value = true
-                    sendLogOutEvent()
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -398,30 +394,6 @@ constructor(
 
     fun onSelectChildClick() {
         sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
-    }
-
-    fun clickOnSwitchAccountEvent() {
-        eventManager.clickOnSwitchAccount()
-    }
-
-    fun childSwitchedSuccessfulEvent() {
-        eventManager.childSwitchedSuccessful()
-    }
-
-    private fun sendLogOutEvent() {
-        eventManager.logOut()
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
-    }
-
-    private fun sendRemoveFavoriteEvent(entityId: Long, title: String?) {
-        eventManager.removeFavoriteStory(
-            entityId,
-            title,
-            EventManager.DetailsPlace.DETAILS_ACTIVITY,
-        )
     }
 
     private fun resetNightMode() {

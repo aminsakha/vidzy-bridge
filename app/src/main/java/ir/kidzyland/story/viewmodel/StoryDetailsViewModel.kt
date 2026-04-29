@@ -18,7 +18,6 @@ import ir.kidzyland.domain.usecases.story.GetStoryUsecase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toPresentation
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
@@ -37,11 +36,9 @@ constructor(
     private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val downloadController: DownloadController,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
-    var storyStation: EventManager.StoryStationType = EventManager.StoryStationType.NOT_SET
     var submitted: Boolean = false
     val story: MutableLiveData<StoryUiModel> = MutableLiveData()
     val isFav: MutableLiveData<Boolean> = MutableLiveData()
@@ -99,16 +96,7 @@ constructor(
                 story.value = storyModel
                 sendStoryDetailsViewedEvent()
                 checkStoryModelDownloadState()
-                sendNeededEvents()
             }
-        }
-    }
-
-    private fun sendNeededEvents() {
-        sendOpenStoryByStationEvent(getStoryModel()?.persianName ?: "", storyStation)
-
-        if (submitted) {
-            sendOpenSubmittedStoryEvent(getStoryModel()?.persianName ?: "")
         }
     }
 
@@ -136,7 +124,10 @@ constructor(
                             iconRes = R.drawable.ic_fav,
                         )
                     deleteFavoriteUseCase(postId = story.id)
-                    sendRemoveFavoriteEvent(story.persianName ?: story.englishName ?: "")
+                    sendRemoveFavoriteEvent(
+                        contentTitle = story.persianName ?: story.englishName ?: "",
+                        categoryName = story.category ?: ""
+                    )
                 }
 
                 is Result.Error -> handleError(result.error)
@@ -173,45 +164,14 @@ constructor(
         }
     }
 
-    /** send events */
-    fun sendClickOnShare() {
-        eventManager.clickOnShare(story.value?.persianName.toString(), story.value?.entityId!!)
-    }
-
-    fun sendGuestOpenLoginPageFromStoryEvent() {
-        eventManager.guestOpenLoginPageFromStoryEvent(storyId ?: 0, story.value?.persianName ?: "")
-    }
-
-    fun sendOpenStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
-        eventManager.openStoryByStationEvent(title, stationType)
-    }
-
-    fun sendOpenSubmittedStoryEvent(title: String) {
-        eventManager.openSubmittedStoryEvent(title)
-    }
-
-    fun sendPlayStoryByStationEvent(title: String, stationType: EventManager.StoryStationType) {
-        eventManager.playStoryByStationEvent(title, stationType)
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
-    }
-
     fun handleClickOnPlayStory() {
         if (isUserLoggedIn()) {
             val story = story.value ?: return
 
             story.submitted = submitted
-            sendPlayStoryByStationEvent(story.persianName.toString(), storyStation)
             storyIsReadyForPlaying.value = true
         } else {
-            sendGuestOpenLoginPageFromStoryEvent()
             notLoggedIn.value = true
-        }
-
-        if (submitted) {
-            sendOpenSubmittedStoryEvent(story.value?.persianName ?: "")
         }
     }
 
@@ -346,11 +306,11 @@ constructor(
         )
     }
 
-    private fun sendRemoveFavoriteEvent(contentTitle: String) {
+    private fun sendRemoveFavoriteEvent(contentTitle: String, categoryName: String) {
         sendEventUseCase(
             AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
-                sourceScreen = AppAnalyticsEvents.SourceScreens.DETAIL,
+                categoryName = categoryName
             )
         )
     }

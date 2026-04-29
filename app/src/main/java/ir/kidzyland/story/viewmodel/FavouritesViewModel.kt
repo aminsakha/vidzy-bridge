@@ -16,12 +16,11 @@ import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toPresentation
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel
@@ -30,8 +29,7 @@ constructor(
     private val getAllFavoritesUseCase: GetAllFavoritesUseCase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
     private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
@@ -65,7 +63,10 @@ constructor(
                             iconRes = R.drawable.ic_fav,
                         )
                     deleteFavoriteUseCase(story.id)
-                    sendRemoveFavoriteEvent(story.persianName ?: story.englishName ?: "")
+                    sendRemoveFavoriteEvent(
+                        contentTitle = story.persianName ?: story.englishName ?: "",
+                        categoryName = story.category ?: ""
+                    )
                     allStoriesPaging.value =
                         allStoriesPaging.value.filter { it.entityId != story.entityId }
                     unFavSuccess.value = story
@@ -76,16 +77,12 @@ constructor(
         }
     }
 
-    private fun sendRemoveFavoriteEvent(contentTitle: String) {
+    private fun sendRemoveFavoriteEvent(contentTitle: String, categoryName: String) {
         sendEventUseCase(
             AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
-                sourceScreen = AppAnalyticsEvents.SourceScreens.FAVORITE,
+                categoryName = categoryName
             )
         )
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
     }
 }

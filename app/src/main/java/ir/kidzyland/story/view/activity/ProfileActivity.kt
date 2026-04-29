@@ -25,7 +25,6 @@ import ir.kidzyland.story.databinding.ActivityProfileBinding
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.getProgressPercent
 import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
@@ -149,7 +148,6 @@ class ProfileActivity : BaseActivity() {
 
             listOf(moreChildrenIcon, moreChildrenTextView).forEach { item ->
                 item.setStoryClickListener {
-                    viewModel.clickOnSwitchAccountEvent()
                     handleMoreChildrenViewState()
                 }
             }
@@ -376,9 +374,6 @@ class ProfileActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
         viewModel.refreshDownloadedStories()
     }
@@ -529,8 +524,7 @@ class ProfileActivity : BaseActivity() {
                         onClick = { story ->
                             StoryDetailsActivity.showStory(
                                 this@ProfileActivity,
-                                story.entityId,
-                                EventManager.StoryStationType.FROM_FAV_ACTIVITY,
+                                story.entityId
                             )
                         },
                         totalSlots = rowItemCount,
@@ -687,9 +681,7 @@ class ProfileActivity : BaseActivity() {
                                     StoryDetailsActivity.showStory(
                                         this@ProfileActivity,
                                         story,
-                                        storyStationType =
-                                            EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
-                                        submitted = story.submitted,
+                                        submitted = story.submitted
                                     )
                                 },
                                 onDeleteClicked = { story -> showDeleteConfirmationDialog(story) },

@@ -19,7 +19,6 @@ import ir.kidzyland.domain.usecases.download.DownloadUseCase
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.notification.NotificationManager
-import ir.kidzyland.story.util.EventManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -53,8 +52,7 @@ constructor(
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadUseCase,
     private val notificationManager: NotificationManager,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : DownloadController, DownloadManager.Listener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -69,8 +67,7 @@ constructor(
     private val notificationHelper =
         DownloadNotificationHelper(
             context = context,
-            notificationManager = notificationManager,
-            eventManager = eventManager,
+            notificationManager = notificationManager
         )
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())

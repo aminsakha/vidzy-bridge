@@ -32,9 +32,7 @@ import ir.kidzyland.story.model.UpdateInfoUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.model.toPresentation
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.getCurrentTime
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.launchIn
@@ -58,8 +56,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -86,10 +83,8 @@ constructor(
 
     init {
         updateProfile()
-        sendOpenHomePageScreenTimeEvent(getCurrentTime())
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
-        eventManager.sendFromEnterToFirstPlaySession()
         notLoggedIn.value = !isUserLoggedIn()
     }
 
@@ -147,7 +142,6 @@ constructor(
             }
 
         homeDataEmptyStateCause.postValue(cause)
-        sendOpenHomePageErrorEvent()
     }
 
     fun loadHomeData() {
@@ -229,7 +223,6 @@ constructor(
 
     /** toggle music mute-unMute */
     fun toggleMainIntro() {
-        clickOnMuteUnMuteButtonEvent(isMute.value)
         isMute.value?.let { updateMusicSetting(!it) }
     }
 
@@ -276,34 +269,12 @@ constructor(
         }
     }
 
-    /** send events */
-    private fun sendOpenHomePageErrorEvent() {
-        eventManager.openHomePageErrorEvent()
-    }
-
-    private fun sendOpenHomePageScreenTimeEvent(screenTime: String) {
-        eventManager.openHomePageScreenTimeEvent(screenTime)
-    }
-
-    fun sendSearchFromHomePageEvent() {
-        eventManager.searchFromHomePage()
-    }
-
-    private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
-        val muteState = if (isMute == true) "unMute" else "mute"
-        eventManager.clickOnMuteUnMuteButtonEvent(muteState)
-    }
-
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
         setMusicMuteUseCasaUseCase(mute)
     }
 
     fun isMusicMute(): Boolean = isMusicMuteUseCase()
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
-    }
 
     fun sendSelectCategoryEvent(categoryName: String) {
         sendEventUseCase(
@@ -325,10 +296,6 @@ constructor(
 
     fun sendNavigationItemClickedEvent(navItemName: AppAnalyticsEvents.NavigationItem) {
         sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
-    }
-
-    fun sendUserChangedNightModeEvent(mode: String) {
-        eventManager.userChangedNightMode(mode)
     }
 
     fun makeTagTreeModelFromUri(uri: String): CategoryUiModel? {

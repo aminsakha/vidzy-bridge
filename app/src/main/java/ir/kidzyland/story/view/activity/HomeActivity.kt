@@ -29,7 +29,6 @@ import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.AppLog
@@ -152,9 +151,7 @@ class HomeActivity : BaseActivity() {
                         try {
                             StoryDetailsActivity.showStory(
                                 this,
-                                productId.toLong(),
-                                storyStationType =
-                                    EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK,
+                                productId.toLong()
                             )
                         } catch (e: NumberFormatException) {}
                     }
@@ -199,7 +196,6 @@ class HomeActivity : BaseActivity() {
         viewModel.isMute.value = viewModel.isMusicMute()
         viewModel.getProfile()
         viewModel.loadHomeData()
-        viewModel.sendScreenViewEvent(activityName())
         viewModel.updateNightMode()
     }
 

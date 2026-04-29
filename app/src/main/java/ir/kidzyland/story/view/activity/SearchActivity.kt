@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivitySearchBinding
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.view.adapter.SearchStoryAdapter
 import ir.kidzyland.story.view.utils.extension.changeState
 import ir.kidzyland.story.view.utils.extension.gone
@@ -112,7 +111,6 @@ class SearchActivity : BaseActivity() {
             when (viewModel.searchButtonMode.value) {
                 SearchViewModel.SearchButtonMode.VOICE_READY -> {
                     askSpeechInput()
-                    viewModel.sendClickOnVoiceSearchEvent()
                 }
 
                 SearchViewModel.SearchButtonMode.SEARCH_READY -> {
@@ -139,8 +137,7 @@ class SearchActivity : BaseActivity() {
                         onClick = { story ->
                             StoryDetailsActivity.showStory(
                                 context = this@SearchActivity,
-                                entityId = story.entityId,
-                                storyStationType = getActivityStationType(),
+                                entityId = story.entityId
                             )
                         },
                     )
@@ -151,11 +148,7 @@ class SearchActivity : BaseActivity() {
 
                                 is LoadState.NotLoading -> {}
 
-                                is LoadState.Error -> {
-                                    viewModel.sendSearchStoryErrorEvent(
-                                        refreshState.error.toString()
-                                    )
-                                }
+                                is LoadState.Error -> {}
                             }
                         }
 
@@ -177,11 +170,6 @@ class SearchActivity : BaseActivity() {
                 viewModel.allStoriesPaging.collectLatest { data -> adapter.submitData(data) }
             }
         }
-
-    private fun getActivityStationType() =
-        if (viewModel.isSuggestedStories())
-            EventManager.StoryStationType.FROM_SEARCH_ACTIVITY_SUGGESTED_LIST
-        else EventManager.StoryStationType.FROM_SEARCH_ACTIVITY
 
     private fun searchForTheWord() {
         binding.edtSearchFor.text.toString().let { word ->
@@ -213,7 +201,6 @@ class SearchActivity : BaseActivity() {
 
         viewModel.isSuggestedStories.observe(this) {
             if (it) {
-                viewModel.sendSearchStoryResultByZeroValueEvent()
                 showNoDataView()
             } else hideNoData()
         }
@@ -237,8 +224,6 @@ class SearchActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 

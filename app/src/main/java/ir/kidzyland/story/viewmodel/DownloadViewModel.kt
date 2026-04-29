@@ -11,7 +11,6 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.view.utils.AppLog
 import kotlinx.coroutines.launch
@@ -22,8 +21,7 @@ class DownloadViewModel
 @Inject
 constructor(
     private val downloadController: DownloadController,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     val downloadStories: MutableLiveData<MutableList<StoryUiModel>> = MutableLiveData()
@@ -56,10 +54,6 @@ constructor(
 
     fun resumeDownload(storyModel: StoryUiModel) {
         downloadController.resumeDownload(storyModel.entityId)
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
     }
 
     private fun observeDownloads() {

@@ -13,20 +13,18 @@ import ir.kidzyland.domain.usecases.story.GetSearchedStoriesUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.SearchedStoryStateModel
 import ir.kidzyland.story.model.story.toPresentation
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel
 @Inject
 constructor(
     private val getSearchedStoriesUseCase: GetSearchedStoriesUseCase,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<SearchedStoryStateModel>>(PagingData.empty())
@@ -45,7 +43,6 @@ constructor(
 
     init {
         searchButtonMode.value = SearchButtonMode.VOICE_READY
-        sendOpenSearchPage()
     }
 
     fun searchTheWord(keyword: String) {
@@ -61,7 +58,6 @@ constructor(
 
         searchKeyword = keyword
         isSuggestedStories.value = false
-        sendSearchStoryEvent(keyword)
         searchForStories()
     }
 
@@ -81,7 +77,6 @@ constructor(
                                 if (!isStoryTypeDetermined) {
                                     isStoryTypeDetermined = true
                                     isSuggestedStories.value = !item.first
-                                    if (item.first) sendSearchStoryResultEvent()
                                 }
                                 item.toPresentation()
                             }
@@ -109,40 +104,5 @@ constructor(
                 searchQuery = searchQuery,
             )
         )
-    }
-
-    private fun sendSearchStoryEvent(searchWord: String) {
-        eventManager.searchStoryEvent(searchWord, searchButtonMode.value?.name ?: "text")
-    }
-
-    fun sendSearchStoryErrorEvent(error: String) {
-        eventManager.searchStoryErrorEvent(
-            searchKeyword,
-            error,
-            searchButtonMode.value?.name ?: "text",
-        )
-    }
-
-    private fun sendSearchStoryResultEvent() {
-        eventManager.searchStoryResultEvent(searchKeyword, searchButtonMode.value?.name ?: "text")
-    }
-
-    fun sendSearchStoryResultByZeroValueEvent() {
-        eventManager.searchStoryResultByZeroValueEvent(
-            searchKeyword,
-            searchButtonMode.value?.name ?: "text",
-        )
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
-    }
-
-    private fun sendOpenSearchPage() {
-        eventManager.openSearchPage()
-    }
-
-    fun sendClickOnVoiceSearchEvent() {
-        eventManager.clickOnVoiceSearch()
     }
 }
