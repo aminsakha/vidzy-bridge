@@ -58,7 +58,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
+            onExitClick = {},
         )
 
         binding.btnAbout.setVidzyClickListener { viewModel.showAboutUs() }

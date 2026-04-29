@@ -110,10 +110,7 @@ class FilmsActivity : BaseActivity() {
 
         binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
-        )
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         val rowCount = if (isLandscapeDevice()) 4 else 2
         val filmLayoutManager = RtlGridLayoutManager(this, rowCount)

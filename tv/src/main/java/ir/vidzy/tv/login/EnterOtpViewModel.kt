@@ -4,7 +4,6 @@ import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
@@ -23,8 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class EnterOtpViewModel @Inject constructor(
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
-    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
-    private val eventManager: EventManager
+    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase
 ) : BaseViewModel<EnterOtpViewModel.State, EnterOtpViewModel.Event>(State()) {
 
     companion object {
@@ -138,7 +136,6 @@ class EnterOtpViewModel @Inject constructor(
                 setState { copy(confirmOtpState = it) }
                 it.onData {
                     sendEvent(Event.NavigateToSelectChildScreen)
-                    sendSuccessOtpEvent()
                 }
                 it.onError { e ->
                     sendEvent(
@@ -168,7 +165,6 @@ class EnterOtpViewModel @Inject constructor(
                 setState { copy(requestOtpState = it) }
                 it.onData {
                     setState { copy(requestOtpState = UiState.Data(it)) }
-                    sendOtpCodeEvent()
                     resetAndStartTimer()
                 }
                 it.onError { e ->
@@ -220,18 +216,6 @@ class EnterOtpViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-
-    /**
-     *  send events methods
-     */
-    private fun sendSuccessOtpEvent() {
-        eventManager.sendSuccessOtp()
-    }
-
-    private fun sendOtpCodeEvent() {
-        eventManager.sendOtpCode()
     }
 
 }

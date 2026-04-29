@@ -5,11 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
-import ir.kidzyland.core.ui.events.AppAnalyticsEvents
-import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
-import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
 import ir.vidzy.domain.base.Result
@@ -64,9 +60,7 @@ constructor(
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-    private val readMusicStateUseCase: ReadMusicStateUseCase,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
 
     data class State(
@@ -99,7 +93,6 @@ constructor(
     }
 
     fun onLaunch() {
-        enterProfilePage()
         getChildProfile()
         getFirebaseToken()
         updateActiveSubscriptionStatus()
@@ -245,11 +238,9 @@ constructor(
                 it.onData {
                     getChildProfile()
                     setState { copy(userSwitched = true, showSelectChild = false) }
-                    sendSwitchProfileEvent(isSuccess = true)
                     getAuthorizedChildren()
                 }
                 it.onError { e ->
-                    sendSwitchProfileEvent(isSuccess = false, errorMessage = e.error.message ?: "")
                     handleError(e.error)
                 }
             },
@@ -340,21 +331,6 @@ constructor(
         decreasedRemainingTimeSeconds?.let {
             calculateSubscriptionTimer(decreasedRemainingTimeSeconds)
         }
-    }
-
-    /** event */
-    private fun sendSwitchProfileEvent(isSuccess: Boolean, errorMessage: String = "") {
-        sendEventUseCase(
-            AppAnalyticsEvents.ProfileSwitch(
-                sourceScreen = SourceScreens.PROFILE,
-                isSuccess = isSuccess,
-                errorMessage = errorMessage
-            )
-        )
-    }
-
-    fun enterProfilePage() {
-        eventManager.enterProfilePage()
     }
 
     private fun handleError(error: Error) {

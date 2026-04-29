@@ -229,10 +229,7 @@ class MainActivity : BaseActivity() {
         homeIconViewList.add(3, binding.btnShowChallenge)
         homeIconBackgroundViewList.add(3, binding.challengeSelectedBackground)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
-        )
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         // downloads
         listOf(binding.btnShowDownloads, binding.btnShowDownloadsTextView).forEach { view ->
@@ -400,7 +397,6 @@ class MainActivity : BaseActivity() {
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
-            viewModel.showPromotionBannerEvent()
             if (!isLandscapeDevice() && shouldShowPromotionDialog(promotionModel))
                 showPromotionDialog(promotionModel)
         }
@@ -421,14 +417,12 @@ class MainActivity : BaseActivity() {
             updateModel.description,
             updateModel.newFeatures,
             onPositive = {
-                viewModel.sendClickOnYesUpdateDialog()
                 openAppPageInMarket(
                     directLink = updateModel.link,
                     podBoxLink = updateModel.podBoxLink,
                 )
             },
             onDismiss = {
-                viewModel.sendClickOnNoUpdateDialog()
                 if (updateModel.isForceUpdate) finish()
             },
         )
@@ -441,13 +435,12 @@ class MainActivity : BaseActivity() {
                 promotionUiModel,
                 onOpenLink = { link ->
                     clickOnPromotionAction(link)
-                    viewModel.sendBannerClickedEvent()
                 },
                 onDismiss = {
                     // do nothing
                     viewModel.resumeBackgroundMusicState()
                 },
-                onEndPromotionBanner = { viewModel.endPromotionVideoBannerEvent() },
+                onEndPromotionBanner = {},
             )
         }
     }

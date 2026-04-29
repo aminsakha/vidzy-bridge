@@ -9,7 +9,6 @@ import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
@@ -47,8 +46,7 @@ class VideoPlayerViewModel @Inject constructor(
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
-    private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
-    private val eventManager: EventManager,
+    private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
 
     data class State(
@@ -310,10 +308,7 @@ class VideoPlayerViewModel @Inject constructor(
                                 hlsStream = data
                             )
                         }
-
-                        sendPlayVideoEvent(getVideoTitle())
                     }
-
                 }
                 it.onError { e ->
                     setState {
@@ -359,7 +354,6 @@ class VideoPlayerViewModel @Inject constructor(
                                     )
                                 )
                             )
-                            eventManager.videoErrorEvent()
                         }
                     }
                 }
@@ -429,7 +423,6 @@ class VideoPlayerViewModel @Inject constructor(
             secondsLeft?.let {
                 saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L)
             }
-            sendIsBoughtSubscription()
             if (currentState.video != null) {
                 setVideo(getVideo())
             } else {
@@ -445,7 +438,6 @@ class VideoPlayerViewModel @Inject constructor(
                 )
             )
         } else {
-            sendPaymentIsNotSuccessful()
             sendEvent(
                 Event.Toast(
                     KidzyToastModel(
@@ -465,9 +457,6 @@ class VideoPlayerViewModel @Inject constructor(
     fun getNextVideo() {
         if (currentState.isAdVideo) {
             if (currentState.hlsStream != null) {
-                currentState.hlsStream?.advertisement?.videoHash?.let {
-                    sendEndAdsEvent(it)
-                }
                 viewModelScope.launch {
 //                            delay(1500)
                     setState { copy(isAdVideo = false) }
@@ -482,7 +471,6 @@ class VideoPlayerViewModel @Inject constructor(
             }
         } else {
             // play next video
-            sendEndVideoEvent()
             getNextVideoData(getVideo().entityId)
         }
     }
@@ -530,62 +518,6 @@ class VideoPlayerViewModel @Inject constructor(
         sendFinalWatchTime()
         clearWatchTimeStatsListener()
         skippTimer?.cancel()
-    }
-
-
-    /**
-     * send events
-     */
-
-    private fun sendPlayVideoEvent(title: String) {
-        eventManager.playVideoEvent(title)
-        viewModelScope.launch {
-            createPlayEventUseCase(getVideo().entityId, getVideo().postId)
-        }
-    }
-
-    fun sendEndVideoEvent() {
-        eventManager.videoEndEvent()
-    }
-
-    fun sendEndAdsEvent(videoHash: String) {
-        eventManager.endAdsSinglePage(videoHash)
-    }
-
-    private fun sendIsBoughtSubscription() {
-        eventManager.sendIsBoughtSubscription()
-    }
-
-    private fun sendPaymentIsNotSuccessful() {
-        eventManager.paymentIsNotSuccessful()
-    }
-
-    fun sendClickOnSkippIcon(videoHash: String) {
-        eventManager.clickOnSkippAdsSinglePage(videoHash)
-    }
-
-    fun sendClickOnAdsLink(link: String) {
-        eventManager.clickOnAdsLinkSinglePage(link)
-    }
-
-    fun sendClickOnYesPremiumTimeDialog() {
-        eventManager.clickOnYesPremiumTimeDialog()
-    }
-
-    fun sendClickOnNoPremiumTimeDialog() {
-        eventManager.clickOnNoPremiumTimeDialog()
-    }
-
-    fun send25PercentIsWatched(title: String) {
-        eventManager.percent25IsWatched(title)
-    }
-
-    fun send50PercentIsWatched(title: String) {
-        eventManager.percent50IsWatched(title)
-    }
-
-    fun send75PercentIsWatched(title: String) {
-        eventManager.percent75IsWatched(title)
     }
 
 }

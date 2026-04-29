@@ -150,8 +150,6 @@ class HomeFragment : BaseFragment() {
                         super.onScrolled(recyclerView, dx, dy)
 
                         if (!recyclerView.canScrollVertically(1) && dy > 0) {
-                            // send event to firebase
-                            viewModel.sendHomeScreenEndListEvent()
                             if (viewModel.isSearchedState()) {
                                 viewModel.loadMoreSearchedVideos()
                             }
@@ -198,16 +196,6 @@ class HomeFragment : BaseFragment() {
                     onVideoClick = { video ->
                         when {
                             video.isVideo() -> {
-                                viewModel.sendClickOnVideo(video.title, video.type)
-
-                                if (video.isFilm()) {
-                                    if (viewModel.isSearchedState()) {
-                                        viewModel.clickOnMovieSearchedHomeEvent(video.title)
-                                    } else {
-                                        viewModel.clickOnMovieHomeEvent(video.title)
-                                    }
-                                }
-
                                 context?.let {
                                     viewModel.sendVideoDetailViewEvent(
                                         video.title,
@@ -228,11 +216,6 @@ class HomeFragment : BaseFragment() {
                             }
 
                             video.isSerial() -> {
-                                if (viewModel.isSearchedState()) {
-                                    viewModel.clickOnSerialSearchedHomeEvent(video.title)
-                                } else {
-                                    viewModel.clickOnSerialHomeEvent(video.title)
-                                }
                                 context?.let {
                                     viewModel.sendContentSeasonViewEvent(video.title)
                                     SerialActivity.showSerial(it, serial = video)
@@ -385,12 +368,10 @@ class HomeFragment : BaseFragment() {
             }
 
             moviesHolder.setVidzyClickListener {
-                viewModel.sendClickOnFilmIconHomePage()
                 context?.let { FilmsActivity.showMoviesActivity(it) }
             }
 
             serialsHolder?.setVidzyClickListener {
-                viewModel.sendClickOnFilmIconHomePage()
                 context?.let { CollectionActivity.showCollectionActivity(it) }
             }
 

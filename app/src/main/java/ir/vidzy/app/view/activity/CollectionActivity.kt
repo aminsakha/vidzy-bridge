@@ -97,13 +97,8 @@ class CollectionActivity : BaseActivity() {
         binding.searchBox.searchVideoEditText.hint =
             getString(R.string.collection_page_edit_text_hint)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
-        viewModel.enterCollectionActivity()
         val rowCount = if (isLandscapeDevice()) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.collectionList.layoutManager = layoutManager

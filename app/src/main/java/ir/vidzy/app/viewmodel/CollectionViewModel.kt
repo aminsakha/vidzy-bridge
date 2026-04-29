@@ -15,7 +15,6 @@ import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
@@ -34,11 +33,10 @@ class CollectionViewModel
 constructor(
     private val getAllSerialsUseCase: GetAllSerialsUseCase,
     private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
-    private val eventManager: EventManager,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
     val serialsUpdated: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -275,13 +273,8 @@ constructor(
         )
     }
 
-    fun enterCollectionActivity() {
-        eventManager.enterCollectionActivity()
-    }
-
     fun sendCollectionScreenEndListEvent() {
         if (canSendCollectionListEvent) {
-            eventManager.collectionScreenEndList()
             canSendCollectionListEvent = false
         }
     }

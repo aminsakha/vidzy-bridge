@@ -9,7 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
@@ -53,7 +52,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
     private val resetVoucherPrefUseCase: ResetVoucherPrefUseCase,
     private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
     private val buySubscription: BuySubscription,
-    private val eventManager: EventManager,
     private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase
 ) : BaseViewModel<SubscriptionPlansListViewModel.State, SubscriptionPlansListViewModel.Event>(State()) {
 
@@ -129,7 +127,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
         activityResultRegistry: ActivityResultRegistry?
     ) {
         currentState.selectedPlan?.let {
-            sendSelectSubscriptionToBuy()
         } ?: kotlin.run {
             sendEvent(
                 Event.Toast(
@@ -218,7 +215,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
     }
 
     fun checkVoucher() {
-        sendClickOnVoucherButton()
         if (TextUtils.isEmpty(currentState.voucher)) {
             sendEvent(
                 Event.Toast(
@@ -238,7 +234,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
                 setState { copy(checkVoucherState = it) }
                 it.onData { data ->
                     if (data.active) {
-                        sendCheckVoucherSuccessful()
                         calculatePricesAfterVoucher(
                             data.ignoreSubscriptionPlans,
                             data.discountPercentage.toFloat(),
@@ -264,7 +259,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
                     }
                 }
                 it.onError { e ->
-                    sendCheckVoucherFailed()
                     when (e.error) {
                         is Error.NotFound -> sendEvent(
                             Event.Toast(
@@ -388,7 +382,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
         voucher: String? = ""
     ) {
         paidByWallet = false
-        sendClickOnBuySubscriptionButton()
         val voucherCode = voucher ?: ""
         loadResult(
             state = currentState.activeSubscriptionRequestState,
@@ -420,7 +413,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
                 }
                 it.onError { e ->
                     if (!isIranianMarket) {
-                        sendFailedPayments()
                     }
                     handleError(e.error)
                 }
@@ -470,10 +462,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
                 it.onData { data ->
                     setMarketModelToNull()
                     if (data) {
-                        sendBuyingSubscriptionIsSuccessful(
-                            currentState.selectedPlan?.name,
-                            BuildConfig.FLAVOR
-                        )
                         buySubscription.consumeProduct(
                             context = context,
                             purchaseToken
@@ -484,10 +472,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
                     }
                 }
                 it.onError {
-                    sendBuyingSubscriptionIsNotSuccessful(
-                        currentState.selectedPlan?.name,
-                        BuildConfig.FLAVOR
-                    )
                     setMarketModelToNull()
                     buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
                     Logger.d("bazaar validation api is not successful  !")
@@ -596,54 +580,6 @@ class SubscriptionPlansListViewModel @Inject constructor(
                     )
                 )
             )
-    }
-
-    /**
-     * Events
-     */
-
-    private fun sendSelectSubscriptionToBuy() {
-        eventManager.selectSubscriptionToBuy()
-    }
-
-    private fun sendFailedPayments() {
-        eventManager.failedPayments()
-    }
-
-    private fun sendSuccessfulPayments() {
-        eventManager.successfulPayments()
-    }
-
-    private fun sendClickOnBuySubscriptionButton() {
-        eventManager.clickOnBuySubscriptionButton()
-    }
-
-    fun sendClickOnSeeSubscriptionsList() {
-        eventManager.clickOnSeeSubscriptionsList()
-    }
-
-    fun sendClickOnSubscriptionPlan(name: String) {
-        eventManager.clickOnSubscriptionPlan(name)
-    }
-
-    private fun sendClickOnVoucherButton() {
-        eventManager.clickOnVoucherButton()
-    }
-
-    private fun sendCheckVoucherSuccessful() {
-        eventManager.checkVoucherSuccessful()
-    }
-
-    private fun sendCheckVoucherFailed() {
-        eventManager.checkVoucherFailed()
-    }
-
-    private fun sendBuyingSubscriptionIsSuccessful(name: String?, flavor: String) {
-        eventManager.buyingSubscriptionIsSuccessful(name, flavor)
-    }
-
-    private fun sendBuyingSubscriptionIsNotSuccessful(name: String?, flavor: String) {
-        eventManager.buyingSubscriptionIsNotSuccessful(name, flavor)
     }
 
     override fun onCleared() {

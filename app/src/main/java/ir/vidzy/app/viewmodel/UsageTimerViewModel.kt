@@ -4,7 +4,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.usecase.setting.CalculateUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetWholeUsageTimeUseCase
@@ -21,7 +20,6 @@ class UsageTimerViewModel @Inject constructor(
     private val isPermittedToUseAppUseCase: IsPermittedToUseAppUseCase,
     private val calculateUsedUsageTimeUseCase: CalculateUsedUsageTimeUseCase,
     private val getWholeUsageTimeUseCase: GetWholeUsageTimeUseCase,
-    private val eventManager: EventManager
 ) :
     ViewModel() {
 
@@ -48,21 +46,11 @@ class UsageTimerViewModel @Inject constructor(
      */
     fun checkAppUsagePermission() {
         usageTimerIsFinished.value = !isPermittedToUseAppUseCase()
-        if (usageTimerIsFinished.value == true)
-            showFinishTimerDialog()
     }
 
 
     fun calculateUsedUsageTime(usageTime: Long) =
         calculateUsedUsageTimeUseCase(usageTime)
-
-    private fun showFinishTimerDialog() {
-        eventManager.showFinishTimerDialog()
-    }
-
-    fun clickOnExitTimerDialog() {
-        eventManager.clickOnExitTimerDialog()
-    }
 
     fun checkAppUsageTimer() {
         if (usageTimerJob == null || usageTimerJob != null && !usageTimerJob!!.isActive)

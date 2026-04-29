@@ -17,7 +17,6 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.notification.NotificationManager
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
@@ -52,7 +51,6 @@ class Media3DownloadController @Inject constructor(
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadRequestUseCase,
     private val notificationManager: NotificationManager,
-    private val eventManager: EventManager,
     private val sendEventUseCase: ISendEventUseCase
 ) : DownloadController, DownloadManager.Listener {
 
@@ -67,8 +65,7 @@ class Media3DownloadController @Inject constructor(
     private var progressPollingJob: Job? = null
     private val notificationHelper = DownloadNotificationHelper(
         context = context,
-        notificationManager = notificationManager,
-        eventManager = eventManager
+        notificationManager = notificationManager
     )
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())

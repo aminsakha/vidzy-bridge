@@ -22,7 +22,6 @@ import ir.vidzy.app.util.downloader.getEntityId
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
@@ -58,7 +57,6 @@ constructor(
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
     private val downloadController: DownloadController,
-    private val eventManager: EventManager,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -169,7 +167,6 @@ constructor(
         relativeVideos.value?.clear()
 
         getRelativeVideosAndUserActivity()
-        enterSinglePage(videoUiModel.title)
     }
 
     fun getVideoData(videoId: Long) {
@@ -276,7 +273,6 @@ constructor(
                                 Error.NotLoggedIn -> notLoggedIn.value = true
 
                                 else -> {
-                                    eventManager.videoErrorEvent()
                                     needTryAgainToWatch.value = true
                                 }
                             }
@@ -292,8 +288,6 @@ constructor(
             userCanWatch()
             return
         }
-
-        sendClickOnPlayButtonEvent()
 
         val video = videoUiModel ?: return
 
@@ -318,13 +312,11 @@ constructor(
                 paidByWallet.toBoolean()
         ) {
             secondsLeft?.let { saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L) }
-            sendIsBoughtSubscription()
             videoUiModel?.let { setVideo(it) }
                 ?: run { entityId?.let { entityId -> getVideoData(entityId.toLong()) } }
 
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_activated)
         } else {
-            sendPaymentIsNotSuccessful()
             messageEvent.value = MessageEvent(textRes = R.string.subscription_plan_canceled)
         }
     }
@@ -629,38 +621,6 @@ constructor(
                 contentType = contentType
             )
         )
-    }
-
-    fun sendClickOnShare() {
-        eventManager.clickOnShare(getVideoTitle() ?: "")
-    }
-
-    private fun sendIsBoughtSubscription() {
-        eventManager.sendIsBoughtSubscription()
-    }
-
-    private fun sendPaymentIsNotSuccessful() {
-        eventManager.paymentIsNotSuccessful()
-    }
-
-    fun sendClickOnDownloadIcon() {
-        eventManager.clickOnDownloadIconSinglePage(videoUiModel?.title ?: "")
-    }
-
-    fun sendClickOnNoPremiumDownloadDialog() {
-        eventManager.clickOnNoPremiumDownloadDialog()
-    }
-
-    fun sendClickOnRelatedVideo() {
-        eventManager.clickOnRelatedVideo()
-    }
-
-    fun sendClickOnPlayButtonEvent() {
-        eventManager.clickOnPlayButtonEvent(videoUiModel?.title ?: "")
-    }
-
-    fun enterSinglePage(name: String?) {
-        eventManager.enterSinglePage(name)
     }
 
     /** update subscription status each time main opens */

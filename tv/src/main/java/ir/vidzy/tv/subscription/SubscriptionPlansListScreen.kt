@@ -93,8 +93,6 @@ fun SubscriptionPlansListScreen() {
         onItemClick = { plan ->
             viewModel.apply {
                 setSelectedPlan(plan)
-                sendClickOnSubscriptionPlan(plan.name)
-
                 payThePrice(
                     false,
                     "",

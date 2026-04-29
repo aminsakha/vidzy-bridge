@@ -21,7 +21,6 @@ import ir.vidzy.app.model.toPromotionModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
@@ -37,13 +36,13 @@ import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUse
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -59,10 +58,9 @@ constructor(
     private val setZypodSubscriptionDialogSkippedUseCase: SetZypodSubscriptionDialogSkippedUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-    private val eventManager: EventManager,
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -220,10 +218,8 @@ constructor(
                 paidByWallet.toBoolean()
         ) {
             secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
-            sendIsBoughtSubscription()
             isPaymentSuccess.value = true
         } else {
-            sendPaymentIsNotSuccessful()
             isPaymentFailed.value = true
         }
     }
@@ -290,18 +286,6 @@ constructor(
         }
     }
 
-    fun sendBannerClickedEvent() {
-        eventManager.clickOnBannerEvent()
-    }
-
-    fun showPromotionBannerEvent() {
-        eventManager.showPromotionBannerEvent()
-    }
-
-    fun endPromotionVideoBannerEvent() {
-        eventManager.endPromotionVideoBannerEvent()
-    }
-
     /** start playing song */
     fun playMainIntro(context: Context) {
         viewModelScope.launch {
@@ -332,14 +316,6 @@ constructor(
     /** Firebase send events methods */
     fun snedNavigationItemClick(navItemName: NavigationItem) {
         sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName = navItemName))
-    }
-
-    fun sendClickOnNoUpdateDialog() {
-        eventManager.clickOnNoUpdateDialog()
-    }
-
-    fun sendClickOnYesUpdateDialog() {
-        eventManager.clickOnYesUpdateDialog()
     }
 
     /** Media player initialization */
@@ -373,14 +349,6 @@ constructor(
             Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
             vpnIsConnected.value = context.vpnIsConnected()
         }
-    }
-
-    private fun sendIsBoughtSubscription() {
-        eventManager.sendIsBoughtSubscription()
-    }
-
-    private fun sendPaymentIsNotSuccessful() {
-        eventManager.paymentIsNotSuccessful()
     }
 
     /** Log out */

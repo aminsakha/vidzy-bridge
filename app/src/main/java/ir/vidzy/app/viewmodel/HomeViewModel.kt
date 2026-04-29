@@ -16,11 +16,9 @@ import ir.vidzy.app.model.toHome
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.HomeProductType
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
@@ -38,8 +36,7 @@ constructor(
     private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     // videos
@@ -320,37 +317,6 @@ constructor(
         )
     }
 
-    fun sendClickOnVideo(title: String, type: ProductType) {
-        eventManager.clickOnVideo(title, type)
-    }
-
-    fun sendClickOnFilmIconHomePage() {
-        eventManager.clickOnFilmIconHomePage()
-    }
-
-    fun clickOnSerialSearchedHomeEvent(name: String) {
-        eventManager.clickOnSerialSearchedHomeEvent(name)
-    }
-
-    fun clickOnMovieSearchedHomeEvent(name: String) {
-        eventManager.clickOnMovieSearchedHomeEvent(name)
-    }
-
-    fun clickOnSerialHomeEvent(name: String) {
-        eventManager.clickOnSerialHomeEvent(name)
-    }
-
-    fun clickOnMovieHomeEvent(name: String) {
-        eventManager.clickOnMovieHomeEvent(name)
-    }
-
-    fun sendHomeScreenEndListEvent() {
-        if (canSendHomeListEvent) {
-            eventManager.homeScreenEndList()
-            canSendHomeListEvent = false
-        }
-    }
-
     fun sendBannerClickEvent(parameter: String) {
         sendEventUseCase(
             AppAnalyticsEvents.BannerClick(
@@ -358,13 +324,5 @@ constructor(
                 sourceScreen = SourceScreens.HOME,
             )
         )
-    }
-
-    fun clickOnSearchBoxHomePage(name: String) {
-        eventManager.clickOnSearchBoxHomePage(name)
-    }
-
-    fun voiceSearchHomePage(name: String) {
-        eventManager.voiceSearchHomePage(name)
     }
 }

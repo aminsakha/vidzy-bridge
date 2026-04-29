@@ -21,7 +21,6 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
 import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.activity.SubscriptionActivity.Companion.isIranianMarket
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
@@ -56,7 +55,6 @@ constructor(
     private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val buySubscription: BuySubscription,
-    private val eventManager: EventManager,
     private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {

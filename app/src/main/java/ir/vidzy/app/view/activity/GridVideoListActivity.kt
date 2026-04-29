@@ -106,14 +106,7 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
-
-        //firebase event
-        viewModel.sendEventToFirebase()
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         // search list
         val rowCount = if (isLandscapeDevice()) 4 else 2

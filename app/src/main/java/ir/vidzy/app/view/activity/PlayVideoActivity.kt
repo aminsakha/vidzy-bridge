@@ -466,7 +466,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
+            onExitClick = {}
         )
 
         binding.exoPlayerView.controllerAutoShow = false

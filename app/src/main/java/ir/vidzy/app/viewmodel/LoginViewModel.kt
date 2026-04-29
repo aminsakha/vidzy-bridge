@@ -19,7 +19,6 @@ import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
@@ -50,8 +49,7 @@ constructor(
     private val getPrivacyUseCase: GetPrivacyUseCase,
     private val checkUpdateUseCase: CheckUpdateUseCase,
     private val downloadController: DownloadController,
-    private val eventManager: EventManager,
-    private val sendEventUseCase: ISendEventUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     companion object {
@@ -160,14 +158,12 @@ constructor(
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
 
     fun showAboutUs() {
-        eventManager.clickOnAboutUs()
         changeLoginState(LoginState.ABOUT_US)
     }
 
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
-        eventManager.clickOnAboutUsOnPrivacy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 

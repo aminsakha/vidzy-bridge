@@ -151,7 +151,7 @@ class SingleVideoActivity : BaseActivity() {
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
+            onExitClick = {},
         )
 
         binding.activityInfoLike.root.loadSkeleton()
@@ -163,7 +163,6 @@ class SingleVideoActivity : BaseActivity() {
         binding.btnFav.setVidzyClickListener { viewModel.switchFavStatus() }
 
         binding.btnShare.setVidzyClickListener {
-            viewModel.sendClickOnShare()
             sharePost(
                 getString(R.string.video_share_description, viewModel.getVideoTitle()) +
                     "\r\n" +
@@ -261,7 +260,7 @@ class SingleVideoActivity : BaseActivity() {
                     SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
                     finish()
                 },
-                onCancel = { viewModel.sendClickOnNoPremiumDownloadDialog() },
+                onCancel = {},
             )
         }
 
@@ -322,9 +321,6 @@ class SingleVideoActivity : BaseActivity() {
 
     /** handle clicks */
     private fun handleClickOnDownloadButton() {
-
-        viewModel.sendClickOnDownloadIcon()
-
         // check android 13+ notification
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (
@@ -462,7 +458,6 @@ class SingleVideoActivity : BaseActivity() {
             RelativeVideosAdapter(
                 mutableListOf(),
                 onClick = { video ->
-                    viewModel.sendClickOnRelatedVideo()
                     showVideo(this, video)
                 },
             )
