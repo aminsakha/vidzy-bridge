@@ -13,6 +13,7 @@ sealed class AppAnalyticsEvents(
         const val VIDEO_PREFIX = "video_"
         const val DOWNLOAD_PREFIX = "download_"
         const val FAVORITE_PREFIX = "favorite_"
+        const val CHALLENGE_PREFIX = "challenge_"
     }
 
     enum class SourceScreens(val raw: String) {
@@ -26,7 +27,8 @@ sealed class AppAnalyticsEvents(
         SERIAL_LIST("serial_list_screen"),
         FILM_LIST("film_list_screen"),
         EPISODE_LIST("episode_list_screen"),
-        DEEPLINK("deeplink")
+        DEEPLINK("deeplink"),
+        NAVIGATION("navigation")
     }
 
     /** Login And Switch Account */
@@ -260,15 +262,66 @@ sealed class AppAnalyticsEvents(
     data class FavoriteAdd(val contentTitle: String, val contentType: String) :
         AppAnalyticsEvents(
             firebaseKey = "${FAVORITE_PREFIX}add",
-            adTraceKey = "4b3cbi",
+            adTraceKey = "ko8d0h",
             params = mapOf("name" to contentTitle, "type" to contentType)
         )
 
     data class FavoriteRemove(val contentTitle: String, val contentType: String) :
         AppAnalyticsEvents(
             firebaseKey = "${FAVORITE_PREFIX}remove",
-            adTraceKey = "mp8auw",
+            adTraceKey = "60l9wr",
             params = mapOf("name" to contentTitle, "type" to contentType)
         )
+
+    /** Challenge */
+    data class ChallengeDetailView(
+        val challengeTitle: String,
+        val isActive: Boolean,
+        val isStart: Boolean,
+        val entryPoint: SourceScreens
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "${CHALLENGE_PREFIX}detail_view",
+            adTraceKey = "ct9ce9",
+            params = mapOf(
+                "name" to challengeTitle,
+                "is_active" to isActive,
+                "is_start" to isStart,
+                "entry_point" to entryPoint.raw
+            ),
+        )
+
+    data class ChallengeStart(
+        val challengeTitle: String,
+        val questionType: String,
+        val progressStep: Int,
+    ) :
+        AppAnalyticsEvents(
+            firebaseKey = "${CHALLENGE_PREFIX}start",
+            adTraceKey = "l48jtw",
+            params =
+                mapOf(
+                    "name" to challengeTitle,
+                    "type" to questionType,
+                    "progress_step" to progressStep.toString(),
+                ),
+        )
+
+    data class ChallengeAnswerSubmit(val challengeTitle: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${CHALLENGE_PREFIX}submit",
+            adTraceKey = "mtz4fm",
+            params = mapOf("challenge_title" to challengeTitle),
+        )
+
+    data class ChallengeError(val errorMessage: String) :
+        AppAnalyticsEvents(
+            firebaseKey = "${CHALLENGE_PREFIX}error",
+            adTraceKey = "7nhecb",
+            params = mapOf("error_type" to errorMessage),
+        )
+
+    data object ChallengeWinnerShow :
+        AppAnalyticsEvents(firebaseKey = "${CHALLENGE_PREFIX}winner_show", adTraceKey = "0xpp79")
 
 }

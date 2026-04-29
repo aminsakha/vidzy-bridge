@@ -1,6 +1,8 @@
 package ir.vidzy.app.model
 
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.ChallengeQuestion
+import ir.vidzy.domain.model.ChallengeQuestionType
+import ir.vidzy.domain.model.ChallengeQuestionValidator
 
 data class ChallengeQuestionUiModel(
     val id: Long,
@@ -28,3 +30,13 @@ internal fun ChallengeQuestion.toPresentation(): ChallengeQuestionUiModel =
         options = options?.map { it.toPresentation(type, id) },
         validator = validator,
     )
+
+internal fun QuestionOptionUiModel.questionOptionToString(): String =
+    when (this) {
+        QuestionOptionUiModel.ChackBox -> "chack_box"
+        QuestionOptionUiModel.ImageChoice -> "image_choice"
+        QuestionOptionUiModel.None -> "none"
+        QuestionOptionUiModel.Radio -> "radio"
+        QuestionOptionUiModel.TextArea -> "text_area"
+        QuestionOptionUiModel.TextBox -> "text_box"
+    }
