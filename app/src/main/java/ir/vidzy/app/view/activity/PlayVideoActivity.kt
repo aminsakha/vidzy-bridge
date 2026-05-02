@@ -48,8 +48,8 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
+import ir.vidzy.app.util.deeplink.handleDeepLink
 import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
 import ir.vidzy.app.util.extension.setMargins
