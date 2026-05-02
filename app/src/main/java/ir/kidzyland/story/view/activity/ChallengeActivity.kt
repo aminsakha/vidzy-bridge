@@ -10,8 +10,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
-import androidx.activity.*
+import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
@@ -19,10 +21,19 @@ import ir.kidzyland.story.databinding.ActivityChallengeBinding
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.fragment.*
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.fragment.BaseFragment
+import ir.kidzyland.story.view.fragment.ChallengeDetailFragment
+import ir.kidzyland.story.view.fragment.ChallengeFileQuestionFragment
+import ir.kidzyland.story.view.fragment.ChallengeQuestionsFragment
+import ir.kidzyland.story.view.fragment.ChallengeSummeryFragment
+import ir.kidzyland.story.view.utils.extension.changeState
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.showFragment
 import ir.kidzyland.story.viewmodel.ChallengeViewModel
-import java.io.*
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.atomic.AtomicBoolean
 
 @AndroidEntryPoint
@@ -36,8 +47,13 @@ class ChallengeActivity : BaseActivity() {
     private var dialogManager: DialogManager? = null
 
     companion object {
-        fun showChallenge(context: Context) {
-            context.startActivity(Intent(context, ChallengeActivity::class.java))
+        private const val EXTRA_DEEPLINK_NAVIGATION = "extra_deeplink_navigation"
+
+        fun showChallenge(context: Context, isDeepLinkNavigation: Boolean = false) {
+            context.startActivity(
+                Intent(context, ChallengeActivity::class.java)
+                    .putExtra(EXTRA_DEEPLINK_NAVIGATION, isDeepLinkNavigation)
+            )
         }
     }
 
@@ -51,9 +67,13 @@ class ChallengeActivity : BaseActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }*/
-
+        handleIntent()
         initView()
         iniObserver()
+    }
+
+    private fun handleIntent() {
+        intent?.extras?.apply { vm.setDeepLinkNavigation(getBoolean(EXTRA_DEEPLINK_NAVIGATION)) }
     }
 
     override fun onStop() {

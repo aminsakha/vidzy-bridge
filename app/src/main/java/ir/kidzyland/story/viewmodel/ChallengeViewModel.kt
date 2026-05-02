@@ -10,21 +10,38 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
-import ir.kidzyland.domain.usecases.challenge.*
+import ir.kidzyland.domain.usecases.challenge.GetActiveChallengeUseCase
+import ir.kidzyland.domain.usecases.challenge.GetChallengeDetailUseCase
+import ir.kidzyland.domain.usecases.challenge.GetChallengeQuestionsUseCase
+import ir.kidzyland.domain.usecases.challenge.HasUserParticipatedInChallengeUseCase
+import ir.kidzyland.domain.usecases.challenge.RemindNextChallengeUseCase
+import ir.kidzyland.domain.usecases.challenge.SubmitAnswerUseCase
+import ir.kidzyland.domain.usecases.challenge.UploadChallengeFileUseCase
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.domain.usecases.profile.LogOutUseCase
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.FileReadStateUiModel
-import ir.kidzyland.story.model.challenge.*
+import ir.kidzyland.story.model.challenge.ChallengeAnswerItemUiModel
+import ir.kidzyland.story.model.challenge.ChallengeAnswerUiModel
+import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
+import ir.kidzyland.story.model.challenge.ChallengeUiModel
+import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
+import ir.kidzyland.story.model.challenge.questionTypeToString
+import ir.kidzyland.story.model.challenge.toDomain
+import ir.kidzyland.story.model.challenge.toPresentation
 import ir.kidzyland.story.model.profile.toPresentation
+import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
 import java.io.File
 import javax.inject.Inject
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ChallengeViewModel
@@ -42,6 +59,7 @@ constructor(
     // record audio
     private val uploadChallengeFileUseCase: UploadChallengeFileUseCase,
     private val recorderManager: AudioRecorderManager,
+    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     enum class ChallengeState {
@@ -85,6 +103,9 @@ constructor(
     private var answerFile: File? = null
     private var mediaPlayer: MediaPlayer? = null
     var isFirstPlay: Boolean = true
+        private set
+
+    var isDeepLinkNavigation: Boolean = false
         private set
 
     private var playTimerJob: Job? = null
@@ -193,6 +214,10 @@ constructor(
         getChallengeDetail()
     }
 
+    fun setDeepLinkNavigation(isDeepLinkNavigation: Boolean) {
+        this.isDeepLinkNavigation = isDeepLinkNavigation
+    }
+
     fun setAnswerFile(audio: File) {
         answerFile = audio
     }
@@ -206,9 +231,11 @@ constructor(
     private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
         if (challenge.expired) {
             showChallengeSummery()
+            sendChallengeWinnerPageViewedEvent()
             stopLoading()
         } else {
             hasUserParticipatedInChallenge()
+            sendChallengeViewDetailEvent(challenge)
             checkChallengeEndTime()
         }
     }
@@ -247,7 +274,10 @@ constructor(
                 is Result.Error -> {
                     stopLoading()
                     if (result.error == Error.EmptyResult) isChallengeListEmpty.value = true
-                    else handleError(result.error)
+                    else {
+                        sendChallengeErrorsEvent(result.error.message ?: "")
+                        handleError(result.error)
+                    }
                 }
             }
         }
@@ -266,6 +296,7 @@ constructor(
 
                 is Result.Error -> {
                     stopLoading()
+                    sendChallengeErrorsEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -280,7 +311,9 @@ constructor(
                     hasUserParticipated.value = result.data
                 }
 
-                is Result.Error -> {}
+                is Result.Error -> {
+                    sendChallengeErrorsEvent(result.error.message ?: "")
+                }
             }
             if (!isAfterSubmitAnswer) showChallengeDetail()
             stopLoading()
@@ -319,7 +352,10 @@ constructor(
 
                 is Result.Error -> {
                     if (result.error == Error.EmptyResult) hasUnverifiedChild.value = true
-                    else handleError(result.error)
+                    else {
+                        sendChallengeErrorsEvent(result.error.message ?: "")
+                        handleError(result.error)
+                    }
                 }
             }
             stopLoading()
@@ -347,7 +383,10 @@ constructor(
                     }
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    sendChallengeErrorsEvent(result.error.message ?: "")
+                    handleError(result.error)
+                }
             }
             stopLoading()
         }
@@ -364,6 +403,7 @@ constructor(
         //         }
         //
         //         is Result.Error -> {
+        //             sendChallengeErrorsEvent(result.error.message ?: "")
         //             handleError(result.error)
         //         }
         //     }
@@ -384,10 +424,20 @@ constructor(
                         result.data.hash?.let { hash ->
                             answers[getSingleChallengeId()!!] = mutableListOf(hash)
                             submitAnswer()
+                            sendChallengeStartAnswerEvent(
+                                challengeTitle = challengeDetail.value?.name ?: "",
+                                questionType =
+                                    singleChallengeQuestions.value?.type?.questionTypeToString()
+                                        ?: "file",
+                                progressStep = 1,
+                            )
                         }
                     }
 
-                    is Result.Error -> handleError(result.error)
+                    is Result.Error -> {
+                        sendChallengeErrorsEvent(result.error.message ?: "")
+                        handleError(result.error)
+                    }
                 }
             }
             stopLoading()
@@ -419,10 +469,14 @@ constructor(
                     messageEvent.postValue(
                         MessageEvent(textRes = R.string.challenge_submit_answer_success_text)
                     )
+                    sendChallengeSubmitAnswerEvent()
                     backToTheLastState()
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    sendChallengeErrorsEvent(result.error.message ?: "")
+                    handleError(result.error)
+                }
             }
 
             stopRecording()
@@ -438,6 +492,12 @@ constructor(
             answers[currentQuestion.id] = userAnswer.toMutableList()
 
             if (index >= questions.lastIndex) return@launch
+
+            sendChallengeStartAnswerEvent(
+                challengeTitle = challengeDetail.value?.name ?: "",
+                questionType = currentQuestion.type.questionTypeToString(),
+                progressStep = index + 1,
+            )
 
             questionNum.value = index + 1
             checkQuestionPosition()
@@ -606,5 +666,35 @@ constructor(
         mediaPlayer = null
         audioPlayTimer.value = 0
         answerFile = null
+    }
+
+    /** Events */
+    private fun sendChallengeViewDetailEvent(challenge: ChallengeUiModel) {
+        eventManager.challengeViewDetailEvent(
+            challengeTitle = challenge.name ?: "",
+            isActive = challenge.expired.not(),
+            isStart = System.currentTimeMillis() >= challenge.fromDateTime,
+            entryPoint = if (isDeepLinkNavigation) "deep_link" else "navigation",
+        )
+    }
+
+    private fun sendChallengeStartAnswerEvent(
+        challengeTitle: String,
+        questionType: String,
+        progressStep: Int,
+    ) {
+        eventManager.challengeStartAnswerEvent(challengeTitle, questionType, progressStep)
+    }
+
+    private fun sendChallengeSubmitAnswerEvent() {
+        eventManager.challengeSubmitAnswerEvent(challengeDetail.value?.name ?: "")
+    }
+
+    private fun sendChallengeErrorsEvent(errorMessage: String) {
+        eventManager.challengeErrorsEvent(errorMessage)
+    }
+
+    private fun sendChallengeWinnerPageViewedEvent() {
+        eventManager.challengeWinnerPageViewedEvent()
     }
 }

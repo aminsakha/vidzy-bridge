@@ -49,7 +49,6 @@ import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -80,7 +79,7 @@ class HomeActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val hasPermission =
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
+                    PackageManager.PERMISSION_GRANTED
 
             if (hasPermission) {
                 DeveloperToolsNotifier.show(this)
@@ -142,8 +141,7 @@ class HomeActivity : BaseActivity() {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
                         StoryPlaybackActivity.playStory(this, productId.toLong())
-                    } catch (e: NumberFormatException) {
-                    }
+                    } catch (e: NumberFormatException) {}
                 }
             }
 
@@ -157,8 +155,7 @@ class HomeActivity : BaseActivity() {
                                 storyStationType =
                                     EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK,
                             )
-                        } catch (e: NumberFormatException) {
-                        }
+                        } catch (e: NumberFormatException) {}
                     }
                 }
             }
@@ -183,7 +180,7 @@ class HomeActivity : BaseActivity() {
             }
 
             dataUri.toString().contains(ACTION_OPEN_CHALLENGE, ignoreCase = true) -> {
-                ChallengeActivity.showChallenge(this)
+                ChallengeActivity.showChallenge(this, true)
             }
 
             else -> {}
