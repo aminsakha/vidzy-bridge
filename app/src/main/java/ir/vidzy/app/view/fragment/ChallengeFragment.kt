@@ -63,10 +63,6 @@ class ChallengeFragment : BaseFragment() {
 
     private fun initView() = with(binding) {
 
-        imgChallengeBanner.setOnClickListener {
-            vm.clickOnChallengeBanner("bannerId")
-        }
-
         initChallengesList()
     }
 
@@ -85,7 +81,6 @@ class ChallengeFragment : BaseFragment() {
         val adapter = ChallengesListPagingAdapter(
             recyclerView = rvChallengesList, onClick = {
                 ChallengeActivity.showChallengeDetail(context, it)
-                vm.clickOnChallengeItem(it.entityId.toString())
             }).apply {
             loadStateListener {
                 when (val refreshState = it.refresh) {

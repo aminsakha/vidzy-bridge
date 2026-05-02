@@ -406,10 +406,6 @@ class MainViewModel @Inject constructor(
         eventManager.clickOnYesUpdateDialog()
     }
 
-    fun clickOnChallengeIconHomePage() {
-        eventManager.clickOnChallengeTabEvent()
-    }
-
     /**
      * Media player initialization
      */
