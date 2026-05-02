@@ -6,9 +6,7 @@ import com.bumptech.glide.RequestBuilder
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.MultiTransformation
 import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.load.resource.bitmap.*
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import kotlinx.coroutines.delay
@@ -22,6 +20,9 @@ fun RequestBuilder<Drawable>.topRounded(radiusInPixel: Int): RequestBuilder<Draw
 }
 
 fun RequestBuilder<Drawable>.rounded(radiusInPixel: Int): RequestBuilder<Drawable> {
+    if (radiusInPixel <= 0) {
+        return transform(CenterCrop())
+    }
     return transform(MultiTransformation(CenterCrop(), RoundedCorners(radiusInPixel)))
 }
 

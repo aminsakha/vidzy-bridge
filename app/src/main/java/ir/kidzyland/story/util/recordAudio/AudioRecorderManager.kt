@@ -1,15 +1,10 @@
 package ir.kidzyland.story.util.recordAudio
 
 import android.Manifest
-import android.media.AudioFormat
-import android.media.AudioRecord
-import android.media.MediaRecorder
+import android.media.*
 import androidx.annotation.RequiresPermission
 import androidx.lifecycle.MutableLiveData
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.io.File
 import java.io.FileOutputStream
 
@@ -166,6 +161,14 @@ class AudioRecorderManager(
             recordingStartTime = System.currentTimeMillis()
             isPaused = false
         }
+    }
+
+    fun resetObservableState() {
+        recordedMillisBeforePause = 0
+        isPaused = false
+        audioTime.postValue(0L)
+        currentFileSize.postValue(0L)
+        currentFileSizePercent.postValue(0f)
     }
 
 

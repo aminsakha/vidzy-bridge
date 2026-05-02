@@ -24,7 +24,7 @@ import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
+import android.Manifestimport kotlinx.coroutines.flow.onEach
 
 @HiltViewModel
 class ChallengeViewModel
@@ -339,6 +339,7 @@ constructor(
                     data.firstOrNull()?.let { singleChallengeQuestions.value = it }
 
                     if (singleChallengeQuestions.value?.type == QuestionOptionUiModel.File) {
+                        clearLocalRecordingStateForNewAttempt()
                         onFileReadCanceled()
                         showChallengeFileQuestion()
                     } else {
@@ -351,6 +352,10 @@ constructor(
             }
             stopLoading()
         }
+    }
+
+    private fun clearLocalRecordingStateForNewAttempt() {
+        removeAudioAnswer()
     }
 
     fun remindNextChallenge() {
@@ -600,11 +605,14 @@ constructor(
 
     fun removeAudioAnswer() {
         recorderManager.stopRecodingBeforeListening()
+        recorderManager.resetObservableState()
         stopAudio()
         wavFile = null
         pcmFile = null
         mediaPlayer = null
         audioPlayTimer.value = 0
+        audioDuration.value = 0
+        isRecording.value = false
         answerFile = null
     }
 }
