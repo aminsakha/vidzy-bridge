@@ -52,7 +52,6 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.handleDeepLink
 import ir.vidzy.app.util.extension.initializeUsageTimerLocker
 import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
-import ir.vidzy.app.util.extension.openUrlInBrowser
 import ir.vidzy.app.util.extension.setMargins
 import ir.vidzy.app.util.extension.setTvFocusableChange
 import ir.vidzy.app.util.extension.setVidzyClickListener
@@ -64,8 +63,8 @@ import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @UnstableApi
 @AndroidEntryPoint
@@ -169,7 +168,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // check for payment or deep link data
-        intent.data?.apply { handleDeepLink(this.toString(), this, {}) }
+        intent.data?.apply { handleDeepLink(this.toString(), this) }
     }
 
     private fun initObservers() {
@@ -189,15 +188,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.adsActionLink.observe(this) { link ->
-            link?.let {
-                if (it.isNotEmpty()) {
-                    if (link.contains(DEEPLINK_DOMAIN)) {
-                        handleDeepLink(it, it.toUri(), {})
-                    } else {
-                        openUrlInBrowser(it)
-                    }
-                }
-            }
+            link
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { handleDeepLink(link = it, dataUri = it.toUri()) }
         }
 
         viewModel.loading.observe(this) {
@@ -464,10 +457,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
         initializeControllerViewsForTv()
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {}
-        )
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         binding.exoPlayerView.controllerAutoShow = false
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
@@ -587,7 +577,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         // check for payment or deep link data
-        intent?.data?.apply { handleDeepLink(this.toString(), this, {}) }
+        intent?.data?.apply { handleDeepLink(this.toString(), this) }
     }
 
     private fun setVideo(video: VideoUiModel?) {

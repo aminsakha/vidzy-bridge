@@ -1,18 +1,13 @@
 package ir.vidzy.app.util.extension
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.net.Uri
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.util.TypedValue
 import android.view.View
-import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
-import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -20,12 +15,6 @@ import androidx.lifecycle.Lifecycle
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.view.activity.ChallengeActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
-import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
-import ir.vidzy.app.view.activity.SubscriptionActivity
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
 
@@ -40,17 +29,6 @@ val isDirectVersion: Boolean
     get() = BuildConfig.FLAVOR == "direct"
 
 const val RQ_SPEECH_REC = 102
-
-const val ACTION_BUY_SUBSCRIPTION = "subscription"
-private const val ACTION_OPEN_FILM = "films"
-private const val ACTION_OPEN_SEASON = "episodes"
-private const val ACTION_OPEN_SERIAL = "seasons"
-private const val ACTION_EDIT_PROFILE = "profile"
-private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
-private const val ACTION_OPEN_TAG_DATA = "tag-data"
-private const val ACTION_OPEN_CHALLENGE = "challenges"
-
-private const val REDIRECT_URL_KEY = "redirectUrl"
 
 /** Show fragment in a container */
 fun FragmentActivity.showFragment(
@@ -100,11 +78,6 @@ fun FragmentActivity.switchFragment(
     }
 
     transaction.commit()
-}
-
-/** Share a text with or without image */
-fun Activity.sharePost(@StringRes textRes: Int, imageUri: Uri? = null) {
-    sharePost(getString(textRes), imageUri)
 }
 
 fun Activity.sharePost(text: String, imageUri: Uri? = null) {
@@ -163,13 +136,6 @@ fun Activity.openUrlInBrowser(url: String) {
     }
 }
 
-/** Show / hide keyboard */
-fun Activity.showKeyboard(view: View) {
-    val inputMethodManager: InputMethodManager =
-        getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.showSoftInput(view, 0)
-}
-
 fun Activity.hideKeyboard(view: View?) {
     val inputMethodManager: InputMethodManager =
         getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -197,142 +163,9 @@ fun Activity.closeSoftKey() {
     }
 }
 
-/** Screen on / off */
-fun Activity.keepScreenOn() {
-    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-}
-
-fun Activity.disableKeepScreenOn() {
-    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-}
-
 fun Activity.initializeUsageTimerLocker(exitView: View, onExitClick: () -> Unit) {
     exitView.setVidzyClickListener {
         onExitClick()
         finishAffinity()
     }
-}
-
-/** deep link */
-fun Activity.handleDeepLink(
-    link: String,
-    dataUri: Uri? = null,
-    onBuyingSubscription: (uri: Uri) -> Unit,
-    onShowChallengeList: () -> Unit = {},
-) {
-    when {
-        link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
-            var subscriptionId: Long? = null
-            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                try {
-                    subscriptionId = it.toLong()
-                } catch (e: NumberFormatException) {
-                    Logger.e(e)
-                }
-            }
-                ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        subscriptionId = it.toLong()
-                    } catch (e: NumberFormatException) {
-                        Logger.e(e)
-                    }
-                }
-
-            SubscriptionActivity.showSubscription(
-                this,
-                redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
-                selectedSubscriptionId = subscriptionId,
-            )
-        }
-
-        link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {
-            dataUri?.let { onBuyingSubscription(it) }
-        }
-
-        link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
-            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                try {
-                    SingleVideoActivity.showVideo(this, it.toLong())
-                } catch (e: NumberFormatException) {
-                    finish()
-                }
-            }
-                ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SingleVideoActivity.showVideo(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-        }
-
-        link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
-            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                try {
-                    GridVideoListActivity.showSeasonActivity(this, seasonId = it.toLong())
-                } catch (e: NumberFormatException) {
-                    finish()
-                }
-            }
-                ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        GridVideoListActivity.showSeasonActivity(this, seasonId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-        }
-
-        link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
-            dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                try {
-                    SerialActivity.showSerial(this, serialId = it.toLong())
-                } catch (e: NumberFormatException) {
-                    finish()
-                }
-            }
-                ?: dataUri?.lastPathSegment?.let {
-                    try {
-                        SerialActivity.showSerial(this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-        }
-
-        link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-            MainActivity.showProfilePage(this)
-        }
-
-        link.contains(ACTION_OPEN_TAG_DATA, ignoreCase = true) -> {
-            val redirectUrl = dataUri?.getQueryParameter(REDIRECT_URL_KEY) ?: dataUri?.path
-            val tagId = redirectUrl?.substringAfterLast('/')?.trim()?.takeIf { it.isNotEmpty() }
-            val tags = tagId?.let { listOf(it) } ?: emptyList()
-
-            if (tags.isEmpty()) {
-                finish()
-            } else {
-                GridVideoListActivity.showTagDataActivity(this, tags)
-            }
-        }
-
-        link.contains(ACTION_OPEN_CHALLENGE, ignoreCase = true) -> {
-            val entityId =
-                dataUri
-                    ?.getQueryParameter(REDIRECT_URL_KEY)
-                    ?.substringAfterLast('/')
-                    ?.toLongOrNull() ?: dataUri?.lastPathSegment?.toLongOrNull()
-
-            if (entityId != null) {
-                ChallengeActivity.showChallengeDetail(this, entityId = entityId)
-            } else {
-                onShowChallengeList()
-            }
-        }
-    }
-}
-
-/** px */
-fun Activity.dpToPx(dp: Float): Float {
-    return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, this.resources.displayMetrics)
 }

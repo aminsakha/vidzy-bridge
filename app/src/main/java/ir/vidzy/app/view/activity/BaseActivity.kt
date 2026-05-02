@@ -28,12 +28,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
-
-    // Deep Link Actions
-    companion object {
-        const val DEEPLINK_DOMAIN = "kidzy.land"
-    }
-
     /** setting (timer) */
     val usageTimerViewModel: UsageTimerViewModel by viewModels()
     val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()

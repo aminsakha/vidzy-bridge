@@ -15,27 +15,12 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
-import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityFilmsBinding
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.GlideApp
-import ir.vidzy.app.util.extension.RQ_SPEECH_REC
-import ir.vidzy.app.util.extension.askSpeechInput
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.closeSoftKey
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.giveMarketRate
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.unFade
+import ir.vidzy.app.util.deeplink.handleDeepLink
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.showSoftKey
 import ir.vidzy.app.view.adapter.FilmsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -51,18 +36,6 @@ import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 class FilmsActivity : BaseActivity() {
 
     companion object {
-
-        private const val ACTION_OPEN_FILM = "films"
-        private const val ACTION_OPEN_SEASON = "episodes"
-        private const val ACTION_OPEN_SERIAL = "seasons"
-        private const val ACTION_EDIT_PROFILE = "profile"
-        private const val ACTION_OPEN_SUBSCRIPTION = "users/subscription"
-
-        private const val REDIRECT_URL_KEY = "redirectUrl"
-
-        private const val TOAST_DELAY_TIME: Long = 1000
-        private const val DEEPLINK_DOMAIN = "kidzy.land"
-
         fun showMoviesActivity(context: Context) {
             context.startActivity(Intent(context, FilmsActivity::class.java))
         }
@@ -228,7 +201,7 @@ class FilmsActivity : BaseActivity() {
                     }
 
                     FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-                        binding.searchBox?.searchVideoEditText?.hint =
+                        binding.searchBox.searchVideoEditText.hint =
                             getString(R.string.film_page_edit_text_hint)
                         binding.searchBox.searchVideoEditText.text?.clear()
                         binding.filmsList.adapter = filmsAdapter
@@ -255,11 +228,7 @@ class FilmsActivity : BaseActivity() {
                 override fun onClick(position: Int, carouselItem: CarouselItem) {
                     carouselItem.caption?.let {
                         viewModel.sendClickOnFilmBanner(it)
-                        if (it.contains(DEEPLINK_DOMAIN)) {
-                            handleDeepLink(it, Uri.parse(it))
-                        } else {
-                            openUrlInBrowser(it)
-                        }
+                        handleDeepLink(link = it, dataUri = Uri.parse(it))
                     }
                 }
 
@@ -410,87 +379,6 @@ class FilmsActivity : BaseActivity() {
             hasUserScrolledInSearchMode = false
             closeSoftKey()
             viewModel.searchTheWord(word, searchType)
-        }
-    }
-
-    private fun handleDeepLink(link: String, dataUri: Uri? = null) {
-        when {
-            link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
-                var subscriptionId: Long? = null
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        subscriptionId = it.toLong()
-                    } catch (e: NumberFormatException) {
-                        Logger.e(e)
-                    }
-                }
-                    ?: dataUri?.lastPathSegment?.let {
-                        try {
-                            subscriptionId = it.toLong()
-                        } catch (e: NumberFormatException) {
-                            Logger.e(e)
-                        }
-                    }
-
-                SubscriptionActivity.showSubscription(
-                    this,
-                    redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
-                    selectedSubscriptionId = subscriptionId,
-                )
-            }
-
-            link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {}
-
-            link.contains(ACTION_OPEN_FILM, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SingleVideoActivity.showVideo(this, it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-                    ?: dataUri?.lastPathSegment?.let {
-                        try {
-                            SingleVideoActivity.showVideo(this, it.toLong())
-                        } catch (e: NumberFormatException) {
-                            finish()
-                        }
-                    }
-            }
-
-            link.contains(ACTION_OPEN_SEASON, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {} catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-                    ?: dataUri?.lastPathSegment?.let {
-                        try {} catch (e: NumberFormatException) {
-                            finish()
-                        }
-                    }
-            }
-
-            link.contains(ACTION_OPEN_SERIAL, ignoreCase = true) -> {
-                dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')?.let {
-                    try {
-                        SerialActivity.showSerial(this, serialId = it.toLong())
-                    } catch (e: NumberFormatException) {
-                        finish()
-                    }
-                }
-                    ?: dataUri?.lastPathSegment?.let {
-                        try {
-                            SerialActivity.showSerial(this, serialId = it.toLong())
-                        } catch (e: NumberFormatException) {
-                            finish()
-                        }
-                    }
-            }
-
-            link.contains(ACTION_EDIT_PROFILE, ignoreCase = true) -> {
-                MainActivity.showProfilePage(this)
-            }
         }
     }
 
