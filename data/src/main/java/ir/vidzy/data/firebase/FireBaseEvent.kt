@@ -169,12 +169,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
         private const val FIREBASE_USER_DEVICE_TYPE = "user_device_type"
 
         //challenge
-        private const val FIREBASE_CHALLENGE_VIEW_DETAIL = "challenge_view"
-        private const val FIREBASE_CHALLENGE_VIEW_QUESTIONS = "challenge_join"
-        private const val FIREBASE_CHALLENGE_START_ANSWER = "challenge_start"
+        private const val FIREBASE_CHALLENGE_DETAIL_VIEW = "challenge_detail_view"
+        private const val FIREBASE_CHALLENGE_START = "challenge_start"
         private const val FIREBASE_CHALLENGE_SUBMIT_ANSWER = "challenge_submit"
-        private const val FIREBASE_CHALLENGE_ERRORS = "challenge_error"
-        private const val FIREBASE_CHALLENGE_SHOW_WINNER = "challenge_winner_show"
+        private const val FIREBASE_CHALLENGE_ERROR = "challenge_error"
+        private const val FIREBASE_CHALLENGE_WINNER_SHOW = "challenge_winner_show"
 
 
         // AdTrace
@@ -206,12 +205,11 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
 
 
         //challenge
-        private const val ADTRACE_CHALLENGE_VIEW_DETAIL = "ct9ce9"
-        private const val ADTRACE_CHALLENGE_VIEW_QUESTIONS = "g7yk2l"
-        private const val ADTRACE_CHALLENGE_START_ANSWER = "l48jtw"
+        private const val ADTRACE_CHALLENGE_DETAIL_VIEW = "ct9ce9"
+        private const val ADTRACE_CHALLENGE_START = "l48jtw"
         private const val ADTRACE_CHALLENGE_SUBMIT_ANSWER = "mtz4fm"
-        private const val ADTRACE_CHALLENGE_ERRORS = "7nhecb"
-        private const val ADTRACE_CHALLENGE_SHOW_WINNER = "0xpp79"
+        private const val ADTRACE_CHALLENGE_ERROR = "7nhecb"
+        private const val ADTRACE_CHALLENGE_WINNER_SHOW = "0xpp79"
     }
 
 
@@ -858,74 +856,69 @@ class EventManager @Inject constructor(private val firebaseAnalytics: FirebaseAn
     /**
      * Challenges
      */
-    fun challengeViewDetailEvent(challengeTitle: String, entryPoint: String, isExpired: Boolean) {
-        val status = if (isExpired) "expire" else "active"
+    fun challengeViewDetailEvent(
+        challengeTitle: String,
+        isActive: Boolean,
+        isStart: Boolean,
+        entryPoint: String
+    ) {
         val bundle = Bundle().apply {
-            putString("challenge_title", challengeTitle)
-            putString("challenge_status", status)
+            putString("name", challengeTitle)
+            putString("is_active", isActive.toString())
+            putString("is_start", isStart.toString())
             putString("entry_point", entryPoint)
         }
-        sendFirebaseEvent(FIREBASE_CHALLENGE_VIEW_DETAIL, bundle)
+        sendFirebaseEvent(FIREBASE_CHALLENGE_DETAIL_VIEW, bundle)
 
         val hashMap = hashMapOf(
-            "challenge_title" to challengeTitle,
-            "challenge_status" to status,
+            "name" to challengeTitle,
+            "is_active" to isActive.toString(),
+            "is_start" to isStart.toString(),
             "entry_point" to entryPoint,
         )
-        sendAdTraceEvent(ADTRACE_CHALLENGE_VIEW_DETAIL, hashMap)
-    }
-
-    fun challengeViewQuestionsEvent(challengeTitle: String) {
-        val bundle = Bundle().apply {
-            putString("challenge_title", challengeTitle)
-        }
-        sendFirebaseEvent(FIREBASE_CHALLENGE_VIEW_QUESTIONS, bundle)
-        val hashMap = hashMapOf(
-            "challenge_title" to challengeTitle
-        )
-        sendAdTraceEvent(ADTRACE_CHALLENGE_VIEW_QUESTIONS, hashMap)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_DETAIL_VIEW, hashMap)
     }
 
     fun challengeStartAnswerEvent(challengeTitle: String, questionType: String, progressStep: Int) {
         val bundle = Bundle().apply {
-            putString("challenge_title", challengeTitle)
-            putString("question_type", questionType)
+            putString("name", challengeTitle)
+            putString("type", questionType)
             putString("progress_step", progressStep.toString())
         }
-        sendFirebaseEvent(FIREBASE_CHALLENGE_START_ANSWER, bundle)
+        sendFirebaseEvent(FIREBASE_CHALLENGE_START, bundle)
         val hashMap = hashMapOf(
-            "challenge_title" to challengeTitle,
-            "question_type" to questionType,
+            "name" to challengeTitle,
+            "type" to questionType,
             "progress_step" to progressStep.toString()
         )
-        sendAdTraceEvent(ADTRACE_CHALLENGE_START_ANSWER, hashMap)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_START, hashMap)
     }
 
     fun challengeSubmitAnswerEvent(challengeTitle: String) {
         val bundle = Bundle().apply {
-            putString("challenge_title", challengeTitle)
+            putString("name", challengeTitle)
         }
         sendFirebaseEvent(FIREBASE_CHALLENGE_SUBMIT_ANSWER, bundle)
         val hashMap = hashMapOf(
-            "challenge_title" to challengeTitle,
+            "name" to challengeTitle
         )
         sendAdTraceEvent(ADTRACE_CHALLENGE_SUBMIT_ANSWER, hashMap)
     }
 
     fun challengeErrorsEvent(errorMessage: String) {
         val bundle = Bundle().apply {
-            putString("error_message", errorMessage)
+            putString("error_type", errorMessage)
         }
-        sendFirebaseEvent(FIREBASE_CHALLENGE_ERRORS, bundle)
+        sendFirebaseEvent(FIREBASE_CHALLENGE_ERROR, bundle)
         val hashMap = hashMapOf(
-            "error_message" to errorMessage,
+            "error_type" to errorMessage,
         )
-        sendAdTraceEvent(ADTRACE_CHALLENGE_ERRORS, hashMap)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_ERROR, hashMap)
     }
 
     fun challengeWinnerPageViewedEvent() {
-        sendFirebaseEvent(FIREBASE_CHALLENGE_SHOW_WINNER)
-        sendAdTraceEvent(ADTRACE_CHALLENGE_SHOW_WINNER)
+        sendFirebaseEvent(FIREBASE_CHALLENGE_WINNER_SHOW)
+        sendAdTraceEvent(ADTRACE_CHALLENGE_WINNER_SHOW)
     }
 
 

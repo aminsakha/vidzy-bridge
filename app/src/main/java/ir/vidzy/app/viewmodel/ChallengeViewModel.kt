@@ -299,7 +299,6 @@ class ChallengeViewModel @Inject constructor(
                         showChallengeQuestionsCard()
                         checkQuestionPosition()
                     } else showChallengeQuestionsClassic()
-                    sendChallengeViewQuestionsEvent(challengeDetail.value?.name ?: "")
                 }
 
                 is Result.Error -> {
@@ -362,7 +361,6 @@ class ChallengeViewModel @Inject constructor(
             if (index >= questions.lastIndex) return@launch
 
             sendChallengeStartAnswerEvent(
-                challengeTitle = challengeDetail.value?.name ?: "",
                 questionType = currentQuestion.type.questionTypeToString(),
                 progressStep = index + 1
             )
@@ -395,20 +393,26 @@ class ChallengeViewModel @Inject constructor(
     }
 
     fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
-        var questionNumber = 0
+        var counter = 0
+
         userAnswer.forEach { (answerId, questionId) ->
 
             val currentAnswers = answers[questionId] ?: mutableListOf()
+            val isFirstAnswerForThisQuestion = currentAnswers.isEmpty()
             if (answerId !in currentAnswers) {
                 currentAnswers.add(answerId)
             }
-            val currentQuestionType = challengeQuestions.value!![questionNumber].type.questionTypeToString()
-            questionNumber += 1
-            sendChallengeStartAnswerEvent(
-                challengeTitle = challengeDetail.value?.name ?: "",
-                questionType = currentQuestionType,
-                progressStep = questionNumber
-            )
+            if (isFirstAnswerForThisQuestion) {
+                counter += 1
+                sendChallengeStartAnswerEvent(
+                    questionType = challengeQuestions.value
+                        ?.find { it.id == questionId }
+                        ?.type
+                        ?.questionTypeToString()
+                        ?: "",
+                    progressStep = counter
+                )
+            }
 
             answers[questionId] = currentAnswers
         }
@@ -443,21 +447,21 @@ class ChallengeViewModel @Inject constructor(
     private fun sendChallengeViewDetailEvent(entryPoint: String, challenge: ChallengeModel) {
         eventManager.challengeViewDetailEvent(
             challengeTitle = challenge.name ?: "",
-            isExpired = challenge.expired,
+            isActive = challenge.expired.not(),
+            isStart = System.currentTimeMillis() >= challenge.fromDateTime,
             entryPoint = entryPoint
         )
     }
 
-    private fun sendChallengeViewQuestionsEvent(challengeTitle: String) {
-        eventManager.challengeViewQuestionsEvent(challengeTitle)
-    }
-
     private fun sendChallengeStartAnswerEvent(
-        challengeTitle: String,
         questionType: String,
         progressStep: Int
     ) {
-        eventManager.challengeStartAnswerEvent(challengeTitle, questionType, progressStep)
+        eventManager.challengeStartAnswerEvent(
+            challengeDetail.value?.name ?: "",
+            questionType,
+            progressStep
+        )
     }
 
     private fun sendChallengeSubmitAnswerEvent() {
