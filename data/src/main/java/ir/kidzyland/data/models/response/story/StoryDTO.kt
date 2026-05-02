@@ -1,7 +1,5 @@
 package ir.kidzyland.data.models.response.story
 
-import android.util.Log
-import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.domain.models.story.Story
 
 data class StoryDTO(
@@ -20,36 +18,32 @@ data class StoryDTO(
     val userPostInfo: UserPostInfoDTO?,
     val customFields: CustomFieldsDTO?,
     val imageGalleryIds: List<String>,
-    val imageGallery: List<ImageGalleryDto>?
+    val imageGallery: List<ImageGalleryDto>?,
 )
 
-internal fun StoryDTO.toDomain(downloadState: DownloadState? = null): Story {
-    val galleryImages = imageGallery
-        ?.takeIf { it.isNotEmpty() }
-        ?.let { items ->
-            val hasValidOrder = items.any { it.order != null }
-            val sortedItems = if (hasValidOrder) {
-                items.sortedBy { it.order ?: Int.MAX_VALUE }
-            } else {
-                items
+internal fun StoryDTO.toDomain(): Story {
+    val galleryImages =
+        imageGallery
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { items ->
+                val hasValidOrder = items.any { it.order != null }
+                val sortedItems =
+                    if (hasValidOrder) {
+                        items.sortedBy { it.order ?: Int.MAX_VALUE }
+                    } else {
+                        items
+                    }
+                sortedItems.mapNotNull { it.imageHash }.takeIf { hashes -> hashes.isNotEmpty() }
             }
-            sortedItems.mapNotNull { it.imageHash }.takeIf { hashes -> hashes.isNotEmpty() }
-        }
 
-    val galleryTimes = imageGallery
-        ?.sortedBy { it.order ?: Int.MAX_VALUE }
-        ?.mapNotNull { item ->
-            val displayTime = item.displayTime ?: return@mapNotNull null
-            if (displayTime > 0) displayTime else null
-        }
-        ?.takeIf { it.isNotEmpty() }
-
-    Log.d(
-        "ImageGalleryDebug",
-        "entityId=$entityId " +
-                "galleryImages=${galleryImages?.size} " +
-                "galleryTimes=$galleryTimes"
-    )
+    val galleryTimes =
+        imageGallery
+            ?.sortedBy { it.order ?: Int.MAX_VALUE }
+            ?.mapNotNull { item ->
+                val displayTime = item.displayTime ?: return@mapNotNull null
+                if (displayTime > 0) displayTime else null
+            }
+            ?.takeIf { it.isNotEmpty() }
 
     return Story(
         id = id?.toLong() ?: 0,
@@ -78,7 +72,7 @@ internal fun StoryDTO.toDomain(downloadState: DownloadState? = null): Story {
         price = customFields?.price?.value,
         studio = customFields?.studio?.value,
         summaryFile = customFields?.summaryFile?.value,
-        text = null,
+        text = customFields?.text?.value,
         isFaved = userPostInfo?.favorite ?: false,
         durationTime = customFields?.durationTime?.value,
         episode = null,
@@ -86,10 +80,12 @@ internal fun StoryDTO.toDomain(downloadState: DownloadState? = null): Story {
         isRated = false,
         submitted = false,
         rate = rate?.rate ?: 0F,
-        rateCount = rate?.rateCount ?: 0
+        rateCount = rate?.rateCount ?: 0,
     )
 }
+
 typealias IsSearched = Boolean
+
 typealias SearchedStoryState = Pair<IsSearched, Story>
 
 fun StoryDTO.toDomain(isSearched: IsSearched): SearchedStoryState {

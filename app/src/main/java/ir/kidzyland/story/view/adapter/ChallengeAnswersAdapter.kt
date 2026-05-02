@@ -22,7 +22,6 @@ class ChallengeAnswersAdapter(
     private val maxSelection: Int = 4,
     private val validator: ChallengeQuestionValidator? = null,
     private val onItemSelected: (String) -> Unit,
-    private val onTextValidationChanged: ((isValid: Boolean) -> Unit)? = null,
     private val onRemoveItem: ((String) -> Unit)? = null,
 ) : BaseRecyclerAdapter<FormOptionUiModel, RecyclerView.ViewHolder>(items) {
 
@@ -136,7 +135,8 @@ class ChallengeAnswersAdapter(
         onWatcherAttached: (TextWatcher) -> Unit,
         item: FormOptionUiModel,
         defaultMaxLength: Int,
-    ) = with(binding) {
+    ) =
+        with(binding) {
             val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
             val maxLength = validator?.maxLength ?: defaultMaxLength
             val minLength = validator?.minLength ?: DEFAULT_MIN_LENGTH
@@ -161,7 +161,8 @@ class ChallengeAnswersAdapter(
                 object : TextWatcher {
                     override fun afterTextChanged(s: Editable?) {
                         val value = s?.toString().orEmpty()
-                        val isValid = isTextValueValid(value = value, minLength = minLength, regex = regex)
+                        val isValid =
+                            isTextValueValid(value = value, minLength = minLength, regex = regex)
                         if (!isProgrammaticTextChange) {
                             hasUserEdited = true
                         }
@@ -169,14 +170,15 @@ class ChallengeAnswersAdapter(
 
                         textInputLayout.error =
                             if (shouldShowError) {
-                                textInputLayout.context.getString(R.string.challenge_invalid_input_error_text)
+                                textInputLayout.context.getString(
+                                    R.string.challenge_invalid_input_error_text
+                                )
                             } else {
                                 null
                             }
                         textInputLayout.isErrorEnabled = shouldShowError
 
-                        onTextValidationChanged?.invoke(isValid)
-                        onItemSelected(value)
+                        if (isValid) onItemSelected(value) else onItemSelected("")
                     }
 
                     override fun beforeTextChanged(
@@ -199,10 +201,8 @@ class ChallengeAnswersAdapter(
 
             val resolvedPreviousText = previousText.orEmpty()
             if (edtQuestion.text?.toString() != resolvedPreviousText) {
-                isProgrammaticTextChange = true
                 edtQuestion.setText(resolvedPreviousText)
                 edtQuestion.setSelection(resolvedPreviousText.length)
-                isProgrammaticTextChange = false
             } else {
                 val isValid =
                     isTextValueValid(
@@ -212,16 +212,12 @@ class ChallengeAnswersAdapter(
                     )
                 textInputLayout.error = null
                 textInputLayout.isErrorEnabled = false
-                onTextValidationChanged?.invoke(isValid)
-                onItemSelected(resolvedPreviousText)
+
+                if (isValid) onItemSelected(resolvedPreviousText) else onItemSelected("")
             }
         }
 
-    private fun isTextValueValid(
-        value: String,
-        minLength: Int,
-        regex: String?,
-    ): Boolean {
+    private fun isTextValueValid(value: String, minLength: Int, regex: String?): Boolean {
         if (value.isBlank()) {
             val hasLengthRule = minLength > DEFAULT_MIN_LENGTH
             val hasRegexRule = !regex.isNullOrBlank()
