@@ -1,7 +1,5 @@
 package ir.kidzyland.data.models.response.story
 
-import android.util.Log
-import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.domain.models.story.Story
 
 data class StoryDTO(
@@ -23,7 +21,7 @@ data class StoryDTO(
     val imageGallery: List<ImageGalleryDto>?
 )
 
-internal fun StoryDTO.toDomain(downloadState: DownloadState? = null): Story {
+internal fun StoryDTO.toDomain(): Story {
     val galleryImages = imageGallery
         ?.takeIf { it.isNotEmpty() }
         ?.let { items ->
@@ -43,13 +41,6 @@ internal fun StoryDTO.toDomain(downloadState: DownloadState? = null): Story {
             if (displayTime > 0) displayTime else null
         }
         ?.takeIf { it.isNotEmpty() }
-
-    Log.d(
-        "ImageGalleryDebug",
-        "entityId=$entityId " +
-                "galleryImages=${galleryImages?.size} " +
-                "galleryTimes=$galleryTimes"
-    )
 
     return Story(
         id = id?.toLong() ?: 0,
@@ -78,7 +69,7 @@ internal fun StoryDTO.toDomain(downloadState: DownloadState? = null): Story {
         price = customFields?.price?.value,
         studio = customFields?.studio?.value,
         summaryFile = customFields?.summaryFile?.value,
-        text = null,
+        text = customFields?.text?.value,
         isFaved = userPostInfo?.favorite ?: false,
         durationTime = customFields?.durationTime?.value,
         episode = null,
