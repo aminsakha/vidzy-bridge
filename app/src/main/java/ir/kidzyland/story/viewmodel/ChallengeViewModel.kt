@@ -105,6 +105,9 @@ constructor(
     var isFirstPlay: Boolean = true
         private set
 
+    var isDeepLinkNavigation: Boolean = false
+        private set
+
     private var playTimerJob: Job? = null
 
     // upload file
@@ -211,6 +214,10 @@ constructor(
         getChallengeDetail()
     }
 
+    fun setDeepLinkNavigation(isDeepLinkNavigation: Boolean) {
+        this.isDeepLinkNavigation = isDeepLinkNavigation
+    }
+
     fun setAnswerFile(audio: File) {
         answerFile = audio
     }
@@ -228,6 +235,7 @@ constructor(
             stopLoading()
         } else {
             hasUserParticipatedInChallenge()
+            sendChallengeViewDetailEvent(challenge)
             checkChallengeEndTime()
         }
     }
@@ -373,7 +381,6 @@ constructor(
                         showChallengeQuestions()
                         checkQuestionPosition()
                     }
-                    sendChallengeViewQuestionsEvent(challengeDetail.value?.name ?: "")
                 }
 
                 is Result.Error -> {
@@ -419,7 +426,9 @@ constructor(
                             submitAnswer()
                             sendChallengeStartAnswerEvent(
                                 challengeTitle = challengeDetail.value?.name ?: "",
-                                questionType = "file",
+                                questionType =
+                                    singleChallengeQuestions.value?.type?.questionTypeToString()
+                                        ?: "file",
                                 progressStep = 1,
                             )
                         }
@@ -660,8 +669,13 @@ constructor(
     }
 
     /** Events */
-    private fun sendChallengeViewQuestionsEvent(challengeTitle: String) {
-        eventManager.challengeViewQuestionsEvent(challengeTitle)
+    private fun sendChallengeViewDetailEvent(challenge: ChallengeUiModel) {
+        eventManager.challengeViewDetailEvent(
+            challengeTitle = challenge.name ?: "",
+            isActive = challenge.expired.not(),
+            isStart = System.currentTimeMillis() >= challenge.fromDateTime,
+            entryPoint = if (isDeepLinkNavigation) "deep_link" else "navigation",
+        )
     }
 
     private fun sendChallengeStartAnswerEvent(
