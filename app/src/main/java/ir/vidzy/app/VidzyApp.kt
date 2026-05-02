@@ -4,12 +4,11 @@ import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import dagger.hilt.android.HiltAndroidApp
-import io.adtrace.sdk.AdTrace
-import io.adtrace.sdk.AdTraceConfig
-import io.adtrace.sdk.LogLevel
+import io.adtrace.sdk.*
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.runtime.RuntimeConfig
+import java.io.File
 import javax.inject.Inject
 
 
@@ -21,6 +20,11 @@ class VidzyApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+
+        // Some SDK cache implementations expect this path to exist before writing journal.tmp.
+        runCatching {
+            File(cacheDir, "caches").mkdirs()
+        }
 
         RuntimeConfig.initialize(environmentLocalDataSource)
 

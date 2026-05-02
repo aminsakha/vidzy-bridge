@@ -52,8 +52,8 @@ open class LoginValidateCodeFragment : BaseFragment() {
             val screenWidth = binding.root.width
             val itemWidth =
                 (screenWidth -
-                    10 * binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) -
-                    2 *
+                        10 * binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) -
+                        2 *
                         binding.root.resources.getDimensionPixelSize(
                             R.dimen.margin_padding_normal
                         )) / 6
@@ -63,12 +63,12 @@ open class LoginValidateCodeFragment : BaseFragment() {
         }
 
         binding.confirmButton.setVidzyClickListener {
-            activity?.hideKeyboard(requireView())
+            activity?.hideKeyboard(binding.root)
             viewModel.confirmParentOtpCode()
         }
 
         binding.otpCodeView.setOtpCompletionListener {
-            activity?.hideKeyboard(requireView())
+            activity?.hideKeyboard(binding.root)
             viewModel.confirmParentOtpCode()
         }
 
@@ -84,7 +84,7 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
         binding.otpCodeView.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                activity?.hideKeyboard(requireView())
+                activity?.hideKeyboard(binding.root)
                 v.clearFocus()
                 binding.txtViewEnterCode.requestFocus()
                 viewModel.confirmParentOtpCode()
