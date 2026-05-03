@@ -12,9 +12,7 @@ import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
+import androidx.media3.common.*
 import androidx.media3.common.Player.Listener
 import androidx.media3.common.Player.PositionInfo
 import androidx.media3.common.Player.STATE_BUFFERING
@@ -28,12 +26,8 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
-import androidx.media3.exoplayer.trackselection.MappingTrackSelector
-import androidx.media3.exoplayer.trackselection.TrackSelector
-import androidx.media3.ui.DefaultTimeBar
-import androidx.media3.ui.PlayerView
-import androidx.media3.ui.TrackSelectionDialogBuilder
+import androidx.media3.exoplayer.trackselection.*
+import androidx.media3.ui.*
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -43,15 +37,8 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.handleDeepLink
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setTvFocusableChange
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.deeplink.handleDeepLink
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
@@ -60,7 +47,6 @@ import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
 import kotlinx.coroutines.launch
-import java.io.File
 import javax.inject.Inject
 
 @UnstableApi
@@ -161,7 +147,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // check for payment or deep link data
-        intent.data?.apply { handleDeepLink(this.toString(), this, {}) }
+        intent.data?.apply { handleDeepLink(this.toString(), this) }
     }
 
     private fun initObservers() {
@@ -181,14 +167,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.adsActionLink.observe(this) { link ->
-            link?.let {
-                if (it.isNotEmpty()) {
-                    if (link.contains(DEEPLINK_DOMAIN)) {
-                        handleDeepLink(it, it.toUri(), {})
-                    } else {
-                        openUrlInBrowser(it)
-                    }
-                }
+            link?.takeIf { it.isNotEmpty() }?.let {
+                handleDeepLink(
+                    link = it,
+                    dataUri = it.toUri(),
+                )
             }
         }
 
@@ -535,7 +518,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         // check for payment or deep link data
-        intent?.data?.apply { handleDeepLink(this.toString(), this, {}) }
+        intent?.data?.apply { handleDeepLink(this.toString(), this) }
     }
 
     private fun setVideo(video: VideoUiModel?) {

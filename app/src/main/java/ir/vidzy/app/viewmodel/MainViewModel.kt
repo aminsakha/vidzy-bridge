@@ -31,6 +31,7 @@ class MainViewModel
 @Inject
 constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val isUserLogInUseCase: IsUserLogInUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val checkUpdateUseCase: CheckUpdateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
@@ -105,6 +106,7 @@ constructor(
     fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
     private fun updateProfile() {
+        if (!isUserLogInUseCase()) return
         viewModelScope.launch {
             when (updateUserProfileUseCase()) {
                 is Result.Success -> {}
