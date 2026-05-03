@@ -105,8 +105,8 @@ class GeneralRemoteDataSource @Inject constructor(
     /** Get last app version data from server and check to see is there an update exist or not? */
     suspend fun checkForUpdate(flavor: String): Result<GeneralSettingDto> {
         return updateApiService.checkForUpdate(flavor)
-            .mapFirstOrError(
-                getList = { it.result },
+            .mapEntityOrError(
+                getOne = { it.singleResult ?: it.result?.firstOrNull() },
                 mapOne = { it }
             )
     }

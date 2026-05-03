@@ -7,7 +7,7 @@ import retrofit2.http.Query
 
 interface UpdateApiService {
 
-    @GET("api/content/general-settings")
+    @GET("api/content/general-settings/V2")
     suspend fun checkForUpdate(
         @Query("marketType")
         marketType: String

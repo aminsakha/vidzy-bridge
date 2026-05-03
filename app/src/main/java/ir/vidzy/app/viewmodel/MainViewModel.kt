@@ -9,12 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.PromotionUiModel
-import ir.vidzy.app.model.SubscriptionUiModel
-import ir.vidzy.app.model.UpdateInfoUiModel
-import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.model.toPromotionModel
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
@@ -23,24 +18,13 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
-import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
-import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
-import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
-import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
-import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
-import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUseCase
-import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
-import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import ir.vidzy.domain.usecase.general.*
+import ir.vidzy.domain.usecase.profile.*
+import ir.vidzy.domain.usecase.subscription.*
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -253,6 +237,7 @@ constructor(
         viewModelScope.launch(Dispatchers.IO) {
             when (val result = checkUpdateUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
                 is Result.Success -> {
+                    Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update succs")
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.postValue(updateInfoModel)
@@ -268,6 +253,7 @@ constructor(
                 }
 
                 is Result.Error -> {
+                    Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}")
                     Logger.d("Error in checking for update ")
                 }
 
