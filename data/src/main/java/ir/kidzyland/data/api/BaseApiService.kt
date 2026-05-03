@@ -4,7 +4,7 @@ import ir.kidzyland.data.models.response.adapter.GenericResponse
 import ir.kidzyland.data.models.response.BannerDTO
 import ir.kidzyland.data.models.response.ContentDTO
 import ir.kidzyland.data.models.body.CrashReportBody
-import ir.kidzyland.data.models.response.UpdateDTO
+import ir.kidzyland.data.models.response.RemoteConfigDTO
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -40,10 +40,8 @@ interface BaseApiService {
     @POST("api/content/crash-report")
     suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
 
-    @GET("api/content/application-info")
-    suspend fun checkForUpdate(
-        @Query("offset") offset: Int = 0,
-        @Query("size") size: Int = 10,
-        @Query("appType") appType: String = "MOBILE",
-    ): GenericResponse<UpdateDTO>
+    @GET("api/content/remote-config")
+    suspend fun getRemoteConfig(
+        @Query("appType") appType: String = "mobile",
+    ): GenericResponse<RemoteConfigDTO>
 }
