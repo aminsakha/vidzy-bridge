@@ -1,8 +1,8 @@
 package ir.kidzyland.story.model
 
-import ir.kidzyland.domain.models.Update
+import ir.kidzyland.domain.models.RemoteConfig
 
-data class UpdateInfoUiModel(
+data class RemoteConfigUiModel(
     val isUpdateReady: Boolean,
     val isForceUpdate: Boolean,
     val title: String,
@@ -10,12 +10,11 @@ data class UpdateInfoUiModel(
     val link: String,
     val newFeatures: MutableList<String>,
     val podBoxLink: String,
-    val adminMobileNumber: String?,
     val userChangedSliderTimerCount: Int?
 )
 
-internal fun Update.toPresentation(): UpdateInfoUiModel {
-    return UpdateInfoUiModel(
+internal fun RemoteConfig.toPresentation(): RemoteConfigUiModel {
+    return RemoteConfigUiModel(
         isUpdateReady,
         isForceUpdate,
         title,
@@ -23,7 +22,6 @@ internal fun Update.toPresentation(): UpdateInfoUiModel {
         link,
         newFeatures,
         podBoxLink,
-        adminMobileNumber,
         userChangedSliderTimerCount
     )
 }

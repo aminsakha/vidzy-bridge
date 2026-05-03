@@ -24,7 +24,7 @@ import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
-import android.Manifestimport kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onEach
 
 @HiltViewModel
 class ChallengeViewModel
@@ -302,7 +302,6 @@ constructor(
                         isChildLoginRequired.value = false
                         getChallengeQuestions()
                     }
-
                     data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
                 }
             }
