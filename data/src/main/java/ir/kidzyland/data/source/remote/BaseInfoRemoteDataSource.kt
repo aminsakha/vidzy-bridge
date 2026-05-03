@@ -9,7 +9,7 @@ import ir.kidzyland.data.util.mapSuccessOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.RemoteConfig
+import ir.kidzyland.domain.models.Update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -58,8 +58,8 @@ class BaseInfoRemoteDataSource @Inject constructor(
     }
 
 
-    suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {
-        return baseApiService.getRemoteConfig()
+    suspend fun checkForUpdate(currentVersionCode: Int): Result<Update> {
+        return baseApiService.checkForUpdate()
             .mapFirstOrError(
                 getList = { it.result },
                 mapOne = { item -> item.toDomain(currentVersionCode) },

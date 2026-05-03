@@ -10,7 +10,7 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
-import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
+import ir.kidzyland.domain.usecases.base_info.CheckForUpdateUseCase
 import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
 import ir.kidzyland.domain.usecases.profile.*
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
@@ -37,7 +37,7 @@ class HomeViewModel @Inject constructor(
     private val setNightModeUseCase: SetNightModeUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val checkForUpdateUseCase: CheckForUpdateUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
@@ -47,7 +47,7 @@ class HomeViewModel @Inject constructor(
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
-    var remoteConfigReady: MutableLiveData<RemoteConfigUiModel> = MutableLiveData()
+    var updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
     val categories: MutableLiveData<List<CategoryUiModel>> = MutableLiveData()
     private val _categories: MutableList<CategoryUiModel> = mutableListOf()
 
@@ -231,11 +231,11 @@ class HomeViewModel @Inject constructor(
      */
 
 
-    fun fetchRemoteConfig() {
+    fun checkForUpdate() {
         viewModelScope.launch {
-            when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
+            when (val result = checkForUpdateUseCase(BuildConfig.VERSION_CODE)) {
                 is Result.Success -> {
-                    remoteConfigReady.value = result.data.toPresentation()
+                    updateReady.value = result.data.toPresentation()
                 }
 
                 is Result.Error -> {

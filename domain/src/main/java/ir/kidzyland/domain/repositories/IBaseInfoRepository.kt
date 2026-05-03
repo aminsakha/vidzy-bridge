@@ -2,7 +2,7 @@ package ir.kidzyland.domain.repositories
 
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.RemoteConfig
+import ir.kidzyland.domain.models.Update
 
 interface IBaseInfoRepository {
 
@@ -21,6 +21,6 @@ interface IBaseInfoRepository {
         deviceBrand: String?
     ): Result<Unit>
 
-    suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig>
+    suspend fun checkForUpdate(currentVersionCode: Int): Result<Update>
 
 }
