@@ -1,6 +1,6 @@
 package ir.kidzyland.domain.models
 
-data class RemoteConfig(
+data class Update(
     val isUpdateReady: Boolean,
     val isForceUpdate: Boolean,
     val title: String,
@@ -8,5 +8,6 @@ data class RemoteConfig(
     val link: String,
     val newFeatures: MutableList<String>,
     val podBoxLink : String,
+    val adminMobileNumber : String?,
     val userChangedSliderTimerCount: Int?
 )
