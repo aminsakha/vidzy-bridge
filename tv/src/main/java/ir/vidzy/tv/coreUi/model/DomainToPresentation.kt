@@ -1,17 +1,6 @@
 package ir.vidzy.tv.coreUi.model
 
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.HomeProduct
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.UpdateInfo
-import ir.vidzy.domain.model.User
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoSection
+import ir.vidzy.domain.model.*
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import kotlinx.collections.immutable.toImmutableList
 
@@ -182,8 +171,8 @@ fun User.toPresentation(): UserModel {
 /**
  * Update
  */
-internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(
+internal fun RemoteConfigInfo.toPresentation(): RemoteConfigInfoModel {
+    return RemoteConfigInfoModel(
         isUpdateReady,
         isForceUpdate,
         title,

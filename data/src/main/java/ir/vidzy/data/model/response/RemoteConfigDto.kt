@@ -1,9 +1,9 @@
 package ir.vidzy.data.model.response
 
 import com.google.gson.annotations.SerializedName
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.RemoteConfigInfo
 
-data class GeneralSettingDto(
+data class RemoteConfigDto(
     @SerializedName("app-settings")
     val appSettings: AppSettingsDto?,
     @SerializedName("shared-setting")
@@ -12,11 +12,11 @@ data class GeneralSettingDto(
     val premiumPolicySettings: PremiumPolicySettingsDto?
 )
 
-internal fun GeneralSettingDto.toDomain(
+internal fun RemoteConfigDto.toDomain(
     currentVersionCode: Int,
     isForceUpdate: Boolean,
     needForceLogout: Boolean
-): UpdateInfo {
+): RemoteConfigInfo {
     val isUpdateReady = try {
         (appSettings?.lastVersion?.toInt() ?: 0) > currentVersionCode
     } catch (e: Exception) {
@@ -30,7 +30,7 @@ internal fun GeneralSettingDto.toDomain(
 
     val features = sharedSetting?.newFeatures ?: mutableListOf()
 
-    return UpdateInfo(
+    return RemoteConfigInfo(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
         title = sharedSetting?.title.orEmpty(),

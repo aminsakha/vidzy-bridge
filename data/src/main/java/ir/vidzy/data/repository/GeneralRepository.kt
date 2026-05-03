@@ -8,7 +8,7 @@ import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.RemoteConfigInfo
 import ir.vidzy.domain.repository.IGeneralRepository
 import java.util.Date
 import javax.inject.Inject
@@ -20,7 +20,7 @@ constructor(
     private val generalLocalDataSource: GeneralLocalDataSource,
 ) : IGeneralRepository {
 
-    private var updateInfo: UpdateInfo? = null
+    private var updateInfo: RemoteConfigInfo? = null
 
     override suspend fun refreshBannersAtStartup(): Result<Unit> {
         return when (val response = generalRemoteDataSource.getBanners()) {
@@ -91,11 +91,11 @@ constructor(
             generalRemoteDataSource.isUserAllowedToRate(marketType)
         }
 
-    /** update */
-    override suspend fun checkForUpdate(
+    /** remote config */
+    override suspend fun getRemoteConfig(
         currentVersionCode: Int,
         flavor: String,
-    ): Result<UpdateInfo> {
+    ): Result<RemoteConfigInfo> {
 
         updateInfo?.let { updateInfo ->
             return if (updateInfo.isForceUpdate) {
@@ -105,7 +105,7 @@ constructor(
             }
         }
 
-        return generalRemoteDataSource.checkForUpdate(flavor).mapResultOrError {
+        return generalRemoteDataSource.getRemoteConfig(flavor).mapResultOrError {
             val appSettings = it.appSettings
             generalLocalDataSource.setAppInfo(
                 supportNumber = it.sharedSetting?.supportNumber ?: "",

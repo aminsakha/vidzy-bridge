@@ -7,24 +7,15 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.viewModels
 import com.google.android.gms.auth.api.phone.SmsRetriever
-import com.google.android.gms.tasks.OnFailureListener
-import com.google.android.gms.tasks.OnSuccessListener
-import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.*
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityLoginBinding
 import ir.vidzy.app.helper.SMSReceiver
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.LoginDependentUsersFragment
-import ir.vidzy.app.view.fragment.LoginEnterMobileFragment
-import ir.vidzy.app.view.fragment.LoginValidateCodeFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
 
@@ -53,7 +44,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     override fun onResume() {
         super.onResume()
 
-        viewModel.checkForUpdate()
+        viewModel.fetchRemoteConfig()
     }
 
     private fun initView() {

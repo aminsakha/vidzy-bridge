@@ -8,20 +8,14 @@ import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
-import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
-import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
-import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
+import ir.vidzy.domain.usecase.authentication.*
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
-import ir.vidzy.tv.coreUi.ext.onData
-import ir.vidzy.tv.coreUi.ext.onError
-import ir.vidzy.tv.coreUi.ext.onlyContainNumber
-import ir.vidzy.tv.coreUi.model.UpdateInfoModel
+import ir.vidzy.tv.coreUi.ext.*
+import ir.vidzy.tv.coreUi.model.RemoteConfigInfoModel
 import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
-import ir.vidzy.tv.coreUi.viewModel.UiState
-import ir.vidzy.tv.coreUi.viewModel.loadResult
+import ir.vidzy.tv.coreUi.viewModel.*
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
@@ -32,7 +26,7 @@ class EnterPhoneNumberViewModel @Inject constructor(
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
     private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
     private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
-    private val checkUpdateUseCase: CheckUpdateUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
     private val eventManager: EventManager
 ) : BaseViewModel<EnterPhoneNumberViewModel.State, EnterPhoneNumberViewModel.Event>(State()) {
 
@@ -47,7 +41,7 @@ class EnterPhoneNumberViewModel @Inject constructor(
         val userAge: Int = 1,
         val userAvatar: String = "",
         val avatars: ImmutableList<String> = persistentListOf(),
-        val updateReady: UpdateInfoModel? = null,
+        val updateReady: RemoteConfigInfoModel? = null,
         val dataCleared: Boolean = false,
         val mobileError: Boolean = false,
         var isNewUser: Boolean = true,
@@ -215,11 +209,11 @@ class EnterPhoneNumberViewModel @Inject constructor(
      * Check For Update
      */
 
-    fun checkForUpdate() {
+    fun fetchRemoteConfig() {
         loadResult(
             state = UiState.NotLoaded,
             call = {
-                checkUpdateUseCase(
+                getRemoteConfigUseCase(
                     BuildConfig.VERSION_CODE, BuildConfig.FLAVOR
                 )
             },

@@ -7,32 +7,20 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ir.vidzy.data.api.AuthApiService
-import ir.vidzy.data.api.ChallengeApiService
-import ir.vidzy.data.api.CharacterApiService
-import ir.vidzy.data.api.GeneralApiService
-import ir.vidzy.data.api.ProfileApiService
-import ir.vidzy.data.api.RefreshTokenApiService
-import ir.vidzy.data.api.SearchApiService
-import ir.vidzy.data.api.SerialApiService
-import ir.vidzy.data.api.SubscriptionApiService
-import ir.vidzy.data.api.UpdateApiService
-import ir.vidzy.data.api.VideoApiService
+import ir.vidzy.data.api.*
 import ir.vidzy.data.api.middleware.HeaderInterceptor
 import ir.vidzy.data.api.middleware.TokenAuthenticator
 import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.util.ApiMonitorInterceptor
-import ir.vidzy.data.util.CheckConnectivityUtil
-import ir.vidzy.data.util.TokenRefresher
-import java.util.concurrent.TimeUnit
-import javax.inject.Qualifier
-import javax.inject.Singleton
+import ir.vidzy.data.util.*
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
+import javax.inject.Singleton
 
 // Define custom qualifiers
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class CommonOkHttp
@@ -202,8 +190,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideUpdateApiService(@CommonRetrofit retrofit: Retrofit): UpdateApiService {
-        return retrofit.create(UpdateApiService::class.java)
+    fun provideRemoteConfigApiService(@CommonRetrofit retrofit: Retrofit): RemoteConfigApiService {
+        return retrofit.create(RemoteConfigApiService::class.java)
     }
 
     @Provides

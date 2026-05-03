@@ -9,26 +9,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.UpdateInfoUiModel
-import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.downloader.DownloadController
-import ir.vidzy.app.util.extension.onlyContainNumber
-import ir.vidzy.app.util.extension.toErrorEvent
-import ir.vidzy.app.util.extension.toEvent
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
-import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
-import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
-import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
-import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
-import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
-import ir.vidzy.domain.usecase.general.CheckUpdateUseCase
-import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
-import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
+import ir.vidzy.domain.usecase.authentication.*
+import ir.vidzy.domain.usecase.general.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,7 +34,7 @@ class LoginViewModel @Inject constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getAboutUsUseCase: GetAboutUsUseCase,
     private val getPrivacyUseCase: GetPrivacyUseCase,
-    private val checkUpdateUseCase: CheckUpdateUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
     private val downloadController: DownloadController,
     private val eventManager: EventManager
 ) : BaseViewModel() {
@@ -93,7 +83,7 @@ class LoginViewModel @Inject constructor(
     val retrivedOtpCode: MutableLiveData<String> = MutableLiveData()
 
     // update
-    val updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
+    val updateReady: MutableLiveData<RemoteConfigInfoUiModel> = MutableLiveData()
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
 
     // errors
@@ -469,9 +459,9 @@ class LoginViewModel @Inject constructor(
      * Check For Update
      */
 
-    fun checkForUpdate() {
+    fun fetchRemoteConfig() {
         viewModelScope.launch {
-            when (val result = checkUpdateUseCase(
+            when (val result = getRemoteConfigUseCase(
                 BuildConfig.VERSION_CODE,
                 BuildConfig.FLAVOR
             )) {
