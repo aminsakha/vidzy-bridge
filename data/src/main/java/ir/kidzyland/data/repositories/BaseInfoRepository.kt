@@ -4,7 +4,7 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.source.remote.BaseInfoRemoteDataSource
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.Banner
-import ir.kidzyland.domain.models.Update
+import ir.kidzyland.domain.models.RemoteConfig
 import ir.kidzyland.domain.repositories.IBaseInfoRepository
 import javax.inject.Inject
 
@@ -13,7 +13,7 @@ class BaseInfoRepository @Inject constructor(
     private val baseInfoRemoteDataSource: BaseInfoRemoteDataSource
 ) : IBaseInfoRepository {
 
-    private var cachedUpdate: Update? = null
+    private var cachedRemoteConfig: RemoteConfig? = null
 
     override suspend fun getAboutUsContent(): Result<String> {
         return baseInfoRemoteDataSource.getAboutUsContent()
@@ -46,15 +46,15 @@ class BaseInfoRepository @Inject constructor(
         )
     }
     
-    override suspend fun checkForUpdate(currentVersionCode: Int): Result<Update> {
-        cachedUpdate?.let {
+    override suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {
+        cachedRemoteConfig?.let {
             return Result.Success(it)
         }
-        val result = baseInfoRemoteDataSource.checkForUpdate(currentVersionCode)
+        val result = baseInfoRemoteDataSource.getRemoteConfig(currentVersionCode)
         if (result is Result.Success) {
             val info = result.data
             updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
-            cachedUpdate = info
+            cachedRemoteConfig = info
         }
         return result
     }

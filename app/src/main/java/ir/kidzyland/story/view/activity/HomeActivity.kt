@@ -107,7 +107,7 @@ class HomeActivity : BaseActivity() {
 
         initView()
         initObservers()
-        viewModel.checkForUpdate()
+        viewModel.fetchRemoteConfig()
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -315,22 +315,22 @@ class HomeActivity : BaseActivity() {
             }
         }
 
-        viewModel.updateReady.observe(this) { updateModel ->
-            Log.v("testUpdate", updateModel.toString())
-            if (updateModel.isUpdateReady) {
+        viewModel.remoteConfigReady.observe(this) { remoteConfigModel ->
+            Log.v("testUpdate", remoteConfigModel.toString())
+            if (remoteConfigModel.isUpdateReady) {
                 DialogManager.showUpdateAppDialog(
                     this,
-                    updateModel.title,
-                    updateModel.description,
-                    updateModel.newFeatures,
+                    remoteConfigModel.title,
+                    remoteConfigModel.description,
+                    remoteConfigModel.newFeatures,
                     onPositive = {
                         openAppPageInMarket(
-                            directLink = updateModel.link,
-                            podBoxLink = updateModel.podBoxLink,
+                            directLink = remoteConfigModel.link,
+                            podBoxLink = remoteConfigModel.podBoxLink,
                         )
                     },
-                    onDismiss = { if (updateModel.isForceUpdate) finish() },
-                    !updateModel.isForceUpdate,
+                    onDismiss = { if (remoteConfigModel.isForceUpdate) finish() },
+                    !remoteConfigModel.isForceUpdate,
                     viewModel.isNightMode(),
                 )
             } else {

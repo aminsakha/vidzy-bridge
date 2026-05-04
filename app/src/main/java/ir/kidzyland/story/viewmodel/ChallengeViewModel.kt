@@ -329,7 +329,6 @@ constructor(
                         isChildLoginRequired.value = false
                         getChallengeQuestions()
                     }
-
                     data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
                 }
             }
