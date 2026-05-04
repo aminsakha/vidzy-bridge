@@ -191,7 +191,6 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer.hls)
 
     add("bazaarImplementation", libs.bazaar.poolakey)
-    implementation(libs.bazaar.auth)
 
     add("myketImplementation", libs.myket.billing)
 

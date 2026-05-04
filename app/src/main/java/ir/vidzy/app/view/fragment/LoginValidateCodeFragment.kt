@@ -52,8 +52,8 @@ open class LoginValidateCodeFragment : BaseFragment() {
             val screenWidth = binding.root.width
             val itemWidth =
                 (screenWidth -
-                        10 * binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) -
-                        2 *
+                    10 * binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) -
+                    2 *
                         binding.root.resources.getDimensionPixelSize(
                             R.dimen.margin_padding_normal
                         )) / 6

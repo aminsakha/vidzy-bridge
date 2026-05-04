@@ -41,11 +41,7 @@ internal fun vidzyTypography() =
                 fontSize = 14.sp,
             ),
         titleLarge =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-            ),
+            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp),
         titleMedium =
             TextStyle(
                 fontFamily = VidzyFontFamily,
@@ -53,23 +49,11 @@ internal fun vidzyTypography() =
                 fontSize = 16.sp,
             ),
         buttonGiant =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
-            ),
+            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
         buttonLarge =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-            ),
+            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp),
         buttonMedium =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-            ),
+            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp),
         buttonSmall =
             TextStyle(
                 fontFamily = VidzyFontFamily,
@@ -83,11 +67,7 @@ internal fun vidzyTypography() =
                 fontSize = 18.sp,
             ),
         paragraphMedium =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-            ),
+            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp),
         paragraphSmall =
             TextStyle(
                 fontFamily = VidzyFontFamily,

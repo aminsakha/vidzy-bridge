@@ -11,8 +11,14 @@ import android.widget.LinearLayout
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewModelScope
-import androidx.media3.common.*
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.common.Player.Listener
 import androidx.media3.common.Player.PositionInfo
 import androidx.media3.common.Player.STATE_BUFFERING
@@ -26,19 +32,30 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.exoplayer.trackselection.*
-import androidx.media3.ui.*
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.exoplayer.trackselection.MappingTrackSelector
+import androidx.media3.exoplayer.trackselection.TrackSelector
+import androidx.media3.ui.DefaultTimeBar
+import androidx.media3.ui.PlayerView
+import androidx.media3.ui.TrackSelectionDialogBuilder
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setMargins
+import ir.vidzy.app.util.extension.setTvFocusableChange
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
@@ -46,8 +63,8 @@ import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @UnstableApi
 @AndroidEntryPoint
@@ -61,6 +78,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
         private const val EXTRA_VIDEO_ID = "video_extra_id"
         private const val EXTRA_CHALLENGE_VIDEO_ID = "challenge_video_extra_id"
         private const val EXTRA_IS_OFFLINE_PLAYER_TYPE = "extra_is_offline_player_type"
+        private var emitted25 = false
+        private var emitted50 = false
+        private var emitted75 = false
+        private var emitted80 = false
 
         fun showVideo(context: Context, video: VideoUiModel) {
             val intent = Intent(context, PlayVideoActivity::class.java)
@@ -167,12 +188,9 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.adsActionLink.observe(this) { link ->
-            link?.takeIf { it.isNotEmpty() }?.let {
-                handleDeepLink(
-                    link = it,
-                    dataUri = it.toUri(),
-                )
-            }
+            link
+                ?.takeIf { it.isNotEmpty() }
+                ?.let { handleDeepLink(link = it, dataUri = it.toUri()) }
         }
 
         viewModel.loading.observe(this) {
@@ -219,7 +237,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.dpadIsSelected.observe(this) {
-            if (!binding.exoPlayerView.isControllerFullyVisible) binding.exoPlayerView.showController()
+            if (!binding.exoPlayerView.isControllerFullyVisible)
+                binding.exoPlayerView.showController()
         }
 
         viewModel.activeSkippAdsButton.observe(this) { isActive ->
@@ -252,25 +271,25 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         viewModel.offlineVideo.observe(this) { videoModel ->
-
             changeAdsState(hasAdVideo = false, showActionLinkButton = false, isSkippable = true)
             exoQuality?.gone()
 
             binding.internetStateTextView.background =
                 ContextCompat.getDrawable(this, R.drawable.bg_text_view_yellow)
 
-            binding.internetStateTextView.text =
-                getString(R.string.play_activity_offline)
+            binding.internetStateTextView.text = getString(R.string.play_activity_offline)
 
-            val cacheDataSourceFactory = CacheDataSource.Factory()
-                .setCache(downloadCache)
-                .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
-                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+            val cacheDataSourceFactory =
+                CacheDataSource.Factory()
+                    .setCache(downloadCache)
+                    .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                    .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
             val videoUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash
 
-            val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                .createMediaSource(MediaItem.fromUri(videoUrl))
+            val mediaSource =
+                ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                    .createMediaSource(MediaItem.fromUri(videoUrl))
 
             videoPlayer = ExoPlayer.Builder(this).build()
 
@@ -294,16 +313,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
-                        viewModel.sendClickOnYesPremiumTimeDialog()
+                        viewModel.sendSubscriptionViewEvent()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL,
                         )
                     },
-                    onCloseClicked = {
-                        viewModel.sendClickOnNoPremiumTimeDialog()
-                        finish()
-                    },
+                    onCloseClicked = { finish() },
                 )
             }
         }
@@ -314,16 +330,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 DialogManager.showEndWatchTimeFreemiumDialog(
                     this,
                     onBuyingSubscriptionClicked = {
-                        viewModel.sendClickOnYesPremiumTimeDialog()
+                        viewModel.sendSubscriptionViewEvent()
                         SubscriptionActivity.showSubscription(
                             this,
                             BuildConfig.PAYMENT_REDIRECT_URL,
                         )
                     },
-                    onCloseClicked = {
-                        viewModel.sendClickOnNoPremiumTimeDialog()
-                        finish()
-                    },
+                    onCloseClicked = { finish() },
                 )
             }
         }
@@ -345,8 +358,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 val headersMap: MutableMap<String, String> = HashMap()
                 headersMap["Authorization"] = "Bearer ${stream.userToken}"
                 val dataSourceFactory: DefaultHttpDataSource.Factory =
-                    DefaultHttpDataSource.Factory()
-                        .setDefaultRequestProperties(headersMap)
+                    DefaultHttpDataSource.Factory().setDefaultRequestProperties(headersMap)
 
                 // Create a HLS media source pointing to a playlist uri.
                 val hlsMediaSource: HlsMediaSource =
@@ -370,7 +382,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 // Set the media source to be played.
                 videoPlayer!!.setMediaSource(hlsMediaSource)
 
-                videoPlayer!!.addListener(this)
+                addControllerListener()
 
                 // Prepare the player.
                 videoPlayer!!.playWhenReady = true
@@ -387,49 +399,102 @@ class PlayVideoActivity : BaseActivity(), Listener {
         viewModel.video.observe(this) { setVideo(it) }
     }
 
+    private fun addControllerListener() {
+        videoPlayer!!.addListener(
+            object : Player.Listener {
+
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) {
+                        observePlayerProgress(videoPlayer!!)
+                    }
+                    super.onIsPlayingChanged(isPlaying)
+                }
+            }
+        )
+    }
+
+    private fun observePlayerProgress(player: Player) {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.startTrackingPlayerProgress(player).collect { (pos, dur) ->
+                    if (dur == 0L) return@collect
+
+                    val percent = (pos * 100f) / dur
+
+                    when {
+                        percent >= 25 && !emitted25 -> {
+                            emitted25 = true
+                            viewModel.sendVideoPlayEvent(
+                                AppAnalyticsEvents.PlayVideoProgress.VIDEO_25_PERCENT
+                            )
+                        }
+
+                        percent >= 50 && !emitted50 -> {
+                            emitted50 = true
+                            viewModel.sendVideoPlayEvent(
+                                AppAnalyticsEvents.PlayVideoProgress.VIDEO_50_PERCENT
+                            )
+                        }
+
+                        percent >= 75 && !emitted75 -> {
+                            emitted75 = true
+                            viewModel.sendVideoPlayEvent(
+                                AppAnalyticsEvents.PlayVideoProgress.VIDEO_75_PERCENT
+                            )
+                        }
+
+                        percent > 80 && !emitted80 -> {
+                            emitted80 = true
+                            viewModel.sendVideoCompleteEvent()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun initViews() {
 
         initializeControllerViewsForTv()
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
-        )
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         binding.exoPlayerView.controllerAutoShow = false
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
         binding.exoPlayerView.clipToOutline = true
         binding.exoPlayerView.useController = true
 
-        videoPlayer?.addListener(this)
+        addControllerListener()
 
         binding.backButton.setVidzyClickListener { finish() }
 
-        binding.exoPlayerView.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
-            viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
-            if (visibility == View.VISIBLE) {
-                binding.actionLinkButton.setMargins(
-                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
-                    0,
-                    0,
-                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
-                )
-                binding.skippButton.setMargins(
-                    0,
-                    0,
-                    resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
-                    resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
-                )
-            }
-            viewModel.apply {
-                if (isAdVideo)
-                    changeAdsState(
-                        visibility == View.VISIBLE,
-                        videoStream.advertisement?.actionLink != null,
-                        videoStream.advertisement?.isSkippable,
+        binding.exoPlayerView.setControllerVisibilityListener(
+            PlayerView.ControllerVisibilityListener { visibility ->
+                viewModel.hlsControllerIsVisible.value = visibility == View.VISIBLE
+                if (visibility == View.VISIBLE) {
+                    binding.actionLinkButton.setMargins(
+                        resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                        0,
+                        0,
+                        resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
                     )
+                    binding.skippButton.setMargins(
+                        0,
+                        0,
+                        resources.getDimension(R.dimen.margin_padding_tiny).toInt(),
+                        resources.getDimension(R.dimen.margin_padding_xLarge).toInt(),
+                    )
+                }
+                viewModel.apply {
+                    if (isAdVideo)
+                        changeAdsState(
+                            visibility == View.VISIBLE,
+                            videoStream.advertisement?.actionLink != null,
+                            videoStream.advertisement?.isSkippable,
+                        )
+                }
             }
-        })
+        )
 
         binding.registerAgainButton.setVidzyClickListener {
             if (!viewModel.isVideoModelInitialized) {
@@ -450,7 +515,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
                         videoStream.advertisement != null &&
                         videoStream.advertisement!!.isSkippable
                 ) {
-                    viewModel.sendClickOnSkippIcon(videoStream.advertisement!!.videoHash)
                     videoPlayer?.release()
                     startLoading()
                     viewModelScope.launch { isAdVideo = false }
@@ -461,16 +525,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
         }
 
         binding.actionLinkButton.setVidzyClickListener {
-            viewModel.apply {
-                adsActionLink.value = hlsStream.value?.advertisement?.actionLink
-                viewModel.sendClickOnAdsLink(viewModel.adsActionLink.value!!)
-            }
+            viewModel.apply { adsActionLink.value = hlsStream.value?.advertisement?.actionLink }
         }
 
-        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener {
-            _,
-            _,
-            keyEvent ->
+        (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { _, _, keyEvent
+            ->
             Logger.d("DefaultTimeBar", "keyEvent is : $keyEvent")
             if (
                 keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
@@ -575,16 +634,15 @@ class PlayVideoActivity : BaseActivity(), Listener {
             return
         }
 
-        val trackSelectionDialogBuilder = TrackSelectionDialogBuilder(
-            this,
-            getString(R.string.video_qualitySelector),
-            videoPlayer!!,
-            C.TRACK_TYPE_VIDEO
-        )
+        val trackSelectionDialogBuilder =
+            TrackSelectionDialogBuilder(
+                this,
+                getString(R.string.video_qualitySelector),
+                videoPlayer!!,
+                C.TRACK_TYPE_VIDEO,
+            )
 
-        trackSelectionDialogBuilder.setTrackNameProvider { format ->
-            format.height.toString()
-        }
+        trackSelectionDialogBuilder.setTrackNameProvider { format -> format.height.toString() }
         val trackDialog = trackSelectionDialogBuilder.build()
         trackDialog.show()
     }
@@ -606,7 +664,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         if (hasAdVideo) {
             binding.exoPlayerView.controllerShowTimeoutMs = 0
             binding.exoPlayerView.controllerHideOnTouch = false
-            if (!binding.exoPlayerView.isControllerFullyVisible) binding.exoPlayerView.showController()
+            if (!binding.exoPlayerView.isControllerFullyVisible)
+                binding.exoPlayerView.showController()
 
             if (adsHash!!.isNotEmpty())
                 binding.imageViewSkip.loadImageWithRoundedCorners(
@@ -616,7 +675,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
                 )
 
             val progressBar = (findViewById<View>(R.id.exo_progress) as DefaultTimeBar)
-            progressBar.setPlayedColor(ContextCompat.getColor(this,R.color.yellow_500))
+            progressBar.setPlayedColor(ContextCompat.getColor(this, R.color.yellow_500))
             findViewById<LinearLayout>(R.id.playerHolder).gone()
             progressBar.hideScrubber(false)
             binding.lockController.show()

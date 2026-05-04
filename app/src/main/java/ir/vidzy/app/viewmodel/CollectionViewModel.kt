@@ -5,6 +5,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.EmptyStateCauseUiModel
@@ -12,7 +15,6 @@ import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.firstPageResult
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SearchType
@@ -26,13 +28,15 @@ import java.util.Calendar
 import javax.inject.Inject
 
 @HiltViewModel
-class CollectionViewModel @Inject constructor(
+class CollectionViewModel
+@Inject
+constructor(
     private val getAllSerialsUseCase: GetAllSerialsUseCase,
     private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
-    private val eventManager: EventManager,
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
     val serialsUpdated: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -43,11 +47,9 @@ class CollectionViewModel @Inject constructor(
 
     private var canSendCollectionListEvent = true
 
-
     val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
 
-
-    //search
+    // search
     private var searchKeyword: String = ""
     private var pageNumSearch = 1
     private var hasMoreSearchedVideos = true
@@ -56,18 +58,19 @@ class CollectionViewModel @Inject constructor(
 
     enum class SearchButtonMode {
         SEARCH_READY,
-        CLEAR_READY
+        CLEAR_READY,
     }
 
     enum class PageState {
-        SEARCHED, SERIALS
+        SEARCHED,
+        SERIALS,
     }
 
     fun isSearchedMode() = this.pageState.value == PageState.SEARCHED
+
     val pageState: MutableLiveData<PageState> = MutableLiveData()
     val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
     val updatedSearchedSerials: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
-
 
     init {
         resetData()
@@ -84,7 +87,6 @@ class CollectionViewModel @Inject constructor(
         this.searchButtonMode.value = buttonState
     }
 
-
     private fun resetData() {
         serialsUpdated.value = arrayListOf()
         noVideosFound.value = false
@@ -92,33 +94,29 @@ class CollectionViewModel @Inject constructor(
         hasMoreSerials = true
 
         getAllSerials()
-
     }
 
     fun firstPageIsLoaded() = serialPageNum == 1
 
-
     fun getAllSerials() {
-        loading.value?.let {
-            if (it)
-                return
-        }
+        loading.value?.let { if (it) return }
 
-        if (!hasMoreSerials)
-            return
+        if (!hasMoreSerials) return
 
         loading.value = true
         viewModelScope.launch {
-            when (val response =
-                getAllSerialsUseCase(page = serialPageNum, pageSize = itemsSize)
-                    .also { loading.value = false }) {
+            when (
+                val response =
+                    getAllSerialsUseCase(page = serialPageNum, pageSize = itemsSize).also {
+                        loading.value = false
+                    }
+            ) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         handleNoSerials()
                     } else {
                         val result = response.data.map { it.toPresentation() }
-                        if (result.size < itemsSize)
-                            hasMoreSerials = false
+                        if (result.size < itemsSize) hasMoreSerials = false
 
                         serialsUpdated.value = result.toMutableList()
                         serialPageNum += 1
@@ -152,12 +150,12 @@ class CollectionViewModel @Inject constructor(
 
         when (searchType) {
             "keyboard" -> {
-                clickOnSearchBoxSerialsPage(keyword)
+                sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
                 Logger.d("searchButtonMode", "SEARCH_READY: ")
             }
 
             "voice" -> {
-                voiceSearchSerialsPageEvent(keyword)
+                sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
                 Logger.d("searchButtonMode", "VOICE_READY: ")
             }
         }
@@ -184,29 +182,29 @@ class CollectionViewModel @Inject constructor(
     private fun searchSerials(keyword: String) {
         changePageState(PageState.SEARCHED)
 
+        if (!hasMoreSearchedVideos) return
 
-        if (!hasMoreSearchedVideos)
-            return
-
-        if (isLoading())
-            return
+        if (isLoading()) return
 
         isSearchRequestInFlight = true
         startLoading()
         viewModelScope.launch {
             try {
-                when (val response =
-                    searchVideoPagingUseCase(
-                        pageSize = 50,
-                        name = keyword,
-                        searchType = SearchType.Serial,
-                        stopAfterFirstPage = true,
-                        initialPage = pageNumSearch
-                    ).firstPageResult()
-                        .also {
-                            stopLoading()
-                            searchButtonMode.value = SearchButtonMode.CLEAR_READY
-                        }) {
+                when (
+                    val response =
+                        searchVideoPagingUseCase(
+                                pageSize = 50,
+                                name = keyword,
+                                searchType = SearchType.Serial,
+                                stopAfterFirstPage = true,
+                                initialPage = pageNumSearch,
+                            )
+                            .firstPageResult()
+                            .also {
+                                stopLoading()
+                                searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                            }
+                ) {
                     is Result.Success -> {
                         if (response.data.isNullOrEmpty()) {
                             hasMoreSearchedVideos = false
@@ -256,58 +254,32 @@ class CollectionViewModel @Inject constructor(
         isFirstSearchPageRendered = false
     }
 
-    /**
-     * Firebase events
-     */
-
-    fun enterCollectionActivity() {
-        eventManager.enterCollectionActivity()
+    /** Firebase events */
+    private fun sendSearchQueryEnterEvent(searchType: String, searchQuery: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.SearchQueryEnter(
+                searchType = searchType,
+                sourceScreen = SourceScreens.SERIAL_LIST,
+                searchQuery = searchQuery,
+            )
+        )
     }
 
-    fun enterCollectionActivityBanner() {
-        eventManager.enterCollectionActivityBanner()
-    }
-
-    fun enterCollectionActivityNotBanner() {
-        eventManager.enterCollectionActivityNotBanner()
-    }
-
-    fun clickCollectionAgeRangeBannerEvent(ageRange: String) {
-        eventManager.clickCollectionAgeRangeBannerEvent(ageRange)
-    }
-
-    fun clickCollectionAgeRangeNotBannerEvent(ageRange: String) {
-        eventManager.clickCollectionAgeRangeNotBannerEvent(ageRange)
+    fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle, sourceScreen = SourceScreens.SERIAL_LIST
+            )
+        )
     }
 
     fun sendCollectionScreenEndListEvent() {
         if (canSendCollectionListEvent) {
-            eventManager.collectionScreenEndList()
             canSendCollectionListEvent = false
         }
     }
 
-
-    fun clickOnSerialSearchedSerialsEvent(name: String) {
-        eventManager.clickOnSerialSearchedSerialPageEvent(name)
-    }
-
-    fun clickOnSerialSerialsPageEvent(name: String) {
-        eventManager.clickOnSerialSerialsPageEvent(name)
-    }
-
-    fun clickOnSearchBoxSerialsPage(keyword: String) {
-        eventManager.clickOnSearchBoxSerialsPage(keyword)
-    }
-
-    fun voiceSearchSerialsPageEvent(keyword: String) {
-        eventManager.voiceSearchSerialsPage(keyword)
-    }
-
-    /**
-     * Rate
-     */
-
+    /** Rate */
     private fun isUserAllowedToRate() {
         viewModelScope.launch {
             when (val result = isUserAllowedToRateUseCase(BuildConfig.FLAVOR)) {

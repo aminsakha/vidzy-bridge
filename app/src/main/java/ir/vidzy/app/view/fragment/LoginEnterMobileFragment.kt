@@ -19,7 +19,6 @@ import ir.vidzy.app.viewmodel.LoginViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-
 open class LoginEnterMobileFragment : BaseFragment() {
 
     override fun fragmentTag(): String = " EnterMobileFragment"
@@ -31,7 +30,7 @@ open class LoginEnterMobileFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         viewModel.clearFields()
@@ -47,12 +46,11 @@ open class LoginEnterMobileFragment : BaseFragment() {
 
         initViews()
         initObservers()
-
     }
 
     private fun initViews() {
-        if (requireActivity().isLandscapeDevice())
-            binding.edtLoginMobileNum.requestFocus()
+        viewModel.sendStartLoginFlowEvent()
+        if (requireActivity().isLandscapeDevice()) binding.edtLoginMobileNum.requestFocus()
         binding.edtLoginMobileNum.setOnFocusChangeListener { v, hasFocus ->
             Log.d("setOnFocusChange", "hasFocus : $hasFocus")
             if (hasFocus)
@@ -63,18 +61,13 @@ open class LoginEnterMobileFragment : BaseFragment() {
         }
 
         binding.confirmMobileNumberButton.setVidzyClickListener {
-            viewModel.apply {
-                requestForOtpCode(mobileNumber)
-            }
+            viewModel.apply { requestForOtpCode(mobileNumber) }
         }
-
-
     }
 
     private fun initObservers() {
         viewModel.mobileError.observe(viewLifecycleOwner) { hasError ->
-            if (hasError)
-                YoYo.with(Techniques.Shake).playOn(binding.edtLoginMobileNum)
+            if (hasError) YoYo.with(Techniques.Shake).playOn(binding.edtLoginMobileNum)
         }
 
         binding.edtLoginMobileNum.setOnEditorActionListener { v, actionId, _ ->
@@ -82,13 +75,9 @@ open class LoginEnterMobileFragment : BaseFragment() {
                 activity?.hideKeyboard(requireView())
                 v.clearFocus()
                 binding.parent.requestFocus()
-                viewModel.apply {
-                    requestForOtpCode(mobileNumber)
-                }
+                viewModel.apply { requestForOtpCode(mobileNumber) }
             }
             false
         }
     }
-
-
 }

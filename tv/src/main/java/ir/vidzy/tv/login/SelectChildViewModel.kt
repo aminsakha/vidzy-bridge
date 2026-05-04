@@ -2,7 +2,6 @@ package ir.vidzy.tv.login
 
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
@@ -24,8 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SelectChildViewModel @Inject constructor(
     private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
-    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val eventManager: EventManager
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase
 ) : BaseViewModel<SelectChildViewModel.State, SelectChildViewModel.Event>(State()) {
 
     data class State(
@@ -65,7 +63,6 @@ class SelectChildViewModel @Inject constructor(
             call = { getAuthorizedChildrenUseCase() },
             result = {
                 it.onData { data ->
-                    sendGetChildrenEvent()
                     handleAuthorizedChildrenBasedOnDataSize(data)
                 }
                 it.onError { e ->
@@ -131,11 +128,6 @@ class SelectChildViewModel @Inject constructor(
             }
         }
 
-    }
-
-
-    private fun sendGetChildrenEvent() {
-        eventManager.sendGetChildren()
     }
 
 }
