@@ -4,7 +4,6 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.datasource.BaseDataSource
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.model.body.ChildLoginBody
 import ir.vidzy.data.model.body.ConfirmOtpForParentBody
 import ir.vidzy.data.model.body.RequestOtpParentBody
@@ -19,10 +18,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthRemoteDataSource @Inject constructor(
-    private val profileApiService: ProfileApiService,
-    private val eventManager: EventManager
-) : BaseDataSource() {
+class AuthRemoteDataSource @Inject constructor(private val profileApiService: ProfileApiService) :
+    BaseDataSource() {
 
     suspend fun requestOTPForParent(parentPhoneNumber: String): Result<RequestOTPDto> {
         return authApiService.requestOTPForParent(RequestOtpParentBody(mobileNumber = parentPhoneNumber))
@@ -120,7 +117,6 @@ class AuthRemoteDataSource @Inject constructor(
         profileApiService.getUserMetaData()
             .mapEntityOrError(
                 getOne = {
-                    eventManager.loginAsDependentUser()
                     it.singleResult
                 },
                 mapOne = { it }

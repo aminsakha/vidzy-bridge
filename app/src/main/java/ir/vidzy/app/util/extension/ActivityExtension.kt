@@ -30,7 +30,6 @@ val isDirectVersion: Boolean
 
 const val RQ_SPEECH_REC = 102
 
-
 /** Show fragment in a container */
 fun FragmentActivity.showFragment(
     fragment: BaseFragment,

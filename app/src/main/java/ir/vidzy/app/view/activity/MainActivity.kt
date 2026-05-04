@@ -20,6 +20,7 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
@@ -180,7 +181,7 @@ class MainActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val hasPermission =
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
+                    PackageManager.PERMISSION_GRANTED
 
             if (hasPermission) {
                 DeveloperToolsNotifier.show(this)
@@ -217,16 +218,13 @@ class MainActivity : BaseActivity() {
         homeIconViewList.add(3, binding.btnShowChallenge)
         homeIconBackgroundViewList.add(3, binding.challengeSelectedBackground)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = { usageTimerViewModel.clickOnExitTimerDialog() },
-        )
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         // downloads
         listOf(binding.btnShowDownloads, binding.btnShowDownloadsTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isDownloadsPageState()) {
-                    viewModel.clickOnDownloadIconHomePage()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.DOWNLOADS)
                     viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
                 }
             }
@@ -236,7 +234,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowProfile, binding.btnShowProfileTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isProfilePageState()) {
-                    viewModel.clickOnProfileIconHomePage()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.PROFILE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                 }
             }
@@ -246,7 +244,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowHome, binding.btnShowHomeTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isHomePageState()) {
-                    viewModel.clickOnHomeIconNavigation()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.HOME)
                     viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
                 }
             }
@@ -256,7 +254,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
             viwe.setVidzyClickListener {
                 if (!viewModel.isChallengePageState()) {
-                    viewModel.clickOnChallengeIconHomePage()
+                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                 }
             }
@@ -388,7 +386,6 @@ class MainActivity : BaseActivity() {
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
-            viewModel.showPromotionBannerEvent()
             if (!isLandscapeDevice() && shouldShowPromotionDialog(promotionModel))
                 showPromotionDialog(promotionModel)
         }
@@ -409,16 +406,12 @@ class MainActivity : BaseActivity() {
             updateModel.description,
             updateModel.newFeatures,
             onPositive = {
-                viewModel.sendClickOnYesUpdateDialog()
                 openAppPageInMarket(
                     directLink = updateModel.link,
                     podBoxLink = updateModel.podBoxLink,
                 )
             },
-            onDismiss = {
-                viewModel.sendClickOnNoUpdateDialog()
-                if (updateModel.isForceUpdate) finish()
-            },
+            onDismiss = { if (updateModel.isForceUpdate) finish() },
         )
     }
 
@@ -427,15 +420,12 @@ class MainActivity : BaseActivity() {
             DialogManager.showPromotionDialog(
                 this,
                 promotionUiModel,
-                onOpenLink = { link ->
-                    clickOnPromotionAction(link)
-                    viewModel.sendBannerClickedEvent()
-                },
+                onOpenLink = { link -> clickOnPromotionAction(link) },
                 onDismiss = {
                     // do nothing
                     viewModel.resumeBackgroundMusicState()
                 },
-                onEndPromotionBanner = { viewModel.endPromotionVideoBannerEvent() },
+                onEndPromotionBanner = {},
             )
         }
     }

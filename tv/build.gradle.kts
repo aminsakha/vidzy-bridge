@@ -14,7 +14,7 @@ val compileSdkValue = buildVersions.getValue("compile_sdk")
 val minSdkValue = buildVersions.getValue("min_sdk")
 val targetSdkValue = buildVersions.getValue("target_sdk")
 
-//app versioning
+// app versioning
 val versionMajor = 2
 val versionMinor = 0
 val versionPatch = 0
@@ -37,12 +37,12 @@ android {
         buildConfigField(
             "String",
             "PAYMENT_REDIRECT_URL",
-            project.property("PAYMENT_REDIRECT_URL") as String
+            project.property("PAYMENT_REDIRECT_URL") as String,
         )
         buildConfigField(
             "String",
             "PAYMENT_SINGLE_REDIRECT_URL",
-            project.property("PAYMENT_SINGLE_REDIRECT_URL") as String
+            project.property("PAYMENT_SINGLE_REDIRECT_URL") as String,
         )
     }
 
@@ -51,29 +51,28 @@ android {
             versionNameSuffix = ".debug.${versionDebug}"
             applicationIdSuffix = ".debug"
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
-            //sandbox
+            // sandbox
             /*            buildConfigField(
-                            "String",
-                            "IMAGE_BASE_URL",
-                            project.property("DEBUG_IMAGE_BASE_URL") as String
-                        )
-                        buildConfigField(
-                            "String",
-                            "VIDEO_BASE_URL",
-                            project.property("DEBUG_FILE_BASE_URL") as String
-                        )*/
-
-
-            //production
-            buildConfigField(
                 "String",
                 "IMAGE_BASE_URL",
-                project.property("IMAGE_BASE_URL") as String
+                project.property("DEBUG_IMAGE_BASE_URL") as String
             )
             buildConfigField(
                 "String",
                 "VIDEO_BASE_URL",
-                project.property("FILE_BASE_URL") as String
+                project.property("DEBUG_FILE_BASE_URL") as String
+            )*/
+
+            // production
+            buildConfigField(
+                "String",
+                "IMAGE_BASE_URL",
+                project.property("IMAGE_BASE_URL") as String,
+            )
+            buildConfigField(
+                "String",
+                "VIDEO_BASE_URL",
+                project.property("FILE_BASE_URL") as String,
             )
         }
 
@@ -81,18 +80,18 @@ android {
             buildConfigField(
                 "String",
                 "IMAGE_BASE_URL",
-                project.property("IMAGE_BASE_URL") as String
+                project.property("IMAGE_BASE_URL") as String,
             )
             buildConfigField(
                 "String",
                 "VIDEO_BASE_URL",
-                project.property("FILE_BASE_URL") as String
+                project.property("FILE_BASE_URL") as String,
             )
 
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -110,11 +109,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlin {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-        }
-    }
+    kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -122,7 +117,6 @@ android {
 }
 
 dependencies {
-
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":core:ui"))
@@ -147,27 +141,27 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 
-    //DI
+    // DI
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     ksp(libs.hilt.androidx.compiler)
 
-    //Async
+    // Async
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
-    //Image Loading
+    // Image Loading
     implementation(libs.coil)
     implementation(libs.coil.net)
 
-    //Permissions
+    // Permissions
     implementation(libs.dexter)
 
-    //Slider
+    // Slider
     implementation(libs.androidx.foundation)
     implementation(libs.dotsindicator)
 
-    //Navigation
+    // Navigation
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
 
@@ -176,54 +170,52 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    //Async
+    // Async
     implementation(libs.coroutines.core)
     implementation(libs.kotlinx.collections.immutable)
 
-    //HTTP
+    // HTTP
     api(libs.retrofit)
     api(libs.retrofit.moshi.converter)
     api(libs.okhttp.logging)
 
-    //Database
+    // Database
     api(libs.room.runtime)
     ksp(libs.room.compiler)
     api(libs.room.ktx)
 
-    //Data Store
+    // Data Store
     implementation(libs.androidx.datastore.preferences)
 
-    //Lottie
+    // Lottie
     implementation(libs.lottie.compose)
 
-    //Shimmer
+    // Shimmer
     implementation(libs.compose.shimmer)
 
-    //Paging
+    // Paging
     implementation(libs.paging.compose)
 
-    //Media 3
+    // Media 3
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.media3.exoplayer.hls)
 
-    //Baazar
+    // Baazar
     implementation(libs.bazaar.poolakey)
-    implementation(libs.bazaar.auth)
 
-    //Qr code
+    // Qr code
     implementation(libs.qrose)
     implementation(libs.qrose.oned)
 
-    //Firebase
+    // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
-//    implementation(libs.firebase.crashlytics)
+    //    implementation(libs.firebase.crashlytics)
     implementation(libs.play.services.auth)
     implementation(libs.playservice.ads)
-
 }
 
 // Set APK name for different variants

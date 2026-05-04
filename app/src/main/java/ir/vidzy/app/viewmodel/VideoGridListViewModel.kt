@@ -3,11 +3,13 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.view.activity.GridVideoListActivity
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.character.GetCharacterDataListUseCase
@@ -21,7 +23,7 @@ class VideoGridListViewModel @Inject constructor(
     private val getCharacterDataListUseCase: GetCharacterDataListUseCase,
     private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val getVideoListByTagUseCase: GetVideoListByTagUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase
 ) : BaseViewModel() {
 
     var characterName = ""
@@ -154,34 +156,22 @@ class VideoGridListViewModel @Inject constructor(
     /**
      * Firebase Events
      */
-
-    private fun sendOpenSeasonEpisodesEvent(title: String) {
-        eventManager.openSeasonEvent(title)
+    fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle, sourceScreen = SourceScreens.EPISODE_LIST
+            )
+        )
     }
 
-    fun enterCharacterDataActivity(characterName: String) {
-        eventManager.enterCharacterDataActivity(characterName)
-    }
-
-    fun clickOnEpisode(name: String) {
-        eventManager.clickOnEpisode(name)
-    }
-
-    fun sendEventToFirebase() {
-        when (activityType.value) {
-
-            ActivityType.CHARACTER_DATA -> {
-                enterCharacterDataActivity(characterName)
-            }
-
-            ActivityType.TAG_DATA -> {
-                // no-op
-            }
-
-            else -> {
-                sendOpenSeasonEpisodesEvent(seasonName)
-            }
-        }
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = SourceScreens.EPISODE_LIST
+            )
+        )
     }
 
 }

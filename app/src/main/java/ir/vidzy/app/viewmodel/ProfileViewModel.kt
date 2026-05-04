@@ -8,6 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
 import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.PurchasedSubscriptionUiModel
@@ -16,7 +19,6 @@ import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
@@ -30,8 +32,6 @@ import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,6 +42,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel
@@ -57,7 +59,7 @@ constructor(
     private val getFavoritesUseCase: GetFavoritesUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val setMusicStateUseCase: SetMusicStateUseCase,
-    private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     var loggedInChildProfile: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -102,7 +104,6 @@ constructor(
     private var subscriptionTimerJob: Job? = null
 
     init {
-        enterProfilePage()
         getFirebaseToken()
     }
 
@@ -162,13 +163,15 @@ constructor(
         }
     }
 
-    fun removeFromFavourites(entityId: Long, postId: Long) {
+    fun removeFromFavourites(video: Video) {
         viewModelScope.launch {
             startLoading()
             when (
-                val result = removeFromFavoritesUseCase(entityId, postId).also { stopLoading() }
+                val result =
+                    removeFromFavoritesUseCase(video.entityId, video.postId).also { stopLoading() }
             ) {
                 is Result.Success -> {
+                    sendRemoveFavoriteEvent(video.name, video.type.name.lowercase())
                     messageEvent.postValue(
                         MessageEvent(textRes = R.string.video_remove_from_favourite)
                     )
@@ -233,11 +236,15 @@ constructor(
             ) {
                 is Result.Success -> {
                     getChildProfile()
-                    childSwitchedSuccessfulEvent()
+                    sendSwitchProfileEvent(isSuccess = true)
                     userSwitched.value = true
                 }
 
                 is Result.Error -> {
+                    sendSwitchProfileEvent(
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: ""
+                    )
                     errorEvent.postValue(result.error.toEvent())
                 }
             }
@@ -338,23 +345,40 @@ constructor(
     }
 
     /** event */
-    fun enterProfilePage() {
-        eventManager.enterProfilePage()
+    private fun sendSwitchProfileEvent(isSuccess: Boolean, errorMessage: String = "") {
+        sendEventUseCase(
+            AppAnalyticsEvents.ProfileSwitch(
+                sourceScreen = SourceScreens.PROFILE,
+                isSuccess = isSuccess,
+                errorMessage = errorMessage
+            )
+        )
     }
 
-    fun sendOpenSubscriptionFromProfilePage() {
-        eventManager.openSubscriptionFromProfilePage()
+    fun sendSubscriptionViewEvent() {
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.PROFILE))
     }
 
-    fun clickOnMenuProfileEvent() {
-        eventManager.clickOnMenuProfileEvent()
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = SourceScreens.PROFILE
+            )
+        )
     }
 
-    fun clickOnSwitchAccountEvent() {
-        eventManager.clickOnSwitchAccount()
+    private fun sendRemoveFavoriteEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.FavoriteRemove(
+                contentTitle = contentTitle,
+                contentType = contentType
+            )
+        )
     }
 
-    fun childSwitchedSuccessfulEvent() {
-        eventManager.childSwitchedSuccessful()
+    fun onSelectChildClick() {
+        sendEventUseCase(AppAnalyticsEvents.SelectChild(SourceScreens.PROFILE))
     }
 }

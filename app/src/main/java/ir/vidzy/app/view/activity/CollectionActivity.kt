@@ -97,13 +97,8 @@ class CollectionActivity : BaseActivity() {
         binding.searchBox.searchVideoEditText.hint =
             getString(R.string.collection_page_edit_text_hint)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
-        viewModel.enterCollectionActivity()
         val rowCount = if (isLandscapeDevice()) 4 else 2
         val layoutManager = RtlGridLayoutManager(this, rowCount)
         binding.collectionList.layoutManager = layoutManager
@@ -114,12 +109,12 @@ class CollectionActivity : BaseActivity() {
 
         collectionAdapter =
             CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-                viewModel.clickOnSerialSerialsPageEvent(serial.title)
+                viewModel.sendContentSeasonViewEvent(serial.title)
                 SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
             }, this)
 
         searchedAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-            viewModel.clickOnSerialSearchedSerialsEvent(serial.title)
+            viewModel.sendContentSeasonViewEvent(serial.title)
             SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
         }, this)
 

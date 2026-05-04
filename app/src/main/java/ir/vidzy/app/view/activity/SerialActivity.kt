@@ -15,7 +15,15 @@ import ir.vidzy.app.databinding.ActivitySerialBinding
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.model.VideoUiModel
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isFade
+import ir.vidzy.app.util.extension.isLandscapeDevice
+import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.start
 import ir.vidzy.app.view.adapter.SerialAdapter
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.SerialViewModel
@@ -90,9 +98,7 @@ class SerialActivity : BaseActivity() {
 
         initializeUsageTimerLocker(
             binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
+            onExitClick = {})
 
         binding.activityInfoLike.root.loadSkeleton()
         binding.activityInfoDislike.root.loadSkeleton()
@@ -126,7 +132,6 @@ class SerialActivity : BaseActivity() {
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
         binding.seasonList.adapter = SerialAdapter(arrayListOf(), onClick = { video ->
-            viewModel.clickOnSeasonDetail(video.title)
             GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
         })
     }

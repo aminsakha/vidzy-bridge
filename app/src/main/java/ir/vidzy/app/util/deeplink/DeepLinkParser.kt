@@ -13,10 +13,7 @@ private const val ACTION_OPEN_CHALLENGE = "challenges"
 
 private const val REDIRECT_URL_KEY = "redirectUrl"
 
-fun parseDeepLinkDestination(
-    link: String,
-    dataUri: Uri?,
-): DeepLinkDestination {
+fun parseDeepLinkDestination(link: String, dataUri: Uri?): DeepLinkDestination {
     fun extractRedirectOrLastPathValue(): String? {
         return dataUri?.getQueryParameter(REDIRECT_URL_KEY)?.substringAfterLast('/')
             ?: dataUri?.lastPathSegment
@@ -28,9 +25,7 @@ fun parseDeepLinkDestination(
 
     return when {
         link.contains(ACTION_OPEN_SUBSCRIPTION, ignoreCase = true) -> {
-            DeepLinkDestination.OpenSubscription(
-                subscriptionId = extractRedirectOrLastPathLong(),
-            )
+            DeepLinkDestination.OpenSubscription(subscriptionId = extractRedirectOrLastPathLong())
         }
 
         link.contains(MainActivity.ACTION_BUY_SUBSCRIPTION, ignoreCase = true) -> {

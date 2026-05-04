@@ -3,8 +3,10 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.usecase.general.*
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
+import ir.vidzy.domain.usecase.general.ResetCheckUpdateFlagUseCase
+import ir.vidzy.domain.usecase.general.SetAppParametersUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -13,7 +15,6 @@ class SplashViewModel @Inject constructor(
     private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
     private val setAppParametersUseCase: SetAppParametersUseCase,
     private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-    private val eventManager: EventManager,
     private val readMusicStateUseCase: ReadMusicStateUseCase
 ) : BaseViewModel() {
 
@@ -46,15 +47,6 @@ class SplashViewModel @Inject constructor(
     /**
      * evens
      */
-
-    fun sendScreenViewEvent(screenName: String?) {
-        eventManager.sendScreenViewEvent(screenName)
-    }
-
-    fun sendDeviceTypeEvent(userDeviceType: String) {
-        eventManager.sendDeviceTypeEvent(userDeviceType)
-    }
-
     fun isBackgroundMusicMuted(): Boolean {
         return readMusicStateUseCase()
     }

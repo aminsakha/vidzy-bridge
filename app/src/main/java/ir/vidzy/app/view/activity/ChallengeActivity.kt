@@ -9,9 +9,15 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityChallengeBinding
 import ir.vidzy.app.model.ChallengeUiModel
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.util.extension.showFragment
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.*
+import ir.vidzy.app.view.fragment.BaseFragment
+import ir.vidzy.app.view.fragment.ChallengeCardQuestionsFragment
+import ir.vidzy.app.view.fragment.ChallengeClassicQuestionsFragment
+import ir.vidzy.app.view.fragment.ChallengeDetailFragment
+import ir.vidzy.app.view.fragment.ChallengeSummeryFragment
 import ir.vidzy.app.viewmodel.ChallengeViewModel
 
 @AndroidEntryPoint
@@ -144,7 +150,6 @@ class ChallengeActivity : BaseActivity() {
                     challengeDetail = vm.challengeDetail,
                     hasUserParticipated = vm.hasUserParticipated,
                     onClick = {
-                        vm.clickOnEnterTheChallenge()
                         vm.checkUserCanParticipateInChallenge()
                     },
                 )
@@ -157,7 +162,6 @@ class ChallengeActivity : BaseActivity() {
                 .setValue(
                     challengeSummery = vm.challengeDetail,
                     onShowWinnerClick = { link ->
-                        vm.clickOnChallengeViewWinner()
                         openUrlInBrowser(link)
                     },
                     onRemindMeClick = {

@@ -3,9 +3,13 @@ package ir.vidzy.app.view.fragment
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.*
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.LoadState
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -13,7 +17,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeBinding
 import ir.vidzy.app.model.ChallengeBannerUiModel
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.createFileUrlFromHash
+import ir.vidzy.app.util.extension.createImageUrl
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.isFade
+import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.activity.ChallengeActivity
 import ir.vidzy.app.view.activity.MainActivity
 import ir.vidzy.app.view.adapter.ChallengesListPagingAdapter
@@ -55,13 +65,9 @@ class ChallengeFragment : BaseFragment() {
             }
         }
 
-    private fun initView() =
-        with(binding) {
-            imgChallengeBanner.setOnClickListener { vm.clickOnChallengeBanner("bannerId") }
-            lottieChallengeBanner.setOnClickListener { vm.clickOnChallengeBanner("bannerId") }
-
-            initChallengesList()
-        }
+    private fun initView() {
+        initChallengesList()
+    }
 
     private fun initBannerImage(banner: ChallengeBannerUiModel?) =
         with(binding) {
@@ -110,8 +116,7 @@ class ChallengeFragment : BaseFragment() {
                         recyclerView = rvChallengesList,
                         onClick = {
                             ChallengeActivity.showChallengeDetail(context, it)
-                            vm.clickOnChallengeItem(it.entityId.toString())
-                        },
+                        }
                     )
                     .apply {
                         loadStateListener {

@@ -12,7 +12,6 @@ import ir.tonyodev.fetch2.Fetch
 import ir.tonyodev.fetch2.FetchListener
 import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
@@ -59,7 +58,6 @@ class MoviesDetailViewModel @Inject constructor(
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val eventManager: EventManager,
     private val fetch: Fetch
 ) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
     FetchListener {
@@ -263,7 +261,6 @@ class MoviesDetailViewModel @Inject constructor(
             }
 
             else -> {
-                eventManager.videoErrorEvent()
                 setState {
                     copy(
                         needTryAgainToWatch = true

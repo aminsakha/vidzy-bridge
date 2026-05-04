@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
@@ -32,8 +31,7 @@ class EnterPhoneNumberViewModel @Inject constructor(
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
     private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
     private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
-    private val checkUpdateUseCase: CheckUpdateUseCase,
-    private val eventManager: EventManager
+    private val checkUpdateUseCase: CheckUpdateUseCase
 ) : BaseViewModel<EnterPhoneNumberViewModel.State, EnterPhoneNumberViewModel.Event>(State()) {
 
     companion object {
@@ -88,7 +86,6 @@ class EnterPhoneNumberViewModel @Inject constructor(
                 setState { copy(requestOtpState = it) }
                 it.onData { data ->
                     viewModelScope.launch {
-                        sendOtpCodeEvent()
                         sendEvent(
                             Event.NavigateToEnterOtpScreen(
                                 phoneNumber = currentState.mobileNumber,
@@ -240,34 +237,5 @@ class EnterPhoneNumberViewModel @Inject constructor(
                 }
             }
         )
-    }
-
-
-    /**
-     *  send events methods
-     */
-
-    fun sendOpenAppLoginModeEvent() {
-        eventManager.openAppLoginMode()
-    }
-
-    private fun sendMobileNumberEvent() {
-        eventManager.sendMobileNumber()
-    }
-
-    private fun sendOtpCodeEvent() {
-        eventManager.sendOtpCode()
-    }
-
-    fun sendClickOnNoUpdateDialog() {
-        eventManager.clickOnNoUpdateDialog()
-    }
-
-    fun sendClickOnYesUpdateDialog() {
-        eventManager.clickOnYesUpdateDialog()
-    }
-
-    private fun sendGetChildrenEvent() {
-        eventManager.sendGetChildren()
     }
 }

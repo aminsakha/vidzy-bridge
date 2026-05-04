@@ -22,7 +22,6 @@ import ir.tonyodev.fetch2core.DownloadBlock
 import ir.tonyodev.fetch2core.Extras
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.authentication.GetTokenUseCase
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
@@ -135,9 +134,6 @@ class DownloadForegroundService : Service(), FetchListener {
 
     @Inject
     lateinit var downloadRequestUseCase: DownloadRequestUseCase
-
-    @Inject
-    lateinit var eventManager: EventManager
 
     @Inject
     lateinit var fetch: Fetch
@@ -386,7 +382,6 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun sendCompletionEvent(download: Download) {
-        download.tag?.let { eventManager.sendDownloadCompleted(it) }
     }
 
     private fun buildCompletionNotification(download: Download): NotificationModel {
@@ -430,8 +425,6 @@ class DownloadForegroundService : Service(), FetchListener {
             DOWNLOAD_TAG,
             "onError ${throwable?.message}, errorResponse: ${error.httpResponse?.errorResponse}, code: ${error.httpResponse?.code}"
         )
-
-        error.throwable?.message?.let { eventManager.sendDownloadError(it) }
 
         val notification = buildErrorNotification(download)
 
@@ -540,9 +533,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 DOWNLOAD_TAG,
                 "onProgress , averageSpeed is :  ${(averageSpeed / (1024 * onProgressCounter)).toInt()} "
             )
-            eventManager.sendDownloadSpeed(
-                (averageSpeed / (1024 * onProgressCounter)).toInt().toString()
-            )
+
             onProgressCounter = 0
             averageSpeed = 0F
         }
