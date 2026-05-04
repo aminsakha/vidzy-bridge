@@ -24,19 +24,6 @@ develop:
         -   if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
             when: always
 
-############################################
-######### Develop New Runner Tests #########
-############################################
-develop:
-    trigger:
-        include: .gitlab/develop.yaml
-        strategy: depend
-    rules:
-        -   if: $CI_COMMIT_BRANCH == "develop-new-runner"
-            when: always
-        -   if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop-new-runner"
-            when: always
-
 ###########################################
 ######## Production Environment ###########
 ###########################################
