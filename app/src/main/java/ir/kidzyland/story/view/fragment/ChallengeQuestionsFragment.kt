@@ -99,8 +99,8 @@ class ChallengeQuestionsFragment : BaseFragment() {
                 data?.let { question ->
                     val isMultiOptionTextBox =
                         question.type == QuestionOptionUiModel.TextBox &&
-                                question.options != null &&
-                                question.options.size > 1
+                            question.options != null &&
+                            question.options.size > 1
                     if (isMultiOptionTextBox) txtQuestionTitle.gone()
                     txtQuestionTitle.text = question.title
                     question.imageUrl?.let { imageUrl ->
@@ -282,14 +282,12 @@ class ChallengeQuestionsFragment : BaseFragment() {
                     items = options.toMutableList(),
                     selectedAnswerIds = currentQuestionAnswer,
                     questionImageIsNull = questionImageIsNull,
-                    onItemSelected = {
-                        onItemSelect(it)
-                    },
+                    onItemSelected = { onItemSelect(it) },
                     validator = validator,
-//                    onTextValidationChanged = { isValid ->
-//                        if (isValid) binding.btnNextQuestion.enableButton()
-//                        else binding.btnNextQuestion.disableButton()
-//                    },
+                    //                    onTextValidationChanged = { isValid ->
+                    //                        if (isValid) binding.btnNextQuestion.enableButton()
+                    //                        else binding.btnNextQuestion.disableButton()
+                    //                    },
                     onRemoveItem = onRemoveItem,
                 )
 
@@ -357,21 +355,13 @@ class ChallengeQuestionsFragment : BaseFragment() {
         controller.hide(WindowInsetsCompat.Type.ime())
     }
 
-    private fun toggleVisibilityOnUserInput(
-        binding: FragmentChallengeQuestionsBinding
-    ) {
-        if (!userAnswer.isNullOrEmpty())
-            binding.btnNextQuestion.enableButton()
-        else
-            binding.btnNextQuestion.disableButton()
+    private fun toggleVisibilityOnUserInput(binding: FragmentChallengeQuestionsBinding) {
+        if (!userAnswer.isNullOrEmpty()) binding.btnNextQuestion.enableButton()
+        else binding.btnNextQuestion.disableButton()
     }
 
-    private fun toggleVisibilityOnUserInputForList(
-        binding: FragmentChallengeQuestionsBinding
-    ) {
-        if (userSelectedAnswers.isNotEmpty())
-            binding.btnNextQuestion.enableButton()
-        else
-            binding.btnNextQuestion.disableButton()
+    private fun toggleVisibilityOnUserInputForList(binding: FragmentChallengeQuestionsBinding) {
+        if (userSelectedAnswers.isNotEmpty()) binding.btnNextQuestion.enableButton()
+        else binding.btnNextQuestion.disableButton()
     }
 }

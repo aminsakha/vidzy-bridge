@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryListBinding
@@ -81,13 +80,9 @@ class StoryListActivity : BaseActivity() {
 
         viewModel.isMute.value = MusicManager.getInstance().isMute
 
-        if (applicationContext.isMyServiceRunning(
-                MediaPlaybackService::class.java
-            )
-        ) {
+        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             MusicManager.getInstance().muteMusic()
         }
-        viewModel.sendScreenViewEvent(activityName())
 
         viewModel.updateNightMode()
     }
@@ -100,7 +95,6 @@ class StoryListActivity : BaseActivity() {
         }
 
         binding.btnSearch.setStoryClickListener {
-            viewModel.sendSearchFromCategoryEvent()
             SearchActivity.showSearch(this@StoryListActivity)
         }
     }
@@ -150,7 +144,6 @@ class StoryListActivity : BaseActivity() {
             (it as SubCategoryAdapter).selectSubTag(0)
             val subCategoryModel = categoryUiModel.children[0]
             viewModel.getStories(subCategoryModel.id)
-            viewModel.sendSelectSubCategoryEvent(subCategoryModel.name ?: "")
         }
     }
 
@@ -163,7 +156,6 @@ class StoryListActivity : BaseActivity() {
             subTagsList.adapter =
                 SubCategoryAdapter(subCategories.toMutableList(), onClick = { subCategory ->
                     viewModel.getStories(subCategory.id)
-                    viewModel.sendSelectSubCategoryEvent(subCategory.name ?: "")
                 })
             subTagsList.show()
             YoYo.with(Techniques.FadeIn).duration(300).playOn(subTagsList)
@@ -190,7 +182,6 @@ class StoryListActivity : BaseActivity() {
                 StoryDetailsActivity.showStory(
                     this@StoryListActivity,
                     story.entityId,
-                    storyStationType = EventManager.StoryStationType.FROM_LIST_ACTIVITY,
                     false
                 )
             }

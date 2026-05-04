@@ -135,98 +135,89 @@ class ChallengeAnswersAdapter(
         onWatcherAttached: (TextWatcher) -> Unit,
         item: FormOptionUiModel,
         defaultMaxLength: Int,
-    ) = with(binding) {
-        val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
-        val maxLength = validator?.maxLength ?: defaultMaxLength
-        val minLength = validator?.minLength ?: DEFAULT_MIN_LENGTH
-        val regex = validator?.regex?.takeIf { it.isNotBlank() }
+    ) =
+        with(binding) {
+            val previousText = selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+            val maxLength = validator?.maxLength ?: defaultMaxLength
+            val minLength = validator?.minLength ?: DEFAULT_MIN_LENGTH
+            val regex = validator?.regex?.takeIf { it.isNotBlank() }
 
-        if (questionImageIsNull)
-            textInputLayout.post {
-                textInputLayout.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
-                textInputLayout.requestLayout()
-            }
+            if (questionImageIsNull)
+                textInputLayout.post {
+                    textInputLayout.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                    textInputLayout.requestLayout()
+                }
 
-        textInputLayout.counterMaxLength = maxLength
-        edtQuestion.filters = arrayOf(InputFilter.LengthFilter(maxLength))
+            textInputLayout.counterMaxLength = maxLength
+            edtQuestion.filters = arrayOf(InputFilter.LengthFilter(maxLength))
 
-        if (questionImageIsNull) edtQuestion.minLines = 3
+            if (questionImageIsNull) edtQuestion.minLines = 3
 
-        previousWatcher?.let { edtQuestion.removeTextChangedListener(it) }
+            previousWatcher?.let { edtQuestion.removeTextChangedListener(it) }
 
-        var hasUserEdited = false
-        var isProgrammaticTextChange = false
-        val watcher =
-            object : TextWatcher {
-                override fun afterTextChanged(s: Editable?) {
-                    val value = s?.toString().orEmpty()
-                    val isValid =
-                        isTextValueValid(value = value, minLength = minLength, regex = regex)
-                    if (!isProgrammaticTextChange) {
-                        hasUserEdited = true
-                    }
-                    val shouldShowError = hasUserEdited && value.isNotBlank() && !isValid
-
-                    textInputLayout.error =
-                        if (shouldShowError) {
-                            textInputLayout.context.getString(R.string.challenge_invalid_input_error_text)
-                        } else {
-                            null
+            var hasUserEdited = false
+            var isProgrammaticTextChange = false
+            val watcher =
+                object : TextWatcher {
+                    override fun afterTextChanged(s: Editable?) {
+                        val value = s?.toString().orEmpty()
+                        val isValid =
+                            isTextValueValid(value = value, minLength = minLength, regex = regex)
+                        if (!isProgrammaticTextChange) {
+                            hasUserEdited = true
                         }
-                    textInputLayout.isErrorEnabled = shouldShowError
+                        val shouldShowError = hasUserEdited && value.isNotBlank() && !isValid
 
-                    if (isValid)
-                        onItemSelected(value)
-                    else
-                        onItemSelected("")
+                        textInputLayout.error =
+                            if (shouldShowError) {
+                                textInputLayout.context.getString(
+                                    R.string.challenge_invalid_input_error_text
+                                )
+                            } else {
+                                null
+                            }
+                        textInputLayout.isErrorEnabled = shouldShowError
+
+                        if (isValid) onItemSelected(value) else onItemSelected("")
+                    }
+
+                    override fun beforeTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        count: Int,
+                        after: Int,
+                    ) {}
+
+                    override fun onTextChanged(
+                        s: CharSequence?,
+                        start: Int,
+                        before: Int,
+                        count: Int,
+                    ) {}
                 }
 
-                override fun beforeTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    count: Int,
-                    after: Int,
-                ) {
-                }
+            edtQuestion.addTextChangedListener(watcher)
+            onWatcherAttached(watcher)
 
-                override fun onTextChanged(
-                    s: CharSequence?,
-                    start: Int,
-                    before: Int,
-                    count: Int,
-                ) {
-                }
+            val resolvedPreviousText = previousText.orEmpty()
+            if (edtQuestion.text?.toString() != resolvedPreviousText) {
+                edtQuestion.setText(resolvedPreviousText)
+                edtQuestion.setSelection(resolvedPreviousText.length)
+            } else {
+                val isValid =
+                    isTextValueValid(
+                        value = resolvedPreviousText,
+                        minLength = minLength,
+                        regex = regex,
+                    )
+                textInputLayout.error = null
+                textInputLayout.isErrorEnabled = false
+
+                if (isValid) onItemSelected(resolvedPreviousText) else onItemSelected("")
             }
-
-        edtQuestion.addTextChangedListener(watcher)
-        onWatcherAttached(watcher)
-
-        val resolvedPreviousText = previousText.orEmpty()
-        if (edtQuestion.text?.toString() != resolvedPreviousText) {
-            edtQuestion.setText(resolvedPreviousText)
-            edtQuestion.setSelection(resolvedPreviousText.length)
-        } else {
-            val isValid =
-                isTextValueValid(
-                    value = resolvedPreviousText,
-                    minLength = minLength,
-                    regex = regex,
-                )
-            textInputLayout.error = null
-            textInputLayout.isErrorEnabled = false
-
-            if (isValid)
-                onItemSelected(resolvedPreviousText)
-            else
-                onItemSelected("")
         }
-    }
 
-    private fun isTextValueValid(
-        value: String,
-        minLength: Int,
-        regex: String?,
-    ): Boolean {
+    private fun isTextValueValid(value: String, minLength: Int, regex: String?): Boolean {
         if (value.isBlank()) {
             val hasLengthRule = minLength > DEFAULT_MIN_LENGTH
             val hasRegexRule = !regex.isNullOrBlank()

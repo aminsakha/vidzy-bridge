@@ -3,7 +3,6 @@ package ir.kidzyland.story.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.usecases.profile.GetNightModeUseCase
 import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
 import ir.kidzyland.story.model.NightModeUiModel
@@ -15,8 +14,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NightModeViewModel @Inject constructor(
     private val getNightModeUseCase: GetNightModeUseCase,
-    private val setNightModeUseCase: SetNightModeUseCase,
-    private val eventManager: EventManager,
+    private val setNightModeUseCase: SetNightModeUseCase
 ) : ViewModel() {
 
     var nightModeSwitch: MutableLiveData<String> = MutableLiveData()
@@ -50,11 +48,6 @@ class NightModeViewModel @Inject constructor(
 
     fun changeNighMode(nightMode: NightModeUiModel) {
         setNightModeUseCase(nightMode.name)
-        sendUserChangedNightModeEvent(nightMode.name)
         updateNightMode()
-    }
-
-    private fun sendUserChangedNightModeEvent(mode: String) {
-        eventManager.userChangedNightMode(mode)
     }
 }

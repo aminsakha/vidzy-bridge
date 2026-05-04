@@ -6,9 +6,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.util.EventManager
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.LoginType
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
+import ir.kidzyland.domain.models.profile.UserType
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.GetSavesMobileNumberUseCase
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
@@ -17,10 +20,8 @@ import ir.kidzyland.domain.usecases.auth.VerifyOtpForParentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetAboutUsContentUseCase
 import ir.kidzyland.domain.usecases.base_info.GetPrivacyPolicyContentUseCase
 import ir.kidzyland.story.R
-
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
-import ir.kidzyland.story.util.calculateTimeDifference
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.view.utils.extension.onlyContainNumber
 import ir.kidzyland.story.view.utils.extension.toErrorEvent
@@ -31,7 +32,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(
+class LoginViewModel
+@Inject
+constructor(
     private val requestOTPForParent: RequestOTPForParentUseCase,
     private val loginAuthorizedChild: LoginAuthorizedChildUseCase,
     private val verifyOtpForParent: VerifyOtpForParentUseCase,
@@ -39,7 +42,7 @@ class LoginViewModel @Inject constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getAboutUsContentUseCase: GetAboutUsContentUseCase,
     private val getPrivacyPolicyContentUseCase: GetPrivacyPolicyContentUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     companion object {
@@ -58,7 +61,7 @@ class LoginViewModel @Inject constructor(
         VALIDATE_OTP_CODE,
         SUCCESSFUL_LOGIN,
         ABOUT_US,
-        PRIVACY_POLICY
+        PRIVACY_POLICY,
     }
 
     var currentState: MutableLiveData<LoginState> = MutableLiveData()
@@ -69,6 +72,7 @@ class LoginViewModel @Inject constructor(
     val dependentUsers: MutableLiveData<MutableList<UserUiModel>> = MutableLiveData()
     var ssoId: Long = 0
         private set
+
     var mobileNumber = ""
     val otpCode = MutableLiveData("")
 
@@ -108,13 +112,8 @@ class LoginViewModel @Inject constructor(
         avatars.value = arrayListOf()
     }
 
-
     private fun getSavedLoggedInData() {
-        viewModelScope.launch {
-            getSavesMobileNumber()?.let {
-                mobileNumber = it
-            }
-        }
+        viewModelScope.launch { getSavesMobileNumber()?.let { mobileNumber = it } }
     }
 
     // navigation through fragments
@@ -123,6 +122,7 @@ class LoginViewModel @Inject constructor(
     }
 
     fun isEnterPhoneNumState(): Boolean = currentState.value == LoginState.ENTER_PHONE_NUM
+
     fun isLoginInfoState(): Boolean = currentState.value == LoginState.SHOW_LOGIN_INFO
 
     private fun showLoginInfo() {
@@ -137,7 +137,6 @@ class LoginViewModel @Inject constructor(
 
     fun isDependentUsersState(): Boolean = currentState.value == LoginState.DEPENDENT_USERS_LOGIN
 
-
     private fun isValidateOtpState(): Boolean = currentState.value == LoginState.VALIDATE_OTP_CODE
 
     private fun showValidateOtp() {
@@ -148,14 +147,12 @@ class LoginViewModel @Inject constructor(
     fun isAboutUsState(): Boolean = currentState.value == LoginState.ABOUT_US
 
     fun showAboutUs() {
-        eventManager.clickOnAboutUs()
         changeLoginState(LoginState.ABOUT_US)
     }
 
     fun isPrivacyState(): Boolean = currentState.value == LoginState.PRIVACY_POLICY
 
     fun showPrivacyPolicy() {
-        eventManager.clickOnPrivacyPolicy()
         changeLoginState(LoginState.PRIVACY_POLICY)
     }
 
@@ -165,19 +162,14 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun changeLoginState(newState: LoginState) {
-        currentState.value?.let {
-            lastStates.add(it)
-        }
+        currentState.value?.let { lastStates.add(it) }
         currentState.value = newState
     }
 
     fun backToTheLastState() {
-        if (currentState.value == LoginState.ENTER_PHONE_NUM) {
-            sendBackPressedOnMobileEntryPageEvent()
-        }
+        if (currentState.value == LoginState.ENTER_PHONE_NUM) {}
 
-        if (isValidateOtpState())
-            secondsToSendCodeAgain = 0
+        if (isValidateOtpState()) secondsToSendCodeAgain = 0
 
         currentState.value = lastStates.last()
         lastStates.removeAt(lastStates.lastIndex)
@@ -194,22 +186,18 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(mobileNumber) -> {
                 errorEvent.value = R.string.login_mobile_error_empty.toErrorEvent()
-                sendEmptyMobileNumberErrorEvent()
             }
 
             !mobileNumber.startsWith("09") -> {
                 errorEvent.value = R.string.login_mobile_error_without_zero.toErrorEvent()
-                sendEnterMobileNumberWith09ErrorEvent()
             }
 
             mobileNumber.length < MOBILE_NUMBER_LENGTH -> {
                 errorEvent.value = R.string.login_mobile_error_short.toErrorEvent()
-                sendEnterCompleteMobileNumberErrorEvent()
             }
 
             !mobileNumber.onlyContainNumber() -> {
                 errorEvent.value = R.string.login_mobile_error_not_number.toErrorEvent()
-                sendLetterInMobileNumberErrorEvent()
             }
 
             else -> {
@@ -231,15 +219,10 @@ class LoginViewModel @Inject constructor(
         retrievedOtpCode.value = code
     }
 
-    /**
-     * Login api
-     */
+    /** Login api */
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            when (
-                val result = mobileNumber.let {
-                    getAuthorizedChildrenUseCase()
-                }) {
+            when (val result = mobileNumber.let { getAuthorizedChildrenUseCase() }) {
                 is Result.Success -> {
                     resetAndStartTimer()
                     when {
@@ -250,11 +233,11 @@ class LoginViewModel @Inject constructor(
                         }
 
                         else -> {
-                            dependentUsers.value = result.data.map { dependentUser ->
-                                dependentUser.toPresentation()
-                            }.toMutableList()
+                            dependentUsers.value =
+                                result.data
+                                    .map { dependentUser -> dependentUser.toPresentation() }
+                                    .toMutableList()
                             showDependentUsersLogin()
-                            loginAsOnlyChildEvent()
                             stopLoading()
                         }
                     }
@@ -264,7 +247,7 @@ class LoginViewModel @Inject constructor(
                     stopLoading()
                     when (result.error) {
                         Error.EmptyResult -> {
-                            loginAsAdultEvent()
+                            sendLoginResultEvent(userType = UserType.PARENT, isSuccess = true)
                             showSuccessLogin()
                         }
 
@@ -286,15 +269,10 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             startListeningForOtp.value = true
             when (
-                val result =
-                    requestOTPForParent(
-                        mobileNumber = mobileNumber
-                    ).also {
-                        stopLoading()
-                    }
+                val result = requestOTPForParent(mobileNumber = mobileNumber).also { stopLoading() }
             ) {
                 is Result.Success -> {
-                    sendMobileNumberEvent()
+                    sendRequestOtpEvent()
                     if (!isValidateOtpState()) {
                         showValidateOtp()
                     }
@@ -317,47 +295,37 @@ class LoginViewModel @Inject constructor(
         if (isLoading()) {
             return
         }
-        sendOtpCodeEvent()
         startLoading()
         viewModelScope.launch {
-            when (
-                val result =
-                    verifyOtpForParent(
-                        mobileNumber = mobileNumber,
-                        code = code
-                    )
-            ) {
+            when (val result = verifyOtpForParent(mobileNumber = mobileNumber, code = code)) {
                 is Result.Success -> {
-                    sendConfirmOTPCode()
+                    sendConfirmOTPCodeEvent()
                     getAuthorizedChildren()
                 }
 
                 is Result.Error -> {
                     stopLoading()
                     errorEvent.value = result.error.toEvent()
-                    sendWrongOrExpiredOTPCodeErrorEvent()
                 }
             }
         }
     }
 
-
     fun childLogin() {
         startLoading()
         viewModelScope.launch {
-            when (
-                val result =
-                    loginAuthorizedChild(
-                        ssoId = ssoId,
-                        deviceId = deviceId
-                    )
-            ) {
+            when (val result = loginAuthorizedChild(ssoId = ssoId, deviceId = deviceId)) {
                 is Result.Success -> {
-                    getTokenEvent()
+                    sendLoginResultEvent(userType = UserType.CHILD, isSuccess = true)
                     showSuccessLogin()
                 }
 
                 is Result.Error -> {
+                    sendLoginResultEvent(
+                        userType = UserType.CHILD,
+                        isSuccess = false,
+                        errorMessage = result.error.message ?: ""
+                    )
                     errorEvent.value = result.error.toEvent()
                 }
             }
@@ -384,13 +352,14 @@ class LoginViewModel @Inject constructor(
 
     private fun startSendAgainTimer() {
         sendOtpAgainTimerJob?.cancel()
-        sendOtpAgainTimerJob = viewModelScope.launch {
-            while (secondsToSendCodeAgain > 0) {
-                delay(1000)
-                secondsToSendCodeAgain -= 1
-                timerUpdated.value = secondsToSendCodeAgain
+        sendOtpAgainTimerJob =
+            viewModelScope.launch {
+                while (secondsToSendCodeAgain > 0) {
+                    delay(1000)
+                    secondsToSendCodeAgain -= 1
+                    timerUpdated.value = secondsToSendCodeAgain
+                }
             }
-        }
     }
 
     @VisibleForTesting
@@ -398,12 +367,10 @@ class LoginViewModel @Inject constructor(
         when {
             TextUtils.isEmpty(code) -> {
                 errorEvent.value = R.string.login_otp_code_error_empty.toErrorEvent()
-                sendEmptyOTPCodeErrorEvent()
             }
 
             code.length < OTP_CODE_LENGTH -> {
                 errorEvent.value = R.string.login_otp_code_error_short.toErrorEvent()
-                sendEnterCompleteOTPCodeErrorEvent()
             }
 
             else -> {
@@ -414,10 +381,7 @@ class LoginViewModel @Inject constructor(
         return false
     }
 
-    /**
-     * About Us & Privacy Policy
-     */
-
+    /** About Us & Privacy Policy */
     fun isAboutTextEmpty(): Boolean {
         return if (TextUtils.isEmpty(aboutUsText.value)) {
             getAboutUsText()
@@ -451,109 +415,42 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (task.isSuccessful) {
-                task.result?.let {
-                    deviceId = it
-                }
+                task.result?.let { deviceId = it }
             }
         }
     }
 
-    /**
-     *  send events methods
-     */
-
-    private fun sendMobileNumberEvent() {
-        eventManager.sendMobileNumber()
+    /** send events methods */
+    fun onStartClick() {
+        sendEventUseCase(AppAnalyticsEvents.StartLogin(LoginType.MANUAL))
     }
 
-    fun selectChildToLogin() {
-        eventManager.selectChildToLoginEvent()
+    private fun sendRequestOtpEvent() {
+        sendEventUseCase(AppAnalyticsEvents.RequestOtp)
     }
 
-    private fun sendOtpCodeEvent() {
-        eventManager.sendOtpCode()
+    private fun sendConfirmOTPCodeEvent() {
+        sendEventUseCase(AppAnalyticsEvents.VerifyOtp)
     }
 
-    private fun getTokenEvent() {
-        eventManager.getToken()
+    fun onSelectChildClick() {
+        sendEventUseCase(AppAnalyticsEvents.SelectChild(AppAnalyticsEvents.SourceScreens.LOGIN))
     }
 
-    fun sendLoginReasonDismissedEvent(
+    private fun sendLoginResultEvent(
+        userType: UserType,
+        isSuccess: Boolean,
+        errorMessage: String = ""
     ) {
-        eventManager.loginReasonDismissed()
-    }
-
-    fun sendLoginReasonOpenEvent() {
-        eventManager.loginReasonOpen()
-    }
-
-    fun sendLoginReasonRegisterClickedEvent() {
-        eventManager.loginReasonRegisterClicked()
-    }
-
-    private fun sendEmptyMobileNumberErrorEvent() {
-        eventManager.mobileNumberError("emptyMobileNumberError")
-    }
-
-    private fun sendEnterCompleteMobileNumberErrorEvent() {
-        eventManager.mobileNumberError("enterCompleteMobileNumberError")
-    }
-
-    private fun sendEnterMobileNumberWith09ErrorEvent() {
-        eventManager.mobileNumberError("enterMobileNumberWith09Error")
-    }
-
-    private fun sendLetterInMobileNumberErrorEvent() {
-        eventManager.mobileNumberError("letterInMobileNumberError")
-    }
-
-    private fun sendBackPressedOnMobileEntryPageEvent() {
-        eventManager.backPressedOnMobileEntryPage()
-    }
-
-    private fun sendEmptyOTPCodeErrorEvent() {
-        eventManager.emptyOTPCodeError()
-    }
-
-    private fun sendEnterCompleteOTPCodeErrorEvent() {
-        eventManager.enterCompleteOTPCodeError()
-    }
-
-    private fun sendWrongOrExpiredOTPCodeErrorEvent() {
-        eventManager.wrongOrExpiredOTPCodeError()
-    }
-
-    private fun sendUserRegisterDurationEvent() {
-        eventManager.userRegisterDurationEvent(
-            calculateTimeDifference(userRegisterStartTime, System.currentTimeMillis())
+        sendEventUseCase(
+            AppAnalyticsEvents.LoginResult(
+                userType = userType.name.lowercase(),
+                isSuccess = isSuccess,
+                errorMessage = errorMessage
+            )
         )
-    }
-
-    fun sendOTPCodeAgainEvent() {
-        eventManager.sendOTPCodeAgain()
-    }
-
-    private fun sendConfirmOTPCode() {
-        eventManager.confirmOTPCode()
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
-    }
-
-    private fun loginAsAdultEvent() {
-        eventManager.loginAsAdult()
-    }
-
-    private fun loginAsOnlyChildEvent() {
-        eventManager.loginAsOnlyChild()
-    }
-
-    fun selectFromChildrenEvent() {
-        eventManager.selectFromChildren()
     }
 }

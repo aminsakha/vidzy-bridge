@@ -2,9 +2,10 @@ package ir.kidzyland.story.viewmodel
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import androidx.paging.*
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.usecases.story.GetAllProductsOfCategoryUseCase
 import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
@@ -17,8 +18,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class StoryListViewModel @Inject constructor(
-    private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase,
-    private val eventManager: EventManager
+    private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase
 ) : BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
@@ -31,7 +31,6 @@ class StoryListViewModel @Inject constructor(
 
     init {
         isMute.value = MusicManager.getInstance().isMute
-        sendOpenListPageEvent()
     }
 
     fun setCategory(category: CategoryUiModel) {
@@ -53,25 +52,5 @@ class StoryListViewModel @Inject constructor(
                     allStoriesPaging.emit(pagingData.map { it.toPresentation() })
                 }
         }
-    }
-
-    /**
-     * send firebase events
-     */
-
-    private fun sendOpenListPageEvent() {
-        eventManager.openListPageEvent()
-    }
-
-    fun sendSelectSubCategoryEvent(subCategory: String) {
-        eventManager.selectSubCategoryEvent(subCategory)
-    }
-
-    fun sendSearchFromCategoryEvent() {
-        eventManager.searchFromCategory()
-    }
-
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
     }
 }
