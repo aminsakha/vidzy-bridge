@@ -1,4 +1,4 @@
-package ir.vidzy.gradle
+package ir.vidzy.gradle.appVersions
 
 object AppVersion {
     const val VERSION_MAJOR = 5

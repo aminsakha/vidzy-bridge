@@ -1,8 +1,8 @@
-package ir.vidzy.gradle.plugins
+package ir.vidzy.gradle.plugins.app
 
 import com.android.build.api.dsl.ApplicationExtension
-import ir.vidzy.gradle.AppVersion
 import ir.vidzy.gradle.SDKVersions
+import ir.vidzy.gradle.appVersions.AppVersion
 import ir.vidzy.gradle.configureKotlinAndroid
 import org.gradle.api.Plugin
 import org.gradle.api.Project

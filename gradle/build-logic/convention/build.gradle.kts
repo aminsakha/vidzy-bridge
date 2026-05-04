@@ -28,7 +28,11 @@ gradlePlugin {
     plugins {
         register("androidApplication") {
             id = "ir.vidzy.gradle.android.application"
-            implementationClass = "ir.vidzy.gradle.plugins.ApplicationPlugin"
+            implementationClass = "ir.vidzy.gradle.plugins.app.ApplicationPlugin"
+        }
+        register("androidTv") {
+            id = "ir.vidzy.gradle.android.tv"
+            implementationClass = "ir.vidzy.gradle.plugins.tv.TvPlugin"
         }
         register("androidLibrary") {
             id = "ir.vidzy.gradle.android.library"

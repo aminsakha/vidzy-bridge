@@ -5,13 +5,10 @@ import com.android.build.gradle.internal.dsl.BaseAppModuleExtension
 
 plugins {
     id("ir.vidzy.gradle.android.application")
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
-    alias(libs.plugins.kotlin.parcelize)
 }
 
 @Suppress("UNCHECKED_CAST") val ADTRACE_KEY: String by project
