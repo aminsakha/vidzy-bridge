@@ -86,7 +86,6 @@
     <string name="profile_you_have_subscription">اشتراک فعال داری</string>
     <string name="activity_profile_log_out_title">خروج از ویدزی</string>
     <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
-    <string name="dialog_zypod_subscription_description">زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن</string>
     <string name="activity_profile_switch_children_confirm">"می‌خوای با %1$s وارد بشی ؟ "</string>
     <string name="fragment_profile_phone_number">"شماره همراه : "</string>
     <string name="activity_profile_login_with_other_children">ورود با سایر فرزندان</string>

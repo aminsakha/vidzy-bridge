@@ -390,12 +390,6 @@ class MainActivity : BaseActivity() {
                 showPromotionDialog(promotionModel)
         }
 
-        // zypod collaboration
-        viewModel.zypodCollaborationSubscriptionActivated.observe(this) { active ->
-            if (active) {
-                DialogManager.showActivatedZypodSubscriptionDialog(this, onCloseClicked = {})
-            }
-        }
     }
 
     /** dialogs */
