@@ -51,19 +51,16 @@ class SettingActivity : BaseActivity() {
 
         btnDayMode.setOnClick {
             viewModel.changeNighMode(NightModeUiModel.DAY)
-            sendUserChangedNightModeEvent(NightModeUiModel.DAY.name)
             setNightModeSwitchSelected(NightModeUiModel.DAY.name)
         }
 
         btnAutoMode.setOnClick {
             viewModel.changeNighMode(NightModeUiModel.AUTO)
-            sendUserChangedNightModeEvent(NightModeUiModel.AUTO.name)
             setNightModeSwitchSelected(NightModeUiModel.AUTO.name)
         }
 
         btnNighMode.setOnClick {
             viewModel.changeNighMode(NightModeUiModel.NIGHT)
-            sendUserChangedNightModeEvent(NightModeUiModel.AUTO.name)
             setNightModeSwitchSelected(NightModeUiModel.NIGHT.name)
         }
     }
@@ -172,16 +169,8 @@ class SettingActivity : BaseActivity() {
             e.printStackTrace()
         }
     }
-
-
-    private fun sendUserChangedNightModeEvent(mode: String) {
-        viewModel.sendUserChangedNightModeEvent(mode)
-    }
-
     override fun onResume() {
         super.onResume()
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 }

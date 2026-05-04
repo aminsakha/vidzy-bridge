@@ -24,14 +24,18 @@ class LoginValidateCodeFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         viewModel.clearFields()
 
-        binding = DataBindingUtil.inflate(
-            inflater, R.layout.fragment_login_validate_code, container, false
-        )
+        binding =
+            DataBindingUtil.inflate(
+                inflater,
+                R.layout.fragment_login_validate_code,
+                container,
+                false,
+            )
 
         binding.viewModel = viewModel
         return binding.root
@@ -50,10 +54,7 @@ class LoginValidateCodeFragment : BaseFragment() {
             viewModel.verifyOtpForParent()
         }
 
-        binding.btnSendCodeAgain.setOnClickListener {
-            viewModel.sendOTPCodeAgainEvent()
-            viewModel.requestOtpForParent()
-        }
+        binding.btnSendCodeAgain.setOnClickListener { viewModel.requestOtpForParent() }
 
         binding.otpCodeView.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {

@@ -5,30 +5,45 @@ import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.story.util.EventManager
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.base_info.CheckForUpdateUseCase
 import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
-import ir.kidzyland.domain.usecases.profile.*
+import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.IsMusicMuteUseCase
+import ir.kidzyland.domain.usecases.profile.LogOutUseCase
+import ir.kidzyland.domain.usecases.profile.SetMusicMuteUseCasa
+import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
+import ir.kidzyland.domain.usecases.profile.UpdateUserProfileUseCase
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.BannerUiModel
+import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.UpdateInfoUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
+import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
-import ir.kidzyland.story.util.getCurrentTime
-import kotlinx.coroutines.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel
+@Inject
+constructor(
     private val getBannersUseCase: GetBannersUseCase,
     private val getAllStoryCategoriesUseCase: GetAllStoryCategoriesUseCase,
     private val isMusicMuteUseCase: IsMusicMuteUseCase,
@@ -41,9 +56,8 @@ class HomeViewModel @Inject constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
-    private val eventManager: EventManager,
-) :
-    BaseViewModel() {
+    private val sendEventUseCase: ISendEventUseCase
+) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
@@ -54,24 +68,23 @@ class HomeViewModel @Inject constructor(
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
     // It is false by default. It will be set to true when the app starts from the splash screen,
-    // and then it will be set back to false after checking for authorized children on the home page.
+    // and then it will be set back to false after checking for authorized children on the home
+    // page.
     var needToCheckAuthorizedChildren: Boolean = false
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
     val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
-
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
     val sliders: MutableLiveData<List<BannerUiModel>> = MutableLiveData()
 
     fun isSlidersLoaded() = sliders.value != null
+
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
         updateProfile()
-        sendOpenHomePageScreenTimeEvent(getCurrentTime())
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
-        eventManager.sendFromEnterToFirstPlaySession()
         notLoggedIn.value = !isUserLoggedIn()
     }
 
@@ -89,11 +102,12 @@ class HomeViewModel @Inject constructor(
     suspend fun getSliders() {
         when (val result = getBannersUseCase()) {
             is Result.Success -> {
-                sliders.value = if (result.data.isEmpty()) {
-                    mutableListOf()
-                } else {
-                    result.data.map { it.toPresentation() }
-                }
+                sliders.value =
+                    if (result.data.isEmpty()) {
+                        mutableListOf()
+                    } else {
+                        result.data.map { it.toPresentation() }
+                    }
             }
 
             is Result.Error -> {
@@ -120,14 +134,14 @@ class HomeViewModel @Inject constructor(
     }
 
     private fun handleHomeError(error: Error) {
-        val cause = when (error) {
-            is Error.NotFound -> EmptyStateCauseUiModel.Data
-            is Error.Internet -> EmptyStateCauseUiModel.Internet
-            else -> EmptyStateCauseUiModel.Server
-        }
+        val cause =
+            when (error) {
+                is Error.NotFound -> EmptyStateCauseUiModel.Data
+                is Error.Internet -> EmptyStateCauseUiModel.Internet
+                else -> EmptyStateCauseUiModel.Server
+            }
 
         homeDataEmptyStateCause.postValue(cause)
-        sendOpenHomePageErrorEvent()
     }
 
     fun loadHomeData() {
@@ -162,41 +176,42 @@ class HomeViewModel @Inject constructor(
         needToCheckAuthorizedChildren = true
     }
 
-    /**
-     * user profile
-     */
-
+    /** user profile */
     fun getProfile() {
-        getUserProfileUseCase().onEach { result ->
-            if (result == null) return@onEach
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) return@onEach
 
-            profileUpdated.value = result.toPresentation()
-            if (!result.isCached && profileUpdated.value?.isAuthorized == false && needToCheckAuthorizedChildren) {
-                getAuthorizedChildren()
+                profileUpdated.value = result.toPresentation()
+                if (
+                    !result.isCached &&
+                        profileUpdated.value?.isAuthorized == false &&
+                        needToCheckAuthorizedChildren
+                ) {
+                    getAuthorizedChildren()
+                }
             }
-        }.launchIn(viewModelScope)
+            .launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
         viewModelScope.launch {
-            when (val response = getAuthorizedChildrenUseCase().also {
-                needToCheckAuthorizedChildren = false
-            }) {
+            when (
+                val response =
+                    getAuthorizedChildrenUseCase().also { needToCheckAuthorizedChildren = false }
+            ) {
                 is Result.Success -> {
                     if (response.data.isNotEmpty()) {
                         needForceLogout.value = true
                     }
                 }
 
-                is Result.Error -> {
-                }
+                is Result.Error -> {}
             }
         }
     }
 
-    /**
-     * start playing song
-     */
+    /** start playing song */
     fun playMainIntroSong(context: Context) {
         if (MusicManager.getInstance().mediaPlayer == null)
             MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
@@ -206,31 +221,22 @@ class HomeViewModel @Inject constructor(
         MusicManager.getInstance().stopMusic()
     }
 
-    /**
-     * toggle music mute-unMute
-     */
+    /** toggle music mute-unMute */
     fun toggleMainIntro() {
-        clickOnMuteUnMuteButtonEvent(isMute.value)
         isMute.value?.let { updateMusicSetting(!it) }
     }
 
     fun updateMusicSetting(mute: Boolean) {
         setMusicMute(mute)
-        if (mute)
-            MusicManager.getInstance().muteMusic()
-        else
-            MusicManager.getInstance().unMuteMusic()
+        if (mute) MusicManager.getInstance().muteMusic()
+        else MusicManager.getInstance().unMuteMusic()
     }
 
     private fun resetNightMode() {
         setNightModeUseCase(NightModeUiModel.AUTO.name)
     }
 
-    /**
-     * Log out
-     */
-
-
+    /** Log out */
     fun checkForUpdate() {
         viewModelScope.launch {
             when (val result = checkForUpdateUseCase(BuildConfig.VERSION_CODE)) {
@@ -263,27 +269,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * send events
-     */
-
-    private fun sendOpenHomePageErrorEvent() {
-        eventManager.openHomePageErrorEvent()
-    }
-
-    private fun sendOpenHomePageScreenTimeEvent(screenTime: String) {
-        eventManager.openHomePageScreenTimeEvent(screenTime)
-    }
-
-    fun sendSearchFromHomePageEvent() {
-        eventManager.searchFromHomePage()
-    }
-
-    private fun clickOnMuteUnMuteButtonEvent(isMute: Boolean?) {
-        val muteState = if (isMute == true) "unMute" else "mute"
-        eventManager.clickOnMuteUnMuteButtonEvent(muteState)
-    }
-
     private fun setMusicMute(mute: Boolean) {
         isMute.value = mute
         setMusicMuteUseCasaUseCase(mute)
@@ -291,20 +276,26 @@ class HomeViewModel @Inject constructor(
 
     fun isMusicMute(): Boolean = isMusicMuteUseCase()
 
-    fun sendScreenViewEvent(activityName: String) {
-        eventManager.sendScreenViewEvent(activityName)
+    fun sendSelectCategoryEvent(categoryName: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.CategorySelect(
+                categoryName = categoryName,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
     }
 
-    fun sendSelectCategoryEvent(category: String) {
-        eventManager.selectCategoryEvent(category)
+    fun sendBannerClickedEvent(bannerInfo: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.BannerClick(
+                bannerInfo = bannerInfo,
+                sourceScreen = SourceScreens.HOME
+            )
+        )
     }
 
-    fun sendBannerClickedEvent(bannerLink: String) {
-        eventManager.bannerClickedEvent(bannerLink)
-    }
-
-    fun sendUserChangedNightModeEvent(mode: String) {
-        eventManager.userChangedNightMode(mode)
+    fun sendNavigationItemClickedEvent(navItemName: AppAnalyticsEvents.NavigationItem) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
     }
 
     fun makeTagTreeModelFromUri(uri: String): CategoryUiModel? {

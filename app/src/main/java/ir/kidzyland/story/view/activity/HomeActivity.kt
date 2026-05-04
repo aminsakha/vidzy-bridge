@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzygame.slider.model.Slide
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
@@ -28,7 +29,6 @@ import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.DeveloperToolsNotifier
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.AppLog
@@ -49,7 +49,6 @@ import ir.kidzyland.story.view.utils.extension.hide
 import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.utils.extension.isVpnActive
 import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
 import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
 import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener
@@ -80,7 +79,7 @@ class HomeActivity : BaseActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val hasPermission =
                 ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
+                    PackageManager.PERMISSION_GRANTED
 
             if (hasPermission) {
                 DeveloperToolsNotifier.show(this)
@@ -142,8 +141,7 @@ class HomeActivity : BaseActivity() {
                 dataUri.getQueryParameter("productId")?.let { productId ->
                     try {
                         StoryPlaybackActivity.playStory(this, productId.toLong())
-                    } catch (e: NumberFormatException) {
-                    }
+                    } catch (e: NumberFormatException) {}
                 }
             }
 
@@ -153,12 +151,9 @@ class HomeActivity : BaseActivity() {
                         try {
                             StoryDetailsActivity.showStory(
                                 this,
-                                productId.toLong(),
-                                storyStationType =
-                                    EventManager.StoryStationType.FROM_HOME_ACTIVITY_DEEPLINK,
+                                productId.toLong()
                             )
-                        } catch (e: NumberFormatException) {
-                        }
+                        } catch (e: NumberFormatException) {}
                     }
                 }
             }
@@ -201,7 +196,6 @@ class HomeActivity : BaseActivity() {
         viewModel.isMute.value = viewModel.isMusicMute()
         viewModel.getProfile()
         viewModel.loadHomeData()
-        viewModel.sendScreenViewEvent(activityName())
         viewModel.updateNightMode()
     }
 
@@ -212,20 +206,30 @@ class HomeActivity : BaseActivity() {
 
             binding.slider.setItemClickListener { _, _, index, _ -> handleSliderAction(index) }
 
-            playMute.setStoryClickListener { viewModel.toggleMainIntro() }
+            playMute.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE)
+                viewModel.toggleMainIntro()
+            }
 
             btnSearch.setStoryClickListener {
-                viewModel.sendSearchFromHomePageEvent()
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.SEARCH)
                 SearchActivity.showSearch(this@HomeActivity)
             }
 
             btnChallenge.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE)
                 ChallengeActivity.showChallenge(this@HomeActivity)
             }
 
-            btnProfileParent.setStoryClickListener { onProfileClickHandler() }
+            btnProfileParent.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
+                onProfileClickHandler()
+            }
 
-            userAvatarParent.setStoryClickListener { onProfileClickHandler() }
+            userAvatarParent.setStoryClickListener {
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
+                onProfileClickHandler()
+            }
 
             // category list
             val rowCount = getCatGridSize()
@@ -365,13 +369,13 @@ class HomeActivity : BaseActivity() {
             viewModel.getSelectedSlider(index)
                 ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
 
-        val link =
-            banner.link?.trim()
-                ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
+        val link = banner.link?.trim()
+
+        viewModel.sendBannerClickedEvent(banner.entityId.toString())
+
+        link ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
 
         if (link.isBlank()) return AppLog.e("HomeActivity -> Blank banner link for index: $index")
-
-        viewModel.sendBannerClickedEvent(link)
 
         if (link.startsWith("http", ignoreCase = true)) {
             if (banner.openWithWebView) WebViewActivity.show(this, link) else openUrlInBrowser(link)
@@ -418,7 +422,7 @@ class HomeActivity : BaseActivity() {
             setIcon(icon)
             setStoryClickListener {
                 viewModel.changeNighMode(nextMode)
-                viewModel.sendUserChangedNightModeEvent(nextMode.name)
+                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE)
                 Toaster.message(
                     context = this@HomeActivity,
                     messageRes = messageRes,

@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityDownloadBinding
@@ -23,7 +22,10 @@ import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.DownloadViewModel
@@ -245,7 +247,6 @@ class DownloadActivity : BaseActivity() {
         StoryDetailsActivity.showStory(
             this@DownloadActivity,
             story,
-            storyStationType = EventManager.StoryStationType.FROM_DOWNLOAD_ACTIVITY,
             submitted = story.submitted
         )
     }
@@ -307,8 +308,6 @@ class DownloadActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 }
