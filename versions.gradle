@@ -1,7 +1,7 @@
 def versionMajor = 4
 def versionMinor = 1
 def versionPatch = 0
-def versionDebug = 1
+def versionDebug = 2
 
 def versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
 def versionName = "Parandeh_${versionMajor}.${versionMinor}.${versionPatch}".toString()
