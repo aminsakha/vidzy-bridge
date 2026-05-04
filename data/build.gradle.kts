@@ -1,3 +1,5 @@
+import ir.kidzyland.gradle.AppVersion
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
@@ -14,7 +16,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
 
-        buildConfigField("String", "VERSION_NAME", "\"${rootProject.extra["version_name"]}\"")
+        buildConfigField("String", "VERSION_NAME", "\"${AppVersion.versionName}\"")
         buildConfigField("String", "AUTH_KEY", project.property("AUTH_KEY") as String)
         buildConfigField("String", "AUTH_VALUE", project.property("AUTH_VALUE") as String)
     }
