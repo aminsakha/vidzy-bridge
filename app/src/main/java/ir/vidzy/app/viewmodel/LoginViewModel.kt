@@ -18,6 +18,7 @@ import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
+import ir.vidzy.domain.model.UserType
 import ir.vidzy.domain.usecase.authentication.*
 import ir.vidzy.domain.usecase.general.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
