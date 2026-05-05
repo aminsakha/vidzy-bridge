@@ -2,12 +2,12 @@ package ir.vidzy.data.datasource.remote
 
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
-import ir.vidzy.data.api.UpdateApiService
+import ir.vidzy.data.api.RemoteConfigApiService
 import ir.vidzy.data.datasource.BaseDataSource
 import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.body.CrashReportBody
 import ir.vidzy.data.model.response.BannerItemDto
-import ir.vidzy.data.model.response.GeneralSettingDto
+import ir.vidzy.data.model.response.RemoteConfigDto
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject
@@ -16,7 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class GeneralRemoteDataSource @Inject constructor(
     private val generalApiService: GeneralApiService,
-    private val updateApiService: UpdateApiService
+    private val remoteConfigApiService: RemoteConfigApiService
 ) : BaseDataSource() {
 
     suspend fun getBanners(): Result<List<BannerItemDto>> =
@@ -102,11 +102,11 @@ class GeneralRemoteDataSource @Inject constructor(
                 mapOne = { it }
             )
 
-    /** Get last app version data from server and check to see is there an update exist or not? */
-    suspend fun checkForUpdate(flavor: String): Result<GeneralSettingDto> {
-        return updateApiService.checkForUpdate(flavor)
-            .mapFirstOrError(
-                getList = { it.result },
+    /** Fetch remote config data from server. */
+    suspend fun getRemoteConfig(flavor: String): Result<RemoteConfigDto> {
+        return remoteConfigApiService.getRemoteConfig(flavor)
+            .mapEntityOrError(
+                getOne = { it.singleResult ?: it.result?.firstOrNull() },
                 mapOne = { it }
             )
     }

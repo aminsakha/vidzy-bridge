@@ -14,15 +14,17 @@ import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class EnterOtpViewModel @Inject constructor(
+class EnterOtpViewModel
+@Inject
+constructor(
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
-    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase
+    private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
 ) : BaseViewModel<EnterOtpViewModel.State, EnterOtpViewModel.Event>(State()) {
 
     companion object {
@@ -44,12 +46,13 @@ class EnterOtpViewModel @Inject constructor(
 
         val canSendCodeAgain: Boolean
             get() = secondsToSendCodeAgain <= 0
-
     }
 
     sealed interface Event {
         data class Toast(val message: KidzyToastModel) : Event
+
         data object NavigateToSelectChildScreen : Event
+
         data object NavigateToProfileScreen : Event
     }
 
@@ -62,7 +65,7 @@ class EnterOtpViewModel @Inject constructor(
             copy(
                 mobileNumber = mobileNumber,
                 secondsToSendCodeAgain = otpTimer,
-                timerUpdated = otpTimer
+                timerUpdated = otpTimer,
             )
         }
         startSendAgainTimer()
@@ -72,10 +75,7 @@ class EnterOtpViewModel @Inject constructor(
         setState { copy(otpCode = code) }
     }
 
-    /**
-     * Confirm OTP code
-     */
-
+    /** Confirm OTP code */
     private fun isOTPCodeValid(): Boolean {
         when {
             TextUtils.isEmpty(currentState.otpCode) -> {
@@ -83,7 +83,7 @@ class EnterOtpViewModel @Inject constructor(
                     Event.Toast(
                         KidzyToastModel(
                             textRes = R.string.login_otp_code_error_empty,
-                            state = KidzyToastState.Error
+                            state = KidzyToastState.Error,
                         )
                     )
                 )
@@ -94,7 +94,7 @@ class EnterOtpViewModel @Inject constructor(
                     Event.Toast(
                         KidzyToastModel(
                             textRes = R.string.login_otp_code_error_short,
-                            state = KidzyToastState.Error
+                            state = KidzyToastState.Error,
                         )
                     )
                 )
@@ -110,15 +110,14 @@ class EnterOtpViewModel @Inject constructor(
 
     fun confirmParentOtpCode() {
 
-        if (!isOTPCodeValid())
-            return
+        if (!isOTPCodeValid()) return
 
         if (currentState.otpCode.isEmpty()) {
             sendEvent(
                 Event.Toast(
                     KidzyToastModel(
                         textRes = R.string.login_empty_otp_error,
-                        state = KidzyToastState.Error
+                        state = KidzyToastState.Error,
                     )
                 )
             )
@@ -127,27 +126,18 @@ class EnterOtpViewModel @Inject constructor(
 
         loadResult(
             state = currentState.confirmOtpState,
-            call = {
-                confirmParentOtpCodeUseCase(
-                    currentState.otpCode, currentState.mobileNumber
-                )
-            },
+            call = { confirmParentOtpCodeUseCase(currentState.otpCode, currentState.mobileNumber) },
             result = {
                 setState { copy(confirmOtpState = it) }
-                it.onData {
-                    sendEvent(Event.NavigateToSelectChildScreen)
-                }
+                it.onData { sendEvent(Event.NavigateToSelectChildScreen) }
                 it.onError { e ->
                     sendEvent(
                         Event.Toast(
-                            KidzyToastModel(
-                                text = e.error.message,
-                                state = KidzyToastState.Error
-                            )
+                            KidzyToastModel(text = e.error.message, state = KidzyToastState.Error)
                         )
                     )
                 }
-            }
+            },
         )
     }
 
@@ -158,9 +148,7 @@ class EnterOtpViewModel @Inject constructor(
     private fun requestOtpForParent() {
         loadResult(
             state = currentState.requestOtpState,
-            call = {
-                requestParentOtpUseCase(currentState.mobileNumber)
-            },
+            call = { requestParentOtpUseCase(currentState.mobileNumber) },
             result = {
                 setState { copy(requestOtpState = it) }
                 it.onData {
@@ -178,14 +166,14 @@ class EnterOtpViewModel @Inject constructor(
                                 Event.Toast(
                                     KidzyToastModel(
                                         text = e.error.message,
-                                        state = KidzyToastState.Error
+                                        state = KidzyToastState.Error,
                                     )
                                 )
                             )
                         }
                     }
                 }
-            }
+            },
         )
     }
 
@@ -193,11 +181,7 @@ class EnterOtpViewModel @Inject constructor(
         val newTime = (currentState.requestOtpState as? UiState.Data)?.data ?: return
 
         setState {
-            copy(
-                clearOtpView = true,
-                secondsToSendCodeAgain = newTime,
-                timerUpdated = newTime
-            )
+            copy(clearOtpView = true, secondsToSendCodeAgain = newTime, timerUpdated = newTime)
         }
         startSendAgainTimer()
     }
@@ -205,17 +189,17 @@ class EnterOtpViewModel @Inject constructor(
     private fun startSendAgainTimer() {
         timerJob?.cancel()
 
-        timerJob = viewModelScope.launch {
-            while (currentState.secondsToSendCodeAgain > 0) {
-                delay(1000)
-                setState {
-                    copy(
-                        secondsToSendCodeAgain = secondsToSendCodeAgain - 1,
-                        timerUpdated = secondsToSendCodeAgain - 1
-                    )
+        timerJob =
+            viewModelScope.launch {
+                while (currentState.secondsToSendCodeAgain > 0) {
+                    delay(1000)
+                    setState {
+                        copy(
+                            secondsToSendCodeAgain = secondsToSendCodeAgain - 1,
+                            timerUpdated = secondsToSendCodeAgain - 1,
+                        )
+                    }
                 }
             }
-        }
     }
-
 }

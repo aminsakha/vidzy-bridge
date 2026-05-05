@@ -13,7 +13,7 @@ import kotlin.random.Random
 @UnstableApi
 class DownloadNotificationHelper(
     private val context: Context,
-    private val notificationManager: NotificationManager
+    private val notificationManager: NotificationManager,
 ) {
     private val notifiedCompleted = Collections.synchronizedSet(mutableSetOf<String>())
     private val notifiedFailed = Collections.synchronizedSet(mutableSetOf<String>())
@@ -25,21 +25,22 @@ class DownloadNotificationHelper(
         val metadata = download.getMetadata()
         val title = metadata?.title.orEmpty()
 
-        val completedNotification = notificationManager.buildDownloadNotification(
-            NotificationUiModel(
-                type = NotificationType.DOWNLOAD,
-                notificationId = Random.nextLong(),
-                title = context.getString(R.string.foreground_download_completed_notification),
-                message = title,
-                link = null,
-                image = null
-            ),
-            ongoing = false
-        )
+        val completedNotification =
+            notificationManager.buildDownloadNotification(
+                NotificationUiModel(
+                    type = NotificationType.DOWNLOAD,
+                    notificationId = Random.nextLong(),
+                    title = context.getString(R.string.foreground_download_completed_notification),
+                    message = title,
+                    link = null,
+                    image = null,
+                ),
+                ongoing = false,
+            )
 
         notificationManager.showNotificationSafely(
             context = context,
-            notification = completedNotification
+            notification = completedNotification,
         )
     }
 
@@ -50,18 +51,22 @@ class DownloadNotificationHelper(
 
     fun showErrorNotification() {
         notificationManager.createDownloadNotificationChannel()
-        val errorNotification = notificationManager.buildDownloadNotification(
-            NotificationUiModel(
-                NotificationType.DOWNLOAD,
-                Random.nextLong(),
-                title = context.getString(R.string.foreground_download_error),
-                message = "",
-                link = null,
-                image = null
-            ),
-            ongoing = false
+        val errorNotification =
+            notificationManager.buildDownloadNotification(
+                NotificationUiModel(
+                    NotificationType.DOWNLOAD,
+                    Random.nextLong(),
+                    title = context.getString(R.string.foreground_download_error),
+                    message = "",
+                    link = null,
+                    image = null,
+                ),
+                ongoing = false,
+            )
+        notificationManager.showNotificationSafely(
+            context = context,
+            notification = errorNotification,
         )
-        notificationManager.showNotificationSafely(context = context, notification = errorNotification)
     }
 
     fun clearNotifiedState(downloadId: String) {

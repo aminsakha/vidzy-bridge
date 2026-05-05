@@ -13,20 +13,20 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class FavouritesViewModel @Inject constructor(
+class FavouritesViewModel
+@Inject
+constructor(
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val getFavoritesUseCase: GetFavoritesUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
-
 
     // favourites
     val favouritesVideos: MutableLiveData<List<Video>> = MutableLiveData()
-
 
     // favourites
     fun getFavourites() {
@@ -36,8 +36,7 @@ class FavouritesViewModel @Inject constructor(
                 is Result.Success -> {
                     val list = result.data
                     if (!list.isNullOrEmpty()) {
-                        favouritesVideos.value =
-                            list.toMutableList()
+                        favouritesVideos.value = list.toMutableList()
                     } else {
                         favouritesVideos.value = arrayListOf()
                     }
@@ -61,12 +60,9 @@ class FavouritesViewModel @Inject constructor(
     fun removeFromFavourites(entityId: Long, postId: Long) {
         viewModelScope.launch {
             startLoading()
-            when (val result =
-                removeFromFavoritesUseCase(
-                    entityId,
-                    postId
-                )
-                    .also { stopLoading() }) {
+            when (
+                val result = removeFromFavoritesUseCase(entityId, postId).also { stopLoading() }
+            ) {
                 is Result.Success -> {
 
                     // delete
@@ -87,9 +83,8 @@ class FavouritesViewModel @Inject constructor(
             AppAnalyticsEvents.VideoDetailView(
                 contentTitle = contentTitle,
                 contentType = contentType,
-                sourceScreen = AppAnalyticsEvents.SourceScreens.FAVORITE
+                sourceScreen = AppAnalyticsEvents.SourceScreens.FAVORITE,
             )
         )
     }
-
 }

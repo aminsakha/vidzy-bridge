@@ -24,9 +24,9 @@ import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -36,7 +36,7 @@ constructor(
     private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     // videos
@@ -294,15 +294,14 @@ constructor(
     }
 
     fun sendCategoryMoreClickEvent(categoryTitle: String) {
-        sendEventUseCase(
-            AppAnalyticsEvents.CategoryMoreClick(categoryTitle)
-        )
+        sendEventUseCase(AppAnalyticsEvents.CategoryMoreClick(categoryTitle))
     }
 
     fun sendContentSeasonViewEvent(contentTitle: String) {
         sendEventUseCase(
             AppAnalyticsEvents.ContentSeasonView(
-                contentTitle = contentTitle, sourceScreen = SourceScreens.HOME
+                contentTitle = contentTitle,
+                sourceScreen = SourceScreens.HOME,
             )
         )
     }
@@ -312,7 +311,7 @@ constructor(
             AppAnalyticsEvents.VideoDetailView(
                 contentTitle = contentTitle,
                 contentType = contentType,
-                sourceScreen = SourceScreens.HOME
+                sourceScreen = SourceScreens.HOME,
             )
         )
     }

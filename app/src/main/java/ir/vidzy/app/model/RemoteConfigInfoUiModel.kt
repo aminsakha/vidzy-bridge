@@ -1,8 +1,8 @@
 package ir.vidzy.app.model
 
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.RemoteConfigInfo
 
-data class UpdateInfoUiModel (
+data class RemoteConfigInfoUiModel (
     val isUpdateReady: Boolean,
     val isForceUpdate: Boolean,
     val title: String,
@@ -12,8 +12,8 @@ data class UpdateInfoUiModel (
     val podBoxLink : String
 )
 
-internal fun UpdateInfo.toPresentation(): UpdateInfoUiModel {
-    return UpdateInfoUiModel(
+internal fun RemoteConfigInfo.toPresentation(): RemoteConfigInfoUiModel {
+    return RemoteConfigInfoUiModel(
         isUpdateReady,
         isForceUpdate,
         title,

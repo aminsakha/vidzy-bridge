@@ -10,8 +10,8 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.downloader.DownloadController
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class DownloadVideoViewModel

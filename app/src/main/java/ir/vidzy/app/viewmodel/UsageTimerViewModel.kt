@@ -8,84 +8,81 @@ import ir.vidzy.domain.usecase.setting.CalculateUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetWholeUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.IsPermittedToUseAppUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-
 
 @HiltViewModel
-class UsageTimerViewModel @Inject constructor(
+class UsageTimerViewModel
+@Inject
+constructor(
     private val getUsedUsageTimeUseCase: GetUsedUsageTimeUseCase,
     private val isPermittedToUseAppUseCase: IsPermittedToUseAppUseCase,
     private val calculateUsedUsageTimeUseCase: CalculateUsedUsageTimeUseCase,
     private val getWholeUsageTimeUseCase: GetWholeUsageTimeUseCase,
-) :
-    ViewModel() {
+) : ViewModel() {
 
-    /**
-     * usage timer
-     */
+    /** usage timer */
     val usageTimerIsFinished = MutableLiveData<Boolean>()
     val showEndingAppUsageInterval = MutableLiveData<Boolean>()
     var startResumeTime: Long = 0
 
-
     private var usageTimerJob: Job? = null
 
     private val SHOW_ENDIG_APP_USAGE_TIME_INTERVAL = 600
-
 
     init {
         usageTimerIsFinished.value = false
         showEndingAppUsageInterval.value = false
     }
 
-    /**
-     * setting(timer)
-     */
+    /** setting(timer) */
     fun checkAppUsagePermission() {
         usageTimerIsFinished.value = !isPermittedToUseAppUseCase()
     }
 
-
-    fun calculateUsedUsageTime(usageTime: Long) =
-        calculateUsedUsageTimeUseCase(usageTime)
+    fun calculateUsedUsageTime(usageTime: Long) = calculateUsedUsageTimeUseCase(usageTime)
 
     fun checkAppUsageTimer() {
         if (usageTimerJob == null || usageTimerJob != null && !usageTimerJob!!.isActive)
-            usageTimerJob = viewModelScope.launch {
-                delay(240000)
-                while (true) {
-                    ir.kidzy.logger.Logger.d(
-                        "checkBeforeFinishingAppUsageTimer",
-                        " checkAppUsageTimer"
-                    )
-                    calculateUsedUsageTime(System.currentTimeMillis() / 1000 - startResumeTime)
-                    startResumeTime = System.currentTimeMillis() / 1000
-                    checkAppUsagePermission()
-                    checkBeforeFinishingAppUsageTimer()
+            usageTimerJob =
+                viewModelScope.launch {
                     delay(240000)
+                    while (true) {
+                        ir.kidzy.logger.Logger.d(
+                            "checkBeforeFinishingAppUsageTimer",
+                            " checkAppUsageTimer",
+                        )
+                        calculateUsedUsageTime(System.currentTimeMillis() / 1000 - startResumeTime)
+                        startResumeTime = System.currentTimeMillis() / 1000
+                        checkAppUsagePermission()
+                        checkBeforeFinishingAppUsageTimer()
+                        delay(240000)
+                    }
                 }
-            }
     }
 
     private fun checkBeforeFinishingAppUsageTimer() {
         val usedUsageTime = getUsedUsageTimeUseCase()
         val wholeUsageTime = getWholeUsageTimeUseCase()
-        if (wholeUsageTime >= usedUsageTime && wholeUsageTime - usedUsageTime > 0 && wholeUsageTime - usedUsageTime < SHOW_ENDIG_APP_USAGE_TIME_INTERVAL) {
+        if (
+            wholeUsageTime >= usedUsageTime &&
+                wholeUsageTime - usedUsageTime > 0 &&
+                wholeUsageTime - usedUsageTime < SHOW_ENDIG_APP_USAGE_TIME_INTERVAL
+        ) {
             showEndingAppUsageInterval.value = true
             ir.kidzy.logger.Logger.d(
                 "checkBeforeFinishingAppUsageTimer",
-                " usedUsageTime : $usedUsageTime"
+                " usedUsageTime : $usedUsageTime",
             )
             ir.kidzy.logger.Logger.d(
                 "checkBeforeFinishingAppUsageTimer",
-                " wholeUsageTime : $wholeUsageTime"
+                " wholeUsageTime : $wholeUsageTime",
             )
             ir.kidzy.logger.Logger.d(
                 "checkBeforeFinishingAppUsageTimer",
-                " showEndingAppUsageInterval : ${showEndingAppUsageInterval.value}"
+                " showEndingAppUsageInterval : ${showEndingAppUsageInterval.value}",
             )
         }
     }

@@ -28,6 +28,8 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
 
     fun getSupportNumber(): String = vidzyPreferences.supportNumber ?: ""
 
+    fun getAllowedEpisodeNumber(): String = vidzyPreferences.allowedEpisodeNumber ?: ""
+
     fun getForceLogoutId(): Long = vidzyPreferences.forceLogoutId
 
     fun seenPromotion(id: String) {

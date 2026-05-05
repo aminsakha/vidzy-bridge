@@ -7,15 +7,17 @@ import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.general.ResetCheckUpdateFlagUseCase
 import ir.vidzy.domain.usecase.general.SetAppParametersUseCase
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class SplashViewModel @Inject constructor(
+class SplashViewModel
+@Inject
+constructor(
     private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
     private val setAppParametersUseCase: SetAppParametersUseCase,
     private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-    private val readMusicStateUseCase: ReadMusicStateUseCase
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
 ) : BaseViewModel() {
 
     init {
@@ -24,31 +26,19 @@ class SplashViewModel @Inject constructor(
     }
 
     private fun setAppParameters(versionName: String, versionCode: Int) {
-        viewModelScope.launch {
-            setAppParametersUseCase(versionName, versionCode)
-        }
+        viewModelScope.launch { setAppParametersUseCase(versionName, versionCode) }
     }
 
     private fun refreshBannersAtStartup() {
-        viewModelScope.launch {
-            runCatching {
-                refreshBannersAtStartupUseCase()
-            }
-        }
+        viewModelScope.launch { runCatching { refreshBannersAtStartupUseCase() } }
     }
 
     fun resetUpdateCheckFlag() {
-        viewModelScope.launch {
-            resetCheckUpdateFlagUseCase()
-        }
+        viewModelScope.launch { resetCheckUpdateFlagUseCase() }
     }
 
-
-    /**
-     * evens
-     */
+    /** evens */
     fun isBackgroundMusicMuted(): Boolean {
         return readMusicStateUseCase()
     }
-
 }

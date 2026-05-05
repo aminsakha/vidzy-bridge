@@ -35,10 +35,10 @@ import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SubscriptionViewModel
@@ -415,7 +415,7 @@ constructor(
                     if (!isIranianMarket) {
                         sendSubscriptionPurchaseResultEvent(
                             isSuccess = false,
-                            errorMessage = response.error.message ?: ""
+                            errorMessage = response.error.message ?: "",
                         )
                         handleError(response.error)
                     }
@@ -585,7 +585,7 @@ constructor(
                 planName = selectedPlan?.name ?: "",
                 marketType = BuildConfig.FLAVOR.lowercase(),
                 isSuccess = isSuccess,
-                errorMessage = errorMessage
+                errorMessage = errorMessage,
             )
         )
     }

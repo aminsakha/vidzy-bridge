@@ -37,17 +37,14 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.CollectionViewModel
 
-
 @AndroidEntryPoint
 class CollectionActivity : BaseActivity() {
-
 
     companion object {
 
         fun showCollectionActivity(context: Context) {
             context.startActivity(Intent(context, CollectionActivity::class.java))
         }
-
     }
 
     private val viewModel: CollectionViewModel by viewModels()
@@ -59,17 +56,14 @@ class CollectionActivity : BaseActivity() {
     private lateinit var pagingScrollListener: EndlessRecyclerViewScrollListener
     private var hasUserScrolledInSearchMode: Boolean = false
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityCollectionBinding.inflate(layoutInflater)
         setContentView(binding.root)
         handleEdgeToEdge(binding.root)
 
-
         initViews()
         initObservers()
-
     }
 
     override fun onResume() {
@@ -89,7 +83,6 @@ class CollectionActivity : BaseActivity() {
     override fun onBackPressed() {
 
         super.onBackPressed()
-
     }
 
     private fun initViews() {
@@ -105,55 +98,71 @@ class CollectionActivity : BaseActivity() {
         binding.collectionList.itemAnimator = DefaultItemAnimator()
         binding.collectionList.setHasFixedSize(true)
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) / rowCount
+            (windowManager.defaultDisplay.width -
+                rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_xNormal)) /
+                rowCount
 
         collectionAdapter =
-            CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-                viewModel.sendContentSeasonViewEvent(serial.title)
-                SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
-            }, this)
+            CollectionListAdapter(
+                itemWidth,
+                arrayListOf(),
+                onClick = { serial ->
+                    viewModel.sendContentSeasonViewEvent(serial.title)
+                    SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
+                },
+                this,
+            )
 
-        searchedAdapter = CollectionListAdapter(itemWidth, arrayListOf(), onClick = { serial ->
-            viewModel.sendContentSeasonViewEvent(serial.title)
-            SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
-        }, this)
+        searchedAdapter =
+            CollectionListAdapter(
+                itemWidth,
+                arrayListOf(),
+                onClick = { serial ->
+                    viewModel.sendContentSeasonViewEvent(serial.title)
+                    SerialActivity.showSerial(this, serialId = serial.entityId, serial.title)
+                },
+                this,
+            )
 
         binding.collectionList.adapter = collectionAdapter
 
-        pagingScrollListener = object : EndlessRecyclerViewScrollListener(layoutManager) {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                super.onScrolled(recyclerView, dx, dy)
-                if (!recyclerView.canScrollVertically(1) && dy > 0) {
-                    viewModel.sendCollectionScreenEndListEvent()
-                }
-                if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED && dy > 0) {
-                    hasUserScrolledInSearchMode = true
-                }
-            }
-
-            override fun onLoadMore() {
-                when (viewModel.pageState.value) {
-                    CollectionViewModel.PageState.SERIALS -> viewModel.getAllSerials()
-                    CollectionViewModel.PageState.SEARCHED -> {
-                        if (hasUserScrolledInSearchMode && viewModel.canTriggerSearchLoadMore()) {
-                            viewModel.loadMoreSearchedVideos()
-                        }
+        pagingScrollListener =
+            object : EndlessRecyclerViewScrollListener(layoutManager) {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    if (!recyclerView.canScrollVertically(1) && dy > 0) {
+                        viewModel.sendCollectionScreenEndListEvent()
                     }
+                    if (
+                        viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED &&
+                            dy > 0
+                    ) {
+                        hasUserScrolledInSearchMode = true
+                    }
+                }
 
-                    else -> Unit
+                override fun onLoadMore() {
+                    when (viewModel.pageState.value) {
+                        CollectionViewModel.PageState.SERIALS -> viewModel.getAllSerials()
+                        CollectionViewModel.PageState.SEARCHED -> {
+                            if (
+                                hasUserScrolledInSearchMode && viewModel.canTriggerSearchLoadMore()
+                            ) {
+                                viewModel.loadMoreSearchedVideos()
+                            }
+                        }
+
+                        else -> Unit
+                    }
                 }
             }
-        }
         binding.collectionList.addOnScrollListener(pagingScrollListener)
 
-        binding.btnBack.setVidzyClickListener {
-            onBackPressed()
-        }
+        binding.btnBack.setVidzyClickListener { onBackPressed() }
 
         binding.searchBox.voiceSearchIcon.setVidzyClickListener {
             hideKeyboard(binding.searchBox.searchVideoEditText)
             askSpeechInput()
-
         }
 
         binding.searchBox.searchVideoIcon.setVidzyClickListener {
@@ -171,39 +180,43 @@ class CollectionActivity : BaseActivity() {
                         binding.collectionList.show()
                         pagingScrollListener.resetState()
                         hasUserScrolledInSearchMode = false
-                        viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
+                        viewModel.changeSearchButtonState(
+                            CollectionViewModel.SearchButtonMode.SEARCH_READY
+                        )
                         viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
-
                     }
                 }
             }
         }
 
         binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
-            if (hasFocus)
-                binding.searchBox.searchVideoEditText.showSoftKey(this)
+            if (hasFocus) binding.searchBox.searchVideoEditText.showSoftKey(this)
         }
 
-        binding.searchBox.searchVideoEditText.setOnEditorActionListener(object :
-            TextView.OnEditorActionListener {
-            override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
-                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    hideKeyboard(binding.searchBox?.searchVideoEditText)
-                    searchForTheWord()
-                    return true
+        binding.searchBox.searchVideoEditText.setOnEditorActionListener(
+            object : TextView.OnEditorActionListener {
+                override fun onEditorAction(
+                    p0: TextView,
+                    actionId: Int,
+                    event: KeyEvent?,
+                ): Boolean {
+                    if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                        hideKeyboard(binding.searchBox?.searchVideoEditText)
+                        searchForTheWord()
+                        return true
+                    }
+                    return false
                 }
-                return false
             }
-        })
+        )
 
         binding.searchBox.searchVideoEditText.setOnKeyListener({ view, keyCode, keyEvent ->
             if (keyCode == KeyEvent.KEYCODE_ENTER && keyEvent.action == KeyEvent.ACTION_UP) {
-                //do something.
+                // do something.
                 searchForTheWord()
                 true
             } else false
         })
-
 
         binding.searchBox.clearTextIcon.setVidzyClickListener {
             binding.searchBox.searchVideoEditText.hint =
@@ -218,28 +231,31 @@ class CollectionActivity : BaseActivity() {
             viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
         }
 
-        binding.searchBox.searchVideoEditText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+        binding.searchBox.searchVideoEditText.addTextChangedListener(
+            object : TextWatcher {
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int,
+                ) {}
 
-            }
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-
-            }
-
-            override fun afterTextChanged(s: Editable?) {
-                if (!s.isNullOrEmpty()) {
-                    if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED) {
-                        pagingScrollListener.resetState()
-                        hasUserScrolledInSearchMode = false
-                        viewModel.changeSearchButtonState(CollectionViewModel.SearchButtonMode.SEARCH_READY)
-                        viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
+                override fun afterTextChanged(s: Editable?) {
+                    if (!s.isNullOrEmpty()) {
+                        if (viewModel.pageState.value == CollectionViewModel.PageState.SEARCHED) {
+                            pagingScrollListener.resetState()
+                            hasUserScrolledInSearchMode = false
+                            viewModel.changeSearchButtonState(
+                                CollectionViewModel.SearchButtonMode.SEARCH_READY
+                            )
+                            viewModel.changePageState(CollectionViewModel.PageState.SERIALS)
+                        }
                     }
                 }
             }
-
-        })
-
+        )
 
         viewModel.searchButtonMode.observe(this) {
             when (it) {
@@ -252,8 +268,7 @@ class CollectionActivity : BaseActivity() {
                     binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
                     if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
                         binding.searchBox.clearTextIcon.gone()
-                    else
-                        binding.searchBox.clearTextIcon.show()
+                    else binding.searchBox.clearTextIcon.show()
                 }
             }
         }
@@ -270,18 +285,14 @@ class CollectionActivity : BaseActivity() {
             }
         }
 
-        viewModel.errorEvent.observe(this) { error ->
-            error.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { error -> error.showToast(this) }
 
         viewModel.updatedSearchedSerials.observe(this) { serials ->
             if (serials.isNotEmpty()) {
                 binding.collectionList.adapter = searchedAdapter
                 binding.collectionLoading.show()
                 binding.searchNotFoundLayout.root.gone()
-                binding.collectionList.adapter.let {
-                    (it as CollectionListAdapter).addAll(serials)
-                }
+                binding.collectionList.adapter.let { (it as CollectionListAdapter).addAll(serials) }
             } else {
                 binding.collectionList.gone()
                 binding.searchNotFoundLayout.root.show()
@@ -291,15 +302,15 @@ class CollectionActivity : BaseActivity() {
 
         viewModel.showRateDialog.observe(this) { isAllowed ->
             if (isAllowed) {
-                DialogManager.showRateDialog(this,
+                DialogManager.showRateDialog(
+                    this,
                     onGoAction = {
                         this.giveMarketRate()
                         viewModel.setDontShowDate()
-                    }, onRememberMe = {
-                        viewModel.setRememberMeDate()
-                    }, onDontShowAction = {
-                        viewModel.setDontShowDate()
-                    })
+                    },
+                    onRememberMe = { viewModel.setRememberMeDate() },
+                    onDontShowAction = { viewModel.setDontShowDate() },
+                )
             }
         }
 
@@ -307,12 +318,9 @@ class CollectionActivity : BaseActivity() {
             if (it)
                 DialogManager.showOfflineDialog(
                     this,
-                    onDownloadsAction = {
-                        MainActivity.showDownloadPage(this)
-                    },
-                    onTryAgainAction = {
-                        viewModel.getAllSerials()
-                    })
+                    onDownloadsAction = { MainActivity.showDownloadPage(this) },
+                    onTryAgainAction = { viewModel.getAllSerials() },
+                )
         }
 
         viewModel.loading.observe(this) { isLoading ->
@@ -323,20 +331,16 @@ class CollectionActivity : BaseActivity() {
             binding.searchNotFoundLayout?.root?.gone()
             binding.collectionList.adapter?.let { (it as CollectionListAdapter).addAll(videos) }
 
-            //focus on first item of list in tv flavor
+            // focus on first item of list in tv flavor
             if (isTvFlavor() && viewModel.firstPageIsLoaded()) {
                 binding.collectionList.post {
-                    (binding.collectionList.layoutManager as RtlGridLayoutManager).scrollToPositionWithOffset(
-                        0,
-                        0
-                    )
-                    (binding.collectionList.layoutManager as RtlGridLayoutManager).findViewByPosition(
-                        0
-                    )
+                    (binding.collectionList.layoutManager as RtlGridLayoutManager)
+                        .scrollToPositionWithOffset(0, 0)
+                    (binding.collectionList.layoutManager as RtlGridLayoutManager)
+                        .findViewByPosition(0)
                         ?.requestFocus()
                 }
             }
-
         }
 
         viewModel.serialEmptyState.observe(this) { state ->
@@ -345,8 +349,7 @@ class CollectionActivity : BaseActivity() {
             } else showServerEmptyState()
         }
 
-        viewModel.noVideosFound.observe(this) {
-        }
+        viewModel.noVideosFound.observe(this) {}
     }
 
     private fun searchForTheWord(searchType: String = "keyboard") {
@@ -359,17 +362,12 @@ class CollectionActivity : BaseActivity() {
         }
     }
 
+    private fun hideEmptyState() {}
 
-    private fun hideEmptyState() {
-    }
-
-    private fun showServerEmptyState() {
-    }
-
+    private fun showServerEmptyState() {}
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-
 
         if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
             val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)

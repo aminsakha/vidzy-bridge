@@ -23,9 +23,9 @@ import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.serial.GetAllSerialsUseCase
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class CollectionViewModel
@@ -36,7 +36,7 @@ constructor(
     private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
     private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
     private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
     val serialsUpdated: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
     val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
@@ -268,7 +268,8 @@ constructor(
     fun sendContentSeasonViewEvent(contentTitle: String) {
         sendEventUseCase(
             AppAnalyticsEvents.ContentSeasonView(
-                contentTitle = contentTitle, sourceScreen = SourceScreens.SERIAL_LIST
+                contentTitle = contentTitle,
+                sourceScreen = SourceScreens.SERIAL_LIST,
             )
         )
     }
