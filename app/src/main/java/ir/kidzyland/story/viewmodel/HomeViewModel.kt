@@ -28,17 +28,17 @@ import ir.kidzyland.story.model.BannerUiModel
 import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.UpdateInfoUiModel
+import ir.kidzyland.story.model.RemoteConfigUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -56,7 +56,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -289,7 +289,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.BannerClick(
                 bannerInfo = bannerInfo,
-                sourceScreen = SourceScreens.HOME
+                sourceScreen = SourceScreens.HOME,
             )
         )
     }
