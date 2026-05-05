@@ -25,10 +25,10 @@ import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.video.GetAllFilmsUseCase
 import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class FilmsViewModel
@@ -304,7 +304,7 @@ constructor(
             AppAnalyticsEvents.VideoDetailView(
                 contentTitle = contentTitle,
                 contentType = contentType,
-                sourceScreen = AppAnalyticsEvents.SourceScreens.FILM_LIST
+                sourceScreen = AppAnalyticsEvents.SourceScreens.FILM_LIST,
             )
         )
     }

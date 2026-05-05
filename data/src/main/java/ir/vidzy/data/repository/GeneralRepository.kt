@@ -8,7 +8,7 @@ import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.RemoteConfigInfo
 import ir.vidzy.domain.repository.IGeneralRepository
 import java.util.Date
 import javax.inject.Inject
@@ -20,7 +20,7 @@ constructor(
     private val generalLocalDataSource: GeneralLocalDataSource,
 ) : IGeneralRepository {
 
-    private var updateInfo: UpdateInfo? = null
+    private var updateInfo: RemoteConfigInfo? = null
 
     override suspend fun refreshBannersAtStartup(): Result<Unit> {
         return when (val response = generalRemoteDataSource.getBanners()) {
@@ -91,11 +91,11 @@ constructor(
             generalRemoteDataSource.isUserAllowedToRate(marketType)
         }
 
-    /** update */
-    override suspend fun checkForUpdate(
+    /** remote config */
+    override suspend fun getRemoteConfig(
         currentVersionCode: Int,
         flavor: String,
-    ): Result<UpdateInfo> {
+    ): Result<RemoteConfigInfo> {
 
         updateInfo?.let { updateInfo ->
             return if (updateInfo.isForceUpdate) {
@@ -105,29 +105,31 @@ constructor(
             }
         }
 
-        return generalRemoteDataSource.checkForUpdate(flavor).mapResultOrError {
+        return generalRemoteDataSource.getRemoteConfig(flavor).mapResultOrError {
+            val appSettings = it.appSettings
             generalLocalDataSource.setAppInfo(
-                supportNumber = it.supportNumber ?: "",
-                allowedWatchTimeFilm = (it.premiumPolicySettings.allowedWatchTimeFilm).toString(),
-                allowedEpisodeNumber = it.premiumPolicySettings.allowedEpisodeNumber.toString(),
+                supportNumber = it.sharedSetting?.supportNumber ?: "",
+                allowedWatchTimeFilm =
+                    (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString(),
+                allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber(),
             )
             // send watch time interval
-            if (it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend > 0)
+            if ((it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0) > 0)
                 generalLocalDataSource.setMinWatchTimeForBackend(
-                    it.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend.toLong()
+                    (it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0)
+                        .toLong()
                 )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false
             if (
-                it.appSettings.forceLogoutFlag &&
-                    it.appSettings.forceLogoutId.toLong() !=
-                        generalLocalDataSource.getForceLogoutId()
+                (appSettings?.forceLogoutFlag == true) &&
+                    (appSettings.forceLogoutId ?: 0L) != generalLocalDataSource.getForceLogoutId()
             ) {
-                generalLocalDataSource.setForceLogoutId(it.appSettings.forceLogoutId.toLong())
+                generalLocalDataSource.setForceLogoutId(appSettings.forceLogoutId ?: 0L)
                 needForceLogout = true
             }
 
-            val clearDataVersion = it.appSettings.clearDataOnUpdate?.toIntOrNull() ?: 0
+            val clearDataVersion = appSettings?.clearDataOnUpdate?.toIntOrNull() ?: 0
 
             val shouldForceLogout =
                 generalLocalDataSource.isUserLoggedIn() && currentVersionCode < clearDataVersion
@@ -142,7 +144,10 @@ constructor(
                 )
             updateInfo = info
 
-            generalLocalDataSource.setDefaultVideoQuality(it.defaultQuality.orEmpty())
+            it.sharedSetting
+                ?.defaultQuality
+                ?.takeIf { quality -> quality.isNotBlank() }
+                ?.let { quality -> generalLocalDataSource.setDefaultVideoQuality(quality) }
 
             return@mapResultOrError info
         }

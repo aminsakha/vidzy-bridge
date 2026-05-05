@@ -40,16 +40,15 @@ import ir.vidzy.tv.coreUi.ext.getParcelableExtraCompat
 import ir.vidzy.tv.coreUi.ext.startDownloadService
 import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.notification.NotificationManager
+import java.net.HttpURLConnection
+import java.net.URL
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.net.HttpURLConnection
-import java.net.URL
-import javax.inject.Inject
-
 
 @AndroidEntryPoint
 class DownloadForegroundService : Service(), FetchListener {
@@ -61,50 +60,28 @@ class DownloadForegroundService : Service(), FetchListener {
         const val THUMBNAIL = "thumbnail"
         const val DOWNLOAD_ID = "downloadId"
 
-
         fun pauseDownloadingVideo(context: Context, videoModel: VideoModel) {
-            val downloadIntent =
-                Intent(context, DownloadForegroundService::class.java)
-            downloadIntent.putExtra(
-                DOWNLOAD_COMMAND_KEY,
-                DOWNLOAD_COMMAND_PAUSE
-            )
-            downloadIntent.putExtra(
-                DOWNLOAD_VIDEO_MODEL_KEY,
-                videoModel
-            )
+            val downloadIntent = Intent(context, DownloadForegroundService::class.java)
+            downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_PAUSE)
+            downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, videoModel)
 
             context.startDownloadService(downloadIntent)
         }
 
         fun resumePausedVideo(context: Context, videoModel: VideoModel) {
-            val downloadIntent =
-                Intent(context, DownloadForegroundService::class.java)
-            downloadIntent.putExtra(
-                DOWNLOAD_COMMAND_KEY,
-                DOWNLOAD_COMMAND_RESUME
-            )
-            downloadIntent.putExtra(
-                DOWNLOAD_VIDEO_MODEL_KEY,
-                videoModel
-            )
+            val downloadIntent = Intent(context, DownloadForegroundService::class.java)
+            downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_RESUME)
+            downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, videoModel)
 
             context.startDownloadService(downloadIntent)
         }
 
         fun startDownloadVideo(context: Context, video: VideoModel) {
-            val downloadIntent =
-                Intent(context, DownloadForegroundService::class.java)
+            val downloadIntent = Intent(context, DownloadForegroundService::class.java)
 
-            downloadIntent.putExtra(
-                DOWNLOAD_COMMAND_KEY,
-                DOWNLOAD_COMMAND_START
-            )
+            downloadIntent.putExtra(DOWNLOAD_COMMAND_KEY, DOWNLOAD_COMMAND_START)
 
-            downloadIntent.putExtra(
-                DOWNLOAD_VIDEO_MODEL_KEY,
-                video
-            )
+            downloadIntent.putExtra(DOWNLOAD_VIDEO_MODEL_KEY, video)
 
             context.startDownloadService(downloadIntent)
         }
@@ -114,7 +91,6 @@ class DownloadForegroundService : Service(), FetchListener {
 
     lateinit var notificationBuilder: NotificationCompat.Builder
     lateinit var downloadNotification: Notification
-
 
     var onProgressCounter = 0
     var averageSpeed = 0F
@@ -126,21 +102,15 @@ class DownloadForegroundService : Service(), FetchListener {
     private val serviceJob = SupervisorJob()
     private val serviceScope = CoroutineScope(Dispatchers.Main + serviceJob)
 
-    @Inject
-    lateinit var publishDownloadEventUseCase: PublishDownloadEventUseCase
+    @Inject lateinit var publishDownloadEventUseCase: PublishDownloadEventUseCase
 
-    @Inject
-    lateinit var getTokenUseCase: GetTokenUseCase
+    @Inject lateinit var getTokenUseCase: GetTokenUseCase
 
-    @Inject
-    lateinit var downloadRequestUseCase: DownloadRequestUseCase
+    @Inject lateinit var downloadRequestUseCase: DownloadRequestUseCase
 
-    @Inject
-    lateinit var fetch: Fetch
+    @Inject lateinit var fetch: Fetch
 
-    @Inject
-    lateinit var toastDispatcher: ToastDispatcher
-
+    @Inject lateinit var toastDispatcher: ToastDispatcher
 
     override fun onCreate() {
         super.onCreate()
@@ -156,47 +126,51 @@ class DownloadForegroundService : Service(), FetchListener {
         createDownloadNotification()
 
         startForeground(1, downloadNotification)
-
     }
 
     private fun createDownloadNotification() {
-        notificationBuilder = NotificationManager.getDownloadNotification(
-            applicationContext,
-            NotificationModel(
-                type = NotificationType.ALERT,
-                12,
-                1,
-                title = "",
-                message = "",
-                null,
-                null,
-                123
-            )
-        ).apply {
-            setOnlyAlertOnce(true)
-            setOngoing(true)
-            setContentIntent(createPendingIntent())
-            setProgress(100, 0, false)
-        }
-
-        downloadNotification = notificationBuilder.apply {
-            setSmallIcon(R.mipmap.ic_notification_small)
-            setLargeIcon(
-                BitmapFactory.decodeResource(
-                    applicationContext.resources,
-                    R.mipmap.ic_launcher
+        notificationBuilder =
+            NotificationManager.getDownloadNotification(
+                    applicationContext,
+                    NotificationModel(
+                        type = NotificationType.ALERT,
+                        12,
+                        1,
+                        title = "",
+                        message = "",
+                        null,
+                        null,
+                        123,
+                    ),
                 )
-            )
-            setContentTitle(getString(R.string.foreground_is_downloading))
-            setPriority(Notification.PRIORITY_MAX)
-            setCategory(Notification.CATEGORY_SERVICE)
-        }.build()
+                .apply {
+                    setOnlyAlertOnce(true)
+                    setOngoing(true)
+                    setContentIntent(createPendingIntent())
+                    setProgress(100, 0, false)
+                }
+
+        downloadNotification =
+            notificationBuilder
+                .apply {
+                    setSmallIcon(R.mipmap.ic_notification_small)
+                    setLargeIcon(
+                        BitmapFactory.decodeResource(
+                            applicationContext.resources,
+                            R.mipmap.ic_launcher,
+                        )
+                    )
+                    setContentTitle(getString(R.string.foreground_is_downloading))
+                    setPriority(Notification.PRIORITY_MAX)
+                    setCategory(Notification.CATEGORY_SERVICE)
+                }
+                .build()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(
             DOWNLOAD_TAG,
-            "onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}"
+            "onStartCommand is called  , command is :  ${intent?.getStringExtra(DOWNLOAD_COMMAND_KEY)}",
         )
 
         handleOnStartCommand(intent)
@@ -221,10 +195,12 @@ class DownloadForegroundService : Service(), FetchListener {
     }
 
     private fun createPendingIntent(): PendingIntent {
-        val intent = Intent(this, MainActivity::class.java).apply {
-//            putExtra(MainActivity.PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        }
+        val intent =
+            Intent(this, MainActivity::class.java).apply {
+                //            putExtra(MainActivity.PAGE_STATE_KEY,
+                // MainViewModel.MainPageState.DOWNLOAD)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
 
         val pendingIntentFlag =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -237,7 +213,7 @@ class DownloadForegroundService : Service(), FetchListener {
             this,
             System.currentTimeMillis().toInt(),
             intent,
-            pendingIntentFlag
+            pendingIntentFlag,
         )
     }
 
@@ -247,7 +223,8 @@ class DownloadForegroundService : Service(), FetchListener {
         val command = intent.getStringExtra(DOWNLOAD_COMMAND_KEY) ?: return
 
         when (command) {
-            DOWNLOAD_COMMAND_START, DOWNLOAD_COMMAND_RESUME -> handleStartOrResume(intent)
+            DOWNLOAD_COMMAND_START,
+            DOWNLOAD_COMMAND_RESUME -> handleStartOrResume(intent)
             DOWNLOAD_COMMAND_PAUSE -> handlePause(intent)
         }
     }
@@ -258,12 +235,10 @@ class DownloadForegroundService : Service(), FetchListener {
 
         val request = buildDownloadRequest(video)
 
-        fetch.getDownloadsWithStatus(
-            listOf(Status.DOWNLOADING, Status.QUEUED, Status.ADDED)
-        ) { downloads ->
-            fetch.enqueue(request, {
-                Log.d(DOWNLOAD_TAG, "Request enqueued: ${request.id}")
-            }) { error ->
+        fetch.getDownloadsWithStatus(listOf(Status.DOWNLOADING, Status.QUEUED, Status.ADDED)) {
+            downloads ->
+            fetch.enqueue(request, { Log.d(DOWNLOAD_TAG, "Request enqueued: ${request.id}") }) {
+                error ->
                 Log.d(DOWNLOAD_TAG, "Error: ${error.throwable?.message}")
                 stopDownloadService(withError = true)
             }
@@ -296,33 +271,30 @@ class DownloadForegroundService : Service(), FetchListener {
         return Request(url, filePath).apply {
             tag = video.title
 
-            extras = Extras(
-                hashMapOf(
-                    VIDEO_HASH to video.videoHash.orEmpty(),
-                    VIDEO_TYPE to video.type.name,
-                    ENTITY_ID to video.entityId.toString(),
-                    THUMBNAIL to (video.image ?: ""),
-                    DOWNLOAD_ID to id.toString()
+            extras =
+                Extras(
+                    hashMapOf(
+                        VIDEO_HASH to video.videoHash.orEmpty(),
+                        VIDEO_TYPE to video.type.name,
+                        ENTITY_ID to video.entityId.toString(),
+                        THUMBNAIL to (video.image ?: ""),
+                        DOWNLOAD_ID to id.toString(),
+                    )
                 )
-            )
 
             addHeader("Authorization", "Bearer ${getTokenUseCase()}")
         }
     }
 
-    private fun updateNotificationManager(
-        video: VideoModel,
-        download: Download,
-        speed: String
-    ) {
+    private fun updateNotificationManager(video: VideoModel, download: Download, speed: String) {
         NotificationManager.updateDownloadNotificationProgressBar(
             download.progress,
             download.total,
             download.downloaded,
-            video.title, speed
+            video.title,
+            speed,
         )
     }
-
 
     private fun stopDownloadService(withError: Boolean = false) {
 
@@ -332,7 +304,7 @@ class DownloadForegroundService : Service(), FetchListener {
                 toastDispatcher.showToast(
                     KidzyToastModel(
                         textRes = R.string.foreground_download_error,
-                        state = KidzyToastState.Error
+                        state = KidzyToastState.Error,
                     )
                 )
             }
@@ -347,14 +319,11 @@ class DownloadForegroundService : Service(), FetchListener {
 
         stopForeground(true)
         stopSelf()
-
     }
-
 
     // download listener
     override fun onAdded(download: Download) {
         Log.d(DOWNLOAD_TAG, "onAdded , state : ${download.status}")
-
     }
 
     override fun onCancelled(download: Download) {
@@ -370,7 +339,6 @@ class DownloadForegroundService : Service(), FetchListener {
         val notificationModel = buildCompletionNotification(download)
         NotificationManager.showDownloadStatusNotification(applicationContext, notificationModel)
 
-
         stopDownloadService(withError = false)
     }
 
@@ -381,8 +349,7 @@ class DownloadForegroundService : Service(), FetchListener {
         }
     }
 
-    private fun sendCompletionEvent(download: Download) {
-    }
+    private fun sendCompletionEvent(download: Download) {}
 
     private fun buildCompletionNotification(download: Download): NotificationModel {
         serviceScope.launch {
@@ -404,7 +371,7 @@ class DownloadForegroundService : Service(), FetchListener {
             message = body,
             link = null,
             image,
-            messageId = -1L
+            messageId = -1L,
         )
     }
 
@@ -415,7 +382,7 @@ class DownloadForegroundService : Service(), FetchListener {
     override fun onDownloadBlockUpdated(
         download: Download,
         downloadBlock: DownloadBlock,
-        totalBlocks: Int
+        totalBlocks: Int,
     ) {
         Log.d(DOWNLOAD_TAG, "onDownloadBlockUpdated  , state : ${download.status}")
     }
@@ -423,7 +390,7 @@ class DownloadForegroundService : Service(), FetchListener {
     override fun onError(download: Download, error: Error, throwable: Throwable?) {
         Log.d(
             DOWNLOAD_TAG,
-            "onError ${throwable?.message}, errorResponse: ${error.httpResponse?.errorResponse}, code: ${error.httpResponse?.code}"
+            "onError ${throwable?.message}, errorResponse: ${error.httpResponse?.errorResponse}, code: ${error.httpResponse?.code}",
         )
 
         val notification = buildErrorNotification(download)
@@ -454,22 +421,20 @@ class DownloadForegroundService : Service(), FetchListener {
             message = body,
             link = null,
             null,
-            messageId = -1L
+            messageId = -1L,
         )
     }
 
     private fun handlePodSpaceForbiddenError() {
-        val video = downloadingVideo ?: run {
-            stopDownloadService(true)
-            return
-        }
+        val video =
+            downloadingVideo
+                ?: run {
+                    stopDownloadService(true)
+                    return
+                }
 
         serviceScope.launch {
-            when (val result =
-                downloadRequestUseCase(
-                    video.entityId,
-                    BuildConfig.FLAVOR
-                )) {
+            when (val result = downloadRequestUseCase(video.entityId, BuildConfig.FLAVOR)) {
                 is Result.Success -> {
                     Log.d(DOWNLOAD_TAG, "downloadRequest success")
                     delay(1500)
@@ -490,7 +455,6 @@ class DownloadForegroundService : Service(), FetchListener {
         stopDownloadService(true)
     }
 
-
     override fun onPaused(download: Download) {
         Log.d(DOWNLOAD_TAG, "onPaused  , state : ${download.status}")
 
@@ -506,23 +470,21 @@ class DownloadForegroundService : Service(), FetchListener {
     override fun onProgress(
         download: Download,
         etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long
+        downloadedBytesPerSecond: Long,
     ) {
         sendAverageDownloadSpeedEvent(downloadedBytesPerSecond)
         Log.d(
             DOWNLOAD_TAG,
-            "onProgress : ${download.progress} , $downloadedBytesPerSecond , name : ${download.tag} , total :  ${download.total} , downloaded  : ${download.downloaded}"
+            "onProgress : ${download.progress} , $downloadedBytesPerSecond , name : ${download.tag} , total :  ${download.total} , downloaded  : ${download.downloaded}",
         )
-
 
         downloadingVideo?.let {
             updateNotificationManager(
                 it,
                 download,
-                speed = (downloadedBytesPerSecond / 1024).toString()
+                speed = (downloadedBytesPerSecond / 1024).toString(),
             )
         }
-
     }
 
     private fun sendAverageDownloadSpeedEvent(downloadedBytesPerSecond: Long) {
@@ -531,7 +493,7 @@ class DownloadForegroundService : Service(), FetchListener {
         if (onProgressCounter > 10) {
             Log.d(
                 DOWNLOAD_TAG,
-                "onProgress , averageSpeed is :  ${(averageSpeed / (1024 * onProgressCounter)).toInt()} "
+                "onProgress , averageSpeed is :  ${(averageSpeed / (1024 * onProgressCounter)).toInt()} ",
             )
 
             onProgressCounter = 0
@@ -560,7 +522,7 @@ class DownloadForegroundService : Service(), FetchListener {
     override fun onStarted(
         download: Download,
         downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int
+        totalBlocks: Int,
     ) {
         Log.d(DOWNLOAD_TAG, "onStarted  , state : ${download.status}")
     }
@@ -580,6 +542,4 @@ class DownloadForegroundService : Service(), FetchListener {
             null
         }
     }
-
-
 }

@@ -2,7 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.RemoteConfigInfo
 import java.util.Date
 
 interface IGeneralRepository {
@@ -27,22 +27,22 @@ interface IGeneralRepository {
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit>
 
     suspend fun isUsingIranianIp(): Result<Boolean>
 
     fun getSupportNumber(): String
 
-    /** rate **/
+    /** rate * */
     fun setRememberMeDate(newDate: Date)
 
     fun setDontShowDate(newDate: Date)
 
     suspend fun isUserAllowedToRate(marketType: String): Result<Boolean>
 
-    /** update */
-    suspend fun checkForUpdate(currentVersionCode: Int, flavor: String): Result<UpdateInfo>
+    /** remote config (includes update config) */
+    suspend fun getRemoteConfig(currentVersionCode: Int, flavor: String): Result<RemoteConfigInfo>
 
     fun resetCheckUpdateFlag()
 

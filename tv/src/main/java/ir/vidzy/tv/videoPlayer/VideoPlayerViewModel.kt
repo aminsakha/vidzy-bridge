@@ -1,4 +1,5 @@
 @file:OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package ir.vidzy.tv.videoPlayer
 
 import android.net.Uri
@@ -28,17 +29,19 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
-class VideoPlayerViewModel @Inject constructor(
+class VideoPlayerViewModel
+@Inject
+constructor(
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
@@ -46,7 +49,7 @@ class VideoPlayerViewModel @Inject constructor(
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
-    private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase
+    private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
 
     data class State(
@@ -70,11 +73,12 @@ class VideoPlayerViewModel @Inject constructor(
         val videoIsDownloading: Boolean = false,
         val isAdVideo: Boolean = false,
         val getNextVideoState: UiState<Video> = UiState.NotLoaded,
-        val registerVideoState: UiState<Stream> = UiState.NotLoaded
+        val registerVideoState: UiState<Stream> = UiState.NotLoaded,
     )
 
     sealed interface Event {
         data object NotLoggedIn : Event
+
         data class Toast(val message: KidzyToastModel) : Event
     }
 
@@ -83,17 +87,12 @@ class VideoPlayerViewModel @Inject constructor(
         watchTimeStatsListener = PlaybackStatsListener(false, null)
         watchTimeStatsPlayer = hlsVideoPlayer
         hlsVideoPlayer.addAnalyticsListener(watchTimeStatsListener!!)
-        setState {
-            copy(
-                hlsVideoPlayer = hlsVideoPlayer
-            )
-        }
+        setState { copy(hlsVideoPlayer = hlsVideoPlayer) }
     }
 
     private fun getVideo() = currentState.video!!
 
     private fun getHlsVideoPlayer() = currentState.hlsVideoPlayer
-
 
     // jobs
     private var lastRegisterJob: Job? = null
@@ -108,59 +107,41 @@ class VideoPlayerViewModel @Inject constructor(
     private var finalWatchTimeSent = false
 
     enum class PlayerType {
-        ONLINE, OFFLINE
+        ONLINE,
+        OFFLINE,
     }
-
 
     init {
-        setState {
-            copy(
-                needRegisterAgain = false,
-                videoIsDownloading = false
-            )
-        }
+        setState { copy(needRegisterAgain = false, videoIsDownloading = false) }
     }
 
-
-    /**
-     * player type
-     */
+    /** player type */
     fun setPlayerType(playerType: PlayerType) {
         setState { copy(playerType = playerType) }
     }
 
-    fun isOnlinePlayer(): Boolean =
-        currentState.playerType.let { it == PlayerType.ONLINE }
+    fun isOnlinePlayer(): Boolean = currentState.playerType.let { it == PlayerType.ONLINE }
 
     private fun isUsingIranianIp() {
         if (isOnlinePlayer())
             loadResult(
                 state = UiState.NotLoaded,
                 call = { isUsingIranianIpUseCase() },
-                result = {
-                    it.onData { data ->
-                        setState {
-                            copy(
-                                isUsingIranianIp = data
-                            )
-                        }
-                    }
-                }
+                result = { it.onData { data -> setState { copy(isUsingIranianIp = data) } } },
             )
     }
 
     fun setSingleActivityType(activityType: String) {
         /*        when (activityType) {
-                    SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
-                        this.activityType = SingleActivityType.ONLINE
-                    }
+            SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.ONLINE
+            }
 
-                    SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
-                        this.activityType = SingleActivityType.OFFLINE
-                    }
-                }*/
+            SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
+                this.activityType = SingleActivityType.OFFLINE
+            }
+        }*/
     }
-
 
     fun getVideoTitle(): String = getVideo().title
 
@@ -170,24 +151,17 @@ class VideoPlayerViewModel @Inject constructor(
 
     fun isVideoFaved(): Boolean = getVideo().isFaved
 
-    /**
-     * Video player
-     */
+    /** Video player */
     private fun setVideo(videoModel: VideoModel) {
         lastRegisterJob?.cancel()
 
         setState {
-            copy(
-                video = videoModel,
-                videoTitleChanged = videoModel.title,
-                hlsStream = null
-            )
+            copy(video = videoModel, videoTitleChanged = videoModel.title, hlsStream = null)
         }
 
-        if (isOnlinePlayer())
-            registerVideo(videoModel.entityId)
+        if (isOnlinePlayer()) registerVideo(videoModel.entityId)
         else {
-            //play offline video
+            // play offline video
             setState { copy(offlineVideo = videoModel) }
         }
     }
@@ -202,12 +176,12 @@ class VideoPlayerViewModel @Inject constructor(
                         copy(
                             video = data.toPresentation(),
                             needRegisterPremiumService = data.videoHash.isNullOrEmpty(),
-                            videoTitleChanged = data.name
+                            videoTitleChanged = data.name,
                         )
                     }
                     registerVideo(data.toPresentation().entityId)
                 }
-            }
+            },
         )
     }
 
@@ -218,31 +192,23 @@ class VideoPlayerViewModel @Inject constructor(
             result = {
                 setState { copy(getNextVideoState = it) }
                 it.onData { data ->
-//                    needRegisterPremiumService.value = result.data.videoHash.isNullOrEmpty()
-                    setState {
-                        copy(
-                            video = data.toPresentation()
-                        )
-                    }
+                    //                    needRegisterPremiumService.value =
+                    // result.data.videoHash.isNullOrEmpty()
+                    setState { copy(video = data.toPresentation()) }
                 }
-            }
+            },
         )
     }
 
     private fun replayPlayer() {
-        getHlsVideoPlayer()?.seekTo(0);
-        getHlsVideoPlayer()?.playWhenReady = true;
+        getHlsVideoPlayer()?.seekTo(0)
+        getHlsVideoPlayer()?.playWhenReady = true
     }
 
     private fun playNextVideo(videoModel: VideoModel) {
         Logger.d("update video model, title is: ${videoModel.title}")
 
-        setState {
-            copy(
-                video = videoModel,
-                videoTitleChanged = videoModel.title
-            )
-        }
+        setState { copy(video = videoModel, videoTitleChanged = videoModel.title) }
     }
 
     fun pauseVideo() {
@@ -256,126 +222,95 @@ class VideoPlayerViewModel @Inject constructor(
     }
 
     private fun registerVideo(entityId: Long, secondRegister: Boolean = false) {
-        lastRegisterJob = loadResult(
-            state = currentState.registerVideoState,
-            call = {
-                registerVideoForStreamUseCase(
-                    entityId,
-                    "bazaar"
-                )
-            },
-            result = {
-                setState { copy(registerVideoState = it) }
-                it.onData { data ->
-                    getHlsVideoPlayer()?.release()
-                    setState { copy(publishMiddleSent = false) }
-                    newVideoIsReady.value = false
-                    isUsingIranianIp()
-                    if (secondRegister) {
-                        setState {
-                            copy(
-                                hlsStream = data,
-                                isAdVideo = false
-                            )
-                        }
+        lastRegisterJob =
+            loadResult(
+                state = currentState.registerVideoState,
+                call = { registerVideoForStreamUseCase(entityId, "bazaar") },
+                result = {
+                    setState { copy(registerVideoState = it) }
+                    it.onData { data ->
+                        getHlsVideoPlayer()?.release()
+                        setState { copy(publishMiddleSent = false) }
+                        newVideoIsReady.value = false
+                        isUsingIranianIp()
+                        if (secondRegister) {
+                            setState { copy(hlsStream = data, isAdVideo = false) }
+                        } else {
 
-                    } else {
-
-                        setState {
-                            copy(
-                                needRegisterAgain = false,
-                                needRegisterPremiumService = false
-                            )
-                        }
-
-                        data.advertisement?.let {
                             setState {
-                                copy(
-                                    isAdVideo = true,
-                                    hlsStream = data
+                                copy(needRegisterAgain = false, needRegisterPremiumService = false)
+                            }
+
+                            data.advertisement?.let {
+                                setState { copy(isAdVideo = true, hlsStream = data) }
+                                //                            videoStream = result.data
+                            } ?: run { setState { copy(isAdVideo = false) } }
+                            setState { copy(hlsStream = data) }
+                        }
+                    }
+                    it.onError { e ->
+                        setState { copy(needRegisterAgain = true) }
+
+                        when (e.error) {
+                            Error.NotFound -> {
+                                sendEvent(
+                                    Event.Toast(
+                                        KidzyToastModel(
+                                            textRes = R.string.video_play_source_error_not_found
+                                        )
+                                    )
                                 )
                             }
-//                            videoStream = result.data
-                        } ?: run {
-                            setState {
-                                copy(
-                                    isAdVideo = false
+
+                            Error.AccessDenied -> {
+                                pauseVideo()
+                                val needDialog: Boolean =
+                                    getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() >
+                                        0
+                                if (needDialog)
+                                    setState {
+                                        copy(
+                                            needRegisterPremiumService = true,
+                                            needInformationDialog = true,
+                                        )
+                                    }
+                            }
+
+                            Error.NotLoggedIn,
+                            Error.TokenExpired -> {
+                                setState { copy(needRegisterAgain = true) }
+                                sendEvent(Event.NotLoggedIn)
+                            }
+
+                            else -> {
+                                sendEvent(
+                                    Event.Toast(
+                                        KidzyToastModel(textRes = R.string.video_play_source_error)
+                                    )
                                 )
                             }
                         }
-                        setState {
-                            copy(
-                                hlsStream = data
-                            )
-                        }
                     }
-                }
-                it.onError { e ->
-                    setState {
-                        copy(
-                            needRegisterAgain = true
-                        )
-                    }
-
-                    when (e.error) {
-                        Error.NotFound -> {
-                            sendEvent(
-                                Event.Toast(
-                                    KidzyToastModel(
-                                        textRes = R.string.video_play_source_error_not_found
-                                    )
-                                )
-                            )
-                        }
-
-                        Error.AccessDenied -> {
-                            pauseVideo()
-                            val needDialog: Boolean =
-                                getSubscriptionTimeEndsUseCase() - System.currentTimeMillis() > 0
-                            if (needDialog)
-                                setState {
-                                    copy(
-                                        needRegisterPremiumService = true,
-                                        needInformationDialog = true
-                                    )
-                                }
-                        }
-
-                        Error.NotLoggedIn, Error.TokenExpired -> {
-                            setState { copy(needRegisterAgain = true) }
-                            sendEvent(Event.NotLoggedIn)
-                        }
-
-                        else -> {
-                            sendEvent(
-                                Event.Toast(
-                                    KidzyToastModel(
-                                        textRes = R.string.video_play_source_error
-                                    )
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        )
+                },
+            )
     }
 
     private inline fun premiumTimer(
         delayMillis: Long = 0,
         repeatMillis: Long = 20000,
-        crossinline action: () -> Unit
-    ) = viewModelScope.launch {
-        delay(delayMillis)
-        if (repeatMillis > 0) {
-            while (true) {
+        crossinline action: () -> Unit,
+    ) =
+        viewModelScope.launch {
+            delay(delayMillis)
+            if (repeatMillis > 0) {
+                while (true) {
+                    action()
+                    delay(repeatMillis)
+                }
+            } else {
                 action()
-                delay(repeatMillis)
             }
-        } else {
-            action()
         }
-    }
 
     private fun getListenTimeSeconds(statsListener: PlaybackStatsListener?): Int? {
         val stats = statsListener?.combinedPlaybackStats ?: return null
@@ -392,26 +327,18 @@ class VideoPlayerViewModel @Inject constructor(
         if (seconds == null || seconds <= 0) return
 
         finalWatchTimeSent = true
-        watchTimeScope.launch {
-            saveWatchTimeUseCase(entityId, seconds.toLong(), "bazaar")
-        }
+        watchTimeScope.launch { saveWatchTimeUseCase(entityId, seconds.toLong(), "bazaar") }
     }
 
     private fun clearWatchTimeStatsListener() {
         watchTimeStatsPlayer?.let { player ->
-            watchTimeStatsListener?.let { listener ->
-                player.removeAnalyticsListener(listener)
-            }
+            watchTimeStatsListener?.let { listener -> player.removeAnalyticsListener(listener) }
         }
         watchTimeStatsListener = null
         watchTimeStatsPlayer = null
     }
 
-
-
-    /**
-     * handle payment
-     */
+    /** handle payment */
     fun extractionDataFromPaymentUri(paymentUri: Uri?) {
         Logger.d("paymentUri is :  ${paymentUri.toString()} ")
         val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
@@ -419,55 +346,36 @@ class VideoPlayerViewModel @Inject constructor(
         val isFree = paymentUri?.getQueryParameter("isFree")
         val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
         val entityId: String? = paymentUri?.getQueryParameter("entityId")
-        if ((!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()) {
-            secondsLeft?.let {
-                saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L)
-            }
+        if (
+            (!paid.isNullOrEmpty() && paid == "True") ||
+                isFree.toBoolean() ||
+                paidByWallet.toBoolean()
+        ) {
+            secondsLeft?.let { saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L) }
             if (currentState.video != null) {
                 setVideo(getVideo())
             } else {
-                entityId?.let {
-                    getVideoData(entityId.toLong())
-                }
+                entityId?.let { getVideoData(entityId.toLong()) }
             }
-            sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.subscription_plan_activated
-                    )
-                )
-            )
+            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.subscription_plan_activated)))
         } else {
-            sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.subscription_plan_canceled
-                    )
-                )
-            )
+            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.subscription_plan_canceled)))
         }
-
     }
 
     fun releaseExo() {
         getHlsVideoPlayer()?.release()
     }
 
-
     fun getNextVideo() {
         if (currentState.isAdVideo) {
             if (currentState.hlsStream != null) {
                 viewModelScope.launch {
-//                            delay(1500)
+                    //                            delay(1500)
                     setState { copy(isAdVideo = false) }
                 }
 
-                setState {
-                    copy(
-                        hlsStream = currentState.hlsStream
-                    )
-                }
-
+                setState { copy(hlsStream = currentState.hlsStream) }
             }
         } else {
             // play next video
@@ -476,14 +384,12 @@ class VideoPlayerViewModel @Inject constructor(
     }
 
     fun setSkippTimer() {
-        if (currentState.hlsStream != null && currentState.hlsStream!!.advertisement!!.isSkippable) {
+        if (
+            currentState.hlsStream != null && currentState.hlsStream!!.advertisement!!.isSkippable
+        ) {
             var spendTime = 0
             val skipAfterInSeconds = currentState.hlsStream!!.advertisement!!.skipAfterInSeconds
-            setState {
-                copy(
-                    remainedSkippTime = skipAfterInSeconds
-                )
-            }
+            setState { copy(remainedSkippTime = skipAfterInSeconds) }
             Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
             skippTimer =
                 premiumTimer(1500, 1000) {
@@ -491,26 +397,15 @@ class VideoPlayerViewModel @Inject constructor(
                     if (currentState.hlsStream!!.advertisement!!.skipAfterInSeconds.toLong() > 0) {
                         Logger.d("setSkippTimer_javad", "spendTime $spendTime")
 
-                        setState {
-                            copy(
-                                remainedSkippTime = skipAfterInSeconds - spendTime
-                            )
-                        }
-                        if (skipAfterInSeconds == spendTime)
-                            skippTimer?.cancel()
+                        setState { copy(remainedSkippTime = skipAfterInSeconds - spendTime) }
+                        if (skipAfterInSeconds == spendTime) skippTimer?.cancel()
                     }
                 }
         }
-
     }
 
     fun skipAds() {
-        setState {
-            copy(
-                isAdVideo = false,
-                hlsStream = currentState.hlsStream
-            )
-        }
+        setState { copy(isAdVideo = false, hlsStream = currentState.hlsStream) }
     }
 
     override fun onCleared() {
@@ -519,5 +414,4 @@ class VideoPlayerViewModel @Inject constructor(
         clearWatchTimeStatsListener()
         skippTimer?.cancel()
     }
-
 }

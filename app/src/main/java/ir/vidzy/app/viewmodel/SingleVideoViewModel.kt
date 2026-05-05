@@ -36,9 +36,9 @@ import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
 import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class SingleVideoViewModel
@@ -605,7 +605,7 @@ constructor(
             AppAnalyticsEvents.VideoDetailView(
                 contentTitle = contentTitle,
                 contentType = contentType,
-                sourceScreen = SourceScreens.DEEPLINK
+                sourceScreen = SourceScreens.DEEPLINK,
             )
         )
     }
@@ -618,7 +618,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
-                contentType = contentType
+                contentType = contentType,
             )
         )
     }

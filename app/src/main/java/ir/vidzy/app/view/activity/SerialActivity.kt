@@ -30,7 +30,6 @@ import ir.vidzy.app.viewmodel.SerialViewModel
 import koleton.api.hideSkeleton
 import koleton.api.loadSkeleton
 
-
 @AndroidEntryPoint
 class SerialActivity : BaseActivity() {
 
@@ -58,9 +57,7 @@ class SerialActivity : BaseActivity() {
             intent.putExtra(EXTRA_SERIAL_NAME, serialName)
             context.startActivity(intent)
         }
-
     }
-
 
     private val viewModel: SerialViewModel by viewModels()
 
@@ -84,25 +81,20 @@ class SerialActivity : BaseActivity() {
             if (extras.containsKey(EXTRA_SERIAL_ID)) {
                 viewModel.setSerialIdAndLoadSeasons(extras.getLong(EXTRA_SERIAL_ID))
                 if (viewModel.serial.value?.title.isNullOrBlank())
-                    viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID)) else {
-                }
+                    viewModel.getTitle(extras.getLong(EXTRA_SERIAL_ID))
+                else {}
             } else {
-                serial?.entityId?.let {
-                    viewModel.setSerialIdAndLoadSeasons(it)
-                }
+                serial?.entityId?.let { viewModel.setSerialIdAndLoadSeasons(it) }
             }
         }
     }
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {})
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         binding.activityInfoLike.root.loadSkeleton()
         binding.activityInfoDislike.root.loadSkeleton()
-
 
         // noData
         binding.seasonNoData.setData(R.drawable.ic_no_video, R.string.season_not_found_error)
@@ -111,18 +103,15 @@ class SerialActivity : BaseActivity() {
         }
         initSeasonList()
 
-        //initCommentList()
+        // initCommentList()
 
         binding.btnBack.setVidzyClickListener { onBackPressed() }
 
-        binding.activityInfoLike?.root?.setVidzyClickListener {
-            viewModel.likeOrRemoveProduct()
-        }
+        binding.activityInfoLike?.root?.setVidzyClickListener { viewModel.likeOrRemoveProduct() }
 
         binding.activityInfoDislike?.root?.setVidzyClickListener {
             viewModel.dislikeOrRemoveProduct()
         }
-
     }
 
     private fun initSeasonList() {
@@ -131,9 +120,13 @@ class SerialActivity : BaseActivity() {
         layoutManager.isAutoMeasureEnabled = true
         binding.seasonList.layoutManager = layoutManager
         binding.seasonList.itemAnimator = DefaultItemAnimator()
-        binding.seasonList.adapter = SerialAdapter(arrayListOf(), onClick = { video ->
-            GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
-        })
+        binding.seasonList.adapter =
+            SerialAdapter(
+                arrayListOf(),
+                onClick = { video ->
+                    GridVideoListActivity.showSeasonActivity(this, video.id, video.title)
+                },
+            )
     }
 
     private fun initObservers() {
@@ -146,7 +139,6 @@ class SerialActivity : BaseActivity() {
                 binding.usageTimerLockView.root.gone()
             }
         }
-
 
         viewModel.isActivityInfoIsLoading.observe(this) {
             if (it) {
@@ -179,7 +171,6 @@ class SerialActivity : BaseActivity() {
                 binding.serialCountTextView.text =
                     resources.getString(R.string.serial_page_season_count) + seasons.size
             }
-
         }
 
         viewModel.videosEmptyState.observe(this) { state ->
@@ -190,13 +181,10 @@ class SerialActivity : BaseActivity() {
                     EmptyStateCauseUiModel.None -> hideEmptyStateView()
                     else -> showNoServerView()
                 }
-            else
-                hideEmptyStateView()
+            else hideEmptyStateView()
         }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
         viewModel.serial.observe(this) {
             binding.serialTitleTextView.text = it?.title
@@ -211,21 +199,18 @@ class SerialActivity : BaseActivity() {
             binding.ageRangeDescriptionTextView.text =
                 getString(R.string.serial_age_rage_description, it?.ageRange.toString())
 
-            //comment feature is deleted
-            //commentViewmodel.getAllComments(it.entityId)
+            // comment feature is deleted
+            // commentViewmodel.getAllComments(it.entityId)
         }
 
-        viewModel.activityInfoUiModel.observe(this) {
-            initializeActivityInfo(it)
-        }
-
+        viewModel.activityInfoUiModel.observe(this) { initializeActivityInfo(it) }
     }
 
     private fun showNoConnectionView() {
         binding.seasonNoData.setData(
             R.drawable.ic_no_connection,
             R.string.error_no_network,
-            R.string.retry
+            R.string.retry,
         ) {
             hideEmptyStateView()
             viewModel.reloadData()
@@ -236,7 +221,7 @@ class SerialActivity : BaseActivity() {
         binding.seasonNoData.setData(
             R.drawable.ic_no_connection,
             R.string.error_server_timeout,
-            R.string.retry
+            R.string.retry,
         ) {
             hideEmptyStateView()
             viewModel.reloadData()
@@ -276,35 +261,34 @@ class SerialActivity : BaseActivity() {
         binding.activityInfoDislike?.countTextView?.text =
             activityInfoUiModel.numOfDisLikes.toString()
 
-        binding.activityInfoLike?.iconImageView?.setImageResource(
-            if (activityInfoUiModel.liked) R.drawable.ic_like_white
-            else R.drawable.ic_like_purple
-        )
+        binding.activityInfoLike
+            ?.iconImageView
+            ?.setImageResource(
+                if (activityInfoUiModel.liked) R.drawable.ic_like_white
+                else R.drawable.ic_like_purple
+            )
 
-        binding.activityInfoDislike?.iconImageView?.setImageResource(
-            if (activityInfoUiModel.disliked) R.drawable.ic_dislike_white
-            else R.drawable.ic_dislike_purple
-        )
+        binding.activityInfoDislike
+            ?.iconImageView
+            ?.setImageResource(
+                if (activityInfoUiModel.disliked) R.drawable.ic_dislike_white
+                else R.drawable.ic_dislike_purple
+            )
 
         binding.likeCelebrationLottie.show()
         binding.likeCelebrationLottie.start()
-        binding.likeCelebrationLottie.addAnimatorListener(object : AnimatorListener {
-            override fun onAnimationStart(p0: Animator) {
+        binding.likeCelebrationLottie.addAnimatorListener(
+            object : AnimatorListener {
+                override fun onAnimationStart(p0: Animator) {}
 
+                override fun onAnimationEnd(p0: Animator) {
+                    binding.likeCelebrationLottie.gone()
+                }
+
+                override fun onAnimationCancel(p0: Animator) {}
+
+                override fun onAnimationRepeat(p0: Animator) {}
             }
-
-            override fun onAnimationEnd(p0: Animator) {
-                binding.likeCelebrationLottie.gone()
-            }
-
-            override fun onAnimationCancel(p0: Animator) {
-
-            }
-
-            override fun onAnimationRepeat(p0: Animator) {
-
-            }
-
-        })
+        )
     }
 }

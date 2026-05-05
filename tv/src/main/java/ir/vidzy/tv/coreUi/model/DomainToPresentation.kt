@@ -1,17 +1,6 @@
 package ir.vidzy.tv.coreUi.model
 
-import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.Character
-import ir.vidzy.domain.model.HomeProduct
-import ir.vidzy.domain.model.HomeSection
-import ir.vidzy.domain.model.ProductInfo
-import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Season
-import ir.vidzy.domain.model.Subscription
-import ir.vidzy.domain.model.UpdateInfo
-import ir.vidzy.domain.model.User
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.model.VideoSection
+import ir.vidzy.domain.model.*
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import kotlinx.collections.immutable.toImmutableList
 
@@ -27,7 +16,8 @@ fun HomeProduct.toPresentation(): HomeModel {
         jsonAnimationHash = jsonAnimationHash,
         link = link,
         gifHash = gifHash,
-        ageRange = ageRange, description = description
+        ageRange = ageRange,
+        description = description,
     )
 }
 
@@ -40,16 +30,15 @@ fun HomeModel.toVideoModel(): VideoModel {
         image = image,
         videoHash = videoHash,
         isFaved = isFaved,
-        ageRange = ageRange, null,
-        offlineUrl = null, description = null
+        ageRange = ageRange,
+        null,
+        offlineUrl = null,
+        description = null,
     )
 }
 
 fun VideoSection.toPresentation(): VideoGroupModel {
-    return VideoGroupModel(
-        title = title,
-        items = items.map { it.toPresentation() }.toMutableList()
-    )
+    return VideoGroupModel(title = title, items = items.map { it.toPresentation() }.toMutableList())
 }
 
 fun HomeSection.toPresentation(): HomeGroupModel {
@@ -58,7 +47,7 @@ fun HomeSection.toPresentation(): HomeGroupModel {
         categoryImageHash = categoryImageHash,
         items = items.map { it.toVideoItemModel() }.toImmutableList(),
         type = type,
-        englishTagName = englishTagName
+        englishTagName = englishTagName,
     )
 }
 
@@ -71,15 +60,15 @@ fun Video.toPresentation(): VideoModel {
         image = thumbnail,
         videoHash = videoHash,
         isFaved = isFaved,
-        ageRange = ageRange, duration = duration,
+        ageRange = ageRange,
+        duration = duration,
         offlineUrl = "downloadLink",
         description = description,
-        downloadId = null
+        downloadId = null,
     )
 }
 
-fun VideoModel.toDomain(
-): Video {
+fun VideoModel.toDomain(): Video {
     return Video(
         postId = postId,
         entityId = entityId,
@@ -90,7 +79,7 @@ fun VideoModel.toDomain(
         isFaved = isFaved,
         videoHash = videoHash,
         ageRange = ageRange,
-        duration = duration
+        duration = duration,
     )
 }
 
@@ -107,7 +96,7 @@ internal fun Character.toHome(): HomeModel {
         link = null,
         gifHash = null,
         ageRange = 1,
-        description = null
+        description = null,
     )
 }
 
@@ -116,7 +105,7 @@ fun Season.toPresentation(): SeasonModel {
         id = entityId,
         title = name,
         image = thumbnail,
-        episodes = episodes?.map { it.toPresentation() }
+        episodes = episodes?.map { it.toPresentation() },
     )
 }
 
@@ -124,11 +113,7 @@ internal fun ProductInfo.toPresentation(): ActivityInfoModel {
     return ActivityInfoModel(disliked, entityId, liked, numOfDisLikes, numOfLikes, postId)
 }
 
-
-/**
- * Promotion
- */
-
+/** Promotion */
 internal fun Banner.toPresentation(): PromotionModel {
     return PromotionModel(
         id = id,
@@ -136,7 +121,7 @@ internal fun Banner.toPresentation(): PromotionModel {
         description = "",
         link = link,
         hash = imageHash,
-        type
+        type,
     )
 }
 
@@ -144,10 +129,7 @@ internal fun HomeModel.toCharacter(): Character {
     return Character(title, image)
 }
 
-/**
- * subscription
- */
-
+/** subscription */
 internal fun Subscription.toPresentation(): SubscriptionModel {
     return SubscriptionModel(
         id,
@@ -159,14 +141,13 @@ internal fun Subscription.toPresentation(): SubscriptionModel {
         seconds,
         cafeBazarProductId ?: "",
         myketProductId ?: "",
-        productId, imageHash, beforeDiscountPrice
+        productId,
+        imageHash,
+        beforeDiscountPrice,
     )
 }
 
-/**
- * login
- */
-
+/** login */
 fun User.toPresentation(): UserModel {
     return UserModel(
         ssoId = ssoId,
@@ -175,21 +156,19 @@ fun User.toPresentation(): UserModel {
         age = age,
         userType = userType,
         isAuthorized = isAuthorized,
-        phoneNumber = phoneNumber
+        phoneNumber = phoneNumber,
     )
 }
 
-/**
- * Update
- */
-internal fun UpdateInfo.toPresentation(): UpdateInfoModel {
-    return UpdateInfoModel(
+/** Update */
+internal fun RemoteConfigInfo.toPresentation(): RemoteConfigInfoModel {
+    return RemoteConfigInfoModel(
         isUpdateReady,
         isForceUpdate,
         title,
         description,
         link,
         newFeatures,
-        podBoxLink.toString()
+        podBoxLink.toString(),
     )
 }

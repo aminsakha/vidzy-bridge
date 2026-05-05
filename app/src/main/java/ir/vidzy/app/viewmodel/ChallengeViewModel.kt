@@ -28,11 +28,11 @@ import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
 import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -46,7 +46,7 @@ constructor(
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     companion object {
@@ -406,9 +406,12 @@ constructor(
                 counter += 1
 
                 sendChallengeStartEvent(
-                    questionType = challengeQuestions.value?.find { it.id == questionId }?.type?.questionOptionToString()
-                        ?: "",
-                    progressStep = counter
+                    questionType =
+                        challengeQuestions.value
+                            ?.find { it.id == questionId }
+                            ?.type
+                            ?.questionOptionToString() ?: "",
+                    progressStep = counter,
                 )
             }
             answers[questionId] = currentAnswers
