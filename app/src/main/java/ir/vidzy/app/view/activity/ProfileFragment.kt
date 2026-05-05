@@ -82,13 +82,9 @@ class ProfileFragment : BaseFragment() {
             // init recycler view
             initFavoriteList()
 
-            moreOptionButton.setVidzyClickListener {
-                viewModel.clickOnMenuProfileEvent()
-                showMoreOptionsDialog()
-            }
+            moreOptionButton.setVidzyClickListener { showMoreOptionsDialog() }
 
             withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
-                viewModel.sendOpenSubscriptionFromProfilePage()
                 showSubscriptionActivity()
             }
 
@@ -107,7 +103,6 @@ class ProfileFragment : BaseFragment() {
             }
 
             listOf(moreChildrenIcon, moreChildrenTextView).forEach { view ->
-                viewModel.clickOnSwitchAccountEvent()
                 view.setVidzyClickListener {
                     handleClickOnShowingMoreChildren(binding.childrenListRecyclerview.isShown)
                 }
@@ -307,12 +302,18 @@ class ProfileFragment : BaseFragment() {
     /** show activities */
     private fun showSingleActivity(video: Video) {
         activity?.let {
-            SingleVideoActivity.showVideo(context = it, video = video.toPresentation())
+            val videoUiModel = video.toPresentation()
+            viewModel.sendVideoDetailViewEvent(
+                videoUiModel.title,
+                videoUiModel.type.name.lowercase(),
+            )
+            SingleVideoActivity.showVideo(context = it, video = videoUiModel)
         }
     }
 
     private fun showSubscriptionActivity() {
         activity?.let {
+            viewModel.sendSubscriptionViewEvent()
             SubscriptionActivity.showSubscription(it, BuildConfig.PAYMENT_REDIRECT_URL)
         }
     }
@@ -358,6 +359,7 @@ class ProfileFragment : BaseFragment() {
                     LinearLayoutManager(activity, LinearLayoutManager.VERTICAL, false)
                 val dependentUsersAdapter =
                     SwitchChildrenAdapter(authorizedChildren.toMutableList()) { dependentUser ->
+                        viewModel.onSelectChildClick()
                         showSwitchAccountDialog(dependentUser.ssoId, dependentUser.name ?: "")
                     }
                 childrenListRecyclerview.adapter = dependentUsersAdapter
@@ -494,7 +496,7 @@ class ProfileFragment : BaseFragment() {
             DialogManager.showUnFavDialog(
                 it,
                 video.thumbnail,
-                onRemoveClick = { viewModel.removeFromFavourites(video.entityId, video.postId) },
+                onRemoveClick = { viewModel.removeFromFavourites(video) },
             )
         }
     }

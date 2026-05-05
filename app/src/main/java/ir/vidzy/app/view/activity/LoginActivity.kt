@@ -19,7 +19,6 @@ import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.LoginViewModel
 
-
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
@@ -34,11 +33,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         setContentView(binding.root)
         handleEdgeToEdge(binding.root)
 
-
         initView()
         initObserver()
-
-
     }
 
     override fun onResume() {
@@ -48,36 +44,22 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     private fun initView() {
-
-        viewModel.sendOpenAppLoginModeEvent()
-
         binding.toolBar.titleTextView.text =
             resources.getText(R.string.layout_login_register_or_login)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
+        binding.btnAbout.setVidzyClickListener { viewModel.showAboutUs() }
 
-        binding.btnAbout.setVidzyClickListener {
-            viewModel.showAboutUs()
-        }
+        binding.btnPrivacy.setVidzyClickListener { viewModel.showPrivacyPolicy() }
 
-        binding.btnPrivacy.setVidzyClickListener {
-            viewModel.showPrivacyPolicy()
-        }
-
-        binding.toolBar.backButton.setVidzyClickListener {
-            onBackPressed()
-        }
+        binding.toolBar.backButton.setVidzyClickListener { onBackPressed() }
     }
 
     private fun initObserver() {
 
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
-/*            if (isFinished) {
+            /*            if (isFinished) {
                 usageTimerLockView.show()
             } else {
                 usageTimerLockView.gone()
@@ -96,13 +78,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                     finishLoginActivity(Activity.RESULT_CANCELED)
                 }
             }
-
-
         }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
         viewModel.loading.observe(this) { isLoading ->
             if (isLoading) {
@@ -113,8 +91,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         }
 
         viewModel.startListeningForOtp.observe(this) { startListeneing ->
-            if (startListeneing)
-                listenForOtpCode()
+            if (startListeneing) listenForOtpCode()
         }
 
         // show update app dialog
@@ -125,34 +102,24 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
                 updateModel.description,
                 updateModel.newFeatures,
                 onPositive = {
-                    viewModel.sendClickOnYesUpdateDialog()
                     openAppPageInMarket(
                         directLink = updateModel.link,
-                        podBoxLink = updateModel.podBoxLink
+                        podBoxLink = updateModel.podBoxLink,
                     )
                 },
-                onDismiss = {
-                    viewModel.sendClickOnNoUpdateDialog()
-                    if (updateModel.isForceUpdate)
-                        finish()
-                }
+                onDismiss = { if (updateModel.isForceUpdate) finish() },
             )
         }
 
-        viewModel.dataCleared.observe(this) { restart ->
-            if (restart)
-                resetApp()
-        }
+        viewModel.dataCleared.observe(this) { restart -> if (restart) resetApp() }
 
         viewModel.showDownloadDialog.observe(this) { showDialog ->
-            if (showDialog)
-                showDownloadDialog()
+            if (showDialog) showDownloadDialog()
         }
     }
 
     /**
-     * Read Otp code from sms
-     * Start listening for SMS User Consent broadcasts from senderPhoneNumber
+     * Read Otp code from sms Start listening for SMS User Consent broadcasts from senderPhoneNumber
      */
     private fun listenForOtpCode() {
         try {
@@ -163,23 +130,19 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
             // Fix for Android 14+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                registerReceiver(
-                    smsReceiver,
-                    intentFilter,
-                    Context.RECEIVER_EXPORTED
-                )
+                registerReceiver(smsReceiver, intentFilter, Context.RECEIVER_EXPORTED)
             } else {
                 registerReceiver(smsReceiver, intentFilter)
             }
 
             val client = SmsRetriever.getClient(this)
             val task: Task<Void> = client.startSmsRetriever()
-            task.addOnSuccessListener(OnSuccessListener<Void?> {
-                Logger.d("SmsRetriever start successfully")
-            })
-            task.addOnFailureListener(OnFailureListener {
-                Logger.d("SmsRetriever start has error, ${it.stackTrace}")
-            })
+            task.addOnSuccessListener(
+                OnSuccessListener<Void?> { Logger.d("SmsRetriever start successfully") }
+            )
+            task.addOnFailureListener(
+                OnFailureListener { Logger.d("SmsRetriever start has error, ${it.stackTrace}") }
+            )
         } catch (e: java.lang.Exception) {
             e.printStackTrace()
         }
@@ -209,10 +172,7 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         Logger.d("Otp retirver has an error, $error")
     }
 
-    /**
-     * Fragments
-     */
-
+    /** Fragments */
     private fun showEnterMobileFragment() {
         showSmallFragment(LoginEnterMobileFragment())
     }
@@ -249,10 +209,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
             positiveButtonTextRes = R.string.login_go_to_download_positive_button_text,
             negativeButtonTextRes = R.string.Button_retry_text,
             onPositive = { MainActivity.showDownloadPage(this) },
-            onNegative = {}
+            onNegative = {},
         )
     }
-
 
     override fun onBackPressed() {
         if (!viewModel.isBackPressedDisabled()) {
@@ -284,5 +243,4 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
         val matchResult = regex.find(input)
         return matchResult?.value
     }
-
 }

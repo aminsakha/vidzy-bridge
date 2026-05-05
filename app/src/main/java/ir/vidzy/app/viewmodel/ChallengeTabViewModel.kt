@@ -1,16 +1,21 @@
 package ir.vidzy.app.viewmodel
 
 import androidx.lifecycle.viewModelScope
-import androidx.paging.*
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.model.*
-import ir.vidzy.data.firebase.EventManager
+import ir.vidzy.app.model.ChallengeBannerUiModel
+import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
 import javax.inject.Inject
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -19,7 +24,6 @@ class ChallengeTabViewModel
 constructor(
     private val getAllChallengesUseCase: GetAllChallengesUseCase,
     private val getChallengeBannerUseCase: GetChallengeBannerUseCase,
-    private val eventManager: EventManager,
 ) : BaseViewModel() {
 
     val challengesList = MutableStateFlow<PagingData<ChallengeUiModel>>(PagingData.empty())
@@ -52,14 +56,5 @@ constructor(
                 challengesList.emit(pagingData.map { it.toPresentation() })
             }
         }
-    }
-
-    /** event */
-    fun clickOnChallengeBanner(bannerId: String) {
-        eventManager.clickOnChallengeBannerEvent(bannerId)
-    }
-
-    fun clickOnChallengeItem(challengeId: String) {
-        eventManager.clickOnChallengeItemEvent(challengeId)
     }
 }

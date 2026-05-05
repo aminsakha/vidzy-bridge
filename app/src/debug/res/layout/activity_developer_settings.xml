@@ -63,7 +63,7 @@
 
                         <Space
                             android:layout_width="@dimen/margin_padding_normal"
-                            android:layout_height="@dimen/default_margin" />
+                            android:layout_height="@dimen/margin_padding_normal" />
 
                         <RadioButton
                             android:id="@+id/rbSandbox"

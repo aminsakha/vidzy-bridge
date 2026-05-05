@@ -3,18 +3,21 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.data.firebase.EventManager
-import ir.vidzy.domain.usecase.general.*
-import kotlinx.coroutines.launch
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
+import ir.vidzy.domain.usecase.general.ResetCheckUpdateFlagUseCase
+import ir.vidzy.domain.usecase.general.SetAppParametersUseCase
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class SplashViewModel @Inject constructor(
+class SplashViewModel
+@Inject
+constructor(
     private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
     private val setAppParametersUseCase: SetAppParametersUseCase,
     private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-    private val eventManager: EventManager,
-    private val readMusicStateUseCase: ReadMusicStateUseCase
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
 ) : BaseViewModel() {
 
     init {
@@ -23,40 +26,19 @@ class SplashViewModel @Inject constructor(
     }
 
     private fun setAppParameters(versionName: String, versionCode: Int) {
-        viewModelScope.launch {
-            setAppParametersUseCase(versionName, versionCode)
-        }
+        viewModelScope.launch { setAppParametersUseCase(versionName, versionCode) }
     }
 
     private fun refreshBannersAtStartup() {
-        viewModelScope.launch {
-            runCatching {
-                refreshBannersAtStartupUseCase()
-            }
-        }
+        viewModelScope.launch { runCatching { refreshBannersAtStartupUseCase() } }
     }
 
     fun resetUpdateCheckFlag() {
-        viewModelScope.launch {
-            resetCheckUpdateFlagUseCase()
-        }
+        viewModelScope.launch { resetCheckUpdateFlagUseCase() }
     }
 
-
-    /**
-     * evens
-     */
-
-    fun sendScreenViewEvent(screenName: String?) {
-        eventManager.sendScreenViewEvent(screenName)
-    }
-
-    fun sendDeviceTypeEvent(userDeviceType: String) {
-        eventManager.sendDeviceTypeEvent(userDeviceType)
-    }
-
+    /** evens */
     fun isBackgroundMusicMuted(): Boolean {
         return readMusicStateUseCase()
     }
-
 }

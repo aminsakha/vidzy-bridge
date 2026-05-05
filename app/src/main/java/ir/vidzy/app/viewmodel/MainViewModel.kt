@@ -7,13 +7,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
@@ -21,10 +23,10 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.general.*
 import ir.vidzy.domain.usecase.profile.*
 import ir.vidzy.domain.usecase.subscription.*
+import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -41,9 +43,9 @@ constructor(
     private val setZypodSubscriptionDialogSkippedUseCase: SetZypodSubscriptionDialogSkippedUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-    private val eventManager: EventManager,
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
@@ -202,10 +204,8 @@ constructor(
                 paidByWallet.toBoolean()
         ) {
             secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
-            sendIsBoughtSubscription()
             isPaymentSuccess.value = true
         } else {
-            sendPaymentIsNotSuccessful()
             isPaymentFailed.value = true
         }
     }
@@ -237,9 +237,14 @@ constructor(
     /** Check For Update */
     fun checkForSubscriptionAndRemoteConfig(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
+            when (
+                val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+            ) {
                 is Result.Success -> {
-                    Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update succs")
+                    Log.d(
+                        "checkForSubscription",
+                        "checkForSubscriptionAndAppUpdate: in chck update succs",
+                    )
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.postValue(updateInfoModel)
@@ -255,7 +260,10 @@ constructor(
                 }
 
                 is Result.Error -> {
-                    Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}")
+                    Log.d(
+                        "checkForSubscription",
+                        "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}",
+                    )
                     Logger.d("Error in checking for update ")
                 }
 
@@ -272,18 +280,6 @@ constructor(
                 promotionReady.value = result.data.toPromotionModel()
             }
         }
-    }
-
-    fun sendBannerClickedEvent() {
-        eventManager.clickOnBannerEvent()
-    }
-
-    fun showPromotionBannerEvent() {
-        eventManager.showPromotionBannerEvent()
-    }
-
-    fun endPromotionVideoBannerEvent() {
-        eventManager.endPromotionVideoBannerEvent()
     }
 
     /** start playing song */
@@ -314,28 +310,8 @@ constructor(
     }
 
     /** Firebase send events methods */
-    fun clickOnDownloadIconHomePage() {
-        eventManager.clickOnDownloadIconHomePage()
-    }
-
-    fun clickOnHomeIconNavigation() {
-        eventManager.clickOnHomeIconNavigation()
-    }
-
-    fun clickOnProfileIconHomePage() {
-        eventManager.clickOnProfileIconHomePage()
-    }
-
-    fun sendClickOnNoUpdateDialog() {
-        eventManager.clickOnNoUpdateDialog()
-    }
-
-    fun sendClickOnYesUpdateDialog() {
-        eventManager.clickOnYesUpdateDialog()
-    }
-
-    fun clickOnChallengeIconHomePage() {
-        eventManager.clickOnChallengeTabEvent()
+    fun snedNavigationItemClick(navItemName: NavigationItem) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName = navItemName))
     }
 
     /** Media player initialization */
@@ -369,14 +345,6 @@ constructor(
             Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
             vpnIsConnected.value = context.vpnIsConnected()
         }
-    }
-
-    private fun sendIsBoughtSubscription() {
-        eventManager.sendIsBoughtSubscription()
-    }
-
-    private fun sendPaymentIsNotSuccessful() {
-        eventManager.paymentIsNotSuccessful()
     }
 
     /** Log out */

@@ -3,29 +3,30 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class FavouritesViewModel @Inject constructor(
+class FavouritesViewModel
+@Inject
+constructor(
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val getFavoritesUseCase: GetFavoritesUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
-
 
     // favourites
     val favouritesVideos: MutableLiveData<List<Video>> = MutableLiveData()
-
 
     // favourites
     fun getFavourites() {
@@ -35,8 +36,7 @@ class FavouritesViewModel @Inject constructor(
                 is Result.Success -> {
                     val list = result.data
                     if (!list.isNullOrEmpty()) {
-                        favouritesVideos.value =
-                            list.toMutableList()
+                        favouritesVideos.value = list.toMutableList()
                     } else {
                         favouritesVideos.value = arrayListOf()
                     }
@@ -60,12 +60,9 @@ class FavouritesViewModel @Inject constructor(
     fun removeFromFavourites(entityId: Long, postId: Long) {
         viewModelScope.launch {
             startLoading()
-            when (val result =
-                removeFromFavoritesUseCase(
-                    entityId,
-                    postId
-                )
-                    .also { stopLoading() }) {
+            when (
+                val result = removeFromFavoritesUseCase(entityId, postId).also { stopLoading() }
+            ) {
                 is Result.Success -> {
 
                     // delete
@@ -80,4 +77,14 @@ class FavouritesViewModel @Inject constructor(
         }
     }
 
+    /** event */
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.FAVORITE,
+            )
+        )
+    }
 }

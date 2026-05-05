@@ -19,12 +19,8 @@ fun ProvideVidzyTheme(content: @Composable () -> Unit) {
 
 object VidzyTheme {
     val colors: VidzyColors
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalVidzyColors.current
+        @Composable @ReadOnlyComposable get() = LocalVidzyColors.current
 
     val typography: VidzyTypography
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalVidzyTypography.current
+        @Composable @ReadOnlyComposable get() = LocalVidzyTypography.current
 }

@@ -80,7 +80,6 @@ material3Android = "1.3.2"
 
 # --- Marketplaces & Payments --------------------------------------------------
 bazaar = "2.1.0"
-bazaarAuth = "1.0.1"
 myket = "1.7"
 adtrace = "2.4.1"
 
@@ -239,7 +238,6 @@ playservice-ads = { module = "com.google.android.gms:play-services-ads-identifie
 # --- Monetization & Tracking --------------------------------------------------
 adtrace = { module = "io.adtrace:android-sdk", version.ref = "adtrace" }
 bazaar-poolakey = { module = "com.github.cafebazaar.Poolakey:poolakey", version.ref = "bazaar" }
-bazaar-auth = { module = "com.github.cafebazaar.CafeBazaarAuth:auth", version.ref = "bazaarAuth" }
 myket-billing = { module = "com.github.myketstore:myket-billing-client", version.ref = "myket" }
 
 # --- Localization & Utilities -------------------------------------------------

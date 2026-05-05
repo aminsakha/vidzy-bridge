@@ -12,7 +12,6 @@ import ir.tonyodev.fetch2.Fetch
 import ir.tonyodev.fetch2.FetchListener
 import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
@@ -38,6 +37,7 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,10 +47,11 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class MoviesDetailViewModel @Inject constructor(
+class MoviesDetailViewModel
+@Inject
+constructor(
     private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getRelatedVideosPagingUseCase: GetRelatedVideosPagingUseCase,
@@ -59,9 +60,9 @@ class MoviesDetailViewModel @Inject constructor(
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val eventManager: EventManager,
-    private val fetch: Fetch
-) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
+    private val fetch: Fetch,
+) :
+    BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
     FetchListener {
 
     data class State(
@@ -69,7 +70,8 @@ class MoviesDetailViewModel @Inject constructor(
         val videoState: UiState<Video> = UiState.NotLoaded,
         val detail: FilmDetailModel? = null,
         val videoId: Long = 0,
-        val relativeVideos: MutableStateFlow<PagingData<VideoModel>> = MutableStateFlow(PagingData.empty()),
+        val relativeVideos: MutableStateFlow<PagingData<VideoModel>> =
+            MutableStateFlow(PagingData.empty()),
         val activityInfoModel: ActivityInfoModel? = null,
         val isActivityInfoIsLoading: Boolean = false,
         val favedStateSwitched: Boolean = false,
@@ -97,17 +99,20 @@ class MoviesDetailViewModel @Inject constructor(
 
     sealed interface Event {
         data object NotLoggedIn : Event
+
         data class Toast(val message: KidzyToastModel) : Event
     }
 
     sealed class VideoDownloadState {
         object Completed : VideoDownloadState()
+
         object Paused : VideoDownloadState()
+
         object IsDownloading : VideoDownloadState()
+
         object NotExist : VideoDownloadState()
 
-        fun isDownloaded(): Boolean =
-            this is Completed
+        fun isDownloaded(): Boolean = this is Completed
 
         fun isExistInPausedDownloadList(): Boolean = this is Paused
 
@@ -115,13 +120,7 @@ class MoviesDetailViewModel @Inject constructor(
     }
 
     fun clearErrorState() {
-        setState {
-            copy(
-                isServerError = false,
-                isInternetError = false,
-                isNoData = false
-            )
-        }
+        setState { copy(isServerError = false, isInternetError = false, isNoData = false) }
     }
 
     fun clearIsPermitToDownload() {
@@ -148,7 +147,7 @@ class MoviesDetailViewModel @Inject constructor(
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.Lazily,
-                initialValue = false to false
+                initialValue = false to false,
             )
 
     private var lastRegisterJob: Job? = null
@@ -158,9 +157,7 @@ class MoviesDetailViewModel @Inject constructor(
         getVideoData()
     }
 
-    /**
-     * Video Detail
-     */
+    /** Video Detail */
     private fun getVideoData() {
         loadResult(
             state = currentState.videoState,
@@ -174,22 +171,19 @@ class MoviesDetailViewModel @Inject constructor(
                             video = data.toPresentation(),
                             detail = data.toFilmDetailModel(),
                             favedStateSwitched = data.isFaved,
-                            needPremiumSubscriptionToWatch = data.videoHash.isNullOrEmpty()
+                            needPremiumSubscriptionToWatch = data.videoHash.isNullOrEmpty(),
                         )
                     }
                     checkWatchingAndGetRelativeVideos()
                 }
-                it.onError { e ->
-                    handleError(e.error)
-                }
-            }
+                it.onError { e -> handleError(e.error) }
+            },
         )
     }
 
     private fun checkVideoDownloaded(entityId: Long) {
         fetch.getDownloads { downloads ->
-            val isVideoDownloaded = downloads
-                .any { it.toVideoItemModel().videoId == entityId }
+            val isVideoDownloaded = downloads.any { it.toVideoItemModel().videoId == entityId }
             setState { copy(isVideoDownloaded = isVideoDownloaded) }
         }
     }
@@ -206,23 +200,16 @@ class MoviesDetailViewModel @Inject constructor(
     private fun userCanWatch(entityId: Long) {
         loadResult(
             state = currentState.registerVideoState,
-            call = {
-                registerVideoForStreamUseCase(entityId, "bazaar")
-            },
+            call = { registerVideoForStreamUseCase(entityId, "bazaar") },
             result = {
                 setState { copy(registerVideoState = it) }
                 it.onData {
                     setState {
-                        copy(
-                            needPremiumSubscriptionToWatch = false,
-                            needTryAgainToWatch = false
-                        )
+                        copy(needPremiumSubscriptionToWatch = false, needTryAgainToWatch = false)
                     }
                 }
-                it.onError { e ->
-                    userCanWatchHandleError(e.error)
-                }
-            }
+                it.onError { e -> userCanWatchHandleError(e.error) }
+            },
         )
     }
 
@@ -230,50 +217,33 @@ class MoviesDetailViewModel @Inject constructor(
         when (error) {
             Error.NotLoggedIn -> {
                 setState {
-                    copy(
-                        needPremiumSubscriptionToWatch = false,
-                        needTryAgainToWatch = false
-                    )
+                    copy(needPremiumSubscriptionToWatch = false, needTryAgainToWatch = false)
                 }
             }
 
             Error.NotFound -> {
-                setState {
-                    copy(
-                        needTryAgainToWatch = true
-                    )
-                }
+                setState { copy(needTryAgainToWatch = true) }
                 sendEvent(
                     Event.Toast(
                         KidzyToastModel(
                             textRes = R.string.movie_play_source_error_not_found,
-                            state = KidzyToastState.Error
+                            state = KidzyToastState.Error,
                         )
-
                     )
                 )
             }
 
             Error.AccessDenied -> {
-                setState {
-                    copy(
-                        needPremiumSubscriptionToWatch = true,
-                    )
-                }
+                setState { copy(needPremiumSubscriptionToWatch = true) }
             }
 
             else -> {
-                eventManager.videoErrorEvent()
-                setState {
-                    copy(
-                        needTryAgainToWatch = true
-                    )
-                }
+                setState { copy(needTryAgainToWatch = true) }
                 sendEvent(
                     Event.Toast(
                         KidzyToastModel(
                             textRes = R.string.movie_play_source_error,
-                            state = KidzyToastState.Error
+                            state = KidzyToastState.Error,
                         )
                     )
                 )
@@ -285,22 +255,18 @@ class MoviesDetailViewModel @Inject constructor(
         setState { copy(isActivityInfoIsLoading = true) }
         loadResult(
             state = UiState.NotLoaded,
-            call = {
-                getUserProductInfoUseCase(currentState.video!!.entityId)
-            },
+            call = { getUserProductInfoUseCase(currentState.video!!.entityId) },
             result = {
                 it.onData { data ->
                     setState {
                         copy(
                             isActivityInfoIsLoading = false,
-                            activityInfoModel = data.toPresentation()
+                            activityInfoModel = data.toPresentation(),
                         )
                     }
                 }
-                it.onError {
-                    setState { copy(isActivityInfoIsLoading = false) }
-                }
-            }
+                it.onError { setState { copy(isActivityInfoIsLoading = false) } }
+            },
         )
     }
 
@@ -311,45 +277,33 @@ class MoviesDetailViewModel @Inject constructor(
                 .collectLatest { pagingData ->
                     setState {
                         copy(
-                            relativeVideos = MutableStateFlow(
-                                pagingData.map { it.toPresentation() }
-                            )
+                            relativeVideos =
+                                MutableStateFlow(pagingData.map { it.toPresentation() })
                         )
                     }
                 }
         }
     }
 
-    /**
-     * Fav & unFav
-     */
+    /** Fav & unFav */
     fun switchFavStatus() {
         if (currentState.favoriteState.isLoading) {
             sendEvent(
                 Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.please_wait,
-                        state = KidzyToastState.Error
-                    )
+                    KidzyToastModel(textRes = R.string.please_wait, state = KidzyToastState.Error)
                 )
             )
             return
         }
 
-        if (currentState.isVideoFaved)
-            removeFromFavourites()
-        else
-            addToFavourites()
+        if (currentState.isVideoFaved) removeFromFavourites() else addToFavourites()
     }
 
     private fun addToFavourites() {
         loadResult(
             state = currentState.favoriteState,
             call = {
-                addToFavoritesUseCase(
-                    currentState.video!!.entityId,
-                    currentState.video!!.postId
-                )
+                addToFavoritesUseCase(currentState.video!!.entityId, currentState.video!!.postId)
             },
             result = {
                 setState { copy(favoriteState = it) }
@@ -357,26 +311,16 @@ class MoviesDetailViewModel @Inject constructor(
                     setState {
                         copy(
                             favedStateSwitched = true,
-                            video = video?.copy(
-                                isFaved = true
-                            ),
-                            detail = detail?.copy(
-                                isFaved = true
-                            )
+                            video = video?.copy(isFaved = true),
+                            detail = detail?.copy(isFaved = true),
                         )
                     }
                     sendEvent(
-                        Event.Toast(
-                            KidzyToastModel(
-                                textRes = R.string.video_added_to_favourite
-                            )
-                        )
+                        Event.Toast(KidzyToastModel(textRes = R.string.video_added_to_favourite))
                     )
                 }
-                it.onError { e ->
-                    handleError(e.error)
-                }
-            }
+                it.onError { e -> handleError(e.error) }
+            },
         )
     }
 
@@ -387,12 +331,8 @@ class MoviesDetailViewModel @Inject constructor(
                     setState {
                         copy(
                             favedStateSwitched = true,
-                            video = video?.copy(
-                                isFaved = true
-                            ),
-                            detail = detail?.copy(
-                                isFaved = true
-                            )
+                            video = video?.copy(isFaved = true),
+                            detail = detail?.copy(isFaved = true),
                         )
                     }
                 }
@@ -400,12 +340,9 @@ class MoviesDetailViewModel @Inject constructor(
                 false -> {
                     setState {
                         copy(
-                            favedStateSwitched = false, video = video?.copy(
-                                isFaved = false
-                            ),
-                            detail = detail?.copy(
-                                isFaved = false
-                            )
+                            favedStateSwitched = false,
+                            video = video?.copy(isFaved = false),
+                            detail = detail?.copy(isFaved = false),
                         )
                     }
                 }
@@ -419,7 +356,7 @@ class MoviesDetailViewModel @Inject constructor(
             call = {
                 removeFromFavoritesUseCase(
                     currentState.video!!.entityId,
-                    currentState.video!!.postId
+                    currentState.video!!.postId,
                 )
             },
             result = {
@@ -428,33 +365,29 @@ class MoviesDetailViewModel @Inject constructor(
                     setState {
                         copy(
                             favedStateSwitched = false,
-                            video = video?.copy(
-                                isFaved = false
-                            ),
-                            detail = detail?.copy(
-                                isFaved = false
-                            )
+                            video = video?.copy(isFaved = false),
+                            detail = detail?.copy(isFaved = false),
                         )
                     }
                     sendEvent(
                         Event.Toast(
                             KidzyToastModel(
                                 textRes = R.string.video_remove_from_favourite,
-                                state = KidzyToastState.Error
+                                state = KidzyToastState.Error,
                             )
                         )
                     )
                 }
-                it.onError { e ->
-                    handleError(e.error)
-                }
-            }
+                it.onError { e -> handleError(e.error) }
+            },
         )
     }
 
     fun handleClickOnDownloadButton() {
         if (currentState.isDownloadedVideo) {
-            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download)))
+            sendEvent(
+                Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download))
+            )
             return
         }
 
@@ -477,9 +410,7 @@ class MoviesDetailViewModel @Inject constructor(
             loadResult(
                 state = currentState.downloadRequestState,
                 call = {
-                    downloadRequestUseCase(
-                        videoModel.entityId, "bazaar" /*BuildConfig.FLAVOR*/
-                    )
+                    downloadRequestUseCase(videoModel.entityId, "bazaar" /*BuildConfig.FLAVOR*/)
                 },
                 result = {
                     setState { copy(downloadRequestState = it) }
@@ -487,7 +418,7 @@ class MoviesDetailViewModel @Inject constructor(
                         setState {
                             copy(
                                 isPermitToDownload = data,
-                                videoDownloadState = VideoDownloadState.IsDownloading
+                                videoDownloadState = VideoDownloadState.IsDownloading,
                             )
                         }
                     }
@@ -495,14 +426,15 @@ class MoviesDetailViewModel @Inject constructor(
                         Log.d("DownloadHelper", "getDownloadDetail  : msg ${e.error}")
                         handleError(e.error)
                     }
-                }
+                },
             )
         }
     }
 
     private fun handleError(error: Error) {
         when (error) {
-            is Error.NotLoggedIn, Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
+            is Error.NotLoggedIn,
+            Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
             is Error.Internet -> setState { copy(isInternetError = true) }
             is Error.EmptyResult -> setState { copy(isNoData = true) }
             is Error.NotFound -> setState { copy(isNoData = true) }
@@ -510,29 +442,25 @@ class MoviesDetailViewModel @Inject constructor(
             is Error.ServerError -> {
                 sendEvent(
                     Event.Toast(
-                        KidzyToastModel(
-                            text = error.message,
-                            state = KidzyToastState.Error
-                        )
+                        KidzyToastModel(text = error.message, state = KidzyToastState.Error)
                     )
                 )
                 setState { copy(isServerError = true) }
             }
-            is Error.AccessDenied -> sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.download_needed_subscription,
-                        state = KidzyToastState.Error
+            is Error.AccessDenied ->
+                sendEvent(
+                    Event.Toast(
+                        KidzyToastModel(
+                            textRes = R.string.download_needed_subscription,
+                            state = KidzyToastState.Error,
+                        )
                     )
                 )
-            )
             else -> setState { copy(isServerError = true) }
         }
     }
 
-    /**
-     * download listeners
-     */
+    /** download listeners */
     override fun onAdded(download: Download) {
         Logger.d("single_download", "onAdded")
     }
@@ -555,7 +483,7 @@ class MoviesDetailViewModel @Inject constructor(
     override fun onError(
         download: Download,
         error: ir.tonyodev.fetch2.Error,
-        throwable: Throwable?
+        throwable: Throwable?,
     ) {
         Logger.d("single_download", "onError")
         if (isTheSame(currentState.video, download))
@@ -565,7 +493,7 @@ class MoviesDetailViewModel @Inject constructor(
     override fun onDownloadBlockUpdated(
         download: Download,
         downloadBlock: DownloadBlock,
-        totalBlocks: Int
+        totalBlocks: Int,
     ) {
         Logger.d("single_download", "onDownloadBlockUpdated")
     }
@@ -573,14 +501,14 @@ class MoviesDetailViewModel @Inject constructor(
     override fun onStarted(
         download: Download,
         downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int
+        totalBlocks: Int,
     ) {
         Logger.d("single_download", "onStarted")
         if (isTheSame(currentState.video, download)) {
             setState {
                 copy(
                     videoDownloadState = VideoDownloadState.IsDownloading,
-                    video = currentState.video?.copy(downloadId = download.id)
+                    video = currentState.video?.copy(downloadId = download.id),
                 )
             }
         }
@@ -589,14 +517,14 @@ class MoviesDetailViewModel @Inject constructor(
     override fun onProgress(
         download: Download,
         etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long
+        downloadedBytesPerSecond: Long,
     ) {
         Logger.d("single_download", "onProgress")
         if (isTheSame(currentState.video, download)) {
             setState {
                 copy(
                     videoDownloadState = VideoDownloadState.IsDownloading,
-                    video = currentState.video?.copy(downloadId = download.id)
+                    video = currentState.video?.copy(downloadId = download.id),
                 )
             }
         }
@@ -629,5 +557,4 @@ class MoviesDetailViewModel @Inject constructor(
         val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
         return videoModel.entityId == entityId
     }
-
 }

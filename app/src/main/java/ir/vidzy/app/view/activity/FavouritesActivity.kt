@@ -20,7 +20,6 @@ import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.FavouritesViewModel
 
-
 @AndroidEntryPoint
 class FavouritesActivity : BaseActivity() {
 
@@ -29,9 +28,7 @@ class FavouritesActivity : BaseActivity() {
         fun openFavouritesActivity(context: Context) {
             context.startActivity(Intent(context, FavouritesActivity::class.java))
         }
-
     }
-
 
     lateinit var binding: ActivityFavouritesBinding
 
@@ -50,22 +47,16 @@ class FavouritesActivity : BaseActivity() {
     private fun initObservers() {
 
         viewModel.loading.observe(this) { loading ->
-            if (loading)
-                binding.favouriteLoading.show()
-            else
-                binding.favouriteLoading.gone()
+            if (loading) binding.favouriteLoading.show() else binding.favouriteLoading.gone()
         }
-
-
 
         viewModel.favouritesVideos.observe(this) { list ->
             if (list.isNotEmpty()) {
                 binding.noFavouritesHolder.gone()
                 binding.noFavouritesImageView.gone()
                 binding.noFavouritesDataTextView.gone()
-                (binding.favouritesRecyclerView.adapter as FavouritesVideoAdapter).updateFavouritesListItems(
-                    list
-                )
+                (binding.favouritesRecyclerView.adapter as FavouritesVideoAdapter)
+                    .updateFavouritesListItems(list)
             } else {
                 binding.noFavouritesHolder.show()
                 binding.noFavouritesImageView.show()
@@ -74,10 +65,7 @@ class FavouritesActivity : BaseActivity() {
             }
         }
 
-        viewModel.errorEvent.observe(this) {
-            Toaster.error(this, it.text)
-        }
-
+        viewModel.errorEvent.observe(this) { Toaster.error(this, it.text) }
     }
 
     override fun onResume() {
@@ -94,17 +82,26 @@ class FavouritesActivity : BaseActivity() {
             RtlGridLayoutManager(this, 1, LinearLayoutManager.VERTICAL, false)
         binding.favouritesRecyclerView.itemAnimator = DefaultItemAnimator()
         binding.favouritesRecyclerView.setHasFixedSize(true)
-        val adapter = FavouritesVideoAdapter(arrayListOf(), onItemClick = { video, i ->
-            SingleVideoActivity.showVideo(this, video = video.toPresentation())
-        }, onRemoveClick = { video, i ->
-            DialogManager.showUnFavDialog(this, video.thumbnail, onRemoveClick = {
-                viewModel.removeFromFavourites(video.entityId, video.postId)
-            })
-        }, isTvDevice = isTVDevice())
+        val adapter =
+            FavouritesVideoAdapter(
+                arrayListOf(),
+                onItemClick = { video, i ->
+                    viewModel.sendVideoDetailViewEvent(video.name, video.type.name.lowercase())
+                    SingleVideoActivity.showVideo(this, video = video.toPresentation())
+                },
+                onRemoveClick = { video, i ->
+                    DialogManager.showUnFavDialog(
+                        this,
+                        video.thumbnail,
+                        onRemoveClick = {
+                            viewModel.removeFromFavourites(video.entityId, video.postId)
+                        },
+                    )
+                },
+                isTvDevice = isTVDevice(),
+            )
         binding.favouritesRecyclerView.adapter = adapter
 
-        binding.toolBar.backButton.setVidzyClickListener {
-            finish()
-        }
+        binding.toolBar.backButton.setVidzyClickListener { finish() }
     }
 }

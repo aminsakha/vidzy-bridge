@@ -3,16 +3,29 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.ChallengeAnswerItemUiModel
+import ir.vidzy.app.model.ChallengeAnswerUiModel
+import ir.vidzy.app.model.ChallengeQuestionUiModel
+import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.model.QuestionOptionUiModel
+import ir.vidzy.app.model.questionOptionToString
+import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.extension.getCurrentTimeMillis
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ChallengeDisplayType
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.challenge.*
+import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
+import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
+import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
+import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
+import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import javax.inject.Inject
@@ -33,7 +46,7 @@ constructor(
     private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     companion object {
@@ -147,9 +160,11 @@ constructor(
     private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
         if (challenge.expired) {
             showChallengeSummery()
+            sendChallengeWinnerShowEvent()
         } else {
             hasUserParticipatedInChallenge()
             checkChallengeEndTime()
+            sendChallengeDetailShowEvent()
         }
     }
 
@@ -186,6 +201,7 @@ constructor(
                 }
 
                 is Result.Error -> {
+                    sendChallengeErrorEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -203,7 +219,9 @@ constructor(
                     hasUserParticipated.value = result.data
                 }
 
-                is Result.Error -> {}
+                is Result.Error -> {
+                    sendChallengeErrorEvent(result.error.message ?: "")
+                }
             }
             stopLoading()
             if (!isAfterSubmitAnswer) showChallengeDetail()
@@ -221,6 +239,7 @@ constructor(
         //         }
         //
         //         is Result.Error -> {
+        //             sendChallengeErrorEvent(result.error.message ?: "")
         //             handleError(result.error)
         //         }
         //     }
@@ -259,7 +278,10 @@ constructor(
 
                 is Result.Error -> {
                     if (result.error == Error.EmptyResult) hasUnverifiedChild.value = true
-                    else handleError(result.error)
+                    else {
+                        sendChallengeErrorEvent(result.error.message ?: "")
+                        handleError(result.error)
+                    }
                 }
             }
             stopLoading()
@@ -285,7 +307,10 @@ constructor(
                     } else showChallengeQuestionsClassic()
                 }
 
-                is Result.Error -> handleError(result.error)
+                is Result.Error -> {
+                    sendChallengeErrorEvent(result.error.message ?: "")
+                    handleError(result.error)
+                }
             }
             stopLoading()
         }
@@ -315,12 +340,12 @@ constructor(
                     messageEvent.postValue(
                         MessageEvent(textRes = R.string.challenge_submit_answer_success_text)
                     )
-                    clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_SUCCESSFULLY)
+                    sendChallengeAnswerSubmitEvent()
                     backToTheLastState()
                 }
 
                 is Result.Error -> {
-                    clickOnSubmitChallengeQuestion(state = SUBMIT_ANSWER_FAILED)
+                    sendChallengeErrorEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -336,12 +361,12 @@ constructor(
 
             answers[currentQuestion.id] = userAnswer.toMutableList()
 
-            clickOnNextChallengeQuestion(
-                questionNumber = questionNum.value?.plus(1).toString(),
-                challengeName = currentQuestion.title,
-            )
-
             if (index >= questions.lastIndex) return@launch
+
+            sendChallengeStartEvent(
+                questionType = currentQuestion.type.questionOptionToString(),
+                progressStep = index + 1,
+            )
 
             questionNum.value = index + 1
             checkQuestionPosition()
@@ -370,10 +395,24 @@ constructor(
     }
 
     fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
+        var counter = 0
         userAnswer.forEach { (answerId, questionId) ->
             val currentAnswers = answers[questionId] ?: mutableListOf()
             if (answerId !in currentAnswers) {
                 currentAnswers.add(answerId)
+            }
+            val isFirstAnswerForThisQuestion = currentAnswers.isEmpty()
+            if (isFirstAnswerForThisQuestion) {
+                counter += 1
+
+                sendChallengeStartEvent(
+                    questionType =
+                        challengeQuestions.value
+                            ?.find { it.id == questionId }
+                            ?.type
+                            ?.questionOptionToString() ?: "",
+                    progressStep = counter,
+                )
             }
             answers[questionId] = currentAnswers
         }
@@ -459,19 +498,38 @@ constructor(
     }
 
     /** event */
-    fun clickOnChallengeViewWinner() {
-        eventManager.clickOnChallengeViewWinnerEvent()
+    private fun sendChallengeDetailShowEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.ChallengeDetailView(
+                challengeTitle = challengeDetail.value?.name ?: "",
+                isActive = challengeDetail.value?.expired?.not() ?: false,
+                isStart = ((getCurrentTimeMillis >= (challengeDetail.value?.fromDateTime ?: 0L))),
+                entryPoint = AppAnalyticsEvents.SourceScreens.NAVIGATION,
+            )
+        )
     }
 
-    fun clickOnEnterTheChallenge() {
-        eventManager.clickOnEnterTheChallengeEvent(challengeId.toString())
+    private fun sendChallengeStartEvent(questionType: String, progressStep: Int) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ChallengeStart(
+                challengeTitle = challengeDetail.value?.name ?: "",
+                questionType = questionType,
+                progressStep = progressStep,
+            )
+        )
     }
 
-    fun clickOnSubmitChallengeQuestion(state: String) {
-        eventManager.clickOnSubmitChallengeQuestionEvent(challengeId.toString(), state)
+    private fun sendChallengeAnswerSubmitEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.ChallengeAnswerSubmit(challengeDetail.value?.name ?: "")
+        )
     }
 
-    fun clickOnNextChallengeQuestion(questionNumber: String, challengeName: String) {
-        eventManager.clickOnNextChallengeQuestionEvent(questionNumber, challengeName)
+    private fun sendChallengeErrorEvent(error: String) {
+        sendEventUseCase(AppAnalyticsEvents.ChallengeError(error))
+    }
+
+    private fun sendChallengeWinnerShowEvent() {
+        sendEventUseCase(AppAnalyticsEvents.ChallengeWinnerShow)
     }
 }

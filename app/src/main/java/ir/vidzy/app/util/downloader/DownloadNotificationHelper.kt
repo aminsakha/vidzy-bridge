@@ -7,7 +7,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.model.NotificationUiModel
 import ir.vidzy.app.notification.NotificationManager
-import ir.vidzy.data.firebase.EventManager
 import java.util.Collections
 import kotlin.random.Random
 
@@ -15,7 +14,6 @@ import kotlin.random.Random
 class DownloadNotificationHelper(
     private val context: Context,
     private val notificationManager: NotificationManager,
-    private val eventManager: EventManager
 ) {
     private val notifiedCompleted = Collections.synchronizedSet(mutableSetOf<String>())
     private val notifiedFailed = Collections.synchronizedSet(mutableSetOf<String>())
@@ -26,48 +24,49 @@ class DownloadNotificationHelper(
         notificationManager.createDownloadNotificationChannel()
         val metadata = download.getMetadata()
         val title = metadata?.title.orEmpty()
-        if (title.isNotBlank()) { eventManager.sendDownloadCompleted(title) }
 
-        val completedNotification = notificationManager.buildDownloadNotification(
-            NotificationUiModel(
-                type = NotificationType.DOWNLOAD,
-                notificationId = Random.nextLong(),
-                title = context.getString(R.string.foreground_download_completed_notification),
-                message = title,
-                link = null,
-                image = null
-            ),
-            ongoing = false
-        )
+        val completedNotification =
+            notificationManager.buildDownloadNotification(
+                NotificationUiModel(
+                    type = NotificationType.DOWNLOAD,
+                    notificationId = Random.nextLong(),
+                    title = context.getString(R.string.foreground_download_completed_notification),
+                    message = title,
+                    link = null,
+                    image = null,
+                ),
+                ongoing = false,
+            )
 
         notificationManager.showNotificationSafely(
             context = context,
-            notification = completedNotification
+            notification = completedNotification,
         )
     }
 
     fun notifyError(download: Download, finalException: Exception?) {
         if (!notifiedFailed.add(download.request.id)) return
-
-        val errorMessage = finalException?.message.orEmpty()
-        eventManager.sendDownloadError(errorMessage)
         showErrorNotification()
     }
 
     fun showErrorNotification() {
         notificationManager.createDownloadNotificationChannel()
-        val errorNotification = notificationManager.buildDownloadNotification(
-            NotificationUiModel(
-                NotificationType.DOWNLOAD,
-                Random.nextLong(),
-                title = context.getString(R.string.foreground_download_error),
-                message = "",
-                link = null,
-                image = null
-            ),
-            ongoing = false
+        val errorNotification =
+            notificationManager.buildDownloadNotification(
+                NotificationUiModel(
+                    NotificationType.DOWNLOAD,
+                    Random.nextLong(),
+                    title = context.getString(R.string.foreground_download_error),
+                    message = "",
+                    link = null,
+                    image = null,
+                ),
+                ongoing = false,
+            )
+        notificationManager.showNotificationSafely(
+            context = context,
+            notification = errorNotification,
         )
-        notificationManager.showNotificationSafely(context = context, notification = errorNotification)
     }
 
     fun clearNotifiedState(downloadId: String) {

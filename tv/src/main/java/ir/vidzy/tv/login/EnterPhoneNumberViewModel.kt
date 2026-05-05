@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.authentication.*
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
@@ -16,18 +15,19 @@ import ir.vidzy.tv.coreUi.ext.*
 import ir.vidzy.tv.coreUi.model.RemoteConfigInfoModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.*
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class EnterPhoneNumberViewModel @Inject constructor(
+class EnterPhoneNumberViewModel
+@Inject
+constructor(
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
     private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
     private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-    private val eventManager: EventManager
 ) : BaseViewModel<EnterPhoneNumberViewModel.State, EnterPhoneNumberViewModel.Event>(State()) {
 
     companion object {
@@ -49,7 +49,9 @@ class EnterPhoneNumberViewModel @Inject constructor(
 
     sealed interface Event {
         data class Toast(val message: KidzyToastModel) : Event
+
         data object NavigateToProfileScreen : Event
+
         data class NavigateToEnterOtpScreen(val phoneNumber: String, val otpTimer: Int) : Event
     }
 
@@ -61,13 +63,9 @@ class EnterPhoneNumberViewModel @Inject constructor(
         getSavedLoggedInData()
     }
 
-    /**
-     * Request for OTP base on the login flow, new child login or the old one!
-     */
-
+    /** Request for OTP base on the login flow, new child login or the old one! */
     fun requestForOtpCode() {
-        if (!isMobileNumberValid())
-            return
+        if (!isMobileNumberValid()) return
 
         requestOtpForParent(currentState.mobileNumber)
     }
@@ -75,18 +73,15 @@ class EnterPhoneNumberViewModel @Inject constructor(
     private fun requestOtpForParent(parentPhoneNumber: String) {
         loadResult(
             state = currentState.requestOtpState,
-            call = {
-                requestParentOtpUseCase(parentPhoneNumber)
-            },
+            call = { requestParentOtpUseCase(parentPhoneNumber) },
             result = {
                 setState { copy(requestOtpState = it) }
                 it.onData { data ->
                     viewModelScope.launch {
-                        sendOtpCodeEvent()
                         sendEvent(
                             Event.NavigateToEnterOtpScreen(
                                 phoneNumber = currentState.mobileNumber,
-                                otpTimer = data
+                                otpTimer = data,
                             )
                         )
                     }
@@ -102,68 +97,67 @@ class EnterPhoneNumberViewModel @Inject constructor(
                                 Event.Toast(
                                     KidzyToastModel(
                                         text = e.error.message,
-                                        state = KidzyToastState.Error
+                                        state = KidzyToastState.Error,
                                     )
                                 )
                             )
                         }
                     }
                 }
-            }
+            },
         )
     }
 
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
-            getSavesMobileNumberUseCase()?.let {
-                setState { copy(mobileNumber = it) }
-            }
+            getSavesMobileNumberUseCase()?.let { setState { copy(mobileNumber = it) } }
 
-            getSavesUserNameUseCase()?.let {
-                setState { copy(username = it) }
-            }
+            getSavesUserNameUseCase()?.let { setState { copy(username = it) } }
         }
     }
 
     // Validators
     private fun isMobileNumberValid(): Boolean {
         when {
-            TextUtils.isEmpty(currentState.mobileNumber) -> sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.login_mobile_error_empty,
-                        state = KidzyToastState.Error
+            TextUtils.isEmpty(currentState.mobileNumber) ->
+                sendEvent(
+                    Event.Toast(
+                        KidzyToastModel(
+                            textRes = R.string.login_mobile_error_empty,
+                            state = KidzyToastState.Error,
+                        )
                     )
                 )
-            )
 
-            !currentState.mobileNumber.startsWith("09") -> sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.login_mobile_error_without_zero,
-                        state = KidzyToastState.Error
+            !currentState.mobileNumber.startsWith("09") ->
+                sendEvent(
+                    Event.Toast(
+                        KidzyToastModel(
+                            textRes = R.string.login_mobile_error_without_zero,
+                            state = KidzyToastState.Error,
+                        )
                     )
                 )
-            )
 
-            currentState.mobileNumber.length < MOBILE_NUMBER_LENGTH -> sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.login_mobile_error_short,
-                        state = KidzyToastState.Error
+            currentState.mobileNumber.length < MOBILE_NUMBER_LENGTH ->
+                sendEvent(
+                    Event.Toast(
+                        KidzyToastModel(
+                            textRes = R.string.login_mobile_error_short,
+                            state = KidzyToastState.Error,
+                        )
                     )
                 )
-            )
 
-            !currentState.mobileNumber.onlyContainNumber() -> sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.login_mobile_error_not_number,
-                        state = KidzyToastState.Error
+            !currentState.mobileNumber.onlyContainNumber() ->
+                sendEvent(
+                    Event.Toast(
+                        KidzyToastModel(
+                            textRes = R.string.login_mobile_error_not_number,
+                            state = KidzyToastState.Error,
+                        )
                     )
                 )
-            )
-
 
             else -> {
                 setState { copy(mobileError = false) }
@@ -181,7 +175,7 @@ class EnterPhoneNumberViewModel @Inject constructor(
                 Event.Toast(
                     KidzyToastModel(
                         textRes = R.string.login_user_age_error,
-                        state = KidzyToastState.Error
+                        state = KidzyToastState.Error,
                     )
                 )
             )
@@ -196,7 +190,7 @@ class EnterPhoneNumberViewModel @Inject constructor(
                 Event.Toast(
                     KidzyToastModel(
                         textRes = R.string.login_user_avatar_error,
-                        state = KidzyToastState.Error
+                        state = KidzyToastState.Error,
                     )
                 )
             )
@@ -205,18 +199,11 @@ class EnterPhoneNumberViewModel @Inject constructor(
         return true
     }
 
-    /**
-     * Check For Update
-     */
-
+    /** Check For Update */
     fun fetchRemoteConfig() {
         loadResult(
             state = UiState.NotLoaded,
-            call = {
-                getRemoteConfigUseCase(
-                    BuildConfig.VERSION_CODE, BuildConfig.FLAVOR
-                )
-            },
+            call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
             result = {
                 it.onData { data ->
                     val updateInfoModel = data.toPresentation()
@@ -229,39 +216,8 @@ class EnterPhoneNumberViewModel @Inject constructor(
                         }
                     }
                 }
-                it.onError {
-                    Logger.d("Error in checking for update ")
-                }
-            }
+                it.onError { Logger.d("Error in checking for update ") }
+            },
         )
-    }
-
-
-    /**
-     *  send events methods
-     */
-
-    fun sendOpenAppLoginModeEvent() {
-        eventManager.openAppLoginMode()
-    }
-
-    private fun sendMobileNumberEvent() {
-        eventManager.sendMobileNumber()
-    }
-
-    private fun sendOtpCodeEvent() {
-        eventManager.sendOtpCode()
-    }
-
-    fun sendClickOnNoUpdateDialog() {
-        eventManager.clickOnNoUpdateDialog()
-    }
-
-    fun sendClickOnYesUpdateDialog() {
-        eventManager.clickOnYesUpdateDialog()
-    }
-
-    private fun sendGetChildrenEvent() {
-        eventManager.sendGetChildren()
     }
 }

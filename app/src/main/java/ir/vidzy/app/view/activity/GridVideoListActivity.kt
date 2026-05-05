@@ -5,22 +5,26 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
-import java.util.ArrayList
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityGridVideoListBinding
 import ir.vidzy.app.model.EmptyStateCauseUiModel
 import ir.vidzy.app.util.EndlessRecyclerViewScrollListener
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.changeState
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.hide
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.isLandscapeDevice
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.GridVideoListAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.viewmodel.VideoGridListViewModel
 
-
 @AndroidEntryPoint
 class GridVideoListActivity : BaseActivity() {
-
 
     companion object {
         private const val ACTIVITY_TYPE = "activity_type"
@@ -32,11 +36,7 @@ class GridVideoListActivity : BaseActivity() {
         private const val CHARACTER_NAME = "character_name"
         private const val EXTRA_TAGS = "extra_tags"
 
-
-        fun showCharacterVideosActivity(
-            context: Context,
-            characterName: String
-        ) {
+        fun showCharacterVideosActivity(context: Context, characterName: String) {
             val intent = Intent(context, GridVideoListActivity::class.java)
             intent.putExtra(ACTIVITY_TYPE, CHARACTER_DATA_ACTIVITY_TYPE)
             intent.putExtra(CHARACTER_NAME, characterName)
@@ -58,10 +58,7 @@ class GridVideoListActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
-        fun showTagDataActivity(
-            context: Context,
-            tags: List<String>
-        ) {
+        fun showTagDataActivity(context: Context, tags: List<String>) {
             val intent = Intent(context, GridVideoListActivity::class.java)
             intent.putExtra(ACTIVITY_TYPE, TAG_DATA_ACTIVITY_TYPE)
             intent.putStringArrayListExtra(EXTRA_TAGS, ArrayList(tags))
@@ -73,13 +70,11 @@ class GridVideoListActivity : BaseActivity() {
 
     private lateinit var binding: ActivityGridVideoListBinding
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityGridVideoListBinding.inflate(layoutInflater)
         setContentView(binding.root)
         handleEdgeToEdge(binding.root)
-
 
         handleActivityTypeIntent()
         initViews()
@@ -100,14 +95,7 @@ class GridVideoListActivity : BaseActivity() {
 
     private fun initViews() {
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
-
-        //firebase event
-        viewModel.sendEventToFirebase()
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
         // search list
         val rowCount = if (isLandscapeDevice()) 4 else 2
@@ -116,9 +104,10 @@ class GridVideoListActivity : BaseActivity() {
         binding.videosList.itemAnimator = DefaultItemAnimator()
         binding.videosList.setHasFixedSize(true)
         val itemWidth =
-            (windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) - rowCount * resources.getDimensionPixelSize(
-                R.dimen.margin_padding_normal
-            )) / rowCount
+            (windowManager.defaultDisplay.width -
+                rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) -
+                rowCount * resources.getDimensionPixelSize(R.dimen.margin_padding_normal)) /
+                rowCount
         binding.videosList.adapter =
             GridVideoListAdapter(
                 itemWidth,
@@ -127,8 +116,10 @@ class GridVideoListActivity : BaseActivity() {
                 onClick = { video ->
                     when {
                         video.isVideo() -> {
-                            if (viewModel.isSeasonDataType())
-                                viewModel.clickOnEpisode(video.title)
+                            viewModel.sendVideoDetailViewEvent(
+                                video.title,
+                                video.type.name.lowercase(),
+                            )
                             SingleVideoActivity.showVideo(this, video)
                         }
 
@@ -136,31 +127,32 @@ class GridVideoListActivity : BaseActivity() {
                             GridVideoListActivity.showSeasonActivity(
                                 this,
                                 video.entityId,
-                                video.title
+                                video.title,
                             )
                         }
 
-
-                        video.isSerial() -> SerialActivity.showSerial(this, video.entityId)
+                        video.isSerial() -> {
+                            viewModel.sendContentSeasonViewEvent(video.title)
+                            SerialActivity.showSerial(this, video.entityId)
+                        }
                     }
-                })
-        binding.videosList.addOnScrollListener(object :
-            EndlessRecyclerViewScrollListener(layoutManager) {
-            override fun onLoadMore() {
-                viewModel.getVideoList()
+                },
+            )
+        binding.videosList.addOnScrollListener(
+            object : EndlessRecyclerViewScrollListener(layoutManager) {
+                override fun onLoadMore() {
+                    viewModel.getVideoList()
+                }
             }
-        })
+        )
 
-        binding.toolBar.backButton.setVidzyClickListener {
-            finish()
-        }
+        binding.toolBar.backButton.setVidzyClickListener { finish() }
     }
 
     private fun initObservers() {
 
         viewModel.activityType.observe(this) { activityType ->
             when (activityType) {
-
                 VideoGridListViewModel.ActivityType.CHARACTER_DATA -> {
                     intent.getStringExtra(CHARACTER_NAME)?.let { characterName ->
                         viewModel.characterName = characterName
@@ -181,15 +173,13 @@ class GridVideoListActivity : BaseActivity() {
 
                 VideoGridListViewModel.ActivityType.TAG_DATA -> {
                     if (viewModel.tagList.isNotEmpty()) {
-                        binding.toolBar.titleTextView.text =
-                            viewModel.tagList.joinToString(",")
+                        binding.toolBar.titleTextView.text = viewModel.tagList.joinToString(",")
                         viewModel.resetData()
                     } else {
                         finish()
                     }
                 }
             }
-
         }
 
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
@@ -204,18 +194,14 @@ class GridVideoListActivity : BaseActivity() {
         viewModel.getInternetConnection().observe(this) {
             DialogManager.showOfflineDialog(
                 this,
-                onDownloadsAction = {
-                    MainActivity.showDownloadPage(this)
-                },
-                onTryAgainAction = {
-                    viewModel.getVideoList()
-                })
+                onDownloadsAction = { MainActivity.showDownloadPage(this) },
+                onTryAgainAction = { viewModel.getVideoList() },
+            )
         }
 
         viewModel.loading.observe(this) { isLoading ->
             binding.videosLoading.changeState(isLoading)
         }
-
 
         viewModel.videosUpdated.observe(this) { videos ->
             binding.videosList.adapter?.let { (it as GridVideoListAdapter).addAll(videos) }
@@ -232,7 +218,6 @@ class GridVideoListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
     }
 
     private fun hideEmptyState() {

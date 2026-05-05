@@ -4,7 +4,6 @@ import ir.vidzy.data.api.ProfileApiService
 import ir.vidzy.data.datasource.BaseDataSource
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapSuccessOrError
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.data.model.body.ChildLoginBody
 import ir.vidzy.data.model.body.ConfirmOtpForParentBody
 import ir.vidzy.data.model.body.RequestOtpParentBody
@@ -19,17 +18,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthRemoteDataSource @Inject constructor(
-    private val profileApiService: ProfileApiService,
-    private val eventManager: EventManager
-) : BaseDataSource() {
+class AuthRemoteDataSource @Inject constructor(private val profileApiService: ProfileApiService) :
+    BaseDataSource() {
 
     suspend fun requestOTPForParent(parentPhoneNumber: String): Result<RequestOTPDto> {
-        return authApiService.requestOTPForParent(RequestOtpParentBody(mobileNumber = parentPhoneNumber))
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it }
-            )
+        return authApiService
+            .requestOTPForParent(RequestOtpParentBody(mobileNumber = parentPhoneNumber))
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
     }
 
     suspend fun confirmParentOtpCode(
@@ -37,37 +32,29 @@ class AuthRemoteDataSource @Inject constructor(
         phoneNumber: String,
         keyId: String,
     ): Result<ConfirmOtpForParentDto> {
-        return authApiService.confirmParentOtpCode(
-            ConfirmOtpForParentBody(
-                code = otpCode,
-                keyId = keyId,
-                mobileNumber = phoneNumber
+        return authApiService
+            .confirmParentOtpCode(
+                ConfirmOtpForParentBody(code = otpCode, keyId = keyId, mobileNumber = phoneNumber)
             )
-        ).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { it }
-        )
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
     }
 
     suspend fun loginWithTestRefreshToken(refreshToken: String): Result<RefreshTokenDto> =
-        authApiService.refreshToken(refreshToken)
+        authApiService
+            .refreshToken(refreshToken)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it },
-                nullError = Error.Unknown
+                nullError = Error.Unknown,
             )
 
     suspend fun getUserMetaData(): Result<MetaDataDto> {
-        return profileApiService.getUserMetaData()
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it }
-            )
+        return profileApiService
+            .getUserMetaData()
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
     }
 
-    /**
-     * New Login Flow
-     */
+    /** New Login Flow */
     suspend fun loginAuthorizedChild(
         childSSOId: Long,
         deviceId: String?,
@@ -75,61 +62,54 @@ class AuthRemoteDataSource @Inject constructor(
         parentIdToken: String,
         phoneNumber: String,
     ): Result<ChildLoginDto> =
-        authApiService.loginAuthorizedChild(
-            ChildLoginBody(
-                mobile = phoneNumber,
-                parentIdToken = parentIdToken,
-                keyId = keyId,
-                childSSOId = childSSOId,
-                deviceId = deviceId
+        authApiService
+            .loginAuthorizedChild(
+                ChildLoginBody(
+                    mobile = phoneNumber,
+                    parentIdToken = parentIdToken,
+                    keyId = keyId,
+                    childSSOId = childSSOId,
+                    deviceId = deviceId,
+                )
             )
-        ).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { it },
-            nullError = Error.Unknown
-        )
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+                nullError = Error.Unknown,
+            )
 
     suspend fun switchAuthorizedChild(
         childSSOId: Long,
         deviceId: String?,
         keyId: String,
-        phoneNumber: String
+        phoneNumber: String,
     ): Result<ChildLoginDto> {
         // get idToken from  server , if it faced network error , return it to user
-        val parentIdToken = getParentTokenData()?.idToken
-            ?: return Result.Error(Error.NotLoggedIn)
-        return authApiService.loginAuthorizedChild(
-            ChildLoginBody(
-                mobile = phoneNumber,
-                parentIdToken = parentIdToken,
-                keyId = keyId,
-                childSSOId = childSSOId,
-                deviceId = deviceId
+        val parentIdToken = getParentTokenData()?.idToken ?: return Result.Error(Error.NotLoggedIn)
+        return authApiService
+            .loginAuthorizedChild(
+                ChildLoginBody(
+                    mobile = phoneNumber,
+                    parentIdToken = parentIdToken,
+                    keyId = keyId,
+                    childSSOId = childSSOId,
+                    deviceId = deviceId,
+                )
             )
-        ).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { it },
-            nullError = Error.Unknown
-        )
+            .mapEntityOrError(
+                getOne = { it.singleResult },
+                mapOne = { it },
+                nullError = Error.Unknown,
+            )
     }
 
-    /**
-     * Get and Update profile
-     */
+    /** Get and Update profile */
     suspend fun getProfile(): Result<MetaDataDto> =
-        profileApiService.getUserMetaData()
-            .mapEntityOrError(
-                getOne = {
-                    eventManager.loginAsDependentUser()
-                    it.singleResult
-                },
-                mapOne = { it }
-            )
+        profileApiService
+            .getUserMetaData()
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
 
-    /**
-     * LogOut
-     */
+    /** LogOut */
     suspend fun revokeToken(refreshToken: String): Result<Unit> =
         authApiService.revokeToken(refreshToken).mapSuccessOrError()
-
 }
