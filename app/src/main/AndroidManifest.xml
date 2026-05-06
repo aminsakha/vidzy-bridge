@@ -52,11 +52,6 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="landscape" />
-        <activity
-            android:name=".view.activity.SettingActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:screenOrientation="landscape" />
          <!-- support very long phone -->
         <meta-data
             android:name="android.max_aspect"
