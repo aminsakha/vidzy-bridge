@@ -12,6 +12,7 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.FloatRange
+import ir.kidzyland.story.R
 
 class StoryProgressBar @JvmOverloads constructor(
     context: Context,

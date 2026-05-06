@@ -110,7 +110,6 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":slider"))
     implementation(project(":PagingRecyclerView"))
-    implementation(project(":storyProgress"))
     implementation(project(":audiowaveform"))
 
     implementation(libs.kotlin.stdlib)
