@@ -224,7 +224,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowDownloads, binding.btnShowDownloadsTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isDownloadsPageState()) {
-                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.DOWNLOADS)
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.DOWNLOADS)
                     viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
                 }
             }
@@ -234,7 +234,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowProfile, binding.btnShowProfileTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isProfilePageState()) {
-                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.PROFILE)
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.PROFILE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                 }
             }
@@ -244,7 +244,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowHome, binding.btnShowHomeTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isHomePageState()) {
-                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.HOME)
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.HOME)
                     viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
                 }
             }
@@ -254,7 +254,7 @@ class MainActivity : BaseActivity() {
         listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
             viwe.setVidzyClickListener {
                 if (!viewModel.isChallengePageState()) {
-                    viewModel.snedNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                 }
             }
