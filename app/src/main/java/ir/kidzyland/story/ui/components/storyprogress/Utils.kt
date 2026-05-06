@@ -1,4 +1,4 @@
-package ir.vidzy.storyprogress
+package ir.kidzyland.story.ui.components.storyprogress
 
 import android.content.Context
 import android.util.TypedValue
