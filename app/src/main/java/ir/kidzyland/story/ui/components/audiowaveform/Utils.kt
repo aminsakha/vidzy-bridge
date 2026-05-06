@@ -1,4 +1,4 @@
-package ir.kidzygame.audiowaveform
+package ir.kidzyland.story.ui.components.audiowaveform
 
 import kotlin.math.ceil
 import kotlin.math.roundToInt

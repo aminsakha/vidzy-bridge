@@ -15,9 +15,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.*
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzygame.audiowaveform.AudioWaveform
-import ir.kidzygame.audiowaveform.model.AmplitudeType
-import ir.kidzygame.audiowaveform.model.WaveformAlignment
+import ir.kidzyland.story.ui.components.audiowaveform.AudioWaveform
+import ir.kidzyland.story.ui.components.audiowaveform.model.AmplitudeType
+import ir.kidzyland.story.ui.components.audiowaveform.model.WaveformAlignment
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 import ir.kidzyland.story.R
