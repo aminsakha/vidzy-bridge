@@ -313,20 +313,6 @@ object DialogManager {
         )
     }
 
-    fun showActivatedZypodSubscriptionDialog(
-        context: Context,
-        onCloseClicked: () -> Unit
-    ) {
-        showDialogFragment(
-            context,
-            ActivatedZypodSubscriptionDialog().setValues(
-                onCloseClicked
-            ), "EndEpisodeOrMovieFreemiumDialog"
-
-        )
-    }
-
-
     fun showMustLogOutDialog(
         context: Context,
         message: String,
