@@ -5,12 +5,15 @@ variables:
 
 # Common function to generate APK filename matching Android Studio naming
 .generate_apk_filename: &generate_apk_filename
-  - VERSION_MAJOR=$(grep 'def versionMajor' versions.gradle | grep -o '[0-9]\+')
-  - VERSION_MINOR=$(grep 'def versionMinor' versions.gradle | grep -o '[0-9]\+')
-  - VERSION_PATCH=$(grep 'def versionPatch' versions.gradle | grep -o '[0-9]\+')
-  - VERSION_DEBUG=$(grep 'def versionDebug' versions.gradle | grep -o '[0-9]\+')
+  - VERSION_FILE="gradle/build-logic/convention/src/main/kotlin/ir/kidzyland/gradle/AppVersion.kt"
+
+  - VERSION_MAJOR=$(grep 'VERSION_MAJOR' $VERSION_FILE | grep -o '[0-9]\+')
+  - VERSION_MINOR=$(grep 'VERSION_MINOR' $VERSION_FILE | grep -o '[0-9]\+')
+  - VERSION_PATCH=$(grep 'VERSION_PATCH' $VERSION_FILE | grep -o '[0-9]\+')
+  - VERSION_DEBUG=$(grep 'VERSION_DEBUG' $VERSION_FILE | grep -o '[0-9]\+')
   - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
   - APK_FILENAME="Parandeh_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
+  - echo "APK filename: $APK_FILENAME"
 
 # Common function to upload APK and changelog separately
 .upload_apk: &upload_apk
