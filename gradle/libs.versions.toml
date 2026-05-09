@@ -77,6 +77,8 @@ ktfmt = "0.25.0"
 junit = "4.13.2"
 androidxJunit = "1.1.5"
 espresso = "3.5.1"
+robolectric = "4.13"
+androidxTestCore = "1.6.1"
 # audio waveform
 #audioWaveform = "1.1.1"
 
@@ -186,6 +188,9 @@ resumable-upload-java = { group = "io.tus.java.client", name = "tus-java-client"
 
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxImmutable" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTestCore" }
 [bundles]
 media3 = [
     "media3-exoplayer",
