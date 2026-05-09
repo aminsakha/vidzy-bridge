@@ -1,4 +1,4 @@
-package ir.kidzygame.audiowaveform
+package ir.kidzyland.story.ui.components.audiowaveform
 
 import androidx.compose.animation.core.DurationBasedAnimationSpec
 import androidx.compose.animation.core.InfiniteTransition

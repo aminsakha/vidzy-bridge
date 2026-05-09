@@ -16,7 +16,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.vidzy.storyprogress.StoryProgressBar
+    <ir.kidzyland.story.ui.components.storyprogress.StoryProgressBar
         android:id="@+id/answerProgressbar"
         android:layout_width="0dp"
         android:layout_height="@dimen/progress_height"

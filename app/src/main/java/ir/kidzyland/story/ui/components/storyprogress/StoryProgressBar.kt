@@ -1,17 +1,12 @@
-package ir.vidzy.storyprogress
+package ir.kidzyland.story.ui.components.storyprogress
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapShader
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Shader
+import android.graphics.*
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.FloatRange
+import ir.kidzyland.story.R
 
 class StoryProgressBar @JvmOverloads constructor(
     context: Context,

@@ -1,4 +1,4 @@
-package ir.kidzygame.audiowaveform
+package ir.kidzyland.story.ui.components.audiowaveform
 
 import android.view.MotionEvent
 import androidx.compose.animation.core.AnimationSpec
@@ -28,8 +28,8 @@ import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
-import ir.kidzygame.audiowaveform.model.AmplitudeType
-import ir.kidzygame.audiowaveform.model.WaveformAlignment
+import ir.kidzyland.story.ui.components.audiowaveform.model.AmplitudeType
+import ir.kidzyland.story.ui.components.audiowaveform.model.WaveformAlignment
 
 private val MinSpikeWidthDp: Dp = 1.dp
 private val MaxSpikeWidthDp: Dp = 24.dp
