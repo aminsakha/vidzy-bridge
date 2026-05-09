@@ -149,9 +149,7 @@ class ChallengeActivity : BaseActivity() {
                 .setValue(
                     challengeDetail = vm.challengeDetail,
                     hasUserParticipated = vm.hasUserParticipated,
-                    onClick = {
-                        vm.checkUserCanParticipateInChallenge()
-                    },
+                    onClick = { vm.checkUserCanParticipateInChallenge() },
                 )
         )
     }
@@ -161,9 +159,7 @@ class ChallengeActivity : BaseActivity() {
             ChallengeSummeryFragment()
                 .setValue(
                     challengeSummery = vm.challengeDetail,
-                    onShowWinnerClick = { link ->
-                        openUrlInBrowser(link)
-                    },
+                    onShowWinnerClick = { link -> openUrlInBrowser(link) },
                     onRemindMeClick = {
                         // Disabled by product request: "Remind Me Next One" flow should not be
                         // callable.

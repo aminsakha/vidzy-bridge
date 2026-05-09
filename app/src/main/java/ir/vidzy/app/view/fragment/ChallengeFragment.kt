@@ -114,9 +114,7 @@ class ChallengeFragment : BaseFragment() {
             val adapter =
                 ChallengesListPagingAdapter(
                         recyclerView = rvChallengesList,
-                        onClick = {
-                            ChallengeActivity.showChallengeDetail(context, it)
-                        }
+                        onClick = { ChallengeActivity.showChallengeDetail(context, it) },
                     )
                     .apply {
                         loadStateListener {

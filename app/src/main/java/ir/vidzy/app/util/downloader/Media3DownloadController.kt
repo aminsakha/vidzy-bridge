@@ -20,6 +20,9 @@ import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,9 +37,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Collections
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
@@ -45,13 +45,15 @@ private const val PROGRESS_POLL_INTERVAL_MS = 1000L
 
 @UnstableApi
 @Singleton
-class Media3DownloadController @Inject constructor(
+class Media3DownloadController
+@Inject
+constructor(
     @param:ApplicationContext private val context: Context,
     private val downloadManager: DownloadManager,
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadRequestUseCase,
     private val notificationManager: NotificationManager,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : DownloadController, DownloadManager.Listener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -63,10 +65,8 @@ class Media3DownloadController @Inject constructor(
     override val downloadUpdates: Flow<Download> = _downloadUpdates.asSharedFlow()
 
     private var progressPollingJob: Job? = null
-    private val notificationHelper = DownloadNotificationHelper(
-        context = context,
-        notificationManager = notificationManager
-    )
+    private val notificationHelper =
+        DownloadNotificationHelper(context = context, notificationManager = notificationManager)
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
 
@@ -112,7 +112,7 @@ class Media3DownloadController @Inject constructor(
             Media3DownloadService::class.java,
             entityId.toString(),
             STOP_REASON_USER_PAUSED,
-            true
+            true,
         )
     }
 
@@ -125,7 +125,7 @@ class Media3DownloadController @Inject constructor(
                         Media3DownloadService::class.java,
                         entityId.toString(),
                         Download.STOP_REASON_NONE,
-                        true
+                        true,
                     )
                 }
 
@@ -141,19 +141,20 @@ class Media3DownloadController @Inject constructor(
             context,
             Media3DownloadService::class.java,
             entityId.toString(),
-            true
+            true,
         )
         notificationHelper.clearNotifiedState(entityId.toString())
         errorRetryCounter.remove(entityId.toString())
     }
 
-    override suspend fun getDownload(entityId: Long): Download? = withContext(Dispatchers.IO) {
-        try {
-            downloadIndex.getDownload(entityId.toString())
-        } catch (_: Exception) {
-            null
+    override suspend fun getDownload(entityId: Long): Download? =
+        withContext(Dispatchers.IO) {
+            try {
+                downloadIndex.getDownload(entityId.toString())
+            } catch (_: Exception) {
+                null
+            }
         }
-    }
 
     override suspend fun isDownloadCompleted(entityId: Long): Boolean {
         return getDownload(entityId)?.state == Download.STATE_COMPLETED
@@ -162,7 +163,7 @@ class Media3DownloadController @Inject constructor(
     override fun onDownloadChanged(
         downloadManager: DownloadManager,
         download: Download,
-        finalException: Exception?
+        finalException: Exception?,
     ) {
         _downloadUpdates.tryEmit(download)
         refreshDownloadsAsync()
@@ -173,7 +174,7 @@ class Media3DownloadController @Inject constructor(
                 errorRetryCounter.remove(download.request.id)
                 sendDownloadCompletedEvent(
                     download.toPresentation().title,
-                    download.toPresentation().type.name.lowercase()
+                    download.toPresentation().type.name.lowercase(),
                 )
                 notificationHelper.notifyCompletion(download)
             }
@@ -203,11 +204,12 @@ class Media3DownloadController @Inject constructor(
     }
 
     private fun updateProgressPolling() {
-        val hasActiveDownloads = downloadManager.currentDownloads.any { download ->
-            download.state == Download.STATE_DOWNLOADING ||
+        val hasActiveDownloads =
+            downloadManager.currentDownloads.any { download ->
+                download.state == Download.STATE_DOWNLOADING ||
                     download.state == Download.STATE_QUEUED ||
                     download.state == Download.STATE_RESTARTING
-        }
+            }
 
         if (hasActiveDownloads) {
             startProgressPolling()
@@ -218,20 +220,23 @@ class Media3DownloadController @Inject constructor(
 
     private fun startProgressPolling() {
         if (progressPollingJob?.isActive == true) return
-        progressPollingJob = scope.launch(Dispatchers.Main) {
-            while (isActive) {
-                val currentDownloads = downloadManager.currentDownloads.toList()
-                currentDownloads.forEach { _downloadUpdates.tryEmit(it) }
-                if (currentDownloads.none { download ->
-                        download.state == Download.STATE_DOWNLOADING ||
+        progressPollingJob =
+            scope.launch(Dispatchers.Main) {
+                while (isActive) {
+                    val currentDownloads = downloadManager.currentDownloads.toList()
+                    currentDownloads.forEach { _downloadUpdates.tryEmit(it) }
+                    if (
+                        currentDownloads.none { download ->
+                            download.state == Download.STATE_DOWNLOADING ||
                                 download.state == Download.STATE_QUEUED ||
                                 download.state == Download.STATE_RESTARTING
-                    }) {
-                    break
+                        }
+                    ) {
+                        break
+                    }
+                    delay(PROGRESS_POLL_INTERVAL_MS)
                 }
-                delay(PROGRESS_POLL_INTERVAL_MS)
             }
-        }
     }
 
     private fun stopProgressPolling() {
@@ -245,25 +250,22 @@ class Media3DownloadController @Inject constructor(
         notificationHelper.clearNotifiedState(downloadId)
 
         val downloadUrl = RuntimeConfig.env.videoBaseUrl + videoHash
-        val metadata = DownloadMetadata(
-            entityId = videoModel.entityId,
-            videoHash = videoHash,
-            title = videoModel.title,
-            thumbnail = videoModel.image
-        )
+        val metadata =
+            DownloadMetadata(
+                entityId = videoModel.entityId,
+                videoHash = videoHash,
+                title = videoModel.title,
+                thumbnail = videoModel.image,
+            )
 
-        val request = DownloadRequest.Builder(downloadId, downloadUrl.toUri())
-            .setData(metadata.toByteArray())
-            .build()
+        val request =
+            DownloadRequest.Builder(downloadId, downloadUrl.toUri())
+                .setData(metadata.toByteArray())
+                .build()
 
         sendDownloadStartedEvent(videoModel.title, videoModel.type.name.lowercase())
 
-        DownloadService.sendAddDownload(
-            context,
-            Media3DownloadService::class.java,
-            request,
-            true
-        )
+        DownloadService.sendAddDownload(context, Media3DownloadService::class.java, request, true)
     }
 
     private fun readAllDownloads(): List<Download> {
@@ -310,7 +312,7 @@ class Media3DownloadController @Inject constructor(
                         context,
                         Media3DownloadService::class.java,
                         download.request,
-                        true
+                        true,
                     )
                 }
 

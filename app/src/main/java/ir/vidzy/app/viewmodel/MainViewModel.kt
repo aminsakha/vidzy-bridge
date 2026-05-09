@@ -35,7 +35,7 @@ constructor(
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val isUserLogInUseCase: IsUserLogInUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val checkUpdateUseCase: CheckUpdateUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val checkPromotionUseCase: CheckPromotionUseCase,
     private val getZypodSubscriptionDialogSkippedUseCase: GetZypodSubscriptionDialogSkippedUseCase,
@@ -50,7 +50,7 @@ constructor(
     val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
     // update
-    val updateReady: MutableLiveData<UpdateInfoUiModel> = MutableLiveData()
+    val updateReady: MutableLiveData<RemoteConfigInfoUiModel> = MutableLiveData()
     val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
     val promotionReady: SingleLiveEvent<PromotionUiModel> = SingleLiveEvent()
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
@@ -234,10 +234,16 @@ constructor(
     }
 
     /** Check For Update */
-    fun checkForSubscriptionAndAppUpdate(context: Context) {
+    fun checkForSubscriptionAndRemoteConfig(context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (val result = checkUpdateUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
+            when (
+                val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+            ) {
                 is Result.Success -> {
+                    Log.d(
+                        "checkForSubscription",
+                        "checkForSubscriptionAndAppUpdate: in chck update succs",
+                    )
                     val updateInfoModel = result.data.toPresentation()
                     if (updateInfoModel.isUpdateReady) {
                         updateReady.postValue(updateInfoModel)
@@ -253,6 +259,10 @@ constructor(
                 }
 
                 is Result.Error -> {
+                    Log.d(
+                        "checkForSubscription",
+                        "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}",
+                    )
                     Logger.d("Error in checking for update ")
                 }
 

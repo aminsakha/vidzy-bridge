@@ -12,18 +12,18 @@ import ir.vidzy.app.model.toPresentation
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeTabViewModel
 @Inject
 constructor(
     private val getAllChallengesUseCase: GetAllChallengesUseCase,
-    private val getChallengeBannerUseCase: GetChallengeBannerUseCase
+    private val getChallengeBannerUseCase: GetChallengeBannerUseCase,
 ) : BaseViewModel() {
 
     val challengesList = MutableStateFlow<PagingData<ChallengeUiModel>>(PagingData.empty())

@@ -37,14 +37,14 @@ import ir.vidzy.tv.coreUi.viewModel.loadNoResult
 import ir.vidzy.tv.coreUi.viewModel.loadResult
 import ir.vidzy.tv.profile.components.model.ChildrenItemModel
 import ir.vidzy.tv.profile.components.model.toChildrenItemModel
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel
@@ -60,7 +60,7 @@ constructor(
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-    private val readMusicStateUseCase: ReadMusicStateUseCase
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
 
     data class State(
@@ -240,9 +240,7 @@ constructor(
                     setState { copy(userSwitched = true, showSelectChild = false) }
                     getAuthorizedChildren()
                 }
-                it.onError { e ->
-                    handleError(e.error)
-                }
+                it.onError { e -> handleError(e.error) }
             },
         )
     }

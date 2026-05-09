@@ -32,6 +32,8 @@ import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,8 +44,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel
@@ -243,7 +243,7 @@ constructor(
                 is Result.Error -> {
                     sendSwitchProfileEvent(
                         isSuccess = false,
-                        errorMessage = result.error.message ?: ""
+                        errorMessage = result.error.message ?: "",
                     )
                     errorEvent.postValue(result.error.toEvent())
                 }
@@ -350,7 +350,7 @@ constructor(
             AppAnalyticsEvents.ProfileSwitch(
                 sourceScreen = SourceScreens.PROFILE,
                 isSuccess = isSuccess,
-                errorMessage = errorMessage
+                errorMessage = errorMessage,
             )
         )
     }
@@ -364,7 +364,7 @@ constructor(
             AppAnalyticsEvents.VideoDetailView(
                 contentTitle = contentTitle,
                 contentType = contentType,
-                sourceScreen = SourceScreens.PROFILE
+                sourceScreen = SourceScreens.PROFILE,
             )
         )
     }
@@ -373,7 +373,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
-                contentType = contentType
+                contentType = contentType,
             )
         )
     }

@@ -64,9 +64,7 @@ fun SubscriptionPlansListScreen() {
     val activityResultRegistry = LocalActivityResultRegistryOwner.current!!.activityResultRegistry
     val toast = LocalToast.current
 
-    LaunchedEffect(Unit) {
-        viewModel.onLaunch()
-    }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
     SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
         when (event) {
@@ -76,9 +74,7 @@ fun SubscriptionPlansListScreen() {
 
             Event.NavigateToSubscriptionProfile -> {
                 navigation.navigate(Screen.SubscriptionProfile.route) {
-                    popUpTo(Screen.SubscriptionRoute.route) {
-                        inclusive = true
-                    }
+                    popUpTo(Screen.SubscriptionRoute.route) { inclusive = true }
                 }
             }
 
@@ -98,7 +94,7 @@ fun SubscriptionPlansListScreen() {
                     "",
                     context,
                     activityResultRegistry,
-                    viewModel.getSelectedPlan()?.voucher
+                    viewModel.getSelectedPlan()?.voucher,
                 )
             }
         },
@@ -108,11 +104,10 @@ fun SubscriptionPlansListScreen() {
                 toast.showToast(
                     KidzyToastModel(
                         textRes = R.string.subscription_do_not_use_myket_market,
-                        state = KidzyToastState.Error
+                        state = KidzyToastState.Error,
                     )
                 )
-            else
-                viewModel.checkVoucher()
+            else viewModel.checkVoucher()
         },
         onPaymentUrl = { url ->
             val plan = viewModel.getSelectedPlan()!!
@@ -121,8 +116,9 @@ fun SubscriptionPlansListScreen() {
                     Screen.SubscriptionQrCodeDialog.withArg(
                         url = url,
                         productName = plan.name,
-                        price = if (plan.discountPrice == 0) plan.formatBalanceBeforeDiscount()
-                        else plan.formatBalanceAfterDiscount()
+                        price =
+                            if (plan.discountPrice == 0) plan.formatBalanceBeforeDiscount()
+                            else plan.formatBalanceAfterDiscount(),
                     )
                 )
                 viewModel.clearPaymentUrl()
@@ -130,11 +126,11 @@ fun SubscriptionPlansListScreen() {
                 toast.showToast(
                     KidzyToastModel(
                         textRes = R.string.subscription_plan_activated,
-                        state = KidzyToastState.Default
+                        state = KidzyToastState.Default,
                     )
                 )
             }
-        }
+        },
     )
 }
 
@@ -144,94 +140,71 @@ fun SubscriptionShopScreenContent(
     onItemClick: (SubscriptionModel) -> Unit,
     onValueChange: (String) -> Unit,
     onAddVoucherClick: () -> Unit,
-    onPaymentUrl: @Composable (String) -> Unit
+    onPaymentUrl: @Composable (String) -> Unit,
 ) {
     MainBackground {
-
         state.subscriptionPlansState.onDataComposable {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-
                 HeaderSubscriptionShop()
 
-                Spacer(
-                    modifier = Modifier.height(25.dp)
-                )
+                Spacer(modifier = Modifier.height(25.dp))
 
                 SubscriptionList(
-                    subscriptionPlans = if (!state.voucherIsSet)
-                        state.subscriptionPlans
-                    else
-                        state.subscriptionPlansAfterVoucher,
-                    onItemClick = onItemClick
+                    subscriptionPlans =
+                        if (!state.voucherIsSet) state.subscriptionPlans
+                        else state.subscriptionPlansAfterVoucher,
+                    onItemClick = onItemClick,
                 )
 
-                Spacer(
-                    modifier = Modifier.height(25.dp)
-                )
+                Spacer(modifier = Modifier.height(25.dp))
 
                 AddVoucher(
                     value = state.voucher,
                     onValueChange = onValueChange,
-                    onAddVoucherClick = onAddVoucherClick
+                    onAddVoucherClick = onAddVoucherClick,
                 )
 
-                Spacer(
-                    modifier = Modifier.height(16.dp)
-                )
+                Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = stringResource(R.string.subscription_free_account_option_text),
-                    style = AppTextStyles.textWhite
+                    style = AppTextStyles.textWhite,
                 )
 
-                Spacer(
-                    modifier = Modifier.padding(bottom = 22.dp)
-                )
+                Spacer(modifier = Modifier.padding(bottom = 22.dp))
             }
         }
 
-        state.paymentUrl?.let { url ->
-            onPaymentUrl(url)
-        }
+        state.paymentUrl?.let { url -> onPaymentUrl(url) }
 
         (state.activeSubscriptionState.isLoading ||
                 state.activeSubscriptionRequestState.isLoading ||
                 state.checkVoucherState.isLoading ||
                 state.validatePaymentState.isLoading ||
-                state.lastActiveSubscriptionState.isLoading).Loading()
+                state.lastActiveSubscriptionState.isLoading)
+            .Loading()
     }
 }
 
 @Composable
 fun SubscriptionList(
     subscriptionPlans: ImmutableList<SubscriptionModel>,
-    onItemClick: (plan: SubscriptionModel) -> Unit
+    onItemClick: (plan: SubscriptionModel) -> Unit,
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.subscription_product_list_unlimited_time_title_text),
-            style = AppTextStyles.textWhiteLarge
+            style = AppTextStyles.textWhiteLarge,
         )
 
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center
-        ) {
+        LazyRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             items(subscriptionPlans.size) {
-                SubscriptionListItem(subscriptionPlans[it]) { plane ->
-                    onItemClick(plane)
-                }
+                SubscriptionListItem(subscriptionPlans[it]) { plane -> onItemClick(plane) }
             }
         }
-
     }
 }
 
@@ -240,55 +213,46 @@ fun SubscriptionListItem(data: SubscriptionModel, onItemClick: (plan: Subscripti
 
     var isFocused by remember { mutableStateOf(false) }
 
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
-        label = "scaleAnim"
-    )
+    val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
 
     Column(
-        modifier = Modifier
-            .padding(horizontal = 10.dp)
-            .padding(top = 20.dp)
-            .width(180.dp)
-            .onFocusChanged { isFocused = it.isFocused }
-            .graphicsLayer(
-                scaleX = scale,
-                scaleY = scale
-            )
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
-                onItemClick(data)
-            }
-            .clip(RoundedCornerShape(Dimens.cornerRadiusButton))
-            .background(primaryColorPurple25)
-            .padding(horizontal = 10.dp)
-            .padding(vertical = 15.dp),
+        modifier =
+            Modifier.padding(horizontal = 10.dp)
+                .padding(top = 20.dp)
+                .width(180.dp)
+                .onFocusChanged { isFocused = it.isFocused }
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) {
+                    onItemClick(data)
+                }
+                .clip(RoundedCornerShape(Dimens.cornerRadiusButton))
+                .background(primaryColorPurple25)
+                .padding(horizontal = 10.dp)
+                .padding(vertical = 15.dp),
         verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
-        Text(
-            text = data.name,
-            style = AppTextStyles.textPurpleDarkBold
-        )
+        Text(text = data.name, style = AppTextStyles.textPurpleDarkBold)
 
         Text(
             text = data.formatBalanceBeforeDiscount(),
-            style = AppTextStyles.textPurple.copy(
-                textDecoration = if (data.discountPrice != 0) TextDecoration.LineThrough else TextDecoration.None
-            ),
-            modifier = Modifier.padding(top = 14.dp)
+            style =
+                AppTextStyles.textPurple.copy(
+                    textDecoration =
+                        if (data.discountPrice != 0) TextDecoration.LineThrough
+                        else TextDecoration.None
+                ),
+            modifier = Modifier.padding(top = 14.dp),
         )
 
         if (data.discountPrice != 0)
             Text(
                 text = data.formatBalanceAfterDiscount(),
                 style = AppTextStyles.textPurple,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 8.dp),
             )
-
     }
-
 }

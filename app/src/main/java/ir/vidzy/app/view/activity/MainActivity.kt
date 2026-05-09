@@ -25,7 +25,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
 import ir.vidzy.app.model.PromotionUiModel
-import ir.vidzy.app.model.UpdateInfoUiModel
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.DeveloperToolsNotifier
 import ir.vidzy.app.util.deeplink.handleDeepLink
@@ -157,7 +157,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.checkForSubscriptionAndAppUpdate(this)
+        viewModel.checkForSubscriptionAndRemoteConfig(this)
     }
 
     override fun onStart() {
@@ -393,7 +393,7 @@ class MainActivity : BaseActivity() {
     }
 
     /** dialogs */
-    private fun showUpdateAppDialog(updateModel: UpdateInfoUiModel) {
+    private fun showUpdateAppDialog(updateModel: RemoteConfigInfoUiModel) {
         DialogManager.showUpdateAppDialog(
             this,
             updateModel.title,

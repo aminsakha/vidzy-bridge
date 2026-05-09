@@ -82,9 +82,7 @@ class ProfileFragment : BaseFragment() {
             // init recycler view
             initFavoriteList()
 
-            moreOptionButton.setVidzyClickListener {
-                showMoreOptionsDialog()
-            }
+            moreOptionButton.setVidzyClickListener { showMoreOptionsDialog() }
 
             withoutSubscriptionLayout.btnBuySubscription.setVidzyClickListener {
                 showSubscriptionActivity()
@@ -307,7 +305,7 @@ class ProfileFragment : BaseFragment() {
             val videoUiModel = video.toPresentation()
             viewModel.sendVideoDetailViewEvent(
                 videoUiModel.title,
-                videoUiModel.type.name.lowercase()
+                videoUiModel.type.name.lowercase(),
             )
             SingleVideoActivity.showVideo(context = it, video = videoUiModel)
         }

@@ -2,7 +2,7 @@ package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Banner
-import ir.vidzy.domain.model.UpdateInfo
+import ir.vidzy.domain.model.RemoteConfigInfo
 import java.util.Date
 
 interface IGeneralRepository {
@@ -41,8 +41,8 @@ interface IGeneralRepository {
 
     suspend fun isUserAllowedToRate(marketType: String): Result<Boolean>
 
-    /** update */
-    suspend fun checkForUpdate(currentVersionCode: Int, flavor: String): Result<UpdateInfo>
+    /** remote config (includes update config) */
+    suspend fun getRemoteConfig(currentVersionCode: Int, flavor: String): Result<RemoteConfigInfo>
 
     fun resetCheckUpdateFlag()
 
