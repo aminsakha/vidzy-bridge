@@ -29,6 +29,4 @@ include(
     ":app",
     ":slider",
     ":PagingRecyclerView",
-    ":storyProgress",
-    ":audiowaveform",
 )

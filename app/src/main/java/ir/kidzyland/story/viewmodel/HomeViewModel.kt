@@ -1,7 +1,6 @@
 package ir.kidzyland.story.viewmodel
 
 import android.content.Context
-import androidx.core.net.toUri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -14,31 +13,19 @@ import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.IsUserLoggedInUseCase
 import ir.kidzyland.domain.usecases.base_info.GetRemoteConfigUseCase
 import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.profile.IsMusicMuteUseCase
-import ir.kidzyland.domain.usecases.profile.LogOutUseCase
-import ir.kidzyland.domain.usecases.profile.SetMusicMuteUseCasa
-import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
-import ir.kidzyland.domain.usecases.profile.UpdateUserProfileUseCase
+import ir.kidzyland.domain.usecases.profile.*
 import ir.kidzyland.domain.usecases.story.GetAllStoryCategoriesUseCase
 import ir.kidzyland.domain.usecases.story.GetBannersUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
-import ir.kidzyland.story.model.BannerUiModel
-import ir.kidzyland.story.model.CategoryUiModel
-import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.NightModeUiModel
-import ir.kidzyland.story.model.RemoteConfigUiModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
-import ir.kidzyland.story.model.toPresentation
 import ir.kidzyland.story.util.MusicManager
-import javax.inject.Inject
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -298,21 +285,4 @@ constructor(
         sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
     }
 
-    fun makeTagTreeModelFromUri(uri: String): CategoryUiModel? {
-        val parts = uri.split("?")
-        val categoryId = parts[0].toUri().lastPathSegment?.toLongOrNull()
-
-        if (parts.size > 1) {
-            val queryParams = parts[1].split("&")
-
-            val title = queryParams[0].split("=").getOrNull(1)
-            val imageHash = queryParams[1].split("=").getOrNull(1)
-            return CategoryUiModel(
-                id = categoryId ?: 0,
-                categoryTitle = title,
-                imageHash = imageHash,
-            )
-        }
-        return null
-    }
 }

@@ -84,8 +84,6 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":slider"))
     implementation(project(":PagingRecyclerView"))
-    implementation(project(":storyProgress"))
-    implementation(project(":audiowaveform"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
@@ -161,6 +159,10 @@ dependencies {
 
     // audio waveform
     //    implementation(libs.audio.waveform)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }
 
 android.applicationVariants.all {
