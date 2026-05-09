@@ -23,10 +23,10 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.general.*
 import ir.vidzy.domain.usecase.profile.*
 import ir.vidzy.domain.usecase.subscription.*
-import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -36,7 +36,6 @@ constructor(
     private val isUserLogInUseCase: IsUserLogInUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-    private val setMusicStateUseCase: SetMusicStateUseCase,
     private val readMusicStateUseCase: ReadMusicStateUseCase,
     private val checkPromotionUseCase: CheckPromotionUseCase,
     private val getZypodSubscriptionDialogSkippedUseCase: GetZypodSubscriptionDialogSkippedUseCase,
@@ -296,21 +295,8 @@ constructor(
         MusicManager.getInstance().stopMusic()
     }
 
-    /** toggle music mute-unMute */
-    fun toggleMainIntro() {
-        if (isMute.value == false) {
-            muteBackgroundMusic()
-            isMute.value = true
-            setMusicStateUseCase(true)
-        } else {
-            unMuteBackgroundMusic()
-            isMute.value = false
-            setMusicStateUseCase(false)
-        }
-    }
-
     /** Firebase send events methods */
-    fun snedNavigationItemClick(navItemName: NavigationItem) {
+    fun sendNavigationItemClick(navItemName: NavigationItem) {
         sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName = navItemName))
     }
 
