@@ -44,7 +44,7 @@ class ApplicationPlugin : Plugin<Project> {
                     debug {
                         signingConfig = signingConfigs.findByName("debug")
 
-                        versionNameSuffix = ".debug.${AppVersion.VERSION_DEBUG}"
+                        versionNameSuffix = ".${AppVersion.VERSION_DEBUG}.debug"
                         applicationIdSuffix = ".debug"
 
                         isDebuggable = true
@@ -52,6 +52,7 @@ class ApplicationPlugin : Plugin<Project> {
 
                     release {
                         signingConfig = signingConfigs.findByName("release")
+                        versionNameSuffix = ".release"
                         isMinifyEnabled = true
                         proguardFiles(
                             getDefaultProguardFile("proguard-android-optimize.txt"),

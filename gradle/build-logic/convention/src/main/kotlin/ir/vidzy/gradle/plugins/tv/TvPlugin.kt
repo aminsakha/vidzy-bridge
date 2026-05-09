@@ -44,7 +44,7 @@ class TvPlugin : Plugin<Project> {
                     debug {
                         signingConfig = signingConfigs.findByName("debug")
 
-                        versionNameSuffix = ".debug.${TvVersion.VERSION_DEBUG}"
+                        versionNameSuffix = ".${TvVersion.VERSION_DEBUG}.debug"
                         applicationIdSuffix = ".debug"
 
                         isDebuggable = true
