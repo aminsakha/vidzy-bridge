@@ -1,38 +1,18 @@
+import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    id("ir.vidzy.gradle.android.tv")
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
 
-@Suppress("UNCHECKED_CAST")
-val buildVersions = rootProject.extra["build_versions"] as Map<String, Int>
-val compileSdkValue = buildVersions.getValue("compile_sdk")
-val minSdkValue = buildVersions.getValue("min_sdk")
-val targetSdkValue = buildVersions.getValue("target_sdk")
-
-// app versioning
-val versionMajor = 2
-val versionMinor = 0
-val versionPatch = 0
-val versionDebug = 2
-
-val baseVersionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
-val baseVersionName = "Vidzy_${versionMajor}.${versionMinor}.${versionPatch}.tv"
-
 android {
     namespace = "ir.vidzy.app.tv"
-    compileSdk = compileSdkValue
 
     defaultConfig {
         applicationId = "ir.vidzy.app.tv"
-        minSdk = minSdkValue
-        targetSdk = targetSdkValue
-        versionCode = baseVersionCode
-        versionName = baseVersionName
 
         buildConfigField(
             "String",
@@ -48,8 +28,6 @@ android {
 
     buildTypes {
         debug {
-            versionNameSuffix = ".debug.${versionDebug}"
-            applicationIdSuffix = ".debug"
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
             // sandbox
             /*            buildConfigField(
@@ -88,7 +66,6 @@ android {
                 project.property("FILE_BASE_URL") as String,
             )
 
-            isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -103,11 +80,6 @@ android {
             dimension = "version"
             buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app.tv\"")
         }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
     kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
     buildFeatures {
@@ -224,6 +196,14 @@ android.applicationVariants.all {
         val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
         val versionName = versionName
         val versionCode = versionCode
+        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
+    }
+}
+
+// Custom APK naming
+android.applicationVariants.all {
+    outputs.all {
+        val outputImpl = this as BaseVariantOutputImpl
         outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
     }
 }

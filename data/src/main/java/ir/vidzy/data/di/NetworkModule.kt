@@ -14,13 +14,13 @@ import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.model.response.adapter.NetworkResponseAdapterFactory
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.data.util.*
+import java.util.concurrent.TimeUnit
+import javax.inject.Qualifier
+import javax.inject.Singleton
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
-import javax.inject.Qualifier
-import javax.inject.Singleton
 
 // Define custom qualifiers
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class CommonOkHttp

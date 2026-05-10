@@ -8,5 +8,5 @@ data class RemoteConfigInfo(
     val link: String,
     val newFeatures: MutableList<String>,
     val podBoxLink: String?,
-    val needForceLogout: Boolean = false
+    val needForceLogout: Boolean = false,
 )

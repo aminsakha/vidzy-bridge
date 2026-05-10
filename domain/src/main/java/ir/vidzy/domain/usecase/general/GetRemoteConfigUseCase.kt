@@ -6,9 +6,11 @@ import ir.vidzy.domain.repository.IGeneralRepository
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import javax.inject.Inject
 
-class GetRemoteConfigUseCase @Inject constructor(
+class GetRemoteConfigUseCase
+@Inject
+constructor(
     private val generalRepository: IGeneralRepository,
-    private val logoutUseCase: LogoutUseCase
+    private val logoutUseCase: LogoutUseCase,
 ) {
 
     suspend operator fun invoke(currentVersionCode: Int, flavor: String): Result<RemoteConfigInfo> {
@@ -17,7 +19,7 @@ class GetRemoteConfigUseCase @Inject constructor(
 
     private suspend fun checkForceLogout(
         currentVersionCode: Int,
-        flavor: String
+        flavor: String,
     ): Result<RemoteConfigInfo> {
         when (val result = generalRepository.getRemoteConfig(currentVersionCode, flavor)) {
             is Result.Success -> {
@@ -29,6 +31,4 @@ class GetRemoteConfigUseCase @Inject constructor(
             is Result.Error -> return Result.Error(result.error)
         }
     }
-
-
 }

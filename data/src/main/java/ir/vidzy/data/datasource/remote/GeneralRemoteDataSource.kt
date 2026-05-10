@@ -14,59 +14,56 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GeneralRemoteDataSource @Inject constructor(
+class GeneralRemoteDataSource
+@Inject
+constructor(
     private val generalApiService: GeneralApiService,
-    private val remoteConfigApiService: RemoteConfigApiService
+    private val remoteConfigApiService: RemoteConfigApiService,
 ) : BaseDataSource() {
 
     suspend fun getBanners(): Result<List<BannerItemDto>> =
-        generalApiService.getBanners()
+        generalApiService
+            .getBanners()
             .mapEntitiesOrError(
                 getList = { response ->
                     response.result ?: response.singleResult?.let { listOf(it) }
                 },
-                mapItem = { it }
+                mapItem = { it },
             )
 
     suspend fun getAboutUsText(): Result<String> =
-        generalApiService.getAboutUs()
-            .mapLastOrError(
-                getList = { it.result },
-                mapOne = { it.description.toString() }
-            )
+        generalApiService
+            .getAboutUs()
+            .mapLastOrError(getList = { it.result }, mapOne = { it.description.toString() })
 
     suspend fun getPrivacyText(): Result<String> =
-        generalApiService.getPrivacyPolicy()
-            .mapLastOrError(
-                getList = { it.result },
-                mapOne = { it.description.toString() }
-            )
+        generalApiService
+            .getPrivacyPolicy()
+            .mapLastOrError(getList = { it.result }, mapOne = { it.description.toString() })
 
-    /**
-     * Send Crash data to the server
-     */
+    /** Send Crash data to the server */
     suspend fun reportCrash(
         title: String,
         stacktrace: String,
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit> =
-        generalApiService.reportCrash(
-            CrashReportBody(
-                title = title,
-                body = stacktrace,
-                appVersion = appVersion,
-                androidVersion = androidVersion,
-                deviceModel = deviceModel,
-                deviceBrand = deviceBrand
+        generalApiService
+            .reportCrash(
+                CrashReportBody(
+                    title = title,
+                    body = stacktrace,
+                    appVersion = appVersion,
+                    androidVersion = androidVersion,
+                    deviceModel = deviceModel,
+                    deviceBrand = deviceBrand,
+                )
             )
-        ).mapSuccessOrError()
+            .mapSuccessOrError()
 
-    /**
-     * get user ip
-     */
+    /** get user ip */
     suspend fun getUserPublicIpAddress(): Result<String> {
 
         try {
@@ -77,7 +74,6 @@ class GeneralRemoteDataSource @Inject constructor(
             Logger.d("getUserPublicIpAddress", "Exception  is  ${e.message}")
             return Result.Error(Error.NotFound)
         }
-
     }
 
     suspend fun isUsingIranianIp(): Result<Boolean> {
@@ -85,7 +81,9 @@ class GeneralRemoteDataSource @Inject constructor(
             val ip = generalApiService.getPublicIpAddress()
             Logger.d("getUserPublicIpAddress", "user ip is  $ip")
             val countryCode =
-                generalApiService.isUsingIranianIp(baseUrl = "https://api.ipbase.com/v1/json/$ip").country_code
+                generalApiService
+                    .isUsingIranianIp(baseUrl = "https://api.ipbase.com/v1/json/$ip")
+                    .country_code
             Logger.d("getUserPublicIpAddress", "countryCode is  $countryCode")
             return Result.Success(countryCode == "IR")
         } catch (e: Exception) {
@@ -96,18 +94,17 @@ class GeneralRemoteDataSource @Inject constructor(
 
     /** rate */
     suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> =
-        generalApiService.isUserAllowedToRate(marketType)
-            .mapEntityOrError(
-                getOne = { it.singleResult ?: false },
-                mapOne = { it }
-            )
+        generalApiService
+            .isUserAllowedToRate(marketType)
+            .mapEntityOrError(getOne = { it.singleResult ?: false }, mapOne = { it })
 
     /** Fetch remote config data from server. */
     suspend fun getRemoteConfig(flavor: String): Result<RemoteConfigDto> {
-        return remoteConfigApiService.getRemoteConfig(flavor)
+        return remoteConfigApiService
+            .getRemoteConfig(flavor)
             .mapEntityOrError(
                 getOne = { it.singleResult ?: it.result?.firstOrNull() },
-                mapOne = { it }
+                mapOne = { it },
             )
     }
 }

@@ -27,14 +27,14 @@ interface IGeneralRepository {
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit>
 
     suspend fun isUsingIranianIp(): Result<Boolean>
 
     fun getSupportNumber(): String
 
-    /** rate **/
+    /** rate * */
     fun setRememberMeDate(newDate: Date)
 
     fun setDontShowDate(newDate: Date)

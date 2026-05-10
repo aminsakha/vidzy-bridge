@@ -9,8 +9,6 @@ interface RemoteConfigApiService {
 
     @GET("api/content/remote-config")
     suspend fun getRemoteConfig(
-        @Query("marketType")
-        marketType: String
+        @Query("marketType") marketType: String
     ): GenericResponse<RemoteConfigDto>
-
 }

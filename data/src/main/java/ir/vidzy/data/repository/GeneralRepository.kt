@@ -109,20 +109,21 @@ constructor(
             val appSettings = it.appSettings
             generalLocalDataSource.setAppInfo(
                 supportNumber = it.sharedSetting?.supportNumber ?: "",
-                allowedWatchTimeFilm = (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString(),
-                allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber()
+                allowedWatchTimeFilm =
+                    (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString(),
+                allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber(),
             )
             // send watch time interval
             if ((it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0) > 0)
                 generalLocalDataSource.setMinWatchTimeForBackend(
-                    (it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0).toLong()
+                    (it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0)
+                        .toLong()
                 )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false
             if (
                 (appSettings?.forceLogoutFlag == true) &&
-                    (appSettings.forceLogoutId ?: 0L) !=
-                        generalLocalDataSource.getForceLogoutId()
+                    (appSettings.forceLogoutId ?: 0L) != generalLocalDataSource.getForceLogoutId()
             ) {
                 generalLocalDataSource.setForceLogoutId(appSettings.forceLogoutId ?: 0L)
                 needForceLogout = true
@@ -143,7 +144,8 @@ constructor(
                 )
             updateInfo = info
 
-            it.sharedSetting?.defaultQuality
+            it.sharedSetting
+                ?.defaultQuality
                 ?.takeIf { quality -> quality.isNotBlank() }
                 ?.let { quality -> generalLocalDataSource.setDefaultVideoQuality(quality) }
 
