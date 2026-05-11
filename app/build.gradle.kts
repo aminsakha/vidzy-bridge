@@ -134,6 +134,7 @@ extensions.configure<BaseAppModuleExtension>("android") {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
+    implementation(project(":downloader"))
     implementation(project(":core:ui"))
     implementation(project(":blurDialog"))
     implementation(project(":vidzyProgress"))

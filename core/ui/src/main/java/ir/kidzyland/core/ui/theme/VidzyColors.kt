@@ -31,7 +31,7 @@ data class VidzyColors(
     val borderDivider: Color,
 )
 
-internal val LightVidzyColors =
+val LightVidzyColors =
     VidzyColors(
         brandPrimary = Color(0xFF6126C1),
         brandSecondary = Color(0xFFE6C518),

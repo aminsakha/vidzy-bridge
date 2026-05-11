@@ -11,4 +11,10 @@ data class Video(
     val videoHash: String?,
     val ageRange: Int?,
     val duration: Int?,
+    var downloadLink: String? = null,
+    val downloadState: DownloadState? = null,
+    var downloadedBytes: Long? = 0,
+    val size: Long? = 0,
+    var downloadId: Int? = 0,
+    var percentDownloaded: Float = 0f,
 )

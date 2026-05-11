@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.media3.common.C
-import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
@@ -16,7 +15,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentDownloadVideoBinding
 import ir.vidzy.app.model.DownloadStateUiModel
 import ir.vidzy.app.model.VideoUiModel
-import ir.vidzy.app.util.downloader.DownloadMetadata
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
@@ -91,16 +89,15 @@ class DownloadVideoFragment : BaseFragment() {
                 }
         }
 
-        viewModel.downloadingVideo.observe(viewLifecycleOwner) { download ->
-            handleDownloadingVideo(download)
+        viewModel.downloadingVideo.observe(viewLifecycleOwner) { video ->
+            handleDownloadingVideo(video)
         }
     }
 
-    private fun handleDownloadingVideo(download: Download) {
+    private fun handleDownloadingVideo(download: VideoUiModel) {
         var position: Int? = null
         val downloadAdapter = binding.downloadsList.adapter as DownloadVideoAdapter
-        val metadata = DownloadMetadata.fromRequestData(download.request.data) ?: return
-        val entityId = metadata.entityId
+        val entityId = download.entityId
         for (i in 0 until downloadAdapter.getVideos().size) {
             if (downloadAdapter.getVideos()[i].entityId == entityId) {
                 position = i
@@ -108,7 +105,7 @@ class DownloadVideoFragment : BaseFragment() {
         }
 
         position?.let {
-            val percent = download.getPercentDownloaded()
+            val percent = download.percentDownloaded
             if (percent != C.PERCENTAGE_UNSET.toFloat()) {
                 updateRecyclerAdapter(it, percent.toInt())
             }

@@ -480,8 +480,8 @@ public class CalendarTool {
 
     /**
      * JDNToIranian:
-     * Converts the current value of 'JDN' Julian Day Number to a date in the
-     * Iranian calendar. The caller should make sure that the current value of
+     * Converts the current values of 'JDN' Julian Day Number to a date in the
+     * Iranian calendar. The caller should make sure that the current values of
      * 'JDN' is set correctly. This method first converts the JDN to Gregorian
      * calendar and then to Iranian calendar.
      */

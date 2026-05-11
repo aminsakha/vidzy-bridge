@@ -12,7 +12,12 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
+import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.toPromotionModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.SingleLiveEvent
 import ir.vidzy.app.util.extension.vpnIsConnected
@@ -20,13 +25,24 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.usecase.authentication.LogoutUseCase
-import ir.vidzy.domain.usecase.general.*
-import ir.vidzy.domain.usecase.profile.*
-import ir.vidzy.domain.usecase.subscription.*
-import kotlinx.coroutines.*
+import ir.vidzy.domain.usecase.general.CheckPromotionUseCase
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
+import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
+import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
+import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUseCase
+import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
+import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
+import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import javax.inject.Inject
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class MainViewModel
@@ -86,7 +102,7 @@ constructor(
     }
 
     init {
-        // set initial value
+        // set initial values
         updateProfile()
         isMute.value = true
         vpnIsConnected.value = false

@@ -43,3 +43,5 @@ include(":vidzyDotsIndicator")
 include(":tv")
 
 include(":core:ui")
+
+include(":downloader")

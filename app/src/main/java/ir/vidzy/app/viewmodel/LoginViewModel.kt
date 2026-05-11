@@ -11,16 +11,26 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.*
-import ir.vidzy.app.util.downloader.DownloadController
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.extension.onlyContainNumber
+import ir.vidzy.app.util.extension.toErrorEvent
+import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
-import ir.vidzy.domain.usecase.authentication.*
-import ir.vidzy.domain.usecase.general.*
+import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
+import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
+import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
+import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
+import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -38,7 +48,7 @@ constructor(
     private val getAboutUsUseCase: GetAboutUsUseCase,
     private val getPrivacyUseCase: GetPrivacyUseCase,
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-    private val downloadController: DownloadController,
+    private val downloadsListUseCase: IDownloadsListUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -367,7 +377,7 @@ constructor(
 
     private fun handleLoginErrorForDownloadDialog(error: Error) {
         viewModelScope.launch {
-            downloadController.downloads.collect { downloads ->
+            downloadsListUseCase().collect { downloads ->
                 if (downloads.isEmpty()) {
                     errorEvent.value = error.toEvent()
                     return@collect

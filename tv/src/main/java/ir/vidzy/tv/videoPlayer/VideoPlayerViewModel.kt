@@ -192,7 +192,7 @@ constructor(
             result = {
                 setState { copy(getNextVideoState = it) }
                 it.onData { data ->
-                    //                    needRegisterPremiumService.value =
+                    //                    needRegisterPremiumService.values =
                     // result.data.videoHash.isNullOrEmpty()
                     setState { copy(video = data.toPresentation()) }
                 }
