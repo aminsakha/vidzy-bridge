@@ -39,8 +39,10 @@ data class ParandeColors(
     val successContainer: Color,
     val onSuccessContainer: Color,
     val yellow: Color,
+    val tertiary: Color,
     val borderDefault: Color,
     val borderDivider: Color,
+    val borderButton: Color,
 )
 
 internal val LightParandeColors =
@@ -81,6 +83,8 @@ internal val LightParandeColors =
         yellow = Color(0xFFFFE056),
         borderDefault = Color(0xFF366DFF),
         borderDivider = Color(0xFFFFFFFF),
+        tertiary = Color(0xffCBD9FF),
+        borderButton = Color(0xffFFFFFF),
     )
 
 internal val DarkParandeColors =
