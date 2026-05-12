@@ -183,6 +183,7 @@ constructor(
         viewModelScope.launch {
             if (currentState.isDownloadStarting) return@launch
             setState { copy(isDownloadStarting = true, downloadLoading = true) }
+            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.single_download_is_started)))
             try {
                 val handshakeSuccess = startDownloadUseCase(videoModel.toDomain())
                 if (!handshakeSuccess) {
