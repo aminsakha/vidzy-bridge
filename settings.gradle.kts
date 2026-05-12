@@ -32,10 +32,6 @@ include(":logger")
 
 include(":blurDialog")
 
-include(":fetch2core")
-
-include(":fetch2")
-
 include(":vidzyProgress")
 
 include(":vidzyDotsIndicator")

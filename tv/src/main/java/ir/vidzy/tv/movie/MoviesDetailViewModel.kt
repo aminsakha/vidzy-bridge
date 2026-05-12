@@ -6,16 +6,12 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
-import ir.tonyodev.fetch2.Download
-import ir.tonyodev.fetch2.Fetch
-import ir.tonyodev.fetch2.FetchListener
-import ir.tonyodev.fetch2core.DownloadBlock
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
+import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
@@ -26,7 +22,6 @@ import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
-import ir.vidzy.tv.coreUi.download.DownloadForegroundService
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.ActivityInfoModel
@@ -60,10 +55,8 @@ constructor(
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val fetch: Fetch,
-) :
-    BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
-    FetchListener {
+    private val downloadsListUseCase: IDownloadsListUseCase,
+) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()) {
 
     data class State(
         val video: VideoModel? = null,
@@ -182,9 +175,11 @@ constructor(
     }
 
     private fun checkVideoDownloaded(entityId: Long) {
-        fetch.getDownloads { downloads ->
-            val isVideoDownloaded = downloads.any { it.toVideoItemModel().videoId == entityId }
-            setState { copy(isVideoDownloaded = isVideoDownloaded) }
+        viewModelScope.launch {
+            downloadsListUseCase().collect { downloads ->
+                val isVideoDownloaded = downloads.any { it.toVideoItemModel().videoId == entityId }
+                setState { copy(isVideoDownloaded = isVideoDownloaded) }
+            }
         }
     }
 
@@ -458,103 +453,5 @@ constructor(
                 )
             else -> setState { copy(isServerError = true) }
         }
-    }
-
-    /** download listeners */
-    override fun onAdded(download: Download) {
-        Logger.d("single_download", "onAdded")
-    }
-
-    override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d("single_download", "onQueued")
-    }
-
-    override fun onWaitingNetwork(download: Download) {
-        Logger.d("single_download", "onWaitingNetwork")
-    }
-
-    override fun onCompleted(download: Download) {
-        Logger.d("single_download", "onCompleted")
-        checkVideoDownloaded(currentState.video!!.entityId)
-        if (isTheSame(currentState.video, download))
-            setState { copy(videoDownloadState = VideoDownloadState.Completed) }
-    }
-
-    override fun onError(
-        download: Download,
-        error: ir.tonyodev.fetch2.Error,
-        throwable: Throwable?,
-    ) {
-        Logger.d("single_download", "onError")
-        if (isTheSame(currentState.video, download))
-            setState { copy(videoDownloadState = VideoDownloadState.Paused) }
-    }
-
-    override fun onDownloadBlockUpdated(
-        download: Download,
-        downloadBlock: DownloadBlock,
-        totalBlocks: Int,
-    ) {
-        Logger.d("single_download", "onDownloadBlockUpdated")
-    }
-
-    override fun onStarted(
-        download: Download,
-        downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int,
-    ) {
-        Logger.d("single_download", "onStarted")
-        if (isTheSame(currentState.video, download)) {
-            setState {
-                copy(
-                    videoDownloadState = VideoDownloadState.IsDownloading,
-                    video = currentState.video?.copy(downloadId = download.id),
-                )
-            }
-        }
-    }
-
-    override fun onProgress(
-        download: Download,
-        etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long,
-    ) {
-        Logger.d("single_download", "onProgress")
-        if (isTheSame(currentState.video, download)) {
-            setState {
-                copy(
-                    videoDownloadState = VideoDownloadState.IsDownloading,
-                    video = currentState.video?.copy(downloadId = download.id),
-                )
-            }
-        }
-    }
-
-    override fun onPaused(download: Download) {
-        Logger.d("single_download", "onPaused")
-        if (isTheSame(currentState.video, download))
-            setState { copy(videoDownloadState = VideoDownloadState.Paused) }
-    }
-
-    override fun onResumed(download: Download) {
-        Logger.d("single_download", "onResumed")
-    }
-
-    override fun onCancelled(download: Download) {
-        Logger.d("single_download", "onCancelled")
-    }
-
-    override fun onRemoved(download: Download) {
-        Logger.d("single_download", "onRemoved")
-    }
-
-    override fun onDeleted(download: Download) {
-        Logger.d("single_download", "onDeleted")
-    }
-
-    private fun isTheSame(videoModel: VideoModel?, download: Download): Boolean {
-        if (videoModel == null) return false
-        val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
-        return videoModel.entityId == entityId
     }
 }

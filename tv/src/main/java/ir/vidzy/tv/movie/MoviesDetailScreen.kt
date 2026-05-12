@@ -39,7 +39,6 @@ import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.download.DownloadForegroundService
 import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyRow
@@ -63,24 +62,23 @@ fun MoviesDetailScreen(filmId: Long) {
     val toast = LocalToast.current
     val context = LocalContext.current
 
-    val requestNotificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            viewModel.showDownloadDialog()
-            return@rememberLauncherForActivityResult
+    val requestNotificationPermissionLauncher =
+        rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
+            isGranted ->
+            if (isGranted) {
+                viewModel.showDownloadDialog()
+                return@rememberLauncherForActivityResult
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val intent =
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                context.startActivity(intent)
+            }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            context.startActivity(intent)
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        viewModel.setVideoId(filmId)
-    }
+    LaunchedEffect(Unit) { viewModel.setVideoId(filmId) }
 
     SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
         when (event) {
@@ -95,10 +93,6 @@ fun MoviesDetailScreen(filmId: Long) {
 
     LaunchedEffect(state.isPermitToDownload) {
         if (!state.isPermitToDownload) return@LaunchedEffect
-        val videoModel = state.video ?: return@LaunchedEffect
-        DownloadForegroundService.startDownloadVideo(
-            context = context.applicationContext, video = videoModel
-        )
         viewModel.clearIsPermitToDownload()
     }
 
@@ -106,28 +100,24 @@ fun MoviesDetailScreen(filmId: Long) {
         state = state,
         onBackPress = { navigation.popBackStack() },
         onVideoPlay = {
-            state.video?.let {
-                navigation.navigate(
-                    Screen.VideoPlayer.withArg(
-                        it.entityId
-                    )
-                )
-            }
+            state.video?.let { navigation.navigate(Screen.VideoPlayer.withArg(it.entityId)) }
         },
         onFavoriteClick = viewModel::switchFavStatus,
         onItemClick = viewModel::setVideoId,
         onDismiss = viewModel::onLaunch,
         onRetry = viewModel::onLaunch,
         onDownloadClick = {
-            //check android 13+ notification
+            // check android 13+ notification
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(
+                if (
+                    ContextCompat.checkSelfPermission(
                         context,
-                        Manifest.permission.POST_NOTIFICATIONS
-                    ) !=
-                    PackageManager.PERMISSION_GRANTED
+                        Manifest.permission.POST_NOTIFICATIONS,
+                    ) != PackageManager.PERMISSION_GRANTED
                 ) {
-                    requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    requestNotificationPermissionLauncher.launch(
+                        Manifest.permission.POST_NOTIFICATIONS
+                    )
                     return@MoviesDetailScreenContent
                 } else {
                     viewModel.showDownloadDialog()
@@ -135,7 +125,7 @@ fun MoviesDetailScreen(filmId: Long) {
             }
         },
         onConfirmDownload = viewModel::handleClickOnDownloadButton,
-        onDeniedDownload = viewModel::hidesDownloadDialog
+        onDeniedDownload = viewModel::hidesDownloadDialog,
     )
 }
 
@@ -150,16 +140,13 @@ fun MoviesDetailScreenContent(
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
     onConfirmDownload: () -> Unit,
-    onDeniedDownload: () -> Unit
+    onDeniedDownload: () -> Unit,
 ) {
     MainBackground {
-
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             HeaderBanner(
                 banner = state.video?.image,
                 isBackPressVisible = true,
@@ -167,7 +154,7 @@ fun MoviesDetailScreenContent(
                 isShowPreviewFilmVisible = false,
                 onBackPress = onBackPress,
                 onWhiteButtonClicked = {},
-                onPurpleButtonClicked = onVideoPlay
+                onPurpleButtonClicked = onVideoPlay,
             )
 
             if (!state.isNoData)
@@ -177,29 +164,26 @@ fun MoviesDetailScreenContent(
                     state.isVideoDownloaded,
                     onFavoriteClick = onFavoriteClick,
                     onItemClick = onItemClick,
-                    onDownloadClick = onDownloadClick
+                    onDownloadClick = onDownloadClick,
                 )
 
             state.isNoData.EmptyState()
-
         }
 
         (state.favoriteState.isLoading ||
                 state.registerVideoState.isLoading ||
-                state.videoState.isLoading).Loading()
+                state.videoState.isLoading)
+            .Loading()
 
         state.isActivityInfoIsLoading.Loading()
 
         state.isInternetError.NoInternetDialog(
             onDismiss = onDismiss,
             onDenied = onRetry,
-            onConfirm = onDismiss
+            onConfirm = onDismiss,
         )
 
-        state.isServerError.ServerErrorDialog(
-            onRetry = onRetry,
-            onDismiss = onDismiss
-        )
+        state.isServerError.ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
 
         ConfirmationDialog(
             showDialog = state.showDownloadDialog,
@@ -210,9 +194,8 @@ fun MoviesDetailScreenContent(
             buttonDeniedText = R.string.button_cancel_text,
             onConfirm = onConfirmDownload,
             onDenied = onDeniedDownload,
-            onDismiss = onDeniedDownload
+            onDismiss = onDeniedDownload,
         )
-
     }
 }
 
@@ -224,34 +207,31 @@ fun DetailSuggestedFilm(
     isVideoDownloaded: Boolean,
     onFavoriteClick: () -> Unit,
     onDownloadClick: () -> Unit,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
 
     val pagingData = relativeVideos.collectAsLazyPagingItems()
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(vertical = 14.dp)
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = AbsoluteAlignment.Right,
-        verticalArrangement = Arrangement.Top
+        verticalArrangement = Arrangement.Top,
     ) {
-
         detail?.let {
             FilmDetail(
                 detail = it,
                 modifier = Modifier.padding(start = 50.dp, end = 54.dp),
                 isDownloadButtonVisible = !isVideoDownloaded,
                 onDownloadClick = onDownloadClick,
-                onFavoriteClick = onFavoriteClick
+                onFavoriteClick = onFavoriteClick,
             )
         }
 
         Text(
             text = stringResource(R.string.movie_detail_suggested_film_text),
             style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 50.dp)
+            modifier = Modifier.padding(top = 18.dp, start = 50.dp),
         )
 
         pagingData.PagingTvLazyRow(
@@ -261,20 +241,12 @@ fun DetailSuggestedFilm(
                     index = index,
                     dataSize = dataSize,
                     onFocusedItem = {},
-                    onItemClick = onItemClick
+                    onItemClick = onItemClick,
                 )
             },
-            itemShimmer = {
-                VideoItemLoadingShimmer()
-            },
-            errorItem = {
-                LoadMoreItemError {
-                    pagingData.retry()
-                }
-            },
-            fullPageError = { error ->
-                error.HandlePagingScreenError(pagingData)
-            }
+            itemShimmer = { VideoItemLoadingShimmer() },
+            errorItem = { LoadMoreItemError { pagingData.retry() } },
+            fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
         )
     }
 }
