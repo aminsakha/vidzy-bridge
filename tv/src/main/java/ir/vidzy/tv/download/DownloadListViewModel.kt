@@ -2,32 +2,47 @@ package ir.vidzy.tv.download
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.tonyodev.fetch2.Fetch
+import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
+import ir.vidzy.domain.usecase.download.IDownloadUpdatesUseCase
+import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
+import ir.vidzy.domain.usecase.download.IPauseDownloadUseCase
+import ir.vidzy.domain.usecase.download.IRemoveDownloadUseCase
+import ir.vidzy.domain.usecase.download.IResumeDownloadUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class DownloadListViewModel @Inject constructor(
-    private val fetch: Fetch
+class DownloadListViewModel
+@Inject
+constructor(
+    private val downloadsListUseCase: IDownloadsListUseCase,
+    private val removeDownloadUseCase: IRemoveDownloadUseCase,
+    private val pauseDownloadUseCase: IPauseDownloadUseCase,
+    private val resumeDownloadUseCase: IResumeDownloadUseCase,
+    private val downloadUpdatesUseCase: IDownloadUpdatesUseCase,
 ) : BaseViewModel<DownloadListViewModel.State, DownloadListViewModel.Event>(State()) {
 
     data class State(
         val downloadList: ImmutableList<VideoItemModel> = persistentListOf(),
-        val loading: Boolean = false
+        val downloadingVideo: VideoItemModel? = null,
+        val loading: Boolean = false,
     )
 
     sealed interface Event {
         data class Toast(val message: KidzyToastModel) : Event
+
         data class NavigateToSerialDetailScreen(val id: Long) : Event
+
         data class NavigateToMoviesDetailScreen(val id: Long) : Event
+
         data class NavigateToSeasonDetailScreen(val id: Long) : Event
     }
 
@@ -46,15 +61,36 @@ class DownloadListViewModel @Inject constructor(
     fun getAllDownloadsVideos() {
         viewModelScope.launch {
             setState { copy(loading = true) }
-            fetch.getDownloads { downloads ->
+            downloadsListUseCase().collect { downloads ->
+                setState { copy(loading = false) }
                 setState {
                     copy(
-                        downloadList = downloads.map { item -> item.toVideoItemModel() }
-                            .toImmutableList()
+                        downloadList =
+                            downloads.map { item -> item.toVideoItemModel() }.toImmutableList()
                     )
                 }
+                downloads
+                    .firstOrNull { it.downloadState == DownloadState.IS_DOWNLOADING }
+                    ?.let { setState { copy(downloadingVideo = it.toVideoItemModel()) } }
             }
-            setState { copy(loading = false) }
         }
+
+        viewModelScope.launch {
+            downloadUpdatesUseCase().collect { download ->
+                setState { copy(downloadingVideo = download.toVideoItemModel()) }
+            }
+        }
+    }
+
+    fun removeDownloadVideo(entityId: Long) {
+        removeDownloadUseCase(entityId)
+    }
+
+    fun pauseDownload(entityId: Long) {
+        pauseDownloadUseCase(entityId)
+    }
+
+    fun resumeDownload(entityId: Long) {
+        resumeDownloadUseCase(entityId)
     }
 }

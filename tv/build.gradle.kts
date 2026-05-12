@@ -30,28 +30,30 @@ android {
         debug {
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
             // sandbox
-            /*            buildConfigField(
+            buildConfigField(
                 "String",
                 "IMAGE_BASE_URL",
-                project.property("DEBUG_IMAGE_BASE_URL") as String
+                project.property("DEBUG_IMAGE_BASE_URL") as String,
             )
             buildConfigField(
                 "String",
                 "VIDEO_BASE_URL",
-                project.property("DEBUG_FILE_BASE_URL") as String
-            )*/
+                project.property("DEBUG_FILE_BASE_URL") as String,
+            )
 
             // production
-            buildConfigField(
-                "String",
-                "IMAGE_BASE_URL",
-                project.property("IMAGE_BASE_URL") as String,
-            )
-            buildConfigField(
-                "String",
-                "VIDEO_BASE_URL",
-                project.property("FILE_BASE_URL") as String,
-            )
+            /*
+                        buildConfigField(
+                            "String",
+                            "IMAGE_BASE_URL",
+                            project.property("IMAGE_BASE_URL") as String,
+                        )
+                        buildConfigField(
+                            "String",
+                            "VIDEO_BASE_URL",
+                            project.property("FILE_BASE_URL") as String,
+                        )
+            */
         }
 
         release {
@@ -92,8 +94,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":core:ui"))
+    implementation(project(":downloader"))
     implementation(project(":logger"))
-    implementation(project(":fetch2"))
 
     implementation(libs.core.ktx)
     implementation(libs.app.compat)

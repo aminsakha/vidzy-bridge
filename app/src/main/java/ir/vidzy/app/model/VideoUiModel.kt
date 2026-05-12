@@ -1,10 +1,6 @@
 package ir.vidzy.app.model
 
-import android.net.Uri
 import android.os.Parcelable
-import androidx.media3.exoplayer.offline.Download
-import androidx.media3.exoplayer.offline.DownloadProgress
-import androidx.media3.exoplayer.offline.DownloadRequest
 import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
@@ -104,28 +100,6 @@ internal fun DownloadStateUiModel.toDomain(): DownloadState =
         DownloadStateUiModel.IS_PAUSED -> DownloadState.IS_PAUSED
         DownloadStateUiModel.HAS_ERROR -> DownloadState.HAS_ERROR
     }
-
-fun VideoUiModel.toDownload(): Download {
-
-    val request =
-        DownloadRequest.Builder(entityId.toString(), Uri.parse(downloadLink))
-            .setMimeType("video/mp4")
-            .setData(title.toByteArray())
-            .build()
-
-    val now = System.currentTimeMillis()
-
-    return Download(
-        request,
-        Download.STATE_QUEUED,
-        now,
-        now,
-        size ?: 0,
-        downloadedBytes?.toInt() ?: 0,
-        0,
-        DownloadProgress(),
-    )
-}
 
 fun HomeUiModel.toVideoModel(): VideoUiModel {
     return VideoUiModel(

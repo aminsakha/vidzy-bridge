@@ -1,13 +1,11 @@
 package ir.vidzy.tv.coreUi.model
 
 import android.os.Parcelable
+import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import kotlinx.parcelize.Parcelize
 
-/**
- * Could be a season's episode or a film
- */
-
+/** Could be a season's episode or a film */
 @Parcelize
 data class VideoModel(
     val entityId: Long,
@@ -21,7 +19,12 @@ data class VideoModel(
     val duration: Int?,
     var offlineUrl: String?,
     val description: String?,
-    var downloadId: Int? = 0
+    var downloadLink: String?,
+    val downloadState: DownloadStateUiModel?,
+    var downloadedBytes: Long? = 0,
+    val size: Long? = 0,
+    var downloadId: Int? = 0,
+    var percentDownloaded: Float = 0f,
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
@@ -37,13 +40,22 @@ data class VideoModel(
     fun isEpisodeOrSeason() = type == ProductType.Season || type == ProductType.Episode
 
     fun getVideoName(): String = title.substringBefore("فصل").replace("-", " ")
-
-//    fun getVideoDetail(): String = title.keepSubstringAfterDelimiter("فصل").replace("-", " ")
-//
-//    fun getVideoEpisode(): String = title.keepSubstringAfterDelimiter("قسمت").replace("-", " ")
-
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)
 
-class VideoErrorModel(val errorMessage: String, val errorCode: Int)
+internal fun DownloadState.toPresentation(): DownloadStateUiModel =
+    when (this) {
+        DownloadState.DOWNLOAD_COMPLETED -> DownloadStateUiModel.DOWNLOAD_COMPLETED
+        DownloadState.IS_DOWNLOADING -> DownloadStateUiModel.IS_DOWNLOADING
+        DownloadState.IS_PAUSED -> DownloadStateUiModel.IS_PAUSED
+        DownloadState.HAS_ERROR -> DownloadStateUiModel.HAS_ERROR
+    }
+
+internal fun DownloadStateUiModel.toDomain(): DownloadState =
+    when (this) {
+        DownloadStateUiModel.DOWNLOAD_COMPLETED -> DownloadState.DOWNLOAD_COMPLETED
+        DownloadStateUiModel.IS_DOWNLOADING -> DownloadState.IS_DOWNLOADING
+        DownloadStateUiModel.IS_PAUSED -> DownloadState.IS_PAUSED
+        DownloadStateUiModel.HAS_ERROR -> DownloadState.HAS_ERROR
+    }

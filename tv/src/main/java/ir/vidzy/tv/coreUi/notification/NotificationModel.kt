@@ -1,4 +1,4 @@
-package ir.vidzy.tv.coreUi.download
+package ir.vidzy.tv.coreUi.notification
 
 import android.graphics.Bitmap
 
@@ -10,10 +10,10 @@ class NotificationModel(
     val message: String,
     val link: String?,
     val image: Bitmap?,
-    val messageId: Long
-) {
-}
+    val messageId: Long,
+) {}
 
 enum class NotificationType {
-    ALERT, LINK
+    ALERT,
+    LINK,
 }

@@ -34,6 +34,8 @@
     <string name="download_needed_subscription">دانلود ویدیو نیاز به خرید اشتراک دارد</string>
     <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="activity_single_already_download">این ویدیو رو قبلا دانلود کردی!</string>
+    <string name="single_activity_is_downloading_description">این ویدیو در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
+    <string name="single_activity_is_paused_description">این ویدیو در حال دانلوده \n  میخوای دانلود رو متوقف کنی؟</string>
 
 
     <!--Daily Notification-->
