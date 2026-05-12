@@ -1,8 +1,8 @@
+import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    id("ir.kidzyland.gradle.android.application")
     alias(libs.plugins.kotlin.kapt)
-    alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.compose.compiler)
@@ -14,24 +14,11 @@ fun String.asStringLiteral(): String = "\"${trim('"')}\""
 
 android {
     namespace = "ir.kidzyland.story"
-    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "ir.kidzyland.story"
-        minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = rootProject.extra["version_code"] as Int
-        versionName = rootProject.extra["version_name"] as String
-
-        setProperty("archivesBaseName", versionName)
 
         buildConfigField("String", "ADTRACE_KEY", adtraceKey.asStringLiteral())
-
-        vectorDrawables { useSupportLibrary = true }
-
-        renderscriptTargetApi = libs.versions.targetSdk.get().toInt()
-        renderscriptSupportModeEnabled = true
-        multiDexEnabled = true
     }
 
     signingConfigs {
@@ -46,22 +33,14 @@ android {
     }
 
     buildTypes {
-        getByName("debug") {
-            versionNameSuffix = ".${rootProject.extra["version_debug"] as Int}.debug"
-            applicationIdSuffix = ".debug"
+        debug {
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
-
-            isMinifyEnabled = false
-            isDebuggable = true
         }
-        getByName("release") {
-            isMinifyEnabled = true
-
+        release {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -94,15 +73,6 @@ android {
         dataBinding = true
         buildConfig = true
         compose = true
-    }
-
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlin { jvmToolchain(17) }
@@ -203,3 +173,12 @@ android.applicationVariants.all {
         outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
     }
 }
+
+// Custom APK naming
+android.applicationVariants.all {
+    outputs.all {
+        val outputImpl = this as BaseVariantOutputImpl
+        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
+    }
+}
+
