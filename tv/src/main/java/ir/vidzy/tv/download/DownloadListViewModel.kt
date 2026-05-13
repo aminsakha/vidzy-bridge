@@ -9,15 +9,15 @@ import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
 import ir.vidzy.domain.usecase.download.IPauseDownloadUseCase
 import ir.vidzy.domain.usecase.download.IRemoveDownloadUseCase
 import ir.vidzy.domain.usecase.download.IResumeDownloadUseCase
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
-import javax.inject.Inject
+import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
+import ir.vidzy.tv.download.component.model.toDownloadVideoItemModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class DownloadListViewModel
@@ -31,8 +31,8 @@ constructor(
 ) : BaseViewModel<DownloadListViewModel.State, DownloadListViewModel.Event>(State()) {
 
     data class State(
-        val downloadList: ImmutableList<VideoItemModel> = persistentListOf(),
-        val downloadingVideo: VideoItemModel? = null,
+        val downloadList: ImmutableList<DownloadVideoItemModel> = persistentListOf(),
+        val downloadingVideo: DownloadVideoItemModel? = null,
         val loading: Boolean = false,
     )
 
@@ -66,18 +66,19 @@ constructor(
                 setState {
                     copy(
                         downloadList =
-                            downloads.map { item -> item.toVideoItemModel() }.toImmutableList()
+                            downloads.map { item -> item.toDownloadVideoItemModel() }
+                                .toImmutableList()
                     )
                 }
                 downloads
                     .firstOrNull { it.downloadState == DownloadState.IS_DOWNLOADING }
-                    ?.let { setState { copy(downloadingVideo = it.toVideoItemModel()) } }
+                    ?.let { setState { copy(downloadingVideo = it.toDownloadVideoItemModel()) } }
             }
         }
 
         viewModelScope.launch {
             downloadUpdatesUseCase().collect { download ->
-                setState { copy(downloadingVideo = download.toVideoItemModel()) }
+                setState { copy(downloadingVideo = download.toDownloadVideoItemModel()) }
             }
         }
     }

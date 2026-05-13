@@ -2,8 +2,7 @@ package ir.vidzy.tv.download
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,13 +12,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.VideoItemList
 import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.download.component.DownloadVideoItem
 
 @Composable
 fun DownloadListScreen() {
@@ -50,7 +49,11 @@ fun DownloadListScreen() {
 
     DownloadListScreenContent(
         state = state,
-        onItemClick = vm::navigateToSingleScreen
+        onItemClick = vm::navigateToSingleScreen,
+        onRemove = vm::removeDownloadVideo,
+        onPause = vm::pauseDownload,
+        onResume = vm::resumeDownload,
+        onRetry = vm::resumeDownload
     )
 
 }
@@ -58,26 +61,28 @@ fun DownloadListScreen() {
 @Composable
 fun DownloadListScreenContent(
     state: DownloadListViewModel.State,
-    onItemClick: (Long, ProductType) -> Unit
+    onItemClick: (Long, ProductType) -> Unit,
+    onRemove: (Long) -> Unit,
+    onPause: (Long) -> Unit,
+    onResume: (Long) -> Unit,
+    onRetry: (Long) -> Unit,
 ) {
     val downloadList = state.downloadList
 
     MainBackground {
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(200.dp),
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 24.dp)
+                .padding(24.dp)
         ) {
             items(downloadList.size) { index ->
-                VideoItemList(
+                DownloadVideoItem(
                     data = downloadList[index],
-                    index = index,
-                    dataSize = downloadList.size,
-                    onFocusedItem = {},
-                    onItemClick = { id, type, _ ->
-                        onItemClick(id, type)
-                    }
+                    onRemove = onRemove,
+                    onPause = onPause,
+                    onResume = onResume,
+                    onRetry = onRetry,
+                    onItemClick = onItemClick
                 )
             }
         }
