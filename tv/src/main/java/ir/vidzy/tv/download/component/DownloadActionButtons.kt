@@ -1,15 +1,21 @@
 package ir.vidzy.tv.download.component
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import ir.vidzy.app.tv.R
@@ -24,6 +30,19 @@ fun DownloadActionButtons(
     onRetry: () -> Unit
 ) {
 
+    var isFocused by remember { mutableStateOf(false) }
+    var isDeleteFocused by remember { mutableStateOf(false) }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isFocused) 1.2f else 1f,
+        label = "scaleAnim"
+    )
+
+    val deleteScale by animateFloatAsState(
+        targetValue = if (isDeleteFocused) 1.2f else 1f,
+        label = "scaleAnim"
+    )
+
     Row(
         modifier = Modifier.width(80.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -34,8 +53,17 @@ fun DownloadActionButtons(
             painter = painterResource(R.drawable.ic_delete_download),
             contentDescription = null,
             modifier = Modifier
-                .clip(RoundedCornerShape(12.dp))
-                .clickable { onRemove() }
+                .onFocusChanged {
+                    isDeleteFocused = it.isFocused
+                }
+                .graphicsLayer(
+                    scaleX = deleteScale,
+                    scaleY = deleteScale
+                )
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { onRemove() }
         )
 
         if (state == DownloadStateUiModel.IS_DOWNLOADING)
@@ -43,8 +71,17 @@ fun DownloadActionButtons(
                 painter = painterResource(R.drawable.ic_pause),
                 contentDescription = null,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { onPause() }
+                    .onFocusChanged {
+                        isFocused = it.isFocused
+                    }
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onPause() }
             )
 
         if (state == DownloadStateUiModel.IS_PAUSED)
@@ -52,8 +89,17 @@ fun DownloadActionButtons(
                 painter = painterResource(R.drawable.ic_resume_download),
                 contentDescription = null,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { onResume() }
+                    .onFocusChanged {
+                        isFocused = it.isFocused
+                    }
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onResume() }
             )
 
         if (state == DownloadStateUiModel.HAS_ERROR)
@@ -61,8 +107,17 @@ fun DownloadActionButtons(
                 painter = painterResource(R.drawable.ic_retry_download),
                 contentDescription = null,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { onRetry() }
+                    .onFocusChanged {
+                        isFocused = it.isFocused
+                    }
+                    .graphicsLayer(
+                        scaleX = scale,
+                        scaleY = scale
+                    )
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onRetry() }
             )
 
     }

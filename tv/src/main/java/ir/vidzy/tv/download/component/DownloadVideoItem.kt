@@ -1,8 +1,11 @@
 package ir.vidzy.tv.download.component
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,9 +16,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -36,6 +46,17 @@ fun DownloadVideoItem(
     onRetry: (Long) -> Unit,
     onItemClick: (Long, ProductType) -> Unit
 ) {
+    var isFocused by remember { mutableStateOf(false) }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isFocused) 1.1f else 1f,
+        label = "scaleAnim"
+    )
+
+    val startPadding by animateDpAsState(
+        targetValue = if (isFocused) 2.dp else 0.dp,
+        label = "paddingAnim"
+    )
 
     Row(
         modifier = modifier
@@ -54,10 +75,22 @@ fun DownloadVideoItem(
             model = data.image.createImageUrl(),
             contentDescription = null,
             modifier = Modifier
-                .width(94.dp)
-                .height(68.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { onItemClick(data.videoId, data.type ?: ProductType.Film) },
+                .padding(start = startPadding)
+                .width(124.dp)
+                .height(88.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .onFocusChanged {
+                    isFocused = it.isFocused
+                }
+                .graphicsLayer(
+                    scaleX = scale,
+                    scaleY = scale
+                )
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null
+                ) { onItemClick(data.videoId, data.type ?: ProductType.Film) },
+            contentScale = ContentScale.Crop,
         )
 
         Spacer(modifier.width(12.dp))
