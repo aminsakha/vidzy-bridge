@@ -95,6 +95,7 @@ fun SideNavigationDrawer(
     val currentBackStackEntry by navigation.currentBackStackEntryAsState()
     val route = currentBackStackEntry?.destination?.route
     val isSplashScreen = route == null || route == Screen.Splash.route
+    val isVideoPlayerScreen = route?.startsWith(Screen.VideoPlayer.BASE_ROUTE) == true
 
     val items = listOf(
         NavItem(R.drawable.ic_home, R.string.nav_bar_home_label),
@@ -108,7 +109,7 @@ fun SideNavigationDrawer(
 
     NavigationDrawer(
         drawerState = drawerState, drawerContent = {
-            if (!isSplashScreen) Box(
+            if (!isSplashScreen && !isVideoPlayerScreen) Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .background(primaryColorPurple500)

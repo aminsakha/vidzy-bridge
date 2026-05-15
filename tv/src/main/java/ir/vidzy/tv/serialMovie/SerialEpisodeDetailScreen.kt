@@ -93,8 +93,18 @@ fun SerialEpisodeDetailScreen(id: Long) {
         onBackPress = { navigation.popBackStack() },
         onPlayVideo = {
             state.detail?.let {
-                if (it.entityId != id) navigation.navigate(Screen.VideoPlayer.withArg(it.entityId))
-                else navigation.navigate(Screen.VideoPlayer.withArg(state.videosList[0].videoId))
+                if (it.entityId != id) navigation.navigate(
+                    Screen.VideoPlayer.withArg(
+                        it.entityId,
+                        false
+                    )
+                )
+                else navigation.navigate(
+                    Screen.VideoPlayer.withArg(
+                        state.videosList[0].videoId,
+                        false
+                    )
+                )
             }
         },
         onItemClick = viewModel::setSelectedEpisodeId,
@@ -234,7 +244,10 @@ fun SerialEpisodeDetailList(
 
     Column(
         modifier =
-            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
+            Modifier
+                .fillMaxSize()
+                .padding(vertical = 14.dp)
+                .verticalScroll(rememberScrollState()),
         horizontalAlignment = AbsoluteAlignment.Right,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -252,7 +265,9 @@ fun SerialEpisodeDetailList(
             modifier = Modifier.padding(top = 18.dp, start = 50.dp),
         )
 
-        LazyRow(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 4.dp)) {
+        LazyRow(Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp, top = 4.dp)) {
             items(episodeList.size) {
                 VideoDetailItemList(
                     data = episodeList[it],

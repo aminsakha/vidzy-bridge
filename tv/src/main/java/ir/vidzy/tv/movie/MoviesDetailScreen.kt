@@ -98,7 +98,7 @@ fun MoviesDetailScreen(filmId: Long) {
         state = state,
         onBackPress = { navigation.popBackStack() },
         onVideoPlay = {
-            state.video?.let { navigation.navigate(Screen.VideoPlayer.withArg(it.entityId)) }
+            state.video?.let { navigation.navigate(Screen.VideoPlayer.withArg(it.entityId, false)) }
         },
         onFavoriteClick = viewModel::switchFavStatus,
         onItemClick = viewModel::setVideoId,
@@ -240,7 +240,10 @@ fun DetailSuggestedFilm(
 
     Column(
         modifier =
-            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
+            Modifier
+                .fillMaxSize()
+                .padding(vertical = 14.dp)
+                .verticalScroll(rememberScrollState()),
         horizontalAlignment = AbsoluteAlignment.Right,
         verticalArrangement = Arrangement.Top,
     ) {

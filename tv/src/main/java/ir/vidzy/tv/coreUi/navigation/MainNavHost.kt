@@ -120,10 +120,19 @@ fun MainNavHost() {
             arguments = listOf(
                 navArgument(Screen.VIDEO_PLAYER_ARG) {
                     type = NavType.LongType
-                })
+                },
+                navArgument(Screen.VIDEO_IS_DOWNLOADED_ARG) {
+                    type = NavType.BoolType
+                },
+                navArgument(Screen.VIDEO_MODEL_ARG) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = ""
+                }
+            )
         ) {
-            Screen.VideoPlayer.GetArgs(it) { id ->
-                VideoPlayerScreen(id)
+            Screen.VideoPlayer.GetArgs(it) { id, isDownloaded, video ->
+                VideoPlayerScreen(id, isDownloaded, video)
             }
         }
 

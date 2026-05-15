@@ -2,7 +2,6 @@ package ir.vidzy.tv.download
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.download.IDownloadUpdatesUseCase
 import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
 import ir.vidzy.domain.usecase.download.IPauseDownloadUseCase
@@ -36,24 +35,16 @@ constructor(
 
     sealed interface Event {
         data class Toast(val message: KidzyToastModel) : Event
-
-        data class NavigateToSerialDetailScreen(val id: Long) : Event
-
-        data class NavigateToMoviesDetailScreen(val id: Long) : Event
-
-        data class NavigateToSeasonDetailScreen(val id: Long) : Event
+        data class NavigateOfflineVideoScreen(val id: Long, val video: DownloadVideoItemModel) :
+            Event
     }
 
     fun onLaunched() {
         getAllDownloadsVideos()
     }
 
-    fun navigateToSingleScreen(id: Long, type: ProductType) {
-        when (type) {
-            ProductType.Serial -> sendEvent(Event.NavigateToSerialDetailScreen(id))
-            ProductType.Season -> sendEvent(Event.NavigateToSeasonDetailScreen(id))
-            else -> sendEvent(Event.NavigateToMoviesDetailScreen(id))
-        }
+    fun navigateToSingleScreen(id: Long, video: DownloadVideoItemModel) {
+        sendEvent(Event.NavigateOfflineVideoScreen(id, video))
     }
 
     fun getAllDownloadsVideos() {

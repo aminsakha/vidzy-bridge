@@ -3,6 +3,8 @@ package ir.vidzy.tv.coreUi.navigation
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavBackStackEntry
+import com.google.gson.Gson
+import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 
 sealed class Screen(val route: String) {
 
@@ -13,6 +15,8 @@ sealed class Screen(val route: String) {
         const val MOVIES_DETAIL_ARG = "MOVIES_DETAIL_ARG"
         const val CHARACTER_MOVIES_LIST_ARG = "CHARACTER_MOVIES_LIST_ARG"
         const val VIDEO_PLAYER_ARG = "VIDEO_PLAYER_ARG"
+        const val VIDEO_IS_DOWNLOADED_ARG = "VIDEO_IS_DOWNLOADED_ARG"
+        const val VIDEO_MODEL_ARG = "VIDEO_MODEL_ARG"
 
         const val SUBSCRIPTION_URL_ARG = "SUBSCRIPTION_URL_ARG"
         const val SUBSCRIPTION_PRODUCT_NAME_ARG = "SUBSCRIPTION_PRODUCT_NAME_ARG"
@@ -99,14 +103,35 @@ sealed class Screen(val route: String) {
     }
 
     //Video player
-    data object VideoPlayer : Screen("video_player/{$VIDEO_PLAYER_ARG}") {
-        fun withArg(id: Long) =
-            route.replace("{$VIDEO_PLAYER_ARG}", id.toString())
+    data object VideoPlayer :
+        Screen("video_player/{$VIDEO_PLAYER_ARG}/{$VIDEO_IS_DOWNLOADED_ARG}/{$VIDEO_MODEL_ARG}") {
+        const val BASE_ROUTE = "video_player"
+        fun withArg(
+            id: Long,
+            isDownloaded: Boolean,
+            video: DownloadVideoItemModel? = null
+        ): String {
+            val videoJson = video?.let {
+                Uri.encode(Gson().toJson(it))
+            } ?: ""
+            return route
+                .replace("{$VIDEO_PLAYER_ARG}", id.toString())
+                .replace("{$VIDEO_IS_DOWNLOADED_ARG}", isDownloaded.toString())
+                .replace("{$VIDEO_MODEL_ARG}", videoJson)
+        }
 
         @Composable
-        fun GetArgs(navBackStackEntry: NavBackStackEntry, args: @Composable (Long) -> Unit) {
+        fun GetArgs(
+            navBackStackEntry: NavBackStackEntry,
+            args: @Composable (Long, Boolean, DownloadVideoItemModel?) -> Unit
+        ) {
             val id = navBackStackEntry.arguments?.getLong(VIDEO_PLAYER_ARG) ?: return
-            args(id)
+            val isDownloaded =
+                navBackStackEntry.arguments?.getBoolean(VIDEO_IS_DOWNLOADED_ARG) ?: false
+            val json = navBackStackEntry.arguments?.getString(VIDEO_MODEL_ARG)
+            val video = if (json.isNullOrEmpty()) null
+            else Gson().fromJson(Uri.decode(json), DownloadVideoItemModel::class.java)
+            args(id, isDownloaded, video)
         }
     }
 

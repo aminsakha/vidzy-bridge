@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.vidzy.domain.model.ProductType
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.ext.Loading
@@ -20,6 +19,7 @@ import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 import ir.vidzy.tv.download.component.DownloadVideoItem
+import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 
 @Composable
 fun DownloadListScreen() {
@@ -37,14 +37,8 @@ fun DownloadListScreen() {
             is DownloadListViewModel.Event.Toast ->
                 toast.showToast(event.message)
 
-            is DownloadListViewModel.Event.NavigateToMoviesDetailScreen ->
-                navigation.navigate(Screen.MoviesDetail.withArg(event.id))
-
-            is DownloadListViewModel.Event.NavigateToSerialDetailScreen ->
-                navigation.navigate(Screen.SerialDetail.withArg(event.id))
-
-            is DownloadListViewModel.Event.NavigateToSeasonDetailScreen ->
-                navigation.navigate(Screen.SerialEpisodeDetail.withArg(event.id))
+            is DownloadListViewModel.Event.NavigateOfflineVideoScreen ->
+                navigation.navigate(Screen.VideoPlayer.withArg(event.id, true, event.video))
         }
     }
 
@@ -62,7 +56,7 @@ fun DownloadListScreen() {
 @Composable
 fun DownloadListScreenContent(
     state: DownloadListViewModel.State,
-    onItemClick: (Long, ProductType) -> Unit,
+    onItemClick: (Long, DownloadVideoItemModel) -> Unit,
     onRemove: (Long) -> Unit,
     onPause: (Long) -> Unit,
     onResume: (Long) -> Unit,

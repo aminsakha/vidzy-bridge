@@ -44,7 +44,7 @@ fun DownloadVideoItem(
     onPause: (Long) -> Unit,
     onResume: (Long) -> Unit,
     onRetry: (Long) -> Unit,
-    onItemClick: (Long, ProductType) -> Unit
+    onItemClick: (Long, DownloadVideoItemModel) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
@@ -89,7 +89,7 @@ fun DownloadVideoItem(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null
-                ) { onItemClick(data.videoId, data.type ?: ProductType.Film) },
+                ) { onItemClick(data.videoId, data) },
             contentScale = ContentScale.Crop,
         )
 

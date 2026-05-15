@@ -56,12 +56,16 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.cache.CacheDataSource
+import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import ir.vidzy.app.tv.R
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.ext.authHeaders
 import ir.vidzy.tv.coreUi.ext.createImageUrl
@@ -72,15 +76,18 @@ import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
 import ir.vidzy.tv.coreUi.theme.white
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 import ir.vidzy.tv.videoPlayer.VideoPlayerViewModel.Event.NotLoggedIn
 import ir.vidzy.tv.videoPlayer.VideoPlayerViewModel.Event.Toast
+import ir.vidzy.tv.videoPlayer.VideoPlayerViewModel.PlayerType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(UnstableApi::class)
 @Composable
-fun VideoPlayerScreen(videoId: Long?) {
+fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVideoItemModel?) {
     val viewModel = hiltViewModel<VideoPlayerViewModel>()
+    val downloadCache: SimpleCache = viewModel.getDownloadCache()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigation = LocalNavigation.current
     val toast = LocalToast.current
@@ -97,7 +104,10 @@ fun VideoPlayerScreen(videoId: Long?) {
     }
 
     LaunchedEffect(videoId) {
-        videoId?.let { id ->
+        if (isDownloaded) {
+            viewModel.setPlayerType(PlayerType.OFFLINE)
+            video?.let { viewModel.setOfflineVideo(it) }
+        } else videoId?.let { id ->
             viewModel.getVideoData(videoId = id)
         }
     }
@@ -109,7 +119,7 @@ fun VideoPlayerScreen(videoId: Long?) {
         contentAlignment = Alignment.BottomCenter
     ) {
 
-        InitialMediaPlayer(state) { exoPlayer ->
+        InitialMediaPlayer(state, downloadCache) { exoPlayer ->
             viewModel.initExo(exoPlayer)
         }
 
@@ -142,49 +152,99 @@ fun VideoPlayerScreen(videoId: Long?) {
 @OptIn(UnstableApi::class)
 @Composable
 fun InitialMediaPlayer(
-    state: VideoPlayerViewModel.State, onInitMediaPlayer: (ExoPlayer) -> Unit
+    state: VideoPlayerViewModel.State,
+    downloadCache: SimpleCache,
+    onInitMediaPlayer: (ExoPlayer) -> Unit
 ) {
     val context = LocalContext.current
 
-    state.hlsStream?.let { hlsStream ->
+    when (state.playerType) {
 
-        val link = if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
+        //online mode
+        PlayerType.ONLINE -> {
+            state.hlsStream?.let { hlsStream ->
+                val link =
+                    if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
 
-        val exoPlayer = remember {
-            ExoPlayer.Builder(context).build().apply {
-                playWhenReady = true
+                val exoPlayer = remember {
+                    ExoPlayer.Builder(context).build().apply {
+                        playWhenReady = true
+                    }
+                }
+
+                LaunchedEffect(link) {
+                    link ?: return@LaunchedEffect
+                    val headers = hlsStream.authHeaders()
+                    val dataSourceFactory =
+                        DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
+
+                    val mediaItem = MediaItem.fromUri(link.toUri())
+                    val mediaSource = HlsMediaSource.Factory(dataSourceFactory)
+                        .createMediaSource(mediaItem)
+
+                    exoPlayer.setMediaSource(mediaSource)
+                    exoPlayer.prepare()
+                }
+
+                LaunchedEffect(Unit) {
+                    onInitMediaPlayer(exoPlayer)
+                }
+
+                AndroidView(
+                    factory = { ctx ->
+                        PlayerView(ctx).apply {
+                            player = exoPlayer
+                            useController = false
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
 
-        LaunchedEffect(link) {
-            link ?: return@LaunchedEffect
+        //offline mode
+        PlayerType.OFFLINE -> {
+            state.offlineVideo?.let { offlineVideo ->
+                val videoUrl =
+                    RuntimeConfig.env.videoBaseUrl + offlineVideo.videoHash
 
-            val headers = hlsStream.authHeaders()
-            val dataSourceFactory = DefaultHttpDataSource.Factory()
-                .setDefaultRequestProperties(headers)
-
-            val mediaItem = MediaItem.fromUri(link.toUri())
-            val mediaSource = HlsMediaSource.Factory(dataSourceFactory)
-                .createMediaSource(mediaItem)
-
-            exoPlayer.setMediaSource(mediaSource)
-            exoPlayer.prepare()
-        }
-
-        LaunchedEffect(Unit) {
-            onInitMediaPlayer(exoPlayer)
-        }
-
-        AndroidView(
-            factory = { ctx ->
-                PlayerView(ctx).apply {
-                    player = exoPlayer
-                    useController = false
-                    resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                    setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                val exoPlayer = remember {
+                    ExoPlayer.Builder(context).build().apply {
+                        playWhenReady = true
+                    }
                 }
-            }, modifier = Modifier.fillMaxSize()
-        )
+
+                LaunchedEffect(videoUrl) {
+                    val cacheDataSourceFactory = CacheDataSource.Factory()
+                        .setCache(downloadCache)
+                        .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+
+                    val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                        .createMediaSource(MediaItem.fromUri(videoUrl))
+
+                    exoPlayer.setMediaSource(mediaSource)
+                    exoPlayer.prepare()
+                }
+
+                LaunchedEffect(Unit) { onInitMediaPlayer(exoPlayer) }
+
+                AndroidView(
+                    factory = { ctx ->
+                        PlayerView(ctx).apply {
+                            player = exoPlayer
+                            useController = false
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                            clipToOutline = true
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
     }
 }
 
