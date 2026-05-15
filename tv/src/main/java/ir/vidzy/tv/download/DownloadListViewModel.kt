@@ -2,7 +2,6 @@ package ir.vidzy.tv.download
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.usecase.download.IDownloadUpdatesUseCase
 import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
@@ -32,7 +31,6 @@ constructor(
 
     data class State(
         val downloadList: ImmutableList<DownloadVideoItemModel> = persistentListOf(),
-        val downloadingVideo: DownloadVideoItemModel? = null,
         val loading: Boolean = false,
     )
 
@@ -62,23 +60,40 @@ constructor(
         viewModelScope.launch {
             setState { copy(loading = true) }
             downloadsListUseCase().collect { downloads ->
-                setState { copy(loading = false) }
                 setState {
                     copy(
-                        downloadList =
-                            downloads.map { item -> item.toDownloadVideoItemModel() }
-                                .toImmutableList()
+                        loading = false,
+                        downloadList = downloads
+                            .map { it.toDownloadVideoItemModel() }
+                            .toImmutableList()
                     )
                 }
-                downloads
-                    .firstOrNull { it.downloadState == DownloadState.IS_DOWNLOADING }
-                    ?.let { setState { copy(downloadingVideo = it.toDownloadVideoItemModel()) } }
             }
         }
 
         viewModelScope.launch {
             downloadUpdatesUseCase().collect { download ->
-                setState { copy(downloadingVideo = download.toDownloadVideoItemModel()) }
+                val updatedItem = download.toDownloadVideoItemModel()
+                val updatedList =
+                    uiState.value.downloadList.map { item ->
+
+                        if (item.videoId == updatedItem.videoId) {
+                            item.copy(
+                                percentDownloaded = updatedItem.percentDownloaded,
+                                downloadState = updatedItem.downloadState,
+                                downloadedBytes = updatedItem.downloadedBytes,
+                                size = updatedItem.size
+                            )
+                        } else {
+                            item
+                        }
+
+                    }.toImmutableList()
+                setState {
+                    copy(
+                        downloadList = updatedList
+                    )
+                }
             }
         }
     }

@@ -3,6 +3,7 @@ package ir.vidzy.tv.download
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,7 +68,6 @@ fun DownloadListScreenContent(
     onResume: (Long) -> Unit,
     onRetry: (Long) -> Unit,
 ) {
-    val downloadList = state.downloadList
 
     MainBackground {
         LazyColumn(
@@ -75,9 +75,12 @@ fun DownloadListScreenContent(
                 .fillMaxSize()
                 .padding(24.dp)
         ) {
-            items(downloadList.size) { index ->
+            items(
+                items = state.downloadList,
+                key = { it.videoId }
+            ) { item ->
                 DownloadVideoItem(
-                    data = downloadList[index],
+                    data = item,
                     onRemove = onRemove,
                     onPause = onPause,
                     onResume = onResume,
@@ -87,7 +90,7 @@ fun DownloadListScreenContent(
             }
         }
 
-        downloadList.isEmpty().EmptyState()
+        state.downloadList.isEmpty().EmptyState()
         state.loading.Loading()
     }
 
