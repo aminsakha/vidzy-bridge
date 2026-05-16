@@ -1,6 +1,8 @@
-package ir.vidzy.tv.coreUi.di
+package ir.vidzy.downloader.di
 
 import android.content.Context
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
@@ -15,6 +17,7 @@ import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
+@OptIn(UnstableApi::class)
 object SimpleCacheModule {
 
     @Provides
