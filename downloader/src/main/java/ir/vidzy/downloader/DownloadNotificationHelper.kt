@@ -5,7 +5,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import ir.vidzy.downloader.notification.DownloadNotificationManager
 import ir.vidzy.downloader.notification.DownloadNotificationUiModel
-import ir.vidzy.downloader.notification.NotificationType
 import java.util.Collections
 import kotlin.random.Random
 
@@ -28,7 +27,6 @@ class DownloadNotificationHelper(
         val completedNotification =
             notificationManager.buildNotification(
                 DownloadNotificationUiModel(
-                    type = NotificationType.DOWNLOAD,
                     notificationId = notificationId,
                     title = context.getString(R.string.foreground_download_completed_notification),
                     message = title,
@@ -55,7 +53,6 @@ class DownloadNotificationHelper(
         val errorNotification =
             notificationManager.buildNotification(
                 DownloadNotificationUiModel(
-                    NotificationType.DOWNLOAD,
                     notificationId,
                     title = context.getString(R.string.foreground_download_error),
                     message = "",

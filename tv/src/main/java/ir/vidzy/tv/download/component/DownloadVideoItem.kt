@@ -44,52 +44,44 @@ fun DownloadVideoItem(
     onPause: (Long) -> Unit,
     onResume: (Long) -> Unit,
     onRetry: (Long) -> Unit,
-    onItemClick: (Long, DownloadVideoItemModel) -> Unit
+    onItemClick: (Long, DownloadVideoItemModel) -> Unit,
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
-        label = "scaleAnim"
-    )
+    val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
 
-    val startPadding by animateDpAsState(
-        targetValue = if (isFocused) 2.dp else 0.dp,
-        label = "paddingAnim"
-    )
+    val startPadding by
+        animateDpAsState(targetValue = if (isFocused) 2.dp else 0.dp, label = "paddingAnim")
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
-            .padding(horizontal = 4.dp)
-            .clip(RoundedCornerShape(6.dp))
-            .background(white)
-            .border(1.dp, color = primaryColorPurple50)
-            .padding(6.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
+                .padding(horizontal = 4.dp)
+                .clip(RoundedCornerShape(6.dp))
+                .background(white)
+                .border(1.dp, color = primaryColorPurple50)
+                .padding(6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-
         AsyncImage(
             model = data.image.createImageUrl(),
             contentDescription = null,
-            modifier = Modifier
-                .padding(start = startPadding)
-                .width(124.dp)
-                .height(88.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .onFocusChanged {
-                    isFocused = it.isFocused
-                }
-                .graphicsLayer(
-                    scaleX = scale,
-                    scaleY = scale
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) { onItemClick(data.videoId, data) },
+            modifier =
+                Modifier.padding(start = startPadding)
+                    .width(124.dp)
+                    .height(88.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .onFocusChanged { isFocused = it.isFocused }
+                    .graphicsLayer(scaleX = scale, scaleY = scale)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        onItemClick(data.videoId, data)
+                    },
             contentScale = ContentScale.Crop,
         )
 
@@ -100,14 +92,13 @@ fun DownloadVideoItem(
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
-            NameAndPercent(name = data.title, percent = data.percentDownloaded)
+            NameAndPercent(name = data.title, percent = data.percentDownloaded ?: 0f)
 
             Spacer(modifier.height(8.dp))
 
             DownloadProgress(
                 downloadState = data.downloadState ?: DownloadStateUiModel.IS_DOWNLOADING,
-                percentDownloaded = data.percentDownloaded
+                percentDownloaded = data.percentDownloaded ?: 0f,
             )
 
             Spacer(modifier.height(8.dp))
@@ -115,7 +106,7 @@ fun DownloadVideoItem(
             StateAndDownloadedSize(
                 state = data.downloadState ?: DownloadStateUiModel.IS_PAUSED,
                 size = data.downloadedBytes ?: 0,
-                totalsSize = data.size ?: 0
+                totalsSize = data.size ?: 0,
             )
         }
 
@@ -126,7 +117,7 @@ fun DownloadVideoItem(
             onRemove = { onRemove(data.videoId) },
             onPause = { onPause(data.videoId) },
             onResume = { onResume(data.videoId) },
-            onRetry = { onRetry(data.videoId) }
+            onRetry = { onRetry(data.videoId) },
         )
     }
 }
@@ -138,7 +129,7 @@ private fun DownloadVideoItemPreview() {
     Column(
         modifier = Modifier.background(white),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceEvenly
+        verticalArrangement = Arrangement.SpaceEvenly,
     ) {
         DownloadVideoItem(
             data =
@@ -153,13 +144,13 @@ private fun DownloadVideoItemPreview() {
                     downloadState = DownloadStateUiModel.IS_DOWNLOADING,
                     percentDownloaded = 40f,
                     downloadedBytes = 121987972,
-                    size = 123128673
+                    size = 123128673,
                 ),
             onRemove = {},
             onPause = {},
             onResume = {},
             onRetry = {},
-            onItemClick = { _, _ -> }
+            onItemClick = { _, _ -> },
         )
 
         DownloadVideoItem(
@@ -175,13 +166,13 @@ private fun DownloadVideoItemPreview() {
                     downloadState = DownloadStateUiModel.DOWNLOAD_COMPLETED,
                     percentDownloaded = 40f,
                     downloadedBytes = 1212,
-                    size = 123176523
+                    size = 123176523,
                 ),
             onRemove = {},
             onPause = {},
             onResume = {},
             onRetry = {},
-            onItemClick = { _, _ -> }
+            onItemClick = { _, _ -> },
         )
 
         DownloadVideoItem(
@@ -197,13 +188,13 @@ private fun DownloadVideoItemPreview() {
                     downloadState = DownloadStateUiModel.IS_PAUSED,
                     percentDownloaded = 100f,
                     downloadedBytes = 1212,
-                    size = 1987723123
+                    size = 1987723123,
                 ),
             onRemove = {},
             onPause = {},
             onResume = {},
             onRetry = {},
-            onItemClick = { _, _ -> }
+            onItemClick = { _, _ -> },
         )
 
         DownloadVideoItem(
@@ -219,14 +210,13 @@ private fun DownloadVideoItemPreview() {
                     downloadState = DownloadStateUiModel.HAS_ERROR,
                     percentDownloaded = 40f,
                     downloadedBytes = 1212,
-                    size = 123156623
+                    size = 123156623,
                 ),
             onRemove = {},
             onPause = {},
             onResume = {},
             onRetry = {},
-            onItemClick = { _, _ -> }
+            onItemClick = { _, _ -> },
         )
-
     }
 }

@@ -2,9 +2,7 @@ package ir.vidzy.downloader.notification
 
 import android.graphics.Bitmap
 
-class DownloadNotificationUiModel
-constructor(
-    val type: NotificationType,
+class DownloadNotificationUiModel(
     val notificationId: Long,
     val userId: Long? = null,
     val title: String,
@@ -13,9 +11,3 @@ constructor(
     val image: Bitmap?,
     val messageId: Long? = null,
 )
-
-enum class NotificationType {
-    ALERT,
-    LINK,
-    DOWNLOAD,
-}

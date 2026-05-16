@@ -488,7 +488,7 @@ constructor(
                     copy(
                         videoDownloadState =
                             download?.let {
-                                toVideoDownloadState(it.downloadState?.toPresentation())
+                                toVideoDownloadState(it.download?.downloadState?.toPresentation())
                             } ?: VideoDownloadState.NotExist
                     )
                 }

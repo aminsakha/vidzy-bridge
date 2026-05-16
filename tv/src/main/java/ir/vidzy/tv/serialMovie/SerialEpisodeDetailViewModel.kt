@@ -355,7 +355,7 @@ constructor(
         hidesDownloadDialog()
         currentState.video?.let { videoModel ->
             val entityId =
-                if (videoModel.entityId != currentState.seasonId) videoModel.entityId
+                if (currentState.detail?.entityId != currentState.seasonId) videoModel.entityId
                 else currentState.videosList[0].videoId
 
             loadResult(
@@ -390,7 +390,7 @@ constructor(
                     copy(
                         videoDownloadState =
                             download?.let {
-                                toVideoDownloadState(it.downloadState?.toPresentation())
+                                toVideoDownloadState(it.download?.downloadState?.toPresentation())
                             } ?: VideoDownloadState.NotExist
                     )
                 }

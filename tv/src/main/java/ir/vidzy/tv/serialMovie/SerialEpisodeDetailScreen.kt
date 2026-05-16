@@ -38,6 +38,7 @@ import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
+import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.model.FilmDetailModel
 import ir.vidzy.tv.coreUi.navigation.Screen
@@ -93,18 +94,12 @@ fun SerialEpisodeDetailScreen(id: Long) {
         onBackPress = { navigation.popBackStack() },
         onPlayVideo = {
             state.detail?.let {
-                if (it.entityId != id) navigation.navigate(
-                    Screen.VideoPlayer.withArg(
-                        it.entityId,
-                        false
+                if (it.entityId != id)
+                    navigation.navigate(Screen.VideoPlayer.withArg(it.entityId, false))
+                else
+                    navigation.navigate(
+                        Screen.VideoPlayer.withArg(state.videosList[0].videoId, false)
                     )
-                )
-                else navigation.navigate(
-                    Screen.VideoPlayer.withArg(
-                        state.videosList[0].videoId,
-                        false
-                    )
-                )
             }
         },
         onItemClick = viewModel::setSelectedEpisodeId,
@@ -112,6 +107,14 @@ fun SerialEpisodeDetailScreen(id: Long) {
         onDismiss = viewModel::onLaunch,
         onRetry = viewModel::onLaunch,
         onDownloadClick = {
+            state.detail?.let {
+                if (it.entityId == id) {
+                    toast.showToast(
+                        KidzyToastModel(textRes = R.string.single_download_start_condition)
+                    )
+                    return@SerialEpisodeDetailScreenComponent
+                }
+            }
             // check android 13+ notification
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 if (
@@ -244,10 +247,7 @@ fun SerialEpisodeDetailList(
 
     Column(
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(vertical = 14.dp)
-                .verticalScroll(rememberScrollState()),
+            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = AbsoluteAlignment.Right,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -265,9 +265,7 @@ fun SerialEpisodeDetailList(
             modifier = Modifier.padding(top = 18.dp, start = 50.dp),
         )
 
-        LazyRow(Modifier
-            .fillMaxWidth()
-            .padding(bottom = 12.dp, top = 4.dp)) {
+        LazyRow(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 4.dp)) {
             items(episodeList.size) {
                 VideoDetailItemList(
                     data = episodeList[it],

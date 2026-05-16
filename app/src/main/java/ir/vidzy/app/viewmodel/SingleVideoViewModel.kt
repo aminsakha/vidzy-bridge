@@ -379,8 +379,9 @@ constructor(
                 val entityId = getVideoModel()?.entityId ?: return@collect
                 val download = downloads.firstOrNull { it.entityId == entityId }
                 videoDownloadState.value =
-                    download?.let { toVideoDownloadState(it.downloadState?.toPresentation()) }
-                        ?: VideoDownloadState.NotExist
+                    download?.let {
+                        toVideoDownloadState(it.download?.downloadState?.toPresentation())
+                    } ?: VideoDownloadState.NotExist
             }
         }
     }

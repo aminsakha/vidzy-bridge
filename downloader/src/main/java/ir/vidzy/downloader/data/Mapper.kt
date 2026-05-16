@@ -1,6 +1,8 @@
 package ir.vidzy.downloader.data
 
+import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
@@ -8,6 +10,7 @@ import ir.vidzy.domain.model.Video
 import ir.vidzy.downloader.DownloadMetadata
 import ir.vidzy.downloader.getEntityId
 
+@OptIn(UnstableApi::class)
 internal fun Download.toVideo(): Video {
     val metadata = DownloadMetadata.fromRequestData(this.request.data)
     val state =
@@ -48,6 +51,16 @@ internal fun Download.toVideo(): Video {
         ageRange = null,
         duration = null,
         description = null,
+        download = this.toDomain(state, totalSize),
+    )
+}
+
+@OptIn(UnstableApi::class)
+internal fun Download.toDomain(
+    state: DownloadState,
+    totalSize: Long,
+): ir.vidzy.domain.model.Download =
+    ir.vidzy.domain.model.Download(
         downloadState = state,
         downloadedBytes = bytesDownloaded,
         size = totalSize,
@@ -55,4 +68,3 @@ internal fun Download.toVideo(): Video {
         downloadId = null,
         percentDownloaded = percentDownloaded,
     )
-}

@@ -74,7 +74,7 @@ constructor(
             downloadsListUseCase().collect { downloads ->
                 videos.value = downloads.map { item -> item.toPresentation() }.toMutableList()
                 downloads
-                    .firstOrNull { it.downloadState == DownloadState.IS_DOWNLOADING }
+                    .firstOrNull { it.download?.downloadState == DownloadState.IS_DOWNLOADING }
                     ?.let { downloadingVideo.value = it.toPresentation() }
             }
         }

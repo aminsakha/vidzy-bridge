@@ -9,7 +9,6 @@ import androidx.media3.exoplayer.scheduler.Scheduler
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.downloader.notification.DownloadNotificationManager
 import ir.vidzy.downloader.notification.DownloadNotificationUiModel
-import ir.vidzy.downloader.notification.NotificationType
 import javax.inject.Inject
 
 @UnstableApi
@@ -57,7 +56,6 @@ class Media3DownloadService :
 
         return notificationManager.buildNotification(
             DownloadNotificationUiModel(
-                type = NotificationType.DOWNLOAD,
                 notificationId = FOREGROUND_NOTIFICATION_ID.toLong(),
                 title = title,
                 message = message,

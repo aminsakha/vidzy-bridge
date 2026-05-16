@@ -2,7 +2,6 @@ package ir.vidzy.app.model
 
 import android.os.Parcelable
 import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
-import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
 import kotlinx.parcelize.Parcelize
@@ -19,12 +18,7 @@ data class VideoUiModel(
     val ageRange: Int?,
     val duration: Int?,
     val description: String?,
-    var downloadLink: String?,
-    val downloadState: DownloadStateUiModel?,
-    var downloadedBytes: Long? = 0,
-    val size: Long? = 0,
-    var downloadId: Int? = 0,
-    var percentDownloaded: Float = 0f,
+    val download: DownloadUiModel?,
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
@@ -56,12 +50,7 @@ fun Video.toPresentation(): VideoUiModel {
         ageRange = ageRange,
         duration = duration,
         description = description,
-        downloadId = downloadId,
-        size = size,
-        downloadedBytes = downloadedBytes,
-        downloadState = downloadState?.toPresentation(),
-        downloadLink = downloadLink,
-        percentDownloaded = percentDownloaded,
+        download = download?.toDownloadUiModel(),
     )
 }
 
@@ -77,29 +66,8 @@ fun VideoUiModel.toDomain(): Video =
         ageRange = ageRange,
         duration = duration,
         description = description,
-        downloadId = downloadId,
-        size = size,
-        downloadedBytes = downloadedBytes,
-        downloadState = downloadState?.toDomain(),
-        downloadLink = downloadLink,
-        percentDownloaded = percentDownloaded,
+        download = download?.toDownload(),
     )
-
-internal fun DownloadState.toPresentation(): DownloadStateUiModel =
-    when (this) {
-        DownloadState.DOWNLOAD_COMPLETED -> DownloadStateUiModel.DOWNLOAD_COMPLETED
-        DownloadState.IS_DOWNLOADING -> DownloadStateUiModel.IS_DOWNLOADING
-        DownloadState.IS_PAUSED -> DownloadStateUiModel.IS_PAUSED
-        DownloadState.HAS_ERROR -> DownloadStateUiModel.HAS_ERROR
-    }
-
-internal fun DownloadStateUiModel.toDomain(): DownloadState =
-    when (this) {
-        DownloadStateUiModel.DOWNLOAD_COMPLETED -> DownloadState.DOWNLOAD_COMPLETED
-        DownloadStateUiModel.IS_DOWNLOADING -> DownloadState.IS_DOWNLOADING
-        DownloadStateUiModel.IS_PAUSED -> DownloadState.IS_PAUSED
-        DownloadStateUiModel.HAS_ERROR -> DownloadState.HAS_ERROR
-    }
 
 fun HomeUiModel.toVideoModel(): VideoUiModel {
     return VideoUiModel(
@@ -112,11 +80,7 @@ fun HomeUiModel.toVideoModel(): VideoUiModel {
         isFaved = isFaved,
         ageRange,
         null,
-        downloadLink = null,
         description = null,
-        downloadState = null,
-        downloadedBytes = null,
-        size = null,
-        downloadId = null,
+        download = null,
     )
 }

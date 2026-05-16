@@ -19,12 +19,7 @@ data class VideoModel(
     val duration: Int?,
     var offlineUrl: String?,
     val description: String?,
-    var downloadLink: String?,
-    val downloadState: DownloadStateUiModel?,
-    var downloadedBytes: Long? = 0,
-    val size: Long? = 0,
-    var downloadId: Int? = 0,
-    var percentDownloaded: Float = 0f,
+    val download: DownloadUiModel?,
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film

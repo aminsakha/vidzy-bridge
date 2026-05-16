@@ -105,9 +105,9 @@ class DownloadVideoFragment : BaseFragment() {
         }
 
         position?.let {
-            val percent = download.percentDownloaded
+            val percent = download.download?.percentDownloaded
             if (percent != C.PERCENTAGE_UNSET.toFloat()) {
-                updateRecyclerAdapter(it, percent.toInt())
+                updateRecyclerAdapter(it, percent?.toInt() ?: 0)
             }
         }
     }
@@ -131,7 +131,7 @@ class DownloadVideoFragment : BaseFragment() {
     /** download actions */
     private fun handleClickOnStart(videoUiModel: VideoUiModel) {
 
-        when (videoUiModel.downloadState) {
+        when (videoUiModel.download?.downloadState) {
             DownloadStateUiModel.DOWNLOAD_COMPLETED -> {
                 playOfflineVideo(videoUiModel)
             }
@@ -159,7 +159,7 @@ class DownloadVideoFragment : BaseFragment() {
     }
 
     private fun clickOnRemoveDownloadVideo(video: VideoUiModel) {
-        if (video.downloadState == DownloadStateUiModel.IS_DOWNLOADING) {
+        if (video.download?.downloadState == DownloadStateUiModel.IS_DOWNLOADING) {
             context?.let {
                 Toaster.message(
                     it,

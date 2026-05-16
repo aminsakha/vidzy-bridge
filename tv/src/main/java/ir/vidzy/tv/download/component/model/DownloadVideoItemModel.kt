@@ -16,7 +16,7 @@ data class DownloadVideoItemModel(
     var downloadedBytes: Long? = 0,
     val size: Long? = 0,
     var downloadId: Int? = 0,
-    var percentDownloaded: Float = 0f,
+    var percentDownloaded: Float? = 0f,
 )
 
 fun Video.toDownloadVideoItemModel(): DownloadVideoItemModel =
@@ -26,12 +26,12 @@ fun Video.toDownloadVideoItemModel(): DownloadVideoItemModel =
         title = name,
         videoHash = videoHash,
         type = type,
-        downloadLink = downloadLink,
-        downloadState = downloadState?.toPresentation(),
-        downloadedBytes = downloadedBytes,
-        size = size,
-        downloadId = downloadId,
-        percentDownloaded = percentDownloaded
+        downloadLink = download?.downloadLink,
+        downloadState = download?.downloadState?.toPresentation(),
+        downloadedBytes = download?.downloadedBytes,
+        size = download?.size,
+        downloadId = download?.downloadId,
+        percentDownloaded = download?.percentDownloaded,
     )
 
 internal fun DownloadState.toPresentation(): DownloadStateUiModel =

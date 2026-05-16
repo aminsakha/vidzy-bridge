@@ -27,6 +27,7 @@
 
     <!--download-->
     <string name="single_download_is_started">دانلود شروع شد.</string>
+    <string name="single_download_start_condition">برای شروع دانلود باید اول یکی از قسمت ها رو انتخاب کنی.</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
