@@ -96,7 +96,6 @@ constructor(
         currentVersionCode: Int,
         flavor: String,
     ): Result<RemoteConfigInfo> {
-
         updateInfo?.let { updateInfo ->
             return if (updateInfo.isForceUpdate) {
                 Result.Success(updateInfo)
@@ -114,10 +113,9 @@ constructor(
                 allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber(),
             )
             // send watch time interval
-            if ((it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0) > 0)
+            if ((it.sharedSetting?.watchTimeReportIntervalMinutes ?: 0) > 0)
                 generalLocalDataSource.setMinWatchTimeForBackend(
-                    (it.sharedSetting?.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend ?: 0)
-                        .toLong()
+                    (it.sharedSetting?.watchTimeReportIntervalMinutes ?: 0).toLong()
                 )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false
