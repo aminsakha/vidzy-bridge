@@ -20,41 +20,41 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.ParandeButtonDefaults.buttonColors
 import ir.kidzyland.core.ui.extensions.conditional
 
-
 @Composable
 fun ParandeButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    style: ParandeButtonStyle,
+    style: ParandeButtonStyle.Text,
     buttonSpec: ParandeButtonSpec,
     enabled: Boolean = true,
     @DrawableRes leadingIcon: Int? = null,
-    @DrawableRes centeredIcon: Int? = null,
     @DrawableRes trailingIcon: Int? = null,
 ) {
     val buttonColors = buttonColors(style = style, enabled = enabled)
     val shape = RoundedCornerShape(12.dp)
 
     Row(
-        modifier = modifier
-            .height(buttonSpec.buttonHeight)
-            .conditional(condition = buttonColors.hasShadow) {
-                dropShadow(
-                    shape = shape,
-                    shadow = Shadow(
-                        radius = 4.dp,
-                        spread = 0.dp,
-                        color = Color.Black.copy(alpha = 0.25f),
-                        offset = DpOffset(x = 0.dp, y = 4.dp),
-                    ),
-                )
-            }
-            .clip(shape)
-            .background(buttonColors.background, shape)
-            .border(2.dp, buttonColors.borderColor, shape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp),
+        modifier =
+            modifier
+                .height(buttonSpec.buttonHeight)
+                .conditional(condition = buttonColors.hasShadow) {
+                    dropShadow(
+                        shape = shape,
+                        shadow =
+                            Shadow(
+                                radius = 4.dp,
+                                spread = 0.dp,
+                                color = Color.Black.copy(alpha = 0.25f),
+                                offset = DpOffset(x = 0.dp, y = 4.dp),
+                            ),
+                    )
+                }
+                .clip(shape)
+                .background(buttonColors.background, shape)
+                .border(2.dp, buttonColors.borderColor, shape)
+                .clickable(enabled = enabled, onClick = onClick)
+                .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -63,16 +63,7 @@ fun ParandeButton(
                 modifier = Modifier.size(12.dp),
                 painter = painterResource(it),
                 contentDescription = "",
-                tint = buttonColors.contentColor
-            )
-        }
-
-        centeredIcon?.let {
-            Icon(
-                modifier = Modifier.size(buttonSpec.iconHeight),
-                painter = painterResource(it),
-                contentDescription = "",
-                tint = buttonColors.contentColor
+                tint = buttonColors.contentColor,
             )
         }
 
@@ -80,8 +71,10 @@ fun ParandeButton(
             Text(
                 text = text,
                 style =
-                    buttonSpec.textStyle
-                        .copy(color = buttonColors.contentColor, textAlign = TextAlign.Center),
+                    buttonSpec.textStyle.copy(
+                        color = buttonColors.contentColor,
+                        textAlign = TextAlign.Center,
+                    ),
                 maxLines = 1,
             )
 
@@ -90,7 +83,7 @@ fun ParandeButton(
                 modifier = Modifier.size(12.dp),
                 painter = painterResource(it),
                 contentDescription = "",
-                tint = buttonColors.contentColor
+                tint = buttonColors.contentColor,
             )
         }
     }
