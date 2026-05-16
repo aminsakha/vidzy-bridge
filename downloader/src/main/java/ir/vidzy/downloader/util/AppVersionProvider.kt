@@ -1,4 +1,4 @@
-package ir.kidzyland.core.ui.util
+package ir.vidzy.downloader.util
 
 interface AppVersionProvider {
     fun getVersion(): String

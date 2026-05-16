@@ -1,7 +1,7 @@
 package ir.vidzy.app.util
 
-import ir.kidzyland.core.ui.util.AppVersionProvider
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.downloader.util.AppVersionProvider
 import javax.inject.Inject
 
 class AppVersionProviderImpl @Inject constructor() : AppVersionProvider {

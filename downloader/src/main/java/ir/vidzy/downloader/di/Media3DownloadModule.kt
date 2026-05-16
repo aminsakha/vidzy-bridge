@@ -13,11 +13,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.core.ui.util.AppVersionProvider
 import ir.vidzy.domain.usecase.authentication.GetTokenUseCase
 import ir.vidzy.downloader.DownloadController
 import ir.vidzy.downloader.Media3DownloadController
 import ir.vidzy.downloader.playback.data.Media3AuthHttpDataSourceFactory
+import ir.vidzy.downloader.util.AppVersionProvider
 import java.util.concurrent.Executor
 import javax.inject.Singleton
 

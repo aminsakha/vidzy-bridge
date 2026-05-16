@@ -3,7 +3,7 @@ package ir.vidzy.downloader.playback.data
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
-import ir.kidzyland.core.ui.util.AppVersionProvider
+import ir.vidzy.downloader.util.AppVersionProvider
 
 @UnstableApi
 class Media3AuthHttpDataSourceFactory(
