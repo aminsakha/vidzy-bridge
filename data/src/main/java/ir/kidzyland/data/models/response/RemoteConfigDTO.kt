@@ -7,9 +7,12 @@ import ir.kidzyland.domain.models.RemoteConfig
 data class RemoteConfigDTO(
     @SerializedName("app-setting")
     val appSetting: AppConfigDTO? = null,
-    @SerializedName("common-setting")
-    val commonSetting: CommonConfigDTO? = null,
-    val description: String? = null,
+    @SerializedName("challenge-setting")
+    val challengeSetting: ChallengeConfigDTO? = null,
+    @SerializedName("shared-setting")
+    val sharedSetting: SharedConfigDTO? = null,
+    @SerializedName("features-flag")
+    val featuresFlag: FeaturesFlagDTO? = null,
 )
 
 data class AppConfigDTO(
@@ -18,19 +21,44 @@ data class AppConfigDTO(
     @SerializedName("least-version")
     val leastVersion: String? = null,
     val title: String? = null,
-    @SerializedName("newFeatures")
-    val newFeatures: String? = null,
+    @SerializedName("general-description")
+    val generalDescription: String? = null,
+    @SerializedName("new-features")
+    val newFeatures: List<String>? = null,
 )
 
-data class CommonConfigDTO(
+data class SharedConfigDTO(
     val link: String? = null,
+    @SerializedName("podbox-link")
     val podBoxLink: String? = null,
+    val environment: String? = null,
+    @SerializedName("listen-time-report-interval-minutes")
+    val listenTimeReportIntervalMinutes: Int? = null,
+    @SerializedName("enable-send-sms")
+    val enableSendSms: Boolean? = null,
+    @SerializedName("user-changed-slider-timer-count")
     val userChangedSliderTimerCount: Int? = null,
+    @SerializedName("tiny-link")
+    val tinyLink: Boolean? = null,
+)
+
+data class ChallengeConfigDTO(
+    @SerializedName("challenges-user-group-hash")
+    val challengesUserGroupHash: String? = null,
+)
+
+data class FeaturesFlagDTO(
+    @SerializedName("challenge-enable")
+    val challengeEnable: Boolean? = null,
+    @SerializedName("subscription-enable")
+    val subscriptionEnable: Boolean? = null,
+    @SerializedName("login-enable")
+    val loginEnable: Boolean? = null,
 )
 
 internal fun RemoteConfigDTO.toDomain(currentVersionCode: Int): RemoteConfig {
     val appSetting = appSetting
-    val commonSetting = commonSetting
+    val sharedSetting = sharedSetting
 
     val isUpdateReady = try {
         (appSetting?.lastVersion ?: "").toInt() > currentVersionCode
@@ -43,18 +71,16 @@ internal fun RemoteConfigDTO.toDomain(currentVersionCode: Int): RemoteConfig {
         false
     }
 
-    val newFeature = appSetting?.newFeatures?.split(",") ?: run {
-        arrayListOf()
-    }
+    val newFeatures = appSetting?.newFeatures ?: emptyList()
 
     return RemoteConfig(
         isUpdateReady = isUpdateReady,
         isForceUpdate = isForce,
         title = appSetting?.title ?: "",
-        description = description ?: "",
-        link = commonSetting?.link ?: "",
-        newFeatures = newFeature.toMutableList(),
-        podBoxLink = commonSetting?.podBoxLink ?: "",
-        userChangedSliderTimerCount = commonSetting?.userChangedSliderTimerCount
+        description = appSetting?.generalDescription ?: "",
+        link = sharedSetting?.link ?: "",
+        newFeatures = newFeatures.toMutableList(),
+        podBoxLink = sharedSetting?.podBoxLink ?: "",
+        userChangedSliderTimerCount = sharedSetting?.userChangedSliderTimerCount
     )
 }
