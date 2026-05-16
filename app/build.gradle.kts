@@ -25,8 +25,6 @@ android {
     defaultConfig {
         applicationId = "ir.vidzy.app"
 
-        setProperty("archivesBaseName", "${versionName}_${versionCode}")
-
         buildConfigField("String", "ADTRACE_KEY", ADTRACE_KEY)
         buildConfigField("String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE)
         buildConfigField("String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL)

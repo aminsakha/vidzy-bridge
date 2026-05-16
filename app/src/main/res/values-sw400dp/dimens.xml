@@ -1,15 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <dimen name="keyboard_height">200dp</dimen>
-
     <!--NoData-->
     <dimen name="nodata_icon_size">140dp</dimen>
     <dimen name="nodata_side_margin">50dp</dimen>
 
     <!--button-->
     <dimen name="primary_btn_height">50dp</dimen>
-    <dimen name="primary_btn_negative_margin">-25dp</dimen>
     <dimen name="primary_btn_corner_radius">10dp</dimen>
 
     <dimen name="edit_text_height">50dp</dimen>
