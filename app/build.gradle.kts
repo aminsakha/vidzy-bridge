@@ -23,7 +23,7 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("/vidzy.keystore")
+            storeFile = file("/story.keystore")
             storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = System.getenv("KEY_NAME")
             keyPassword = System.getenv("KEY_PASSWORD")
@@ -166,19 +166,9 @@ dependencies {
 }
 
 android.applicationVariants.all {
-    outputs.all {
-        val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-        val versionName = versionName
-        val versionCode = versionCode
-        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-    }
-}
-
-// Custom APK naming
-android.applicationVariants.all {
+    // Custom APK naming
     outputs.all {
         val outputImpl = this as BaseVariantOutputImpl
         outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
     }
 }
-

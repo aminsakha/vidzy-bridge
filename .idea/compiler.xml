@@ -10,6 +10,7 @@
       <module name="Story.logger" target="21" />
       <module name="Story.objectcache" target="21" />
       <module name="Story.shadowLayout" target="21" />
+      <module name="Story.storyProgress" target="21" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
