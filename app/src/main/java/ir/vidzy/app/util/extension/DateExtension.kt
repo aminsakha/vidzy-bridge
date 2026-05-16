@@ -23,19 +23,7 @@ fun Long.toPersianEndDate(): String {
     return "$displayHour ${dayNumberToWord(day.toInt())} $month"
 }
 
-val getCurrentTimeMillis = System.currentTimeMillis()
-
-val oneDayMillis = 24 * 60 * 60 * 1000L
-
-fun Long.isLessThanOneDay(): Boolean {
-    val diff = this - System.currentTimeMillis()
-    return diff in 1 until oneDayMillis
-}
-
-fun Long.getHoursFromMillis(): String {
-    val persianDate = PersianDate(this)
-    return PersianDateFormat("H").format(persianDate)
-}
+val getCurrentTimeMillis get() = System.currentTimeMillis()
 
 fun dayNumberToWord(day: Int): String {
     val words = mapOf(
