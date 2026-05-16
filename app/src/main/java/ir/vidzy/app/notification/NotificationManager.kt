@@ -77,7 +77,8 @@ class NotificationManager @Inject constructor(private val navigator: Notificatio
         // create large icon for notification
         var notificationIcon = largeIcon
         if (notificationIcon == null) {
-            notificationIcon = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+            notificationIcon =
+                BitmapFactory.decodeResource(context.resources, ir.vidzy.app.R.mipmap.ic_launcher)
         }
 
         return NotificationCompat.Builder(context, channelId(context))
