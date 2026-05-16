@@ -355,7 +355,7 @@
                 android:id="@+id/emptyFavoritesGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:constraint_referenced_ids="noFavouritesDataTextView,noFavouritesImageView,noFavouritesHolder" />
+                app:constraint_referenced_ids="noFavouritesDataTextView,noFavouritesImageView" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
