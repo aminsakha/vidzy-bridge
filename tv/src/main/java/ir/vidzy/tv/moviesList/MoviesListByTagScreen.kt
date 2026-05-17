@@ -17,33 +17,21 @@ import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 
 @Composable
-fun MoviesListByTagScreen() {
+fun MoviesListByTagScreen(tags: List<String>) {
     val vm = hiltViewModel<MoviesListByTagViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val navigation = LocalNavigation.current
 
-    LaunchedEffect(Unit) {
-        val tags = navigation
-            .previousBackStackEntry?.savedStateHandle
-            ?.get<List<String>>(Screen.VIDEO_TAGS_KEY)
-            ?: emptyList()
-        vm.setTagList(tags)
-    }
-
+    LaunchedEffect(Unit) { vm.setTagList(tags) }
 
     MoviesListByTagContent(
         state = state,
-        onItemFilmClick = { id ->
-            navigation.navigate(Screen.MoviesDetail.withArg(id))
-        },
-        onItemSerialClick = { id ->
-            navigation.navigate(Screen.SerialDetail.withArg(id))
-        },
+        onItemFilmClick = { id -> navigation.navigate(Screen.MoviesDetail.withArg(id)) },
+        onItemSerialClick = { id -> navigation.navigate(Screen.SerialDetail.withArg(id)) },
         onItemCharacterClick = { title ->
             navigation.navigate(Screen.CharacterMoviesList.withArg(title))
-        }
+        },
     )
-
 }
 
 @Composable
@@ -57,7 +45,6 @@ fun MoviesListByTagContent(
     val pagingData = state.videoListByTag.collectAsLazyPagingItems()
 
     MainBackground {
-
         pagingData.PagingTvLazyVerticalGrid(
             item = { serial, index, dataSize ->
                 VideoItemList(
@@ -73,21 +60,12 @@ fun MoviesListByTagContent(
                             ProductType.Character -> onItemCharacterClick(title)
                             else -> onItemFilmClick(id)
                         }
-                    }
+                    },
                 )
             },
-            itemShimmer = {
-                VideoItemLoadingShimmer()
-            },
-            errorItem = {
-                LoadMoreItemError {
-                    pagingData.retry()
-                }
-            },
-            fullPageError = { error ->
-                error.HandlePagingScreenError(pagingData)
-            }
+            itemShimmer = { VideoItemLoadingShimmer() },
+            errorItem = { LoadMoreItemError { pagingData.retry() } },
+            fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
         )
-
     }
 }

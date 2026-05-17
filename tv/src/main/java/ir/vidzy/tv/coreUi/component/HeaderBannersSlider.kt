@@ -22,13 +22,16 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.tbuonomo.viewpagerdotsindicator.compose.DotsIndicator
 import com.tbuonomo.viewpagerdotsindicator.compose.model.DotGraphic
 import com.tbuonomo.viewpagerdotsindicator.compose.type.SpringIndicatorType
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.theme.Dimens
+import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.transparent
 import ir.vidzy.tv.coreUi.theme.white
+import ir.vidzy.tv.coreUi.util.deeplink.handleDeepLink
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -38,6 +41,7 @@ fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
     val pagerState = rememberPagerState(pageCount = { banners.size })
     val focusRequester = remember { FocusRequester() }
     val coroutineScope = rememberCoroutineScope()
+    val navigation = LocalNavigation.current
 
     if (banners.size > 1) {
         LaunchedEffect(Unit) {
@@ -50,75 +54,78 @@ fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
     }
 
     Box(
-        modifier = Modifier
-            .focusRequester(focusRequester)
-            .onKeyEvent() { event ->
-                if (event.type == KeyEventType.KeyDown) {
-                    when (event.key) {
-                        Key.DirectionRight -> {
-                            if (banners.isNotEmpty()) {
-                                coroutineScope.launch {
-                                    val next = (pagerState.currentPage + 1) % banners.size
-                                    pagerState.animateScrollToPage(next)
-                                }
-                            }
-                            true
+        modifier =
+            Modifier.focusRequester(focusRequester).focusable().onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                when (event.key) {
+                    Key.DirectionRight -> {
+                        coroutineScope.launch {
+                            val next = (pagerState.currentPage + 1) % banners.size
+                            pagerState.animateScrollToPage(next)
                         }
-
-                        Key.DirectionLeft -> {
-                            coroutineScope.launch {
-                                val prev = if (pagerState.currentPage - 1 < 0)
-                                    banners.lastIndex else pagerState.currentPage - 1
-                                pagerState.animateScrollToPage(prev)
-                            }
-                            true
-                        }
-
-                        else -> false
+                        true
                     }
-                } else false
+
+                    Key.DirectionLeft -> {
+                        coroutineScope.launch {
+                            val prev =
+                                if (pagerState.currentPage - 1 < 0) banners.lastIndex
+                                else pagerState.currentPage - 1
+
+                            pagerState.animateScrollToPage(prev)
+                        }
+                        true
+                    }
+
+                    else -> false
+                }
             }
-            .focusable()
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            HorizontalPager(
-                state = pagerState,
-                userScrollEnabled = false
-            ) { page ->
+            HorizontalPager(state = pagerState, userScrollEnabled = false) { page ->
+                val banner = banners[page]
+
                 HeaderBanner(
-                    banner = banners[page].image,
+                    banner = banner.image,
                     isBackPressVisible = false,
                     onBackPress = {},
                     onWhiteButtonClicked = {},
-                    onPurpleButtonClicked = {}
+                    onPurpleButtonClicked = {},
+                    onBannerClick = {
+                        banner.bannerLink?.let { bannerLink ->
+                            handleDeepLink(
+                                navController = navigation,
+                                link = bannerLink,
+                                dataUri = bannerLink.toUri(),
+                                openUrlInBrowser = {},
+                                finish = {},
+                            )
+                        }
+                    },
                 )
             }
 
             DotsIndicator(
                 dotCount = banners.size,
-                type = SpringIndicatorType(
-                    dotsGraphic = DotGraphic(
-                        size = 10.dp,
-                        borderWidth = Dimens.boarderWidthTiny,
-                        borderColor = white,
-                        color = transparent
+                type =
+                    SpringIndicatorType(
+                        dotsGraphic =
+                            DotGraphic(
+                                size = 10.dp,
+                                borderWidth = Dimens.boarderWidthTiny,
+                                borderColor = white,
+                                color = transparent,
+                            ),
+                        selectorDotGraphic = DotGraphic(Dimens.dotSizeTiny, color = white),
                     ),
-                    selectorDotGraphic = DotGraphic(
-                        Dimens.dotSizeTiny,
-                        color = white
-                    )
-                ),
                 pagerState = pagerState,
-                modifier = Modifier
-                    .padding(vertical = 24.dp)
-                    .align(Alignment.BottomCenter)
-                    .focusable(false)
+                modifier =
+                    Modifier.padding(vertical = 24.dp)
+                        .align(Alignment.BottomCenter)
+                        .focusable(false),
             )
         }
     }
 
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }
