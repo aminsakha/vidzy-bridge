@@ -1,0 +1,71 @@
+include:
+  - local: .gitlab/common.yaml
+
+stages:
+  - build
+  - upload
+
+# ── Build base ────────────────────────────────────────────────────────────────
+.build_tv_base:
+  stage: build
+  tags:
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+  artifacts:
+    paths:
+      - tv/build/outputs/apk/
+      - build.env
+    reports:
+      dotenv: build.env
+    expire_in: 4 hours
+
+# ── Build jobs ────────────────────────────────────────────────────────────────
+buildTvDebug:
+  extends: .build_tv_base
+  rules:
+    - if: '$FLOW == "debug"'
+  script:
+    - !reference [ .set_java_home, script ]
+    - ./gradlew :tv:assembleDebug
+    - APK_FILENAME=$(find tv/build/outputs/apk/debug -name "*.apk" | head -1 | xargs basename)
+    - if [ -z "$APK_FILENAME" ]; then echo "No APK found" && exit 1; fi
+    - echo "APK_FILENAME=$APK_FILENAME" > build.env
+
+buildTvRelease:
+  extends: .build_tv_base
+  rules:
+    - if: '$FLOW == "rc" || $FLOW == "production"'
+      when: manual
+  script:
+    - !reference [ .set_java_home, script ]
+    - ./gradlew :tv:assembleRelease
+    - APK_FILENAME=$(find tv/build/outputs/apk/release -name "*.apk" | head -1 | xargs basename)
+    - if [ -z "$APK_FILENAME" ]; then echo "No APK found" && exit 1; fi
+    - echo "APK_FILENAME=$APK_FILENAME" > build.env
+
+# ── Upload base ────────────────────────────────────────────────────────────────
+.upload_tv_base:
+  stage: upload
+  tags:
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+
+# ── Upload jobs ────────────────────────────────────────────────────────────────
+uploadTvDebug:
+  extends: .upload_tv_base
+  needs:
+    - job: buildTvDebug
+      artifacts: true
+  rules:
+    - if: '$FLOW == "debug"'
+  script:
+    - !reference [ .upload_tv_apk, script ]
+
+uploadTvRelease:
+  extends: .upload_tv_base
+  needs:
+    - job: buildTvRelease
+      artifacts: true
+  rules:
+    - if: '$FLOW == "rc" || $FLOW == "production"'
+      when: manual
+  script:
+    - !reference [ .upload_tv_apk, script ]
