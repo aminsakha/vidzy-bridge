@@ -8,16 +8,20 @@ data class ProfileDetailModel(
     val avatar: String?,
     val name: String?,
     val age: Int?,
-    val userType: UserType
+    val userType: UserType,
+    val isAuthorized: Boolean,
 ) {
     fun isParentLoggedIn() = userType == UserType.PARENT
+
     fun isChildLoggedIn() = userType == UserType.CHILD
 }
 
-fun User.toProfileDetailModel(): ProfileDetailModel = ProfileDetailModel(
-    ssoId = ssoId,
-    avatar = avatar,
-    name = name,
-    age = age,
-    userType = userType
-)
+fun User.toProfileDetailModel(): ProfileDetailModel =
+    ProfileDetailModel(
+        ssoId = ssoId,
+        avatar = avatar,
+        name = name,
+        age = age,
+        userType = userType,
+        isAuthorized = isAuthorized,
+    )

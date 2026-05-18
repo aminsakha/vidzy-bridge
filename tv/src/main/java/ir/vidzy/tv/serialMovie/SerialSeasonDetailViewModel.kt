@@ -21,13 +21,15 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import javax.inject.Inject
 
 @HiltViewModel
-class SerialSeasonDetailViewModel @Inject constructor(
+class SerialSeasonDetailViewModel
+@Inject
+constructor(
     private val getSeasonsOfSerialWithEpisodesUseCase: GetSeasonsOfSerialWithEpisodesUseCase,
     private val getUserProductInfoUseCase: GetUserProductInfoUseCase,
     private val getVideoUseCase: GetVideoUseCase,
@@ -44,21 +46,16 @@ class SerialSeasonDetailViewModel @Inject constructor(
         val isActivityInfoLoading: Boolean = false,
         val isServerError: Boolean = false,
         val isInternetError: Boolean = false,
-        val isNoData: Boolean = false
+        val isNoData: Boolean = false,
     )
 
     fun clearErrorState() {
-        setState {
-            copy(
-                isServerError = false,
-                isInternetError = false,
-                isNoData = false
-            )
-        }
+        setState { copy(isServerError = false, isInternetError = false, isNoData = false) }
     }
 
     sealed interface Event {
         data object NotLoggedIn : Event
+
         data class Toast(val message: KidzyToastModel) : Event
     }
 
@@ -81,27 +78,25 @@ class SerialSeasonDetailViewModel @Inject constructor(
                     setState { copy(seasonsState = it) }
                     it.onData { data ->
                         setState {
-                            copy(seasons = data.map { it.toVideoItemModel() }
-                                .toImmutableList())
+                            copy(seasons = data.map { it.toVideoItemModel() }.toImmutableList())
                         }
                         getTitle(id)
                         getActivityInfo()
                     }
-                    it.onError { e ->
-                        handleError(e.error)
-                    }
-                }
-            )
-        } ?: run {
-            sendEvent(
-                Event.Toast(
-                    KidzyToastModel(
-                        textRes = R.string.season_there_is_problem,
-                        state = KidzyToastState.Error
-                    )
-                )
+                    it.onError { e -> handleError(e.error) }
+                },
             )
         }
+            ?: run {
+                sendEvent(
+                    Event.Toast(
+                        KidzyToastModel(
+                            textRes = R.string.season_there_is_problem,
+                            state = KidzyToastState.Error,
+                        )
+                    )
+                )
+            }
     }
 
     private fun getActivityInfo() {
@@ -112,15 +107,11 @@ class SerialSeasonDetailViewModel @Inject constructor(
                 call = { getUserProductInfoUseCase(serial.entityId) },
                 result = {
                     it.onData { data ->
-                        setState {
-                            copy(activityInfoModel = data.toPresentation())
-                        }
+                        setState { copy(activityInfoModel = data.toPresentation()) }
                         stopActivityInfoLoading()
                     }
-                    it.onError {
-                        stopActivityInfoLoading()
-                    }
-                }
+                    it.onError { stopActivityInfoLoading() }
+                },
             )
         }
     }
@@ -132,16 +123,11 @@ class SerialSeasonDetailViewModel @Inject constructor(
             result = {
                 it.onData { data ->
                     setState {
-                        copy(
-                            serial = data.toPresentation(),
-                            detail = data.toFilmDetailModel()
-                        )
+                        copy(serial = data.toPresentation(), detail = data.toFilmDetailModel())
                     }
                 }
-                it.onError { e ->
-                    handleError(e.error)
-                }
-            }
+                it.onError { e -> handleError(e.error) }
+            },
         )
     }
 
@@ -155,7 +141,8 @@ class SerialSeasonDetailViewModel @Inject constructor(
 
     private fun handleError(error: Error) {
         when (error) {
-            is Error.NotLoggedIn, Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
+            is Error.NotLoggedIn,
+            Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
             is Error.Internet -> setState { copy(isInternetError = true) }
             is Error.EmptyResult -> setState { copy(isNoData = true) }
             is Error.NotFound -> setState { copy(isNoData = true) }
@@ -163,17 +150,12 @@ class SerialSeasonDetailViewModel @Inject constructor(
             is Error.ServerError -> {
                 sendEvent(
                     Event.Toast(
-                        KidzyToastModel(
-                            text = error.message,
-                            state = KidzyToastState.Error
-                        )
+                        KidzyToastModel(text = error.message, state = KidzyToastState.Error)
                     )
                 )
-                setState { copy(isServerError = true) }
             }
 
             else -> setState { copy(isServerError = true) }
         }
     }
-
 }
