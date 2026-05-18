@@ -74,7 +74,7 @@ buildTv:
     BUILD_FLAVOR: "tv"
   script:
     - !reference [ .set_java_home, script ]
-    - !reference [ .build_debug, script ]
+    - !reference [ .build_tv_debug, script ]
 
 # Bazaar and Myket are offline builds — all deps are in the Docker image.
 # GRADLE_OFFLINE passes --offline to gradlew; cache is skipped entirely.
@@ -140,7 +140,7 @@ uploadTv:
     - job: buildTv
       artifacts: true
   script:
-    - !reference [ .upload_apk, script ]
+    - !reference [ .upload_tv_apk, script ]
 
 uploadBazaar:
   extends: .upload_base
