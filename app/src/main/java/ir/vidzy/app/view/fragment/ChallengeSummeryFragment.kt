@@ -7,6 +7,8 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeSummeryBinding
 import ir.vidzy.app.model.ChallengeUiModel
 import ir.vidzy.app.util.extension.*
+import java.lang.System.currentTimeMillis
+import kotlin.text.compareTo
 
 class ChallengeSummeryFragment : BaseFragment() {
 
@@ -52,20 +54,22 @@ class ChallengeSummeryFragment : BaseFragment() {
             //     onRemindMeClick?.invoke()
             // }
             challengeSummery.observe(viewLifecycleOwner) {
-                txtChallengePrize.text =
-                    getString(
-                        R.string.challenge_announcement_winner_date_text,
-                        it.winnersAnnouncementDateTime.toPersianDateText(),
-                    )
+                if (it.winnersAnnouncementDateTime < getCurrentTimeMillis) {
+                    it.winnersPageUrl?.let { url ->
+                        showWinnerButtonGroup.show()
+                        announcementWinnerDateGroup.hide()
+                        imgShapes.setMargins(
+                            topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
+                        )
 
-                it.winnersPageUrl?.let { url ->
-                    showWinnerButtonGroup.show()
-                    announcementWinnerDateGroup.hide()
-                    imgShapes.setMargins(
-                        topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
-                    )
-
-                    btnShowWinner.setOnClickListener { onShowWinnerClick?.invoke(url) }
+                        btnShowWinner.setOnClickListener { onShowWinnerClick?.invoke(url) }
+                    }
+                } else {
+                    txtChallengePrize.text =
+                        getString(
+                            R.string.challenge_announcement_winner_date_text,
+                            it.winnersAnnouncementDateTime.toPersianDateText(),
+                        )
                 }
             }
         }

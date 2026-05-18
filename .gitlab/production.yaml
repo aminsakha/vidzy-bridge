@@ -1,81 +1,111 @@
-### NOTE: apk_create_name.sh is located in runner image. It creates filename using data in versions.gradle file and 3 more input arguments
+include:
+  - local: .gitlab/common.yaml
+
 stages:
-  - build
-  # - upload
+  - build_direct
+  - upload_direct
+  - build_myket
+  - upload_myket
+  - build_bazaar
+  - upload_bazaar
 
-# Caching gradle files
-cache:
-  key: ${CI_PROJECT_ID}
-  paths:
-    - .gradle
-
-variables:
-  GRADLE_OPTS: -Dkotlin.incremental=false -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8 -Dorg.gradle.daemon=false"
-  
-# Build
-assembleReleaseDirect:
-  stage: build
+.prod_build_base:
   tags:
-    - ${DEVELOP_RUNNER_TAG}
-  script:
-    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-    - echo $KEYSTORE_FILE | base64 -d > /bakidz.keystore
-    - gradle --stacktrace assembleDirect
-    - APK_FILENAME=$(apk_create_name.sh versions.gradle direct release ZyPod)
-    - ls -lh app/build/outputs/apk/direct/release/$APK_FILENAME
-    ## upload to podspace 
-    - |
-      curl --progress-bar -X POST https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE} \
-      -H 'Content-Type: multipart/form-data' \
-      -F "file=@app/build/outputs/apk/direct/release/$APK_FILENAME" | jq '{status: .status, download_hash: .result.hash}'
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+  before_script:
+    - rm -rf app/build/outputs/
+  artifacts:
+    paths:
+      - app/build/outputs/bundle/
+      - build.env
+    reports:
+      dotenv: build.env
+    expire_in: 48 hours
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - script_failure
 
-assembleReleaseBazaar:
-  stage: build
+.prod_upload_base:
   tags:
-    - ${DEVELOP_RUNNER_TAG}
-  script:
-    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-    - echo $KEYSTORE_FILE | base64 -d > /bakidz.keystore
-    - gradle --stacktrace assembleBazaar
-    - APK_FILENAME=$(apk_create_name.sh versions.gradle bazaar release ZyPod)
-    - ls -lh app/build/outputs/apk/direct/release/$APK_FILENAME
-    ## upload to podspace 
-    - |
-      curl --progress-bar -X POST https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE} \
-      -H 'Content-Type: multipart/form-data' \
-      -F "file=@app/build/outputs/apk/direct/release/$APK_FILENAME" | jq '{status: .status, download_hash: .result.hash}'
-  # when: manual
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+  cache:
+    key: "no-cache"
+    paths: [ ]
+    policy: pull-push
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
 
-assembleReleasePlayStore:
-  stage: build
-  tags:
-    - ${DEVELOP_RUNNER_TAG}
+# ── 1. Direct (Bundle) ──
+buildDirectProd:
+  extends: .prod_build_base
+  stage: build_direct
+  variables:
+    BUILD_TYPE: "bundle"
+    BUILD_FLAVOR: "direct"
   script:
-    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-    - echo $KEYSTORE_FILE | base64 -d > /bakidz.keystore
-    - gradle --stacktrace assemblePlaystore
-    - APK_FILENAME=$(apk_create_name.sh versions.gradle playstore release ZyPod)
-    - ls -lh app/build/outputs/apk/direct/release/$APK_FILENAME
-    ## upload to podspace 
-    - |
-      curl --progress-bar -X POST https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE} \
-      -H 'Content-Type: multipart/form-data' \
-      -F "file=@app/build/outputs/apk/direct/releaseg/$APK_FILENAME" | jq '{status: .status, download_hash: .result.hash}'
-  # when: manual
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
 
-assembleReleaseMyket:
-  stage: build
-  tags:
-    - ${DEVELOP_RUNNER_TAG}
+uploadDirectProd:
+  extends: .prod_upload_base
+  stage: upload_direct
+  needs:
+    - job: buildDirectProd
+      artifacts: true
   script:
-    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-    - echo $KEYSTORE_FILE | base64 -d > /bakidz.keystore
-    - gradle --stacktrace assembleMyket
-    - APK_FILENAME=$(apk_create_name.sh versions.gradle myket release ZyPod)
-    - ls -lh app/build/outputs/apk/direct/release/$APK_FILENAME
-    ## upload to podspace 
-    - |
-      curl --progress-bar -X POST https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE} \
-      -H 'Content-Type: multipart/form-data' \
-      -F "file=@app/build/outputs/apk/direct/release/$APK_FILENAME" | jq '{status: .status, download_hash: .result.hash}'
-  # when: manual
+    - !reference [ .upload_release, script ]
+
+# ── 2. Myket (Bundle) ──
+buildMyketProd:
+  extends: .prod_build_base
+  stage: build_myket
+  needs:
+    - job: uploadDirectProd
+      artifacts: true
+  variables:
+    BUILD_TYPE: "bundle"
+    BUILD_FLAVOR: "myket"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
+
+uploadMyketProd:
+  extends: .prod_upload_base
+  stage: upload_myket
+  needs:
+    - job: buildMyketProd
+      artifacts: true
+  script:
+    - !reference [ .upload_release, script ]
+
+# ── 3. Bazaar (APK) ──
+buildBazaarProd:
+  extends: .prod_build_base
+  stage: build_bazaar
+  needs:
+    - job: uploadMyketProd
+      artifacts: true
+  variables:
+    BUILD_TYPE: "bundle"
+    BUILD_FLAVOR: "bazaar"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
+
+uploadBazaarProd:
+  extends: .prod_upload_base
+  stage: upload_bazaar
+  needs:
+    - job: buildBazaarProd
+      artifacts: true
+  script:
+    - !reference [ .upload_release, script ]

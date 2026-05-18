@@ -2,17 +2,12 @@
 <resources>
 
     <!-- Text Size -->
-    <dimen name="text_size_tiny">10dp</dimen>
-    <dimen name="text_size_xTiny">12dp</dimen>
     <dimen name="text_size_xxTiny">14dp</dimen>
     <dimen name="text_size_small">16dp</dimen>
     <dimen name="text_size_normal">17dp</dimen>
     <dimen name="text_size_xNormal">20dp</dimen>
     <dimen name="text_size_xxNormal">22dp</dimen>
     <dimen name="text_size_header">24dp</dimen>
-    <dimen name="text_size_large">28dp</dimen>
-    <dimen name="text_size_xLarge">30dp</dimen>
-    <dimen name="text_size_xxLarge">32dp</dimen>
     <dimen name="text_size_huge">34dp</dimen>
 
     <!-- Margin & padding -->
@@ -27,24 +22,16 @@
     <dimen name="margin_padding_xxxNormal">32dp</dimen>
     <dimen name="margin_padding_large">34dp</dimen>
     <dimen name="margin_padding_xLarge">44dp</dimen>
-    <dimen name="margin_padding_xxLarge">54dp</dimen>
     <dimen name="margin_padding_huge">130dp</dimen>
 
     <!--Icon Size-->
-    <dimen name="iconSize_tiny">14dp</dimen>
-    <dimen name="iconSize_small">19dp</dimen>
     <dimen name="iconSize_normal">24dp</dimen>
-    <dimen name="iconSize_xNormal">29dp</dimen>
     <dimen name="iconSize_xxNormal">40dp</dimen>
-    <dimen name="iconSize_large">44dp</dimen>
-    <dimen name="iconSize_xLarge">55dp</dimen>
     <dimen name="lottie_progress_size">130dp</dimen>
 
     <!--    EditProfile-->
     <dimen name="edit_profile_avatar_size">80dp</dimen>
 
-
-    <dimen name="keyboard_height">220dp</dimen>
 
     <!--GuidLines-->
     <item name="left_guideline_percent" format="float" type="dimen">0.07</item>
@@ -52,10 +39,6 @@
 
     <!--Toaster-->
     <dimen name="toaster_icon_size">35dp</dimen>
-    <dimen name="toaster_text_max_width">300dp</dimen>
-
-    <!--toolbar-->
-    <dimen name="toolbar_icon_size">50dp</dimen>
 
     <!--NoData-->
     <dimen name="nodata_icon_size">200dp</dimen>
@@ -65,21 +48,16 @@
 
     <!--button-->
     <dimen name="primary_btn_height">70dp</dimen>
-    <dimen name="primary_btn_negative_margin">-30dp</dimen>
     <dimen name="primary_btn_corner_radius">35dp</dimen>
 
     <!--    Home-->
-    <dimen name="home_video_item_padding">4dp</dimen>
     <dimen name="home_video_item_width">260dp</dimen>
     <dimen name="home_video_list_height">170dp</dimen>
-    <dimen name="home_banner_item_padding">6dp</dimen>
     <dimen name="home_main_menu_size">42dp</dimen>
-
 
 
     <!--Collection-->
     <dimen name="collection_video_item_width">208dp</dimen>
-
 
     <!--Image button-->
     <dimen name="image_button_small_size">60dp</dimen>

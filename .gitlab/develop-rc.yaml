@@ -1,0 +1,98 @@
+include:
+  - local: .gitlab/common.yaml
+
+stages:
+  - build
+  - upload
+
+.rc_build_base:
+  stage: build
+  tags:
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+  artifacts:
+    paths:
+      - app/build/outputs/apk/
+      - build.env
+    reports:
+      dotenv: build.env
+    expire_in: 4 hours
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - script_failure
+
+.rc_upload_base:
+  stage: upload
+  tags:
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+  cache:
+    key: "no-cache"
+    paths: []
+    policy: pull-push
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+
+# --- Direct (Auto) ---
+buildDirectRC:
+  extends: .rc_build_base
+  variables:
+    BUILD_TYPE: "apk"
+    BUILD_FLAVOR: "direct"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
+
+uploadDirectRC:
+  extends: .rc_upload_base
+  needs:
+    - job: buildDirectRC
+      artifacts: true
+  script:
+    - !reference [ .upload_release, script ]
+
+# --- Bazaar/Myket (Manual) ---
+.manual_rc_build_base:
+  extends: .rc_build_base
+  when: manual
+
+buildBazaarRC:
+  extends: .manual_rc_build_base
+  variables:
+    BUILD_TYPE: "apk"
+    BUILD_FLAVOR: "bazaar"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
+
+uploadBazaarRC:
+  extends: .rc_upload_base
+  needs:
+    - job: buildBazaarRC
+      artifacts: true
+  script:
+    - !reference [ .upload_release, script ]
+
+buildMyketRC:
+  extends: .manual_rc_build_base
+  variables:
+    BUILD_TYPE: "apk"
+    BUILD_FLAVOR: "myket"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
+
+uploadMyketRC:
+  extends: .rc_upload_base
+  needs:
+    - job: buildMyketRC
+      artifacts: true
+  script:
+    - !reference [ .upload_release, script ]

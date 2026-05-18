@@ -1,62 +1,46 @@
 workflow:
-    rules:
-        # Run pipeline when commit is pushed (or MR merged) into develop
-        -   if: '$CI_COMMIT_BRANCH == "develop" && $CI_PIPELINE_SOURCE == "push"'
-            when: always
+  rules:
+    # 1. Debug Flow: Merge/Push to develop OR your test branch OR Web trigger
+    - if: '($CI_COMMIT_BRANCH == "develop") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+      variables:
+        FLOW: "debug"
+      when: always
 
-        # Run pipeline when triggered manually from GitLab UI
-        -   if: '$CI_PIPELINE_SOURCE == "web"'
-            when: always
+    # 2. RC Flow: Tags starting with rc- (works on any branch where the tag is created)
+    - if: '$CI_COMMIT_TAG =~ /^rc-/'
+      variables:
+        FLOW: "rc"
+      when: always
 
-        # Prevent running pipeline in other cases
-        -   when: never
+    # 3. Production Flow: Tags starting with vX.Y.Z (works on any branch where the tag is created)
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+/'
+      variables:
+        FLOW: "production"
+      when: always
 
-############################################
-######## Sandbox Environment (Develop) #####
-############################################
-develop:
-    trigger:
-        include: .gitlab/develop.yaml
-        strategy: depend
-    rules:
-        -   if: $CI_COMMIT_BRANCH == "develop"
-            when: always
-        -   if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
-            when: always
+    - when: never
 
 ############################################
-########## Test Develp New Runner ##########
+######## Child Pipelines ###################
 ############################################
-develop-runner:
-    trigger:
-        include: .gitlab/develop.yaml
-        strategy: depend
-    rules:
-        -   if: $CI_COMMIT_BRANCH == "develop-new-runner"
-            when: always
-        -   if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop-new-runner"
-            when: always
 
-###########################################
-######## Production Environment ###########
-###########################################
-production:
-    variables:
-    trigger:
-        include: .gitlab/production.yaml
-        strategy: depend
-    rules:
-        -   if: $CI_COMMIT_TAG =~ /^[0-9]+\.[0-9]+\.[0-9]+$/
-            when: always
+debug_pipeline:
+  trigger:
+    include: .gitlab/develop.yaml
+    strategy: depend
+  rules:
+    - if: '$FLOW == "debug"'
 
-###########################################
-######## Master Build #####################
-###########################################
-master:
-    variables:
-    trigger:
-        include: .gitlab/master.yaml
-        strategy: depend
-    rules:
-        -   if: $CI_COMMIT_BRANCH == "master"
-            when: always
+rc_pipeline:
+  trigger:
+    include: .gitlab/develop-rc.yaml
+    strategy: depend
+  rules:
+    - if: '$FLOW == "rc"'
+
+production_pipeline:
+  trigger:
+    include: .gitlab/production.yaml
+    strategy: depend
+  rules:
+    - if: '$FLOW == "production"'
