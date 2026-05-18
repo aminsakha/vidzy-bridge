@@ -293,6 +293,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
             videoPlayer = ExoPlayer.Builder(this).build()
 
+            addControllerListener()
+
             videoPlayer!!.setMediaSource(mediaSource)
             videoPlayer!!.prepare()
 
@@ -400,12 +402,14 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     private fun addControllerListener() {
-        videoPlayer!!.addListener(
+        val player = videoPlayer ?: return
+
+        player.addListener(
             object : Player.Listener {
 
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     if (isPlaying) {
-                        observePlayerProgress(videoPlayer!!)
+                        observePlayerProgress(player)
                     }
                     super.onIsPlayingChanged(isPlaying)
                 }
@@ -463,8 +467,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         binding.exoPlayerView.controllerShowTimeoutMs = 3000
         binding.exoPlayerView.clipToOutline = true
         binding.exoPlayerView.useController = true
-
-        addControllerListener()
 
         binding.backButton.setVidzyClickListener { finish() }
 
