@@ -49,16 +49,3 @@ production_pipeline:
     strategy: depend
   rules:
     - if: '$FLOW == "production"'
-
-tv_pipeline:
-  trigger:
-    include: .gitlab/tv.yaml
-    strategy: depend
-  rules:
-    - if: '$FLOW == "debug"'
-      when: always
-    - if: '$FLOW == "rc"'
-      when: always
-    - if: '$FLOW == "production"'
-      when: always
-    - when: never

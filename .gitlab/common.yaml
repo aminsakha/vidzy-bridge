@@ -103,6 +103,23 @@ variables:
     - echo "APK_FILENAME=${APK_FILENAME}" >> build.env
     - echo "VERSION_CODE=${VERSION_CODE}" >> build.env
 
+.build_tv_debug:
+  script:
+    - if [ -z "$BUILD_FLAVOR" ]; then echo "BUILD_FLAVOR is not set. Aborting." && exit 1; fi
+    - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
+    - echo "Assembling flavor ${FLAVOR_CAP}Debug  offline=${GRADLE_OFFLINE:-no}"
+    - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace assemble${FLAVOR_CAP}Debug
+    - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_DEBUG=$(grep -P "^\s*const val VERSION_DEBUG\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - if [ -z "$VERSION_MAJOR" ] || [ -z "$VERSION_MINOR" ] || [ -z "$VERSION_PATCH" ] || [ -z "$VERSION_DEBUG" ]; then echo "Failed to extract version" && exit 1; fi
+    - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
+    - APK_FILENAME="Vidzy_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
+    - echo "BUILD_FLAVOR=${BUILD_FLAVOR}" > build.env
+    - echo "APK_FILENAME=${APK_FILENAME}" >> build.env
+    - echo "VERSION_CODE=${VERSION_CODE}" >> build.env
+
 # Builds a release APK or AAB for the given BUILD_FLAVOR and writes build.env
 # with REL_FILENAME, BUILD_FLAVOR, and BUILD_TYPE.
 #
@@ -133,6 +150,28 @@ variables:
     - echo "BUILD_TYPE=$BUILD_TYPE" >> build.env
     - echo "VERSION_CODE=$VERSION_CODE" >> build.env
 
+.build_tv_release:
+  script:
+    - if [ -z "$BUILD_FLAVOR" ]; then echo "BUILD_FLAVOR is not set." && exit 1; fi
+    - if [ -z "$BUILD_TYPE" ]; then echo "BUILD_TYPE is not set." && exit 1; fi
+    - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
+    - GRADLE_TASK=$([ "$BUILD_TYPE" == "bundle" ] && echo "bundle${FLAVOR_CAP}Release" || echo "assemble${FLAVOR_CAP}Release")
+    - echo "Running task ${GRADLE_TASK}  offline=${GRADLE_OFFLINE:-no}"
+    - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace $GRADLE_TASK
+    - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - if [ -z "$VERSION_MAJOR" ] || [ -z "$VERSION_MINOR" ] || [ -z "$VERSION_PATCH" ]; then echo "Failed to extract version" && exit 1; fi
+    - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
+    - EXT=$([ "$BUILD_TYPE" == "bundle" ] && echo "aab" || echo "apk")
+    - if [ "$BUILD_TYPE" == "bundle" ]; then OUTPUT_DIR="tv/build/outputs/bundle/${BUILD_FLAVOR}Release"; else OUTPUT_DIR="tv/build/outputs/apk/${BUILD_FLAVOR}/release"; fi
+    - REL_FILENAME=$(find "$OUTPUT_DIR" -maxdepth 1 -name "*.${EXT}" | head -1 | xargs basename)
+    - if [ -z "$REL_FILENAME" ]; then echo "No .${EXT} found in $OUTPUT_DIR" && exit 1; fi
+    - echo "REL_FILENAME=$REL_FILENAME" > build.env
+    - echo "BUILD_FLAVOR=$BUILD_FLAVOR" >> build.env
+    - echo "BUILD_TYPE=$BUILD_TYPE" >> build.env
+    - echo "VERSION_CODE=$VERSION_CODE" >> build.env
+
 # Uploads a debug APK to Podspace.
 # Required variables: BUILD_FLAVOR, APK_FILENAME (from build.env dotenv)
 .upload_apk:
@@ -140,6 +179,18 @@ variables:
     - if [ -z "$APK_FILENAME" ] || [ -z "$BUILD_FLAVOR" ]; then echo "APK_FILENAME or BUILD_FLAVOR is empty." && exit 1; fi
     - APK_PATH="app/build/outputs/apk/${BUILD_FLAVOR}/debug/${APK_FILENAME}"
     - if [ ! -f "$APK_PATH" ]; then echo "APK not found at $APK_PATH" && find app/build/outputs/apk/ -name "*.apk" && exit 1; fi
+    - echo "Uploading $APK_PATH"
+    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 120 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" -H "Content-Type: multipart/form-data" -F "file=@${APK_PATH}")'
+    - echo "HTTP status $HTTP_STATUS"
+    - cat upload_response.json
+    - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi
+    - echo "Upload succeeded"
+
+.upload_tv_apk:
+  script:
+    - if [ -z "$APK_FILENAME" ] || [ -z "$BUILD_FLAVOR" ]; then echo "APK_FILENAME or BUILD_FLAVOR is empty." && exit 1; fi
+    - APK_PATH="tv/build/outputs/apk/${BUILD_FLAVOR}/debug/${APK_FILENAME}"
+    - if [ ! -f "$APK_PATH" ]; then echo "APK not found at $APK_PATH" && find tv/build/outputs/apk/ -name "*.apk" && exit 1; fi
     - echo "Uploading $APK_PATH"
     - 'HTTP_STATUS=$(curl --silent --show-error --max-time 120 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" -H "Content-Type: multipart/form-data" -F "file=@${APK_PATH}")'
     - echo "HTTP status $HTTP_STATUS"
@@ -161,23 +212,14 @@ variables:
     - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi
     - echo "Upload succeeded"
 
-# ── TV upload (✅ مخصوص ماژول tv) ─────────────────────────────────────────────
-.upload_tv_apk:
+.upload_tv_release:
   script:
-    - |
-      if [ -z "$APK_FILENAME" ]; then
-        echo "APK_FILENAME empty"
-        exit 1
-      fi
-
-      APK_PATH="tv/build/outputs/apk/debug/${APK_FILENAME}"
-
-      if [ ! -f "$APK_PATH" ]; then
-        echo "APK not found at $APK_PATH"
-        find tv/build/outputs/apk -name "*.apk"
-        exit 1
-      fi
-
-      curl -f -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_DEBUG}" \
-        -H "Content-Type: multipart/form-data" \
-        -F "file=@${APK_PATH}"
+    - if [ -z "$REL_FILENAME" ] || [ -z "$BUILD_FLAVOR" ]; then echo "REL_FILENAME or BUILD_FLAVOR is empty." && exit 1; fi
+    - if [ "$BUILD_TYPE" == "bundle" ]; then FILE_PATH="tv/build/outputs/bundle/${BUILD_FLAVOR}Release/${REL_FILENAME}"; else FILE_PATH="tv/build/outputs/apk/${BUILD_FLAVOR}/release/${REL_FILENAME}"; fi
+    - if [ ! -f "$FILE_PATH" ]; then echo "File not found at $FILE_PATH" && exit 1; fi
+    - echo "Uploading $FILE_PATH"
+    - 'HTTP_STATUS=$(curl --silent --show-error --max-time 120 -o upload_response.json -w "%{http_code}" -X POST "https://podspace.pod.ir/api/files/${PODSPACE_UPLOAD_HASH_RELEASE}" -H "Content-Type: multipart/form-data" -F "file=@${FILE_PATH}")'
+    - echo "HTTP status $HTTP_STATUS"
+    - cat upload_response.json
+    - if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then echo "Upload failed with HTTP $HTTP_STATUS" && exit 1; fi
+    - echo "Upload succeeded"
