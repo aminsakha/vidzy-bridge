@@ -58,6 +58,7 @@ room = "2.7.2"
 
 # Image Loading
 glide = "4.16.0"
+coil3 = "3.0.0"
 
 # DI
 hilt = "2.56.2"
@@ -155,6 +156,7 @@ media3-ui = { module = "androidx.media3:media3-ui", version.ref = "media3" }
 
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
+coil3-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil3" }
 
 weak-handler = { module = "com.github.badoo:android-weak-handler", version.ref = "weakHandler" }
 

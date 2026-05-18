@@ -44,7 +44,7 @@ internal object ParandeButtonDefaults {
             ParandeButtonStyle.Filled.Primary ->
                 ResolvedParandeButtonColors(
                     background =
-                        Brush.verticalGradient(listOf(colors.brandSecondary, colors.brandPrimary)),
+                        Brush.verticalGradient(listOf(colors.brandPrimary, colors.brandSecondary)),
                     contentColor = colors.onBrandSecondary,
                     borderColor = colors.borderButton,
                 )

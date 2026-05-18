@@ -102,6 +102,7 @@ private fun ButtonSizePreview(
         buttonSpec = size,
         enabled = enabled,
         leadingIcon = R.drawable.arrow,
+        trailingIcon = R.drawable.arrow,
     )
 }
 
