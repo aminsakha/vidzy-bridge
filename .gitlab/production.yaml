@@ -8,6 +8,8 @@ stages:
   - upload_myket
   - build_bazaar
   - upload_bazaar
+  - build_tv
+  - upload_tv
 
 .prod_build_base:
   tags:
@@ -144,7 +146,7 @@ buildTvProd:
 
 uploadTvProd:
   extends: .prod_upload_base
-  stage: build_tv
+  stage: upload_tv
   when: manual
   needs:
     - job: buildTvProd
