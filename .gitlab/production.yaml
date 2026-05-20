@@ -132,6 +132,7 @@ uploadBazaarProd:
 # ── 4. Tv (APK) ──
 buildTvProd:
   extends: .prod_build_tv_base
+  when: manual
   variables:
     BUILD_TYPE: "bundle"
     BUILD_FLAVOR: "tv"
@@ -142,6 +143,7 @@ buildTvProd:
 
 uploadTvProd:
   extends: .prod_upload_base
+  when: manual
   needs:
     - job: buildTvProd
       artifacts: true
