@@ -28,6 +28,25 @@ stages:
       - stuck_or_timeout_failure
       - script_failure
 
+.prod_build_tv_base:
+  tags:
+    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
+  before_script:
+    - rm -rf tv/build/outputs/
+  artifacts:
+    paths:
+      - tv/build/outputs/bundle/
+      - build.env
+    reports:
+      dotenv: build.env
+    expire_in: 48 hours
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_or_timeout_failure
+      - script_failure
+
 .prod_upload_base:
   tags:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
@@ -109,3 +128,22 @@ uploadBazaarProd:
       artifacts: true
   script:
     - !reference [ .upload_release, script ]
+
+# ── 4. Tv (APK) ──
+buildTvProd:
+  extends: .prod_build_tv_base
+  variables:
+    BUILD_TYPE: "bundle"
+    BUILD_FLAVOR: "tv"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_tv_release, script ]
+
+uploadTvProd:
+  extends: .prod_upload_base
+  needs:
+    - job: buildTvProd
+      artifacts: true
+  script:
+    - !reference [ .upload_tv_release, script ]
