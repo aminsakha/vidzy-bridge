@@ -132,6 +132,7 @@ uploadBazaarProd:
 # ── 4. Tv (APK) ──
 buildTvProd:
   extends: .prod_build_tv_base
+  stage: build_tv
   when: manual
   variables:
     BUILD_TYPE: "bundle"
@@ -143,6 +144,7 @@ buildTvProd:
 
 uploadTvProd:
   extends: .prod_upload_base
+  stage: build_tv
   when: manual
   needs:
     - job: buildTvProd
