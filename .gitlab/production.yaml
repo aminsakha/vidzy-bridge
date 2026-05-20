@@ -140,7 +140,7 @@ buildTvProd:
   extends: .prod_build_tv_base
   stage: build_tv
   variables:
-    BUILD_TYPE: "bundle"
+    BUILD_TYPE: "apk"
     BUILD_FLAVOR: "tv"
   script:
     - !reference [ .set_java_home, script ]

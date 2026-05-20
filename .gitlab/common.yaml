@@ -115,7 +115,7 @@ variables:
     - VERSION_DEBUG=$(grep -P "^\s*const val VERSION_DEBUG\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/tvVersions/TvVersion.kt" | grep -oP "=\s*\K[0-9]+")
     - if [ -z "$VERSION_MAJOR" ] || [ -z "$VERSION_MINOR" ] || [ -z "$VERSION_PATCH" ] || [ -z "$VERSION_DEBUG" ]; then echo "Failed to extract version" && exit 1; fi
     - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
-    - APK_FILENAME="Vidzy_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
+    - APK_FILENAME="VidzyTV_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
     - echo "BUILD_FLAVOR=${BUILD_FLAVOR}" > build.env
     - echo "APK_FILENAME=${APK_FILENAME}" >> build.env
     - echo "VERSION_CODE=${VERSION_CODE}" >> build.env
