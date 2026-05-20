@@ -1,7 +1,7 @@
 workflow:
   rules:
     # 1. Debug Flow: Merge/Push to develop OR your test branch OR Web trigger
-    - if: '($CI_COMMIT_BRANCH == "develop") || ($CI_COMMIT_BRANCH == "fix/zypod-subscription") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+    - if: '($CI_COMMIT_BRANCH == "develop") && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
       variables:
         FLOW: "debug"
       when: always
