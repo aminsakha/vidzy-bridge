@@ -26,6 +26,17 @@ android {
         )
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("/vidzy.keystore")
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_NAME")
+            keyPassword = System.getenv("KEY_PASSWORD")
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
+
     buildTypes {
         debug {
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
@@ -190,16 +201,6 @@ dependencies {
     //    implementation(libs.firebase.crashlytics)
     implementation(libs.play.services.auth)
     implementation(libs.playservice.ads)
-}
-
-// Set APK name for different variants
-android.applicationVariants.all {
-    outputs.all {
-        val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-        val versionName = versionName
-        val versionCode = versionCode
-        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-    }
 }
 
 // Custom APK naming
