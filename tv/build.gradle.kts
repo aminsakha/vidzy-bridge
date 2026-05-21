@@ -28,7 +28,7 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("/vidzy.keystore")
+            storeFile = rootProject.file("vidzy.keystore")
             storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = System.getenv("KEY_NAME")
             keyPassword = System.getenv("KEY_PASSWORD")
@@ -68,7 +68,6 @@ android {
         }
 
         release {
-            signingConfig = signingConfigs.getByName("release")
             buildConfigField(
                 "String",
                 "IMAGE_BASE_URL",
