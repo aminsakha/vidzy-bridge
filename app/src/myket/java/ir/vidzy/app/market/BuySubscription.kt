@@ -9,7 +9,7 @@ import ir.kidzy.logger.Logger
 import ir.myket.billingclient.IabHelper
 import ir.myket.billingclient.util.Purchase
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Error
@@ -25,14 +25,14 @@ class BuySubscription @Inject constructor() : IBuySubscription {
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
-    private var selectedPlan: SubscriptionModel? = null
+    private var selectedPlan: SubscriptionUiModel? = null
     private val errorMassage: MutableLiveData<String?> = MutableLiveData()
 
     private var mHelper: IabHelper? = null
 
 
     override suspend fun activeSubscriptionPlan(
-        selectedPlan: SubscriptionModel,
+        selectedPlan: SubscriptionUiModel,
         voucher: String,
         createRedirectUrl: String,
         sendLikToParent: Boolean,
@@ -133,7 +133,7 @@ class BuySubscription @Inject constructor() : IBuySubscription {
         }
     }
 
-    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
         checkMarketPurchase.value = MarketPurchaseState.LOADING
         initializeMyket(context)
         startSetup(isSuccess = {
@@ -165,7 +165,7 @@ class BuySubscription @Inject constructor() : IBuySubscription {
         checkMarketPurchase.value = state
     }
 
-    override fun getSelectedPlan(): SubscriptionModel? {
+    override fun getSelectedPlan(): SubscriptionUiModel? {
         return selectedPlan
     }
 
@@ -182,9 +182,9 @@ class BuySubscription @Inject constructor() : IBuySubscription {
     }
 
     private fun calculateSelectedPlan(
-        plans: List<SubscriptionModel>,
+        plans: List<SubscriptionUiModel>,
         purchase: Purchase
-    ): SubscriptionModel? {
+    ): SubscriptionUiModel? {
         for (plan in plans)
             if (plan.cafeBazarProductId == purchase.sku)
                 return plan
