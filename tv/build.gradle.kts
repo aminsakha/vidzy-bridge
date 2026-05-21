@@ -68,6 +68,7 @@ android {
         }
 
         release {
+            signingConfig = signingConfigs.getByName("release")
             buildConfigField(
                 "String",
                 "IMAGE_BASE_URL",
