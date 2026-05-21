@@ -37,6 +37,7 @@ stages:
     - rm -rf tv/build/outputs/
   artifacts:
     paths:
+      - tv/build/outputs/apk/
       - tv/build/outputs/bundle/
       - build.env
     reports:
