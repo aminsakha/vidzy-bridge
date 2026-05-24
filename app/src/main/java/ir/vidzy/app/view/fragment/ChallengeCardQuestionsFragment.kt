@@ -9,6 +9,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.button.MaterialButton
@@ -38,6 +39,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
     private var isFirstQuestion: MutableLiveData<Boolean>? = null
     private var isLastQuestion: MutableLiveData<Boolean>? = null
     private var questionNum: MutableLiveData<Int> = MutableLiveData(0)
+    private var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
     private var invalidTextQuestionId: MutableLiveData<Long?>? = null
     private var onNextQuestionClick: ((MutableList<String>) -> Unit)? = null
     private var onPreviousQuestionClick: (() -> Unit)? = null
@@ -57,6 +59,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         firstQuestion: MutableLiveData<Boolean>,
         lastQuestion: MutableLiveData<Boolean>,
         questionNum: MutableLiveData<Int>,
+        isSubmitAnswerSuccessful: MutableLiveData<Boolean>,
         invalidTextQuestionId: MutableLiveData<Long?>,
         onNextQuestionClick: (MutableList<String>) -> Unit,
         onPreviousQuestionClick: () -> Unit,
@@ -69,6 +72,7 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
         this.isFirstQuestion = firstQuestion
         this.isLastQuestion = lastQuestion
         this.questionNum = questionNum
+        this.isSubmitAnswerSuccessful = isSubmitAnswerSuccessful
         this.invalidTextQuestionId = invalidTextQuestionId
         this.onNextQuestionClick = onNextQuestionClick
         this.onPreviousQuestionClick = onPreviousQuestionClick
@@ -145,7 +149,19 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
                 }
             }
 
-            questionNum.observe(viewLifecycleOwner, ::initProgressbar)
+            val progressState =
+                MediatorLiveData<Pair<Int, Boolean>>().apply {
+                    addSource(questionNum) { number ->
+                        value = number to (isSubmitAnswerSuccessful.value ?: false)
+                    }
+                    addSource(isSubmitAnswerSuccessful) { success ->
+                        value = (questionNum.value ?: 0) to success
+                    }
+                }
+
+            progressState.observe(viewLifecycleOwner) { (number, success) ->
+                initProgressbar(number, success)
+            }
         }
 
     private fun initView() =
@@ -177,12 +193,15 @@ class ChallengeCardQuestionsFragment : BaseFragment() {
             btnBeforeQuestion.setVidzyClickListener { onPreviousQuestionClick?.invoke() }
         }
 
-    private fun initProgressbar(number: Int) =
+    private fun initProgressbar(number: Int, isSubmitAnswerSuccessful: Boolean) =
         with(binding) {
-            val totalSize = challengeQuestionsList?.value?.size ?: 1
-            val progressNumber = (number + 1).toFloat() / totalSize.toFloat()
-            answerProgressbar.setSmoothProgress(progressNumber, 500)
-            txtEndPercent.text = "${(progressNumber * 100).toInt()}%"
+            val totalSize = challengeQuestionsList?.value?.size ?: return@with
+            val answeredCount = number.coerceAtLeast(0)
+            val progress =
+                if (isSubmitAnswerSuccessful) 1f else answeredCount.toFloat() / totalSize.toFloat()
+            answerProgressbar.setSmoothProgress(progress, 500)
+            txtEndPercent.text =
+                if (isSubmitAnswerSuccessful) "100%" else "${(progress * 100).toInt()}%"
         }
 
     private fun handleQuestionAnswers(
