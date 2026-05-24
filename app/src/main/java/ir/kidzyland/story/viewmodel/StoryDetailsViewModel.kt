@@ -91,11 +91,22 @@ constructor(
 
     fun getOneStory(entityId: Long) {
         viewModelScope.launch {
-            getStoryUseCase(entityId).loadResult(isLoading = { storyDetailsLoading.value = it }) {
-                val storyModel = it.data.toPresentation()
-                story.value = storyModel
-                sendStoryDetailsViewedEvent()
-                checkStoryModelDownloadState()
+            storyDetailsLoading.value = true
+            startLoading()
+            try {
+                when (val result = getStoryUseCase(entityId)) {
+                    is Result.Success -> {
+                        val storyModel = result.data.toPresentation()
+                        story.value = storyModel
+                        sendStoryDetailsViewedEvent()
+                        checkStoryModelDownloadState()
+                    }
+
+                    is Result.Error -> handleError(result.error)
+                }
+            } finally {
+                stopLoading()
+                storyDetailsLoading.value = false
             }
         }
     }

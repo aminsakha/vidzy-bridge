@@ -115,30 +115,39 @@ constructor(
 
     fun loadStory() {
         viewModelScope.launch {
-            getStoryUsecase(storyEntityId)
-                .loadResult(
-                    onSuccess = { setStoryModel(it.data.toPresentation()) },
-                    handleRetry = { _showRetry.value = it },
-                    isErrorHandled = { e ->
-                        sendStoryPlayFailedEvent(e.error.message ?: "")
-                        handleError(e.error)
-                        true
-                    },
-                )
+            _showRetry.value = false
+            startLoading()
+            try {
+                when (val result = getStoryUsecase(storyEntityId)) {
+                    is Result.Success -> setStoryModel(result.data.toPresentation())
+                    is Result.Error -> {
+                        _showRetry.value = true
+                        sendStoryPlayFailedEvent(result.error.message ?: "")
+                        handleError(result.error)
+                    }
+                }
+            } finally {
+                stopLoading()
+            }
         }
     }
 
+
     suspend fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
-        getHLSUrlUsecase(storyId)
-            .loadResult(
-                onSuccess = {
+        _showRetry.value = false
+        startLoading()
+        try {
+            when (val result = getHLSUrlUsecase(storyId)) {
+                is Result.Success -> {
                     sendStoryRegisterDurationEvent()
-                    _hlsLinkState.value = it.data.m3U8Link
+                    _hlsLinkState.value = result.data.m3U8Link
                     loadStorySuggestions()
-                },
-                isErrorHandled = {
-                    when (it.error) {
+                }
+
+                is Result.Error -> {
+                    _showRetry.value = true
+                    val isErrorHandled = when (result.error) {
                         Error.EmptyResult -> {
                             errorEvent.postValue(
                                 ErrorEvent(textRes = R.string.story_play_unknown_error)
@@ -157,9 +166,15 @@ constructor(
 
                         else -> false
                     }
-                },
-                handleRetry = { _showRetry.value = it },
-            )
+
+                    if (isErrorHandled.not()) {
+                        handleError(result.error)
+                    }
+                }
+            }
+        } finally {
+            stopLoading()
+        }
     }
 
     fun loadStorySuggestions() =
@@ -282,14 +297,11 @@ constructor(
     }
 
     fun rateStory(rate: Int) {
-        storyModel.value?.postId?.toInt()?.let { postId ->
-            viewModelScope.launch {
-                rateStoryUsecase(postId = postId, rate).loadResult {
-                    // ignore
-                }
-                sendRateStoryEvent()
-                ratingDialogDismissed()
-            }
+        val postId = storyModel.value?.postId?.toInt() ?: return
+        viewModelScope.launch {
+            rateStoryUsecase(postId = postId, rate = rate)
+            sendRateStoryEvent()
+            ratingDialogDismissed()
         }
     }
 
