@@ -10,34 +10,35 @@ import ir.cafebazaar.poolakey.config.SecurityCheck
 import ir.cafebazaar.poolakey.entity.PurchaseInfo
 import ir.cafebazaar.poolakey.request.PurchaseRequest
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.GetBazaarJWTUseCase
 import javax.inject.Inject
 
 
 //bazaar
 class BuySubscription @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val getBazaarJWTUseCase: GetBazaarJWTUseCase
 ) : IBuySubscription {
 
-    private val bazaarRSAKey = ir.vidzy.app.BuildConfig.BAZAAR_RSA_KEY
+    private val bazaarRSAKey = BuildConfig.BAZAAR_RSA_KEY
     private var paymentConnection: Connection? = null
     var payment: Payment? = null
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
-    private var selectedPlan: SubscriptionModel? = null
+    private var selectedPlan: SubscriptionUiModel? = null
     private val errorMassage: MutableLiveData<String?> = MutableLiveData()
 
 
     override suspend fun activeSubscriptionPlan(
-        selectedPlan: SubscriptionModel,
+        selectedPlan: SubscriptionUiModel,
         voucher: String,
         createRedirectUrl: String,
         sendLikToParent: Boolean,
@@ -51,9 +52,9 @@ class BuySubscription @Inject constructor(
         // get dynamicPriceToken if voucher is inserted
         var dynamicPriceToken: String? = null
         if (voucher.isNotEmpty()) {
-            dynamicPriceToken = subscriptionRepositoryUseCase.getBazaarJWT(
+            dynamicPriceToken = getBazaarJWTUseCase(
                 selectedPlan.id,
-                selectedPlan.cafeBazarProductId,
+                selectedPlan.cafeBazarProductId?:"",
                 voucher
             )
         }
@@ -65,13 +66,13 @@ class BuySubscription @Inject constructor(
                 Logger.d("bazaar connection successful")
                 val purchaseRequest = dynamicPriceToken?.let {
                     PurchaseRequest(
-                        productId = selectedPlan.cafeBazarProductId,
+                        productId = selectedPlan.cafeBazarProductId?:"",
                         payload = "kidzy_vidzy",
                         dynamicPriceToken = it
                     )
                 } ?: kotlin.run {
                     PurchaseRequest(
-                        productId = selectedPlan.cafeBazarProductId,
+                        productId = selectedPlan.cafeBazarProductId?:"",
                         payload = "kidzy_vidzy"
                     )
                 }
@@ -135,7 +136,7 @@ class BuySubscription @Inject constructor(
         }
     }
 
-    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
         initializeBazaarPayment(context)
         paymentConnection = payment?.connect {
             connectionSucceed {
@@ -173,9 +174,9 @@ class BuySubscription @Inject constructor(
     }
 
     private fun calculateSelectedPlan(
-        plans: List<SubscriptionModel>,
+        plans: List<SubscriptionUiModel>,
         purchase: PurchaseInfo
-    ): SubscriptionModel? {
+    ): SubscriptionUiModel? {
         for (plan in plans)
             if (plan.cafeBazarProductId == purchase.productId)
                 return plan
@@ -191,7 +192,7 @@ class BuySubscription @Inject constructor(
         checkMarketPurchase.value = state
     }
 
-    override fun getSelectedPlan(): SubscriptionModel? {
+    override fun getSelectedPlan(): SubscriptionUiModel? {
         return selectedPlan
     }
 

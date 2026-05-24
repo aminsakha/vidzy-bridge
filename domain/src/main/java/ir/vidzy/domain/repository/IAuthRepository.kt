@@ -1,8 +1,6 @@
 package ir.vidzy.domain.repository
 
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.ConfirmOtpForParent
-import ir.vidzy.domain.model.User
 
 interface IAuthRepository {
 
@@ -12,28 +10,28 @@ interface IAuthRepository {
 
     suspend fun revokeToken(): Result<Unit>
 
+    suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String>
 
-    /**
-     * New login flow
-     */
+    /** New login flow */
+    suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Int>
 
-    suspend fun requestOtpForParent(parentPhoneNumber: String): Result<Unit>
+    suspend fun confirmParentOtpCode(otpCode: String, phoneNumber: String): Result<Unit>
 
-    suspend fun confirmParentOtpCode(
-        otpCode: String,
-        phoneNumber: String
-    ): Result<ConfirmOtpForParent>
+    suspend fun loginAuthorizedChild(childSSOId: Long, deviceId: String?): Result<Boolean>
 
-    suspend fun getAuthorizedChildren(): Result<List<User>>
+    suspend fun switchAuthorizedChild(childSSOId: Long, deviceId: String?): Result<String>
 
-    suspend fun loginAuthorizedChild(
-        childSSOId: Long,
-        deviceId: String?
-    ): Result<Boolean>
+    fun getToken(): String?
 
-    suspend fun switchAuthorizedChild(
-        childSSOId: Long,
-        deviceId: String?
-    ): Result<String>
+    fun setAccessToken(token: String)
 
+    fun getRefreshToken(): String?
+
+    fun setRefreshToken(refreshToken: String)
+
+    fun getSavedRefreshTokens(): List<ir.vidzy.domain.model.SavedToken>
+
+    fun addSavedRefreshToken(token: String, name: String?)
+
+    fun removeSavedRefreshToken(token: String)
 }

@@ -1,0 +1,71 @@
+package ir.vidzy.tv.splash
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import ir.vidzy.app.tv.BuildConfig
+import ir.vidzy.app.tv.R
+import ir.vidzy.tv.coreUi.ext.LottieView
+import ir.vidzy.tv.coreUi.navigation.Screen
+import ir.vidzy.tv.coreUi.theme.AppTextStyles
+import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import kotlinx.coroutines.delay
+
+@Composable
+fun SplashScreen() {
+
+    val navigation = LocalNavigation.current
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+
+        Image(
+            painter = painterResource(R.drawable.bg_background),
+            contentScale = ContentScale.FillBounds,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        LottieView(
+            animation = R.raw.splash_intro,
+            modifier = Modifier
+                .width(3500.dp)
+                .height(1800.dp)
+                .align(Alignment.Center),
+            contentScale = ContentScale.FillWidth
+        )
+
+        Text(
+            text = stringResource(R.string.splash_version, BuildConfig.VERSION_NAME),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp),
+            style = AppTextStyles.textTitleWhite
+        )
+
+        LaunchedEffect(Unit) {
+            delay(6000)
+            navigation.navigate(Screen.Home.route) {
+                popUpTo(Screen.Splash.route) {
+                    inclusive = true
+                }
+            }
+        }
+
+    }
+
+}

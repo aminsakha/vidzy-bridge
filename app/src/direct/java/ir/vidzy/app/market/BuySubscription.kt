@@ -3,26 +3,26 @@ package ir.vidzy.app.market
 import android.content.Context
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
-import ir.vidzy.app.mappers.toDomain
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
+import ir.vidzy.app.model.toDomain
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
+import ir.vidzy.domain.usecase.subscription.ActiveSubscriptionPlanUseCase
 import javax.inject.Inject
 
 
 //direct
 class BuySubscription @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
+    private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase
 ) : IBuySubscription {
 
 
-    private var selectedPlan: SubscriptionModel? = null
+    private var selectedPlan: SubscriptionUiModel? = null
 
     override suspend fun activeSubscriptionPlan(
-        selectedPlan: SubscriptionModel,
+        selectedPlan: SubscriptionUiModel,
         voucher: String,
         redirectUri: String,
         sendLinkToParent: Boolean,
@@ -30,7 +30,7 @@ class BuySubscription @Inject constructor(
         context: Context?,
         activityResultRegistry: ActivityResultRegistry?,
     ): Result<SubscriptionRequest> {
-        return subscriptionRepositoryUseCase.activeSubscriptionPlan(
+        return activeSubscriptionPlanUseCase(
             selectedPlan.toDomain(),
             voucher,
             redirectUri,
@@ -47,7 +47,7 @@ class BuySubscription @Inject constructor(
         return MutableLiveData(null)
     }
 
-    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>) {
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
         //do nothing
     }
 
@@ -59,7 +59,7 @@ class BuySubscription @Inject constructor(
         // do nothing
     }
 
-    override fun getSelectedPlan(): SubscriptionModel? {
+    override fun getSelectedPlan(): SubscriptionUiModel? {
         return null
     }
 

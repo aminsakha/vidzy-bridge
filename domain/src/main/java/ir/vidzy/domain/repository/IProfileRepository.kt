@@ -6,20 +6,14 @@ import kotlinx.coroutines.flow.Flow
 
 interface IProfileRepository {
 
+    fun isUserLogIn(): Boolean
 
-    fun isLoggedIn(): Boolean
+    fun getToken(): String?
 
     fun getUserProfile(): Flow<User?>
 
+    suspend fun getAuthorizedChildren(): Result<List<User>>
+
     suspend fun updateUserProfile(): Result<Unit>
-
-    fun getSavedMobileNumber():String?
-
-    fun getSupportNumber():String
-
-    fun settingIconIsClicked(): Boolean
-
-    fun setSettingIconIsClicked()
-
 
 }

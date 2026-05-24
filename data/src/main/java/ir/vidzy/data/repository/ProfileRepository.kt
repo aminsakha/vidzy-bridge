@@ -1,7 +1,8 @@
 package ir.vidzy.data.repository
 
-import ir.vidzy.data.source.cache.CachedProfileDataSource
-import ir.vidzy.data.source.remote.RemoteProfileDataSource
+import ir.vidzy.data.datasource.local.ProfileLocalDataSource
+import ir.vidzy.data.datasource.remote.ProfileRemoteDataSource
+import ir.vidzy.data.extension.mapSuccessResultOrError
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.repository.IProfileRepository
@@ -9,35 +10,28 @@ import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class ProfileRepository @Inject constructor(
-    private val remoteProfileDataSource: RemoteProfileDataSource,
-    private val cachedProfileDataSource: CachedProfileDataSource
-) :
-    IProfileRepository {
+    private val profileRemoteDataSource: ProfileRemoteDataSource,
+    private val profileLocalDataSource: ProfileLocalDataSource
+) : IProfileRepository {
 
+    override fun isUserLogIn(): Boolean = profileLocalDataSource.isUserLogIn()
 
-    override fun isLoggedIn(): Boolean {
-        return cachedProfileDataSource.isLoggedIn()
-    }
+    override fun getToken(): String? = profileLocalDataSource.getToken()
 
-    override fun getUserProfile(): Flow<User?> = cachedProfileDataSource.getChildProfile()
+    override fun getUserProfile(): Flow<User?> = profileLocalDataSource.getChildProfile()
 
     override suspend fun updateUserProfile(): Result<Unit> =
-        remoteProfileDataSource.updateUserProfile()
+        profileRemoteDataSource.updateUserProfile()
+            .mapSuccessResultOrError {
+                profileLocalDataSource.saveUserProfile(
+                    it.name,
+                    it.age,
+                    it.image,
+                    it.authorized,
+                    it.isChild
+                )
+            }
 
-    override fun getSavedMobileNumber() = remoteProfileDataSource.getSavedMobileNumber()
-
-    override fun getSupportNumber(): String = cachedProfileDataSource.getSupportNumber()
-
-    /**
-     * setting
-     */
-    override fun settingIconIsClicked(): Boolean {
-        return remoteProfileDataSource.settingIconIsClicked()
-    }
-
-    override fun setSettingIconIsClicked() {
-        remoteProfileDataSource.setSettingIconIsClicked()
-    }
-
-
+    override suspend fun getAuthorizedChildren(): Result<List<User>> =
+        profileRemoteDataSource.getAuthorizedChildren()
 }

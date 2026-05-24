@@ -1,7 +1,38 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="app_name">Debug Vidzy</string>
 
-
+    <string name="dev_settings_environment_label">Environment:</string>
+    <string name="dev_settings_env_production">Production</string>
+    <string name="dev_settings_env_sandbox">Sandbox</string>
+    <string name="succeeded">succeeded</string>
+    <string name="dev_settings_tokens_label">User Tokens:</string>
+    <string name="dev_settings_access_token_hint">Access token</string>
+    <string name="dev_settings_refresh_token_hint">Refresh token</string>
+    <string name="dev_settings_should_expire">Force expire next request</string>
+    <string name="dev_settings_user_info_label">User Info:</string>
+    <string name="dev_settings_clear_data">Clear data and restart</string>
+    <string name="dev_settings_change_env_message">Switch to %1$s? Current data will be cleared and the app will restart.</string>
+    <string name="dev_settings_delete_token_message">Delete %1$s?</string>
+    <string name="dev_settings_clear_data_message">All cached data will be cleared and the app will restart.</string>
+    <string name="dev_settings_action_apply">Apply</string>
+    <string name="dev_settings_action_paste">Paste</string>
+    <string name="dev_settings_action_copy">Copy</string>
+    <string name="dev_settings_action_set">Set</string>
+    <string name="dev_settings_action_save">Save</string>
+    <string name="dev_settings_action_app">App</string>
+    <string name="dev_settings_action_pwa">PWA</string>
+    <string name="dev_settings_action_import">Import</string>
+    <string name="dev_settings_action_export">Export</string>
+    <string name="dev_settings_import_dialog_title">Import Tokens</string>
+    <string name="dev_settings_import_dialog_hint">Paste comma separated tokens here</string>
+    <string name="dev_settings_import_dialog_description">Multiple tokens should be separated by commas.</string>
+    <string name="dev_settings_action_save_token">Save token</string>
+    <string name="dev_settings_refresh_token_error">Failed to update refresh token. Try again.</string>
+    <string name="dev_settings_notification_title">Developer Tools</string>
+    <string name="dev_settings_notification_message">Tap to open developer settings</string>
+    <string name="dev_settings_notification_channel">Developer Settings</string>
+    <string name="dev_settings_action_cancel">Cancel</string>
+    <string name="dev_settings_token_remove">Remove</string>
+    <string name="dev_settings_token_use">Use</string>
+    <string name="dev_settings_api_logs_label">Api Logs:</string>
 </resources>

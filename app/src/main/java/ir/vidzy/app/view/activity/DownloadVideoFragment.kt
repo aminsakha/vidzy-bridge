@@ -6,21 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
+import androidx.media3.common.C
+import androidx.media3.exoplayer.offline.Download
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.tonyodev.fetch2.Download
-import com.tonyodev.fetch2.Error
-import com.tonyodev.fetch2.Fetch
-import com.tonyodev.fetch2.FetchListener
-import com.tonyodev.fetch2core.DownloadBlock
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentDownloadVideoBinding
-import ir.vidzy.app.model.DownloadState
-import ir.vidzy.app.model.VideoModel
-import ir.vidzy.app.util.downloader.DownloadForegroundService
+import ir.vidzy.app.model.DownloadStateUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.util.downloader.DownloadMetadata
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.adapter.DownloadVideoAdapter
@@ -29,34 +25,25 @@ import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.DownloadVideoViewModel
-import javax.inject.Inject
-
 
 @AndroidEntryPoint
-class DownloadVideoFragment : BaseFragment(), FetchListener {
+class DownloadVideoFragment : BaseFragment() {
 
     override fun fragmentTag(): String = "DownloadVideoFragment"
 
     private val viewModel: DownloadVideoViewModel by viewModels()
     lateinit var downloadAdapter: DownloadVideoAdapter
-
     lateinit var binding: FragmentDownloadVideoBinding
-
-    @Inject
-    lateinit var fetch: Fetch
-
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = FragmentDownloadVideoBinding.inflate(layoutInflater)
 
-
         return binding.root
     }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -65,138 +52,122 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         initObservers()
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.getAllDownloadsVideos(fetch)
-        fetch.addListener(this)
-    }
+    /** init views */
+    fun initViews() =
+        with(binding) {
+            val rowCount = if (isTvDevice()) 2 else 1
+            downloadsList.apply {
+                layoutManager =
+                    RtlGridLayoutManager(context, rowCount, LinearLayoutManager.VERTICAL, false)
+                downloadsList.itemAnimator = DefaultItemAnimator()
+                downloadsList.setHasFixedSize(true)
+            }
 
-    override fun onStop() {
-        super.onStop()
-        fetch.removeListener(this)
-    }
-
-
-    /**
-     * init views
-     */
-    fun initViews() = with(binding) {
-
-        val rowCount = if (isTvDevice()) 2 else 1
-        downloadsList.apply {
-            layoutManager =
-                RtlGridLayoutManager(context, rowCount, LinearLayoutManager.VERTICAL, false)
-            downloadsList.itemAnimator = DefaultItemAnimator()
-            downloadsList.setHasFixedSize(true)
+            downloadAdapter =
+                DownloadVideoAdapter(
+                    arrayListOf(),
+                    onStartClick = { video, position -> handleClickOnStart(video) },
+                    onRemoveClick = { video, position -> clickOnRemoveDownloadVideo(video) },
+                )
+            downloadsList.adapter = downloadAdapter
         }
-
-        downloadAdapter = DownloadVideoAdapter(
-            arrayListOf(),
-            onStartClick = { video, position ->
-                handleClickOnStart(video)
-            }, onRemoveClick = { video, position ->
-                clickOnRemoveDownloadVideo(video)
-            })
-        downloadsList.adapter = downloadAdapter
-    }
-
 
     fun initObservers() {
 
         viewModel.notLoggedIn.observe(viewLifecycleOwner) {
-            if (it)
-                context?.let { showLoginActivity(it, finishLastActivity = true) }
+            if (it) context?.let { showLoginActivity(it, finishLastActivity = true) }
         }
 
         viewModel.hasPremiumService.observe(viewLifecycleOwner) { hasPremiumService ->
-            if (!hasPremiumService)
-                showNeedPremiumDialog()
+            if (!hasPremiumService) showNeedPremiumDialog()
         }
 
-        viewModel.videos.observe(viewLifecycleOwner) { videos ->
-            handleDownloadVideoList(videos)
-        }
+        viewModel.videos.observe(viewLifecycleOwner) { videos -> handleDownloadVideoList(videos) }
 
         viewModel.isInternetConnected.observe(viewLifecycleOwner) { isInternetConnected ->
             if (isInternetConnected)
                 context?.let {
-                    Toaster.message(
-                        it,
-                        getString(R.string.service_download_internet_is_connected)
-                    )
+                    Toaster.message(it, getString(R.string.service_download_internet_is_connected))
                 }
         }
-    }
 
-    private fun handleDownloadVideoList(videos: List<VideoModel>) = with(binding) {
-        if (videos.isNotEmpty()) {
-            noVideoImageView.gone()
-            noVideosTextView.gone()
-            downloadsList.adapter?.let {
-                (it as DownloadVideoAdapter).updateDownloadListItems(videos)
-            }
-        } else {
-            noVideoImageView.show()
-            noVideosTextView.show()
-            downloadsList.gone()
+        viewModel.downloadingVideo.observe(viewLifecycleOwner) { download ->
+            handleDownloadingVideo(download)
         }
     }
 
-    /**
-     * download actions
-     */
+    private fun handleDownloadingVideo(download: Download) {
+        var position: Int? = null
+        val downloadAdapter = binding.downloadsList.adapter as DownloadVideoAdapter
+        val metadata = DownloadMetadata.fromRequestData(download.request.data) ?: return
+        val entityId = metadata.entityId
+        for (i in 0 until downloadAdapter.getVideos().size) {
+            if (downloadAdapter.getVideos()[i].entityId == entityId) {
+                position = i
+            }
+        }
 
-    private fun handleClickOnStart(videoModel: VideoModel) {
+        position?.let {
+            val percent = download.getPercentDownloaded()
+            if (percent != C.PERCENTAGE_UNSET.toFloat()) {
+                updateRecyclerAdapter(it, percent.toInt())
+            }
+        }
+    }
 
-        when (videoModel.downloadState) {
-            DownloadState.DOWNLOAD_COMPLETED -> {
-                playOfflineVideo(videoModel)
+    private fun handleDownloadVideoList(videos: List<VideoUiModel>) =
+        with(binding) {
+            if (videos.isNotEmpty()) {
+                noVideoImageView.gone()
+                noVideosTextView.gone()
+                downloadsList.apply {
+                    adapter?.let { (it as DownloadVideoAdapter).updateDownloadListItems(videos) }
+                    show()
+                }
+            } else {
+                noVideoImageView.show()
+                noVideosTextView.show()
+                downloadsList.gone()
+            }
+        }
+
+    /** download actions */
+    private fun handleClickOnStart(videoUiModel: VideoUiModel) {
+
+        when (videoUiModel.downloadState) {
+            DownloadStateUiModel.DOWNLOAD_COMPLETED -> {
+                playOfflineVideo(videoUiModel)
             }
 
-
-            DownloadState.IS_DOWNLOADING -> {
-                pauseDownloadingVideo(videoModel)
+            DownloadStateUiModel.IS_DOWNLOADING -> {
+                pauseDownloadingVideo(videoUiModel)
             }
 
             else -> {
-                resumePausedVideo(videoModel)
+                resumePausedVideo(videoUiModel)
             }
         }
     }
 
-    private fun resumePausedVideo(video: VideoModel) {
-        viewModel.sendClickOnResumeDownloadingVideo(video.title)
-        context?.let {
-            DownloadForegroundService.resumePausedVideo(it, video)
-        }
+    private fun resumePausedVideo(video: VideoUiModel) {
+        viewModel.resumeDownload(video)
     }
 
-
-    private fun pauseDownloadingVideo(video: VideoModel) {
-        viewModel.sendClickOnPauseDownloadingVideo(video.title)
-        context?.let {
-            DownloadForegroundService.pauseDownloadingVideo(it, video)
-        }
+    private fun pauseDownloadingVideo(video: VideoUiModel) {
+        viewModel.pauseDownload(video)
     }
 
-    private fun playOfflineVideo(video: VideoModel) {
-        viewModel.sendClickOnPlayDownloadedVideo(video.title)
-        context?.let {
-            PlayVideoActivity.showOfflineVideo(
-                it,
-                video
-            )
-        }
+    private fun playOfflineVideo(video: VideoUiModel) {
+        context?.let { PlayVideoActivity.showOfflineVideo(it, video) }
     }
 
-    private fun clickOnRemoveDownloadVideo(video: VideoModel) {
-        viewModel.sendClickOnRemoveDownloadedVideo(video.title)
-        if (video.downloadState == DownloadState.IS_DOWNLOADING) {
+    private fun clickOnRemoveDownloadVideo(video: VideoUiModel) {
+        if (video.downloadState == DownloadStateUiModel.IS_DOWNLOADING) {
             context?.let {
                 Toaster.message(
                     it,
                     getString(R.string.activity_download_remove_impossible),
-                    Toast.LENGTH_LONG
+                    Toast.LENGTH_LONG,
                 )
             }
             return
@@ -205,25 +176,19 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
             DialogManager.showConfirmationDialog(
                 it,
                 getString(R.string.activity_download_remove_video),
-                onPositive = {
-                    removeDownloadVideo(video)
-                },
-                onNegative = {
-                })
+                onPositive = { removeDownloadVideo(video) },
+                onNegative = {},
+            )
         }
     }
 
-    private fun removeDownloadVideo(video: VideoModel) {
-        val downloadId = video.downloadId?:return
-        fetch.remove(downloadId)
-        fetch.delete(downloadId)
-        context?.deleteFile(video.videoHash)
-        viewModel.getAllDownloadsVideos(fetch)
+    private fun removeDownloadVideo(video: VideoUiModel) {
+        viewModel.removeDownloadVideo(video)
     }
 
-    private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int, videoSize: Long) {
+    private fun updateRecyclerAdapter(position: Int, downloadedPercent: Int) {
         val viewHolder = getRecyclerViewHolder(position)
-        viewHolder?.updateProgressBar(downloadedPercent, videoSize)
+        viewHolder?.updateProgressBar(downloadedPercent)
     }
 
     private fun getRecyclerViewHolder(position: Int): DownloadVideoAdapter.DownloadViewHolder? {
@@ -231,121 +196,21 @@ class DownloadVideoFragment : BaseFragment(), FetchListener {
         return if (holder != null) holder as DownloadVideoAdapter.DownloadViewHolder else null
     }
 
-
-    /**
-     * download callbacks
-     */
-    override fun onAdded(download: Download) {
-        Logger.d("newDDD", "onAdded")
-    }
-
-    override fun onCancelled(download: Download) {
-        Logger.d("newDDD", "onCancelled")
-    }
-
-    override fun onCompleted(download: Download) {
-        Logger.d("newDDD", "onCompleted")
-        viewModel.getAllDownloadsVideos(fetch)
-    }
-
-    override fun onDeleted(download: Download) {
-        Logger.d("newDDD", "onDeleted")
-    }
-
-    override fun onDownloadBlockUpdated(
-        download: Download,
-        downloadBlock: DownloadBlock,
-        totalBlocks: Int
-    ) {
-        Logger.d("newDDD", "onDownloadBlockUpdated")
-    }
-
-    override fun onError(
-        download: Download,
-        error: Error,
-        throwable: Throwable?
-    ) {
-        Logger.d("newDDD", "onError ${throwable?.message} , code : ${error.httpResponse}")
-    }
-
-    override fun onPaused(download: Download) {
-        Logger.d("newDDD", "onPaused")
-        viewModel.getAllDownloadsVideos(fetch)
-    }
-
-    override fun onProgress(
-        download: Download,
-        etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long
-    ) {
-        var position: Int? = null
-        val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
-        for (i in 0 until downloadAdapter.getRecyclerviewList().size) {
-            if (downloadAdapter.getRecyclerviewList()[i].entityId == entityId) {
-                position = i
-            }
-        }
-        position?.let { position ->
-            updateRecyclerAdapter(position, download.progress, download.total)
-        }
-
-        Logger.d(
-            "newDDD",
-            "onProgress : ${download.progress} , $downloadedBytesPerSecond , name : ${download.tag} , total :  ${download.total} , downloaded  : ${download.downloaded}"
-        )
-    }
-
-    override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d("newDDD", "onQueued")
-    }
-
-    override fun onRemoved(download: Download) {
-        Logger.d("newDDD", "onRemoved")
-    }
-
-    override fun onResumed(download: Download) {
-        Logger.d("newDDD", "onResumed")
-    }
-
-    override fun onStarted(
-        download: Download,
-        downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int
-    ) {
-        Logger.d("newDDD", "onStarted")
-        viewModel.getAllDownloadsVideos(fetch)
-    }
-
-    override fun onWaitingNetwork(download: Download) {
-        Logger.d("newDDD", "onWaitingNetwork")
-    }
-
-
-    /**
-     * show dialog and activities
-     */
+    /** show dialog and activities */
     private fun showNeedPremiumDialog() {
         activity?.let {
             DialogManager.showNeedPremiumDialog(
                 it,
                 getString(R.string.dialog_need_premium_description_download),
                 getString(R.string.dialog_need_premium_tittle_resume_download),
-
-                onAction = {
-                    showSubscriptionActivity()
-                }, onCancel = {
-
-                })
-        }
-    }
-
-    private fun showSubscriptionActivity() {
-        context?.let {
-            SubscriptionActivity.showSubscription(
-                it,
-                BuildConfig.PAYMENT_REDIRECT_URL
+                onAction = { showSubscriptionActivity() },
+                onCancel = {},
             )
         }
     }
 
+    private fun showSubscriptionActivity() {
+        viewModel.sendSubscriptionViewEvent()
+        context?.let { SubscriptionActivity.showSubscription(it, BuildConfig.PAYMENT_REDIRECT_URL) }
+    }
 }

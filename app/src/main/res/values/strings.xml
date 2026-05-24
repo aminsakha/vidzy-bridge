@@ -86,7 +86,6 @@
     <string name="profile_you_have_subscription">اشتراک فعال داری</string>
     <string name="activity_profile_log_out_title">خروج از ویدزی</string>
     <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
-    <string name="dialog_zypod_subscription_description">زیپادی عزیز، بدون خرید اشتراک به صورت رایگان و نامحدود کارتون تماشا کن</string>
     <string name="activity_profile_switch_children_confirm">"می‌خوای با %1$s وارد بشی ؟ "</string>
     <string name="fragment_profile_phone_number">"شماره همراه : "</string>
     <string name="activity_profile_login_with_other_children">ورود با سایر فرزندان</string>
@@ -210,6 +209,7 @@
     <string name="home_banner_watch">تماشا</string>
     <!--foreground service -->
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
+    <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
     <!--vpn dialog -->
@@ -296,5 +296,6 @@
     <string name="challenge_login_with_child_required_dialog_text">برای شرکت در چالش‌ها باید با فرزند احراز شده وارد بشی</string>
     <string name="challenge_has_unverified_button_text">احراز فرزند در زیپاد</string>
     <string name="challenge_has_ended_text">متاسفانه وقت چالش تموم شده...\nامکان شرکت در چالش وجود نداره</string>
+    <string name="challenge_invalid_input_error">ورودی نامعتبر است</string>
 
 </resources>

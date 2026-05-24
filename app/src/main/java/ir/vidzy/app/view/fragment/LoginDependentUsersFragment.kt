@@ -21,7 +21,7 @@ class LoginDependentUsersFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         binding = FragmentLoginDependentUsersBinding.inflate(layoutInflater)
@@ -46,14 +46,13 @@ class LoginDependentUsersFragment : BaseFragment() {
         binding.dependentUsersList.layoutManager =
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         binding.dependentUsersList.itemAnimator = null
-        val loginUsersAdapter = viewModel.dependentUsers.value?.let {
-            LoginUsersAdapter(it) { dependentUser ->
-                viewModel.selectFromChildrenEvent()
-                viewModel.loginAuthorizedChild(dependentUser.ssoId)
+        val loginUsersAdapter =
+            viewModel.dependentUsers.value?.let {
+                LoginUsersAdapter(it) { dependentUser ->
+                    viewModel.onSelectChildClick()
+                    viewModel.loginAuthorizedChild(dependentUser.ssoId)
+                }
             }
-        }
         binding.dependentUsersList.adapter = loginUsersAdapter
     }
-
-
 }

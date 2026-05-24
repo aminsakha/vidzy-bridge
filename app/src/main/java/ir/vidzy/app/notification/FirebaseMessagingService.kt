@@ -9,7 +9,7 @@ import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
 import ir.kidzy.logger.Logger
-import ir.vidzy.app.model.NotificationModel
+import ir.vidzy.app.model.NotificationUiModel
 import ir.vidzy.app.model.NotificationType
 import ir.vidzy.app.util.extension.createImageUrl
 import kotlinx.coroutines.CoroutineScope
@@ -17,10 +17,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 import java.net.URL
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class FirebaseMessagingService : FirebaseMessagingService() {
 
+    @Inject
+    lateinit var notificationManager: NotificationManager
 
     companion object {
         // Types
@@ -93,10 +96,17 @@ class FirebaseMessagingService : FirebaseMessagingService() {
                 if (containsKey(NOTIFICATION_MESSAGE_ID_KEY))
                     messageId = get(NOTIFICATION_MESSAGE_ID_KEY)!!.toLong()
 
-                val notificationModel = NotificationModel(
-                    type, notificationId, userId, title, body, link, image, messageId
+                val notificationUiModel = NotificationUiModel(
+                    type = type,
+                    notificationId = notificationId,
+                    userId = userId,
+                    title = title,
+                    message = body,
+                    link = link,
+                    image = image,
+                    messageId = messageId
                 )
-                NotificationManager.showNotification(applicationContext, notificationModel)
+                notificationManager.showNotification(applicationContext, notificationUiModel)
 
             }
         }

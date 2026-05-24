@@ -6,6 +6,7 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <package android:name="com.farsitel.bazaar" />
     </queries>
 
     <uses-feature
@@ -24,6 +25,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="com.yotadevices.framework.permission.ACCESS_BACKSCREEN" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".VidzyApp"
@@ -161,17 +163,18 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service> <!-- Set custom default icon. This is used when no icon is set for incoming notification messages -->
+
         <service
-            android:name=".util.downloader.DownloadForegroundService"
-            android:foregroundServiceType="specialUse"
-            android:label="Service" />
+            android:name=".util.downloader.Media3DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@mipmap/ic_notification_small" /> <!-- Set color used with incoming notification messages -->
+            android:resource="@drawable/notif_small_icon" /> <!-- Set color used with incoming notification messages -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/color_accent" /> <!-- AdTrace -->
+            android:resource="@color/primary_color_purple_500" /> <!-- AdTrace -->
         <receiver
             android:name="io.adtrace.sdk.AdTraceReferrerReceiver"
             android:exported="true"

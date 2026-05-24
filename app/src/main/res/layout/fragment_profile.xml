@@ -49,23 +49,16 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <!--  User  Avatar-->
-            <com.gigamole.library.ShadowLayout
-                android:id="@+id/userAvatarParent"
-                style="@style/ShadowLayout.Bottom.Wrap"
+            <ImageView
+                android:id="@+id/userAvatar"
+                android:layout_width="@dimen/edit_profile_avatar_size"
+                android:layout_height="@dimen/edit_profile_avatar_size"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 android:elevation="@dimen/elevation_level_12"
+                android:src="@mipmap/ic_default_avatar"
                 app:layout_constraintBottom_toTopOf="@id/userInformationHolder"
                 app:layout_constraintEnd_toEndOf="@id/userInformationHolder"
-                app:layout_constraintTop_toTopOf="@id/userInformationHolder">
-
-                <ImageView
-                    android:id="@+id/userAvatar"
-                    android:layout_width="@dimen/edit_profile_avatar_size"
-                    android:layout_height="@dimen/edit_profile_avatar_size"
-                    android:layout_margin="@dimen/margin_padding_xTiny"
-                    android:src="@mipmap/ic_default_avatar" />
-
-            </com.gigamole.library.ShadowLayout>
+                app:layout_constraintTop_toTopOf="@id/userInformationHolder" />
 
             <TextView
                 android:id="@+id/userNameTextView"
@@ -75,8 +68,8 @@
                 android:layout_marginTop="@dimen/margin_padding_normal"
                 android:layout_marginRight="@dimen/margin_padding_normal"
                 android:elevation="@dimen/elevation_level_2"
-                app:layout_constraintRight_toRightOf="@id/userAvatarParent"
-                app:layout_constraintTop_toBottomOf="@id/userAvatarParent"
+                app:layout_constraintRight_toRightOf="@id/userAvatar"
+                app:layout_constraintTop_toBottomOf="@id/userAvatar"
                 tools:text="جواد شیرخانی" />
 
             <TextView
@@ -348,7 +341,7 @@
                 app:layout_constraintLeft_toLeftOf="@id/userFavouritesHolder"
                 app:layout_constraintRight_toRightOf="@id/userFavouritesHolder"
                 app:layout_constraintTop_toBottomOf="@id/favouritesTitle"
-                app:layout_constraintBottom_toBottomOf="@id/noFavouritesDataTextView">
+                app:layout_constraintBottom_toBottomOf="@id/userFavouritesHolder">
 
             </com.facebook.shimmer.ShimmerFrameLayout>
 
@@ -370,23 +363,17 @@
     </androidx.core.widget.NestedScrollView>
 
     <!--Support-->
-    <com.gigamole.library.ShadowLayout
+    <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/supportBtn"
-        style="@style/ShadowLayout.Bottom.Wrap"
-        android:layout_margin="@dimen/margin_padding_tiny"
+        android:layout_width="@dimen/edit_profile_avatar_size"
+        android:layout_height="@dimen/edit_profile_avatar_size"
+        android:layout_margin="@dimen/margin_padding_normal"
+        android:elevation="@dimen/elevation_level_12"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/supportImage"
-            android:layout_width="@dimen/edit_profile_avatar_size"
-            android:layout_height="@dimen/edit_profile_avatar_size"
-            android:layout_margin="@dimen/margin_padding_xTiny"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="false"
-            app:lottie_rawRes="@raw/ic_support" />
-
-    </com.gigamole.library.ShadowLayout>
+        app:layout_constraintStart_toStartOf="parent"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="false"
+        app:lottie_rawRes="@raw/ic_support" />
 
     <!--user not login -->
     <include

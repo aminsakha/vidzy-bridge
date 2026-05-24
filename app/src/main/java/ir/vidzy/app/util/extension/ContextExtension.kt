@@ -3,6 +3,7 @@ package ir.vidzy.app.util.extension
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -26,7 +27,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-
 fun Context.message(@StringRes message: Int, duration: Int = Toast.LENGTH_SHORT) {
     Toaster.message(this, message, duration)
 }
@@ -45,10 +45,7 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
 
 fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
 
-
-/**
- * Screen Orientation
- */
+/** Screen Orientation */
 
 /*fun Context.isTablet(context: Context): Boolean {
     return ((context.resources.configuration.screenLayout
@@ -58,40 +55,39 @@ fun Context.providerPath(): String = BuildConfig.APPLICATION_ID + ".provider"
 
 /*fun Context.orientationInitialization(): Int {
     return if (isTablet(this)) {
-        ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        ProductInfo.SCREEN_ORIENTATION_LANDSCAPE
     } else {
-        ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        ProductInfo.SCREEN_ORIENTATION_PORTRAIT
     }
 }*/
 
-
-/**
- * VPN
- */
-
+/** VPN */
 fun Context.vpnIsConnected(): Boolean {
     val connectivityManager =
         this.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
-    val vpnInUse = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        val activeNetwork: Network? = connectivityManager.activeNetwork
-        val caps: NetworkCapabilities? = connectivityManager.getNetworkCapabilities(activeNetwork)
-        caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ?: kotlin.run {
-            false
+    val vpnInUse =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val activeNetwork: Network? = connectivityManager.activeNetwork
+            val caps: NetworkCapabilities? =
+                connectivityManager.getNetworkCapabilities(activeNetwork)
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ?: kotlin.run { false }
+        } else {
+            connectivityManager.activeNetworkInfo?.type == ConnectivityManager.TYPE_VPN
         }
-    } else {
-        connectivityManager.activeNetworkInfo?.type == ConnectivityManager.TYPE_VPN
-    }
-
 
     return vpnInUse
 }
 
 /**
  * View Utils
- ***/
-
-enum class DeviceSize { TABLET, PHONE, PHONE_SMALL }
+ * *
+ */
+enum class DeviceSize {
+    TABLET,
+    PHONE,
+    PHONE_SMALL,
+}
 
 fun Activity.getDeviceSizeCategory(): DeviceSize {
     val dm = DisplayMetrics()
@@ -101,17 +97,16 @@ fun Activity.getDeviceSizeCategory(): DeviceSize {
     val y = Math.pow((dm.heightPixels / dm.ydpi).toDouble(), 2.0)
     val displayinInch = Math.sqrt(x + y)
 
-    return if (displayinInch > 6.3)
-        DeviceSize.TABLET
-    else if (displayinInch > 4.9 && scaleDensity > 2)
-        DeviceSize.PHONE
-    else if (displayinInch > 4.0 && scaleDensity > 1.5)
-        DeviceSize.PHONE
-    else
-        DeviceSize.PHONE_SMALL
+    return if (displayinInch > 6.3) DeviceSize.TABLET
+    else if (displayinInch > 4.9 && scaleDensity > 2) DeviceSize.PHONE
+    else if (displayinInch > 4.0 && scaleDensity > 1.5) DeviceSize.PHONE else DeviceSize.PHONE_SMALL
 }
 
-enum class UserDeviceType { TV, TABLET, PHONE }
+enum class UserDeviceType {
+    TV,
+    TABLET,
+    PHONE,
+}
 
 fun Activity.getUserDeviceType(): UserDeviceType {
     val configuration = resources.configuration
@@ -133,24 +128,21 @@ fun Activity.isTVDevice(): Boolean = BuildConfig.FLAVOR == "tv"
 
 fun Activity.isTabletDevice(): Boolean = this.getUserDeviceType() == UserDeviceType.TABLET
 
-
-/**
- * Time Utils
- **/
-
-
+/** Time Utils */
 fun Context.relativeDate(timeStamp: Long): String {
     val now = System.currentTimeMillis()
     val differ = now - timeStamp
-    return if (differ < 60 * 1000) {//less than one minute
+    return if (differ < 60 * 1000) { // less than one minute
         getString(R.string.right_now)
-    } else if (differ < 60 * 60 * 1000) { //less than one hour
+    } else if (differ < 60 * 60 * 1000) { // less than one hour
         getString(R.string.some_minutes_ago, (differ / (60 * 1000)).toString())
-    } else if (differ < 24 * 60 * 60 * 1000) {//less than one day
+    } else if (differ < 24 * 60 * 60 * 1000) { // less than one day
         getString(R.string.some_hours_ago, (differ / (60 * 60 * 1000)).toString())
-    } else if (differ < 2 * 24 * 60 * 60 * 1000) {//yesterday
+    } else if (differ < 2 * 24 * 60 * 60 * 1000) { // yesterday
         getString(R.string.yesterday)
-    } else if (differ < 4 * 24 * 60 * 60 * 1000 && differ > 3 * 24 * 60 * 60 * 1000) {//2 days ago and 3 days ago
+    } else if (
+        differ < 4 * 24 * 60 * 60 * 1000 && differ > 3 * 24 * 60 * 60 * 1000
+    ) { // 2 days ago and 3 days ago
         getString(R.string.some_days_ago, (differ / (24 * 60 * 60 * 1000)).toString())
     } else {
         getDateString(timeStamp)
@@ -183,19 +175,20 @@ private fun getDateString(timeStamp: Long): String {
     val date = Date(timeStamp)
     val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US) // the format of your date
     sdf.timeZone =
-        TimeZone.getTimeZone("GMT+4:30") // give a timezone reference for formating (see comment at the bottom
+        TimeZone.getTimeZone(
+            "GMT+4:30"
+        ) // give a timezone reference for formating (see comment at the bottom
     val formattedDate = sdf.format(date)
-    val cal = CalendarTool(
-        Integer.valueOf(formattedDate.substring(0, 4)),
-        Integer.valueOf(formattedDate.substring(5, 7)),
-        Integer.valueOf(formattedDate.substring(8, 10))
-    )
+    val cal =
+        CalendarTool(
+            Integer.valueOf(formattedDate.substring(0, 4)),
+            Integer.valueOf(formattedDate.substring(5, 7)),
+            Integer.valueOf(formattedDate.substring(8, 10)),
+        )
     return cal.iranianDate
 }
 
-/**
- * File Utils
- **/
+/** File Utils */
 fun Context.getFilesDirFilesPath(): String? {
     return this.filesDir.path
 }
@@ -231,13 +224,9 @@ fun Context.saveFile(videoHash: String, resultArrays: ByteArray) {
         Logger.d("vidzyDownload", "file write is created ! ")
     }
 
-    writeBytesToFile(
-        "${getFilesDirFilesPath()}/${videoHash}",
-        resultArrays
-    )
+    writeBytesToFile("${getFilesDirFilesPath()}/${videoHash}", resultArrays)
     Logger.d("vidzyDownload", "file write is written  ! ")
 }
-
 
 fun Context.getDownloadedBytes(videoHash: String): Long {
     return try {
@@ -248,9 +237,7 @@ fun Context.getDownloadedBytes(videoHash: String): Long {
     }
 }
 
-/**
- * call
- */
+/** call */
 fun Context.callToNumber(phone: String) {
     try {
         val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))
@@ -260,24 +247,25 @@ fun Context.callToNumber(phone: String) {
     }
 }
 
-/**
- * Rate
- */
-
+/** Rate */
 fun Context.giveMarketRate() {
     try {
         when (BuildConfig.FLAVOR) {
             "myket" -> {
-                startActivity(Intent(Intent.ACTION_VIEW).apply {
-                    data = Uri.parse("myket://comment?id=${BuildConfig.APPLICATION_ID}")
-                })
+                startActivity(
+                    Intent(Intent.ACTION_VIEW).apply {
+                        data = Uri.parse("myket://comment?id=${BuildConfig.APPLICATION_ID}")
+                    }
+                )
             }
 
             "bazaar" -> {
-                startActivity(Intent(Intent.ACTION_EDIT).apply {
-                    data = Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}")
-                    setPackage("com.farsitel.bazaar")
-                })
+                startActivity(
+                    Intent(Intent.ACTION_EDIT).apply {
+                        data = Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}")
+                        setPackage(BuildConfig.BAZAAR_PACKAGE)
+                    }
+                )
             }
 
             "playstore" -> {
@@ -286,24 +274,18 @@ fun Context.giveMarketRate() {
                     if (task.isSuccessful) {
                         val result = task.result
                         val flow = manager.launchReviewFlow(this as Activity, result)
-                        flow.addOnCompleteListener {
-
-                        }
+                        flow.addOnCompleteListener {}
                     } else {
-                        @ReviewErrorCode val reviewErrorCode =
-                            (task.exception as ReviewException).errorCode
+                        @ReviewErrorCode
+                        val reviewErrorCode = (task.exception as ReviewException).errorCode
                     }
                 }
             }
         }
-    } catch (e: Exception) {
-    }
+    } catch (e: Exception) {}
 }
 
-/**
- * foreground service
- */
-
+/** foreground service */
 fun Context.startDownloadService(intent: Intent) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         startForegroundService(intent)
@@ -312,3 +294,12 @@ fun Context.startDownloadService(intent: Intent) {
     }
 }
 
+/** Check Package */
+fun Context.isPackageInstalled(packageName: String): Boolean {
+    return try {
+        packageManager.getPackageInfo(packageName, 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
+}

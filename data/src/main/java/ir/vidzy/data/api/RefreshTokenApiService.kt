@@ -1,7 +1,6 @@
 package ir.vidzy.data.api
 
-import ir.vidzy.data.model.response.RefreshTokenResponseDto
-import ir.vidzy.data.model.response.adapter.GenericResponse
+import ir.vidzy.data.model.response.RefreshTokenDto
 import ir.vidzy.data.model.response.adapter.ResponseDto
 import retrofit2.Call
 import retrofit2.http.Header
@@ -21,6 +20,6 @@ interface RefreshTokenApiService {
         @Header("mobile") mobile: String? ,
         @Header("versionName") versionName: String? ,
         @Header("appVersion") appVersion: String? ,
-    ): Call<ResponseDto<RefreshTokenResponseDto>>
+    ): Call<ResponseDto<RefreshTokenDto>>
 
 }

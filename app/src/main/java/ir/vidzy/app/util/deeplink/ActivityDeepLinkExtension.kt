@@ -1,0 +1,67 @@
+package ir.vidzy.app.util.deeplink
+
+import android.app.Activity
+import android.net.Uri
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.util.extension.openUrlInBrowser
+import ir.vidzy.app.view.activity.*
+
+/** deep link */
+fun Activity.handleDeepLink(
+    link: String,
+    dataUri: Uri? = null,
+    onBuyingSubscription: (uri: Uri) -> Unit = {},
+    onShowChallengeList: () -> Unit = {},
+) {
+    when (val destination = parseDeepLinkDestination(link, dataUri)) {
+        is DeepLinkDestination.OpenSubscription -> {
+            SubscriptionActivity.showSubscription(
+                this,
+                redirectUrl = BuildConfig.PAYMENT_REDIRECT_URL,
+                selectedSubscriptionId = destination.subscriptionId,
+            )
+        }
+
+        is DeepLinkDestination.BuySubscription -> {
+            onBuyingSubscription(destination.uri)
+        }
+
+        is DeepLinkDestination.OpenFilm -> {
+            SingleVideoActivity.showVideo(this, destination.videoId)
+        }
+
+        is DeepLinkDestination.OpenSeason -> {
+            GridVideoListActivity.showSeasonActivity(this, seasonId = destination.seasonId)
+        }
+
+        is DeepLinkDestination.OpenSerial -> {
+            SerialActivity.showSerial(this, serialId = destination.serialId)
+        }
+
+        DeepLinkDestination.OpenProfile -> {
+            MainActivity.showProfilePage(this)
+        }
+
+        is DeepLinkDestination.OpenTagData -> {
+            GridVideoListActivity.showTagDataActivity(this, destination.tags)
+        }
+
+        is DeepLinkDestination.OpenChallenge -> {
+            ChallengeActivity.showChallengeDetail(this, entityId = destination.entityId)
+        }
+
+        DeepLinkDestination.OpenChallengeList -> {
+            onShowChallengeList()
+        }
+
+        is DeepLinkDestination.OpenBrowser -> {
+            openUrlInBrowser(destination.url)
+        }
+
+        DeepLinkDestination.FinishCurrentActivity -> {
+            finish()
+        }
+
+        DeepLinkDestination.NoOp -> Unit
+    }
+}

@@ -9,7 +9,7 @@
 
         <variable
             name="collection"
-            type="ir.vidzy.app.model.SerialModel" />
+            type="ir.vidzy.app.model.VideoUiModel" />
 
     </data>
 
@@ -51,7 +51,7 @@
             android:marqueeRepeatLimit="5"
             android:singleLine="true"
             android:visibility="visible"
-            android:text="@{collection.name}"
+            android:text="@{collection.title}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"

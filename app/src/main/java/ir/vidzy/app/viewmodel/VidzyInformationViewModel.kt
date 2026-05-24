@@ -4,13 +4,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.BaseRepositoryUseCase
+import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
+import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class VidzyInformationViewModel @Inject constructor(
-    private val baseRepositoryUseCase: BaseRepositoryUseCase
+    private val getAboutUsUseCase: GetAboutUsUseCase,
+    private val getPrivacyUseCase: GetPrivacyUseCase
 ) : BaseViewModel() {
 
 
@@ -44,7 +46,7 @@ class VidzyInformationViewModel @Inject constructor(
 
     private fun getAboutUsText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getAboutUsText()) {
+            when (val result = getAboutUsUseCase()) {
                 is Result.Success -> aboutUsText.value = result.data
                 else->{}
             }
@@ -55,7 +57,7 @@ class VidzyInformationViewModel @Inject constructor(
 
     private fun getPrivacyPolicyText() {
         viewModelScope.launch {
-            when (val result = baseRepositoryUseCase.getPrivacyText()) {
+            when (val result = getPrivacyUseCase()) {
                 is Result.Success -> privacyText.value = result.data
                 else->{}
             }

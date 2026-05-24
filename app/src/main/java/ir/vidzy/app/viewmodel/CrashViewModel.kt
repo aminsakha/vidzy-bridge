@@ -4,14 +4,14 @@ import android.os.Build
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.domain.usecase.CrashRepositoryUseCase
+import ir.vidzy.domain.usecase.general.ReportCrashUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: CrashRepositoryUseCase) :
+class CrashViewModel @Inject constructor(private val reportCrashUseCase: ReportCrashUseCase) :
     BaseViewModel() {
 
     fun setCrashData(title: String, stacktrace: String) {
@@ -35,7 +35,7 @@ class CrashViewModel @Inject constructor(private val crashRepositoryUseCase: Cra
     ) {
         CoroutineScope(Dispatchers.IO).launch {
             Logger.d("send crash's data to the server")
-            crashRepositoryUseCase(
+            reportCrashUseCase(
                 title,
                 stacktrace,
                 appVersion,

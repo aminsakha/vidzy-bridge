@@ -1,0 +1,150 @@
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="app_name">Vidzy TV</string>
+
+    <!--general-->
+    <string name="search_bar_hint_text">جستجو کنید</string>
+    <string name="serial_must_login">باید ورود یا ثبت نام کنی ):</string>
+    <string name="please_wait">لطفا چند لحظه صبر کن ...</string>
+    <string name="character_detail_chapter">فصل</string>
+    <string name="Button_send_text">ارسال</string>
+    <string name="empty_hint_text"> </string>
+    <string name="button_confirm_text">بله</string>
+    <string name="button_cancel_text">خیر</string>
+    <string name="about_page_title">درباره ما</string>
+    <string name="privacy_page_title">حریم خصوصی</string>
+    <string name="splash_version" formatted="false">Version : %s</string>
+
+    <!--dialog-->
+    <string name="download_dialog_title">ای بابا، انگار اینترنت قطع شد!!</string>
+    <string name="dialog_download_description_text">ولی میتونی کارتون های دانلود شده رو ببینی یا تلاش کنی دوباره به اینترنت وصل بشی !</string>
+    <string name="dialog_download_try_again">تلاش مجدد</string>
+    <string name="dialog_download_downloads"> دانلودها</string>
+    <string name="dialog_logout_message">میخوای از ویدزی خارج بشی ؟</string>
+
+    <!--must login -->
+    <string name="dialog_must_login_button_text">ورود / ثبت نام</string>
+    <string name="dialog_must_login_description_text">برای مشاهده کارتون لطفا وارد شو</string>
+
+    <!--download-->
+    <string name="single_download_is_started">دانلود شروع شد.</string>
+    <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
+    <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
+    <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
+    <string name="single_do_you_want_to_download"> میخوای این ویدیو رو دانلود کنی؟</string>
+    <string name="download_needed_subscription">دانلود ویدیو نیاز به خرید اشتراک دارد</string>
+    <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
+    <string name="activity_single_already_download">این ویدیو رو قبلا دانلود کردی!</string>
+
+
+    <!--Daily Notification-->
+    <string name="daily_notification_title">کجایی؟</string>
+    <string name="daily_notification_message">کجایی خبری ازت نیست؟ نمیخوای کارتون ببینی!</string>
+
+    <!--error-->
+    <string name="error_server_timeout">
+        <br>
+         به نظر میرسه مشکلی پیش اومده! \n
+        </br>
+        <br>
+         لطفا دوباره امتحان کن\n
+        </br>
+    </string>
+    <string name="dialog_server_error_text">مشکلی پیش اومده ، دوباره تلاش کن.</string>
+    <string name="empty_state_desc_text">متاسفانه کارتونی پیدا نشد!</string>
+
+    <!--nav bar-->
+    <string name="nav_bar_search_label">جستجو</string>
+    <string name="nav_bar_home_label">خانه</string>
+    <string name="nav_bar_subscription_label">اشتراک</string>
+    <string name="nav_bar_film_label">سریال</string>
+    <string name="nav_bar_cinema_label">سینمایی</string>
+    <string name="nav_bar_download_label">دانلودها</string>
+    <string name="nav_bar_profile_label">پروفایل</string>
+
+
+    <!--banner-->
+    <string name="banner_show_film_button_text">تماشا</string>
+    <string name="banner_show_preview_film_button_text">پیش نمایش</string>
+
+    <!--home-->
+    <string name="home_more_item_text">بیشتر</string>
+
+    <!--search-->
+    <string name="search_text_empty_error">یه قسمتی از اسم ویدیو رو وارد کن</string>
+
+    <!--film detail-->
+    <string name="serial_detail_description_text">توضیحات:</string>
+    <string name="serial_detail_age_range_text" formatted="false">این محتوا برای سنین بالای %s سال مناسب است.</string>
+    <string name="serial_detail_other_Season_text">فصل های دیگر:</string>
+    <string name="serial_detail_other_episode_text">قسمت های دیگر:</string>
+    <string name="movie_detail_suggested_film_text">کارتون‌های مشابه:</string>
+    <string name="season_there_is_problem">مشکلی پیش اومده! نمی تونی این صفحه رو ببینی. </string>
+    <string name="movie_play_source_error_not_found">کارتون پیدا نشد!</string>
+    <string name="movie_play_source_error">مشکلی در دریافت کارتون بوجود اومده</string>
+    <string name="movie_download_button_text">دانلود</string>
+    <string name="movie_un_fave_button_text">حذف از علاقه مندی</string>
+    <string name="movie_fave_button_text">برو به علاقه‌مندی</string>
+    <string name="video_added_to_favourite">رفت تو لیست علاقه مندی ها </string>
+    <string name="video_remove_from_favourite">از لیست کارتون‌هایی که دوست داری حذف شد</string>
+
+    <!--video player-->
+    <string name="video_play_source_error_not_found">کارتون پیدا نشد!</string>
+    <string name="video_play_source_error">مشکلی در دریافت کارتون بوجود اومده</string>
+    <string name="subscription_plan_activated">خرید اشتراک موفقیت آمیزه و تا دقایقی دیگر فعال میشه</string>
+    <string name="subscription_plan_canceled">خرید اشتراک موفقیت آمیز نبود :(</string>
+    <string name="play_activity_seconds">"%1$s ثانیه "</string>
+    <string name="activity_play_skip_ads">رد کردن تبلیغ</string>
+
+    <!--subscription-->
+    <string name="subscription_detail_shop_title_text">امکانات اختصاصی اشتراک تماشای نامحدود ویدزی</string>
+    <string name="subscription_detail_shop_desc_text">تماشای رایگان بدون اشتراک: روزانه 6 قسمت از سریال‌ها و 100 دقیقه از سینمایی‌ها</string>
+    <string name="subscription_detail_offline_watch_text">تماشای آفلاین</string>
+    <string name="subscription_detail_unlimited_watch_text">تماشای نامحدود</string>
+    <string name="subscription_detail_no_ads_text">بدون تبلیغ</string>
+    <string name="subscription_plan_not_selected_error">هنوز اشتراکت رو انتخاب نکردی</string>
+    <string name="subscription_voucher_not_set_error">کد تخفیفت رو وارد کن</string>
+    <string name="subscription_voucher_applied">کدتخفیف اعمال شد</string>
+    <string name="subscription_voucher_not_active_error">کد قبلا استفاده شده</string>
+    <string name="subscription_voucher_not_found_error">کد تخفیف درست نیست</string>
+    <string name="subscription_voucher_already_used_error">کد تخفیف قبلا استفاده شده</string>
+    <string name="subscription_product_list_unlimited_time_title_text">اشتراک‌های تماشای نامحدود ویدزی</string>
+    <string name="subscription_add_voucher_hint_text">کد تخفیف رو این‌جا وارد کن</string>
+    <string name="subscription_do_not_use_myket_market">مایکت از این قابلیت پشتیبانی نمی کند. برای استفاده از کد تخفیف، ویدزی را از فروشگاه دیگری دانلود و نصب کن.</string>
+    <string name="subscription_voucher_button_text">ثبت کد</string>
+    <string name="subscription_free_account_option_text">میتونی بدون خرید اشتراک، روزانه 100 دقیقه کارتون ببینی</string>
+    <string name="subscription_scan_by_mobile_text">کد زیر را با موبایل اسکن کنید!</string>
+    <string name="subscription_not_active_text">اشتراکت هنوز فعال نشده. لطفا چند دقیقه دیگه امتحان کن.</string>
+    <string name="subscription_payment_success_button_text">پرداخت کردم</string>
+    <string name="subscription_payment_later_button_text">بعدا پرداخت میکنم</string>
+
+    <!--login-->
+    <string name="login_import_phone_number_title_text">شماره همراهت رو وارد کن</string>
+    <string name="login_import_otp_title_text">کد ارسالی را وارد کنید</string>
+    <string name="login_mobile_error_empty">لطفا شماره موبایلت رو وارد کن</string>
+    <string name="login_mobile_error_short">لطفا شماره موبایلت رو کامل وارد کن</string>
+    <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشه</string>
+    <string name="login_mobile_error_without_zero">لطفا شماره موبایلت رو با 09 وارد کن</string>
+    <string name="login_user_age_error">لطفا سنت رو وارد کن</string>
+    <string name="login_user_avatar_error">لطفا آواتار رو انتخاب کن</string>
+    <string name="login_otp_code_error_empty">لطفا کد ارسال شده در پیامک دریافتی را وارد کن</string>
+    <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
+    <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
+    <string name="login_empty_otp_error">"وارد کردن کد پیامک شده اجباری است! "</string>
+    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال دوباره</string>
+    <string name="login_validate_send_code_again">ارسال دوباره</string>
+    <string name="login_select_child_text">با کدوم فرزندت میخوای وارد بشی؟</string>
+    <string name="login_select_child_on_click_text">کلیک کن!</string>
+
+    <!--profile-->
+    <string name="profile_phone_number">"شماره همراه : "</string>
+    <string name="profile_about_page">درباره ما</string>
+    <string name="profile_privacy">حریم خصوصی</string>
+    <string name="profile_rules">شرایط و قوانین</string>
+    <string name="profile_log_out">خروج از حساب</string>
+    <string name="profile_download_see_free_video_text">برای تماشای نامحدود و دانلود رایگان اشتراک بگیر</string>
+    <string name="profile_buy_subscription_Button_text">اشتراک تماشای نامحدود</string>
+    <string name="profile_favorite_list_title_text">لیست علاقه مندی‌ها</string>
+    <string name="profile_children_login_text">ورود با سایر فرزندان</string>
+
+
+</resources>

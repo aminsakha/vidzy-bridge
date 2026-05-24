@@ -15,7 +15,6 @@
     <dimen name="text_size_dialog_tittle">38dp</dimen>
     <dimen name="text_size_dialog_txt">28dp</dimen>
 
-
     <!-- Margin & padding -->
     <dimen name="margin_padding_very_tiny">6dp</dimen>
     <dimen name="margin_padding_tiny">10dp</dimen>
@@ -34,12 +33,9 @@
     <dimen name="margin_padding_dialog">54dp</dimen>
 
 
-
-
     <!--Icon Size-->
     <dimen name="iconSize_normal">30dp</dimen>
     <dimen name="iconSize_xxNormal">44dp</dimen>
-
 
     <!--Corner Radius-->
     <dimen name="corner_radius_normal">9dp</dimen>
@@ -47,7 +43,6 @@
     <dimen name="corner_radius_xxNormal">16dp</dimen>
     <dimen name="corner_radius_large">25dp</dimen>
     <dimen name="lottie_progress_size">220dp</dimen>
-
 
     <!--Image button-->
     <dimen name="image_button_small_size">70dp</dimen>
@@ -89,7 +84,6 @@
 
     <!--Toaster-->
     <dimen name="toaster_icon_size">50dp</dimen>
-
     <!--NoData-->
     <dimen name="nodata_icon_size">220dp</dimen>
     <dimen name="nodata_side_margin">180dp</dimen>
@@ -108,7 +102,6 @@
     <dimen name="statusbar_height">24dp</dimen>
     <dimen name="content_top_padding">45dp</dimen>
     <dimen name="toolbar_plus_statusbar_height">60dp</dimen>
-
 
     <!--dialog-->
     <dimen name="dialog_corner_radius">40dp</dimen>

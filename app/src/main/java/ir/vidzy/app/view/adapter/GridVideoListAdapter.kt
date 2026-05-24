@@ -4,16 +4,16 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.RowGridVideoBinding
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class GridVideoListAdapter(
-    val itemWidth: Int, objects: MutableList<VideoModel>,
-    val onClick: (VideoModel) -> Unit,
+    val itemWidth: Int, objects: MutableList<VideoUiModel>,
+    val onClick: (VideoUiModel) -> Unit,
     val isSeasonAdapter: Boolean = false
 ) :
-    BaseRecyclerAdapter<VideoModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoUiModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -33,7 +33,7 @@ class GridVideoListAdapter(
     inner class SearchVideoViewHolder(private val binding: RowGridVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel) {
+        fun bind(video: VideoUiModel) {
             if (isSeasonAdapter) {
                 val title = video.getVideoEpisode()
                 binding.txtTitle.text = title

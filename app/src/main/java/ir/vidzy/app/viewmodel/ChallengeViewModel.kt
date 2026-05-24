@@ -3,48 +3,63 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.ChallengeAnswerItemModel
-import ir.vidzy.app.model.ChallengeAnswerModel
-import ir.vidzy.app.model.ChallengeModel
-import ir.vidzy.app.model.ChallengeQuestionModel
-import ir.vidzy.app.model.questionTypeToString
+import ir.vidzy.app.model.ChallengeAnswerItemUiModel
+import ir.vidzy.app.model.ChallengeAnswerUiModel
+import ir.vidzy.app.model.ChallengeQuestionUiModel
+import ir.vidzy.app.model.ChallengeUiModel
+import ir.vidzy.app.model.QuestionOptionUiModel
+import ir.vidzy.app.model.questionOptionToString
 import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.util.extension.getCurrentTimeMillis
+import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.DisplayType
-import ir.vidzy.domain.usecase.AuthRepositoryUseCase
-import ir.vidzy.domain.usecase.GetAuthorizedChildrenUseCase
-import ir.vidzy.domain.usecase.GetUserProfileUseCase
+import ir.vidzy.domain.model.ChallengeDisplayType
+import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeDetailUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeQuestionsUseCase
 import ir.vidzy.domain.usecase.challenge.HasUserParticipatedInChallengeUseCase
 import ir.vidzy.domain.usecase.challenge.RegisterAnswerUseCase
 import ir.vidzy.domain.usecase.challenge.RemindNextChallengeUseCase
+import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class ChallengeViewModel @Inject constructor(
+class ChallengeViewModel
+@Inject
+constructor(
     private val getChallengeDetailUseCase: GetChallengeDetailUseCase,
     private val remindNextChallengeUseCase: RemindNextChallengeUseCase,
     private val getChallengeQuestionsUseCase: GetChallengeQuestionsUseCase,
     private val registerAnswerUseCase: RegisterAnswerUseCase,
     private val hasUserParticipatedInChallengeUseCase: HasUserParticipatedInChallengeUseCase,
-    private val authRepositoryUseCase: AuthRepositoryUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
+    companion object {
+        private const val SUBMIT_ANSWER_SUCCESSFULLY = "submit_successful"
+        private const val SUBMIT_ANSWER_FAILED = "submit_failed"
+        private const val TAG_NEXT = "ChallengeNext"
+    }
+
     enum class ChallengeState {
-        CHALLENGE_DETAIL, CHALLENGE_SUMMERY, CHALLENGE_QUESTIONS_CARD, CHALLENGE_QUESTIONS_CLASSIC
+        CHALLENGE_DETAIL,
+        CHALLENGE_SUMMERY,
+        CHALLENGE_QUESTIONS_CARD,
+        CHALLENGE_QUESTIONS_CLASSIC,
     }
 
     var currentState: MutableLiveData<ChallengeState> = MutableLiveData()
@@ -53,9 +68,9 @@ class ChallengeViewModel @Inject constructor(
     var challengeId: Long? = null
         private set
 
-    val challengeDetail: MutableLiveData<ChallengeModel> = MutableLiveData()
-    val challengeQuestions: MutableLiveData<List<ChallengeQuestionModel>> = MutableLiveData()
-    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionModel> = MutableLiveData()
+    val challengeDetail: MutableLiveData<ChallengeUiModel> = MutableLiveData()
+    val challengeQuestions: MutableLiveData<List<ChallengeQuestionUiModel>> = MutableLiveData()
+    val singleChallengeQuestions: MutableLiveData<ChallengeQuestionUiModel> = MutableLiveData()
     val toolbarName: MutableLiveData<String> = MutableLiveData()
     var questionNum: MutableLiveData<Int> = MutableLiveData(0)
     var isSubmitAnswerSuccessful: MutableLiveData<Boolean> = MutableLiveData(false)
@@ -66,20 +81,20 @@ class ChallengeViewModel @Inject constructor(
     var isChildLoginRequired: MutableLiveData<Boolean> = MutableLiveData(false)
     var isChallengeExpired: MutableLiveData<Boolean> = MutableLiveData(false)
     val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    val invalidTextQuestionId: MutableLiveData<Long?> = MutableLiveData()
 
     private val answers: MutableMap<Long, MutableList<String>> = mutableMapOf()
     val selectedAnswerIds: MutableLiveData<Set<String>> = MutableLiveData(emptySet())
-    private var displayType: DisplayType? = null
-
+    private var displayType: ChallengeDisplayType? = null
 
     /** Navigation */
-
     private fun shouldCloseActivity() =
-        currentState.value == ChallengeState.CHALLENGE_DETAIL || currentState.value == ChallengeState.CHALLENGE_SUMMERY
+        currentState.value == ChallengeState.CHALLENGE_DETAIL ||
+            currentState.value == ChallengeState.CHALLENGE_SUMMERY
 
     fun isChallengeQuestionState() =
         currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CARD ||
-                currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
+            currentState.value == ChallengeState.CHALLENGE_QUESTIONS_CLASSIC
 
     fun isChallengeDetailState() = currentState.value == ChallengeState.CHALLENGE_DETAIL
 
@@ -103,10 +118,7 @@ class ChallengeViewModel @Inject constructor(
 
             currentState.value = lastStates.last()
             lastStates.removeAt(lastStates.lastIndex)
-
-        } catch (e: Exception) {
-
-        }
+        } catch (e: Exception) {}
     }
 
     fun showChallengeDetail() {
@@ -125,35 +137,34 @@ class ChallengeViewModel @Inject constructor(
         changeState(ChallengeState.CHALLENGE_QUESTIONS_CLASSIC)
     }
 
-    /** Set data*/
+    /** Set data */
     fun setChallengeId(entityId: Long) {
         challengeId = entityId
         getChallengeDetail()
     }
 
-    fun setChallengeDataAndShowDetail(challenge: ChallengeModel?) {
-        if (challenge == null)
-            return
+    fun setChallengeDataAndShowDetail(challenge: ChallengeUiModel?) {
+        if (challenge == null) return
 
-        sendChallengeViewDetailEvent(entryPoint = "navigation", challenge)
         updateChallengeState(challenge)
         navigateBasedOnChallenge(challenge)
     }
 
-    private fun updateChallengeState(challenge: ChallengeModel) {
+    private fun updateChallengeState(challenge: ChallengeUiModel) {
         challengeDetail.value = challenge
         challengeId = challenge.entityId
         toolbarName.value = challenge.name.orEmpty()
         displayType = challenge.displayType
     }
 
-    private fun navigateBasedOnChallenge(challenge: ChallengeModel) {
+    private fun navigateBasedOnChallenge(challenge: ChallengeUiModel) {
         if (challenge.expired) {
             showChallengeSummery()
-            sendChallengeWinnerPageViewedEvent()
+            sendChallengeWinnerShowEvent()
         } else {
             hasUserParticipatedInChallenge()
             checkChallengeEndTime()
+            sendChallengeDetailShowEvent()
         }
     }
 
@@ -176,10 +187,7 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Api
-     */
-
+    /** Api */
     private fun getChallengeDetail() {
         challengeId ?: return
 
@@ -188,13 +196,12 @@ class ChallengeViewModel @Inject constructor(
             when (val result = getChallengeDetailUseCase(challengeId!!)) {
                 is Result.Success -> {
                     val data = result.data.toPresentation()
-                    sendChallengeViewDetailEvent("deep_link", data)
                     updateChallengeState(data)
                     navigateBasedOnChallenge(data)
                 }
 
                 is Result.Error -> {
-                    sendChallengeErrorsEvent(result.error.message ?: "")
+                    sendChallengeErrorEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -213,7 +220,7 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    sendChallengeErrorsEvent(result.error.message ?: "")
+                    sendChallengeErrorEvent(result.error.message ?: "")
                 }
             }
             stopLoading()
@@ -232,7 +239,7 @@ class ChallengeViewModel @Inject constructor(
         //         }
         //
         //         is Result.Error -> {
-        //             sendChallengeErrorsEvent(result.error.message ?: "")
+        //             sendChallengeErrorEvent(result.error.message ?: "")
         //             handleError(result.error)
         //         }
         //     }
@@ -241,23 +248,24 @@ class ChallengeViewModel @Inject constructor(
     }
 
     fun checkUserCanParticipateInChallenge() {
-        getUserProfileUseCase().onEach { result ->
-            if (result == null) {
-                handleError(Error.NotLoggedIn)
-                return@onEach
-            }
-            val data = result.toPresentation()
-            when {
-                data.isParentLoggedIn() -> getAuthorizedChildren()
-                data.isChildLoggedIn() && data.isAuthorized -> {
-                    isChildLoginRequired.value = false
-                    getChallengeQuestions()
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    handleError(Error.NotLoggedIn)
+                    return@onEach
                 }
+                val data = result.toPresentation()
+                when {
+                    data.isParentLoggedIn() -> getAuthorizedChildren()
+                    data.isChildLoggedIn() && data.isAuthorized -> {
+                        isChildLoginRequired.value = false
+                        getChallengeQuestions()
+                    }
 
-                data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value =
-                    true
+                    data.isChildLoggedIn() && !data.isAuthorized -> hasUnverifiedChild.value = true
+                }
             }
-        }.launchIn(viewModelScope)
+            .launchIn(viewModelScope)
     }
 
     private fun getAuthorizedChildren() {
@@ -269,14 +277,12 @@ class ChallengeViewModel @Inject constructor(
                 }
 
                 is Result.Error -> {
-                    if (result.error == Error.EmptyResult)
-                        hasUnverifiedChild.value = true
+                    if (result.error == Error.EmptyResult) hasUnverifiedChild.value = true
                     else {
-                        sendChallengeErrorsEvent(result.error.message ?: "")
+                        sendChallengeErrorEvent(result.error.message ?: "")
                         handleError(result.error)
                     }
                 }
-
             }
             stopLoading()
         }
@@ -295,14 +301,14 @@ class ChallengeViewModel @Inject constructor(
                     questionNum.value = 0
                     answers.clear()
 
-                    if (displayType == DisplayType.CARD) {
+                    if (displayType == ChallengeDisplayType.CARD) {
                         showChallengeQuestionsCard()
                         checkQuestionPosition()
                     } else showChallengeQuestionsClassic()
                 }
 
                 is Result.Error -> {
-                    sendChallengeErrorsEvent(result.error.message ?: "")
+                    sendChallengeErrorEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -310,39 +316,36 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-
     fun registerAnswer() {
         val challengeId = challengeId ?: return
         if (answers.isEmpty()) return
 
         viewModelScope.launch {
             startLoading()
-            val answerItems = answers.flatMap { (questionId, answerList) ->
-                answerList.map { answer ->
-                    ChallengeAnswerItemModel(
-                        questionId = questionId,
-                        answer = answer
-                    )
+            val answerItems =
+                answers.flatMap { (questionId, answerList) ->
+                    answerList.map { answer ->
+                        ChallengeAnswerItemUiModel(questionId = questionId, answer = answer)
+                    }
                 }
-            }
 
-            val answerData = ChallengeAnswerModel(
-                challengeEntityId = challengeId,
-                answers = answerItems
-            ).toDomain()
+            val answerData =
+                ChallengeAnswerUiModel(challengeEntityId = challengeId, answers = answerItems)
+                    .toDomain()
 
             when (val result = registerAnswerUseCase(answerData)) {
                 is Result.Success -> {
                     isSubmitAnswerSuccessful.value = true
                     hasUserParticipatedInChallenge(true)
-                    messageEvent.postValue(MessageEvent(textRes = R.string.challenge_submit_answer_success_text))
-                    sendChallengeSubmitAnswerEvent()
-
+                    messageEvent.postValue(
+                        MessageEvent(textRes = R.string.challenge_submit_answer_success_text)
+                    )
+                    sendChallengeAnswerSubmitEvent()
                     backToTheLastState()
                 }
 
                 is Result.Error -> {
-                    sendChallengeErrorsEvent(result.error.message ?: "")
+                    sendChallengeErrorEvent(result.error.message ?: "")
                     handleError(result.error)
                 }
             }
@@ -360,9 +363,9 @@ class ChallengeViewModel @Inject constructor(
 
             if (index >= questions.lastIndex) return@launch
 
-            sendChallengeStartAnswerEvent(
-                questionType = currentQuestion.type.questionTypeToString(),
-                progressStep = index + 1
+            sendChallengeStartEvent(
+                questionType = currentQuestion.type.questionOptionToString(),
+                progressStep = index + 1,
             )
 
             questionNum.value = index + 1
@@ -388,15 +391,12 @@ class ChallengeViewModel @Inject constructor(
 
     private fun updateSelectedAnswerIds() {
         val questionId = singleChallengeQuestions.value?.id
-        selectedAnswerIds.value =
-            questionId?.let { answers[it]?.toSet() } ?: emptySet()
+        selectedAnswerIds.value = questionId?.let { answers[it]?.toSet() } ?: emptySet()
     }
 
     fun addAnswerToList(userAnswer: MutableList<Pair<String, Long>>) {
         var counter = 0
-
         userAnswer.forEach { (answerId, questionId) ->
-
             val currentAnswers = answers[questionId] ?: mutableListOf()
             val isFirstAnswerForThisQuestion = currentAnswers.isEmpty()
             if (answerId !in currentAnswers) {
@@ -404,34 +404,91 @@ class ChallengeViewModel @Inject constructor(
             }
             if (isFirstAnswerForThisQuestion) {
                 counter += 1
-                sendChallengeStartAnswerEvent(
-                    questionType = challengeQuestions.value
-                        ?.find { it.id == questionId }
-                        ?.type
-                        ?.questionTypeToString()
-                        ?: "",
-                    progressStep = counter
+
+                sendChallengeStartEvent(
+                    questionType =
+                        challengeQuestions.value
+                            ?.find { it.id == questionId }
+                            ?.type
+                            ?.questionOptionToString() ?: "",
+                    progressStep = counter,
                 )
             }
-
             answers[questionId] = currentAnswers
         }
+    }
+
+    fun validateCurrentQuestionTextAnswer(userAnswer: MutableList<String>): Boolean {
+        val currentQuestion = singleChallengeQuestions.value ?: return true
+        return validateTextAnswerForQuestion(
+            question = currentQuestion,
+            answer = userAnswer.firstOrNull().orEmpty(),
+        )
+    }
+
+    fun validateClassicTextAnswers(userAnswers: MutableList<Pair<String, Long>>): Boolean {
+        val questions = challengeQuestions.value ?: return true
+
+        for (question in questions) {
+            val isTextQuestion =
+                question.type == QuestionOptionUiModel.TextBox ||
+                    question.type == QuestionOptionUiModel.TextArea
+            if (!isTextQuestion) continue
+
+            val answer = userAnswers.firstOrNull { it.second == question.id }?.first.orEmpty()
+            if (!validateTextAnswerForQuestion(question, answer)) return false
+        }
+
+        return true
+    }
+
+    private fun validateTextAnswerForQuestion(
+        question: ChallengeQuestionUiModel,
+        answer: String,
+    ): Boolean {
+        val isTextQuestion =
+            question.type == QuestionOptionUiModel.TextBox ||
+                question.type == QuestionOptionUiModel.TextArea
+        if (!isTextQuestion) return true
+
+        val maxLength =
+            question.validator?.maxLength
+                ?: if (question.type == QuestionOptionUiModel.TextBox) 45 else 500
+        val minLength = question.validator?.minLength
+        val regex = question.validator?.regex
+
+        val isMaxLengthValid = answer.length <= maxLength
+        val isMinLengthValid = minLength?.let { answer.length >= it } ?: true
+        val isRegexValid =
+            if (regex.isNullOrEmpty()) true
+            else runCatching { Regex(regex).matches(answer) }.getOrElse { true }
+
+        if (isMaxLengthValid && isMinLengthValid && isRegexValid) return true
+
+        errorEvent.value = R.string.challenge_invalid_input_error.toErrorEvent()
+        invalidTextQuestionId.value = null
+        invalidTextQuestionId.value = question.id
+        return false
     }
 
     private fun checkQuestionPosition() {
         isFirstQuestion.value = questionNum.value == 0
         isLastQuestion.value = questionNum.value == challengeQuestions.value!!.size - 1
     }
-    /**
-     * Log out
-     */
+
+    private fun MutableList<String>.toPairMutableList(id: Long): MutableList<Pair<String, Long>> {
+        val data: MutableList<Pair<String, Long>> = mutableListOf()
+        this.forEach { data.add(Pair(it, id)) }
+        return data
+    }
+
+    /** Log out */
     fun logout() {
-        if (isLoading())
-            return
+        if (isLoading()) return
 
         viewModelScope.launch {
             startLoading()
-            when (val result = authRepositoryUseCase.revokeToken()) {
+            when (val result = logoutUseCase()) {
                 is Result.Success -> userLoggedOut.value = true
 
                 is Result.Error -> handleError(result.error)
@@ -440,40 +497,39 @@ class ChallengeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * event
-     */
-
-    private fun sendChallengeViewDetailEvent(entryPoint: String, challenge: ChallengeModel) {
-        eventManager.challengeViewDetailEvent(
-            challengeTitle = challenge.name ?: "",
-            isActive = challenge.expired.not(),
-            isStart = System.currentTimeMillis() >= challenge.fromDateTime,
-            entryPoint = entryPoint
+    /** event */
+    private fun sendChallengeDetailShowEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.ChallengeDetailView(
+                challengeTitle = challengeDetail.value?.name ?: "",
+                isActive = challengeDetail.value?.expired?.not() ?: false,
+                isStart = ((getCurrentTimeMillis >= (challengeDetail.value?.fromDateTime ?: 0L))),
+                entryPoint = AppAnalyticsEvents.SourceScreens.NAVIGATION,
+            )
         )
     }
 
-    private fun sendChallengeStartAnswerEvent(
-        questionType: String,
-        progressStep: Int
-    ) {
-        eventManager.challengeStartAnswerEvent(
-            challengeDetail.value?.name ?: "",
-            questionType,
-            progressStep
+    private fun sendChallengeStartEvent(questionType: String, progressStep: Int) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ChallengeStart(
+                challengeTitle = challengeDetail.value?.name ?: "",
+                questionType = questionType,
+                progressStep = progressStep,
+            )
         )
     }
 
-    private fun sendChallengeSubmitAnswerEvent() {
-        eventManager.challengeSubmitAnswerEvent(challengeDetail.value?.name ?: "")
+    private fun sendChallengeAnswerSubmitEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.ChallengeAnswerSubmit(challengeDetail.value?.name ?: "")
+        )
     }
 
-    private fun sendChallengeErrorsEvent(errorMessage: String) {
-        eventManager.challengeErrorsEvent(errorMessage)
+    private fun sendChallengeErrorEvent(error: String) {
+        sendEventUseCase(AppAnalyticsEvents.ChallengeError(error))
     }
 
-    private fun sendChallengeWinnerPageViewedEvent() {
-        eventManager.challengeWinnerPageViewedEvent()
+    private fun sendChallengeWinnerShowEvent() {
+        sendEventUseCase(AppAnalyticsEvents.ChallengeWinnerShow)
     }
-
 }

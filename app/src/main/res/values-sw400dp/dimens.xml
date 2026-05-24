@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-
     <!--NoData-->
     <dimen name="nodata_icon_size">140dp</dimen>
     <dimen name="nodata_side_margin">50dp</dimen>

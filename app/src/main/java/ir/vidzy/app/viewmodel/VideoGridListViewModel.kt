@@ -3,44 +3,50 @@ package ir.vidzy.app.viewmodel
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.app.mappers.toPresentation
-import ir.vidzy.app.model.EmptyStateCause
-import ir.vidzy.app.model.VideoModel
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
+import ir.vidzy.app.model.EmptyStateCauseUiModel
+import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.view.activity.GridVideoListActivity
-import ir.vidzy.data.firebase.EventManager
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.GetCharacterDataListUseCase
-import ir.vidzy.domain.usecase.GetVideoListByTagUseCase
-import ir.vidzy.domain.usecase.SerialRepositoryUseCase
-import kotlinx.coroutines.launch
+import ir.vidzy.domain.usecase.character.GetCharacterDataListUseCase
+import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
+import ir.vidzy.domain.usecase.video.GetVideoListByTagUseCase
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class VideoGridListViewModel @Inject constructor(
+class VideoGridListViewModel
+@Inject
+constructor(
     private val getCharacterDataListUseCase: GetCharacterDataListUseCase,
-    private val serialRepositoryUseCase: SerialRepositoryUseCase,
+    private val getEpisodesOfSeasonUseCase: GetEpisodesOfSeasonUseCase,
     private val getVideoListByTagUseCase: GetVideoListByTagUseCase,
-    private val eventManager: EventManager
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     var characterName = ""
-
 
     var seasonName = ""
     var seasonId: Long? = null
     var tagList: List<String> = emptyList()
 
-    enum class ActivityType { CHARACTER_DATA, SEASON_DATA, TAG_DATA }
+    enum class ActivityType {
+        CHARACTER_DATA,
+        SEASON_DATA,
+        TAG_DATA,
+    }
 
     var activityType: MutableLiveData<ActivityType> = MutableLiveData()
 
-    private val videos: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
-    val videosUpdated: MutableLiveData<MutableList<VideoModel>> = MutableLiveData()
-    val videoEmptyState: MutableLiveData<EmptyStateCause> = MutableLiveData()
+    private val videos: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    val videosUpdated: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    val videoEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
     private var videosPageNum = 1
     private var hasMoreVideos = true
-
 
     fun resetData() {
         videos.value = arrayListOf()
@@ -57,7 +63,6 @@ class VideoGridListViewModel @Inject constructor(
 
     fun setActivityType(activityType: String) {
         when (activityType) {
-
             GridVideoListActivity.CHARACTER_DATA_ACTIVITY_TYPE -> {
                 this.activityType.value = ActivityType.CHARACTER_DATA
             }
@@ -73,39 +78,37 @@ class VideoGridListViewModel @Inject constructor(
     }
 
     fun getVideoList() {
-        if (isLoading() || !hasMoreVideos)
-            return
+        if (isLoading() || !hasMoreVideos) return
 
         startLoading()
         viewModelScope.launch {
-            val response = when (activityType.value) {
-
-                ActivityType.CHARACTER_DATA -> {
-                    getCharacterDataListUseCase(characterName, videosPageNum)
-                }
-
-                ActivityType.SEASON_DATA -> {
-                    serialRepositoryUseCase.getEpisodesOfSeason(seasonId!!)
-                }
-
-                ActivityType.TAG_DATA -> {
-                    if (tagList.isEmpty()) {
-                        null
-                    } else {
-                        getVideoListByTagUseCase(tagList, videosPageNum)
+            val response =
+                when (activityType.value) {
+                    ActivityType.CHARACTER_DATA -> {
+                        getCharacterDataListUseCase(characterName, videosPageNum)
                     }
+
+                    ActivityType.SEASON_DATA -> {
+                        getEpisodesOfSeasonUseCase(seasonId!!)
+                    }
+
+                    ActivityType.TAG_DATA -> {
+                        if (tagList.isEmpty()) {
+                            null
+                        } else {
+                            getVideoListByTagUseCase(tagList, videosPageNum)
+                        }
+                    }
+
+                    else -> null
                 }
-
-                else -> null
-
-            }
             stopLoading()
 
             when (response) {
                 is Result.Success -> {
                     if (response.data.isNullOrEmpty()) {
                         hasMoreVideos = false
-                        videoEmptyState.value = EmptyStateCause.Data
+                        videoEmptyState.value = EmptyStateCauseUiModel.Data
                     } else {
                         if (isSeasonDataType()) hasMoreVideos = false
                         val result = response.data.map { it.toPresentation() }
@@ -118,7 +121,7 @@ class VideoGridListViewModel @Inject constructor(
                 is Result.Error -> handleNoVideos(error = response.error)
                 null -> {
                     hasMoreVideos = false
-                    videoEmptyState.value = EmptyStateCause.Data
+                    videoEmptyState.value = EmptyStateCauseUiModel.Data
                 }
             }
         }
@@ -135,13 +138,9 @@ class VideoGridListViewModel @Inject constructor(
                         setNoInternet()
                     }
 
-                    is Error.NotFound -> videoEmptyState.postValue(
-                        EmptyStateCause.Data
-                    )
+                    is Error.NotFound -> videoEmptyState.postValue(EmptyStateCauseUiModel.Data)
 
-                    else -> videoEmptyState.postValue(
-                        EmptyStateCause.Server
-                    )
+                    else -> videoEmptyState.postValue(EmptyStateCauseUiModel.Server)
                 }
             } else {
                 error?.let { handleError(it) }
@@ -150,38 +149,23 @@ class VideoGridListViewModel @Inject constructor(
         }
     }
 
-
-    /**
-     * Firebase Events
-     */
-
-    private fun sendOpenSeasonEpisodesEvent(title: String) {
-        eventManager.openSeasonEvent(title)
+    /** Firebase Events */
+    fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle,
+                sourceScreen = SourceScreens.EPISODE_LIST,
+            )
+        )
     }
 
-    fun enterCharacterDataActivity(characterName: String) {
-        eventManager.enterCharacterDataActivity(characterName)
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = SourceScreens.EPISODE_LIST,
+            )
+        )
     }
-
-    fun clickOnEpisode(name: String) {
-        eventManager.clickOnEpisode(name)
-    }
-
-    fun sendEventToFirebase() {
-        when (activityType.value) {
-
-            ActivityType.CHARACTER_DATA -> {
-                enterCharacterDataActivity(characterName)
-            }
-
-            ActivityType.TAG_DATA -> {
-                // no-op
-            }
-
-            else -> {
-                sendOpenSeasonEpisodesEvent(seasonName)
-            }
-        }
-    }
-
 }

@@ -15,14 +15,11 @@ import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.usecase.SubscriptionRepositoryUseCase
 import javax.inject.Inject
 
 
 //myket
-class BuySubscription @Inject constructor(
-    private val subscriptionRepositoryUseCase: SubscriptionRepositoryUseCase
-) : IBuySubscription {
+class BuySubscription @Inject constructor() : IBuySubscription {
 
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()

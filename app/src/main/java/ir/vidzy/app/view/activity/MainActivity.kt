@@ -1,12 +1,17 @@
 package ir.vidzy.app.view.activity
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.setPadding
 import androidx.lifecycle.Lifecycle
@@ -15,32 +20,23 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityMainBinding
-import ir.vidzy.app.model.PromotionModel
-import ir.vidzy.app.model.UpdateInfoModel
+import ir.vidzy.app.model.PromotionUiModel
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.handleDeepLink
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.isLandscapeDevice
-import ir.vidzy.app.util.extension.loadAvatar
-import ir.vidzy.app.util.extension.openAppPageInMarket
-import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.switchFragment
+import ir.vidzy.app.util.DeveloperToolsNotifier
+import ir.vidzy.app.util.deeplink.handleDeepLink
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.fragment.BaseFragment
-import ir.vidzy.app.view.fragment.ChallengeFragment
-import ir.vidzy.app.view.fragment.HomeFragment
+import ir.vidzy.app.view.fragment.*
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MainViewModel
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
@@ -49,9 +45,11 @@ class MainActivity : BaseActivity() {
     companion object {
         const val ACTION_BUY_SUBSCRIPTION = "subscription"
         private const val TOAST_DELAY_TIME: Long = 1000
-        private const val DEEPLINK_DOMAIN = "kidzy.land"
         const val PAGE_STATE_KEY = "page_state_key"
         const val IS_FROM_SPLASH_SCREEN = "isFromSplashScreen"
+
+        // FIXME
+        private const val PROMOTION_DIALOG_TAG = "PromotionDialogFragment"
 
         fun showDownloadPage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
@@ -59,12 +57,17 @@ class MainActivity : BaseActivity() {
             context.startActivity(intent)
         }
 
+        fun createDownloadPageIntent(context: Context): Intent {
+            return Intent(context, MainActivity::class.java).apply {
+                putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.DOWNLOAD)
+            }
+        }
+
         fun showProfilePage(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
             intent.putExtra(PAGE_STATE_KEY, MainViewModel.MainPageState.PROFILE)
             context.startActivity(intent)
         }
-
     }
 
     private val viewModel: MainViewModel by viewModels()
@@ -73,8 +76,15 @@ class MainActivity : BaseActivity() {
 
     private var backedOnce = false
 
-    private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (BuildConfig.DEBUG && isGranted) {
+                DeveloperToolsNotifier.show(this)
+            }
+        }
 
+    private val isMarketType = BuildConfig.FLAVOR == "bazaar" || BuildConfig.FLAVOR == "myket"
+    private var lastShownPromotionId: String? = null
 
     val homeIconViewList: MutableList<View> = arrayListOf()
     val homeIconBackgroundViewList: MutableList<View> = arrayListOf()
@@ -93,11 +103,12 @@ class MainActivity : BaseActivity() {
         initView()
         initObservers()
 
-        onBackPressedDispatcher.addCallback(this) {
-            onMainBackPressed()
+        if (BuildConfig.DEBUG) {
+            maybeShowDeveloperToolsNotification()
         }
-    }
 
+        onBackPressedDispatcher.addCallback(this) { onMainBackPressed() }
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -124,23 +135,19 @@ class MainActivity : BaseActivity() {
             }
 
             with(intent.getBooleanExtra(IS_FROM_SPLASH_SCREEN, false)) {
-                if (this)
-                    viewModel.mustCheckAuthorizedChildren()
+                if (this) viewModel.mustCheckAuthorizedChildren()
             }
         }
-
 
         // check for payment or deep link data
         intent?.data?.apply {
             handleDeepLink(
                 link = this.toString(),
                 dataUri = this,
-                onBuyingSubscription = {
-                    viewModel.extractionDataFromPaymentUri(it)
-                },
+                onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
                 onShowChallengeList = {
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-                }
+                },
             )
         }
     }
@@ -150,9 +157,7 @@ class MainActivity : BaseActivity() {
 
         viewModel.initializeBackgroundMusicState(this)
         viewModel.getProfile()
-        viewModel.checkForSubscriptionAndAppUpdate(this)
-        viewModel.checkFirstTimeGettingPatentSetting()
-        viewModel.updateActiveSubscriptionStatus()
+        viewModel.checkForSubscriptionAndRemoteConfig(this)
     }
 
     override fun onStart() {
@@ -172,6 +177,22 @@ class MainActivity : BaseActivity() {
         super.onDestroy()
     }
 
+    private fun maybeShowDeveloperToolsNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission =
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                    PackageManager.PERMISSION_GRANTED
+
+            if (hasPermission) {
+                DeveloperToolsNotifier.show(this)
+            } else {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            DeveloperToolsNotifier.show(this)
+        }
+    }
+
     private fun onMainBackPressed() {
         if (!backedOnce) {
             Toaster.exitMessage(this@MainActivity)
@@ -185,9 +206,7 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /**
-     * init views
-     */
+    /** init views */
     private fun initView() {
 
         homeIconViewList.add(0, binding.btnShowHome)
@@ -199,52 +218,47 @@ class MainActivity : BaseActivity() {
         homeIconViewList.add(3, binding.btnShowChallenge)
         homeIconBackgroundViewList.add(3, binding.challengeSelectedBackground)
 
-        initializeUsageTimerLocker(
-            binding.usageTimerLockView.exitButton,
-            onExitClick = {
-                usageTimerViewModel.clickOnExitTimerDialog()
-            })
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
 
-
-        //downloads
+        // downloads
         listOf(binding.btnShowDownloads, binding.btnShowDownloadsTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isDownloadsPageState()) {
-                    viewModel.clickOnDownloadIconHomePage()
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.DOWNLOADS)
                     viewModel.setMainPageState(MainViewModel.MainPageState.DOWNLOAD)
                 }
             }
         }
 
-        //profile
+        // profile
         listOf(binding.btnShowProfile, binding.btnShowProfileTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isProfilePageState()) {
-                    viewModel.clickOnProfileIconHomePage()
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.PROFILE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.PROFILE)
                 }
             }
         }
 
-        //home
+        // home
         listOf(binding.btnShowHome, binding.btnShowHomeTextView).forEach { view ->
             view.setVidzyClickListener {
                 if (!viewModel.isHomePageState()) {
-                    viewModel.clickOnHomeIconNavigation()
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.HOME)
                     viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
                 }
             }
         }
 
-        //challenge
+        // challenge
         listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
             viwe.setVidzyClickListener {
                 if (!viewModel.isChallengePageState()) {
+                    viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
                     viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
                 }
             }
         }
-
     }
 
     private fun initObservers() {
@@ -273,7 +287,7 @@ class MainActivity : BaseActivity() {
                         this,
                         messageRes = R.string.subscription_plan_activated,
                         Toast.LENGTH_LONG,
-                        false
+                        false,
                     )
                 }
 
@@ -282,31 +296,25 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.isPaymentSuccess.observe(this) { isSuccess ->
-            if (isSuccess)
-                SubscriptionActivity.showPaymentSuccess(this, viewModel.selectedPlane!!)
+            if (isSuccess) SubscriptionActivity.showPaymentSuccess(this, viewModel.selectedPlane!!)
         }
 
         viewModel.isPaymentFailed.observe(this) { isFailed ->
-            if (isFailed)
-                SubscriptionActivity.showPaymentFailed(this)
+            if (isFailed) SubscriptionActivity.showPaymentFailed(this)
         }
 
         viewModel.mainPageState.observe(this) { mainPageState ->
             when (mainPageState) {
                 MainViewModel.MainPageState.HOME -> {
                     animateSelectedNavIcon(binding.btnShowHome)
-                    showFragment(HomeFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated))
+                    showFragment(
+                        HomeFragment().setValues(viewModel.zypodCollaborationSubscriptionActivated)
+                    )
                 }
 
                 MainViewModel.MainPageState.PROFILE -> {
                     animateSelectedNavIcon(binding.btnShowProfile)
-                    showFragment(
-                        ProfileFragment().setValues(
-                            viewModel.zypodCollaborationSubscriptionActivated,
-                            userSwitched = {
-                                viewModel.getProfile()
-                            })
-                    )
+                    showFragment(ProfileFragment().setValues { viewModel.getProfile() })
                 }
 
                 MainViewModel.MainPageState.DOWNLOAD -> {
@@ -319,7 +327,6 @@ class MainActivity : BaseActivity() {
                     showFragment(ChallengeFragment())
                 }
             }
-
         }
 
         usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
@@ -332,15 +339,12 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.vpnIsConnected.observe(this) { vpnIsConnected ->
-            if (vpnIsConnected)
-                DialogManager.showVpnDialog(this)
+            if (vpnIsConnected) DialogManager.showVpnDialog(this)
         }
 
         viewModel.userUsageSubscriptionStatus.observe(this) {
-            if (it.isCandidForPurchase)
-                showEndSubscriptionDialog()
+            if (it.isCandidForPurchase) showEndSubscriptionDialog()
         }
-
 
         viewModel.userLoggedOut.observe(this) { loggedOut ->
             if (loggedOut) {
@@ -354,15 +358,10 @@ class MainActivity : BaseActivity() {
             }
         }
 
-        viewModel.errorEvent.observe(this) { error ->
-            error.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { error -> error.showToast(this) }
 
         viewModel.loading.observe(this) { loading ->
-            if (loading)
-                showLoadingDialog()
-            else
-                hideLoadingDialog()
+            if (loading) showLoadingDialog() else hideLoadingDialog()
         }
 
         viewModel.profileUpdated.observe(this) { user ->
@@ -373,7 +372,6 @@ class MainActivity : BaseActivity() {
         }
 
         viewModel.messageEvent.observe(this) { messageEvent ->
-
             lifecycleScope.launch {
                 delay(TOAST_DELAY_TIME)
                 messageEvent.showToast(this@MainActivity)
@@ -381,86 +379,71 @@ class MainActivity : BaseActivity() {
         }
 
         // show update app dialog
-        viewModel.updateReady.observe(this) { updateModel ->
-            showUpdateAppDialog(updateModel)
-        }
+        viewModel.updateReady.observe(this) { updateModel -> showUpdateAppDialog(updateModel) }
 
-        viewModel.dataCleared.observe(this) { restart ->
-            if (restart)
-                resetApp()
-        }
+        viewModel.dataCleared.observe(this) { restart -> if (restart) resetApp() }
 
         // show promotion dialog
         viewModel.promotionReady.observe(this) { promotionModel ->
             Logger.d("promotionReady", " promotion is :${promotionModel.title}")
-            viewModel.showPromotionBannerEvent()
-            if (!isLandscapeDevice())
+            if (!isLandscapeDevice() && shouldShowPromotionDialog(promotionModel))
                 showPromotionDialog(promotionModel)
         }
 
-        // zypod collaboration
-        viewModel.zypodCollaborationSubscriptionActivated.observe(this) { active ->
-            if (active) {
-                DialogManager.showActivatedZypodSubscriptionDialog(this, onCloseClicked = {})
-            }
-        }
     }
 
-    /**
-     * dialogs
-     */
-    private fun showUpdateAppDialog(updateModel: UpdateInfoModel) {
+    /** dialogs */
+    private fun showUpdateAppDialog(updateModel: RemoteConfigInfoUiModel) {
         DialogManager.showUpdateAppDialog(
             this,
             updateModel.title,
             updateModel.description,
             updateModel.newFeatures,
             onPositive = {
-                viewModel.sendClickOnYesUpdateDialog()
                 openAppPageInMarket(
                     directLink = updateModel.link,
-                    podBoxLink = updateModel.podBoxLink
+                    podBoxLink = updateModel.podBoxLink,
                 )
             },
-            onDismiss = {
-                viewModel.sendClickOnNoUpdateDialog()
-                if (updateModel.isForceUpdate)
-                    finish()
-            }
+            onDismiss = { if (updateModel.isForceUpdate) finish() },
         )
     }
 
-    private fun showPromotionDialog(promotionModel: PromotionModel) {
+    private fun showPromotionDialog(promotionUiModel: PromotionUiModel) {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            DialogManager.showPromotionDialog(this, promotionModel, onOpenLink = { link ->
-                clickOnPromotionAction(link)
-                viewModel.sendBannerClickedEvent()
-            }, onDismiss = {
-                // do nothing
-                viewModel.resumeBackgroundMusicState()
-            }, onEndPromotionBanner = {
-                viewModel.endPromotionVideoBannerEvent()
-            })
+            DialogManager.showPromotionDialog(
+                this,
+                promotionUiModel,
+                onOpenLink = { link -> clickOnPromotionAction(link) },
+                onDismiss = {
+                    // do nothing
+                    viewModel.resumeBackgroundMusicState()
+                },
+                onEndPromotionBanner = {},
+            )
+        }
+    }
+
+    private fun shouldShowPromotionDialog(promotionModel: PromotionUiModel): Boolean {
+        val isDuplicate = lastShownPromotionId == promotionModel.id
+        val isDialogShowing =
+            supportFragmentManager.findFragmentByTag(PROMOTION_DIALOG_TAG)?.isAdded == true
+
+        return (!isDuplicate && !isDialogShowing).also { canShow ->
+            if (canShow) lastShownPromotionId = promotionModel.id
         }
     }
 
     private fun clickOnPromotionAction(link: String?) {
         if (!link.isNullOrEmpty()) {
-            if (link.contains(DEEPLINK_DOMAIN)) {
-                handleDeepLink(
-                    link,
-                    link.toUri(),
-                    onBuyingSubscription = {
-                        viewModel.extractionDataFromPaymentUri(
-                            link.toUri()
-                        )
-                    },
-                    onShowChallengeList = {
-                        viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
-                    })
-            } else {
-                openUrlInBrowser(link)
-            }
+            handleDeepLink(
+                link = link,
+                dataUri = link.toUri(),
+                onBuyingSubscription = { viewModel.extractionDataFromPaymentUri(it) },
+                onShowChallengeList = {
+                    viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
+                },
+            )
         }
     }
 
@@ -468,11 +451,11 @@ class MainActivity : BaseActivity() {
         DialogManager.showEndOrReservationDialog(
             this,
             getString(R.string.dialog_buy_subscription_description),
-            getString(R.string.dialog_buy_subscription_tittle), onAction = {
+            getString(R.string.dialog_buy_subscription_tittle),
+            onAction = {
                 SubscriptionActivity.showSubscription(this, BuildConfig.PAYMENT_REDIRECT_URL)
-            }, onClose = {
-
-            }
+            },
+            onClose = {},
         )
     }
 
@@ -481,18 +464,15 @@ class MainActivity : BaseActivity() {
             this,
             getString(R.string.activity_main_must_logout_authorized_children),
             onLogoutClicked = {},
-            onDismiss = {
-                viewModel.logout()
-            })
+            onDismiss = { viewModel.logout() },
+        )
     }
 
     private fun showFragment(fragment: BaseFragment) {
         switchFragment(fragment, R.id.homeContentFrame, false)
     }
 
-    /**
-     * bottom navigation
-     */
+    /** bottom navigation */
     private fun animateSelectedNavIcon(selectedView: View) {
 
         var selectedViewPosition: Int? = null
@@ -513,16 +493,11 @@ class MainActivity : BaseActivity() {
             selectedViewPosition?.let {
                 YoYo.with(Techniques.ZoomIn).duration(400).playOn(selectedView)
                 homeIconBackgroundViewList[it].show()
-                YoYo.with(Techniques.ZoomIn).duration(400)
-                    .playOn(homeIconBackgroundViewList[it])
+                YoYo.with(Techniques.ZoomIn).duration(400).playOn(homeIconBackgroundViewList[it])
             }
-            //todo , yoyo for background
+            // todo , yoyo for background
         } catch (e: Exception) {
             Logger.d("${e.message}")
         }
-
-
     }
-
-
 }

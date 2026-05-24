@@ -1,34 +1,32 @@
 package ir.vidzy.app.view.adapter
 
-import android.os.Build
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowDownloadVideoBinding
-import ir.vidzy.app.model.DownloadState
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.DownloadStateUiModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.view.widget.DownloadDiffCallBack
-import kotlin.math.roundToInt
 
 
 class DownloadVideoAdapter(
-    val objects: MutableList<VideoModel>,
-    val onStartClick: (VideoModel, Int) -> Unit,
-    val onRemoveClick: (VideoModel, Int) -> Unit
+    val objects: MutableList<VideoUiModel>,
+    val onStartClick: (VideoUiModel, Int) -> Unit,
+    val onRemoveClick: (VideoUiModel, Int) -> Unit
 ) :
-    BaseRecyclerAdapter<VideoModel, DownloadVideoAdapter.DownloadViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoUiModel, DownloadVideoAdapter.DownloadViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
+    fun getVideos() = allItems
 
-    fun updateDownloadListItems(employees: List<VideoModel>) {
+    fun updateDownloadListItems(employees: List<VideoUiModel>) {
         val diffCallback = DownloadDiffCallBack(this.objects, employees)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         this.objects.clear()
@@ -37,7 +35,7 @@ class DownloadVideoAdapter(
     }
 
 
-    fun getRecyclerviewList(): List<VideoModel> {
+    fun getRecyclerviewList(): List<VideoUiModel> {
         return objects.toList()
     }
 
@@ -57,55 +55,41 @@ class DownloadVideoAdapter(
     inner class DownloadViewHolder(private val binding: RowDownloadVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel, position: Int) {
+        fun bind(video: VideoUiModel, position: Int) {
             binding.video = video
 
+            // UI states
             when (video.downloadState) {
-                DownloadState.DOWNLOAD_COMPLETED -> {
+                DownloadStateUiModel.DOWNLOAD_COMPLETED -> {
                     binding.downloadingProgressBar.hide()
                     binding.imageViewTransparent.hide()
                     binding.startDownload.setImageResource(R.drawable.ic_play_white)
                     binding.playVideoIcon.show()
+                    binding.sizeTextView.text = "${(video.size ?: 0) / (1024 * 1024)} MB"
+                    binding.percentTextView.text = "100 %"
                 }
 
-                DownloadState.IS_DOWNLOADING -> {
+                DownloadStateUiModel.IS_DOWNLOADING -> {
                     binding.startDownload.setImageResource(R.drawable.ic_pause)
                     binding.playVideoIcon.gone()
+                    updateProgress(video)
                 }
 
-                DownloadState.IS_PAUSED -> {
+                DownloadStateUiModel.IS_PAUSED -> {
                     binding.startDownload.setImageResource(R.drawable.ic_resume_download)
                     binding.playVideoIcon.gone()
                 }
 
-                DownloadState.HAS_ERROR -> {
+                DownloadStateUiModel.HAS_ERROR -> {
                     binding.startDownload.setImageResource(R.drawable.ic_retry_download)
                     binding.playVideoIcon.gone()
+                    updateProgress(video)
                 }
 
                 else -> {}
             }
 
-
-            val percent = (video.downloadedBytes?.toDouble()!! / video.size?.toDouble()!!)
-            binding.downloadingProgressBar.progress = (percent * 100).roundToInt()
-
-            val downloaded = video.downloadedBytes!! / (1024 * 1024)
-            val total = video.size!! / (1024 * 1024)
-
-            if (percent in 0.0..1.0) {
-                binding.percentTextView.text =
-                    "${(percent * 100).roundToInt()} %  "
-            }
-
-            if (video.downloadState != DownloadState.DOWNLOAD_COMPLETED) {
-                binding.sizeTextView.text = "(${downloaded}/${total}) MB"
-            } else {
-                binding.percentTextView.text =
-                    "100 %  "
-                binding.sizeTextView.text = "$total MB"
-            }
-
+            // Click listeners
             binding.startDownload.setVidzyClickListener(withScaleAnimation = false) {
                 onStartClick(video, position)
             }
@@ -121,25 +105,26 @@ class DownloadVideoAdapter(
             binding.playVideoIcon.setVidzyClickListener(withScaleAnimation = false) {
                 onStartClick(video, position)
             }
-
-
         }
 
-        fun updateProgressBar(downloadedPercent: Int, videoSize: Long) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                binding.downloadingProgressBar.setProgress(downloadedPercent, true)
-            } else
-                binding.downloadingProgressBar.progress = downloadedPercent
+        private fun updateProgress(story: VideoUiModel) {
+            val totalSize = story.size ?: return
+            if (totalSize == 0L) return
 
-            binding.percentTextView.text = ""
-            val downloaded = ((downloadedPercent / 100f) * videoSize) / (1024 * 1024)
-            val total = videoSize / (1024 * 1024)
-            binding.percentTextView.text =
-                "$downloadedPercent % "
-
-            binding.sizeTextView.text = "( ${downloaded.toInt()}/${total.toInt()} )MB"
+            val progress = (((story.downloadedBytes ?: 0) * 100) / totalSize).toInt()
+            binding.downloadingProgressBar.progress = progress
         }
 
+        fun updateProgressBar(downloadedPercent: Int) {
+            binding.percentTextView.text = "$downloadedPercent %"
+            binding.downloadingProgressBar.progress = downloadedPercent
+            val videoModel = getVideos()[bindingAdapterPosition]
+
+            val totalSize = (videoModel.size ?: 0) / (1024 * 1024)
+            val downloadedSize = (downloadedPercent * totalSize) / 100
+
+            if (videoModel.downloadState != DownloadStateUiModel.DOWNLOAD_COMPLETED)
+                binding.sizeTextView.text = "(${downloadedSize}/${totalSize}) MB"
+        }
     }
-
 }

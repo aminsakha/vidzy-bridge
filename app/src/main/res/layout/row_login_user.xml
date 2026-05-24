@@ -7,7 +7,7 @@
     <data>
         <variable
             name="dependentUser"
-            type="ir.vidzy.app.model.UserModel" />
+            type="ir.vidzy.app.model.UserUiModel" />
 
     </data>
 

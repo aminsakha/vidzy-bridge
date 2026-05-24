@@ -56,10 +56,8 @@
     <dimen name="home_main_menu_size">42dp</dimen>
 
 
-
     <!--Collection-->
     <dimen name="collection_video_item_width">208dp</dimen>
-
 
     <!--Image button-->
     <dimen name="image_button_small_size">60dp</dimen>

@@ -23,27 +23,16 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MusicPreferenceViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
+import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
-
-    // Deep Link Actions
-    companion object {
-        const val DEEPLINK_DOMAIN = "kidzy.land"
-    }
-
-    /**
-     * setting (timer)
-     */
+    /** setting (timer) */
     val usageTimerViewModel: UsageTimerViewModel by viewModels()
     val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
 
-
-    /**
-     * Loading dialog
-     */
+    /** Loading dialog */
     private var loadingDialog: DialogFragment? = null
 
     fun showLoadingDialog() {
@@ -55,33 +44,28 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         loadingDialog?.dismiss()
     }
 
-    /**
-     * tv device flag
-     */
+    /** tv device flag */
     fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        requestedOrientation = if (BuildConfig.FLAVOR == "tv") {
-            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        } else
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-
+        requestedOrientation =
+            if (BuildConfig.FLAVOR == "tv") {
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            } else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
         Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-            Log.e(
-                "GlobalCrash",
-                getStackTrace(throwable)
-            )
+            Log.e("GlobalCrash", getStackTrace(throwable))
             try {
-                val intent = CrashActivity.createIntent(
-                    this@BaseActivity,
-                    throwable.toString(),
-                    getStackTrace(throwable)
-                )
+                val intent =
+                    CrashActivity.createIntent(
+                        this@BaseActivity,
+                        throwable.toString(),
+                        getStackTrace(throwable),
+                    )
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 startActivity(intent)
@@ -92,14 +76,11 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         }
 
         usageTimerViewModel.showEndingAppUsageInterval.observe(this) {
-            if (it)
-                Toaster.error(this, R.string.setting_usage_timer_is_coming)
+            if (it) Toaster.error(this, R.string.setting_usage_timer_is_coming)
         }
     }
 
-    /**
-     * Create stack trace from Throwable
-     */
+    /** Create stack trace from Throwable */
     private fun getStackTrace(throwable: Throwable): String {
         val stack = throwable.stackTrace
         val report = StringBuffer()
@@ -109,7 +90,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         }
         return report.toString()
     }
-
 
     override fun onResume() {
         super.onResume()
@@ -122,17 +102,17 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
         Logger.d("tst", "onResume base")
         usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000
 
-        if (isTvFlavor())
-            removeSystemUi(window)
+        if (isTvFlavor()) removeSystemUi(window)
     }
 
     override fun onPause() {
         super.onPause()
         MusicManager.getInstance().pauseMusic()
         if (usageTimerViewModel.usageTimerIsFinished.value == false)
-            usageTimerViewModel.calculateUsedUsageTime(System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime)
+            usageTimerViewModel.calculateUsedUsageTime(
+                System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime
+            )
         Logger.d("tst", "onPause base")
-
     }
 
     override fun onBackPressed() {
@@ -142,40 +122,34 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                 finishAffinity()
             }
         }
-
     }
 
-    /**
-     * Show activity
-     */
+    /** Show activity */
     fun showMainActivity() {
         if (isTaskRoot) {
             startActivity(Intent(this, MainActivity::class.java))
         }
         val returnIntent = Intent()
-        setResult(Activity.RESULT_OK, returnIntent);
+        setResult(Activity.RESULT_OK, returnIntent)
         finish()
     }
 
-    /**
-     * Show activity
-     */
+    /** Show activity */
     fun finishLoginActivity(activityResultCode: Int) {
         if (isTaskRoot) {
             startActivity(Intent(this, MainActivity::class.java))
         }
         val returnIntent = Intent()
-        setResult(activityResultCode, returnIntent);
+        setResult(activityResultCode, returnIntent)
         finish()
     }
-
 
     fun showLoginActivity(
         showToast: Boolean = true,
         notLoginText: String = this.getString(R.string.error_not_login),
         timeMillis: Long = 1500,
         activity: Activity? = null,
-        finishLastActivity: Boolean = false
+        finishLastActivity: Boolean = false,
     ) {
         lifecycleScope.launch {
             if (showToast) {
@@ -183,9 +157,7 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
                 delay(timeMillis)
             }
             startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
-            if (finishLastActivity)
-                activity?.finish()
-
+            if (finishLastActivity) activity?.finish()
         }
     }
 

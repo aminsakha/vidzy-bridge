@@ -17,7 +17,7 @@ import com.github.alexzhirkevich.customqrgenerator.vector.style.QrVectorPixelSha
 import com.github.alexzhirkevich.customqrgenerator.vector.style.QrVectorShapes
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPaymentQrCodeBinding
-import ir.vidzy.app.model.SubscriptionModel
+import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.toCurrency
 
@@ -26,11 +26,11 @@ class PaymentQrCodeDialog : BaseDialog() {
 
     private lateinit var binding: DialogPaymentQrCodeBinding
     private lateinit var url: String
-    private lateinit var plan: SubscriptionModel
+    private lateinit var plan: SubscriptionUiModel
 
     fun setValues(
         url: String,
-        plan: SubscriptionModel
+        plan: SubscriptionUiModel
     ): PaymentQrCodeDialog {
         this.url = url
         this.plan = plan

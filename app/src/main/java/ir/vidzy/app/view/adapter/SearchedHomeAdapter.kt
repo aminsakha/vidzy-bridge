@@ -5,16 +5,16 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.RowSearchedVideoItemBinding
-import ir.vidzy.app.model.VideoModel
+import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class SearchedHomeAdapter(
     val itemWidth: Int,
-    objects: MutableList<VideoModel>,
-    val onClick: (VideoModel) -> Unit,
+    objects: MutableList<VideoUiModel>,
+    val onClick: (VideoUiModel) -> Unit,
 ) :
-    BaseRecyclerAdapter<VideoModel, SearchedHomeAdapter.FilmViewHolder>(objects) {
+    BaseRecyclerAdapter<VideoUiModel, SearchedHomeAdapter.FilmViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -36,7 +36,7 @@ class SearchedHomeAdapter(
     inner class FilmViewHolder(private val binding: RowSearchedVideoItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(video: VideoModel) {
+        fun bind(video: VideoUiModel) {
             binding.film = video
             binding.videoPicture.layoutParams.width = itemWidth
             binding.videoPicture.layoutParams.height = ((itemWidth * 54F) / 100F).toInt()

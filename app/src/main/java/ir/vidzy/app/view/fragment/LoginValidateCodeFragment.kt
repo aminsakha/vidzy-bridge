@@ -24,7 +24,7 @@ open class LoginValidateCodeFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         viewModel.clearFields()
@@ -38,39 +38,37 @@ open class LoginValidateCodeFragment : BaseFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
         initViews()
         initObservers()
     }
 
     private fun initViews() {
 
-
         // otp width and height initialization
         binding.root.post {
             if (!isAdded || !binding.root.isAttachedToWindow) {
                 return@post
             }
-            val screenWidth =
-                binding.root.width
+            val screenWidth = binding.root.width
             val itemWidth =
-                (screenWidth - 10 * binding.root.resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_tiny
-                ) - 2 * binding.root.resources.getDimensionPixelSize(
-                    R.dimen.margin_padding_normal
-                )) / 6
+                (screenWidth -
+                    10 * binding.root.resources.getDimensionPixelSize(R.dimen.margin_padding_tiny) -
+                    2 *
+                        binding.root.resources.getDimensionPixelSize(
+                            R.dimen.margin_padding_normal
+                        )) / 6
 
             binding.otpCodeView.itemWidth = itemWidth
             binding.otpCodeView.itemHeight = itemWidth
         }
 
         binding.confirmButton.setVidzyClickListener {
-            activity?.hideKeyboard(requireView())
+            activity?.hideKeyboard(binding.root)
             viewModel.confirmParentOtpCode()
         }
 
         binding.otpCodeView.setOtpCompletionListener {
-            activity?.hideKeyboard(requireView())
+            activity?.hideKeyboard(binding.root)
             viewModel.confirmParentOtpCode()
         }
 
@@ -86,7 +84,7 @@ open class LoginValidateCodeFragment : BaseFragment() {
 
         binding.otpCodeView.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                activity?.hideKeyboard(requireView())
+                activity?.hideKeyboard(binding.root)
                 v.clearFocus()
                 binding.txtViewEnterCode.requestFocus()
                 viewModel.confirmParentOtpCode()
@@ -109,8 +107,7 @@ open class LoginValidateCodeFragment : BaseFragment() {
         }
 
         viewModel.clearOtpView.observe(viewLifecycleOwner) {
-            if (it)
-                binding.otpCodeView.setText("")
+            if (it) binding.otpCodeView.setText("")
         }
 
         viewModel.retrivedOtpCode.observe(viewLifecycleOwner) { code ->
