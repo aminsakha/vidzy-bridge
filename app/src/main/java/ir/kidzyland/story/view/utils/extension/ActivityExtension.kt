@@ -1,9 +1,7 @@
 package ir.kidzyland.story.view.utils.extension
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.net.Uri
 import android.view.View
 import android.view.WindowManager
@@ -109,16 +107,6 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
 fun Activity.openUrlInBrowser(url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     startActivity(intent)
-}
-
-/**
- * Show / hide keyboard
- */
-
-fun Activity.showKeyboard(view: View) {
-    val inputMethodManager: InputMethodManager =
-        getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.showSoftInput(view, 0)
 }
 
 fun Activity.hideKeyboard(view: View) {
