@@ -2,9 +2,11 @@ package ir.kidzyland.story.playback.ui.activity
 
 import android.content.Context
 import androidx.lifecycle.*
+import androidx.media3.common.Player
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
-import ir.kidzyland.story.util.EventManager
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents
+import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayStoryProgress
+import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
@@ -17,23 +19,24 @@ import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 
 @HiltViewModel
-class StoryPlaybackViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
+class StoryPlaybackViewModel
+@Inject
+constructor(
     private val getHLSUrlUsecase: GetHLSUrlUsecase,
     private val getStoryUsecase: GetStoryUsecase,
     private val getSuggestedStoriesUsecase: GetSuggestedStoriesUsecase,
     private val getSlidingSecondsUsecase: GetSlidingSecondsUsecase,
     private val rateStoryUsecase: RateStoryUsecase,
     private val downloadController: DownloadController,
-    private var eventManager: EventManager,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
     var storyEntityId = NOT_SET
         set(value) {
@@ -42,6 +45,7 @@ class StoryPlaybackViewModel @Inject constructor(
                 loadStory()
             }
         }
+
     private val _storyModel = MutableLiveData<StoryUiModel>()
     val storyModel: LiveData<StoryUiModel> = _storyModel
 
@@ -103,73 +107,86 @@ class StoryPlaybackViewModel @Inject constructor(
 
     fun loadStory() {
         viewModelScope.launch {
-            getStoryUsecase(storyEntityId).loadResult(
-                onSuccess = {
-                    setStoryModel(it.data.toPresentation())
-                },
-                handleRetry = {
-                    _showRetry.value = it
+            _showRetry.value = false
+            startLoading()
+            try {
+                when (val result = getStoryUsecase(storyEntityId)) {
+                    is Result.Success -> setStoryModel(result.data.toPresentation())
+                    is Result.Error -> {
+                        _showRetry.value = true
+                        sendStoryPlayFailedEvent(result.error.message ?: "")
+                        handleError(result.error)
+                    }
                 }
-            )
+            } finally {
+                stopLoading()
+            }
         }
     }
 
 
     suspend fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
-        getHLSUrlUsecase(storyId).loadResult(
-            onSuccess = {
-                sendStoryRegisterDurationEvent()
-                _hlsLinkState.value = it.data.m3U8Link
-                loadStorySuggestions()
-            },
-            isErrorHandled = {
-                eventManager.registerStoryErrorEvent(
-                    entityId = storyId,
-                    title = storyModel.value?.persianName ?: "",
-                )
-                when (it.error) {
-                    Error.EmptyResult -> {
-                        errorEvent.postValue(
-                            ErrorEvent(textRes = R.string.story_play_unknown_error)
-                        )
-                        true
+        _showRetry.value = false
+        startLoading()
+        try {
+            when (val result = getHLSUrlUsecase(storyId)) {
+                is Result.Success -> {
+                    sendStoryRegisterDurationEvent()
+                    _hlsLinkState.value = result.data.m3U8Link
+                    loadStorySuggestions()
+                }
+
+                is Result.Error -> {
+                    _showRetry.value = true
+                    val isErrorHandled = when (result.error) {
+                        Error.EmptyResult -> {
+                            errorEvent.postValue(
+                                ErrorEvent(textRes = R.string.story_play_unknown_error)
+                            )
+                            sendStoryPlayFailedEvent("Empty Result")
+                            true
+                        }
+
+                        Error.NotFound -> {
+                            errorEvent.postValue(
+                                ErrorEvent(textRes = R.string.story_play_source_error_not_found)
+                            )
+                            sendStoryPlayFailedEvent("Story Not Found")
+                            true
+                        }
+
+                        else -> false
                     }
 
-                    Error.NotFound -> {
-                        errorEvent.postValue(
-                            ErrorEvent(textRes = R.string.story_play_source_error_not_found)
-                        )
-                        true
+                    if (isErrorHandled.not()) {
+                        handleError(result.error)
                     }
-
-                    else -> false
-                }
-
-            },
-            handleRetry = {
-                _showRetry.value = it
-            },
-        )
-    }
-
-    fun loadStorySuggestions() = viewModelScope.launch {
-        _storySuggestions.clear()
-        when (val result = getSuggestedStoriesUsecase(storyEntityId)) {
-            is Success -> {
-                if (result.data.isNotEmpty()) {
-                    _storySuggestions.addAll(result.data.map { it.toPresentation() })
                 }
             }
-
-            is Result.Error -> {
-                if (isPlaybackFromDownloadedContent && result.error is Error.Internet) {
-                    return@launch
-                }
-                handleError(result.error)
-            }
+        } finally {
+            stopLoading()
         }
     }
+
+    fun loadStorySuggestions() =
+        viewModelScope.launch {
+            _storySuggestions.clear()
+            when (val result = getSuggestedStoriesUsecase(storyEntityId)) {
+                is Success -> {
+                    if (result.data.isNotEmpty()) {
+                        _storySuggestions.addAll(result.data.map { it.toPresentation() })
+                    }
+                }
+
+                is Result.Error -> {
+                    if (isPlaybackFromDownloadedContent && result.error is Error.Internet) {
+                        return@launch
+                    }
+                    handleError(result.error)
+                }
+            }
+        }
 
     fun checkSliderNewPosition(
         currentSliderPosition: Int,
@@ -181,33 +198,30 @@ class StoryPlaybackViewModel @Inject constructor(
         val sliderSize = storyModel.value?.imagesGallery?.size ?: 1
         val mediaPartsDuration = mediaDuration / sliderSize
 
-        val mediaSlidingPeriod = mediaPartsDuration.minus(
-            5.seconds.toLong(DurationUnit.SECONDS)
-        )
+        val mediaSlidingPeriod = mediaPartsDuration.minus(5.seconds.toLong(DurationUnit.SECONDS))
         val bool = lastSliderChangePeriod < userSlidingPeriod
         if (bool && lastSliderChangePeriod <= mediaSlidingPeriod) {
             return
         }
 
         val newSliderPosition = (currentPlayerPosition / mediaPartsDuration).toInt()
-        if (currentSliderPosition != newSliderPosition && newSliderPosition <= sliderSize && newSliderPosition >= 0) {
+        if (
+            currentSliderPosition != newSliderPosition &&
+                newSliderPosition <= sliderSize &&
+                newSliderPosition >= 0
+        ) {
             _sliderNewPosition.value = newSliderPosition
         }
-
     }
 
     private fun sendStoryRegisterDurationEvent() {
         if (hlsLinkLoadingStartTime != 0L) {
             val duration = calculateSpendTime(hlsLinkLoadingStartTime)
-            eventManager.storyRegisterDurationEvent(duration)
         }
     }
 
     private fun sendStoryPreparationDurationEvent() {
         if (hlsLinkLoadingStartTime != 0L) {
-            eventManager.storyPreparationDurationEvent(
-                calculateSpendTime(hlsLinkLoadingStartTime)
-            )
             hlsLinkLoadingStartTime = 0L
         }
     }
@@ -220,27 +234,25 @@ class StoryPlaybackViewModel @Inject constructor(
 
     fun hasStoryInfo(): Boolean {
 
-        val infoList = storyModel.value?.let { storyModel ->
-            arrayListOf(
-                storyModel.author,
-                storyModel.editor,
-                storyModel.translator,
-                storyModel.illustrator,
-                storyModel.soundDesigner,
-                storyModel.aboutStory
-            )
-        } ?: emptyList()
+        val infoList =
+            storyModel.value?.let { storyModel ->
+                arrayListOf(
+                    storyModel.author,
+                    storyModel.editor,
+                    storyModel.translator,
+                    storyModel.illustrator,
+                    storyModel.soundDesigner,
+                    storyModel.aboutStory,
+                )
+            } ?: emptyList()
 
-        for (info in infoList)
-            if (!info.isNullOrEmpty())
-                return true
+        for (info in infoList) if (!info.isNullOrEmpty()) return true
 
         return false
     }
 
     fun sliderPageChanged() {
         sliderLastPositionChangeTime = System.currentTimeMillis()
-
     }
 
     fun showSuggestionsIfAvailable() {
@@ -257,16 +269,19 @@ class StoryPlaybackViewModel @Inject constructor(
         return storyModel.value?.getStoryInfo(context) ?: ""
     }
 
-    fun checkToShowRatingDialog(
-        mediaDuration: Long,
-        currentPlayerPosition: Long,
-    ) {
+    fun checkToShowRatingDialog(mediaDuration: Long, currentPlayerPosition: Long) {
         storyModel.value?.let { story ->
             val isNotDownloaded = story.isStoryDownloaded().not()
             val isNotRated = story.isRated.not()
             val isNearEnd = currentPlayerPosition > (mediaDuration - 15_000)
             val isShowing = showRatingDialog.value == false
-            if (rateDialogHasBeenShown.not() && isNotDownloaded && isNotRated && isNearEnd && isShowing) {
+            if (
+                rateDialogHasBeenShown.not() &&
+                    isNotDownloaded &&
+                    isNotRated &&
+                    isNearEnd &&
+                    isShowing
+            ) {
                 _showRatingDialog.value = true
                 rateDialogHasBeenShown = true
             }
@@ -274,20 +289,11 @@ class StoryPlaybackViewModel @Inject constructor(
     }
 
     fun rateStory(rate: Int) {
-        storyModel.value?.postId?.toInt()?.let { postId ->
-            viewModelScope.launch {
-                rateStoryUsecase(postId = postId, rate).loadResult {
-                    // ignore
-                }
-                sendRateStoryEvent()
-                ratingDialogDismissed()
-            }
+        val postId = storyModel.value?.postId?.toInt() ?: return
+        viewModelScope.launch {
+            rateStoryUsecase(postId = postId, rate = rate)
+            ratingDialogDismissed()
         }
-    }
-
-    fun sendRateStoryEvent() {
-        val title = storyModel.value?.persianName ?: ""
-        eventManager.rateStoryEvent(title)
     }
 
     fun ratingDialogDismissed() {
@@ -295,7 +301,39 @@ class StoryPlaybackViewModel @Inject constructor(
     }
 
     companion object {
-        private const val TAG = "StoryPlaybackViewModel"
         private const val NOT_SET = -1L
+    }
+
+    fun startTrackingPlayerProgress(player: Player) = flow {
+        while (true) {
+            val duration = player.duration.takeIf { it > 0 } ?: 0L
+            val position = player.currentPosition
+            emit(position to duration)
+            delay(1000)
+        }
+    }
+
+    /** events */
+    fun sendStoryPlayedEvent(storyProgress: PlayStoryProgress) {
+        sendEventUseCase(
+            AppAnalyticsEvents.StoryPlay(
+                contentTitle =
+                    _storyModel.value?.persianName ?: _storyModel.value?.englishName ?: "",
+                storyProgress = storyProgress,
+            )
+        )
+    }
+
+    fun sendStoryCompletedEvent() {
+        sendEventUseCase(
+            AppAnalyticsEvents.StoryComplete(
+                contentTitle =
+                    _storyModel.value?.persianName ?: _storyModel.value?.englishName ?: ""
+            )
+        )
+    }
+
+    private fun sendStoryPlayFailedEvent(errorMessage: String) {
+        sendEventUseCase(AppAnalyticsEvents.StoryPlayFailed(error = errorMessage))
     }
 }

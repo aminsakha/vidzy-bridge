@@ -19,7 +19,6 @@ import ir.kidzyland.story.R.string.rating_title
 import ir.kidzyland.story.databinding.ActivityStoryDetailsBinding
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.activity.StoryPlaybackActivity
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
@@ -34,10 +33,10 @@ import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
-import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.net.URLEncoder
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -49,19 +48,15 @@ class StoryDetailsActivity : BaseActivity() {
     companion object {
         private const val EXTRA_STORY = "extra_story"
         private const val EXTRA_STORY_ID = "extra_story_id"
-        private const val EXTRA_STORY_STATION = "extra_story_station"
         private const val EXTRA_STORY_SUBMITTED = "extra_story_submitted"
 
         fun showStory(
             context: Context,
             story: StoryUiModel,
-            storyStationType: EventManager.StoryStationType =
-                EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
-            intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
         }
@@ -69,13 +64,10 @@ class StoryDetailsActivity : BaseActivity() {
         fun showStory(
             context: Context,
             entityId: Long,
-            storyStationType: EventManager.StoryStationType =
-                EventManager.StoryStationType.FROM_LIST_ACTIVITY,
             submitted: Boolean? = false,
         ) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
-            intent.putExtra(EXTRA_STORY_STATION, storyStationType)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
@@ -101,8 +93,6 @@ class StoryDetailsActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         MusicManager.getInstance().muteMusic()
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 
@@ -122,7 +112,6 @@ class StoryDetailsActivity : BaseActivity() {
             btnFavStory.setStoryClickListener { viewModel.handleClickOnFavStory() }
 
             btnShareStory.setStoryClickListener {
-                viewModel.sendClickOnShare()
                 sharePost(
                     getString(
                         R.string.story_share_description,
@@ -459,12 +448,6 @@ class StoryDetailsActivity : BaseActivity() {
             } else if (containsKey(EXTRA_STORY_ID)) {
                 viewModel.storyId = getLong(EXTRA_STORY_ID)
                 viewModel.getOneStory(viewModel.storyId!!)
-            }
-
-            if (containsKey(EXTRA_STORY_STATION)) {
-                viewModel.storyStation =
-                    intent.extras?.getSerializable(EXTRA_STORY_STATION)
-                        as EventManager.StoryStationType
             }
 
             if (containsKey(EXTRA_STORY_SUBMITTED)) {

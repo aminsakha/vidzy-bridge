@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.util.EventManager
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityFavouritesBinding
@@ -22,7 +21,12 @@ import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.changeState
+import ir.kidzyland.story.view.utils.extension.getListsGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.FavouritesViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -65,8 +69,7 @@ class FavouritesActivity : BaseActivity() {
             GridFavListAdapter(favouritesList, onClick = { story ->
                 StoryDetailsActivity.showStory(
                     this@FavouritesActivity,
-                    story.entityId,
-                    EventManager.StoryStationType.FROM_FAV_ACTIVITY
+                    story.entityId
                 )
             }, onUnFavClick = { story ->
                 clickOnRemoveFavouriteStory(story)
@@ -211,16 +214,9 @@ class FavouritesActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        if (applicationContext.isMyServiceRunning(
-                MediaPlaybackService::class.java
-            )
-        ) {
+        if (applicationContext.isMyServiceRunning(MediaPlaybackService::class.java)) {
             MusicManager.getInstance().muteMusic()
         }
-
-        viewModel.sendScreenViewEvent(activityName())
-
         viewModel.updateNightMode()
     }
 

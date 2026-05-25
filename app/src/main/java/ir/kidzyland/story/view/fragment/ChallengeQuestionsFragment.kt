@@ -1,9 +1,7 @@
 package ir.kidzyland.story.view.fragment
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.MediatorLiveData
@@ -11,16 +9,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.FragmentChallengeQuestionsBinding
-import ir.kidzyland.story.model.challenge.ChallengeQuestionUiModel
-import ir.kidzyland.story.model.challenge.FormOptionUiModel
-import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
+import ir.kidzyland.story.model.challenge.*
 import ir.kidzyland.story.view.adapter.ChallengeAnswersAdapter
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.loadRoundedImageWithRetry
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 
 class ChallengeQuestionsFragment : BaseFragment() {
 
@@ -125,6 +119,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         handleQuestionAnswers(
                             type = question.type,
                             options = question.options,
+                            validator = question.validator,
                             imageUrl = question.imageUrl,
                             questionId = question.id,
                         )
@@ -168,6 +163,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
     private fun handleQuestionAnswers(
         type: QuestionOptionUiModel,
         options: List<FormOptionUiModel>?,
+        validator: ChallengeQuestionValidator?,
         imageUrl: String?,
         questionId: Long,
     ) =
@@ -194,16 +190,24 @@ class ChallengeQuestionsFragment : BaseFragment() {
                 QuestionOptionUiModel.TextBox ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
+                        validator = validator,
                         imageUrl = imageUrl,
-                        onItemSelect = { answer -> userAnswer = answer },
+                        onItemSelect = { answer ->
+                            userAnswer = answer
+                            toggleVisibilityOnUserInput(this@with)
+                        },
                         onRemoveItem = {},
                     )
 
                 QuestionOptionUiModel.TextArea ->
                     initOptionList(
                         options = options?.toMutableList() ?: emptyData,
+                        validator = validator,
                         imageUrl = imageUrl,
-                        onItemSelect = { answer -> userAnswer = answer },
+                        onItemSelect = { answer ->
+                            userAnswer = answer
+                            toggleVisibilityOnUserInput(this@with)
+                        },
                         onRemoveItem = {},
                     )
 
@@ -212,7 +216,10 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         options = options?.toMutableList() ?: emptyData,
                         imageUrl = imageUrl,
                         spanCount = if (isImageUrlNull) 2 else 1,
-                        onItemSelect = { answer -> userAnswer = answer },
+                        onItemSelect = { answer ->
+                            userAnswer = answer
+                            toggleVisibilityOnUserInput(this@with)
+                        },
                         onRemoveItem = {},
                     )
 
@@ -221,7 +228,10 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         options = options?.toMutableList() ?: emptyData,
                         imageUrl = imageUrl,
                         spanCount = if (isImageUrlNull) 2 else 1,
-                        onItemSelect = { answer -> userSelectedAnswers.add(answer) },
+                        onItemSelect = { answer ->
+                            userSelectedAnswers.add(answer)
+                            toggleVisibilityOnUserInputForList(this)
+                        },
                         onRemoveItem = { id ->
                             userSelectedAnswers.removeAll { it == id }
                             if (userSelectedAnswers.isEmpty()) btnNextQuestion.disableButton()
@@ -233,7 +243,11 @@ class ChallengeQuestionsFragment : BaseFragment() {
                         options = options?.toMutableList() ?: emptyData,
                         imageUrl = imageUrl,
                         spanCount = if (isImageUrlNull) 4 else 2,
-                        onItemSelect = { answer -> userSelectedAnswers.add(answer) },
+                        onItemSelect = { answer ->
+                            userSelectedAnswers.add(answer)
+
+                            toggleVisibilityOnUserInputForList(this)
+                        },
                         onRemoveItem = { id ->
                             userSelectedAnswers.removeAll { it == id }
                             if (userSelectedAnswers.isEmpty()) btnNextQuestion.disableButton()
@@ -254,6 +268,7 @@ class ChallengeQuestionsFragment : BaseFragment() {
 
     private fun initOptionList(
         options: List<FormOptionUiModel>,
+        validator: ChallengeQuestionValidator? = null,
         imageUrl: String?,
         spanCount: Int = 1,
         onItemSelect: (answer: String) -> Unit,
@@ -267,10 +282,12 @@ class ChallengeQuestionsFragment : BaseFragment() {
                     items = options.toMutableList(),
                     selectedAnswerIds = currentQuestionAnswer,
                     questionImageIsNull = questionImageIsNull,
-                    onItemSelected = {
-                        binding.btnNextQuestion.enableButton()
-                        onItemSelect(it)
-                    },
+                    onItemSelected = { onItemSelect(it) },
+                    validator = validator,
+                    //                    onTextValidationChanged = { isValid ->
+                    //                        if (isValid) binding.btnNextQuestion.enableButton()
+                    //                        else binding.btnNextQuestion.disableButton()
+                    //                    },
                     onRemoveItem = onRemoveItem,
                 )
 
@@ -336,5 +353,15 @@ class ChallengeQuestionsFragment : BaseFragment() {
 
         requireView().clearFocus()
         controller.hide(WindowInsetsCompat.Type.ime())
+    }
+
+    private fun toggleVisibilityOnUserInput(binding: FragmentChallengeQuestionsBinding) {
+        if (!userAnswer.isNullOrEmpty()) binding.btnNextQuestion.enableButton()
+        else binding.btnNextQuestion.disableButton()
+    }
+
+    private fun toggleVisibilityOnUserInputForList(binding: FragmentChallengeQuestionsBinding) {
+        if (userSelectedAnswers.isNotEmpty()) binding.btnNextQuestion.enableButton()
+        else binding.btnNextQuestion.disableButton()
     }
 }

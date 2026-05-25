@@ -1,22 +1,15 @@
 package ir.kidzyland.story.util.recordAudio
 
 import android.Manifest
-import android.media.AudioFormat
-import android.media.AudioRecord
-import android.media.MediaRecorder
+import android.media.*
 import androidx.annotation.RequiresPermission
 import androidx.lifecycle.MutableLiveData
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
+import kotlinx.coroutines.*
 
 @Suppress("BlockingMethodInNonBlockingContext")
-class AudioRecorderManager(
-    private val scope: CoroutineScope = CoroutineScope(Dispatchers.IO)
-) {
+class AudioRecorderManager(private val scope: CoroutineScope = CoroutineScope(Dispatchers.IO)) {
 
     private val sampleRate = 44100
     private val channel = AudioFormat.CHANNEL_IN_MONO
@@ -29,20 +22,13 @@ class AudioRecorderManager(
     val currentFileSizePercent: MutableLiveData<Float> = MutableLiveData(0f)
     val audioTime: MutableLiveData<Long> = MutableLiveData()
 
-    @Volatile
-    private var isRecording = false
-    @Volatile
-    private var isPaused = false
+    @Volatile private var isRecording = false
+    @Volatile private var isPaused = false
 
-    @Volatile
-    private var recordedMillisBeforePause: Long = 0
+    @Volatile private var recordedMillisBeforePause: Long = 0
 
     @RequiresPermission(Manifest.permission.RECORD_AUDIO)
-    fun startRecording(
-        outputFile: File,
-        maxSizeBytes: Long = 5242880,
-        onError: (String) -> Unit
-    ) {
+    fun startRecording(outputFile: File, maxSizeBytes: Long = 5242880, onError: (String) -> Unit) {
         try {
             recordingStartTime = System.currentTimeMillis()
             val minBuf = AudioRecord.getMinBufferSize(sampleRate, channel, encoding)
@@ -55,13 +41,8 @@ class AudioRecorderManager(
             audioRecord?.release()
             outputStream?.close()
 
-            audioRecord = AudioRecord(
-                MediaRecorder.AudioSource.MIC,
-                sampleRate,
-                channel,
-                encoding,
-                minBuf
-            )
+            audioRecord =
+                AudioRecord(MediaRecorder.AudioSource.MIC, sampleRate, channel, encoding, minBuf)
 
             if (audioRecord?.state != AudioRecord.STATE_INITIALIZED) {
                 onError("AudioRecord init failed")
@@ -90,13 +71,16 @@ class AudioRecorderManager(
 
                         val currentSize = getCurrentRecordedSize(outputFile)
                         currentFileSize.postValue(currentSize)
-                        currentFileSizePercent.postValue((currentSize.toDouble() / maxSizeBytes).toFloat())
-                        val elapsedMillis = if (isPaused) {
-                            recordedMillisBeforePause
-                        } else {
-                            val currentElapsed = System.currentTimeMillis() - recordingStartTime
-                            recordedMillisBeforePause + currentElapsed
-                        }
+                        currentFileSizePercent.postValue(
+                            (currentSize.toDouble() / maxSizeBytes).toFloat()
+                        )
+                        val elapsedMillis =
+                            if (isPaused) {
+                                recordedMillisBeforePause
+                            } else {
+                                val currentElapsed = System.currentTimeMillis() - recordingStartTime
+                                recordedMillisBeforePause + currentElapsed
+                            }
                         audioTime.postValue(elapsedMillis)
 
                         if (currentSize >= maxSizeBytes) {
@@ -109,7 +93,6 @@ class AudioRecorderManager(
                     safeStopRecorder()
                 }
             }
-
         } catch (e: Exception) {
             onError(e.message ?: "startRecording error")
         }
@@ -127,17 +110,14 @@ class AudioRecorderManager(
                 }
                 rec.release()
             }
-        } catch (_: IllegalStateException) {
-        } catch (_: Exception) {
-        }
+        } catch (_: IllegalStateException) {} catch (_: Exception) {}
 
         audioRecord = null
 
         try {
             outputStream?.flush()
             outputStream?.close()
-        } catch (_: Exception) {
-        }
+        } catch (_: Exception) {}
         outputStream = null
     }
 
@@ -168,6 +148,13 @@ class AudioRecorderManager(
         }
     }
 
+    fun resetObservableState() {
+        recordedMillisBeforePause = 0
+        isPaused = false
+        audioTime.postValue(0L)
+        currentFileSize.postValue(0L)
+        currentFileSizePercent.postValue(0f)
+    }
 
     // --- PCM → WAV ---
     private fun convertPcmToWav(pcmFile: File): File {
@@ -181,16 +168,22 @@ class AudioRecorderManager(
         val header = ByteArray(44)
 
         // RIFF HEADER
-        header[0] = 'R'.code.toByte(); header[1] = 'I'.code.toByte()
-        header[2] = 'F'.code.toByte(); header[3] = 'F'.code.toByte()
+        header[0] = 'R'.code.toByte()
+        header[1] = 'I'.code.toByte()
+        header[2] = 'F'.code.toByte()
+        header[3] = 'F'.code.toByte()
 
         writeInt(header, 4, totalDataLen)
-        header[8] = 'W'.code.toByte(); header[9] = 'A'.code.toByte()
-        header[10] = 'V'.code.toByte(); header[11] = 'E'.code.toByte()
+        header[8] = 'W'.code.toByte()
+        header[9] = 'A'.code.toByte()
+        header[10] = 'V'.code.toByte()
+        header[11] = 'E'.code.toByte()
 
         // fmt chunk
-        header[12] = 'f'.code.toByte(); header[13] = 'm'.code.toByte()
-        header[14] = 't'.code.toByte(); header[15] = ' '.code.toByte()
+        header[12] = 'f'.code.toByte()
+        header[13] = 'm'.code.toByte()
+        header[14] = 't'.code.toByte()
+        header[15] = ' '.code.toByte()
         writeInt(header, 16, 16)
         writeShort(header, 20, 1) // PCM
         writeShort(header, 22, channels)
@@ -200,8 +193,10 @@ class AudioRecorderManager(
         writeShort(header, 34, bitsPerSample)
 
         // data chunk
-        header[36] = 'd'.code.toByte(); header[37] = 'a'.code.toByte()
-        header[38] = 't'.code.toByte(); header[39] = 'a'.code.toByte()
+        header[36] = 'd'.code.toByte()
+        header[37] = 'a'.code.toByte()
+        header[38] = 't'.code.toByte()
+        header[39] = 'a'.code.toByte()
         writeInt(header, 40, pcmData.size)
 
         wavFile.outputStream().use {

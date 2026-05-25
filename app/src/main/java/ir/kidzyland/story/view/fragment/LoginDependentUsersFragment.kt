@@ -22,14 +22,17 @@ class LoginDependentUsersFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
 
-        binding = DataBindingUtil.inflate(
-            inflater,
-            R.layout.fragment_login_dependent_users, container, false
-        )
+        binding =
+            DataBindingUtil.inflate(
+                inflater,
+                R.layout.fragment_login_dependent_users,
+                container,
+                false,
+            )
         binding.loginViewModel = viewModel
         return binding.root
     }
@@ -44,20 +47,20 @@ class LoginDependentUsersFragment : BaseFragment() {
         viewModel.setUserData(0)
     }
 
-
     private fun initDependentUserList() {
         binding.dependentUsersList.layoutManager =
             LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
         binding.dependentUsersList.itemAnimator = null
-        val loginUsersAdapter = viewModel.dependentUsers.value?.let {
-            LoginUsersAdapter(it) { dependentUser ->
-                viewModel.setUserData(dependentUser.ssoId)
-                viewModel.selectChildToLogin()
-                viewModel.childLogin()
-                viewModel.selectFromChildrenEvent()
+        val loginUsersAdapter =
+            viewModel.dependentUsers.value?.let {
+                LoginUsersAdapter(it) { dependentUser ->
+                    viewModel.apply {
+                        setUserData(dependentUser.ssoId)
+                        onSelectChildClick()
+                        childLogin()
+                    }
+                }
             }
-        }
         binding.dependentUsersList.adapter = loginUsersAdapter
-
     }
 }

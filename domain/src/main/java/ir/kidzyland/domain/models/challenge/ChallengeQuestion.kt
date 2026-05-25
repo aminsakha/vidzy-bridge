@@ -7,5 +7,6 @@ data class ChallengeQuestion(
     val imageUrl: String? = null,
     val maxFileSize: Long? = null,
     val limitFileSize: Boolean? = null,
+    val validator: ChallengeQuestionValidator? = null,
     val options: List<QuestionOption>? = null
 )

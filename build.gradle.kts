@@ -1,5 +1,3 @@
-buildscript { apply(from = "versions.gradle") }
-
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -13,27 +11,35 @@ plugins {
     id("ir.kidzyland.gradle.spotless")
 }
 
-// Task to install pre-commit hook
-tasks.register<Copy>("installGitHooks") {
+val installGitHooks = tasks.register<Copy>("installGitHooks") {
     group = "git hooks"
-    description = "Install pre-commit hook to format staged files"
+    description = "Install/upgrade the pre-commit hook into .git/hooks"
+
+    val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
+
+    // Skip safely if .git does not exist (CI, zip source, etc.)
+    onlyIf { gitHooksDir.exists() }
 
     from(file("${rootProject.rootDir}/scripts/pre-commit"))
-    into(file("${rootProject.rootDir}/.git/hooks"))
-    fileMode = 0b111101101 // 755 in octal = rwxr-xr-x
+    into(gitHooksDir)
+    fileMode = 0b111101101 // 755
 
     doLast {
-        println("✓ Pre-commit hook installed successfully at .git/hooks/pre-commit")
-        println("  The hook will automatically format staged files before each commit.")
-        println("  Run './gradlew installGitHooks' again to reinstall if needed.")
+        println("Pre-commit hook installed/updated")
     }
 }
 
-// Run installGitHooks automatically on all assemble tasks
+/**
+ * Run installGitHooks before every build-related task
+ */
 gradle.projectsEvaluated {
-    subprojects {
-        tasks
-            .matching { it.name.startsWith("assemble") }
-            .configureEach { dependsOn(rootProject.tasks.named("installGitHooks")) }
+    allprojects {
+        tasks.matching {
+            it.name == "build" ||
+                    it.name.startsWith("assemble") ||
+                    it.name == "preBuild"
+        }.configureEach {
+            dependsOn(installGitHooks)
+        }
     }
 }

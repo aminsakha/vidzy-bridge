@@ -300,7 +300,7 @@
         app:layout_constraintEnd_toEndOf="@id/imgUploadStatus"
         app:layout_constraintTop_toTopOf="@id/btnRetryUploadFile" />
 
-    <ir.vidzy.storyprogress.StoryProgressBar
+    <ir.kidzyland.story.ui.components.storyprogress.StoryProgressBar
         android:id="@+id/uploadProgressbar"
         android:layout_width="0dp"
         android:layout_height="@dimen/progress_height"

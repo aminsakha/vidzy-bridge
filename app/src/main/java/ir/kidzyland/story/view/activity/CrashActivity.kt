@@ -58,9 +58,4 @@ class CrashActivity : BaseActivity() {
             nightMode = viewModel.isNightMode()
         )
     }
-
-    override fun onResume() {
-        super.onResume()
-        viewModel.sendScreenViewEvent(activityName())
-    }
 }
