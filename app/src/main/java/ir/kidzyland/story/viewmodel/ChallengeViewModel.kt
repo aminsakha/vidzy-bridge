@@ -106,6 +106,9 @@ constructor(
     var isFirstPlay: Boolean = true
         private set
 
+    var isDeepLinkNavigation: Boolean = false
+        private set
+
     private var playTimerJob: Job? = null
 
     // upload file
@@ -210,6 +213,10 @@ constructor(
     fun setChallengeId(entityId: Long) {
         challengeId = entityId
         getChallengeDetail()
+    }
+
+    fun setDeepLinkNavigation(isDeepLinkNavigation: Boolean) {
+        this.isDeepLinkNavigation = isDeepLinkNavigation
     }
 
     fun setAnswerFile(audio: File) {
@@ -426,6 +433,13 @@ constructor(
                         result.data.hash?.let { hash ->
                             answers[getSingleChallengeId()!!] = mutableListOf(hash)
                             submitAnswer()
+                            sendChallengeStartAnswerEvent(
+                                challengeTitle = challengeDetail.value?.name ?: "",
+                                questionType =
+                                    singleChallengeQuestions.value?.type?.questionTypeToString()
+                                        ?: "file",
+                                progressStep = 1,
+                            )
                         }
                     }
 
