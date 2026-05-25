@@ -3,11 +3,11 @@ package ir.kidzyland.story.view.adapter
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BaseDiffCallback
-import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowFavItemBinding
 import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseDiffCallback
+import ir.kidzyland.story.view.adapter.basaAdapter.BasePagingAdapter
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadTopRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener

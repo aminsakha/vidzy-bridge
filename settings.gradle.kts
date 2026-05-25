@@ -28,5 +28,4 @@ include(
     ":data",
     ":app",
     ":slider",
-    ":PagingRecyclerView",
 )

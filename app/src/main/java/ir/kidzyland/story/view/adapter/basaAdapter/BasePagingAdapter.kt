@@ -1,4 +1,4 @@
-package ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter
+package ir.kidzyland.story.view.adapter.basaAdapter
 
 import android.util.TypedValue
 import androidx.annotation.DimenRes
