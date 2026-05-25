@@ -36,8 +36,6 @@ include(":fetch2core")
 
 include(":fetch2")
 
-include(":vidzyProgress")
-
 include(":tv")
 
 include(":core:ui")

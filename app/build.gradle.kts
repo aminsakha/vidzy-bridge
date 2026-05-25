@@ -134,7 +134,6 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":core:ui"))
     implementation(project(":blurDialog"))
-    implementation(project(":vidzyProgress"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
