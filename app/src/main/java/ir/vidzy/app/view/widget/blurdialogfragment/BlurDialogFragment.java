@@ -1,23 +1,26 @@
-package fr.tvbarthel.lib.blurdialogfragment;
+package ir.vidzy.app.view.widget.blurdialogfragment;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.DialogFragment;
 import android.content.DialogInterface;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
 
-import androidx.appcompat.app.AppCompatDialogFragment;
 import androidx.appcompat.widget.Toolbar;
-import androidx.fragment.app.DialogFragment;
+
+import ir.vidzy.app.R;
 
 /**
- * Encapsulate dialog behavior with blur effect for
- * app using {@link DialogFragment}.
+ * Encapsulate dialog behavior with blur effect for app using {@link android.app.DialogFragment}.
  * <p/>
  * All the screen behind the dialog will be blurred except the action bar.
  */
-public abstract class SupportBlurDialogFragment extends AppCompatDialogFragment {
+@TargetApi(Build.VERSION_CODES.HONEYCOMB)
+public abstract class BlurDialogFragment extends DialogFragment {
 
     /**
      * Engine used to blur.
@@ -70,9 +73,9 @@ public abstract class SupportBlurDialogFragment extends AppCompatDialogFragment 
 
         mBlurEngine.setBlurActionBar(isActionBarBlurred());
 
-        mBlurEngine.setColor(getColor());
-
         mDimmingEffect = isDimmingEnable();
+
+        mBlurEngine.setColor(getColor());
     }
 
     @Override
@@ -89,10 +92,9 @@ public abstract class SupportBlurDialogFragment extends AppCompatDialogFragment 
             int currentAnimation = dialog.getWindow().getAttributes().windowAnimations;
             if (currentAnimation == 0) {
                 dialog.getWindow().getAttributes().windowAnimations
-                        = R.style.BlurDialogFragment_Default_Animation;
+                    = R.style.BlurDialogFragment_Default_Animation;
             }
         }
-
         super.onStart();
     }
 
@@ -182,7 +184,7 @@ public abstract class SupportBlurDialogFragment extends AppCompatDialogFragment 
      * <p/>
      * Disabled by default.
      *
-     * @return enable true to enable the dimming effect.
+     * @return true to enable the dimming effect.
      */
     protected boolean isDimmingEnable() {
         return BlurDialogEngine.DEFAULT_DIMMING_POLICY;
@@ -236,5 +238,4 @@ public abstract class SupportBlurDialogFragment extends AppCompatDialogFragment 
     protected int getColor() {
         return Color.TRANSPARENT;
     }
-
 }

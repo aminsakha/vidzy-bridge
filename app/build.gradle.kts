@@ -133,7 +133,6 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":core:ui"))
-    implementation(project(":blurDialog"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)

@@ -1,14 +1,12 @@
-package fr.tvbarthel.lib.blurdialogfragment;
+package ir.vidzy.app.view.widget.blurdialogfragment;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.util.Log;
-
 import android.renderscript.Allocation;
 import android.renderscript.Element;
-import android.renderscript.RSRuntimeException;
 import android.renderscript.RenderScript;
 import android.renderscript.ScriptIntrinsicBlur;
+import android.util.Log;
 
 /**
  * Simple helper used to blur a bitmap thanks to render script.
