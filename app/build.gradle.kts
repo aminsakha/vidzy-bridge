@@ -83,7 +83,6 @@ dependencies {
     implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":slider"))
-    implementation(project(":PagingRecyclerView"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
@@ -150,6 +149,8 @@ dependencies {
     implementation(libs.play.services.ads.identifier)
 
     implementation(libs.paging.runtime)
+    implementation(libs.skeleton)
+    implementation(libs.shimmer)
 
     // media3
     implementation(libs.bundles.media3)

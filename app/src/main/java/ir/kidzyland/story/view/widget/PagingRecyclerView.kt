@@ -1,11 +1,11 @@
-package ir.androidcoder.pagingrecyclerviewlibrary
+package ir.kidzyland.story.view.widget
 
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
 import androidx.recyclerview.widget.RecyclerView
-import ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter.BasePagingAdapter
-
+import ir.kidzyland.story.R
+import ir.kidzyland.story.view.adapter.basaAdapter.BasePagingAdapter
 
 class PagingRecyclerView @JvmOverloads constructor(context : Context, attrs : AttributeSet? = null) : RecyclerView(context, attrs) {
 

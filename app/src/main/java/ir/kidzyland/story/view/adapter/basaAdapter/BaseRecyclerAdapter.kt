@@ -1,9 +1,10 @@
-package ir.kidzyland.story.view.adapter
+package ir.kidzyland.story.view.adapter.basaAdapter
 
-import java.util.*
+import androidx.recyclerview.widget.RecyclerView
+import java.util.Collections
 
-
-abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.RecyclerView.ViewHolder>(objects: MutableList<T>) : androidx.recyclerview.widget.RecyclerView.Adapter<VH>() {
+abstract class BaseRecyclerAdapter<T, VH : RecyclerView.ViewHolder>(objects: MutableList<T>) :
+    RecyclerView.Adapter<VH>() {
 
     private var mObjects: MutableList<T> = objects
 

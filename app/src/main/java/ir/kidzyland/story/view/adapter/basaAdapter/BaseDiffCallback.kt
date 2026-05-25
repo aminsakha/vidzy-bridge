@@ -1,4 +1,4 @@
-package ir.androidcoder.pagingrecyclerviewlibrary.basaAdapter
+package ir.kidzyland.story.view.adapter.basaAdapter
 
 import androidx.recyclerview.widget.DiffUtil
 
