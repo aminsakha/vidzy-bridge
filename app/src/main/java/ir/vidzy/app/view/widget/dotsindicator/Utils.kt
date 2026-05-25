@@ -1,4 +1,4 @@
-package ir.vidzy.dotsindicator
+package ir.vidzy.app.view.widget.dotsindicator
 
 import android.content.res.Resources
 import android.util.TypedValue
