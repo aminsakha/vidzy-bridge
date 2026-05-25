@@ -1,7 +1,9 @@
 package ir.kidzyland.story.view.utils.extension
 
 import android.app.Activity
-import android.content.*
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.view.View
 import android.view.WindowManager
@@ -23,7 +25,6 @@ import java.util.Collections
  */
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
-const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
 

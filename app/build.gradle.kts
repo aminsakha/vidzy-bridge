@@ -58,10 +58,6 @@ android {
             dimension = "version"
             versionNameSuffix = ".podbox"
         }
-        create("playstore") {
-            dimension = "version"
-            versionNameSuffix = ".playstore"
-        }
         create("direct") {
             dimension = "version"
             versionNameSuffix = ".direct"

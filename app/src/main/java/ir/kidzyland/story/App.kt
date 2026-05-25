@@ -16,8 +16,6 @@ class App : Application() {
 
     companion object {
         var isApplicationUp = false
-
-        const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
     }
 
     @Inject
@@ -36,11 +34,7 @@ class App : Application() {
         val config = AdTraceConfig(this, BuildConfig.ADTRACE_KEY, environment)
         config.setAppSecret(1, 810702948, 1932368372, 8408010769, 5835514500)
         config.setEventBufferingEnabled(true)
-
-        if (isPlayStoreVersion) {
-            config.setPlayStoreKidsAppEnabled(true)
-        } else
-            config.setPlayStoreKidsAppEnabled(false)
+        config.setPlayStoreKidsAppEnabled(false)
 
         if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
         AdTrace.onCreate(config)
