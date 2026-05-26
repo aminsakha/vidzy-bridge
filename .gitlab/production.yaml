@@ -130,6 +130,9 @@ buildTvProd:
   script:
     - !reference [ .set_java_home, script ]
     - !reference [ .set_keystore, script ]
+    - export KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD
+    - export KEY_NAME=$KEY_NAME
+    - export KEY_PASSWORD=$KEY_PASSWORD
     - !reference [ .build_tv_release, script ]
   artifacts:
     paths:
