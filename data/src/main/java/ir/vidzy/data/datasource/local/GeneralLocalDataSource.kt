@@ -59,8 +59,8 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
     }
 
     fun setAppParameters(versionName: String, versionCode: Int) {
-        vidzyPreferences.versionName = versionName
-        vidzyPreferences.appVersion = versionCode
+        //        vidzyPreferences.versionName = versionName
+        //        vidzyPreferences.appVersion = versionCode
     }
 
     fun setAppInfo(

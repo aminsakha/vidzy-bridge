@@ -46,8 +46,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             "Pref_show_active_zypod_subscription_dialog"
 
         // app
-        private const val PREF_APP_VERSION = "Pref_app_version"
-        private const val PREF_VERSION_NAME = "Pref_version_name"
         private const val PREF_EPISODE_NUMBER = "Pref_episode_number"
         private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
         private const val PREF_WATCH_TIME_FILM_INTERVAL = "Pref_watch_time_film_interval"
@@ -188,14 +186,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit { it.putLong(PREF_FORCE_LOG_OUT_ID, value) }
 
     /** App */
-    var appVersion: Int?
-        get() = sharedPreferences.getInt(PREF_APP_VERSION, -1)
-        set(value) = sharedPreferences.edit { it.putInt(PREF_APP_VERSION, value!!) }
-
-    var versionName: String?
-        get() = sharedPreferences.getString(PREF_VERSION_NAME, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_VERSION_NAME, value) }
-
     var allowedEpisodeNumber: String?
         get() = sharedPreferences.getString(PREF_EPISODE_NUMBER, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_EPISODE_NUMBER, value) }

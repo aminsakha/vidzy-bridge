@@ -29,8 +29,6 @@ constructor(
 
     fun getKeyId(): String? = vidzyPreferences.keyId
 
-    fun getUserSsoId(): Long? = vidzyPreferences.userSsoId
-
     fun getParentIdToken(): String? = vidzyPreferences.parentIdToken
 
     fun saveKeyId(keyId: String?) {
