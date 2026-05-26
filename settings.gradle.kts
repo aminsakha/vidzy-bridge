@@ -22,10 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Story"
 
-include(
-    ":core:ui",
-    ":domain",
-    ":data",
-    ":app",
-    ":slider",
-)
+include(":core:ui", ":domain", ":data", ":app")

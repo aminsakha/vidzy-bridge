@@ -1,4 +1,4 @@
-package ir.kidzygame.slider.ui.widget;
+package ir.kidzyland.story.slider.ui.widget;
 
 import android.content.Context;
 import android.util.TypedValue;
@@ -7,7 +7,7 @@ import android.view.View;
 import androidx.core.view.ViewCompat;
 import androidx.viewpager.widget.ViewPager;
 
-import ir.kidzygame.sliderlibrary.R;
+import ir.kidzyland.story.R;
 
 public class CarouselEffectTransformer implements ViewPager.PageTransformer {
 

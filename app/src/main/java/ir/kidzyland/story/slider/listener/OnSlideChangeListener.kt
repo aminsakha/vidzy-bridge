@@ -1,4 +1,4 @@
-package ir.kidzygame.slider.listener
+package ir.kidzyland.story.slider.listener
 
 interface OnSlideChangeListener {
     fun onSlideChange(selectedSlidePosition: Int)

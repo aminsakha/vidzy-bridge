@@ -1,20 +1,19 @@
-package ir.kidzygame.slider.ui
+package ir.kidzyland.story.slider.ui
 
 import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
 import android.view.Gravity
-import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.RelativeLayout
 import androidx.annotation.AttrRes
 import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.OnPageChangeListener
-import ir.kidzygame.slider.model.Slide
-import ir.kidzygame.slider.ui.adapter.SliderAdapter
-import ir.kidzygame.slider.ui.widget.CarouselEffectTransformer
-import ir.kidzygame.slider.ui.widget.LooperWrapViewPager
-import ir.kidzygame.sliderlibrary.R
+import ir.kidzyland.story.R
+import ir.kidzyland.story.slider.model.Slide
+import ir.kidzyland.story.slider.ui.adapter.SliderAdapter
+import ir.kidzyland.story.slider.ui.widget.CarouselEffectTransformer
+import ir.kidzyland.story.slider.ui.widget.LooperWrapViewPager
 import java.util.Random
 
 class Slider : RelativeLayout, OnPageChangeListener, Runnable {
@@ -23,7 +22,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private var itemClickListener: AdapterView.OnItemClickListener? = null
     private lateinit var onPageChanged: () -> Unit
 
-    //Custom attributes
+    // Custom attributes
     private var mustLoopSlides = true
     private var slideShowInterval = 1000L
 
@@ -33,15 +32,16 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private var cornerType: LayOutType = LayOutType.SQUARE
 
     constructor(context: Context) : super(context) {}
+
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
         parseCustomAttributes(attrs)
     }
 
-    constructor(context: Context, attrs: AttributeSet?, @AttrRes defStyleAttr: Int) : super(
-        context,
-        attrs,
-        defStyleAttr
-    ) {
+    constructor(
+        context: Context,
+        attrs: AttributeSet?,
+        @AttrRes defStyleAttr: Int,
+    ) : super(context, attrs, defStyleAttr) {
         parseCustomAttributes(attrs)
     }
 
@@ -60,12 +60,12 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
                 // Read banner type from attributes
                 val bannerTypeAttr = typedArray.getInt(R.styleable.BannerSlider_layOutType, 0)
-                cornerType = when (bannerTypeAttr) {
-                    0 -> LayOutType.SQUARE
-                    1 -> LayOutType.ROUND_CORNER
-                    else -> LayOutType.SQUARE
-                }
-
+                cornerType =
+                    when (bannerTypeAttr) {
+                        0 -> LayOutType.SQUARE
+                        1 -> LayOutType.ROUND_CORNER
+                        else -> LayOutType.SQUARE
+                    }
             } catch (e: Exception) {
                 e.printStackTrace()
             } finally {
@@ -78,16 +78,12 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     private var pagerMargin = resources.getDimensionPixelSize(R.dimen.pager_margin)
     private var sidePadding = resources.getDimensionPixelSize(R.dimen.side_padding)
 
-    fun setSlidePadding(
-        slidePaddingDP: Int,
-    ) {
+    fun setSlidePadding(slidePaddingDP: Int) {
         sidePadding = slidePaddingDP
         pagerMargin = sidePadding / 3
     }
 
-    fun addSlides(
-        slideList: List<Slide>,
-    ) {
+    fun addSlides(slideList: List<Slide>) {
         if (slideList.isEmpty()) return
         viewPager = LooperWrapViewPager(context)
 
@@ -95,9 +91,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
         viewPager.id = viewPagerId
 
-
-        val viewPagerParams =
-            LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        val viewPagerParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
         viewPagerParams.addRule(CENTER_VERTICAL)
 
         viewPager.layoutParams = viewPagerParams
@@ -114,22 +108,17 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         viewPager.setPageTransformer(false, CarouselEffectTransformer(viewPager.context))
         addView(viewPager)
 
-        val adapter = SliderAdapter(
-            context, slideList,
-            cornerType,
-            itemClickListener
-        )
+        val adapter = SliderAdapter(context, slideList, cornerType, itemClickListener)
         viewPager.adapter = adapter
         slideCount = slideList.size
         viewPager.currentItem = 0
-        viewPager.setOnClickListener {
-            onViewPagerClicked()
-        }
+        viewPager.setOnClickListener { onViewPagerClicked() }
 
         if (slideCount > 1) setupTimer()
     }
 
     override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
+
     override fun onPageSelected(position: Int) {
         currentPageNumber = position
         onPageChanged()
@@ -159,8 +148,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     override fun run() {
-        if (autoSlide)
-            slideToNextPage()
+        if (autoSlide) slideToNextPage()
     }
 
     // setters
@@ -178,26 +166,19 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
 
     fun slideToPrevPage() {
         try {
-            if (currentPageNumber > 1)
-                currentPageNumber -= 1
-            else
-                currentPageNumber = slideCount
+            if (currentPageNumber > 1) currentPageNumber -= 1 else currentPageNumber = slideCount
             viewPager.setCurrentItem(currentPageNumber - 1, true)
             handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 
     fun slideToNextPage() {
         try {
-            if (currentPageNumber < (slideCount - 1))
-                currentPageNumber += 1
-            else
-                currentPageNumber = 0
+            if (currentPageNumber < (slideCount - 1)) currentPageNumber += 1
+            else currentPageNumber = 0
             viewPager.setCurrentItem(currentPageNumber, true)
             handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 
     fun slide(pageNumber: Int) {
@@ -206,14 +187,12 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
         try {
             viewPager.setCurrentItem(pageNumber, true)
             handler.removeCallbacksAndMessages(null)
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 
     private fun generateId(): Int {
         return Math.abs(Random().nextInt(5000 - 1000 + 1) + 1000)
     }
-
 
     enum class LayOutType {
         SQUARE,

@@ -82,7 +82,6 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":data"))
     implementation(project(":domain"))
-    implementation(project(":slider"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
