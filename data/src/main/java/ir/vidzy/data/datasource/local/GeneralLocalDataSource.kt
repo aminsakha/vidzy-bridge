@@ -2,13 +2,19 @@ package ir.vidzy.data.datasource.local
 
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.db.dao.BannerDAO
-import ir.vidzy.data.model.entity.*
+import ir.vidzy.data.model.entity.BannerCategory
+import ir.vidzy.data.model.entity.toChallengeBanner
+import ir.vidzy.data.model.entity.toFilmBanner
+import ir.vidzy.data.model.entity.toHomeBannerProduct
+import ir.vidzy.data.model.entity.toPromotionBanner
 import ir.vidzy.data.model.response.BannerItemDto
 import ir.vidzy.data.model.response.toEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.ChallengeBanner
+import ir.vidzy.domain.model.HomeProduct
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -65,10 +71,6 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
         vidzyPreferences.supportNumber = supportNumber
         vidzyPreferences.allowedWatchTimeFilm = allowedWatchTimeFilm
         vidzyPreferences.allowedEpisodeNumber = allowedEpisodeNumber
-    }
-
-    fun setMinWatchTimeForBackend(time: Long) {
-        vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend = time
     }
 
     fun setForceLogoutId(id: Long) {

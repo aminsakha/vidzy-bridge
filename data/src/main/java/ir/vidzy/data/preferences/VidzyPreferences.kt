@@ -17,8 +17,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_PARENT_REFRESH_TOKEN = "Pref_parent_refresh_token"
         private const val PREF_REFRESH_TOKEN = "Pref_refresh_token"
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
-        private const val PREF_CONFIRM_OTP_FOR_PARENT_RESPONSE =
-            "Pref_confirm_otp_for_parent_response"
 
         // token expiration interval time
         private const val EXPIRE_TIME_INTERVAL = 870
@@ -27,7 +25,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
         private const val PREF_USER_MOBILE_NUMBER = "Pref_user_mobile_number"
         private const val PREF_USER_SSO_ID = "Pref_user_sso_id"
-        private const val PREF_LAST_SEEN_VIDEO = "Pref_last_seen_video"
         private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
         // check for update
@@ -42,8 +39,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_SUBSCRIPTION_NAME = "Pref_subscription_name"
 
         private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
-
-        private const val PREF_BACKGROUND_SOUND_ALLOWED = "Pref_background_sound_allowed"
 
         private const val PREF_FORCE_LOG_OUT_ID = "Pref_force_log_out_id"
 
@@ -78,9 +73,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // support number
         private const val PREF_SUPPORT_NUMBER = "Pref_support_number"
-
-        // progressive downloader files
-        private const val PREF_PROGRESSIVE_DOWNLOADER = "Pref_progressive_downloader"
 
         // developer settings
         private const val PREF_SAVED_REFRESH_TOKENS = "Pref_saved_refresh_tokens"
@@ -117,11 +109,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getLong(PREF_TOKEN_EXPIRE_TIME, 0)
         private set(value) = sharedPreferences.edit { it.putLong(PREF_TOKEN_EXPIRE_TIME, value) }
 
-    var confirmOtpForParentResponse: String?
-        get() = sharedPreferences.getString(PREF_CONFIRM_OTP_FOR_PARENT_RESPONSE, null)
-        set(value) =
-            sharedPreferences.edit().putString(PREF_CONFIRM_OTP_FOR_PARENT_RESPONSE, value).apply()
-
     fun updateTokenTime() {
         tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000
     }
@@ -150,10 +137,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit { it.putLong(PREF_USER_SSO_ID, value!!) }
 
     /** Save last seen video state */
-    var lastSeenVideo: String?
-        get() = sharedPreferences.getString(PREF_LAST_SEEN_VIDEO, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_VIDEO, value) }
-
     var defaultVideoQuality: String
         get() =
             sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
@@ -221,19 +204,10 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_WATCH_TIME_FILM, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_WATCH_TIME_FILM, value) }
 
-    var howMuchMinutesShouldFilmWatchTimeToBeSentToBackend: Long
-        get() = sharedPreferences.getLong(PREF_WATCH_TIME_FILM_INTERVAL, 3)
-        set(value) = sharedPreferences.edit { it.putLong(PREF_WATCH_TIME_FILM_INTERVAL, value) }
-
     /** Promotion */
     var lastSeenPromotion: String?
         get() = sharedPreferences.getString(PREF_LAST_SEEN_PROMOTION, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_PROMOTION, value) }
-
-    /** Sound */
-    var backgroundSoundAllowed: Boolean
-        get() = sharedPreferences.getBoolean(PREF_BACKGROUND_SOUND_ALLOWED, true)
-        set(value) = sharedPreferences.edit { it.putBoolean(PREF_BACKGROUND_SOUND_ALLOWED, value) }
 
     /** Background Music */
     var backgroundMusicState: Boolean
@@ -253,30 +227,12 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_SUPPORT_NUMBER, "0921")
         set(value) = sharedPreferences.edit { it.putString(PREF_SUPPORT_NUMBER, value) }
 
-    /** progressive downloader */
-    var isDeletedProgressiveDownloaderFiles: Boolean
-        get() = sharedPreferences.getBoolean(PREF_PROGRESSIVE_DOWNLOADER, false)
-        set(value) = sharedPreferences.edit { it.putBoolean(PREF_PROGRESSIVE_DOWNLOADER, value) }
-
     /** developer settings */
     var savedRefreshTokens: String?
         get() = sharedPreferences.getString(PREF_SAVED_REFRESH_TOKENS, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_SAVED_REFRESH_TOKENS, value) }
 
     /** setting */
-    var parentPassword: String?
-        get() = sharedPreferences.getString(PREF_PARENT_PASSWORD, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_PARENT_PASSWORD, value) }
-
-    var usageTimerIsActive: Boolean
-        get() = sharedPreferences.getBoolean(PREF_USAGE_TIMER_STATE, false)
-        set(value) = sharedPreferences.edit { it.putBoolean(PREF_USAGE_TIMER_STATE, value) }
-
-    var firstTimeIsGotParentSetting: Boolean
-        get() = sharedPreferences.getBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, false)
-        set(value) =
-            sharedPreferences.edit { it.putBoolean(PREF_FIRST_TIME_GET_PARENT_SETTING, value) }
-
     var usedUsageTime: Long
         get() = sharedPreferences.getLong(PREF_USAGE_TIMER_USED, 0)
         set(value) = sharedPreferences.edit { it.putLong(PREF_USAGE_TIMER_USED, value) }

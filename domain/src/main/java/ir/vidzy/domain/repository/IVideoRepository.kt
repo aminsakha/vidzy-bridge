@@ -9,12 +9,9 @@ import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import kotlinx.coroutines.flow.Flow
 
-
 interface IVideoRepository {
 
-    /**
-     * Video
-     */
+    /** Video */
     suspend fun getVideo(videoId: Long): Result<Video>
 
     suspend fun getNextVideo(videoId: Long): Result<Video>
@@ -27,33 +24,18 @@ interface IVideoRepository {
 
     suspend fun getHomeData(page: Int): Result<List<HomeSection>>
 
-    fun getFilmWatchTimeInterval(): Long
-
-
-    /**
-     * Stream
-     */
+    /** Stream */
     suspend fun registerVideoForStream(videoId: Long, flavor: String): Result<Stream>
 
-    /**
-     * User can watch video?
-     */
+    /** User can watch video? */
     suspend fun userCanWatch(entityId: Long, flavor: String): Result<Boolean>
 
-
-    /**
-     * Download
-     */
-
+    /** Download */
     suspend fun downloadRequest(entityId: Long, marketType: String): Result<Boolean>
 
     suspend fun publishDownloadEvent(entityId: Long)
 
-
-    /**
-     * Files path
-     */
-
+    /** Files path */
     suspend fun getFilmsBanners(): Result<List<Banner>>
 
     suspend fun getAllFilms(filmName: String, page: Int, pageSize: Int): Result<List<Video>>
@@ -62,11 +44,7 @@ interface IVideoRepository {
 
     fun getAllowedWatchTimeFilm(): String?
 
-    suspend fun saveWatchTime(
-        entityId: Long,
-        watchTime: Long,
-        marketType: String
-    ): Result<Boolean>
+    suspend fun saveWatchTime(entityId: Long, watchTime: Long, marketType: String): Result<Boolean>
 
     suspend fun getUserActivityInfo(entityId: Long): Result<ProductInfo>
 
@@ -77,12 +55,8 @@ interface IVideoRepository {
     suspend fun getVideoListByTag(
         tags: List<String>,
         page: Int,
-        pageSize: Int = 50
+        pageSize: Int = 50,
     ): Result<List<Video>>
 
-    fun getVideoListByTagPaging(
-        tags: List<String>,
-        pageSize: Int = 30
-    ): Flow<PagingData<Video>>
-
+    fun getVideoListByTagPaging(tags: List<String>, pageSize: Int = 30): Flow<PagingData<Video>>
 }

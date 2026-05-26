@@ -112,12 +112,6 @@ constructor(
                     (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString(),
                 allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber(),
             )
-            // send watch time interval
-            if ((it.sharedSetting?.watchTimeReportIntervalMinutes ?: 0) > 0)
-                generalLocalDataSource.setMinWatchTimeForBackend(
-                    (it.sharedSetting?.watchTimeReportIntervalMinutes ?: 0)
-                        .toLong()
-                )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false
             if (
