@@ -1,8 +1,6 @@
 package ir.vidzy.data.preferences
 
 import android.content.SharedPreferences
-import android.text.TextUtils
-import android.util.Log
 import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
@@ -22,49 +20,31 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val EXPIRE_TIME_INTERVAL = 870
 
         // save logged in user data
-        private const val PREF_LOGGED_IN_USERNAME = "Pref_logged_in_username"
-        private const val PREF_USER_MOBILE_NUMBER = "Pref_user_mobile_number"
         private const val PREF_USER_SSO_ID = "Pref_user_sso_id"
         private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
         // check for update
-        private const val PREF_CHECKED_UPDATE_ONCE = "Pref_check_update_once"
-
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
-
-        private const val PREF_SUBSCRIPTION_PERCENTAGE = "Pref_subscription_percentage"
-
         private const val PREF_SUBSCRIPTION_STATUS = "Pref_subscription_status"
-
         private const val PREF_SUBSCRIPTION_NAME = "Pref_subscription_name"
-
-        private const val PREF_LAST_SEEN_PROMOTION = "Pref_last_seen_promotion"
-
         private const val PREF_FORCE_LOG_OUT_ID = "Pref_force_log_out_id"
-
         private const val PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG =
             "Pref_show_active_zypod_subscription_dialog"
 
         // app
-        private const val PREF_EPISODE_NUMBER = "Pref_episode_number"
         private const val PREF_WATCH_TIME_FILM = "Pref_watch_time_film"
-        private const val PREF_WATCH_TIME_FILM_INTERVAL = "Pref_watch_time_film_interval"
 
         // Rate
         private const val PREF_REMEMBER_ME_DATE_RATE = "Pref_remember_me_date_rate"
         private const val PREF_DONT_SHOW_DATE_RATE = "Pref_dont_show_date_rate"
 
         // setting
-        private const val PREF_PARENT_PASSWORD = "Pref_parent_password"
-        private const val PREF_USAGE_TIMER_STATE = "Pref_usage_timer_state"
         private const val PREF_USAGE_TIMER_USED = "Pref_usage_timer_used"
         private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
-        private const val PREF_FIRST_TIME_GET_PARENT_SETTING = "Pref_first_time_get_patent_setting"
 
         // subscription
         private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
-        private const val PREF_USAGE_SUBSCRIPTION_STATUS = "Pref_usage_subscription_status"
 
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
@@ -114,22 +94,11 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     fun isTokenExpired(): Boolean =
         tokenExpireTimeStamp - TOKEN_EXPIRE_TOLERANCE < System.currentTimeMillis()
 
-    fun isUserLoggedIn(): Boolean {
-        Log.d("saveUserTokens", "isUserLoggedIn: $userToken ")
-        return !TextUtils.isEmpty(userToken)
-    }
+    fun isUserLoggedIn(): Boolean = !userToken.isNullOrEmpty()
 
     fun userNotLoggedIn(): Boolean = !isUserLoggedIn()
 
-    /** Saved logged in data */
-    var loggedInUsername: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_USERNAME, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_LOGGED_IN_USERNAME, value) }
-
-    var userPhoneNumber: String?
-        get() = sharedPreferences.getString(PREF_USER_MOBILE_NUMBER, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_USER_MOBILE_NUMBER, value) }
-
+    /** Save logged in data */
     var userSsoId: Long?
         get() = sharedPreferences.getLong(PREF_USER_SSO_ID, -1)
         set(value) = sharedPreferences.edit { it.putLong(PREF_USER_SSO_ID, value!!) }
@@ -157,13 +126,7 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         get() = sharedPreferences.getString(PREF_SUBSCRIPTION_NAME, "") ?: kotlin.run { "" }
         set(value) = sharedPreferences.edit { it.putString(PREF_SUBSCRIPTION_NAME, value) }
 
-    var usedSubscriptionPercentage: Int
-        get() = sharedPreferences.getInt(PREF_SUBSCRIPTION_PERCENTAGE, 0)
-        set(value) = sharedPreferences.edit { it.putInt(PREF_SUBSCRIPTION_PERCENTAGE, value) }
-
-    fun subscriptionIsConfirm(): Boolean {
-        return subscriptionStatus == "SUBSCRIPTION_CONFIRM"
-    }
+    fun subscriptionIsConfirm(): Boolean = subscriptionStatus == "SUBSCRIPTION_CONFIRM"
 
     var voucherHash: String?
         get() = sharedPreferences.getString(PREF_SUBSCRIPTION_VOUCHER, "")
@@ -176,28 +139,14 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
                 it.putBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, value)
             }
 
-    /** user usage subscription status */
-    var userEndSubscriptionDialogShowed: Boolean
-        get() = sharedPreferences.getBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, false)
-        set(value) = sharedPreferences.edit { it.putBoolean(PREF_USAGE_SUBSCRIPTION_STATUS, value) }
-
     var forceLogoutId: Long
         get() = sharedPreferences.getLong(PREF_FORCE_LOG_OUT_ID, 0)
         set(value) = sharedPreferences.edit { it.putLong(PREF_FORCE_LOG_OUT_ID, value) }
 
     /** App */
-    var allowedEpisodeNumber: String?
-        get() = sharedPreferences.getString(PREF_EPISODE_NUMBER, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_EPISODE_NUMBER, value) }
-
     var allowedWatchTimeFilm: String?
         get() = sharedPreferences.getString(PREF_WATCH_TIME_FILM, null)
         set(value) = sharedPreferences.edit { it.putString(PREF_WATCH_TIME_FILM, value) }
-
-    /** Promotion */
-    var lastSeenPromotion: String?
-        get() = sharedPreferences.getString(PREF_LAST_SEEN_PROMOTION, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_LAST_SEEN_PROMOTION, value) }
 
     /** Background Music */
     var backgroundMusicState: Boolean
@@ -243,17 +192,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
             .apply {
                 remove(PREF_USER_TOKEN)
                 remove(PREF_REFRESH_TOKEN)
-                remove(PREF_CHECKED_UPDATE_ONCE)
                 remove(PREF_SUBSCRIPTION_TIME_ENDS)
-                remove(PREF_SUBSCRIPTION_PERCENTAGE)
-                remove(PREF_LAST_SEEN_PROMOTION)
-                remove(PREF_USER_MOBILE_NUMBER)
                 remove(PREF_USER_SSO_ID)
-                remove(PREF_WATCH_TIME_FILM_INTERVAL)
-                remove(PREF_PARENT_PASSWORD)
-                remove(PREF_USAGE_TIMER_STATE)
                 remove(PREF_USAGE_TIMER_LAST_SAVE_DATE)
-                remove(PREF_FIRST_TIME_GET_PARENT_SETTING)
                 remove(PREF_PARENT_REFRESH_TOKEN)
                 remove(PREF_ID_TOKEN)
             }

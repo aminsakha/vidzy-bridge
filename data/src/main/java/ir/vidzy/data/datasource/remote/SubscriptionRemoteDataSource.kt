@@ -7,7 +7,6 @@ import ir.vidzy.data.extension.mapEntitiesOrError
 import ir.vidzy.data.extension.mapEntityOrError
 import ir.vidzy.data.extension.mapEntityOrNull
 import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
-import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
 import ir.vidzy.data.model.response.toDomain
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
@@ -108,13 +107,4 @@ constructor(private val subscriptionApiService: SubscriptionApiService) : BaseDa
             .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
             .getOrNull()
     }
-
-    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatusItemDto> =
-        subscriptionApiService
-            .checkUserUsageSubscriptionStatus()
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it },
-                nullError = Error.Unknown,
-            )
 }

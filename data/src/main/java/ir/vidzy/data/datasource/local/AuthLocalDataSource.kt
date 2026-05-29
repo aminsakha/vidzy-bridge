@@ -23,9 +23,7 @@ constructor(
 
     fun userNotLoggedIn(): Boolean = vidzyPreferences.userNotLoggedIn()
 
-    fun getSavedMobileNumber(): String? = vidzyPreferences.userPhoneNumber
-
-    fun getSavedUserName(): String? = vidzyPreferences.loggedInUsername
+    suspend fun getSavedMobileNumber(): String? = userDAO.getMobileNumber()
 
     fun getKeyId(): String? = vidzyPreferences.keyId
 
@@ -37,10 +35,6 @@ constructor(
 
     fun saveSsoId(childSSOId: Long) {
         vidzyPreferences.userSsoId = childSSOId
-    }
-
-    fun saveUserPhoneNumber(phoneNumber: String?) {
-        vidzyPreferences.userPhoneNumber = phoneNumber
     }
 
     fun saveParentToken(parentRefreshToken: String?, parentIdToken: String?) {

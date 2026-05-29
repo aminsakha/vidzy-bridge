@@ -37,9 +37,6 @@ class HeaderInterceptor(private val vidzyPreferences: VidzyPreferences) : Interc
 
         vidzyPreferences.apply {
             userSsoId?.let { requestBuilder.addHeader("ssoId", it.toString()) }
-
-            requestBuilder.addHeader("versionName", BuildConfig.VERSION_NAME)
-
             requestBuilder.addHeader("appVersion", BuildConfig.VERSION_CODE.toString())
         }
 

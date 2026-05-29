@@ -39,10 +39,6 @@ constructor(
 
     override suspend fun checkForPromotion(): Result<Banner> = generalLocalDataSource.getPromotion()
 
-    override fun seeThePromotion(id: String) {
-        generalLocalDataSource.seenPromotion(id)
-    }
-
     override fun setMusicState(isMute: Boolean) {
         generalLocalDataSource.setMusicState(isMute)
     }
@@ -109,8 +105,7 @@ constructor(
             generalLocalDataSource.setAppInfo(
                 supportNumber = it.sharedSetting?.supportNumber ?: "",
                 allowedWatchTimeFilm =
-                    (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString(),
-                allowedEpisodeNumber = generalLocalDataSource.getAllowedEpisodeNumber(),
+                    (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString()
             )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false
@@ -148,9 +143,5 @@ constructor(
 
     override fun resetCheckUpdateFlag() {
         updateInfo = null
-    }
-
-    override fun setAppParameters(versionName: String, versionCode: Int) {
-        generalLocalDataSource.setAppParameters(versionName, versionCode)
     }
 }

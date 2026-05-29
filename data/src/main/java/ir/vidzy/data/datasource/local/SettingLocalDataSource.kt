@@ -11,7 +11,7 @@ class SettingLocalDataSource @Inject constructor(
     private val vidzyPreferences: VidzyPreferences
 ) {
 
-    fun usageTimerIsActive(): Boolean = /*vidzyPreferences.usageTimerIsActive*/false
+    private fun usageTimerIsActive(): Boolean = /*vidzyPreferences.usageTimerIsActive*/false
 
     fun getUsedUsageTime(): Long = vidzyPreferences.usedUsageTime
 

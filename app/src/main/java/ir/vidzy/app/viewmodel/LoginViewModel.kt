@@ -11,26 +11,34 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.RemoteConfigInfoUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.downloader.DownloadController
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.onlyContainNumber
+import ir.vidzy.app.util.extension.toErrorEvent
+import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
-import ir.vidzy.domain.usecase.authentication.*
-import ir.vidzy.domain.usecase.general.*
+import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
+import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
+import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
+import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
+import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
+import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel
 @Inject
 constructor(
     private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
-    private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
     private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
     private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
@@ -44,10 +52,7 @@ constructor(
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
-        private const val USERNAME_MIN_LENGTH = 3
         private const val OTP_CODE_LENGTH = 6
-        private const val MAX_DEPENDENT_USERS_COUNT = 2
-
         private const val SEND_OTP_CODE_LIMIT = 120 // 2 minutes
     }
 
@@ -69,7 +74,6 @@ constructor(
     private var isNewUser: Boolean = true
 
     var mobileNumber = ""
-    var username = ""
     var otpCode = ""
     private var deviceId: String? = null
 
@@ -118,8 +122,6 @@ constructor(
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
             getSavesMobileNumberUseCase()?.let { mobileNumber = it }
-
-            getSavesUserNameUseCase()?.let { username = it }
         }
     }
 

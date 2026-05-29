@@ -34,13 +34,7 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
 
     fun getSupportNumber(): String = vidzyPreferences.supportNumber ?: ""
 
-    fun getAllowedEpisodeNumber(): String = vidzyPreferences.allowedEpisodeNumber ?: ""
-
     fun getForceLogoutId(): Long = vidzyPreferences.forceLogoutId
-
-    fun seenPromotion(id: String) {
-        vidzyPreferences.lastSeenPromotion = id
-    }
 
     fun setMusicState(isMute: Boolean) {
         vidzyPreferences.backgroundMusicState = isMute
@@ -58,19 +52,12 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
         vidzyPreferences.dontShowDateRate = newDate.time
     }
 
-    fun setAppParameters(versionName: String, versionCode: Int) {
-        //        vidzyPreferences.versionName = versionName
-        //        vidzyPreferences.appVersion = versionCode
-    }
-
     fun setAppInfo(
         supportNumber: String,
         allowedWatchTimeFilm: String,
-        allowedEpisodeNumber: String,
     ) {
         vidzyPreferences.supportNumber = supportNumber
         vidzyPreferences.allowedWatchTimeFilm = allowedWatchTimeFilm
-        vidzyPreferences.allowedEpisodeNumber = allowedEpisodeNumber
     }
 
     fun setForceLogoutId(id: Long) {

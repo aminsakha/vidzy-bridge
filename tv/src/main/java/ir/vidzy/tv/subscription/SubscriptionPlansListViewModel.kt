@@ -22,7 +22,6 @@ import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
 import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
-import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onData
@@ -35,12 +34,12 @@ import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
 import ir.vidzy.tv.market.BuySubscription
 import ir.vidzy.tv.subscription.subscriptionStore.MarketPurchaseState
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansListViewModel
@@ -53,8 +52,7 @@ constructor(
     private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
     private val resetVoucherPrefUseCase: ResetVoucherPrefUseCase,
     private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
-    private val buySubscription: BuySubscription,
-    private val getAllowedWatchTimeFilmUseCase: GetAllowedWatchTimeFilmUseCase,
+    private val buySubscription: BuySubscription
 ) :
     BaseViewModel<SubscriptionPlansListViewModel.State, SubscriptionPlansListViewModel.Event>(
         State()
@@ -324,8 +322,6 @@ constructor(
 
         setVoucherFlag(true)
     }
-
-    fun getAllowedWatchTimeFilm() = getAllowedWatchTimeFilmUseCase()
 
     /**
      * Payment process first check with wallet, if it's not successful then in Bazaar version, send

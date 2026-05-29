@@ -12,12 +12,11 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
 
 class SubscriptionRepository
 @Inject
@@ -49,14 +48,13 @@ constructor(
                         setSubscriptionParameters(
                             data.remained,
                             data.status,
-                            data.usedSubscriptionPercentage,
                             data.plan.name,
                         )
                         getSubscriptionTimeEnds()
                     },
                     error = { error ->
                         if (error == Error.NotFound) {
-                            setSubscriptionParameters(0, "", 0, "")
+                            setSubscriptionParameters(0, "", "")
                             error
                         } else {
                             error
@@ -70,8 +68,6 @@ constructor(
     }
 
     override fun getSubscriptionTimeEnds(): Long = preferences.subscriptionTimeEnds
-
-    override fun getSubscriptionPlanPercentage(): Int = preferences.usedSubscriptionPercentage
 
     override fun subscriptionStatusIsConfirm(): Boolean {
         if (!preferences.isUserLoggedIn()) return false
@@ -138,7 +134,6 @@ constructor(
             )
             .mapResultOrError { data ->
                 resetVoucherPref()
-                preferences.userEndSubscriptionDialogShowed = false
                 setSubscriptionTimeLeft(remainedTime)
                 data
             }
@@ -164,7 +159,6 @@ constructor(
     ): String? =
         subscriptionRemoteDataSource.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
 
-    override fun getVoucher(): String? = preferences.voucherHash
 
     override fun resetVoucherPref() {
         preferences.voucherHash = ""
@@ -175,24 +169,12 @@ constructor(
             subscriptionRemoteDataSource.getLastActiveSubscriptionOfUser()
         }
 
-    override suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus> =
-        requireLogin(::userNotLoggedIn) {
-            subscriptionRemoteDataSource.checkUserUsageSubscriptionStatus().mapResultOrError { data
-                ->
-                val isEndDialogShowedBefore = preferences.userEndSubscriptionDialogShowed
-                if (data.isCandidForPurchase && !isEndDialogShowedBefore)
-                    preferences.userEndSubscriptionDialogShowed = true
-                data.toDomain(isEndDialogShowedBefore)
-            }
-        }
-
     override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> =
         requireLogin(::userNotLoggedIn) {
             subscriptionRemoteDataSource.getActiveSubscriptionOfUserInfo().mapResultOrError {
                 setSubscriptionParameters(
                     it.remained,
                     it.status,
-                    it.usedSubscriptionPercentage,
                     it.plan.name,
                 )
                 it.toDomain()
@@ -227,12 +209,10 @@ constructor(
     private fun setSubscriptionParameters(
         milliSeconds: Long,
         status: String,
-        usedSubscriptionPercentage: Int,
         subscriptionPlanName: String,
     ) {
         preferences.subscriptionTimeEnds = milliSeconds
         preferences.subscriptionStatus = status
-        preferences.usedSubscriptionPercentage = usedSubscriptionPercentage
         preferences.subscriptionName = subscriptionPlanName
     }
 
