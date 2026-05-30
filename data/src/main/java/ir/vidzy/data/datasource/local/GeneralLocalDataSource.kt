@@ -107,9 +107,5 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
         return bannerDAO.getByType(BannerCategory.HOMEPAGE).mapNotNull { it.toHomeBannerProduct() }
     }
 
-    fun setDefaultVideoQuality(quality: String) {
-        vidzyPreferences.defaultVideoQuality = quality
-    }
-
     fun isUserLoggedIn() = vidzyPreferences.isUserLoggedIn()
 }

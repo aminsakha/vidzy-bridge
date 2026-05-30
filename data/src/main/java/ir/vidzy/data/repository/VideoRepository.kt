@@ -109,7 +109,6 @@ constructor(
             videoRemoteDataSource.registerVideoForStream(
                 videoId = videoId,
                 flavor = flavor,
-                defaultQuality = preferences.defaultVideoQuality,
                 userToken = preferences.userToken,
             )
         }

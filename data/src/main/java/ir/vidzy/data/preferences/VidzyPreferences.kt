@@ -1,7 +1,6 @@
 package ir.vidzy.data.preferences
 
 import android.content.SharedPreferences
-import ir.vidzy.data.BuildConfig
 import javax.inject.Inject
 
 class VidzyPreferences @Inject constructor(private val sharedPreferences: SharedPreferences) {
@@ -21,7 +20,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
         // save logged in user data
         private const val PREF_USER_SSO_ID = "Pref_user_sso_id"
-        private const val PREF_DEFAULT_VIDEO_QUALITY = "Pref_default_video_quality"
 
         // check for update
         private const val PREF_SUBSCRIPTION_TIME_ENDS = "Pref_subscription_time_ends"
@@ -96,13 +94,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     var userSsoId: Long?
         get() = sharedPreferences.getLong(PREF_USER_SSO_ID, -1)
         set(value) = sharedPreferences.edit { it.putLong(PREF_USER_SSO_ID, value!!) }
-
-    /** Save last seen video state */
-    var defaultVideoQuality: String
-        get() =
-            sharedPreferences.getString(PREF_DEFAULT_VIDEO_QUALITY, BuildConfig.DEFAULT_QUALITY)
-                ?: run { BuildConfig.DEFAULT_QUALITY }
-        set(value) = sharedPreferences.edit { it.putString(PREF_DEFAULT_VIDEO_QUALITY, value) }
 
     /** Save subscription seconds left */
     var subscriptionTimeEnds: Long

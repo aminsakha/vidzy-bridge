@@ -128,11 +128,6 @@ constructor(
                 )
             updateInfo = info
 
-            it.sharedSetting
-                ?.defaultQuality
-                ?.takeIf { quality -> quality.isNotBlank() }
-                ?.let { quality -> generalLocalDataSource.setDefaultVideoQuality(quality) }
-
             return@mapResultOrError info
         }
     }
