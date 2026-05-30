@@ -30,8 +30,6 @@ interface IGeneralRepository {
 
     suspend fun isUsingIranianIp(): Result<Boolean>
 
-    fun getSupportNumber(): String
-
     /** rate * */
     fun setRememberMeDate(newDate: Date)
 

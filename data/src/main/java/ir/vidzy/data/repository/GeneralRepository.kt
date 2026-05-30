@@ -65,8 +65,6 @@ constructor(
     override suspend fun isUsingIranianIp(): Result<Boolean> =
         generalRemoteDataSource.isUsingIranianIp()
 
-    override fun getSupportNumber(): String = generalLocalDataSource.getSupportNumber()
-
     /** rate */
     override fun setRememberMeDate(newDate: Date) {
         generalLocalDataSource.setRememberMeDate(newDate)
@@ -102,10 +100,8 @@ constructor(
 
         return generalRemoteDataSource.getRemoteConfig(flavor).mapResultOrError {
             val appSettings = it.appSettings
-            generalLocalDataSource.setAppInfo(
-                supportNumber = it.sharedSetting?.supportNumber ?: "",
-                allowedWatchTimeFilm =
-                    (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString()
+            generalLocalDataSource.setAllowedWatchTimeFilm(
+                (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString()
             )
             // check forceLogoutId with preference forceLogoutId
             var needForceLogout = false

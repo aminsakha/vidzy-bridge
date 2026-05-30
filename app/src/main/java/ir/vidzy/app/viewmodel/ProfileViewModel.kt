@@ -26,7 +26,6 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
-import ir.vidzy.domain.usecase.general.GetSupportNumberUseCase
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
@@ -49,7 +48,6 @@ import kotlinx.coroutines.withContext
 class ProfileViewModel
 @Inject
 constructor(
-    private val getSupportNumberUseCase: GetSupportNumberUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
@@ -316,8 +314,6 @@ constructor(
             }
             .launchIn(viewModelScope)
     }
-
-    fun getSupportNumber() = getSupportNumberUseCase()
 
     /** Timer calculator */
     private fun startSubscriptionTimer(seconds: Long) {

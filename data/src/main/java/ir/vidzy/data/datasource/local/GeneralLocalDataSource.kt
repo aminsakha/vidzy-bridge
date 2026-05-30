@@ -32,8 +32,6 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
 
     fun userNotLoggedIn(): Boolean = vidzyPreferences.userNotLoggedIn()
 
-    fun getSupportNumber(): String = vidzyPreferences.supportNumber ?: ""
-
     fun getForceLogoutId(): Long = vidzyPreferences.forceLogoutId
 
     fun setMusicState(isMute: Boolean) {
@@ -52,11 +50,7 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
         vidzyPreferences.dontShowDateRate = newDate.time
     }
 
-    fun setAppInfo(
-        supportNumber: String,
-        allowedWatchTimeFilm: String,
-    ) {
-        vidzyPreferences.supportNumber = supportNumber
+    fun setAllowedWatchTimeFilm(allowedWatchTimeFilm: String) {
         vidzyPreferences.allowedWatchTimeFilm = allowedWatchTimeFilm
     }
 

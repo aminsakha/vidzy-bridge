@@ -362,19 +362,6 @@
 
     </androidx.core.widget.NestedScrollView>
 
-    <!--Support-->
-    <com.airbnb.lottie.LottieAnimationView
-        android:id="@+id/supportBtn"
-        android:layout_width="@dimen/edit_profile_avatar_size"
-        android:layout_height="@dimen/edit_profile_avatar_size"
-        android:layout_margin="@dimen/margin_padding_normal"
-        android:elevation="@dimen/elevation_level_12"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:lottie_autoPlay="true"
-        app:lottie_loop="false"
-        app:lottie_rawRes="@raw/ic_support" />
-
     <!--user not login -->
     <include
         android:id="@+id/mustLoginLayout"
