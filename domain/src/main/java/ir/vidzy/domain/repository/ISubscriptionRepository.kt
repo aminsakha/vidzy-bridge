@@ -40,6 +40,7 @@ interface ISubscriptionRepository {
         cafeBazarProductId: String,
         purchaseToken: String,
         remainedTime: Long,
+        voucherHash: String,
     ): Result<Boolean>
 
     suspend fun validateMyketPaymentAndActivatePodSubscription(
@@ -54,8 +55,6 @@ interface ISubscriptionRepository {
         bazarProductId: String,
         voucher: String,
     ): String?
-
-    fun resetVoucherPref()
 
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long>
 

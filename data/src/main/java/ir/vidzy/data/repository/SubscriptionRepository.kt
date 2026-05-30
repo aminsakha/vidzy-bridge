@@ -14,9 +14,9 @@ import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
 import ir.vidzy.domain.repository.ISubscriptionRepository
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import javax.inject.Inject
 
 class SubscriptionRepository
 @Inject
@@ -45,11 +45,7 @@ constructor(
                 .getActiveSubscriptionPlan()
                 .mapResultOrHandleError(
                     call = { data ->
-                        setSubscriptionParameters(
-                            data.remained,
-                            data.status,
-                            data.plan.name,
-                        )
+                        setSubscriptionParameters(data.remained, data.status, data.plan.name)
                         getSubscriptionTimeEnds()
                     },
                     error = { error ->
@@ -75,11 +71,7 @@ constructor(
     }
 
     override suspend fun checkVoucher(voucherHash: String): Result<Voucher> =
-        requireLogin(::userNotLoggedIn) {
-            subscriptionRemoteDataSource.checkVoucher(voucherHash).also {
-                if (it is Result.Success) preferences.voucherHash = it.data.hash
-            }
-        }
+        requireLogin(::userNotLoggedIn) { subscriptionRemoteDataSource.checkVoucher(voucherHash) }
 
     override suspend fun activeFreeSubscriptionPlan(): Result<Boolean> =
         subscriptionRemoteDataSource.getAllPlans(0, 100).mapResultsTrueOrFalse {
@@ -124,16 +116,16 @@ constructor(
         cafeBazarProductId: String,
         purchaseToken: String,
         remainedTime: Long,
+        voucherHash: String,
     ): Result<Boolean> =
         subscriptionRemoteDataSource
             .validateBazarPaymentAndActivatePodSubscription(
                 id,
                 cafeBazarProductId,
                 purchaseToken,
-                preferences.voucherHash ?: "",
+                voucherHash,
             )
             .mapResultOrError { data ->
-                resetVoucherPref()
                 setSubscriptionTimeLeft(remainedTime)
                 data
             }
@@ -147,7 +139,6 @@ constructor(
         subscriptionRemoteDataSource
             .validateMyketPaymentAndActivatePodSubscription(id, myketProductId, purchaseToken)
             .mapResultOrError { data ->
-                resetVoucherPref()
                 setSubscriptionTimeLeft(remainedTime)
                 data
             }
@@ -159,11 +150,6 @@ constructor(
     ): String? =
         subscriptionRemoteDataSource.getBazaarJWT(subscriptionPlanId, bazarProductId, voucher)
 
-
-    override fun resetVoucherPref() {
-        preferences.voucherHash = ""
-    }
-
     override suspend fun getLastActiveSubscriptionOfUser(): Result<Long> =
         requireLogin(::userNotLoggedIn) {
             subscriptionRemoteDataSource.getLastActiveSubscriptionOfUser()
@@ -172,11 +158,7 @@ constructor(
     override suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription> =
         requireLogin(::userNotLoggedIn) {
             subscriptionRemoteDataSource.getActiveSubscriptionOfUserInfo().mapResultOrError {
-                setSubscriptionParameters(
-                    it.remained,
-                    it.status,
-                    it.plan.name,
-                )
+                setSubscriptionParameters(it.remained, it.status, it.plan.name)
                 it.toDomain()
             }
         }

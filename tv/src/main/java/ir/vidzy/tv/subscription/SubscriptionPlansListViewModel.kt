@@ -19,7 +19,6 @@ import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
 import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
-import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -34,12 +33,12 @@ import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
 import ir.vidzy.tv.market.BuySubscription
 import ir.vidzy.tv.subscription.subscriptionStore.MarketPurchaseState
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansListViewModel
@@ -50,9 +49,8 @@ constructor(
     private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
     private val checkVoucherUseCase: CheckVoucherUseCase,
     private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
-    private val resetVoucherPrefUseCase: ResetVoucherPrefUseCase,
     private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
-    private val buySubscription: BuySubscription
+    private val buySubscription: BuySubscription,
 ) :
     BaseViewModel<SubscriptionPlansListViewModel.State, SubscriptionPlansListViewModel.Event>(
         State()
@@ -254,6 +252,7 @@ constructor(
 
                         is Error.NotLoggedIn,
                         Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
+
                         else -> handleError(e.error)
                     }
                 }
@@ -415,6 +414,7 @@ constructor(
                         currentState.selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
                         purchaseToken,
                         calculateRemainedTime(currentState.selectedPlan!!),
+                        getSelectedPlan()?.voucher ?: "",
                     )
                 } else {
                     validateMyketPaymentUseCase(
@@ -486,17 +486,6 @@ constructor(
             currentState.subscriptionPlans?.let {
                 if (it.isNotEmpty()) buySubscription.checkMarketPurchase(context, it)
             }
-        }
-    }
-
-    fun resetVoucherPref() {
-        val resetVoucherState: Boolean =
-            buySubscription.getCheckMarketPurchaseState().value?.let { state ->
-                state == MarketPurchaseState.CONSUMED
-            } ?: kotlin.run { true }
-
-        if (resetVoucherState) {
-            resetVoucherPrefUseCase()
         }
     }
 

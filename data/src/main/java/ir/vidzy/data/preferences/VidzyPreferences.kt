@@ -43,9 +43,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         private const val PREF_USAGE_TIMER_WHOLE = "Pref_usage_timer_whole"
         private const val PREF_USAGE_TIMER_LAST_SAVE_DATE = "Pref_usage_timer_last_save_date"
 
-        // subscription
-        private const val PREF_SUBSCRIPTION_VOUCHER = "Pref_subscription_voucher"
-
         // background music
         private const val PREF_BACKGROUND_MUSIC_STATE = "Pref_background_music_state"
 
@@ -124,10 +121,6 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
         set(value) = sharedPreferences.edit { it.putString(PREF_SUBSCRIPTION_NAME, value) }
 
     fun subscriptionIsConfirm(): Boolean = subscriptionStatus == "SUBSCRIPTION_CONFIRM"
-
-    var voucherHash: String?
-        get() = sharedPreferences.getString(PREF_SUBSCRIPTION_VOUCHER, "")
-        set(value) = sharedPreferences.edit { it.putString(PREF_SUBSCRIPTION_VOUCHER, value) }
 
     var zypodSubscriptionDialogSkipped: Boolean
         get() = sharedPreferences.getBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, false)
