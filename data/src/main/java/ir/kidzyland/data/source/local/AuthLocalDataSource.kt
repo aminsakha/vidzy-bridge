@@ -25,7 +25,7 @@ constructor(
         userDAO.saveUser(userEntity)
     }
 
-    fun getSavedMobileNumber(): String? = storyPreferences.loggedInMobileNumber
+    suspend fun getSavedMobileNumber(): String? = userDAO.getMobileNumber()
 
     fun saveKeyId(keyId: String?) {
         storyPreferences.keyId = keyId
@@ -36,7 +36,6 @@ constructor(
     suspend fun saveMobileAndVerifiedData(data: VerifyOtpForParent, mobileNumber: String) {
         storyPreferences.apply {
             parentIdToken = data.idToken
-            loggedInMobileNumber = mobileNumber
             parentRefreshToken = data.refreshToken
             updateToken(userToken = data.accessToken, refreshToken = data.refreshToken)
         }
@@ -60,8 +59,6 @@ constructor(
     fun updateToken(accessToken: String?, refreshToken: String?) {
         storyPreferences.updateToken(userToken = accessToken, refreshToken = refreshToken)
     }
-
-    fun getLoggedInPhoneNumber(): String = storyPreferences.loggedInMobileNumber ?: ""
 
     fun getSavedRefreshTokens(): List<SavedToken> {
         val json = storyPreferences.savedRefreshTokens ?: return emptyList()
