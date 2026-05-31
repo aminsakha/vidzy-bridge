@@ -86,29 +86,6 @@ fun HeaderBanner(
                         bottomEnd = 4.dp,
                     )
                 )
-                .focusable()
-                .onFocusChanged { isBannerFocused = it.isFocused }
-                .onKeyEvent { event ->
-                    if (
-                        event.type == KeyEventType.KeyDown &&
-                            (event.key == Key.DirectionCenter ||
-                                event.key == Key.Enter ||
-                                event.key == Key.NumPadEnter)
-                    ) {
-                        onBannerClick()
-                        true
-                    } else false
-                }
-                .graphicsLayer {
-                    scaleX = bannerScale
-                    scaleY = bannerScale
-                }
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) {
-                    onBannerClick()
-                }
     ) {
         AsyncImage(
             model = banner.createImageUrl(),
@@ -116,7 +93,32 @@ fun HeaderBanner(
             placeholder = painterResource(R.drawable.ic_image_placeholder),
             modifier =
                 if (isLoading) Modifier.fillMaxWidth().fillMaxHeight(0.45f).shimmer(shimmer)
-                else Modifier.fillMaxWidth().fillMaxHeight(0.45f),
+                else
+                    Modifier.fillMaxWidth()
+                        .fillMaxHeight(0.45f)
+                        .focusable()
+                        .onFocusChanged { isBannerFocused = it.isFocused }
+                        .onKeyEvent { event ->
+                            if (
+                                event.type == KeyEventType.KeyDown &&
+                                    (event.key == Key.DirectionCenter ||
+                                        event.key == Key.Enter ||
+                                        event.key == Key.NumPadEnter)
+                            ) {
+                                onBannerClick()
+                                true
+                            } else false
+                        }
+                        .graphicsLayer {
+                            scaleX = bannerScale
+                            scaleY = bannerScale
+                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                        ) {
+                            onBannerClick()
+                        },
             contentScale = ContentScale.FillBounds,
             onLoading = { isLoading = true },
             onSuccess = { isLoading = false },
