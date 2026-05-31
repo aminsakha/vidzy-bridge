@@ -15,8 +15,6 @@ data class VidzyTypography(
     val titleLarge: TextStyle,
     val titleMedium: TextStyle,
     val titleSmall: TextStyle,
-    val titleDesktopLarge: TextStyle,
-    val titleDesktopMedium: TextStyle,
     val buttonGiant: TextStyle,
     val buttonLarge: TextStyle,
     val buttonMedium: TextStyle,
@@ -55,8 +53,6 @@ internal fun vidzyTypography() =
         val bodySmall = vidzyTextStyle(FontWeight.Normal, 12)
         val caption = vidzyTextStyle(FontWeight.Medium, 12)
         val overline = vidzyTextStyle(FontWeight.Medium, 10)
-        val titleDesktopLarge = vidzyTextStyle(FontWeight.Bold, 24)
-        val titleDesktopMedium = vidzyTextStyle(FontWeight.Medium, 20)
 
         VidzyTypography(
             label = labelMedium,
@@ -66,9 +62,7 @@ internal fun vidzyTypography() =
             titleLarge = titleLarge,
             titleMedium = titleMedium,
             titleSmall = titleSmall,
-            titleDesktopLarge = titleDesktopLarge,
-            titleDesktopMedium = titleDesktopMedium,
-            buttonGiant = titleDesktopMedium,
+            buttonGiant = titleLarge,
             buttonLarge = labelLarge,
             buttonMedium = paragraphMedium,
             buttonSmall = labelSmall,
