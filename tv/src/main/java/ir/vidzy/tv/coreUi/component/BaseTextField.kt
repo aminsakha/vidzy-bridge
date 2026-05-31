@@ -33,9 +33,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -57,56 +59,56 @@ fun BaseTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     textAlign: TextAlign = TextAlign.Right,
     modifier: Modifier,
+    focusRequester: FocusRequester,
     onValueChange: (String) -> Unit,
 ) {
     var isFocused by remember { mutableStateOf(false) }
 
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
-        label = "scaleAnim"
-    )
+    val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
+
+    var textFieldValue by
+        remember(value) {
+            mutableStateOf(TextFieldValue(text = value, selection = TextRange(value.length)))
+        }
 
     OutlinedTextField(
-        value = value,
+        value = textFieldValue,
         onValueChange = {
-            if (it.length <= maxLength)
-                onValueChange(it)
-        },
-        keyboardOptions = KeyboardOptions(
-            capitalization = capitalization,
-            keyboardType = keyboardType,
-        ),
-        maxLines = maxLines,
-        modifier = modifier
-            .onFocusChanged { focusState ->
-                isFocused = focusState.isFocused
+            textFieldValue = it
+            if (it.text.length <= maxLength) {
+                onValueChange(it.text)
             }
-            .graphicsLayer(
-                scaleX = scale,
-                scaleY = scale,
-            )
-            .clip(RoundedCornerShape(Dimens.cornerRadiusButton))
-            .background(orange50),
+        },
+        keyboardOptions =
+            KeyboardOptions(capitalization = capitalization, keyboardType = keyboardType),
+        maxLines = maxLines,
+        modifier =
+            modifier
+                .onFocusChanged { focusState -> isFocused = focusState.isFocused }
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .focusRequester(focusRequester)
+                .clip(RoundedCornerShape(Dimens.cornerRadiusButton))
+                .background(orange50),
         placeholder = {
             Text(
                 text = stringResource(hint),
                 modifier = Modifier,
-                style = AppTextStyles.textSearchBar
+                style = AppTextStyles.textSearchBar,
             )
         },
         textStyle = AppTextStyles.textSearchBar.copy(textAlign = textAlign),
         singleLine = true,
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = primaryColorPurple50,
-            unfocusedBorderColor = primaryColorPurple50,
-            disabledBorderColor = Color.Transparent,
-            errorBorderColor = Color.Transparent,
-            focusedTextColor = Primary500,
-            unfocusedTextColor = subscriptionHintLightGray,
-            cursorColor = Primary500
-        )
+        colors =
+            OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = primaryColorPurple50,
+                unfocusedBorderColor = primaryColorPurple50,
+                disabledBorderColor = Color.Transparent,
+                errorBorderColor = Color.Transparent,
+                focusedTextColor = Primary500,
+                unfocusedTextColor = subscriptionHintLightGray,
+                cursorColor = Primary500,
+            ),
     )
-
 }
 
 @Composable
@@ -114,7 +116,7 @@ fun OtpTextField(
     value: String,
     otpLength: Int = 6,
     onSendClicked: (String) -> Unit,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
 ) {
 
     var isFocused by remember { mutableStateOf(false) }
@@ -122,12 +124,10 @@ fun OtpTextField(
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(
-            Modifier
-                .clip(RoundedCornerShape(Dimens.cornerRadiusButton)),
+            Modifier.clip(RoundedCornerShape(Dimens.cornerRadiusButton)),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top
+            verticalArrangement = Arrangement.Top,
         ) {
-
             BasicTextField(
                 value = value,
                 onValueChange = {
@@ -144,29 +144,29 @@ fun OtpTextField(
                 decorationBox = { innerTextField ->
                     Row(
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         repeat(otpLength) { index ->
                             isFocused = index < value.length
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .padding(horizontal = 5.dp)
-                                    .width(50.dp)
-                                    .height(50.dp)
-                                    .border(
-                                        width = 2.dp,
-                                        color = primaryColorPurple50,
-                                        shape = RoundedCornerShape(Dimens.cornerRadiusButton)
-                                    )
-                                    .background(orange50)
-                                    .focusRequester(focusRequesters[index])
+                                modifier =
+                                    Modifier.padding(horizontal = 5.dp)
+                                        .width(50.dp)
+                                        .height(50.dp)
+                                        .border(
+                                            width = 2.dp,
+                                            color = primaryColorPurple50,
+                                            shape = RoundedCornerShape(Dimens.cornerRadiusButton),
+                                        )
+                                        .background(orange50)
+                                        .focusRequester(focusRequesters[index]),
                             ) {
                                 if (index < value.length) {
                                     Text(
                                         text = value[index].toString(),
                                         style = AppTextStyles.textPurpleBold,
-                                        maxLines = 1
+                                        maxLines = 1,
                                     )
                                 }
                             }
@@ -174,16 +174,15 @@ fun OtpTextField(
                     }
                     innerTextField()
                 },
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
+                keyboardOptions =
+                    KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
                 singleLine = true,
-                modifier = Modifier
-                    .padding(top = 18.dp)
-                    .padding(horizontal = 12.dp)
-                    .focusRequester(focusRequesters[0]),
-                textStyle = TextStyle(
-                    color = Color.Transparent
-                ),
-                cursorBrush = SolidColor(Color.Transparent)
+                modifier =
+                    Modifier.padding(top = 18.dp)
+                        .padding(horizontal = 12.dp)
+                        .focusRequester(focusRequesters[0]),
+                textStyle = TextStyle(color = Color.Transparent),
+                cursorBrush = SolidColor(Color.Transparent),
             )
         }
     }
