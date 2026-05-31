@@ -29,9 +29,42 @@ enum class VidzySearchBarState {
     Active,
 }
 
-enum class VidzySearchBarSize {
-    Medium,
-    Giant,
+enum class VidzySearchBarSize(
+    val width: Dp,
+    val height: Dp,
+    val accentWidth: Dp,
+    val contentStartPadding: Dp,
+    val actionSize: Dp,
+    val actionIconSize: Dp,
+    val actionRadius: Dp,
+    val actionsGap: Dp,
+    val dividerHeight: Dp,
+) {
+    Medium(
+        width = 328.dp,
+        height = 40.dp,
+        accentWidth = 114.dp,
+        contentStartPadding = 9.dp,
+        actionSize = 24.dp,
+        actionIconSize = 20.dp,
+        actionRadius = 4.5.dp,
+        actionsGap = 8.dp,
+        dividerHeight = 29.5.dp,
+    ),
+    Giant(
+        width = 475.dp,
+        height = 56.dp,
+        accentWidth = 126.dp,
+        contentStartPadding = 10.dp,
+        actionSize = 32.dp,
+        actionIconSize = 24.dp,
+        actionRadius = 6.dp,
+        actionsGap = 4.dp,
+        dividerHeight = 40.dp,
+    );
+
+    val actionAreaWidth: Dp
+        get() = accentWidth - contentStartPadding
 }
 
 @Composable
@@ -252,72 +285,6 @@ private fun SearchActionButton(
         }
     }
 }
-
-private val VidzySearchBarSize.width: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 328.dp
-            VidzySearchBarSize.Giant -> 475.dp
-        }
-
-private val VidzySearchBarSize.height: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 40.dp
-            VidzySearchBarSize.Giant -> 56.dp
-        }
-
-private val VidzySearchBarSize.accentWidth: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 114.dp
-            VidzySearchBarSize.Giant -> 126.dp
-        }
-
-private val VidzySearchBarSize.contentStartPadding: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 9.dp
-            VidzySearchBarSize.Giant -> 10.dp
-        }
-
-private val VidzySearchBarSize.actionAreaWidth: Dp
-    get() = accentWidth - contentStartPadding
-
-private val VidzySearchBarSize.actionSize: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 24.dp
-            VidzySearchBarSize.Giant -> 32.dp
-        }
-
-private val VidzySearchBarSize.actionIconSize: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 20.dp
-            VidzySearchBarSize.Giant -> 24.dp
-        }
-
-private val VidzySearchBarSize.actionRadius: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 4.5.dp
-            VidzySearchBarSize.Giant -> 6.dp
-        }
-
-private val VidzySearchBarSize.actionsGap: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 8.dp
-            VidzySearchBarSize.Giant -> 4.dp
-        }
-
-private val VidzySearchBarSize.dividerHeight: Dp
-    get() =
-        when (this) {
-            VidzySearchBarSize.Medium -> 29.5.dp
-            VidzySearchBarSize.Giant -> 40.dp
-        }
 
 @Composable
 private fun SearchAccent(

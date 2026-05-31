@@ -43,6 +43,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.compose.animation)
+    implementation(libs.coil)
     implementation(libs.lifecycle.runtime)
     implementation(libs.compose.ui.tooling.preview)
 
