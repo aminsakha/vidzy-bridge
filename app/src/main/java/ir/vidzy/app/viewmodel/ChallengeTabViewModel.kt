@@ -13,6 +13,7 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.challenge.GetAllChallengesUseCase
 import ir.vidzy.domain.usecase.challenge.GetChallengeBannerUseCase
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -31,7 +32,13 @@ constructor(
     private val _challengeBanner = MutableStateFlow<ChallengeBannerUiModel?>(null)
     val challengeBanner = _challengeBanner.asStateFlow()
 
+    private var challengesJob: Job? = null
+
     init {
+        onLaunch()
+    }
+
+    fun onLaunch() {
         getChallengeBanner()
         getAllChallenges()
     }
@@ -51,10 +58,13 @@ constructor(
     }
 
     private fun getAllChallenges() {
-        viewModelScope.launch {
-            getAllChallengesUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
-                challengesList.emit(pagingData.map { it.toPresentation() })
+        challengesJob?.cancel()
+        challengesJob =
+            viewModelScope.launch {
+                getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest {
+                    pagingData ->
+                    challengesList.emit(pagingData.map { it.toPresentation() })
+                }
             }
-        }
     }
 }

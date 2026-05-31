@@ -593,7 +593,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
             if (video.videoHash == null) Log.d("javad", "videoHash is null   :  ")
 
-            viewModel.apply { setVideo(videoUiModel) }
+            viewModel.apply { setVideo(video) }
         }
     }
 
@@ -742,7 +742,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
-            setVideo(viewModel.videoUiModel)
             if (!viewModel.isVideoModelInitialized) {
                 Log.w("PlayVideoActivity", "videoModel not initialized: onActivityResult")
                 return
