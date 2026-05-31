@@ -56,6 +56,11 @@ class ChallengeFragment : BaseFragment() {
         initObserver()
     }
 
+    override fun onResume() {
+        super.onResume()
+        vm.onLaunch()
+    }
+
     private fun initObserver() =
         with(binding) {
             viewLifecycleOwner.lifecycleScope.launch {

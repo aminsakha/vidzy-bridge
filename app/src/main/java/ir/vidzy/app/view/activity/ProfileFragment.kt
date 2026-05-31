@@ -45,7 +45,7 @@ class ProfileFragment : BaseFragment() {
 
     private lateinit var binding: FragmentProfileBinding
 
-    private lateinit var userSwitched: () -> Unit
+    private var userSwitched: (() -> Unit)? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,

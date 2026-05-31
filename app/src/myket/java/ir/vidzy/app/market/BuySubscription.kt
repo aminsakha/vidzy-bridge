@@ -17,10 +17,8 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest
 import javax.inject.Inject
 
-
-//myket
+// myket
 class BuySubscription @Inject constructor() : IBuySubscription {
-
 
     private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
     private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
@@ -30,7 +28,6 @@ class BuySubscription @Inject constructor() : IBuySubscription {
 
     private var mHelper: IabHelper? = null
 
-
     override suspend fun activeSubscriptionPlan(
         selectedPlan: SubscriptionUiModel,
         voucher: String,
@@ -38,47 +35,37 @@ class BuySubscription @Inject constructor() : IBuySubscription {
         sendLikToParent: Boolean,
         productId: String?,
         context: Context?,
-        activityResultRegistry: ActivityResultRegistry?
+        activityResultRegistry: ActivityResultRegistry?,
     ): Result<SubscriptionRequest> {
 
-        if (mHelper == null)
-            Result.Error(Error.Unknown)
+        if (mHelper == null) Result.Error(Error.Unknown)
         try {
-            mHelper?.launchPurchaseFlow(
-                context as Activity,
-                selectedPlan.myketProductId
-            ) { purchaseResult, purchase ->
+            mHelper?.launchPurchaseFlow(context as Activity, selectedPlan.myketProductId) {
+                purchaseResult,
+                purchase ->
                 if (purchaseResult.isSuccess) {
-                    Log.d(
-                        "myketinitialization",
-                        "purchase : ${purchase.originalJson.toString()}"
-                    )
+                    Log.d("myketinitialization", "purchase : ${purchase.originalJson.toString()}")
                     purchaseToken.postValue(purchase.token)
                 } else {
                     Log.d(
                         "myketinitialization",
-                        "launchPurchaseFlow failed : message : ${purchaseResult.message}: "
+                        "launchPurchaseFlow failed : message : ${purchaseResult.message}: ",
                     )
                     errorMassage.postValue(purchaseResult.message)
                 }
             }
         } catch (e: Exception) {
             errorMassage.postValue("مشکلی در فرایند خرید به وجود آمده است! ")
-            Log.d(
-                "myketinitialization",
-                " successful failed , message is :  ${e.message}  "
-            )
+            Log.d("myketinitialization", " successful failed , message is :  ${e.message}  ")
         }
 
         return Result.Error(Error.Unknown)
-
     }
 
     private fun initializeMyket(context: Context?) {
         if (mHelper == null) {
             mHelper = IabHelper(context, BuildConfig.IAB_PUBLIC_KEY)
-            if (BuildConfig.DEBUG)
-                mHelper!!.enableDebugLogging(true);
+            if (BuildConfig.DEBUG) mHelper!!.enableDebugLogging(true)
         }
     }
 
@@ -93,10 +80,7 @@ class BuySubscription @Inject constructor() : IBuySubscription {
                 }
             }
         } catch (exception: Exception) {
-            if (exception is IllegalStateException)
-                isSuccess()
-            else
-                isFailure(exception.message)
+            if (exception is IllegalStateException) isSuccess() else isFailure(exception.message)
         }
     }
 
@@ -106,9 +90,7 @@ class BuySubscription @Inject constructor() : IBuySubscription {
 
     override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
         try {
-            mHelper?.queryInventoryAsync(
-                true
-            ) { result, inv ->
+            mHelper?.queryInventoryAsync(true) { result, inv ->
                 if (result.isSuccess) {
                     val purchase =
                         inv.allPurchases?.find { item -> item.token == purchaseBazaarToken }
@@ -116,13 +98,13 @@ class BuySubscription @Inject constructor() : IBuySubscription {
                         mHelper?.consumeAsync(it) { purchase, iabResult ->
                             if (iabResult.isSuccess)
                                 checkMarketPurchase.postValue(MarketPurchaseState.CONSUMED)
-                            else
-                                checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
+                            else checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
                         }
-                    } ?: kotlin.run {
-                        Logger.d(" purchase is not found !   ")
-                        checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
                     }
+                        ?: kotlin.run {
+                            Logger.d(" purchase is not found !   ")
+                            checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
+                        }
                 } else {
                     Logger.d(" queryInventoryAsync  ")
                     checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
@@ -136,25 +118,29 @@ class BuySubscription @Inject constructor() : IBuySubscription {
     override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
         checkMarketPurchase.value = MarketPurchaseState.LOADING
         initializeMyket(context)
-        startSetup(isSuccess = {
-            try {
-                mHelper?.queryInventoryAsync { result, inv ->
-                    if (!inv?.allPurchases.isNullOrEmpty()) {
-                        val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
-                        subscription?.let {
-                            selectedPlan = subscription
-                            purchaseToken.value = inv.allPurchases[0].token
-                        } ?: kotlin.run {
+        startSetup(
+            isSuccess = {
+                try {
+                    mHelper?.queryInventoryAsync { result, inv ->
+                        if (!inv?.allPurchases.isNullOrEmpty()) {
+                            val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
+                            subscription?.let {
+                                selectedPlan = subscription
+                                purchaseToken.value = inv.allPurchases[0].token
+                            }
+                                ?: kotlin.run {
+                                    checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                                }
+                        } else {
                             checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                         }
-                    } else {
-                        checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
                     }
+                } catch (exception: Exception) {
+                    Logger.d("queryInventoryAsync exception :  ${exception.message}")
                 }
-            } catch (exception: Exception) {
-                Logger.d("queryInventoryAsync exception :  ${exception.message}")
-            }
-        }, isFailure = { errorMassage.postValue(it) })
+            },
+            isFailure = { errorMassage.postValue(it) },
+        )
     }
 
     override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
@@ -183,11 +169,9 @@ class BuySubscription @Inject constructor() : IBuySubscription {
 
     private fun calculateSelectedPlan(
         plans: List<SubscriptionUiModel>,
-        purchase: Purchase
+        purchase: Purchase,
     ): SubscriptionUiModel? {
-        for (plan in plans)
-            if (plan.cafeBazarProductId == purchase.sku)
-                return plan
+        for (plan in plans) if (plan.cafeBazarProductId == purchase.sku) return plan
 
         return null
     }

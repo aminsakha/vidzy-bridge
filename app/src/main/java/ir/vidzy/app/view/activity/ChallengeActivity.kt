@@ -179,6 +179,7 @@ class ChallengeActivity : BaseActivity() {
                     firstQuestion = vm.isFirstQuestion,
                     lastQuestion = vm.isLastQuestion,
                     questionNum = vm.questionNum,
+                    isSubmitAnswerSuccessful = vm.isSubmitAnswerSuccessful,
                     invalidTextQuestionId = vm.invalidTextQuestionId,
                     onNextQuestionClick = vm::handleNextQuestionClick,
                     onPreviousQuestionClick = { vm.handlePreviousQuestionClick() },

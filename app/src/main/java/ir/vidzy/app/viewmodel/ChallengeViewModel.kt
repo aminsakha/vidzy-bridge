@@ -398,10 +398,10 @@ constructor(
         var counter = 0
         userAnswer.forEach { (answerId, questionId) ->
             val currentAnswers = answers[questionId] ?: mutableListOf()
+            val isFirstAnswerForThisQuestion = currentAnswers.isEmpty()
             if (answerId !in currentAnswers) {
                 currentAnswers.add(answerId)
             }
-            val isFirstAnswerForThisQuestion = currentAnswers.isEmpty()
             if (isFirstAnswerForThisQuestion) {
                 counter += 1
 
