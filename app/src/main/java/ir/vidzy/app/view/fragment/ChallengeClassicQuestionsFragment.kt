@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.vidzy.app.databinding.FragmentChallengeClassicQuestionsBinding
 import ir.vidzy.app.model.ChallengeQuestionUiModel
 import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter
 
 class ChallengeClassicQuestionsFragment : BaseFragment() {
 
@@ -21,9 +22,7 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
     private var onSubmitAnswerClick: (() -> Unit)? = null
     private var onValidateAnswers: ((MutableList<Pair<String, Long>>) -> Boolean)? = null
     private var userSelectedAnswers: MutableList<Pair<String, Long>> = mutableListOf()
-    private var answerAdapter:
-        _root_ide_package_.ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter? =
-        null
+    private var answerAdapter: ChallengeQuestionsAdapter? = null
 
     fun setValue(
         challengeQuestionsList: MutableLiveData<List<ChallengeQuestionUiModel>>,
@@ -83,25 +82,25 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
     private fun initQuestionList(questions: List<ChallengeQuestionUiModel>) =
         with(binding.rvAnswerQuestion) {
             val answerAdapter =
-                _root_ide_package_.ir.vidzy.app.view.adapter.ChallengeQuestionsAdapter(
+                ChallengeQuestionsAdapter(
                     objects = questions.toMutableList(),
                     onWriteAnswer = { answer, id ->
                         userSelectedAnswers.removeAll { it.second == id }
                         if (answer.isNotEmpty()) userSelectedAnswers.add(Pair(answer, id))
-                        enableSubmitAnswerButton(questions.size)
+                        enableSubmitAnswerButton()
                     },
                     onItemSelect = { answer, id ->
                         userSelectedAnswers.removeAll { it.second == id }
                         userSelectedAnswers.add(Pair(answer, id))
-                        enableSubmitAnswerButton(questions.size)
+                        enableSubmitAnswerButton()
                     },
                     onItemsSelect = { answer, id ->
                         userSelectedAnswers.add(Pair(answer, id))
-                        enableSubmitAnswerButton(questions.size)
+                        enableSubmitAnswerButton()
                     },
                     onRemoveItem = { id ->
                         userSelectedAnswers.removeAll { it.first == id }
-                        enableSubmitAnswerButton(questions.size)
+                        enableSubmitAnswerButton()
                     },
                 )
             this@ChallengeClassicQuestionsFragment.answerAdapter = answerAdapter
@@ -109,8 +108,14 @@ class ChallengeClassicQuestionsFragment : BaseFragment() {
             adapter = answerAdapter
         }
 
-    private fun enableSubmitAnswerButton(questionListSize: Int) =
+    private fun enableSubmitAnswerButton() =
         with(binding.btnSubmitAnswer) {
-            if (userSelectedAnswers.size >= questionListSize) enableButton() else disableButton()
+            val questions = challengeQuestionsList?.value.orEmpty()
+            val answeredQuestionIds = userSelectedAnswers.map { it.second }.toSet()
+            if (questions.isNotEmpty() && questions.all { it.id in answeredQuestionIds }) {
+                enableButton()
+            } else {
+                disableButton()
+            }
         }
 }
