@@ -9,6 +9,7 @@ import ir.kidzyland.domain.models.story.DownloadState
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowGridDownloadCardBinding
 import ir.kidzyland.story.model.story.StoryUiModel
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.gone
 import ir.kidzyland.story.view.utils.extension.hide

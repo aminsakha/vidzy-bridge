@@ -83,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <ir.kidzygame.slider.ui.Slider
+            <ir.kidzyland.story.slider.ui.Slider
                 android:id="@+id/slider"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -183,7 +183,7 @@
         app:ib_icon="@drawable/ic_play_music"
         app:layout_constraintEnd_toEndOf="@+id/btnNightMode"
         app:layout_constraintTop_toBottomOf="@+id/btnNightMode" />
-    
+
     <!-- NightMode-->
     <ir.kidzyland.story.view.widget.ImageButton
         android:id="@+id/btnNightMode"
