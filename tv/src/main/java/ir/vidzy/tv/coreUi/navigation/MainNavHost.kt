@@ -28,75 +28,50 @@ import ir.vidzy.tv.videoPlayer.VideoPlayerScreen
 fun MainNavHost() {
     val navController = LocalNavigation.current
 
-    NavHost(
-        navController = navController,
-        startDestination = Screen.Splash.route
-    ) {
+    NavHost(navController = navController, startDestination = Screen.Splash.route) {
+        composable(route = Screen.Splash.route) { SplashScreen() }
 
-        composable(route = Screen.Splash.route) {
-            SplashScreen()
-        }
-
-        composable(route = Screen.Home.route) {
-            HomeScreen()
-        }
-
-        composable(route = Screen.MoviesListByTag.route) {
-            MoviesListByTagScreen()
-        }
+        composable(route = Screen.Home.route) { HomeScreen() }
 
         composable(
-            route = Screen.Search.route,
-            arguments = listOf(navArgument(Screen.SEARCH_TEXT_ARG) {
-                type = NavType.StringType
-            })
-        ) {
-            Screen.Search.GetArgs(it) { searchText ->
-                SearchScreen(searchText)
+            route = Screen.MoviesListByTag.route,
+            arguments = listOf(navArgument(Screen.VIDEO_TAGS_KEY) { type = NavType.StringType }),
+        ) { backStackEntry ->
+            Screen.MoviesListByTag.GetArgs(backStackEntry) { tags ->
+                MoviesListByTagScreen(tags = tags)
             }
         }
-
-        composable(route = Screen.Movie.route) {
-            MoviesListScreen()
+        composable(
+            route = Screen.Search.route,
+            arguments = listOf(navArgument(Screen.SEARCH_TEXT_ARG) { type = NavType.StringType }),
+        ) {
+            Screen.Search.GetArgs(it) { searchText -> SearchScreen(searchText) }
         }
 
-        composable(route = Screen.SerialMovie.route) {
-            SerialMovieListScreen()
-        }
+        composable(route = Screen.Movie.route) { MoviesListScreen() }
+
+        composable(route = Screen.SerialMovie.route) { SerialMovieListScreen() }
 
         composable(
             route = Screen.SerialDetail.route,
-            arguments = listOf(navArgument(Screen.SERIAL_DETAIL_ARG) {
-                type = NavType.LongType
-            })
+            arguments = listOf(navArgument(Screen.SERIAL_DETAIL_ARG) { type = NavType.LongType }),
         ) {
-            Screen.SerialDetail.GetArgs(it) { serialId ->
-                SerialSeasonDetailScreen(serialId)
-            }
+            Screen.SerialDetail.GetArgs(it) { serialId -> SerialSeasonDetailScreen(serialId) }
         }
 
-        composable(Screen.Profile.route) {
-            ProfileScreen()
-        }
+        composable(Screen.Profile.route) { ProfileScreen() }
 
         composable(
             route = Screen.MoviesDetail.route,
-            arguments = listOf(
-                navArgument(Screen.MOVIES_DETAIL_ARG) {
-                    type = NavType.LongType
-                })
+            arguments = listOf(navArgument(Screen.MOVIES_DETAIL_ARG) { type = NavType.LongType }),
         ) {
-            Screen.MoviesDetail.GetArgs(it) { moviesId ->
-                MoviesDetailScreen(filmId = moviesId)
-            }
+            Screen.MoviesDetail.GetArgs(it) { moviesId -> MoviesDetailScreen(filmId = moviesId) }
         }
 
         composable(
             route = Screen.SerialEpisodeDetail.route,
-            arguments = listOf(
-                navArgument(Screen.SERIAL_EPISODE_DETAIL_ARG) {
-                    type = NavType.LongType
-                })
+            arguments =
+                listOf(navArgument(Screen.SERIAL_EPISODE_DETAIL_ARG) { type = NavType.LongType }),
         ) {
             Screen.SerialEpisodeDetail.GetArgs(it) { seasonId ->
                 SerialEpisodeDetailScreen(id = seasonId)
@@ -105,56 +80,40 @@ fun MainNavHost() {
 
         composable(
             route = Screen.CharacterMoviesList.route,
-            arguments = listOf(
-                navArgument(Screen.CHARACTER_MOVIES_LIST_ARG) {
-                    type = NavType.StringType
-                })
+            arguments =
+                listOf(navArgument(Screen.CHARACTER_MOVIES_LIST_ARG) { type = NavType.StringType }),
         ) {
-            Screen.CharacterMoviesList.GetArgs(it) { charName ->
-                CharacterListScreen(charName)
-            }
+            Screen.CharacterMoviesList.GetArgs(it) { charName -> CharacterListScreen(charName) }
         }
 
         composable(
             route = Screen.VideoPlayer.route,
-            arguments = listOf(
-                navArgument(Screen.VIDEO_PLAYER_ARG) {
-                    type = NavType.LongType
-                },
-                navArgument(Screen.VIDEO_IS_DOWNLOADED_ARG) {
-                    type = NavType.BoolType
-                },
-                navArgument(Screen.VIDEO_MODEL_ARG) {
-                    type = NavType.StringType
-                    nullable = true
-                    defaultValue = ""
-                }
-            )
+            arguments =
+                listOf(
+                    navArgument(Screen.VIDEO_PLAYER_ARG) { type = NavType.LongType },
+                    navArgument(Screen.VIDEO_IS_DOWNLOADED_ARG) { type = NavType.BoolType },
+                    navArgument(Screen.VIDEO_MODEL_ARG) {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = ""
+                    },
+                ),
         ) {
             Screen.VideoPlayer.GetArgs(it) { id, isDownloaded, video ->
                 VideoPlayerScreen(id, isDownloaded, video)
             }
         }
 
-        dialog(route = Screen.NeedLoginDialog.route) {
-            NeedLoginDialog()
-        }
+        dialog(route = Screen.NeedLoginDialog.route) { NeedLoginDialog() }
 
-        composable(Screen.AboutUs.route) {
-            AboutUsScreen()
-        }
+        composable(Screen.AboutUs.route) { AboutUsScreen() }
 
-        composable(Screen.Privacy.route) {
-            PrivacyPolicyScreen()
-        }
+        composable(Screen.Privacy.route) { PrivacyPolicyScreen() }
 
-        composable(Screen.Downloads.route) {
-            DownloadListScreen()
-        }
+        composable(Screen.Downloads.route) { DownloadListScreen() }
 
         subscriptionNavGraph()
 
         loginNavGraph()
     }
-
 }

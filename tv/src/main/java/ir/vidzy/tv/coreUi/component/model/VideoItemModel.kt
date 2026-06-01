@@ -13,6 +13,7 @@ data class VideoItemModel(
     val title: String,
     val type: ProductType?,
     var videoHash: String?,
+    val bannerLink: String? = null,
 )
 
 fun HomeProduct.toVideoItemModel(): VideoItemModel =
@@ -22,6 +23,7 @@ fun HomeProduct.toVideoItemModel(): VideoItemModel =
         title = name,
         videoHash = videoHash,
         type = type,
+        bannerLink = link,
     )
 
 fun VideoModel.toVideoItemModel(): VideoItemModel =
