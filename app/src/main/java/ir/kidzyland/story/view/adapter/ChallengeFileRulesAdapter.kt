@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.databinding.RowChallengeRulesBinding
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 
 class ChallengeFileRulesAdapter(objects: MutableList<String>) :
     BaseRecyclerAdapter<String, ChallengeFileRulesAdapter.ChallengeFileRulesViewHolder>(objects) {

@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowSubTagBinding
 import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 
 class SubCategoryAdapter(
     objects: MutableList<CategoryUiModel>,

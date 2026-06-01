@@ -5,8 +5,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.databinding.RowSwitchChildrenBinding
 import ir.kidzyland.story.model.profile.UserUiModel
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.loadCircleImage
 
 class SwitchChildrenAdapter(objects: MutableList<UserUiModel>, val onClick: (UserUiModel) -> Unit) :
     BaseRecyclerAdapter<UserUiModel, SwitchChildrenAdapter.DependentUsersViewHolder>(objects) {
