@@ -1,4 +1,4 @@
-package ir.vidzy.vidzyprogress
+package ir.vidzy.app.view.widget.vidzyprogress
 
 import android.content.Context
 import android.util.TypedValue

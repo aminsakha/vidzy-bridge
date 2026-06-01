@@ -1,4 +1,4 @@
-package fr.tvbarthel.lib.blurdialogfragment;
+package ir.vidzy.app.view.widget.blurdialogfragment;
 
 import android.annotation.SuppressLint;
 import android.graphics.Bitmap;

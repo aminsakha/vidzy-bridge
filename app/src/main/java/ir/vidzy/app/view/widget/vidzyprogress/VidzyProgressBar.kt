@@ -1,4 +1,4 @@
-package ir.vidzy.vidzyprogress
+package ir.vidzy.app.view.widget.vidzyprogress
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -12,6 +12,7 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.FloatRange
+import ir.vidzy.app.R
 
 class VidzyProgressBar @JvmOverloads constructor(
     context: Context,
