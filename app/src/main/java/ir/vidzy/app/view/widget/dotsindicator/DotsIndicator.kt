@@ -1,4 +1,4 @@
-package ir.vidzy.dotsindicator
+package ir.vidzy.app.view.widget.dotsindicator
 
 import android.animation.Animator
 import android.animation.ValueAnimator
@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
+import ir.vidzy.app.R
 
 class DotsIndicator : LinearLayout {
 

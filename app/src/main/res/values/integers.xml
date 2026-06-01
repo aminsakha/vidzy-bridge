@@ -31,4 +31,6 @@
         <item>18</item>
     </integer-array>
 
+    <integer name="blur_dialog_animation_duration">300</integer>
+
 </resources>

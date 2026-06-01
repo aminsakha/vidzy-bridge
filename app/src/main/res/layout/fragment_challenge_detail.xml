@@ -179,7 +179,7 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <ir.vidzy.dotsindicator.DotsIndicator
+        <ir.vidzy.app.view.widget.dotsindicator.DotsIndicator
             android:id="@+id/dotsIndicator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

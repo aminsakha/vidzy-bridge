@@ -17,6 +17,16 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <ir.vidzy.app.view.widget.ImageButton
+            android:id="@+id/btnBack"
+            style="@style/ImageButton.Small"
+            android:layout_marginLeft="@dimen/margin_padding_small"
+            android:layout_marginTop="@dimen/margin_padding_xNormal"
+            android:elevation="@dimen/margin_padding_very_tiny"
+            app:ib_icon="@drawable/ic_back_button"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"

@@ -6,13 +6,17 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import fr.tvbarthel.lib.blurdialogfragment.BlurDialogEngine
 import ir.kidzy.logger.Logger
+import ir.vidzy.app.view.widget.blurdialogfragment.BlurDialogEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

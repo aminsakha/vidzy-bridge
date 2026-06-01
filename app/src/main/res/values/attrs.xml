@@ -22,6 +22,23 @@
         <attr name="countdownTickInterval" format="integer"/>
     </declare-styleable>
 
+    <declare-styleable name="DotsIndicator">
+        <attr name="dots_count" format="integer" />
+        <attr name="selected_dot_scale_factor" format="float" />
+        <attr name="selected_dot_resource" format="reference" />
+        <attr name="unselected_dot_resource" format="reference" />
+        <attr name="dot_height" format="dimension" />
+        <attr name="dot_width" format="dimension" />
+        <attr name="first_dot_height" format="dimension" />
+        <attr name="first_dot_width" format="dimension" />
+        <attr name="margins_between_dots" format="dimension" />
+    </declare-styleable>
 
+    <declare-styleable name="VidzyProgressBar">
+        <attr name="pb_stroke_width" format="dimension" />
+        <attr name="pb_stroke_color" format="color" />
+        <attr name="pb_progress_color" format="color" />
+        <attr name="pb_progress" format="float" />
+    </declare-styleable>
 
 </resources>
