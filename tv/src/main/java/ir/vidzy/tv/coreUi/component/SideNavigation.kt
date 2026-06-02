@@ -1,6 +1,8 @@
 package ir.vidzy.tv.coreUi.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +24,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,45 +50,44 @@ import ir.vidzy.tv.coreUi.theme.transparent
 import ir.vidzy.tv.coreUi.theme.white
 import kotlinx.coroutines.launch
 
-private fun getRouteScreenByIndex(index: Int): String = when (index) {
-    0 -> {
-        Screen.Home.route
-    }
+private fun getRouteScreenByIndex(index: Int): String =
+    when (index) {
+        0 -> {
+            Screen.Home.route
+        }
 
-    1 -> {
-        Screen.Search.route
-    }
+        1 -> {
+            Screen.Search.route
+        }
 
-    2 -> {
-        Screen.SubscriptionRoute.route
-    }
+        2 -> {
+            Screen.SubscriptionRoute.route
+        }
 
-    3 -> {
-        Screen.SerialMovie.route
-    }
+        3 -> {
+            Screen.SerialMovie.route
+        }
 
-    4 -> {
-        Screen.Movie.route
-    }
+        4 -> {
+            Screen.Movie.route
+        }
 
-    5 -> {
-        Screen.Downloads.route
-    }
+        5 -> {
+            Screen.Downloads.route
+        }
 
-    6 -> {
-        Screen.Profile.route
-    }
+        6 -> {
+            Screen.Profile.route
+        }
 
-    else -> {
-        Screen.Home.route
+        else -> {
+            Screen.Home.route
+        }
     }
-}
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun SideNavigationDrawer(
-    content: @Composable () -> Unit
-) {
+fun SideNavigationDrawer(content: @Composable () -> Unit) {
 
     val navigation = LocalNavigation.current
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -97,87 +99,109 @@ fun SideNavigationDrawer(
     val isSplashScreen = route == null || route == Screen.Splash.route
     val isVideoPlayerScreen = route?.startsWith(Screen.VideoPlayer.BASE_ROUTE) == true
 
-    val items = listOf(
-        NavItem(R.drawable.ic_home, R.string.nav_bar_home_label),
-        NavItem(R.drawable.ic_search_sidebar, R.string.nav_bar_search_label),
-        NavItem(R.drawable.ic_subscription, R.string.nav_bar_subscription_label),
-        NavItem(R.drawable.ic_film, R.string.nav_bar_film_label),
-        NavItem(R.drawable.ic_cinematic, R.string.nav_bar_cinema_label),
-        NavItem(R.drawable.ic_download, R.string.nav_bar_download_label),
-        NavItem(R.drawable.ic_profile, R.string.nav_bar_profile_label),
-    )
+    val items =
+        listOf(
+            NavItem(R.drawable.ic_home, R.string.nav_bar_home_label),
+            NavItem(R.drawable.ic_search_sidebar, R.string.nav_bar_search_label),
+            NavItem(R.drawable.ic_subscription, R.string.nav_bar_subscription_label),
+            NavItem(R.drawable.ic_film, R.string.nav_bar_film_label),
+            NavItem(R.drawable.ic_cinematic, R.string.nav_bar_cinema_label),
+            NavItem(R.drawable.ic_download, R.string.nav_bar_download_label),
+            NavItem(R.drawable.ic_profile, R.string.nav_bar_profile_label),
+        )
 
     NavigationDrawer(
-        drawerState = drawerState, drawerContent = {
-            if (!isSplashScreen && !isVideoPlayerScreen) Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .background(primaryColorPurple500)
-                    .background(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(transparent, Primary800)
-                        )
-                    )
-                    .onPreviewKeyEvent() { event ->
-                        if (event.type == KeyEventType.KeyDown) {
+        drawerState = drawerState,
+        drawerContent = {
+            if (!isSplashScreen && !isVideoPlayerScreen)
+                Box(
+                    modifier =
+                        Modifier.fillMaxHeight()
+                            .background(primaryColorPurple500)
+                            .background(
+                                brush =
+                                    Brush.horizontalGradient(
+                                        colors = listOf(transparent, Primary800)
+                                    )
+                            )
+                            .onPreviewKeyEvent() { event ->
+                                if (event.type == KeyEventType.KeyDown) {
 
-                            if (event.key == Key.DirectionLeft && drawerState.currentValue == DrawerValue.Closed) {
-                                scope.launch {
-                                    drawerState.setValue(DrawerValue.Open)
-                                }
-                                return@onPreviewKeyEvent true
-                            }
+                                    if (
+                                        event.key == Key.DirectionLeft &&
+                                            drawerState.currentValue == DrawerValue.Closed
+                                    ) {
+                                        scope.launch { drawerState.setValue(DrawerValue.Open) }
+                                        return@onPreviewKeyEvent true
+                                    }
 
-                            if (event.key == Key.DirectionRight && drawerState.currentValue == DrawerValue.Open) {
-                                scope.launch {
-                                    drawerState.setValue(DrawerValue.Closed)
+                                    if (
+                                        event.key == Key.DirectionRight &&
+                                            drawerState.currentValue == DrawerValue.Open
+                                    ) {
+                                        scope.launch { drawerState.setValue(DrawerValue.Closed) }
+                                        return@onPreviewKeyEvent true
+                                    }
                                 }
-                                return@onPreviewKeyEvent true
+                                false
                             }
-                        }
-                        false
-                    }) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .padding(horizontal = 2.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    items.forEachIndexed { index, item ->
-                        NavigationDrawerItem(
-                            selected = selectedIndex == index, onClick = {
-                                selectedIndex = index
-                                scope.launch { drawerState.setValue(DrawerValue.Closed) }
-                                navigation.navigate(getRouteScreenByIndex(index)) {
-                                    popUpTo(Screen.Home.route) { inclusive = false }
-                                    launchSingleTop = true
-                                }
-                            }, leadingContent = {
-                                Icon(
-                                    painter = painterResource(item.icon),
-                                    contentDescription = stringResource(item.label),
-                                    tint = white,
-                                    modifier = Modifier
-                                        .size(20.dp)
-                                        .padding(start = 4.dp)
+                    Column(
+                        modifier = Modifier.fillMaxHeight().padding(horizontal = 2.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        items.forEachIndexed { index, item ->
+                            NavigationDrawerItem(
+                                modifier =
+                                    Modifier.pointerInput(Unit) {
+                                        awaitEachGesture {
+                                            awaitFirstDown()
+                                            selectedIndex = index
+                                            scope.launch {
+                                                drawerState.setValue(DrawerValue.Closed)
+                                            }
+                                            navigation.navigate(getRouteScreenByIndex(index)) {
+                                                popUpTo(Screen.Home.route) { inclusive = false }
+                                                launchSingleTop = true
+                                            }
+                                        }
+                                    },
+                                selected = selectedIndex == index,
+                                onClick = {
+                                    selectedIndex = index
+                                    scope.launch { drawerState.setValue(DrawerValue.Closed) }
+                                    navigation.navigate(getRouteScreenByIndex(index)) {
+                                        popUpTo(Screen.Home.route) { inclusive = false }
+                                        launchSingleTop = true
+                                    }
+                                },
+                                leadingContent = {
+                                    Icon(
+                                        painter = painterResource(item.icon),
+                                        contentDescription = stringResource(item.label),
+                                        tint = white,
+                                        modifier = Modifier.size(20.dp).padding(start = 4.dp),
+                                    )
+                                },
+                                colors =
+                                    NavigationDrawerItemDefaults.colors(
+                                        containerColor = Color.Transparent,
+                                        focusedContainerColor = primaryColorPurple400,
+                                        focusedSelectedContainerColor = primaryColorPurple400,
+                                    ),
+                            ) {
+                                Text(
+                                    text = stringResource(item.label),
+                                    style = AppTextStyles.textWhite,
+                                    fontSize = 14.sp,
                                 )
-                            }, colors = NavigationDrawerItemDefaults.colors(
-                                containerColor = Color.Transparent,
-                                focusedContainerColor = primaryColorPurple400,
-                                focusedSelectedContainerColor = primaryColorPurple400
-                            )
-                        ) {
-                            Text(
-                                text = stringResource(item.label),
-                                style = AppTextStyles.textWhite,
-                                fontSize = 14.sp
-                            )
+                            }
                         }
                     }
                 }
-            }
-        }) {
+        },
+    ) {
         content()
     }
 }

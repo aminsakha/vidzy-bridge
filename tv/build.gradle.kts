@@ -3,7 +3,7 @@ import com.android.build.gradle.internal.api.BaseVariantOutputImpl
 plugins {
     id("ir.vidzy.gradle.android.tv")
     alias(libs.plugins.kotlin.compose)
-    //    alias(libs.plugins.google.services)
+    alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
 }
