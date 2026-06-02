@@ -17,7 +17,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <ir.vidzy.vidzyprogress.VidzyProgressBar
+    <ir.vidzy.app.view.widget.vidzyprogress.VidzyProgressBar
         android:id="@+id/answerProgressbar"
         android:layout_width="0dp"
         android:layout_height="@dimen/progress_height"

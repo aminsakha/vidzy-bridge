@@ -141,12 +141,6 @@ class SubscriptionActivity : BaseActivity() {
         releaseService()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-
-        viewModel.resetVoucherPref()
-    }
-
     /** init views */
     private fun initView() {
 

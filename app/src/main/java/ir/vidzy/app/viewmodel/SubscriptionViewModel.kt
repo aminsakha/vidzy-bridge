@@ -30,7 +30,6 @@ import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCa
 import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
 import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.subscription.ResetVoucherPrefUseCase
 import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
@@ -51,7 +50,6 @@ constructor(
     private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
     private val checkVoucherUseCase: CheckVoucherUseCase,
     private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
-    private val resetVoucherPrefUseCase: ResetVoucherPrefUseCase,
     private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val buySubscription: BuySubscription,
@@ -448,6 +446,7 @@ constructor(
                             selectedPlan?.cafeBazarProductId ?: kotlin.run { "" },
                             purchaseToken,
                             calculateRemainedTime(selectedPlan!!),
+                            getSelectedPlan()?.voucher ?: "",
                         )
                     } else {
                         validateMyketPaymentUseCase(
@@ -519,17 +518,6 @@ constructor(
             subscriptionPlans.value?.let {
                 if (it.isNotEmpty()) buySubscription.checkMarketPurchase(context, it)
             }
-        }
-    }
-
-    fun resetVoucherPref() {
-        val resetVoucherState: Boolean =
-            buySubscription.getCheckMarketPurchaseState().value?.let { state ->
-                state == MarketPurchaseState.CONSUMED
-            } ?: kotlin.run { true }
-
-        if (resetVoucherState) {
-            resetVoucherPrefUseCase()
         }
     }
 

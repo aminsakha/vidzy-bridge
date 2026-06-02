@@ -19,7 +19,6 @@ import ir.vidzy.app.databinding.FragmentProfileBinding
 import ir.vidzy.app.model.PurchasedSubscriptionUiModel
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.util.extension.callToNumber
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.hide
 import ir.vidzy.app.util.extension.loadAvatar
@@ -90,9 +89,6 @@ class ProfileFragment : BaseFragment() {
 
             // toggle bg song
             playMuteMusic.setVidzyClickListener { viewModel.toggleMainIntro() }
-
-            supportBtn.gone()
-            supportBtn.setVidzyClickListener { showSupportLogin() }
 
             moreItemTextView.setVidzyClickListener { showFavouritesActivity() }
 
@@ -530,12 +526,6 @@ class ProfileFragment : BaseFragment() {
                 onAboutUsClick = { showAboutUsActivity() },
                 onPrivacyClick = { showPrivacyActivity() },
             )
-        }
-    }
-
-    private fun showSupportLogin() {
-        activity?.let {
-            DialogManager.showSupportDialog(it) { it.callToNumber(viewModel.getSupportNumber()) }
         }
     }
 

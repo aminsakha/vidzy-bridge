@@ -4,7 +4,6 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionRequest
-import ir.vidzy.domain.model.UsageSubscriptionStatus
 import ir.vidzy.domain.model.Voucher
 import kotlinx.coroutines.flow.Flow
 
@@ -17,8 +16,6 @@ interface ISubscriptionRepository {
     fun saveSubscriptionTimeEnds(milliSeconds: Long)
 
     fun getSubscriptionTimeEnds(): Long
-
-    fun getSubscriptionPlanPercentage(): Int
 
     fun subscriptionStatusIsConfirm(): Boolean
 
@@ -43,6 +40,7 @@ interface ISubscriptionRepository {
         cafeBazarProductId: String,
         purchaseToken: String,
         remainedTime: Long,
+        voucherHash: String,
     ): Result<Boolean>
 
     suspend fun validateMyketPaymentAndActivatePodSubscription(
@@ -58,13 +56,7 @@ interface ISubscriptionRepository {
         voucher: String,
     ): String?
 
-    fun getVoucher(): String?
-
-    fun resetVoucherPref()
-
     suspend fun getLastActiveSubscriptionOfUser(): Result<Long>
-
-    suspend fun checkUserUsageSubscriptionStatus(): Result<UsageSubscriptionStatus>
 
     suspend fun getActiveSubscriptionOfUserInfo(): Result<PurchasedSubscription>
 

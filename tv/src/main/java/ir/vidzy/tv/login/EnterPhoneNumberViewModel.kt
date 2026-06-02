@@ -7,14 +7,19 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
-import ir.vidzy.domain.usecase.authentication.*
+import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
+import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
-import ir.vidzy.tv.coreUi.ext.*
+import ir.vidzy.tv.coreUi.ext.onData
+import ir.vidzy.tv.coreUi.ext.onError
+import ir.vidzy.tv.coreUi.ext.onlyContainNumber
 import ir.vidzy.tv.coreUi.model.RemoteConfigInfoModel
 import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.*
+import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import ir.vidzy.tv.coreUi.viewModel.UiState
+import ir.vidzy.tv.coreUi.viewModel.loadResult
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -26,7 +31,6 @@ class EnterPhoneNumberViewModel
 constructor(
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
     private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
-    private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel<EnterPhoneNumberViewModel.State, EnterPhoneNumberViewModel.Event>(State()) {
 
@@ -37,7 +41,6 @@ constructor(
     data class State(
         val requestOtpState: UiState<Int> = UiState.NotLoaded,
         val mobileNumber: String = "",
-        val username: String = "",
         val userAge: Int = 1,
         val userAvatar: String = "",
         val avatars: ImmutableList<String> = persistentListOf(),
@@ -111,8 +114,6 @@ constructor(
     private fun getSavedLoggedInData() {
         viewModelScope.launch {
             getSavesMobileNumberUseCase()?.let { setState { copy(mobileNumber = it) } }
-
-            getSavesUserNameUseCase()?.let { setState { copy(username = it) } }
         }
     }
 

@@ -4,7 +4,6 @@ import ir.vidzy.data.api.middleware.NeedAuthentication
 import ir.vidzy.data.model.response.ActiveSubscriptionItemDto
 import ir.vidzy.data.model.response.SubscriptionItemDto
 import ir.vidzy.data.model.response.SubscriptionRequestItemDto
-import ir.vidzy.data.model.response.UsageSubscriptionStatusItemDto
 import ir.vidzy.data.model.response.VoucherItemDto
 import ir.vidzy.data.model.response.adapter.GenericResponse
 import retrofit2.http.GET
@@ -61,8 +60,4 @@ interface SubscriptionApiService {
         @Query("bazarProductId") bazarProductId: String,
         @Query("vouchers") vouchers: Array<String>,
     ): GenericResponse<String>
-
-    @NeedAuthentication
-    @GET("api/usersubscription/check-days-number-passed-related-to-subscription-status")
-    suspend fun checkUserUsageSubscriptionStatus(): GenericResponse<UsageSubscriptionStatusItemDto>
 }

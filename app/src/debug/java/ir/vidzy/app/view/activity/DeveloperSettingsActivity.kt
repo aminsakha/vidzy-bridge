@@ -10,6 +10,7 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivityDeveloperSettingsBinding
 import ir.vidzy.app.databinding.DialogDevImportTokensBinding
+import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.activity.api_log.ApiLogActivity
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.DeveloperSettingsViewModel
@@ -29,6 +30,7 @@ class DeveloperSettingsActivity : BaseActivity() {
             return
         }
         binding = ActivityDeveloperSettingsBinding.inflate(layoutInflater)
+        binding.btnBack.setVidzyClickListener { onBackPressedDispatcher.onBackPressed() }
         setContentView(binding.root)
         binding.lifecycleOwner = this
         initViews()

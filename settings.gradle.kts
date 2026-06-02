@@ -30,12 +30,6 @@ include(":domain")
 
 include(":logger")
 
-include(":blurDialog")
-
-include(":vidzyProgress")
-
-include(":vidzyDotsIndicator")
-
 include(":tv")
 
 include(":core:ui")

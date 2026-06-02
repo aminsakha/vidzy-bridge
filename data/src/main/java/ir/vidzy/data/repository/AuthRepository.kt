@@ -48,8 +48,6 @@ constructor(
     override suspend fun getSavesMobileNumber(): String? =
         authLocalDataSource.getSavedMobileNumber()
 
-    override suspend fun getSavesUserName(): String? = authLocalDataSource.getSavedUserName()
-
     override suspend fun revokeToken(): Result<Unit> =
         requireLogin(authLocalDataSource::userNotLoggedIn) {
             authRemoteDataSource
@@ -83,7 +81,6 @@ constructor(
             )
             .mapSuccessResultOrError { data ->
                 authLocalDataSource.apply {
-                    saveUserPhoneNumber(phoneNumber)
                     saveParentToken(data.refreshToken, data.idToken)
                     saveUserInDatabase(data.toEntity(phoneNumber))
                     saveUserTokens(data.accessToken, data.refreshToken)

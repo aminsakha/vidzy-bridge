@@ -24,7 +24,6 @@ import ir.vidzy.domain.model.User
 import ir.vidzy.domain.model.UserType
 import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
-import ir.vidzy.domain.usecase.authentication.GetSavesUserNameUseCase
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
@@ -40,7 +39,6 @@ class LoginViewModel
 @Inject
 constructor(
     private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
-    private val getSavesUserNameUseCase: GetSavesUserNameUseCase,
     private val requestParentOtpUseCase: RequestParentOtpUseCase,
     private val confirmParentOtpCodeUseCase: ConfirmParentOtpCodeUseCase,
     private val loginAuthorizedChildUseCase: LoginAuthorizedChildUseCase,
@@ -54,10 +52,7 @@ constructor(
 
     companion object {
         private const val MOBILE_NUMBER_LENGTH = 11
-        private const val USERNAME_MIN_LENGTH = 3
         private const val OTP_CODE_LENGTH = 6
-        private const val MAX_DEPENDENT_USERS_COUNT = 2
-
         private const val SEND_OTP_CODE_LIMIT = 120 // 2 minutes
     }
 
@@ -79,7 +74,6 @@ constructor(
     private var isNewUser: Boolean = true
 
     var mobileNumber = ""
-    var username = ""
     var otpCode = ""
     private var deviceId: String? = null
 
@@ -126,11 +120,7 @@ constructor(
     }
 
     private fun getSavedLoggedInData() {
-        viewModelScope.launch {
-            getSavesMobileNumberUseCase()?.let { mobileNumber = it }
-
-            getSavesUserNameUseCase()?.let { username = it }
-        }
+        viewModelScope.launch { getSavesMobileNumberUseCase()?.let { mobileNumber = it } }
     }
 
     // navigation through fragments

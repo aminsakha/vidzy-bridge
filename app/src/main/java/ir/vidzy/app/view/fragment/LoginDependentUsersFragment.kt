@@ -33,11 +33,6 @@ class LoginDependentUsersFragment : BaseFragment() {
         initView()
     }
 
-    override fun onResume() {
-        super.onResume()
-        viewModel.username = ""
-    }
-
     private fun initView() {
         initDependentUserList()
     }
