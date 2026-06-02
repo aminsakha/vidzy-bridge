@@ -34,7 +34,6 @@ import ir.vidzy.tv.coreUi.component.HeaderBanner
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.VideoDetailItemList
 import ir.vidzy.tv.coreUi.component.dialogs.ConfirmationDialog
-import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
@@ -173,6 +172,7 @@ fun SerialEpisodeDetailScreenComponent(
 
                 state.detail?.let { detail ->
                     SerialEpisodeDetailList(
+                        isNoData = state.isNoData,
                         detail = detail,
                         episodeList = state.videosList,
                         isVideoDownloaded = state.isVideoDownloaded,
@@ -182,8 +182,6 @@ fun SerialEpisodeDetailScreenComponent(
                     )
                 }
             }
-
-            state.isNoData.EmptyState()
         }
 
         (state.videosListState.isLoading || state.videosState.isLoading).Loading()
@@ -237,6 +235,7 @@ fun SerialEpisodeDetailScreenComponent(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SerialEpisodeDetailList(
+    isNoData: Boolean,
     detail: FilmDetailModel,
     episodeList: List<VideoItemModel>,
     isVideoDownloaded: Boolean,
@@ -259,21 +258,23 @@ fun SerialEpisodeDetailList(
             onFavoriteClick = onFavoriteClick,
         )
 
-        Text(
-            text = stringResource(R.string.serial_detail_other_episode_text),
-            style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 50.dp),
-        )
+        if (!isNoData) {
+            Text(
+                text = stringResource(R.string.serial_detail_other_episode_text),
+                style = AppTextStyles.textWhiteBold,
+                modifier = Modifier.padding(top = 18.dp, start = 50.dp),
+            )
 
-        LazyRow(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 4.dp)) {
-            items(episodeList.size) {
-                VideoDetailItemList(
-                    data = episodeList[it],
-                    index = it,
-                    dataSize = episodeList.size,
-                    onFocusedItem = {},
-                    onItemClick = onItemClick,
-                )
+            LazyRow(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 4.dp)) {
+                items(episodeList.size) {
+                    VideoDetailItemList(
+                        data = episodeList[it],
+                        index = it,
+                        dataSize = episodeList.size,
+                        onFocusedItem = {},
+                        onItemClick = onItemClick,
+                    )
+                }
             }
         }
     }

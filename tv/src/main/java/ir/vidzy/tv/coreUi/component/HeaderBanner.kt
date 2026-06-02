@@ -59,6 +59,7 @@ fun HeaderBanner(
     isShowFilmVisible: Boolean = false,
     isShowPreviewFilmVisible: Boolean = false,
     isBackPressVisible: Boolean = false,
+    isClickableBanner: Boolean = false,
     onBackPress: () -> Unit,
     onWhiteButtonClicked: () -> Unit,
     onPurpleButtonClicked: () -> Unit,
@@ -74,6 +75,40 @@ fun HeaderBanner(
     val bannerScale by
         animateFloatAsState(targetValue = if (isBannerFocused) 1.1f else 1f, label = "scaleAnim")
 
+    val bannerModifier =
+        when {
+            isLoading -> Modifier.fillMaxWidth().fillMaxHeight(0.45f).shimmer(shimmer)
+
+            isClickableBanner ->
+                Modifier.fillMaxWidth()
+                    .fillMaxHeight(0.45f)
+                    .focusable()
+                    .onFocusChanged { isBannerFocused = it.isFocused }
+                    .onKeyEvent { event ->
+                        if (
+                            event.type == KeyEventType.KeyDown &&
+                                (event.key == Key.DirectionCenter ||
+                                    event.key == Key.Enter ||
+                                    event.key == Key.NumPadEnter)
+                        ) {
+                            onBannerClick()
+                            true
+                        } else false
+                    }
+                    .graphicsLayer {
+                        scaleX = bannerScale
+                        scaleY = bannerScale
+                    }
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        onBannerClick()
+                    }
+
+            else -> Modifier.fillMaxWidth().fillMaxHeight(0.45f)
+        }
+
     Box(
         modifier =
             Modifier.fillMaxWidth()
@@ -86,37 +121,12 @@ fun HeaderBanner(
                         bottomEnd = 4.dp,
                     )
                 )
-                .focusable()
-                .onFocusChanged { isBannerFocused = it.isFocused }
-                .onKeyEvent { event ->
-                    if (
-                        event.type == KeyEventType.KeyDown &&
-                            (event.key == Key.DirectionCenter ||
-                                event.key == Key.Enter ||
-                                event.key == Key.NumPadEnter)
-                    ) {
-                        onBannerClick()
-                        true
-                    } else false
-                }
-                .graphicsLayer {
-                    scaleX = bannerScale
-                    scaleY = bannerScale
-                }
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) {
-                    onBannerClick()
-                }
     ) {
         AsyncImage(
             model = banner.createImageUrl(),
             contentDescription = null,
             placeholder = painterResource(R.drawable.ic_image_placeholder),
-            modifier =
-                if (isLoading) Modifier.fillMaxWidth().fillMaxHeight(0.45f).shimmer(shimmer)
-                else Modifier.fillMaxWidth().fillMaxHeight(0.45f),
+            modifier = bannerModifier,
             contentScale = ContentScale.FillBounds,
             onLoading = { isLoading = true },
             onSuccess = { isLoading = false },

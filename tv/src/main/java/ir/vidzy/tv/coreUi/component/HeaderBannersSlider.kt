@@ -88,6 +88,7 @@ fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
                 HeaderBanner(
                     banner = banner.image,
                     isBackPressVisible = false,
+                    isClickableBanner = true,
                     onBackPress = {},
                     onWhiteButtonClicked = {},
                     onPurpleButtonClicked = {},

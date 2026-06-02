@@ -410,7 +410,7 @@ constructor(
     private fun handleError(error: Error? = null) {
         when (error) {
             is Error.NotLoggedIn,
-            Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
+            is Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
             is Error.Internet -> setState { copy(isInternetError = true) }
             is Error.EmptyResult -> setState { copy(isNoData = true) }
             is Error.NotFound -> setState { copy(isNoData = true) }
@@ -421,7 +421,6 @@ constructor(
                         KidzyToastModel(text = error.message, state = KidzyToastState.Error)
                     )
                 )
-                setState { copy(isServerError = true) }
             }
 
             is Error.AccessDenied ->

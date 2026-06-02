@@ -519,7 +519,6 @@ constructor(
                         KidzyToastModel(text = error.message, state = KidzyToastState.Error)
                     )
                 )
-                setState { copy(isServerError = true) }
             }
             is Error.AccessDenied ->
                 sendEvent(

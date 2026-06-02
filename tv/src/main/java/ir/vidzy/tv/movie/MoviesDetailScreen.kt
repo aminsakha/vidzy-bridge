@@ -15,6 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +35,6 @@ import androidx.tv.material3.Text
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.FilmDetail
 import ir.vidzy.tv.coreUi.component.HeaderBanner
-import ir.vidzy.tv.coreUi.component.LoadMoreItemError
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.VideoDetailItemList
 import ir.vidzy.tv.coreUi.component.dialogs.ConfirmationDialog
@@ -39,7 +42,6 @@ import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyRow
 import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
@@ -237,13 +239,11 @@ fun DetailSuggestedFilm(
 ) {
 
     val pagingData = relativeVideos.collectAsLazyPagingItems()
+    var isNoData by remember { mutableStateOf(false) }
 
     Column(
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(vertical = 14.dp)
-                .verticalScroll(rememberScrollState()),
+            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = AbsoluteAlignment.Right,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -257,25 +257,33 @@ fun DetailSuggestedFilm(
             )
         }
 
-        Text(
-            text = stringResource(R.string.movie_detail_suggested_film_text),
-            style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 50.dp),
-        )
+        if (!isNoData) {
+            Text(
+                text = stringResource(R.string.movie_detail_suggested_film_text),
+                style = AppTextStyles.textWhiteBold,
+                modifier = Modifier.padding(top = 18.dp, start = 50.dp),
+            )
 
-        pagingData.PagingTvLazyRow(
-            item = { serial, index, dataSize ->
-                VideoDetailItemList(
-                    data = serial.toVideoItemModel(),
-                    index = index,
-                    dataSize = dataSize,
-                    onFocusedItem = {},
-                    onItemClick = onItemClick,
-                )
-            },
-            itemShimmer = { VideoItemLoadingShimmer() },
-            errorItem = { LoadMoreItemError { pagingData.retry() } },
-            fullPageError = { error -> error.HandlePagingScreenError(pagingData) },
-        )
+            pagingData.PagingTvLazyRow(
+                item = { serial, index, dataSize ->
+                    VideoDetailItemList(
+                        data = serial.toVideoItemModel(),
+                        index = index,
+                        dataSize = dataSize,
+                        onFocusedItem = {},
+                        onItemClick = onItemClick,
+                    )
+                },
+                itemShimmer = { VideoItemLoadingShimmer() },
+                errorItem = {
+                    isNoData = true
+                    //                    LoadMoreItemError { pagingData.retry() }
+                },
+                fullPageError = { error ->
+                    isNoData = true
+                    //                    error.HandlePagingScreenError(pagingData)
+                },
+            )
+        }
     }
 }

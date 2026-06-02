@@ -24,7 +24,6 @@ import ir.vidzy.tv.coreUi.component.FilmDetail
 import ir.vidzy.tv.coreUi.component.HeaderBanner
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.VideoDetailItemList
-import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
@@ -44,9 +43,7 @@ fun SerialSeasonDetailScreen(serialId: Long) {
     val navigation = LocalNavigation.current
     val toast = LocalToast.current
 
-    LaunchedEffect(Unit) {
-        viewModel.setSerialIdAndLoadSeasons(serialId)
-    }
+    LaunchedEffect(Unit) { viewModel.setSerialIdAndLoadSeasons(serialId) }
 
     SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
         when (event) {
@@ -63,13 +60,9 @@ fun SerialSeasonDetailScreen(serialId: Long) {
     SerialSeasonDetailScreenComponent(
         state = state,
         onBackPress = { navigation.popBackStack() },
-        onItemClick = { id ->
-            navigation.navigate(
-                Screen.SerialEpisodeDetail.withArg(id)
-            )
-        },
+        onItemClick = { id -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id)) },
         onDismiss = viewModel::onLaunch,
-        onRetry = viewModel::onLaunch
+        onRetry = viewModel::onLaunch,
     )
 }
 
@@ -79,35 +72,30 @@ fun SerialSeasonDetailScreenComponent(
     onBackPress: () -> Unit,
     onItemClick: (Long) -> Unit,
     onDismiss: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
 ) {
 
     MainBackground {
-
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             HeaderBanner(
                 banner = state.serial?.image,
                 isBackPressVisible = true,
                 onBackPress = onBackPress,
                 onWhiteButtonClicked = {},
-                onPurpleButtonClicked = {}
+                onPurpleButtonClicked = {},
             )
 
-            if (!state.isNoData)
-                state.detail?.let {
-                    SerialDetailAndSeasonList(
-                        detail = it,
-                        seasons = state.seasons,
-                        onItemClick = onItemClick
-                    )
-                }
-
-            state.isNoData.EmptyState()
+            state.detail?.let {
+                SerialDetailAndSeasonList(
+                    isNoData = state.isNoData,
+                    detail = it,
+                    seasons = state.seasons,
+                    onItemClick = onItemClick,
+                )
+            }
         }
 
         state.seasonsState.isLoading.Loading()
@@ -115,64 +103,55 @@ fun SerialSeasonDetailScreenComponent(
         state.isInternetError.NoInternetDialog(
             onDismiss = onDismiss,
             onDenied = onDismiss,
-            onConfirm = onRetry
+            onConfirm = onRetry,
         )
 
-        state.isServerError.ServerErrorDialog(
-            onRetry = onRetry,
-            onDismiss = onDismiss
-        )
+        state.isServerError.ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
     }
-
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SerialDetailAndSeasonList(
+    isNoData: Boolean,
     detail: FilmDetailModel,
     seasons: List<VideoItemModel>,
-    onItemClick: (Long) -> Unit
+    onItemClick: (Long) -> Unit,
 ) {
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(vertical = 14.dp)
-            .verticalScroll(rememberScrollState()),
+        modifier =
+            Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
         horizontalAlignment = AbsoluteAlignment.Right,
-        verticalArrangement = Arrangement.Top
+        verticalArrangement = Arrangement.Top,
     ) {
-
         FilmDetail(
             detail = detail,
             modifier = Modifier.padding(start = 50.dp, end = 54.dp),
             isDownloadButtonVisible = false,
             isFavoriteButtonVisible = false,
             onDownloadClick = {},
-            onFavoriteClick = {}
+            onFavoriteClick = {},
         )
 
-        if (!seasons.isEmpty()) Text(
-            text = stringResource(R.string.serial_detail_other_Season_text),
-            style = AppTextStyles.textWhiteBold,
-            modifier = Modifier.padding(top = 18.dp, start = 50.dp)
-        )
+        if (!isNoData) {
+            Text(
+                text = stringResource(R.string.serial_detail_other_Season_text),
+                style = AppTextStyles.textWhiteBold,
+                modifier = Modifier.padding(top = 18.dp, start = 50.dp),
+            )
 
-        LazyRow(
-            Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp, top = 4.dp)
-        ) {
-            items(seasons.size) {
-                VideoDetailItemList(
-                    data = seasons[it],
-                    index = it,
-                    dataSize = seasons.size,
-                    onFocusedItem = {},
-                    onItemClick = onItemClick
-                )
+            LazyRow(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 4.dp)) {
+                items(seasons.size) {
+                    VideoDetailItemList(
+                        data = seasons[it],
+                        index = it,
+                        dataSize = seasons.size,
+                        onFocusedItem = {},
+                        onItemClick = onItemClick,
+                    )
+                }
             }
         }
     }
 }
-

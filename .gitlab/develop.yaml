@@ -37,7 +37,6 @@ cache:
       - stuck_or_timeout_failure
       - script_failure
 
-
 # ── Build jobs ────────────────────────────────────────────────────────────────
 
 # Direct is the default integration flavor; it runs automatically on every push.

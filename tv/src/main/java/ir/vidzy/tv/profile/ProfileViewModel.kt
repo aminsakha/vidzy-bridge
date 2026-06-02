@@ -290,6 +290,7 @@ constructor(
 
     /** get subscription time ends onCreate */
     fun updateActiveSubscriptionStatus() {
+        if (currentState.profileDetail?.isAuthorized == true) return
         viewModelScope.launch {
             getLastActiveSubscriptionOfUserRemainedTime()
             getSubscriptionTimeEnds()

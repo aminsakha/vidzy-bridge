@@ -89,12 +89,6 @@ android {
                 "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\"",
             )
         }
-        create("tv") {
-            dimension = "version"
-            applicationIdSuffix = ".tv"
-            versionNameSuffix = ".tv"
-            buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app.tv\"")
-        }
     }
 
     buildFeatures {

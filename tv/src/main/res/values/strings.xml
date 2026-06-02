@@ -119,6 +119,7 @@
     <string name="subscription_not_active_text">اشتراکت هنوز فعال نشده. لطفا چند دقیقه دیگه امتحان کن.</string>
     <string name="subscription_payment_success_button_text">پرداخت کردم</string>
     <string name="subscription_payment_later_button_text">بعدا پرداخت میکنم</string>
+    <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
 
     <!--login-->
     <string name="login_import_phone_number_title_text">شماره همراهت رو وارد کن</string>
