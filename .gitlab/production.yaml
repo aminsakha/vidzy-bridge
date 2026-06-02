@@ -8,8 +8,6 @@ stages:
   - upload_myket
   - build_bazaar
   - upload_bazaar
-  - build_tv
-  - upload_tv
 
 .prod_build_base:
   tags:
@@ -19,26 +17,6 @@ stages:
   artifacts:
     paths:
       - app/build/outputs/bundle/
-      - build.env
-    reports:
-      dotenv: build.env
-    expire_in: 48 hours
-  retry:
-    max: 1
-    when:
-      - runner_system_failure
-      - stuck_or_timeout_failure
-      - script_failure
-
-.prod_build_tv_base:
-  tags:
-    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
-  before_script:
-    - rm -rf tv/build/outputs/
-  artifacts:
-    paths:
-      - tv/build/outputs/apk/
-      - tv/build/outputs/bundle/
       - build.env
     reports:
       dotenv: build.env
@@ -137,24 +115,3 @@ uploadBazaarProd:
       artifacts: true
   script:
     - !reference [ .upload_release, script ]
-
-# ── 4. Tv ──
-buildTvProd:
-  extends: .prod_build_tv_base
-  stage: build_tv
-  variables:
-    BUILD_TYPE: "apk"
-    BUILD_FLAVOR: "tv"
-  script:
-    - !reference [ .set_java_home, script ]
-    - !reference [ .set_keystore, script ]
-    - !reference [ .build_tv_release, script ]
-
-uploadTvProd:
-  extends: .prod_upload_base
-  stage: upload_tv
-  needs:
-    - job: buildTvProd
-      artifacts: true
-  script:
-    - !reference [ .upload_tv_release, script ]

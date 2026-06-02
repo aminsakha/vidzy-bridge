@@ -37,25 +37,6 @@ cache:
       - stuck_or_timeout_failure
       - script_failure
 
-.build_tv_base:
-  stage: build
-  tags:
-    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
-  artifacts:
-    paths:
-      - tv/build/outputs/apk/
-      - build.env
-    reports:
-      dotenv: build.env
-    expire_in: 4 hours
-  retry:
-    max: 1
-    when:
-      - runner_system_failure
-      - stuck_or_timeout_failure
-      - script_failure
-
-
 # ── Build jobs ────────────────────────────────────────────────────────────────
 
 # Direct is the default integration flavor; it runs automatically on every push.
@@ -66,15 +47,6 @@ buildDirect:
   script:
     - !reference [.set_java_home, script]
     - !reference [.build_debug, script]
-
-# Tv is the default integration flavor; it runs automatically on every push.
-buildTv:
-  extends: .build_tv_base
-  variables:
-    BUILD_FLAVOR: "tv"
-  script:
-    - !reference [ .set_java_home, script ]
-    - !reference [ .build_tv_debug, script ]
 
 # Bazaar and Myket are offline builds — all deps are in the Docker image.
 # GRADLE_OFFLINE passes --offline to gradlew; cache is skipped entirely.
@@ -133,14 +105,6 @@ uploadDirect:
       artifacts: true
   script:
     - !reference [.upload_apk, script]
-
-uploadTv:
-  extends: .upload_base
-  needs:
-    - job: buildTv
-      artifacts: true
-  script:
-    - !reference [ .upload_tv_apk, script ]
 
 uploadBazaar:
   extends: .upload_base

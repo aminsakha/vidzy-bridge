@@ -23,24 +23,6 @@ stages:
       - stuck_or_timeout_failure
       - script_failure
 
-.rc_build_tv_base:
-  stage: build
-  tags:
-    - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
-  artifacts:
-    paths:
-      - tv/build/outputs/apk/
-      - build.env
-    reports:
-      dotenv: build.env
-    expire_in: 4 hours
-  retry:
-    max: 1
-    when:
-      - runner_system_failure
-      - stuck_or_timeout_failure
-      - script_failure
-
 .rc_upload_base:
   stage: upload
   tags:
@@ -65,15 +47,6 @@ buildDirectRC:
     - !reference [ .set_java_home, script ]
     - !reference [ .set_keystore, script ]
     - !reference [ .build_release, script ]
-
-buildTvRC:
-  extends: .rc_build_tv_base
-  variables:
-    BUILD_FLAVOR: "tv"
-  script:
-    - !reference [ .set_java_home, script ]
-    - !reference [ .set_keystore, script ]
-    - !reference [ .build_tv_release, script ]
 
 uploadDirectRC:
   extends: .rc_upload_base
@@ -105,14 +78,6 @@ uploadBazaarRC:
       artifacts: true
   script:
     - !reference [ .upload_release, script ]
-
-uploadTvRC:
-  extends: .rc_upload_base
-  needs:
-    - job: buildTvRC
-      artifacts: true
-  script:
-    - !reference [ .upload_tv_release, script ]
 
 buildMyketRC:
   extends: .manual_rc_build_base
