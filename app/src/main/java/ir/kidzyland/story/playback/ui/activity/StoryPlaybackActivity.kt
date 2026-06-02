@@ -38,12 +38,12 @@ import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.PlayStoryProgress
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityStoryPlaybackBinding
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.playback.ui.service.StoryPlaybackService
+import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.activity.BaseActivity
 import ir.kidzyland.story.view.activity.HomeActivity
@@ -59,13 +59,13 @@ import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.view.utils.extension.show
 import ir.kidzyland.story.view.utils.extension.visibleOrGone
 import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
+import java.io.File
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
-import java.io.File
-import kotlin.time.Duration.Companion.seconds
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {

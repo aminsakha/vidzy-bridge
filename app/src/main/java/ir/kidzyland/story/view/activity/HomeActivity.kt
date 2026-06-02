@@ -3,7 +3,9 @@ package ir.kidzyland.story.view.activity
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.*
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -15,20 +17,36 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzygame.slider.model.Slide
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.*
+import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.model.EmptyStateCauseUiModel
+import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
+import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.util.deeplink.handleDeepLink
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.*
+import ir.kidzyland.story.view.utils.extension.animateImageChange
+import ir.kidzyland.story.view.utils.extension.animateSun
+import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
+import ir.kidzyland.story.view.utils.extension.fadeIn
+import ir.kidzyland.story.view.utils.extension.getCatGridSize
+import ir.kidzyland.story.view.utils.extension.gone
+import ir.kidzyland.story.view.utils.extension.hide
+import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
+import ir.kidzyland.story.view.utils.extension.isVpnActive
+import ir.kidzyland.story.view.utils.extension.loadAvatarImage
+import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
+import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
+import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.unFade
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -148,27 +166,37 @@ class HomeActivity : BaseActivity() {
             binding.slider.setItemClickListener { _, _, index, _ -> handleSliderAction(index) }
 
             playMute.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PLAY_MUTE
+                )
                 viewModel.toggleMainIntro()
             }
 
             btnSearch.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.SEARCH)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.SEARCH
+                )
                 SearchActivity.showSearch(this@HomeActivity)
             }
 
             btnChallenge.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.CHALLENGE
+                )
                 ChallengeActivity.showChallenge(this@HomeActivity)
             }
 
             btnProfileParent.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE
+                )
                 onProfileClickHandler()
             }
 
             userAvatarParent.setStoryClickListener {
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.PROFILE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.PROFILE
+                )
                 onProfileClickHandler()
             }
 
@@ -365,7 +393,9 @@ class HomeActivity : BaseActivity() {
             setIcon(icon)
             setStoryClickListener {
                 viewModel.changeNighMode(nextMode)
-                viewModel.sendNavigationItemClickedEvent(navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE)
+                viewModel.sendNavigationItemClickedEvent(
+                    navItemName = AppAnalyticsEvents.NavigationItem.NIGHT_MODE
+                )
                 Toaster.message(
                     context = this@HomeActivity,
                     messageRes = messageRes,

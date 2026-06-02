@@ -52,7 +52,7 @@
         app:use_artwork="false"
         app:use_controller="true" />
 
-    <ir.kidzygame.slider.ui.Slider
+    <ir.kidzyland.story.slider.ui.Slider
         android:id="@+id/slider"
         android:layout_width="0dp"
         android:layout_height="0dp"

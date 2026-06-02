@@ -13,6 +13,7 @@ import ir.kidzyland.story.databinding.ActivityDeveloperSettingsBinding
 import ir.kidzyland.story.databinding.DialogDevImportTokensBinding
 import ir.kidzyland.story.view.activity.api_log.ApiLogActivity
 import ir.kidzyland.story.view.dialog.DialogManager
+import ir.kidzyland.story.view.utils.extension.setStoryClickListener
 import ir.kidzyland.story.viewmodel.DeveloperSettingsViewModel
 
 @AndroidEntryPoint
@@ -35,6 +36,7 @@ class DeveloperSettingsActivity : BaseActivity() {
         binding = ActivityDeveloperSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.lifecycleOwner = this
+        binding.btnBack.setStoryClickListener { onBackPressedDispatcher.onBackPressed() }
         initViews()
         observeViewModel()
     }
