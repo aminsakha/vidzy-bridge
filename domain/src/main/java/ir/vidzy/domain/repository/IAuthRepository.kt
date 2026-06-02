@@ -6,8 +6,6 @@ interface IAuthRepository {
 
     suspend fun getSavesMobileNumber(): String?
 
-    suspend fun getSavesUserName(): String?
-
     suspend fun revokeToken(): Result<Unit>
 
     suspend fun loginWithTestRefreshToken(refreshToken: String): Result<String>

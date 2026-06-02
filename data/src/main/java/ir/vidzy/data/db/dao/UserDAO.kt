@@ -19,4 +19,6 @@ interface UserDAO {
     @Query("DELETE FROM UserEntity")
     suspend fun removeTable()
 
+    @Query("SELECT phoneNumber FROM UserEntity LIMIT 1")
+    suspend fun getMobileNumber(): String?
 }

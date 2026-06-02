@@ -15,8 +15,6 @@ interface IGeneralRepository {
 
     suspend fun checkForPromotion(): Result<Banner>
 
-    fun seeThePromotion(id: String)
-
     fun setMusicState(isMute: Boolean)
 
     fun readMusicState(): Boolean
@@ -32,8 +30,6 @@ interface IGeneralRepository {
 
     suspend fun isUsingIranianIp(): Result<Boolean>
 
-    fun getSupportNumber(): String
-
     /** rate * */
     fun setRememberMeDate(newDate: Date)
 
@@ -45,6 +41,4 @@ interface IGeneralRepository {
     suspend fun getRemoteConfig(currentVersionCode: Int, flavor: String): Result<RemoteConfigInfo>
 
     fun resetCheckUpdateFlag()
-
-    fun setAppParameters(versionName: String, versionCode: Int)
 }

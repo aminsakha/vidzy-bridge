@@ -1,7 +1,5 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.kapt)
+    id("ir.vidzy.gradle.android.library")
     alias(libs.plugins.hilt.android)
 }
 
@@ -16,11 +14,8 @@ val TESTER_REFRESH_TOKEN: String by project
 
 android {
     namespace = "ir.vidzy.data"
-    compileSdk = buildVersions.getValue("compile_sdk")
 
     defaultConfig {
-        minSdk = buildVersions.getValue("min_sdk")
-        targetSdk = buildVersions.getValue("target_sdk")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER)

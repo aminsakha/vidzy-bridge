@@ -2,13 +2,19 @@ package ir.vidzy.data.datasource.local
 
 import ir.kidzy.logger.Logger
 import ir.vidzy.data.db.dao.BannerDAO
-import ir.vidzy.data.model.entity.*
+import ir.vidzy.data.model.entity.BannerCategory
+import ir.vidzy.data.model.entity.toChallengeBanner
+import ir.vidzy.data.model.entity.toFilmBanner
+import ir.vidzy.data.model.entity.toHomeBannerProduct
+import ir.vidzy.data.model.entity.toPromotionBanner
 import ir.vidzy.data.model.response.BannerItemDto
 import ir.vidzy.data.model.response.toEntity
 import ir.vidzy.data.preferences.VidzyPreferences
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.model.*
+import ir.vidzy.domain.model.Banner
+import ir.vidzy.domain.model.ChallengeBanner
+import ir.vidzy.domain.model.HomeProduct
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,15 +32,7 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
 
     fun userNotLoggedIn(): Boolean = vidzyPreferences.userNotLoggedIn()
 
-    fun getSupportNumber(): String = vidzyPreferences.supportNumber ?: ""
-
-    fun getAllowedEpisodeNumber(): String = vidzyPreferences.allowedEpisodeNumber ?: ""
-
     fun getForceLogoutId(): Long = vidzyPreferences.forceLogoutId
-
-    fun seenPromotion(id: String) {
-        vidzyPreferences.lastSeenPromotion = id
-    }
 
     fun setMusicState(isMute: Boolean) {
         vidzyPreferences.backgroundMusicState = isMute
@@ -52,23 +50,8 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
         vidzyPreferences.dontShowDateRate = newDate.time
     }
 
-    fun setAppParameters(versionName: String, versionCode: Int) {
-        vidzyPreferences.versionName = versionName
-        vidzyPreferences.appVersion = versionCode
-    }
-
-    fun setAppInfo(
-        supportNumber: String,
-        allowedWatchTimeFilm: String,
-        allowedEpisodeNumber: String,
-    ) {
-        vidzyPreferences.supportNumber = supportNumber
+    fun setAllowedWatchTimeFilm(allowedWatchTimeFilm: String) {
         vidzyPreferences.allowedWatchTimeFilm = allowedWatchTimeFilm
-        vidzyPreferences.allowedEpisodeNumber = allowedEpisodeNumber
-    }
-
-    fun setMinWatchTimeForBackend(time: Long) {
-        vidzyPreferences.howMuchMinutesShouldFilmWatchTimeToBeSentToBackend = time
     }
 
     fun setForceLogoutId(id: Long) {
@@ -122,10 +105,6 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
 
     suspend fun getHomeBanners(): List<HomeProduct> {
         return bannerDAO.getByType(BannerCategory.HOMEPAGE).mapNotNull { it.toHomeBannerProduct() }
-    }
-
-    fun setDefaultVideoQuality(quality: String) {
-        vidzyPreferences.defaultVideoQuality = quality
     }
 
     fun isUserLoggedIn() = vidzyPreferences.isUserLoggedIn()
