@@ -78,6 +78,8 @@ interface VideoApiService {
     suspend fun registerHlsVideoV5(
         @Query("entityId") entityId: Long,
         @Query("marketType") marketType: String,
+        // TODO: Remove videoQuality after backend publishes dynamic quality support
+        @Query("videoQuality") quality: String = "480",
         @Query("progressive") progressive: Boolean = false,
         @Query("security") security: Boolean = false,
     ): GenericResponse<StreamItemResponseDto>
