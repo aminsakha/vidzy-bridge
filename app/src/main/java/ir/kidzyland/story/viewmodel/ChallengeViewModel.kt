@@ -433,6 +433,12 @@ constructor(
                         result.data.hash?.let { hash ->
                             answers[getSingleChallengeId()!!] = mutableListOf(hash)
                             submitAnswer()
+                            sendChallengeStartEvent(
+                                questionType =
+                                    singleChallengeQuestions.value?.type?.questionOptionToString()
+                                        ?: "file",
+                                progressStep = 1,
+                            )
                         }
                     }
 

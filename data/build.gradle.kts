@@ -26,7 +26,6 @@ android {
         create("bazaar") { dimension = "version" }
         create("myket") { dimension = "version" }
         create("podbox") { dimension = "version" }
-        create("playstore") { dimension = "version" }
         create("direct") { dimension = "version" }
     }
 
