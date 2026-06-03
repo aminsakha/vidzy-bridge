@@ -1,7 +1,9 @@
 package ir.kidzyland.story.view.adapter
 
 import android.os.Build
-import android.text.*
+import android.text.Editable
+import android.text.InputFilter
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
@@ -10,9 +12,12 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.domain.models.challenge.ChallengeQuestionValidator
 import ir.kidzyland.story.R
-import ir.kidzyland.story.databinding.*
+import ir.kidzyland.story.databinding.RowAnswerImageChoiceBinding
+import ir.kidzyland.story.databinding.RowAnswerRadioBinding
+import ir.kidzyland.story.databinding.RowAnswerTextAreaBinding
 import ir.kidzyland.story.model.challenge.FormOptionUiModel
 import ir.kidzyland.story.model.challenge.QuestionOptionUiModel
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 import ir.kidzyland.story.view.utils.extension.loadImageWithRetry
 
 class ChallengeAnswersAdapter(

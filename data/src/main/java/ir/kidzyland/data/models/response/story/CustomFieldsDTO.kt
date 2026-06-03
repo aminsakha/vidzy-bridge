@@ -20,7 +20,6 @@ data class CustomFieldsDTO(
     @SerializedName("displayMode") val displayMode: CustomFieldItemDTO?,
     @SerializedName("audioTitle") val audioTitle: CustomFieldItemDTO?,
     @SerializedName("audioFile") val audioFile: CustomFieldItemDTO?,
-    @SerializedName("text") val text: CustomFieldItemDTO?,
     @SerializedName("aboutStory") val aboutStory: CustomFieldItemDTO?,
     @SerializedName("author") val author: CustomFieldItemDTO?,
     @SerializedName("translator") val translator: CustomFieldItemDTO?,

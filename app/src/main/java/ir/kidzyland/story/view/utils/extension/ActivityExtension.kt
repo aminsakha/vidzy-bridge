@@ -25,7 +25,6 @@ import java.util.Collections
  */
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
-const val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
 
@@ -109,16 +108,6 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
 fun Activity.openUrlInBrowser(url: String) {
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     startActivity(intent)
-}
-
-/**
- * Show / hide keyboard
- */
-
-fun Activity.showKeyboard(view: View) {
-    val inputMethodManager: InputMethodManager =
-        getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.showSoftInput(view, 0)
 }
 
 fun Activity.hideKeyboard(view: View) {

@@ -15,6 +15,27 @@ echo -e "${YELLOW}Running Spotless format on staged files...${NC}"
 ROOT_DIR=$(git rev-parse --show-toplevel)
 cd "$ROOT_DIR"
 
+# Auto-increment VERSION_DEBUG
+echo -e "${YELLOW}Auto-incrementing VERSION_DEBUG...${NC}"
+APP_VERSION_FILE="gradle/build-logic/convention/src/main/kotlin/ir/kidzyland/gradle/AppVersion.kt"
+if [ -f "$APP_VERSION_FILE" ]; then
+    CURRENT_DEBUG=$(grep 'const val VERSION_DEBUG' "$APP_VERSION_FILE" | grep -o '[0-9]\+$')
+    if [ -n "$CURRENT_DEBUG" ]; then
+        NEW_DEBUG=$((CURRENT_DEBUG + 1))
+
+        if sed --version >/dev/null 2>&1; then
+          # GNU sed (Linux / Git Bash / WSL)
+          sed -i "s/const val VERSION_DEBUG = $CURRENT_DEBUG/const val VERSION_DEBUG = $NEW_DEBUG/" "$APP_VERSION_FILE"
+        else
+          # BSD sed (macOS)
+          sed -i '' "s/const val VERSION_DEBUG = $CURRENT_DEBUG/const val VERSION_DEBUG = $NEW_DEBUG/" "$APP_VERSION_FILE"
+        fi
+
+        git add "$APP_VERSION_FILE"
+        echo -e "${GREEN}✓ VERSION_DEBUG incremented: $CURRENT_DEBUG → $NEW_DEBUG${NC}"
+    fi
+fi
+
 # Get list of staged files with extensions we care about
 STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(kt|kts|md|xml)$' || true)
 

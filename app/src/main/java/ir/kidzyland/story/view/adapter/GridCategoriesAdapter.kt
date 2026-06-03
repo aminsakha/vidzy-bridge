@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.RowCategoryBinding
 import ir.kidzyland.story.model.CategoryUiModel
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
 import ir.kidzyland.story.view.utils.extension.loadRoundedImage
 import ir.kidzyland.story.view.utils.extension.setStoryClickListener

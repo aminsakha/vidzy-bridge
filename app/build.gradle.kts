@@ -1,8 +1,8 @@
+import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
+    id("ir.kidzyland.gradle.android.application")
     alias(libs.plugins.kotlin.kapt)
-    alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.google.services)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.compose.compiler)
@@ -14,29 +14,16 @@ fun String.asStringLiteral(): String = "\"${trim('"')}\""
 
 android {
     namespace = "ir.kidzyland.story"
-    compileSdk = libs.versions.compileSdk.get().toInt()
 
     defaultConfig {
         applicationId = "ir.kidzyland.story"
-        minSdk = libs.versions.minSdk.get().toInt()
-        targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = rootProject.extra["version_code"] as Int
-        versionName = rootProject.extra["version_name"] as String
-
-        setProperty("archivesBaseName", versionName)
 
         buildConfigField("String", "ADTRACE_KEY", adtraceKey.asStringLiteral())
-
-        vectorDrawables { useSupportLibrary = true }
-
-        renderscriptTargetApi = libs.versions.targetSdk.get().toInt()
-        renderscriptSupportModeEnabled = true
-        multiDexEnabled = true
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file("/vidzy.keystore")
+            storeFile = file("/story.keystore")
             storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = System.getenv("KEY_NAME")
             keyPassword = System.getenv("KEY_PASSWORD")
@@ -46,22 +33,14 @@ android {
     }
 
     buildTypes {
-        getByName("debug") {
-            versionNameSuffix = ".${rootProject.extra["version_debug"] as Int}.debug"
-            applicationIdSuffix = ".debug"
+        debug {
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
-
-            isMinifyEnabled = false
-            isDebuggable = true
         }
-        getByName("release") {
-            isMinifyEnabled = true
-
+        release {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -78,10 +57,6 @@ android {
         create("podbox") {
             dimension = "version"
             versionNameSuffix = ".podbox"
-        }
-        create("playstore") {
-            dimension = "version"
-            versionNameSuffix = ".playstore"
         }
         create("direct") {
             dimension = "version"
@@ -110,8 +85,6 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":data"))
     implementation(project(":domain"))
-    implementation(project(":slider"))
-    implementation(project(":PagingRecyclerView"))
 
     implementation(libs.kotlin.stdlib)
     implementation(libs.core.ktx)
@@ -179,6 +152,8 @@ dependencies {
     implementation(libs.play.services.ads.identifier)
 
     implementation(libs.paging.runtime)
+    implementation(libs.skeleton)
+    implementation(libs.shimmer)
 
     // media3
     implementation(libs.bundles.media3)
@@ -195,10 +170,9 @@ dependencies {
 }
 
 android.applicationVariants.all {
+    // Custom APK naming
     outputs.all {
-        val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-        val versionName = versionName
-        val versionCode = versionCode
+        val outputImpl = this as BaseVariantOutputImpl
         outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
     }
 }

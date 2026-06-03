@@ -35,14 +35,14 @@ import ir.kidzyland.story.model.profile.toPresentation
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.util.recordAudio.AudioRecorderManager
-import java.io.File
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
 
 @HiltViewModel
 class ChallengeViewModel
@@ -104,6 +104,9 @@ constructor(
     private var answerFile: File? = null
     private var mediaPlayer: MediaPlayer? = null
     var isFirstPlay: Boolean = true
+        private set
+
+    var isDeepLinkNavigation: Boolean = false
         private set
 
     private var playTimerJob: Job? = null
@@ -210,6 +213,10 @@ constructor(
     fun setChallengeId(entityId: Long) {
         challengeId = entityId
         getChallengeDetail()
+    }
+
+    fun setDeepLinkNavigation(isDeepLinkNavigation: Boolean) {
+        this.isDeepLinkNavigation = isDeepLinkNavigation
     }
 
     fun setAnswerFile(audio: File) {
@@ -426,6 +433,12 @@ constructor(
                         result.data.hash?.let { hash ->
                             answers[getSingleChallengeId()!!] = mutableListOf(hash)
                             submitAnswer()
+                            sendChallengeStartEvent(
+                                questionType =
+                                    singleChallengeQuestions.value?.type?.questionOptionToString()
+                                        ?: "file",
+                                progressStep = 1,
+                            )
                         }
                     }
 

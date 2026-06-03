@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ir.kidzyland.story.databinding.RowUpdateFeatureBinding
+import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 
 class UpdateFeaturesAdapter(features: MutableList<String>) :
     BaseRecyclerAdapter<String, UpdateFeaturesAdapter.UpdateFeatureViewHolder>(features) {

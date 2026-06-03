@@ -24,6 +24,20 @@ fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapE
     else -> getGenericError(this)
 }
 
+fun <DTO : Any, ITEM, DOMAIN> NetworkResponse<Response<DTO>, ResponseError>.mapEntitiesAllowEmpty(
+    getList: (Response<DTO>) -> List<ITEM>?,
+    mapItem: (ITEM) -> DOMAIN,
+): Result<List<DOMAIN>> = when (this) {
+    is NetworkResponse.Success -> {
+        val items = getList(body).orEmpty()
+        Result.Success(items.map(mapItem))
+    }
+
+    is NetworkResponse.SuccessWithOutBody -> Result.Success(emptyList())
+
+    else -> getGenericError(this)
+}
+
 fun <DTO : Any, ITEM, DOMAIN : Any> NetworkResponse<Response<DTO>, ResponseError>.mapFirstOrError(
     getList: (Response<DTO>) -> List<ITEM>?,
     mapOne: (ITEM) -> DOMAIN?,
