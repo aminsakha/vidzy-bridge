@@ -8,9 +8,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.core.ui.util.NotificationNavigator
 import ir.vidzy.app.notification.NotificationManager
 import ir.vidzy.app.notification.NotificationManager.Companion
+import ir.vidzy.downloader.util.NotificationNavigator
 import javax.inject.Singleton
 
 @Module

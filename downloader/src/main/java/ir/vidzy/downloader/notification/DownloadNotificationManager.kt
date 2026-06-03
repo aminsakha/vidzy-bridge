@@ -10,7 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import ir.kidzyland.core.ui.R
-import ir.kidzyland.core.ui.util.NotificationNavigator
+import ir.vidzy.downloader.util.NotificationNavigator
 import javax.inject.Inject
 
 class DownloadNotificationManager

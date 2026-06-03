@@ -4,7 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.kidzyland.core.ui.util.NotificationNavigator
+import ir.vidzy.downloader.util.NotificationNavigator
 import ir.vidzy.tv.coreUi.util.NotificationNavigatorImpl
 
 @Module

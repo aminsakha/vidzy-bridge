@@ -1,12 +1,12 @@
 package ir.vidzy.downloader.domain.usecase
 
-import ir.vidzy.domain.usecase.download.IResumeDownloadUseCase
-import ir.vidzy.downloader.domain.IDownloaderRepository
+import ir.vidzy.downloader.DownloadController
 import javax.inject.Inject
 
-class ResumeDownloadUseCase @Inject constructor(private val repository: IDownloaderRepository) :
-    IResumeDownloadUseCase {
-    override fun invoke(entityId: Long) {
-        repository.resumeDownload(entityId)
+class ResumeDownloadUseCase
+@Inject
+constructor(private val downloadController: DownloadController) {
+    operator fun invoke(entityId: Long) {
+        downloadController.resumeDownload(entityId)
     }
 }

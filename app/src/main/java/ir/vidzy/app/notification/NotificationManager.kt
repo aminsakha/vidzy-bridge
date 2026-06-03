@@ -20,7 +20,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.theme.LightVidzyColors
-import ir.kidzyland.core.ui.util.NotificationNavigator
+import ir.vidzy.downloader.util.NotificationNavigator
 import javax.inject.Inject
 import kotlin.random.Random
 

@@ -1,13 +1,11 @@
 package ir.vidzy.downloader.domain.usecase
 
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.download.ILoadDownloadsUseCase
-import ir.vidzy.downloader.domain.IDownloaderRepository
+import androidx.media3.exoplayer.offline.Download
+import ir.vidzy.downloader.DownloadController
 import javax.inject.Inject
 
-class LoadDownloadsUseCase @Inject constructor(private val repository: IDownloaderRepository) :
-    ILoadDownloadsUseCase {
-    override suspend fun invoke(): List<Video> {
-        return repository.loadDownloads()
+class LoadDownloadsUseCase @Inject constructor(private val downloadController: DownloadController) {
+    suspend operator fun invoke(): List<Download> {
+        return downloadController.loadDownloads()
     }
 }

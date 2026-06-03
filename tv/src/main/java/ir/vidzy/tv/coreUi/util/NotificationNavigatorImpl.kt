@@ -2,7 +2,7 @@ package ir.vidzy.tv.coreUi.util
 
 import android.content.Context
 import android.content.Intent
-import ir.kidzyland.core.ui.util.NotificationNavigator
+import ir.vidzy.downloader.util.NotificationNavigator
 import ir.vidzy.tv.MainActivity
 import javax.inject.Inject
 

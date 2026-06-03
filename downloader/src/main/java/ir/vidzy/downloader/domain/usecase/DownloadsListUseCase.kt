@@ -1,14 +1,12 @@
 package ir.vidzy.downloader.domain.usecase
 
-import ir.vidzy.domain.model.Video
-import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
-import ir.vidzy.downloader.domain.IDownloaderRepository
+import androidx.media3.exoplayer.offline.Download
+import ir.vidzy.downloader.DownloadController
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
-class DownloadsListUseCase @Inject constructor(private val repository: IDownloaderRepository) :
-    IDownloadsListUseCase {
-    override fun invoke(): Flow<List<Video>> {
-        return repository.downloads
+class DownloadsListUseCase @Inject constructor(private val downloadController: DownloadController) {
+    operator fun invoke(): Flow<List<Download>> {
+        return downloadController.downloads
     }
 }
