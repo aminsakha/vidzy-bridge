@@ -45,7 +45,6 @@ stages:
 buildDirectProd:
   extends: .prod_build_base
   stage: build_direct
-  when: manual
   variables:
     BUILD_TYPE: "bundle"
     BUILD_FLAVOR: "direct"
@@ -57,7 +56,6 @@ buildDirectProd:
 uploadDirectProd:
   extends: .prod_upload_base
   stage: upload_direct
-  when: manual
   needs:
     - job: buildDirectProd
       artifacts: true
@@ -68,7 +66,6 @@ uploadDirectProd:
 buildMyketProd:
   extends: .prod_build_base
   stage: build_myket
-  when: manual
   needs:
     - job: uploadDirectProd
       artifacts: true
@@ -83,7 +80,6 @@ buildMyketProd:
 uploadMyketProd:
   extends: .prod_upload_base
   stage: upload_myket
-  when: manual
   needs:
     - job: buildMyketProd
       artifacts: true
@@ -94,7 +90,6 @@ uploadMyketProd:
 buildBazaarProd:
   extends: .prod_build_base
   stage: build_bazaar
-  when: manual
   needs:
     - job: uploadMyketProd
       artifacts: true
@@ -109,7 +104,6 @@ buildBazaarProd:
 uploadBazaarProd:
   extends: .prod_upload_base
   stage: upload_bazaar
-  when: manual
   needs:
     - job: buildBazaarProd
       artifacts: true
