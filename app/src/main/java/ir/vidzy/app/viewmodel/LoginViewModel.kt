@@ -26,11 +26,11 @@ import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
-import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
 import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
 import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -46,7 +46,7 @@ constructor(
     private val getAboutUsUseCase: GetAboutUsUseCase,
     private val getPrivacyUseCase: GetPrivacyUseCase,
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-    private val downloadsListUseCase: IDownloadsListUseCase,
+    private val downloadsListUseCase: DownloadsListUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 

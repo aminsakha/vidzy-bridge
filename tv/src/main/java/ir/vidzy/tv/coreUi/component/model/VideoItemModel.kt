@@ -1,10 +1,13 @@
 package ir.vidzy.tv.coreUi.component.model
 
+import androidx.media3.exoplayer.offline.Download
 import ir.vidzy.domain.model.Character
 import ir.vidzy.domain.model.HomeProduct
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Video
+import ir.vidzy.downloader.DownloadMetadata
+import ir.vidzy.downloader.getEntityId
 import ir.vidzy.tv.coreUi.model.VideoModel
 
 data class VideoItemModel(
@@ -61,3 +64,14 @@ internal fun Season.toVideoItemModel(): VideoItemModel =
         videoHash = null,
         type = type,
     )
+
+internal fun Download.toVideoItemModel(): VideoItemModel {
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
+    return VideoItemModel(
+        videoId = metadata?.entityId ?: getEntityId(),
+        image = metadata?.thumbnail,
+        title = metadata?.title ?: "",
+        videoHash = metadata?.videoHash ?: "",
+        type = ProductType.Film,
+    )
+}

@@ -8,15 +8,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
+import ir.vidzy.app.model.DownloadStateUiModel
 import ir.vidzy.app.model.VideoUiModel
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.domain.model.DownloadState
-import ir.vidzy.domain.usecase.download.IDownloadUpdatesUseCase
-import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
-import ir.vidzy.domain.usecase.download.IPauseDownloadUseCase
-import ir.vidzy.domain.usecase.download.IRefreshDownloadsUseCase
-import ir.vidzy.domain.usecase.download.IRemoveDownloadUseCase
-import ir.vidzy.domain.usecase.download.IResumeDownloadUseCase
+import ir.vidzy.app.model.toDownloadUiModel
+import ir.vidzy.app.model.toVideoUiModel
+import ir.vidzy.downloader.domain.usecase.DownloadUpdatesUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.RefreshDownloadsUseCase
+import ir.vidzy.downloader.domain.usecase.RemoveDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -24,12 +25,12 @@ import kotlinx.coroutines.launch
 class DownloadVideoViewModel
 @Inject
 constructor(
-    private val refreshDownloadsUseCase: IRefreshDownloadsUseCase,
-    private val removeDownloadUseCase: IRemoveDownloadUseCase,
-    private val pauseDownloadUseCase: IPauseDownloadUseCase,
-    private val resumeDownloadUseCase: IResumeDownloadUseCase,
-    private val downloadsListUseCase: IDownloadsListUseCase,
-    private val downloadUpdatesUseCase: IDownloadUpdatesUseCase,
+    private val refreshDownloadsUseCase: RefreshDownloadsUseCase,
+    private val removeDownloadUseCase: RemoveDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val downloadUpdatesUseCase: DownloadUpdatesUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -72,16 +73,18 @@ constructor(
     private fun observeDownloads() {
         viewModelScope.launch {
             downloadsListUseCase().collect { downloads ->
-                videos.value = downloads.map { item -> item.toPresentation() }.toMutableList()
+                videos.value = downloads.map { item -> item.toVideoUiModel() }.toMutableList()
                 downloads
-                    .firstOrNull { it.download?.downloadState == DownloadState.IS_DOWNLOADING }
-                    ?.let { downloadingVideo.value = it.toPresentation() }
+                    .firstOrNull {
+                        it.toDownloadUiModel().downloadState == DownloadStateUiModel.IS_DOWNLOADING
+                    }
+                    ?.let { downloadingVideo.value = it.toVideoUiModel() }
             }
         }
 
         viewModelScope.launch {
             downloadUpdatesUseCase().collect { download ->
-                downloadingVideo.value = download.toPresentation()
+                downloadingVideo.value = download.toVideoUiModel()
             }
         }
     }

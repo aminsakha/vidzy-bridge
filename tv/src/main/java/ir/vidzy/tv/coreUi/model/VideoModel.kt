@@ -1,7 +1,6 @@
 package ir.vidzy.tv.coreUi.model
 
 import android.os.Parcelable
-import ir.vidzy.domain.model.DownloadState
 import ir.vidzy.domain.model.ProductType
 import kotlinx.parcelize.Parcelize
 
@@ -19,7 +18,6 @@ data class VideoModel(
     val duration: Int?,
     var offlineUrl: String?,
     val description: String?,
-    val download: DownloadUiModel?,
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
@@ -38,19 +36,3 @@ data class VideoModel(
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)
-
-internal fun DownloadState.toPresentation(): DownloadStateUiModel =
-    when (this) {
-        DownloadState.DOWNLOAD_COMPLETED -> DownloadStateUiModel.DOWNLOAD_COMPLETED
-        DownloadState.IS_DOWNLOADING -> DownloadStateUiModel.IS_DOWNLOADING
-        DownloadState.IS_PAUSED -> DownloadStateUiModel.IS_PAUSED
-        DownloadState.HAS_ERROR -> DownloadStateUiModel.HAS_ERROR
-    }
-
-internal fun DownloadStateUiModel.toDomain(): DownloadState =
-    when (this) {
-        DownloadStateUiModel.DOWNLOAD_COMPLETED -> DownloadState.DOWNLOAD_COMPLETED
-        DownloadStateUiModel.IS_DOWNLOADING -> DownloadState.IS_DOWNLOADING
-        DownloadStateUiModel.IS_PAUSED -> DownloadState.IS_PAUSED
-        DownloadStateUiModel.HAS_ERROR -> DownloadState.HAS_ERROR
-    }

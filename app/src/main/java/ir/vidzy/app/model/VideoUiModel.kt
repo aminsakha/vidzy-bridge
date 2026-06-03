@@ -1,9 +1,12 @@
 package ir.vidzy.app.model
 
 import android.os.Parcelable
+import androidx.media3.exoplayer.offline.Download
 import ir.vidzy.app.util.extension.keepSubstringAfterDelimiter
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
+import ir.vidzy.downloader.DownloadMetadata
+import ir.vidzy.downloader.getEntityId
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -50,7 +53,7 @@ fun Video.toPresentation(): VideoUiModel {
         ageRange = ageRange,
         duration = duration,
         description = description,
-        download = download?.toDownloadUiModel(),
+        download = null,
     )
 }
 
@@ -66,7 +69,6 @@ fun VideoUiModel.toDomain(): Video =
         ageRange = ageRange,
         duration = duration,
         description = description,
-        download = download?.toDownload(),
     )
 
 fun HomeUiModel.toVideoModel(): VideoUiModel {
@@ -82,5 +84,22 @@ fun HomeUiModel.toVideoModel(): VideoUiModel {
         null,
         description = null,
         download = null,
+    )
+}
+
+internal fun Download.toVideoUiModel(): VideoUiModel {
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
+    return VideoUiModel(
+        entityId = metadata?.entityId ?: getEntityId(),
+        image = metadata?.thumbnail,
+        title = metadata?.title ?: "",
+        videoHash = metadata?.videoHash ?: "",
+        type = ProductType.Film,
+        postId = 0,
+        isFaved = false,
+        ageRange = 0,
+        duration = 0,
+        description = null,
+        download = this.toDownloadUiModel(),
     )
 }

@@ -8,15 +8,15 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
-import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
-import ir.vidzy.domain.usecase.download.IPauseDownloadUseCase
-import ir.vidzy.domain.usecase.download.IResumeDownloadUseCase
-import ir.vidzy.domain.usecase.download.IStartDownloadUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
 import ir.vidzy.domain.usecase.serial.GetEpisodesOfSeasonUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
@@ -27,6 +27,7 @@ import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
 import ir.vidzy.tv.coreUi.model.FilmDetailModel
 import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.model.toDomain
+import ir.vidzy.tv.coreUi.model.toDownloadUiModel
 import ir.vidzy.tv.coreUi.model.toFilmDetailModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -49,10 +50,10 @@ constructor(
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val downloadsListUseCase: IDownloadsListUseCase,
-    private val startDownloadUseCase: IStartDownloadUseCase,
-    private val resumeDownloadUseCase: IResumeDownloadUseCase,
-    private val pauseDownloadUseCase: IPauseDownloadUseCase,
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val startDownloadUseCase: StartDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
 ) : BaseViewModel<SerialEpisodeDetailViewModel.State, SerialEpisodeDetailViewModel.Event>(State()) {
 
     data class State(
@@ -385,12 +386,12 @@ constructor(
         viewModelScope.launch {
             downloadsListUseCase().collect { downloads ->
                 val entityId = currentState.video?.entityId ?: return@collect
-                val download = downloads.firstOrNull { it.entityId == entityId }
+                val download = downloads.firstOrNull { it.toVideoItemModel().videoId == entityId }
                 setState {
                     copy(
                         videoDownloadState =
                             download?.let {
-                                toVideoDownloadState(it.download?.downloadState?.toPresentation())
+                                toVideoDownloadState(it.toDownloadUiModel().downloadState)
                             } ?: VideoDownloadState.NotExist
                     )
                 }

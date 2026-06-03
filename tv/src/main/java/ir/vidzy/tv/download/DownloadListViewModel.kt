@@ -2,30 +2,30 @@ package ir.vidzy.tv.download
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.usecase.download.IDownloadUpdatesUseCase
-import ir.vidzy.domain.usecase.download.IDownloadsListUseCase
-import ir.vidzy.domain.usecase.download.IPauseDownloadUseCase
-import ir.vidzy.domain.usecase.download.IRemoveDownloadUseCase
-import ir.vidzy.domain.usecase.download.IResumeDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadUpdatesUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.RemoveDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 import ir.vidzy.tv.download.component.model.toDownloadVideoItemModel
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class DownloadListViewModel
 @Inject
 constructor(
-    private val downloadsListUseCase: IDownloadsListUseCase,
-    private val removeDownloadUseCase: IRemoveDownloadUseCase,
-    private val pauseDownloadUseCase: IPauseDownloadUseCase,
-    private val resumeDownloadUseCase: IResumeDownloadUseCase,
-    private val downloadUpdatesUseCase: IDownloadUpdatesUseCase,
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val removeDownloadUseCase: RemoveDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val downloadUpdatesUseCase: DownloadUpdatesUseCase,
 ) : BaseViewModel<DownloadListViewModel.State, DownloadListViewModel.Event>(State()) {
 
     data class State(
@@ -35,6 +35,7 @@ constructor(
 
     sealed interface Event {
         data class Toast(val message: KidzyToastModel) : Event
+
         data class NavigateOfflineVideoScreen(val id: Long, val video: DownloadVideoItemModel) :
             Event
     }
@@ -54,9 +55,8 @@ constructor(
                 setState {
                     copy(
                         loading = false,
-                        downloadList = downloads
-                            .map { it.toDownloadVideoItemModel() }
-                            .toImmutableList()
+                        downloadList =
+                            downloads.map { it.toDownloadVideoItemModel() }.toImmutableList(),
                     )
                 }
             }
@@ -66,25 +66,21 @@ constructor(
             downloadUpdatesUseCase().collect { download ->
                 val updatedItem = download.toDownloadVideoItemModel()
                 val updatedList =
-                    uiState.value.downloadList.map { item ->
-
-                        if (item.videoId == updatedItem.videoId) {
-                            item.copy(
-                                percentDownloaded = updatedItem.percentDownloaded,
-                                downloadState = updatedItem.downloadState,
-                                downloadedBytes = updatedItem.downloadedBytes,
-                                size = updatedItem.size
-                            )
-                        } else {
-                            item
+                    uiState.value.downloadList
+                        .map { item ->
+                            if (item.videoId == updatedItem.videoId) {
+                                item.copy(
+                                    percentDownloaded = updatedItem.percentDownloaded,
+                                    downloadState = updatedItem.downloadState,
+                                    downloadedBytes = updatedItem.downloadedBytes,
+                                    size = updatedItem.size,
+                                )
+                            } else {
+                                item
+                            }
                         }
-
-                    }.toImmutableList()
-                setState {
-                    copy(
-                        downloadList = updatedList
-                    )
-                }
+                        .toImmutableList()
+                setState { copy(downloadList = updatedList) }
             }
         }
     }

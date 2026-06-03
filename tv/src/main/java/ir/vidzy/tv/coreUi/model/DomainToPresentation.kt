@@ -45,7 +45,6 @@ fun HomeModel.toVideoModel(): VideoModel {
         null,
         offlineUrl = null,
         description = null,
-        download = null,
     )
 }
 
@@ -76,7 +75,6 @@ fun Video.toPresentation(): VideoModel {
         duration = duration,
         offlineUrl = "downloadLink",
         description = description,
-        download = download?.toDownloadUiModel(),
     )
 }
 

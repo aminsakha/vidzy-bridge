@@ -1,8 +1,12 @@
 package ir.vidzy.tv.download.component.model
 
-import ir.vidzy.domain.model.DownloadState
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.offline.Download
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.domain.model.Video
+import ir.vidzy.downloader.DownloadMetadata
+import ir.vidzy.downloader.getEntityId
 import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
 
 data class DownloadVideoItemModel(
@@ -19,33 +23,47 @@ data class DownloadVideoItemModel(
     var percentDownloaded: Float? = 0f,
 )
 
-fun Video.toDownloadVideoItemModel(): DownloadVideoItemModel =
-    DownloadVideoItemModel(
-        videoId = entityId,
-        image = thumbnail,
-        title = name,
-        videoHash = videoHash,
-        type = type,
-        downloadLink = download?.downloadLink,
-        downloadState = download?.downloadState?.toPresentation(),
-        downloadedBytes = download?.downloadedBytes,
-        size = download?.size,
-        downloadId = download?.downloadId,
-        percentDownloaded = download?.percentDownloaded,
+@OptIn(UnstableApi::class)
+fun Download.toDownloadVideoItemModel(): DownloadVideoItemModel {
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
+    val state =
+        when (this.state) {
+            Download.STATE_DOWNLOADING,
+            Download.STATE_QUEUED,
+            Download.STATE_RESTARTING -> {
+                DownloadStateUiModel.IS_DOWNLOADING
+            }
+
+            Download.STATE_COMPLETED -> {
+                DownloadStateUiModel.DOWNLOAD_COMPLETED
+            }
+
+            Download.STATE_STOPPED -> {
+                DownloadStateUiModel.IS_PAUSED
+            }
+
+            Download.STATE_FAILED -> {
+                DownloadStateUiModel.HAS_ERROR
+            }
+
+            else -> {
+                DownloadStateUiModel.IS_PAUSED
+            }
+        }
+
+    val totalSize = if (this.contentLength == C.LENGTH_UNSET.toLong()) 0L else this.contentLength
+
+    return DownloadVideoItemModel(
+        videoId = metadata?.entityId ?: getEntityId(),
+        image = metadata?.thumbnail,
+        title = metadata?.title ?: "",
+        videoHash = metadata?.videoHash ?: "",
+        type = ProductType.Film,
+        downloadLink = request.uri.toString(),
+        downloadState = state,
+        downloadedBytes = bytesDownloaded,
+        size = totalSize,
+        downloadId = getEntityId().toInt(),
+        percentDownloaded = percentDownloaded,
     )
-
-internal fun DownloadState.toPresentation(): DownloadStateUiModel =
-    when (this) {
-        DownloadState.DOWNLOAD_COMPLETED -> DownloadStateUiModel.DOWNLOAD_COMPLETED
-        DownloadState.IS_DOWNLOADING -> DownloadStateUiModel.IS_DOWNLOADING
-        DownloadState.IS_PAUSED -> DownloadStateUiModel.IS_PAUSED
-        DownloadState.HAS_ERROR -> DownloadStateUiModel.HAS_ERROR
-    }
-
-internal fun DownloadStateUiModel.toDomain(): DownloadState =
-    when (this) {
-        DownloadStateUiModel.DOWNLOAD_COMPLETED -> DownloadState.DOWNLOAD_COMPLETED
-        DownloadStateUiModel.IS_DOWNLOADING -> DownloadState.IS_DOWNLOADING
-        DownloadStateUiModel.IS_PAUSED -> DownloadState.IS_PAUSED
-        DownloadStateUiModel.HAS_ERROR -> DownloadState.HAS_ERROR
-    }
+}
