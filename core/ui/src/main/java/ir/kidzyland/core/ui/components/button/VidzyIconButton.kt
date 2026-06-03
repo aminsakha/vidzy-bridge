@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.VidzyButtonDefaults.buttonColors
+import ir.kidzyland.core.ui.extensions.conditional
 
 @Composable
 fun VidzyIconButton(
@@ -32,18 +33,14 @@ fun VidzyIconButton(
         modifier =
             modifier
                 .size(buttonSpec.iconButtonSize)
-                .then(
-                    if (colors.hasShadow) {
-                        Modifier.shadow(
-                            elevation = 4.dp,
-                            shape = shape,
-                            ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
-                            spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
-                        )
-                    } else {
-                        Modifier
-                    }
-                )
+                .conditional(colors.hasShadow) {
+                    shadow(
+                        elevation = 4.dp,
+                        shape = shape,
+                        ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
+                        spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
+                    )
+                }
                 .clip(shape)
                 .background(colors.background, shape)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick),

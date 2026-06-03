@@ -14,12 +14,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -72,7 +72,7 @@ fun VidzySearchBar(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "جستجو کنید",
+    placeholder: String = "",
     size: VidzySearchBarSize = VidzySearchBarSize.Medium,
     state: VidzySearchBarState? = null,
     enabled: Boolean = true,
@@ -104,96 +104,97 @@ fun VidzySearchBar(
             VidzySearchBarState.Active -> colors.textVariant
         }
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(
+    Box(
+        modifier =
+            modifier
+                .width(size.width)
+                .height(size.height)
+                .shadow(
+                    elevation = 4.dp,
+                    shape = shape,
+                    ambientColor = Color.Black.copy(alpha = 0.2f),
+                    spotColor = Color.Black.copy(alpha = 0.2f),
+                )
+                .clip(shape)
+                .background(colors.onPrimary, shape),
+    ) {
+        SearchAccent(
             modifier =
-                modifier
-                    .width(size.width)
-                    .height(size.height)
-                    .shadow(
-                        elevation = 4.dp,
-                        shape = shape,
-                        ambientColor = Color.Black.copy(alpha = 0.2f),
-                        spotColor = Color.Black.copy(alpha = 0.2f),
-                    )
-                    .clip(shape)
-                    .background(colors.onPrimary, shape),
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(size.accentWidth)
+                    .fillMaxHeight(),
+            color = colors.secondaryContainer,
+        )
+
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(start = 16.dp, end = size.contentStartPadding),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            SearchAccent(
-                modifier = Modifier.width(size.accentWidth).fillMaxHeight(),
-                color = colors.secondaryContainer,
+            BasicTextField(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .onFocusChanged { isFocused = it.isFocused },
+                value = value,
+                onValueChange = onValueChange,
+                enabled = enabled,
+                singleLine = true,
+                textStyle =
+                    VidzyTheme.typography.labelSmall.copy(
+                        color = textColor,
+                        textAlign = TextAlign.End,
+                    ),
+                cursorBrush = SolidColor(textColor),
+                keyboardOptions = keyboardOptions,
+                keyboardActions = keyboardActions,
+                decorationBox = { innerTextField ->
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (value.isEmpty()) {
+                            Text(
+                                text = placeholder,
+                                style =
+                                    VidzyTheme.typography.labelSmall.copy(
+                                        color = textColor,
+                                    ),
+                                maxLines = 1,
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
             )
 
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(start = size.contentStartPadding, end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SearchActions(
-                    size = size,
-                    enabled = enabled,
-                    showMic = showMic,
-                    showClear = showClear,
-                    showSearch = showSearch,
-                    onMicClick = onMicClick,
-                    onClearClick = { onClearClick?.invoke() ?: onValueChange("") },
-                    onSearchClick = onSearchClick,
-                    iconColor = colors.surfaceCardContainer,
-                    micIcon = micIcon,
-                    clearIcon = clearIcon,
-                    searchIcon = searchIcon,
-                )
-
-                BasicTextField(
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .onFocusChanged { isFocused = it.isFocused },
-                    value = value,
-                    onValueChange = onValueChange,
-                    enabled = enabled,
-                    singleLine = true,
-                    textStyle =
-                        VidzyTheme.typography.labelSmall.copy(
-                            color = textColor,
-                            textAlign = TextAlign.End,
-                        ),
-                    cursorBrush = SolidColor(textColor),
-                    keyboardOptions = keyboardOptions,
-                    keyboardActions = keyboardActions,
-                    decorationBox = { innerTextField ->
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.CenterEnd,
-                        ) {
-                            if (value.isEmpty()) {
-                                Text(
-                                    text = placeholder,
-                                    style =
-                                        VidzyTheme.typography.labelSmall.copy(
-                                            color = textColor,
-                                            textAlign = TextAlign.End,
-                                        ),
-                                    maxLines = 1,
-                                )
-                            }
-                            innerTextField()
-                        }
-                    },
-                )
-            }
-
-            SearchDivider(
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .offset(x = size.accentWidth - 0.5.dp)
-                        .height(size.dividerHeight),
-                color = colors.borderDefault,
+            SearchActions(
+                size = size,
+                enabled = enabled,
+                showMic = showMic,
+                showClear = showClear,
+                showSearch = showSearch,
+                onMicClick = onMicClick,
+                onClearClick = { onClearClick?.invoke() ?: onValueChange("") },
+                onSearchClick = onSearchClick,
+                iconColor = colors.surfaceCardContainer,
+                micIcon = micIcon,
+                clearIcon = clearIcon,
+                searchIcon = searchIcon,
             )
         }
+
+        SearchDivider(
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .offset(x = size.accentWidth - 0.5.dp)
+                    .height(size.dividerHeight),
+            color = colors.borderDefault,
+        )
     }
 }
 
@@ -215,11 +216,14 @@ private fun SearchActions(
     CompositionLocalProvider(LocalContentColor provides iconColor) {
         Box(
             modifier = Modifier.width(size.actionAreaWidth),
-            contentAlignment = Alignment.CenterStart,
+            contentAlignment = Alignment.CenterEnd,
         ) {
             Row(
                 modifier = Modifier.width(105.dp),
-                horizontalArrangement = Arrangement.spacedBy(size.actionsGap, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(
+                    size.actionsGap,
+                    Alignment.CenterHorizontally
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showMic) {
@@ -295,7 +299,10 @@ private fun SearchAccent(
         drawRoundRect(
             color = color,
             size = size,
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f, size.height / 2f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(
+                size.height / 2f,
+                size.height / 2f
+            ),
         )
         drawRect(
             color = color,
@@ -331,21 +338,25 @@ private fun VidzySearchBarPreview() {
             VidzySearchBar(
                 value = "",
                 onValueChange = {},
+                placeholder = "جستجو کنید",
                 size = VidzySearchBarSize.Medium,
             )
             VidzySearchBar(
                 value = "متن جستجو شده",
                 onValueChange = {},
+                placeholder = "جستجو کنید",
                 size = VidzySearchBarSize.Medium,
             )
             VidzySearchBar(
                 value = "",
                 onValueChange = {},
+                placeholder = "جستجو کنید",
                 size = VidzySearchBarSize.Giant,
             )
             VidzySearchBar(
                 value = "متن جستجو شده",
                 onValueChange = {},
+                placeholder = "جستجو کنید",
                 size = VidzySearchBarSize.Giant,
             )
         }

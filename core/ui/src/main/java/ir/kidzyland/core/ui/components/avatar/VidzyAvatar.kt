@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -69,42 +68,42 @@ private val VidzyAvatarSize.containerSize: Dp
             VidzyAvatarSize.Tiny -> 24.dp
         }
 
-@Composable
-private fun AvatarPreviewRow(imageUrl: String? = null, @DrawableRes imageRes: Int? = null) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        VidzyAvatarSize.entries.forEach { avatarSize ->
-            VidzyAvatar(
-                size = avatarSize,
-                imageUrl = imageUrl,
-                imageRes = imageRes,
-                contentDescription = null,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AvatarPreviewContent(background: Color) {
-    Box(
-        modifier =
-            Modifier
-                .background(background)
-                .padding(20.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            AvatarPreviewRow()
-            AvatarPreviewRow(imageRes = R.drawable.ic_placeholder_avatar_core_version)
-        }
-    }
-}
-
 @Preview(name = "Vidzy Avatar - Light", showBackground = true, widthDp = 438, heightDp = 338)
 @Composable
 private fun VidzyAvatarLightPreview() {
     ProvideVidzyTheme {
-        AvatarPreviewContent(background = VidzyTheme.colors.surfaceBackground)
+        Box(
+            modifier =
+                Modifier
+                    .background(VidzyTheme.colors.surfaceBackground)
+                    .padding(20.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VidzyAvatarSize.entries.forEach { avatarSize ->
+                        VidzyAvatar(
+                            size = avatarSize,
+                            contentDescription = null,
+                        )
+                    }
+                }
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    VidzyAvatarSize.entries.forEach { avatarSize ->
+                        VidzyAvatar(
+                            size = avatarSize,
+                            imageRes = R.drawable.ic_placeholder_avatar_core_version,
+                            contentDescription = null,
+                        )
+                    }
+                }
+            }
+        }
     }
 }

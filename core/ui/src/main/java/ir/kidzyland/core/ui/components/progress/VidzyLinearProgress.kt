@@ -6,17 +6,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
@@ -29,48 +25,46 @@ fun VidzyLinearProgress(
     val colors = VidzyTheme.colors
     val safeProgress = progress.coerceIn(0f, 1f)
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = modifier.height(18.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    Row(
+        modifier = modifier.height(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(9999.dp))
+                    .background(colors.surface)
         ) {
-            Text(
-                text = safeProgress.progressLabel(),
-                style =
-                    VidzyTheme.typography.caption.copy(
-                        color = colors.textOnSurface,
-                        textAlign = TextAlign.Right,
-                    ),
-                maxLines = 1,
-            )
-
-            Box(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(9999.dp))
-                        .background(colors.surface)
-            ) {
-                if (safeProgress > 0f) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth(safeProgress)
-                                .height(8.dp)
-                                .align(Alignment.CenterEnd)
-                                .clip(RoundedCornerShape(9999.dp))
-                                .background(colors.brandPrimary)
-                    ) {
-                        ProgressStripes(
-                            color = colors.surfaceCardContainer,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
+            if (safeProgress > 0f) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(safeProgress)
+                            .height(8.dp)
+                            .align(AbsoluteAlignment.CenterRight)
+                            .clip(RoundedCornerShape(9999.dp))
+                            .background(colors.brandPrimary)
+                ) {
+                    ProgressStripes(
+                        color = colors.surfaceCardContainer,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
         }
+
+        Text(
+            text = safeProgress.progressLabel(),
+            style =
+                VidzyTheme.typography.caption.copy(
+                    color = colors.textOnSurface,
+                    textAlign = TextAlign.Right,
+                ),
+            maxLines = 1,
+        )
     }
 }
 
@@ -108,18 +102,15 @@ private fun Float.progressLabel(): String {
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 620, heightDp = 160)
 @Composable
 private fun VidzyLinearProgressLightPreview() {
-    ProvideVidzyTheme { LinearProgressPreviewContent() }
-}
-
-@Composable
-private fun LinearProgressPreviewContent() {
-    Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        VidzyLinearProgress(progress = 1f)
-        VidzyLinearProgress(progress = 0.5f)
-        VidzyLinearProgress(progress = 0.2f)
-        VidzyLinearProgress(progress = 0f)
+    ProvideVidzyTheme {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            VidzyLinearProgress(progress = 1f)
+            VidzyLinearProgress(progress = 0.5f)
+            VidzyLinearProgress(progress = 0.2f)
+            VidzyLinearProgress(progress = 0f)
+        }
     }
 }
