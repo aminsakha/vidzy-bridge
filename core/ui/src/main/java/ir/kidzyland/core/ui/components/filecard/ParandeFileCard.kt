@@ -6,16 +6,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.progress.ParandeLinearProgress
@@ -42,37 +41,35 @@ fun ParandeFileCard(
     val colors = ParandeTheme.colors
     val shape = RoundedCornerShape(4.dp)
 
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Column(
-            modifier =
-                modifier
-                    .width(474.dp)
-                    .height(132.dp)
-                    .clip(shape)
-                    .background(colors.surfaceBackground, shape)
-                    .border(1.dp, colors.borderDefault, shape)
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            horizontalAlignment = Alignment.End,
-        ) {
-            HeaderRow(
-                fileName = fileName,
-                showDeleteIcon = showDeleteIcon,
-                onDeleteClick = onDeleteClick,
-            )
+    Column(
+        modifier =
+            modifier
+                .width(474.dp)
+                .height(132.dp)
+                .clip(shape)
+                .background(colors.surfaceBackground, shape)
+                .border(1.dp, colors.borderDefault, shape)
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        HeaderRow(
+            fileName = fileName,
+            showDeleteIcon = showDeleteIcon,
+            onDeleteClick = onDeleteClick,
+        )
 
-            StatusRow(
-                state = state,
-                showFileIcon = showFileIcon,
-            )
+        StatusRow(
+            state = state,
+            showFileIcon = showFileIcon,
+        )
 
-            BottomRow(
-                state = state,
-                progress = progress,
-                modifier = Modifier.weight(1f),
-                onActionClick = onActionClick,
-            )
-        }
+        BottomRow(
+            state = state,
+            progress = progress,
+            modifier = Modifier.weight(1f),
+            onActionClick = onActionClick,
+        )
     }
 }
 
@@ -87,6 +84,17 @@ private fun HeaderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Text(
+            text = fileName,
+            style =
+                ParandeTheme.typography.titleMedium.copy(
+                    color = ParandeTheme.colors.textOnSurface,
+                    lineHeight = 16.sp,
+                    textAlign = TextAlign.Right,
+                ),
+            maxLines = 1,
+        )
+
         if (showDeleteIcon) {
             Icon(
                 modifier =
@@ -101,17 +109,6 @@ private fun HeaderRow(
         } else {
             Spacer(modifier = Modifier.size(32.dp))
         }
-
-        Text(
-            text = fileName,
-            style =
-                ParandeTheme.typography.titleMedium.copy(
-                    color = ParandeTheme.colors.textOnSurface,
-                    lineHeight = 16.sp,
-                    textAlign = TextAlign.Right,
-                ),
-            maxLines = 1,
-        )
     }
 }
 
@@ -126,17 +123,6 @@ private fun StatusRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = state.statusText,
-            style =
-                ParandeTheme.typography.labelSmall.copy(
-                    color = statusColor,
-                    lineHeight = 14.sp,
-                    textAlign = TextAlign.Right,
-                ),
-            maxLines = 1,
-        )
-
         if (showFileIcon) {
             Icon(
                 modifier = Modifier.size(32.dp),
@@ -145,6 +131,17 @@ private fun StatusRow(
                 tint = statusColor,
             )
         }
+
+        Text(
+            text = state.statusText,
+            style =
+                ParandeTheme.typography.labelSmall.copy(
+                    color = statusColor,
+                    lineHeight = 14.sp,
+                    textAlign = TextAlign.Right,
+            ),
+            maxLines = 1,
+        )
     }
 }
 
@@ -169,13 +166,6 @@ private fun BottomRow(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CardActionButton(
-                        modifier = Modifier,
-                        text = "ارسال مجدد",
-                        state = state,
-                        onClick = onActionClick,
-                    )
-
                     Text(
                         text = "لطفا دوباره صدات رو برامون بفرست",
                         style =
@@ -183,13 +173,23 @@ private fun BottomRow(
                                 color = ParandeTheme.colors.error,
                                 lineHeight = 14.sp,
                                 textAlign = TextAlign.Center,
-                            ),
+                        ),
                         maxLines = 1,
+                    )
+
+                    CardActionButton(
+                        modifier = Modifier,
+                        text = "ارسال مجدد",
+                        state = state,
+                        onClick = onActionClick,
                     )
                 }
 
             ParandeFileCardState.Success ->
-                Row(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
                     CardActionButton(
                         modifier = Modifier.padding(bottom = 16.dp),
                         text = "ارسال صدا",
@@ -248,47 +248,74 @@ private fun ParandeFileCardState.statusColor(): Color =
         ParandeFileCardState.Linear -> ParandeTheme.colors.textBrand
     }
 
-@Composable
-private fun FileCardPreviewContent() {
-    Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        ParandeFileCard(
-            fileName = "نام فایل - خطا با دکمه فعال",
-            state = ParandeFileCardState.Error,
-            onActionClick = {},
-        )
-        ParandeFileCard(
-            fileName = "نام فایل - خطا با دکمه غیرفعال",
-            state = ParandeFileCardState.Error,
-            onActionClick = null,
-        )
-        ParandeFileCard(
-            fileName = "نام فایل - موفق با دکمه فعال",
-            state = ParandeFileCardState.Success,
-            onActionClick = {},
-        )
-        ParandeFileCard(
-            fileName = "نام فایل - موفق با دکمه غیرفعال",
-            state = ParandeFileCardState.Success,
-            onActionClick = null,
-        )
-        ParandeFileCard(
-            fileName = "نام فایل - در حال بارگذاری",
-            state = ParandeFileCardState.Linear,
-        )
-    }
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 520, heightDp = 860)
 @Composable
 private fun ParandeFileCardLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { FileCardPreviewContent() }
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            ParandeFileCard(
+                fileName = "نام فایل - خطا با دکمه فعال",
+                state = ParandeFileCardState.Error,
+                onActionClick = {},
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - خطا با دکمه غیرفعال",
+                state = ParandeFileCardState.Error,
+                onActionClick = null,
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - موفق با دکمه فعال",
+                state = ParandeFileCardState.Success,
+                onActionClick = {},
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - موفق با دکمه غیرفعال",
+                state = ParandeFileCardState.Success,
+                onActionClick = null,
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - در حال بارگذاری",
+                state = ParandeFileCardState.Linear,
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF001C67, widthDp = 520, heightDp = 860)
 @Composable
 private fun ParandeFileCardDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { FileCardPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            ParandeFileCard(
+                fileName = "نام فایل - خطا با دکمه فعال",
+                state = ParandeFileCardState.Error,
+                onActionClick = {},
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - خطا با دکمه غیرفعال",
+                state = ParandeFileCardState.Error,
+                onActionClick = null,
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - موفق با دکمه فعال",
+                state = ParandeFileCardState.Success,
+                onActionClick = {},
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - موفق با دکمه غیرفعال",
+                state = ParandeFileCardState.Success,
+                onActionClick = null,
+            )
+            ParandeFileCard(
+                fileName = "نام فایل - در حال بارگذاری",
+                state = ParandeFileCardState.Linear,
+            )
+        }
+    }
 }

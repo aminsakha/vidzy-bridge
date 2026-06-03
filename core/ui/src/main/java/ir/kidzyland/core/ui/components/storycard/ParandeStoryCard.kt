@@ -339,58 +339,96 @@ private fun emptyStarColor(): Color =
         ParandeTheme.colors.surfaceVariant
     }
 
-@Composable
-private fun StoryCardPreviewContent() {
-    Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            ParandeStoryCard(
-                title = "نام و نام خانوادگی",
-                size = ParandeStoryCardSize.Small,
-                style = ParandeStoryCardStyle.Play,
-            )
-            ParandeStoryCard(
-                title = "نام و نام خانوادگی",
-                size = ParandeStoryCardSize.Medium,
-                style = ParandeStoryCardStyle.Reload,
-            )
-            ParandeStoryCard(
-                title = "نام و نام خانوادگی",
-                size = ParandeStoryCardSize.Large,
-                style = ParandeStoryCardStyle.Play,
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            ParandeStoryCard(
-                title = "",
-                size = ParandeStoryCardSize.Small,
-                state = ParandeStoryCardState.NoCard,
-            )
-            ParandeStoryCard(
-                title = "",
-                size = ParandeStoryCardSize.Medium,
-                state = ParandeStoryCardState.NoCard,
-            )
-            ParandeStoryCard(
-                title = "",
-                size = ParandeStoryCardSize.Large,
-                state = ParandeStoryCardState.NoCard,
-            )
-        }
-    }
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 540, heightDp = 430)
 @Composable
 private fun ParandeStoryCardLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { StoryCardPreviewContent() }
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                ParandeStoryCard(
+                    title = "نام و نام خانوادگی",
+                    size = ParandeStoryCardSize.Small,
+                    style = ParandeStoryCardStyle.Play,
+                )
+                ParandeStoryCard(
+                    title = "نام و نام خانوادگی",
+                    size = ParandeStoryCardSize.Medium,
+                    style = ParandeStoryCardStyle.Reload,
+                )
+                ParandeStoryCard(
+                    title = "نام و نام خانوادگی",
+                    size = ParandeStoryCardSize.Large,
+                    style = ParandeStoryCardStyle.Play,
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                ParandeStoryCard(
+                    title = "",
+                    size = ParandeStoryCardSize.Small,
+                    state = ParandeStoryCardState.NoCard,
+                )
+                ParandeStoryCard(
+                    title = "",
+                    size = ParandeStoryCardSize.Medium,
+                    state = ParandeStoryCardState.NoCard,
+                )
+                ParandeStoryCard(
+                    title = "",
+                    size = ParandeStoryCardSize.Large,
+                    state = ParandeStoryCardState.NoCard,
+                )
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF001C67, widthDp = 540, heightDp = 430)
 @Composable
 private fun ParandeStoryCardDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { StoryCardPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                ParandeStoryCard(
+                    title = "نام و نام خانوادگی",
+                    size = ParandeStoryCardSize.Small,
+                    style = ParandeStoryCardStyle.Play,
+                )
+                ParandeStoryCard(
+                    title = "نام و نام خانوادگی",
+                    size = ParandeStoryCardSize.Medium,
+                    style = ParandeStoryCardStyle.Reload,
+                )
+                ParandeStoryCard(
+                    title = "نام و نام خانوادگی",
+                    size = ParandeStoryCardSize.Large,
+                    style = ParandeStoryCardStyle.Play,
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                ParandeStoryCard(
+                    title = "",
+                    size = ParandeStoryCardSize.Small,
+                    state = ParandeStoryCardState.NoCard,
+                )
+                ParandeStoryCard(
+                    title = "",
+                    size = ParandeStoryCardSize.Medium,
+                    state = ParandeStoryCardState.NoCard,
+                )
+                ParandeStoryCard(
+                    title = "",
+                    size = ParandeStoryCardSize.Large,
+                    state = ParandeStoryCardState.NoCard,
+                )
+            }
+        }
+    }
 }

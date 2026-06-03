@@ -44,8 +44,7 @@ fun ParandeDialog(
     modifier: Modifier = Modifier,
     @DrawableRes cornerImage: Int? = R.drawable.parande_standing,
     @DrawableRes topCenterImage: Int? = R.drawable.no_wifi,
-    @DrawableRes centerImage: Int? = null,
-    centerImageSize: DpSize,
+    centerContent: (@Composable () -> Unit)? = null,
     size: ParandeDialogSize,
 ) {
     val colors = ParandeTheme.colors
@@ -162,8 +161,7 @@ fun ParandeDialog(
                     onPrimaryClick = onPrimaryClick,
                     secondaryButtonText = secondaryButtonText,
                     onSecondaryClick = onSecondaryClick,
-                    centerImage = centerImage,
-                    centerImageSize = centerImageSize,
+                    centerContent = centerContent,
                     size = size,
                 )
             }
@@ -213,8 +211,7 @@ private fun DialogActions(
     onPrimaryClick: (() -> Unit)?,
     secondaryButtonText: String,
     onSecondaryClick: (() -> Unit)?,
-    @DrawableRes centerImage: Int?,
-    centerImageSize: DpSize,
+    centerContent: (@Composable () -> Unit)?,
     size: ParandeDialogSize,
     modifier: Modifier = Modifier,
 ) {
@@ -223,7 +220,7 @@ private fun DialogActions(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (onPrimaryClick != null && centerImage == null) {
+        if (onPrimaryClick != null && centerContent == null) {
             ParandeButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = primaryButtonText,
@@ -233,13 +230,7 @@ private fun DialogActions(
             )
         }
 
-        centerImage?.let { centerImageRes ->
-            Image(
-                modifier = Modifier.size(centerImageSize),
-                painter = painterResource(centerImageRes),
-                contentDescription = "",
-            )
-        }
+        centerContent?.invoke()
 
         onSecondaryClick?.let { secondaryClick ->
             ParandeButton(
@@ -274,63 +265,156 @@ private fun Ring(
     )
 }
 
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 1220)
 @Composable
-private fun DialogPreviewContent() {
-    Column(
-        modifier = Modifier.padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        ParandeDialog(
-            title = "اینترنت شما قطعه",
-            description = "میتونی قصه های آفلاین یا دانلود شده رو گوش کنی",
-            primaryButtonText = "برو به صفحه دانلودها",
-            onPrimaryClick = {},
-            secondaryButtonText = "ارسال مجدد",
-            onSecondaryClick = {},
-            onCloseClick = {},
-            cornerImage = R.drawable.parande_standing,
-            size = ParandeDialogSize.Small,
-            centerImageSize = DpSize(200.dp, 40.dp)
-        )
+private fun ParandeDialogLightPreview() {
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ParandeDialog(
+                title = "اینترنت شما قطعه",
+                description = "میتونی قصه های آفلاین یا دانلود شده رو گوش کنی",
+                primaryButtonText = "برو به صفحه دانلودها",
+                onPrimaryClick = {},
+                secondaryButtonText = "ارسال مجدد",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = R.drawable.parande_standing,
+                size = ParandeDialogSize.Small,
+            )
 
-        ParandeDialog(
-            title = "اینترنت شما قطعه",
-            description = "میتونی قصه های آفلاین یا دانلود شده رو گوش کنی",
-            primaryButtonText = "برو به صفحه دانلودها",
-            onPrimaryClick = {},
-            secondaryButtonText = "ارسال مجدد",
-            onSecondaryClick = {},
-            onCloseClick = {},
-            cornerImage = R.drawable.parande_standing,
-            size = ParandeDialogSize.Medium,
-            centerImageSize = DpSize(200.dp, 40.dp)
-        )
+            ParandeDialog(
+                title = "اینترنت شما قطعه",
+                description = "میتونی قصه های آفلاین یا دانلود شده رو گوش کنی",
+                primaryButtonText = "برو به صفحه دانلودها",
+                onPrimaryClick = {},
+                secondaryButtonText = "ارسال مجدد",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = R.drawable.parande_standing,
+                size = ParandeDialogSize.Medium,
+            )
 
-        ParandeDialog(
-            title = "نظرت رو بهمون بگو",
-            description = "با امتیاز دادن به پرنده کمک می‌کنی بهتر بشیم",
-            primaryButtonText = "",
-            onPrimaryClick = null,
-            secondaryButtonText = "ثبت امتیاز",
-            onSecondaryClick = {},
-            onCloseClick = {},
-            cornerImage = null,
-            centerImage = R.drawable.rate,
-            centerImageSize = DpSize(200.dp, 40.dp),
-            size = ParandeDialogSize.Small,
-        )
+            ParandeDialog(
+                title = "نظرت رو بهمون بگو",
+                description = "با امتیاز دادن به پرنده کمک می‌کنی بهتر بشیم",
+                primaryButtonText = "",
+                onPrimaryClick = null,
+                secondaryButtonText = "ثبت امتیاز",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = null,
+                centerContent = {
+                    Image(
+                        modifier = Modifier.size(width = 200.dp, height = 40.dp),
+                        painter = painterResource(R.drawable.rate),
+                        contentDescription = "",
+                    )
+                },
+                size = ParandeDialogSize.Small,
+            )
+
+            ParandeDialog(
+                title = "نظرت رو بهمون بگو",
+                description = "با امتیاز دادن به پرنده کمک می‌کنی بهتر بشیم",
+                primaryButtonText = "",
+                onPrimaryClick = {},
+                secondaryButtonText = "ثبت امتیاز",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = null,
+                centerContent = {
+                    Text(
+                        text = "★ ★ ★ ★ ★",
+                        style =
+                            ParandeTheme.typography.titleMedium.copy(
+                                color = ParandeTheme.colors.yellow,
+                                textAlign = TextAlign.Center,
+                            ),
+                    )
+                },
+                size = ParandeDialogSize.Small,
+            )
+        }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 920)
-@Composable
-private fun ParandeDialogLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { DialogPreviewContent() }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 920)
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 1220)
 @Composable
 private fun ParandeDialogDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { DialogPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ParandeDialog(
+                title = "اینترنت شما قطعه",
+                description = "میتونی قصه های آفلاین یا دانلود شده رو گوش کنی",
+                primaryButtonText = "برو به صفحه دانلودها",
+                onPrimaryClick = {},
+                secondaryButtonText = "ارسال مجدد",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = R.drawable.parande_standing,
+                size = ParandeDialogSize.Small,
+            )
+
+            ParandeDialog(
+                title = "اینترنت شما قطعه",
+                description = "میتونی قصه های آفلاین یا دانلود شده رو گوش کنی",
+                primaryButtonText = "برو به صفحه دانلودها",
+                onPrimaryClick = {},
+                secondaryButtonText = "ارسال مجدد",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = R.drawable.parande_standing,
+                size = ParandeDialogSize.Medium,
+            )
+
+            ParandeDialog(
+                title = "نظرت رو بهمون بگو",
+                description = "با امتیاز دادن به پرنده کمک می‌کنی بهتر بشیم",
+                primaryButtonText = "",
+                onPrimaryClick = null,
+                secondaryButtonText = "ثبت امتیاز",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = null,
+                centerContent = {
+                    Image(
+                        modifier = Modifier.size(width = 200.dp, height = 40.dp),
+                        painter = painterResource(R.drawable.rate),
+                        contentDescription = "",
+                    )
+                },
+                size = ParandeDialogSize.Small,
+            )
+
+            ParandeDialog(
+                title = "نظرت رو بهمون بگو",
+                description = "با امتیاز دادن به پرنده کمک می‌کنی بهتر بشیم",
+                primaryButtonText = "",
+                onPrimaryClick = {},
+                secondaryButtonText = "ثبت امتیاز",
+                onSecondaryClick = {},
+                onCloseClick = {},
+                cornerImage = null,
+                centerContent = {
+                    Text(
+                        text = "★ ★ ★ ★ ★",
+                        style =
+                            ParandeTheme.typography.titleMedium.copy(
+                                color = ParandeTheme.colors.yellow,
+                                textAlign = TextAlign.Center,
+                            ),
+                    )
+                },
+                size = ParandeDialogSize.Small,
+            )
+        }
+    }
 }

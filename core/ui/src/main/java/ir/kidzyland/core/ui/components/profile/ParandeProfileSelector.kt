@@ -218,79 +218,138 @@ private fun ParandeProfileUser.displayHeaderText(state: ParandeProfileSelectorSt
             AnnotatedString(phoneNumber?.takeIf { it.isNotBlank() } ?: displayName())
     }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ProfileSelectorPreviewContent() {
-    Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        ProfileSelectorPreviewGroup(size = ParandeProfileSelectorSize.Small)
-        ProfileSelectorPreviewGroup(size = ParandeProfileSelectorSize.Medium)
-    }
-}
-
-@Composable
-private fun ProfileSelectorPreviewGroup(size: ParandeProfileSelectorSize) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        ProfileSelectorPreviewItem(
-            user = PreviewChildUser,
-            state = ParandeProfileSelectorState.Authorized,
-            size = size,
-            children = PreviewChildren,
-        )
-
-        ProfileSelectorPreviewItem(
-            user = PreviewChildUser,
-            state = ParandeProfileSelectorState.Stranger,
-            size = size,
-            children = PreviewChildren,
-        )
-
-        ProfileSelectorPreviewItem(
-            user = PreviewChildUser,
-            state = ParandeProfileSelectorState.Authorized,
-            size = size,
-        )
-
-        ProfileSelectorPreviewItem(
-            user = PreviewParentUser,
-            state = ParandeProfileSelectorState.Stranger,
-            size = size,
-        )
-    }
-}
-
-@Composable
-private fun ProfileSelectorPreviewItem(
-    user: ParandeProfileUser,
-    state: ParandeProfileSelectorState,
-    size: ParandeProfileSelectorSize,
-    children: List<ParandeProfileUser> = emptyList(),
-) {
-    var isExpanded by remember { mutableStateOf(false) }
-
-    ParandeProfileSelector(
-        user = user,
-        state = state,
-        size = size,
-        onToggleExpanded = { isExpanded = !isExpanded },
-        isExpanded = isExpanded,
-        children = children,
-    )
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1150, widthDp = 700)
 @Composable
 private fun ParandeProfileSelectorLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { ProfileSelectorPreviewContent() }
+    ProvideParandeTheme(darkTheme = false) {
+        val childUser =
+            ParandeProfileUser(
+                ssoId = 1L,
+                name = "مازیار فراهانی",
+                avatar = null,
+                age = 7,
+                userType = ParandeProfileUserType.Child,
+                isAuthorized = true,
+                phoneNumber = null,
+            )
+        val parentUser =
+            ParandeProfileUser(
+                ssoId = 2L,
+                name = null,
+                avatar = null,
+                age = null,
+                userType = ParandeProfileUserType.Parent,
+                isAuthorized = true,
+                phoneNumber = "۰۹۳۷۷۳۳۵۱۸۰",
+            )
+        val children =
+            listOf(
+                childUser.copy(name = "مازیار سخا"),
+                childUser.copy(name = "نیلوفر سخا"),
+                childUser.copy(name = "آرتمیس سخا"),
+            )
+
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            listOf(ParandeProfileSelectorSize.Small, ParandeProfileSelectorSize.Medium)
+                .forEach { size ->
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        listOf(
+                            Triple(childUser, ParandeProfileSelectorState.Authorized, children),
+                            Triple(childUser, ParandeProfileSelectorState.Stranger, children),
+                            Triple(
+                                childUser,
+                                ParandeProfileSelectorState.Authorized,
+                                emptyList(),
+                            ),
+                            Triple(parentUser, ParandeProfileSelectorState.Stranger, emptyList()),
+                        ).forEach { (user, state, previewChildren) ->
+                            var isExpanded by remember { mutableStateOf(false) }
+
+                            ParandeProfileSelector(
+                                user = user,
+                                state = state,
+                                size = size,
+                                onToggleExpanded = { isExpanded = !isExpanded },
+                                isExpanded = isExpanded,
+                                children = previewChildren,
+                            )
+                        }
+                    }
+                }
+        }
+    }
 }
 
 @Preview(showBackground = true, heightDp = 1150, widthDp = 700)
 @Composable
 private fun ParandeProfileSelectorDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { ProfileSelectorPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        val childUser =
+            ParandeProfileUser(
+                ssoId = 1L,
+                name = "مازیار فراهانی",
+                avatar = null,
+                age = 7,
+                userType = ParandeProfileUserType.Child,
+                isAuthorized = true,
+                phoneNumber = null,
+            )
+        val parentUser =
+            ParandeProfileUser(
+                ssoId = 2L,
+                name = null,
+                avatar = null,
+                age = null,
+                userType = ParandeProfileUserType.Parent,
+                isAuthorized = true,
+                phoneNumber = "۰۹۳۷۷۳۳۵۱۸۰",
+            )
+        val children =
+            listOf(
+                childUser.copy(name = "مازیار سخا"),
+                childUser.copy(name = "نیلوفر سخا"),
+                childUser.copy(name = "آرتمیس سخا"),
+            )
+
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+        ) {
+            listOf(ParandeProfileSelectorSize.Small, ParandeProfileSelectorSize.Medium)
+                .forEach { size ->
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        listOf(
+                            Triple(childUser, ParandeProfileSelectorState.Authorized, children),
+                            Triple(childUser, ParandeProfileSelectorState.Stranger, children),
+                            Triple(
+                                childUser,
+                                ParandeProfileSelectorState.Authorized,
+                                emptyList(),
+                            ),
+                            Triple(parentUser, ParandeProfileSelectorState.Stranger, emptyList()),
+                        ).forEach { (user, state, previewChildren) ->
+                            var isExpanded by remember { mutableStateOf(false) }
+
+                            ParandeProfileSelector(
+                                user = user,
+                                state = state,
+                                size = size,
+                                onToggleExpanded = { isExpanded = !isExpanded },
+                                isExpanded = isExpanded,
+                                children = previewChildren,
+                            )
+                        }
+                    }
+                }
+        }
+    }
 }

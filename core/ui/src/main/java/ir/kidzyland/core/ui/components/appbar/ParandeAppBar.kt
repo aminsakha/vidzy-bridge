@@ -6,14 +6,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,35 +55,33 @@ fun ParandeAppBar(
     onDownloadClick: (() -> Unit)? = null,
     onSpeakerClick: ((Int) -> Unit)? = null,
 ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        when (state) {
-            ParandeAppBarState.Default ->
-                DefaultAppBar(
-                    modifier = modifier,
-                    size = size,
-                    title = title,
-                    speakerLabels = speakerLabels,
-                    selectedSpeakerIndex = selectedSpeakerIndex,
-                    showBack = showBack,
-                    showSearch = showSearch,
-                    showAvatar = showAvatar,
-                    onBackClick = onBackClick,
-                    onSearchClick = onSearchClick,
-                    onSpeakerClick = onSpeakerClick,
-                )
+    when (state) {
+        ParandeAppBarState.Default ->
+            DefaultAppBar(
+                modifier = modifier,
+                size = size,
+                title = title,
+                speakerLabels = speakerLabels,
+                selectedSpeakerIndex = selectedSpeakerIndex,
+                showBack = showBack,
+                showSearch = showSearch,
+                showAvatar = showAvatar,
+                onBackClick = onBackClick,
+                onSearchClick = onSearchClick,
+                onSpeakerClick = onSpeakerClick,
+            )
 
-            ParandeAppBarState.NoBack,
-            ParandeAppBarState.NoBackTextRight ->
-                NoBackAppBar(
-                    modifier = modifier,
-                    state = state,
-                    title = noBackTitle,
-                    showDownload = showDownload,
-                    showSearch = showSearch,
-                    onDownloadClick = onDownloadClick,
-                    onSearchClick = onSearchClick,
-                )
-        }
+        ParandeAppBarState.NoBack,
+        ParandeAppBarState.NoBackTextRight ->
+            NoBackAppBar(
+                modifier = modifier,
+                state = state,
+                title = noBackTitle,
+                showDownload = showDownload,
+                showSearch = showSearch,
+                onDownloadClick = onDownloadClick,
+                onSearchClick = onSearchClick,
+            )
     }
 }
 
@@ -108,10 +104,10 @@ private fun DefaultAppBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showBack) {
+        if (showSearch) {
             AppBarImageButton(
-                icon = R.drawable.back,
-                onClick = onBackClick,
+                icon = R.drawable.search_icon,
+                onClick = onSearchClick,
             )
         } else {
             Box(Modifier.size(width = 51.dp, height = 48.dp))
@@ -127,10 +123,10 @@ private fun DefaultAppBar(
             onSpeakerClick = onSpeakerClick,
         )
 
-        if (showSearch) {
+        if (showBack) {
             AppBarImageButton(
-                icon = R.drawable.search_icon,
-                onClick = onSearchClick,
+                icon = R.drawable.back,
+                onClick = onBackClick,
             )
         } else {
             Box(Modifier.size(width = 51.dp, height = 48.dp))
@@ -153,7 +149,7 @@ private fun AppBarContent(
             Modifier
                 .width(width)
                 .size(height = 48.dp, width = width),
-        contentAlignment = Alignment.CenterEnd,
+        contentAlignment = Alignment.CenterStart,
     ) {
         Row(
             modifier =
@@ -163,15 +159,9 @@ private fun AppBarContent(
                     .clip(RoundedCornerShape(24.dp))
                     .background(ParandeTheme.colors.surfaceCard)
                     .padding(start = 56.dp, end = 56.dp),
-            horizontalArrangement = Arrangement.spacedBy(gap, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(gap, Alignment.Start),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SpeakerButtonGroup(
-                speakerLabels = speakerLabels,
-                selectedSpeakerIndex = selectedSpeakerIndex,
-                onSpeakerClick = onSpeakerClick,
-            )
-
             Text(
                 text = title,
                 style =
@@ -179,8 +169,14 @@ private fun AppBarContent(
                         color = ParandeTheme.colors.textOnPrimary,
                         lineHeight = 14.sp,
                         textAlign = TextAlign.Right,
-                    ),
+                ),
                 maxLines = 1,
+            )
+
+            SpeakerButtonGroup(
+                speakerLabels = speakerLabels,
+                selectedSpeakerIndex = selectedSpeakerIndex,
+                onSpeakerClick = onSpeakerClick,
             )
         }
 
@@ -189,7 +185,7 @@ private fun AppBarContent(
                 modifier =
                     Modifier
                         .size(48.dp)
-                        .align(Alignment.CenterEnd)
+                        .align(Alignment.CenterStart)
                         .zIndex(2f)
                         .dropShadow(
                             shape = CircleShape,
@@ -231,7 +227,7 @@ private fun SpeakerButtonGroup(
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        speakerLabels.forEachIndexed { index, label ->
+        speakerLabels.withIndex().toList().asReversed().forEach { (index, label) ->
             ParandeButton(
                 text = label,
                 onClick = { onSpeakerClick?.invoke(index) },
@@ -263,17 +259,17 @@ private fun NoBackAppBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (state == ParandeAppBarState.NoBack && showSearch) {
+            AppBarImageButton(
+                icon = R.drawable.parande_appbar_search,
+                onClick = onSearchClick,
+            )
+        }
+
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (showDownload) {
-                AppBarImageButton(
-                    icon = R.drawable.download,
-                    onClick = onDownloadClick,
-                )
-            }
-
             Text(
                 text = title,
                 style =
@@ -284,13 +280,13 @@ private fun NoBackAppBar(
                     ),
                 maxLines = 1,
             )
-        }
 
-        if (state == ParandeAppBarState.NoBack && showSearch) {
-            AppBarImageButton(
-                icon = R.drawable.parande_appbar_search,
-                onClick = onSearchClick,
-            )
+            if (showDownload) {
+                AppBarImageButton(
+                    icon = R.drawable.download,
+                    onClick = onDownloadClick,
+                )
+            }
         }
     }
 }
@@ -311,54 +307,88 @@ private fun AppBarImageButton(
     )
 }
 
-@Composable
-private fun AppBarPreviewContent() {
-    Column(
-        modifier = Modifier.padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        ParandeAppBar(
-            title = "بامزه‌هامون",
-            noBackTitle = "قصه های دانلود شده",
-            speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
-            size = ParandeAppBarSize.Small,
-        )
-        ParandeAppBar(
-            title = "بامزه‌هامون",
-            noBackTitle = "قصه های دانلود شده",
-            speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
-            size = ParandeAppBarSize.Medium,
-        )
-        ParandeAppBar(
-            title = "بامزه‌هامون",
-            noBackTitle = "قصه های دانلود شده",
-            speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
-            size = ParandeAppBarSize.Large,
-        )
-        ParandeAppBar(
-            title = "بامزه‌هامون",
-            noBackTitle = "قصه های دانلود شده",
-            speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
-            state = ParandeAppBarState.NoBack,
-        )
-        ParandeAppBar(
-            title = "بامزه‌هامون",
-            noBackTitle = "قصه های دانلود شده",
-            speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
-            state = ParandeAppBarState.NoBackTextRight,
-        )
-    }
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 1200, heightDp = 580)
 @Composable
 private fun ParandeAppBarLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { AppBarPreviewContent() }
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                size = ParandeAppBarSize.Small,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                size = ParandeAppBarSize.Medium,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                size = ParandeAppBarSize.Large,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                state = ParandeAppBarState.NoBack,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                state = ParandeAppBarState.NoBackTextRight,
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF001C67, widthDp = 1200, heightDp = 580)
 @Composable
 private fun ParandeAppBarDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { AppBarPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                size = ParandeAppBarSize.Small,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                size = ParandeAppBarSize.Medium,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                size = ParandeAppBarSize.Large,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                state = ParandeAppBarState.NoBack,
+            )
+            ParandeAppBar(
+                title = "بامزه‌هامون",
+                noBackTitle = "قصه های دانلود شده",
+                speakerLabels = listOf("گوینده سه", "گوینده دو", "گوینده یک"),
+                state = ParandeAppBarState.NoBackTextRight,
+            )
+        }
+    }
 }

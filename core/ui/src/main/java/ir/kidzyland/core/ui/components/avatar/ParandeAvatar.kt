@@ -53,49 +53,45 @@ fun ParandeAvatar(
     }
 }
 
-@Composable
-private fun AvatarPreviewContent() {
-    Column(
-        modifier = Modifier.padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        AvatarPreviewRow(title = "Giant", size = ParandeAvatarSize.Giant)
-
-        AvatarPreviewRow(title = "Large", size = ParandeAvatarSize.Large)
-
-        AvatarPreviewRow(title = "Medium", size = ParandeAvatarSize.Medium)
-
-        AvatarPreviewRow(title = "Small", size = ParandeAvatarSize.Small)
-    }
-}
-
-@Composable
-private fun AvatarPreviewRow(title: String, size: ParandeAvatarSize) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(32.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            modifier = Modifier.width(100.dp),
-            text = title,
-            style = ParandeTheme.typography.titleLarge,
-            color = ParandeTheme.colors.textOnPrimary,
-        )
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ParandeAvatar(size = size, imageRes = R.drawable.ic_placeholder_avatar_core_version)
-
-            ParandeAvatar(size = size)
-        }
-    }
-}
-
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4)
 @Composable
 private fun ParandeAvatarLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { AvatarPreviewContent() }
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            listOf(
+                "Giant" to ParandeAvatarSize.Giant,
+                "Large" to ParandeAvatarSize.Large,
+                "Medium" to ParandeAvatarSize.Medium,
+                "Small" to ParandeAvatarSize.Small,
+            ).forEach { (title, size) ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        modifier = Modifier.width(100.dp),
+                        text = title,
+                        style = ParandeTheme.typography.titleLarge,
+                        color = ParandeTheme.colors.textOnPrimary,
+                    )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(48.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ParandeAvatar(
+                            size = size,
+                            imageRes = R.drawable.ic_placeholder_avatar_core_version,
+                        )
+
+                        ParandeAvatar(size = size)
+                    }
+                }
+            }
+        }
+    }
 }

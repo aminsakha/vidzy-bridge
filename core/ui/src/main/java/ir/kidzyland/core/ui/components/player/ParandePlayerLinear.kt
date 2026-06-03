@@ -45,35 +45,33 @@ fun ParandePlayerLinear(
     onSeekBackwardClick: (() -> Unit)? = null,
     onBookClick: (() -> Unit)? = null,
 ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = modifier.width(size.width),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PlaybackControls(
-                onSeekForwardClick = onSeekForwardClick,
-                onPlayClick = onPlayClick,
-                onSeekBackwardClick = onSeekBackwardClick,
+    Row(
+        modifier = modifier.width(size.width),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showBookIcon) {
+            Image(
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .clickable(enabled = onBookClick != null) { onBookClick?.invoke() },
+                painter = painterResource(R.drawable.ic_parande_player_book),
+                contentDescription = null,
             )
-
-            TimeLabel(text = currentTime)
-
-            PlayerProgress(width = size.progressWidth)
-
-            TimeLabel(text = duration)
-
-            if (showBookIcon) {
-                Image(
-                    modifier =
-                        Modifier
-                            .size(56.dp)
-                            .clickable(enabled = onBookClick != null) { onBookClick?.invoke() },
-                    painter = painterResource(R.drawable.ic_parande_player_book),
-                    contentDescription = null,
-                )
-            }
         }
+
+        TimeLabel(text = duration)
+
+        PlayerProgress(width = size.progressWidth)
+
+        TimeLabel(text = currentTime)
+
+        PlaybackControls(
+            onSeekForwardClick = onSeekForwardClick,
+            onPlayClick = onPlayClick,
+            onSeekBackwardClick = onSeekBackwardClick,
+        )
     }
 }
 
@@ -88,13 +86,13 @@ private fun PlaybackControls(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SeekControl(
-            mirrored = true,
-            onClick = onSeekForwardClick,
+            mirrored = false,
+            onClick = onSeekBackwardClick,
         )
         PlayControl(onClick = onPlayClick)
         SeekControl(
-            mirrored = false,
-            onClick = onSeekBackwardClick,
+            mirrored = true,
+            onClick = onSeekForwardClick,
         )
     }
 }
@@ -194,81 +192,102 @@ private fun TimeLabel(text: String) {
 
 @Composable
 private fun PlayerProgress(width: Dp) {
-    Box(
-        modifier =
-            Modifier
-                .width(width)
-                .height(16.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
+    // Media timelines remain left-to-right so elapsed/progress geometry does not mirror in RTL UI.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
             modifier =
                 Modifier
                     .width(width)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(ParandeTheme.colors.brandSecondary)
-        )
-        Box(
-            modifier =
-                Modifier
-                    .width(80.dp)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(19.dp))
-                    .background(Color.White)
-        )
-        Box(
-            modifier =
-                Modifier
-                    .padding(start = 64.dp)
-                    .width(34.dp)
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(19.dp))
-                    .background(ParandeTheme.colors.secondaryContainer)
-        )
-        Box(
-            modifier =
-                Modifier
-                    .padding(start = 61.dp)
-                    .size(16.dp)
-                    .clip(CircleShape)
-                    .background(Color.White)
-        )
-    }
-}
-
-@Composable
-private fun PlayerLinearPreviewContent() {
-    Column(
-        modifier = Modifier.padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        ParandePlayerLinear(
-            currentTime = "1:20",
-            duration = "1:20",
-            size = ParandePlayerLinearSize.Small,
-        )
-        ParandePlayerLinear(
-            currentTime = "1:20",
-            duration = "1:20",
-            size = ParandePlayerLinearSize.Medium,
-        )
-        ParandePlayerLinear(
-            currentTime = "1:20",
-            duration = "1:20",
-            size = ParandePlayerLinearSize.Large,
-        )
+                    .height(16.dp),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .width(width)
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ParandeTheme.colors.brandSecondary)
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .width(80.dp)
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(Color.White)
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .padding(start = 64.dp)
+                        .width(34.dp)
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(ParandeTheme.colors.secondaryContainer)
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .padding(start = 61.dp)
+                        .size(16.dp)
+                        .clip(CircleShape)
+                        .background(Color.White)
+            )
+        }
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 980, heightDp = 190)
 @Composable
 private fun ParandePlayerLinearLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { PlayerLinearPreviewContent() }
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            ParandePlayerLinear(
+                currentTime = "1:20",
+                duration = "1:20",
+                size = ParandePlayerLinearSize.Small,
+            )
+            ParandePlayerLinear(
+                currentTime = "1:20",
+                duration = "1:20",
+                size = ParandePlayerLinearSize.Medium,
+            )
+            ParandePlayerLinear(
+                currentTime = "1:20",
+                duration = "1:20",
+                size = ParandePlayerLinearSize.Large,
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF001C67, widthDp = 980, heightDp = 190)
 @Composable
 private fun ParandePlayerLinearDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { PlayerLinearPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            ParandePlayerLinear(
+                currentTime = "1:20",
+                duration = "1:20",
+                size = ParandePlayerLinearSize.Small,
+            )
+            ParandePlayerLinear(
+                currentTime = "1:20",
+                duration = "1:20",
+                size = ParandePlayerLinearSize.Medium,
+            )
+            ParandePlayerLinear(
+                currentTime = "1:20",
+                duration = "1:20",
+                size = ParandePlayerLinearSize.Large,
+            )
+        }
+    }
 }

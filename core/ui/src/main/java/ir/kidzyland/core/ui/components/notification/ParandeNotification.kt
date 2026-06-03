@@ -128,38 +128,62 @@ private fun NotificationAction(@DrawableRes icon: Int) {
     }
 }
 
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 700, heightDp = 340)
 @Composable
-private fun NotificationPreviewContent() {
-    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ParandeNotification(
-            text = "رفت تو لیست قصه هایی که دوست داری",
-            size = ParandeNotificationSize.Small
-        )
-        ParandeNotification(
-            text = "رفت تو لیست قصه هایی که دوست داری",
-            actionIcon = null,
-            size = ParandeNotificationSize.Small,
-        )
-        ParandeNotification(
-            text = "رفت تو لیست قصه هایی که دوست داری",
-            size = ParandeNotificationSize.Medium
-        )
-        ParandeNotification(
-            text = "رفت تو لیست قصه هایی که دوست داری",
-            actionIcon = null,
-            size = ParandeNotificationSize.Medium,
-        )
+private fun ParandeNotificationLightPreview() {
+    ProvideParandeTheme(darkTheme = false) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                size = ParandeNotificationSize.Small,
+            )
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                actionIcon = null,
+                size = ParandeNotificationSize.Small,
+            )
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                size = ParandeNotificationSize.Medium,
+            )
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                actionIcon = null,
+                size = ParandeNotificationSize.Medium,
+            )
+        }
     }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 700, heightDp = 340)
 @Composable
-private fun ParandeNotificationLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { NotificationPreviewContent() }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 700, heightDp = 340)
-@Composable
 private fun ParandeNotificationDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { NotificationPreviewContent() }
+    ProvideParandeTheme(darkTheme = true) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                size = ParandeNotificationSize.Small,
+            )
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                actionIcon = null,
+                size = ParandeNotificationSize.Small,
+            )
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                size = ParandeNotificationSize.Medium,
+            )
+            ParandeNotification(
+                text = "رفت تو لیست قصه هایی که دوست داری",
+                actionIcon = null,
+                size = ParandeNotificationSize.Medium,
+            )
+        }
+    }
 }
