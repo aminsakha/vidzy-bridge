@@ -13,8 +13,6 @@ import androidx.media3.exoplayer.offline.DownloadService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
-import ir.vidzy.data.BuildConfig
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.domain.model.Video
@@ -67,6 +65,7 @@ constructor(
     private var progressPollingJob: Job? = null
     private val notificationHelper =
         DownloadNotificationHelper(context = context, notificationManager = notificationManager)
+    private var flavor: String = ""
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
 
@@ -84,16 +83,25 @@ constructor(
         return withContext(Dispatchers.IO) { readAllDownloads() }
     }
 
-    override suspend fun startDownload(videoModel: Video): Boolean {
+    override suspend fun startDownload(
+        videoModel: Video,
+        downloadUrl: String,
+        flavor: String,
+    ): Boolean {
+        this.flavor = flavor
         val videoHash = videoModel.videoHash
         if (videoHash.isNullOrBlank()) {
             notificationHelper.showErrorNotification()
             return false
         }
 
-        return when (downloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)) {
+        return when (downloadUseCase(videoModel.entityId, flavor)) {
             is Result.Success<*> -> {
-                enqueueDownload(videoModel, videoHash)
+                enqueueDownload(
+                    videoModel = videoModel,
+                    videoHash = videoHash,
+                    downloadUrl = downloadUrl,
+                )
                 true
             }
 
@@ -116,9 +124,10 @@ constructor(
         )
     }
 
-    override fun resumeDownload(entityId: Long) {
+    override fun resumeDownload(entityId: Long, flavor: String) {
+        this.flavor = flavor
         scope.launch {
-            when (downloadUseCase(entityId, BuildConfig.FLAVOR)) {
+            when (downloadUseCase(entityId, flavor)) {
                 is Result.Success<*> -> {
                     DownloadService.sendSetStopReason(
                         context,
@@ -181,7 +190,7 @@ constructor(
 
             Download.STATE_FAILED -> {
                 sendDownloadErrorEvent(finalException?.message ?: "")
-                handleFailure(download, finalException)
+                handleFailure(download, finalException, flavor)
             }
 
             else -> {
@@ -244,12 +253,11 @@ constructor(
         progressPollingJob = null
     }
 
-    private fun enqueueDownload(videoModel: Video, videoHash: String) {
+    private fun enqueueDownload(videoModel: Video, videoHash: String, downloadUrl: String) {
         val downloadId = videoModel.entityId.toString()
         errorRetryCounter.remove(downloadId)
         notificationHelper.clearNotifiedState(downloadId)
 
-        val downloadUrl = RuntimeConfig.env.videoBaseUrl + videoHash
         val metadata =
             DownloadMetadata(
                 entityId = videoModel.entityId,
@@ -286,7 +294,7 @@ constructor(
         }
     }
 
-    private fun handleFailure(download: Download, finalException: Exception?) {
+    private fun handleFailure(download: Download, finalException: Exception?, flavor: String) {
         val responseCode =
             (finalException as? HttpDataSource.InvalidResponseCodeException)?.responseCode
 
@@ -294,7 +302,7 @@ constructor(
             val retryCount = errorRetryCounter[download.request.id] ?: 0
             if (retryCount < MAX_ERROR_RETRY) {
                 errorRetryCounter[download.request.id] = retryCount + 1
-                retryDownloadAfterGate(download)
+                retryDownloadAfterGate(download, flavor)
                 return
             }
         }
@@ -303,10 +311,10 @@ constructor(
         notificationHelper.notifyError(download)
     }
 
-    private fun retryDownloadAfterGate(download: Download) {
+    private fun retryDownloadAfterGate(download: Download, flavor: String) {
         val entityId = download.getEntityId()
         scope.launch {
-            when (downloadUseCase(entityId, BuildConfig.FLAVOR)) {
+            when (downloadUseCase(entityId, flavor)) {
                 is Result.Success<*> -> {
                     DownloadService.sendAddDownload(
                         context,

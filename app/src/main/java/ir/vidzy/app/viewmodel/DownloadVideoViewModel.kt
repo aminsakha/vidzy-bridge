@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.DownloadStateUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.model.toDownloadUiModel
@@ -66,7 +67,7 @@ constructor(
     }
 
     fun resumeDownload(videoModel: VideoUiModel) {
-        resumeDownloadUseCase(videoModel.entityId)
+        resumeDownloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)
     }
 
     @OptIn(UnstableApi::class)

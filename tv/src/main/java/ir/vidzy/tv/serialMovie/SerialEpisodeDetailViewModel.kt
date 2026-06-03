@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
@@ -186,7 +187,12 @@ constructor(
             setState { copy(isDownloadStarting = true, downloadLoading = true) }
             sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.single_download_is_started)))
             try {
-                val handshakeSuccess = startDownloadUseCase(videoModel.toDomain())
+                val handshakeSuccess =
+                    startDownloadUseCase(
+                        videoModel = videoModel.toDomain(),
+                        downloadUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash,
+                        flavor = BuildConfig.FLAVOR,
+                    )
                 if (!handshakeSuccess) {
                     setState { copy(isDownloadStarting = true, downloadLoading = false) }
                     return@launch
@@ -204,7 +210,7 @@ constructor(
     fun resumeDownload() {
         val videoModel = currentState.video ?: return
         hidesDownloadDialog()
-        resumeDownloadUseCase(videoModel.entityId)
+        resumeDownloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)
     }
 
     fun pauseDownload() {

@@ -2,6 +2,7 @@ package ir.vidzy.tv.download
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.downloader.domain.usecase.DownloadUpdatesUseCase
 import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
 import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
@@ -94,6 +95,6 @@ constructor(
     }
 
     fun resumeDownload(entityId: Long) {
-        resumeDownloadUseCase(entityId)
+        resumeDownloadUseCase(entityId, BuildConfig.FLAVOR)
     }
 }

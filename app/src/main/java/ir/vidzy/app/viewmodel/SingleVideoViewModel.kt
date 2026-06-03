@@ -23,6 +23,7 @@ import ir.vidzy.app.model.toVideoUiModel
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
@@ -403,7 +404,12 @@ constructor(
             isDownloadStarting = true
             loading.value = true
             try {
-                val handshakeSuccess = startDownloadUseCase(storyModel.toDomain())
+                val handshakeSuccess =
+                    startDownloadUseCase(
+                        videoModel = storyModel.toDomain(),
+                        downloadUrl = RuntimeConfig.env.videoBaseUrl + storyModel.videoHash,
+                        flavor = BuildConfig.FLAVOR,
+                    )
                 if (!handshakeSuccess) {
                     loading.value = false
                     return@launch
@@ -421,7 +427,7 @@ constructor(
 
     fun resumeDownload() {
         val storyModel = getVideoModel() ?: return
-        resumeDownloadUseCase(storyModel.entityId)
+        resumeDownloadUseCase(storyModel.entityId, BuildConfig.FLAVOR)
     }
 
     fun pauseDownload() {

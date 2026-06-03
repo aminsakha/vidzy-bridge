@@ -17,11 +17,11 @@ interface DownloadController {
 
     suspend fun loadDownloads(): List<Download>
 
-    suspend fun startDownload(videoModel: Video): Boolean
+    suspend fun startDownload(videoModel: Video, downloadUrl: String, flavor: String): Boolean
 
     fun pauseDownload(entityId: Long)
 
-    fun resumeDownload(entityId: Long)
+    fun resumeDownload(entityId: Long, flavor: String)
 
     fun removeDownload(entityId: Long)
 

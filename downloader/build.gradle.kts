@@ -33,34 +33,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    flavorDimensions += "version"
-    productFlavors {
-        create("bazaar") {
-            dimension = "version"
-            buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app\"")
-        }
-        create("myket") {
-            dimension = "version"
-            buildConfigField("String", "MARKET_PAGE", "\"myket://details?id=ir.vidzy.app\"")
-        }
-        create("playstore") {
-            dimension = "version"
-            buildConfigField("String", "MARKET_PAGE", "\"market://details?id=ir.vidzy.app\"")
-        }
-        create("direct") {
-            dimension = "version"
-            buildConfigField(
-                "String",
-                "MARKET_PAGE",
-                "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\"",
-            )
-        }
-        create("tv") {
-            dimension = "version"
-            buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app.tv\"")
-        }
-    }
-
     buildFeatures {
         buildConfig = true
         compose = true
@@ -70,7 +42,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":data"))
     implementation(project(":domain"))
     implementation(project(":core:ui"))
 

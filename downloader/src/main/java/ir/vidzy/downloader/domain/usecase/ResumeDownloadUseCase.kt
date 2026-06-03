@@ -6,7 +6,7 @@ import javax.inject.Inject
 class ResumeDownloadUseCase
 @Inject
 constructor(private val downloadController: DownloadController) {
-    operator fun invoke(entityId: Long) {
-        downloadController.resumeDownload(entityId)
+    operator fun invoke(entityId: Long, flavor: String) {
+        downloadController.resumeDownload(entityId, flavor)
     }
 }
