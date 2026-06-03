@@ -1,25 +1,13 @@
 package ir.kidzyland.core.ui.components.dialog
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
@@ -29,17 +17,9 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.*
 import ir.kidzyland.core.ui.R
-import ir.kidzyland.core.ui.components.button.ParandeButton
-import ir.kidzyland.core.ui.components.button.ParandeButtonSpec
-import ir.kidzyland.core.ui.components.button.ParandeButtonStyle
-import ir.kidzyland.core.ui.components.button.ParandeIconButton
+import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
@@ -294,18 +274,6 @@ private fun Ring(
     )
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 920)
-@Composable
-private fun ParandeDialogLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { DialogPreviewContent() }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 920)
-@Composable
-private fun ParandeDialogDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { DialogPreviewContent() }
-}
-
 @Composable
 private fun DialogPreviewContent() {
     Column(
@@ -353,4 +321,16 @@ private fun DialogPreviewContent() {
             size = ParandeDialogSize.Small,
         )
     }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 920)
+@Composable
+private fun ParandeDialogLightPreview() {
+    ProvideParandeTheme(darkTheme = false) { DialogPreviewContent() }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 840, heightDp = 920)
+@Composable
+private fun ParandeDialogDarkPreview() {
+    ProvideParandeTheme(darkTheme = true) { DialogPreviewContent() }
 }

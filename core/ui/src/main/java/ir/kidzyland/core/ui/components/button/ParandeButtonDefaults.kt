@@ -8,6 +8,63 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.ParandeTheme
 
+enum class ParandeButtonSpec(val buttonHeight: Dp, val iconHeight: Dp) {
+    Small(buttonHeight = 32.dp, iconHeight = 12.dp),
+    Medium(buttonHeight = 40.dp, iconHeight = 16.dp),
+    Large(buttonHeight = 48.dp, iconHeight = 20.dp),
+    Giant(buttonHeight = 56.dp, iconHeight = 24.dp);
+
+    val textStyle: TextStyle
+        @Composable
+        get() =
+            when (this) {
+                Small,
+                Medium -> ParandeTheme.typography.labelSmall
+                Large -> ParandeTheme.typography.labelMedium
+                Giant -> ParandeTheme.typography.labelLarge
+            }
+}
+
+sealed interface ParandeButtonStyle {
+    sealed interface Text : ParandeButtonStyle
+
+    sealed interface Filled : Text {
+        data object Secondary : Filled
+
+        data object Primary : Filled
+
+        data object Error : Filled
+
+        data object Success : Filled
+    }
+
+    sealed interface Tonal : Text {
+        data object Enabled : Tonal
+
+        data object Active : Tonal
+    }
+
+    sealed interface Outline : Text {
+        data object Primary : Outline
+
+        data object Secondary : Outline
+
+        data object Error : Outline
+
+        data object Success : Outline
+    }
+
+    sealed interface Icon : ParandeButtonStyle {
+        data object Primary : Icon
+
+        data object Secondary : Icon
+
+        data object Error : Icon
+
+        data object Success : Icon
+    }
+}
+
 internal object ParandeButtonDefaults {
     @Composable
     fun buttonColors(style: ParandeButtonStyle, enabled: Boolean): ResolvedParandeButtonColors {
@@ -144,63 +201,6 @@ internal object ParandeButtonDefaults {
                     borderColor = Color.Transparent,
                 )
         }
-    }
-}
-
-enum class ParandeButtonSpec(val buttonHeight: Dp, val iconHeight: Dp) {
-    Small(buttonHeight = 32.dp, iconHeight = 12.dp),
-    Medium(buttonHeight = 40.dp, iconHeight = 16.dp),
-    Large(buttonHeight = 48.dp, iconHeight = 20.dp),
-    Giant(buttonHeight = 56.dp, iconHeight = 24.dp);
-
-    val textStyle: TextStyle
-        @Composable
-        get() =
-            when (this) {
-                Small,
-                Medium -> ParandeTheme.typography.labelSmall
-                Large -> ParandeTheme.typography.labelMedium
-                Giant -> ParandeTheme.typography.labelLarge
-            }
-}
-
-sealed interface ParandeButtonStyle {
-    sealed interface Text : ParandeButtonStyle
-
-    sealed interface Filled : Text {
-        data object Secondary : Filled
-
-        data object Primary : Filled
-
-        data object Error : Filled
-
-        data object Success : Filled
-    }
-
-    sealed interface Tonal : Text {
-        data object Enabled : Tonal
-
-        data object Active : Tonal
-    }
-
-    sealed interface Outline : Text {
-        data object Primary : Outline
-
-        data object Secondary : Outline
-
-        data object Error : Outline
-
-        data object Success : Outline
-    }
-
-    sealed interface Icon : ParandeButtonStyle {
-        data object Primary : Icon
-
-        data object Secondary : Icon
-
-        data object Error : Icon
-
-        data object Success : Icon
     }
 }
 

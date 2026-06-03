@@ -44,18 +44,6 @@ private val buttonSpecs =
         ParandeButtonSpec.Giant,
     )
 
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1200, widthDp = 700)
-@Composable
-private fun ParandeButtonMatrixPreview() {
-    ProvideParandeTheme(darkTheme = false) { ButtonMatrixPreview() }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1200, widthDp = 700)
-@Composable
-private fun ParandeButtonMatrixDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { ButtonMatrixPreview() }
-}
-
 @Composable
 private fun ButtonMatrixPreview() {
     Column(
@@ -128,4 +116,16 @@ private fun IconButtonPreviewRow(style: ParandeButtonStyle.Icon) {
             )
         }
     }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1200, widthDp = 700)
+@Composable
+private fun ParandeButtonMatrixPreview() {
+    ProvideParandeTheme(darkTheme = false) { ButtonMatrixPreview() }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1200, widthDp = 700)
+@Composable
+private fun ParandeButtonMatrixDarkPreview() {
+    ProvideParandeTheme(darkTheme = true) { ButtonMatrixPreview() }
 }

@@ -1,13 +1,7 @@
 package ir.kidzyland.core.ui.components.profile
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -16,29 +10,22 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.*
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.components.avatar.ParandeAvatar
 import ir.kidzyland.core.ui.components.avatar.ParandeAvatarSize
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
-import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -243,18 +230,6 @@ private fun ProfileSelectorPreviewContent() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1150, widthDp = 700)
-@Composable
-private fun ParandeProfileSelectorLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { ProfileSelectorPreviewContent() }
-}
-
-@Preview(showBackground = true, heightDp = 1150, widthDp = 700)
-@Composable
-private fun ParandeProfileSelectorDarkPreview() {
-    ProvideParandeTheme(darkTheme = true) { ProfileSelectorPreviewContent() }
-}
-
 @Composable
 private fun ProfileSelectorPreviewGroup(size: ParandeProfileSelectorSize) {
     Column(
@@ -306,4 +281,16 @@ private fun ProfileSelectorPreviewItem(
         isExpanded = isExpanded,
         children = children,
     )
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, heightDp = 1150, widthDp = 700)
+@Composable
+private fun ParandeProfileSelectorLightPreview() {
+    ProvideParandeTheme(darkTheme = false) { ProfileSelectorPreviewContent() }
+}
+
+@Preview(showBackground = true, heightDp = 1150, widthDp = 700)
+@Composable
+private fun ParandeProfileSelectorDarkPreview() {
+    ProvideParandeTheme(darkTheme = true) { ProfileSelectorPreviewContent() }
 }

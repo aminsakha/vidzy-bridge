@@ -1,6 +1,5 @@
 package ir.kidzyland.core.ui.components.avatar
 
-import android.R.attr.contentDescription
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -54,12 +53,6 @@ fun ParandeAvatar(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4)
-@Composable
-private fun ParandeAvatarLightPreview() {
-    ProvideParandeTheme(darkTheme = false) { AvatarPreviewContent() }
-}
-
 @Composable
 private fun AvatarPreviewContent() {
     Column(
@@ -99,4 +92,10 @@ private fun AvatarPreviewRow(title: String, size: ParandeAvatarSize) {
             ParandeAvatar(size = size)
         }
     }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFE4E4E4)
+@Composable
+private fun ParandeAvatarLightPreview() {
+    ProvideParandeTheme(darkTheme = false) { AvatarPreviewContent() }
 }
