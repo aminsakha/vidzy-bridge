@@ -4,7 +4,10 @@ import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.media3.common.MediaItem
@@ -18,10 +21,13 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadGif
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.BannerType
-
+import ir.vidzy.domain.runtime.RuntimeConfig
 
 class PromotionDialog : BaseDialog() {
 
@@ -32,10 +38,11 @@ class PromotionDialog : BaseDialog() {
 
     private var exoPlayer: ExoPlayer? = null
 
-    private val params = FrameLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.MATCH_PARENT
-    )
+    private val params =
+        FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        )
 
     lateinit var binding: DialogPromotionBinding
 
@@ -55,7 +62,7 @@ class PromotionDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogPromotionBinding.inflate(layoutInflater)
         return binding.root
@@ -64,7 +71,6 @@ class PromotionDialog : BaseDialog() {
     override fun onResume() {
         super.onResume()
         exoPlayer?.play()
-
     }
 
     override fun onPause() {
@@ -105,10 +111,7 @@ class PromotionDialog : BaseDialog() {
         val imageView = ImageView(binding.promotionContent.context)
         imageView.layoutParams = params
         binding.promotionContent.addView(imageView)
-        imageView.loadImageWithRoundedCorners(
-            promotionUiModel?.hash,
-            0
-        )
+        imageView.loadImageWithRoundedCorners(promotionUiModel?.hash, 0)
     }
 
     private fun addGifImageViewAndLoadGif() {
@@ -117,7 +120,7 @@ class PromotionDialog : BaseDialog() {
         binding.promotionContent.addView(imageView)
         imageView.loadGif(
             promotionUiModel?.hash,
-            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius)
+            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius),
         )
     }
 
@@ -132,24 +135,25 @@ class PromotionDialog : BaseDialog() {
         val mediaItem: MediaItem =
             MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
         exoPlayer = ExoPlayer.Builder(binding.promotionContent.context).build()
-        exoPlayer?.addListener(object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                super.onPlaybackStateChanged(playbackState)
-                if (playbackState == Player.STATE_READY) {
-                    Logger.d("promotion", "state is : STATE_READY")
-                    binding.dataLoading.gone()
-                }
-                if (playbackState == Player.STATE_ENDED) {
-                    if (::onEndPromotionBanner.isInitialized)
-                        onEndPromotionBanner()
-                    try {
-                        dismiss()
-                    } catch (e: Exception) {
-                        Logger.d(e.message.toString())
+        exoPlayer?.addListener(
+            object : Player.Listener {
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    super.onPlaybackStateChanged(playbackState)
+                    if (playbackState == Player.STATE_READY) {
+                        Logger.d("promotion", "state is : STATE_READY")
+                        binding.dataLoading.gone()
+                    }
+                    if (playbackState == Player.STATE_ENDED) {
+                        if (::onEndPromotionBanner.isInitialized) onEndPromotionBanner()
+                        try {
+                            dismiss()
+                        } catch (e: Exception) {
+                            Logger.d(e.message.toString())
+                        }
                     }
                 }
             }
-        })
+        )
         playerView.player = exoPlayer
         exoPlayer!!.setMediaItem(mediaItem)
         exoPlayer!!.prepare()
@@ -171,17 +175,18 @@ class PromotionDialog : BaseDialog() {
         lottieView.layoutParams = params
         lottieView.scaleType = ImageView.ScaleType.CENTER_CROP
         lottieView.repeatCount = 0
-        lottieView.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(
-                    0,
-                    0,
-                    view.width,
-                    view.height,
-                    resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat()
-                )
+        lottieView.outlineProvider =
+            object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(
+                        0,
+                        0,
+                        view.width,
+                        view.height,
+                        resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat(),
+                    )
+                }
             }
-        }
         lottieView.clipToOutline = true
         binding.promotionContent.addView(lottieView)
         lottieView.setAnimationFromUrl(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)

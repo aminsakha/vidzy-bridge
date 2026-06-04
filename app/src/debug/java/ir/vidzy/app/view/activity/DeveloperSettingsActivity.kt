@@ -14,7 +14,7 @@ import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.view.activity.api_log.ApiLogActivity
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.viewmodel.DeveloperSettingsViewModel
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.runtime.RuntimeConfig
 
 @AndroidEntryPoint
 class DeveloperSettingsActivity : BaseActivity() {

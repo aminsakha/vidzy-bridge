@@ -11,17 +11,16 @@ import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.datasource.HttpDataSource.*
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
+import androidx.media3.datasource.HttpDataSource.InvalidContentTypeException
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
+import androidx.media3.datasource.HttpDataSource.RequestProperties
 import androidx.media3.datasource.HttpUtil
 import androidx.media3.datasource.TransferListener
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.util.TokenRefresher
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.runBlocking
+import ir.vidzy.domain.util.ITokenRefresher
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -30,35 +29,36 @@ import java.net.MalformedURLException
 import java.net.NoRouteToHostException
 import java.net.URL
 import java.util.zip.GZIPInputStream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 
 /**
  * An [HttpDataSource] that uses Android's [HttpURLConnection].
  *
- *
- * By default this implementation will not follow cross-protocol redirects (i.e. redirects from
- * HTTP to HTTPS or vice versa). Cross-protocol redirects can be enabled by passing `true` to
+ * By default this implementation will not follow cross-protocol redirects (i.e. redirects from HTTP
+ * to HTTPS or vice versa). Cross-protocol redirects can be enabled by passing `true` to
  * [DefaultHttpDataSource.Factory.setAllowCrossProtocolRedirects].
  *
- *
  * Note: HTTP request headers will be set using all parameters passed via (in order of decreasing
- * priority) the `dataSpec`, [.setRequestProperty] and the default properties that can
- * be passed to [HttpDataSource.Factory.setDefaultRequestProperties].
+ * priority) the `dataSpec`, [.setRequestProperty] and the default properties that can be passed to
+ * [HttpDataSource.Factory.setDefaultRequestProperties].
  */
-class ExoHttpDataSource private constructor(
-    val tokenRefresher: TokenRefresher?,
+class ExoHttpDataSource
+private constructor(
+    val tokenRefresher: ITokenRefresher?,
     private val userAgent: String?,
     private val connectTimeoutMillis: Int,
     private val readTimeoutMillis: Int,
     private val allowCrossProtocolRedirects: Boolean,
     private val defaultRequestProperties: RequestProperties?,
     private var contentTypePredicate: Predicate<String>?,
-    keepPostFor302Redirects: Boolean
-) : BaseDataSource( /* isNetwork= */true),
-    HttpDataSource {
-    /** [DataSource.Factory] for [DefaultHttpDataSource] instances.  */
-
-    class Factory(tokenRefresher: TokenRefresher?) : HttpDataSource.Factory {
-        private var tokenRefresher: TokenRefresher? = null
+    keepPostFor302Redirects: Boolean,
+) : BaseDataSource(/* isNetwork= */ true), HttpDataSource {
+    /** [DataSource.Factory] for [DefaultHttpDataSource] instances. */
+    class Factory(tokenRefresher: ITokenRefresher?) : HttpDataSource.Factory {
+        private var tokenRefresher: ITokenRefresher? = null
         private val defaultRequestProperties: RequestProperties
         private var transferListener: TransferListener? = null
         private var contentTypePredicate: Predicate<String>? = null
@@ -68,7 +68,7 @@ class ExoHttpDataSource private constructor(
         private var allowCrossProtocolRedirects = false
         private var keepPostFor302Redirects = false
 
-        /** Creates an instance.  */
+        /** Creates an instance. */
         init {
             this.tokenRefresher = tokenRefresher
             defaultRequestProperties = RequestProperties()
@@ -81,7 +81,9 @@ class ExoHttpDataSource private constructor(
             return defaultRequestProperties
         }
 
-        override fun setDefaultRequestProperties(defaultRequestProperties: Map<String, String>): Factory {
+        override fun setDefaultRequestProperties(
+            defaultRequestProperties: Map<String, String>
+        ): Factory {
             this.defaultRequestProperties.clearAndSet(defaultRequestProperties)
             return this
         }
@@ -89,12 +91,11 @@ class ExoHttpDataSource private constructor(
         /**
          * Sets the user agent that will be used.
          *
-         *
-         * The default is `null`, which causes the default user agent of the underlying
-         * platform to be used.
+         * The default is `null`, which causes the default user agent of the underlying platform to
+         * be used.
          *
          * @param userAgent The user agent that will be used, or `null` to use the default user
-         * agent of the underlying platform.
+         *   agent of the underlying platform.
          * @return This factory.
          */
         fun setUserAgent(userAgent: String?): Factory {
@@ -104,7 +105,6 @@ class ExoHttpDataSource private constructor(
 
         /**
          * Sets the connect timeout, in milliseconds.
-         *
          *
          * The default is [DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS].
          *
@@ -119,7 +119,6 @@ class ExoHttpDataSource private constructor(
         /**
          * Sets the read timeout, in milliseconds.
          *
-         *
          * The default is [DefaultHttpDataSource.DEFAULT_READ_TIMEOUT_MILLIS].
          *
          * @param readTimeoutMs The connect timeout, in milliseconds, that will be used.
@@ -133,7 +132,6 @@ class ExoHttpDataSource private constructor(
         /**
          * Sets whether to allow cross protocol redirects.
          *
-         *
          * The default is `false`.
          *
          * @param allowCrossProtocolRedirects Whether to allow cross protocol redirects.
@@ -146,13 +144,13 @@ class ExoHttpDataSource private constructor(
 
         /**
          * Sets a content type [Predicate]. If a content type is rejected by the predicate then a
-         * [HttpDataSource.InvalidContentTypeException] is thrown from [ ][DefaultHttpDataSource.open].
-         *
+         * [HttpDataSource.InvalidContentTypeException] is thrown from
+         * [ ][DefaultHttpDataSource.open].
          *
          * The default is `null`.
          *
-         * @param contentTypePredicate The content type [Predicate], or `null` to clear a
-         * predicate that was previously set.
+         * @param contentTypePredicate The content type [Predicate], or `null` to clear a predicate
+         *   that was previously set.
          * @return This factory.
          */
         fun setContentTypePredicate(contentTypePredicate: Predicate<String>?): Factory {
@@ -163,9 +161,7 @@ class ExoHttpDataSource private constructor(
         /**
          * Sets the [TransferListener] that will be used.
          *
-         *
          * The default is `null`.
-         *
          *
          * See [DataSource.addTransferListener].
          *
@@ -178,8 +174,8 @@ class ExoHttpDataSource private constructor(
         }
 
         /**
-         * Sets whether we should keep the POST method and body when we have HTTP 302 redirects for a
-         * POST request.
+         * Sets whether we should keep the POST method and body when we have HTTP 302 redirects for
+         * a POST request.
          */
         fun setKeepPostFor302Redirects(keepPostFor302Redirects: Boolean): Factory {
             this.keepPostFor302Redirects = keepPostFor302Redirects
@@ -187,16 +183,17 @@ class ExoHttpDataSource private constructor(
         }
 
         override fun createDataSource(): ExoHttpDataSource {
-            val dataSource = ExoHttpDataSource(
-                tokenRefresher,
-                userAgent,
-                connectTimeoutMs,
-                readTimeoutMs,
-                allowCrossProtocolRedirects,
-                defaultRequestProperties,
-                contentTypePredicate,
-                keepPostFor302Redirects
-            )
+            val dataSource =
+                ExoHttpDataSource(
+                    tokenRefresher,
+                    userAgent,
+                    connectTimeoutMs,
+                    readTimeoutMs,
+                    allowCrossProtocolRedirects,
+                    defaultRequestProperties,
+                    contentTypePredicate,
+                    keepPostFor302Redirects,
+                )
             if (transferListener != null) {
                 dataSource.addTransferListener(transferListener!!)
             }
@@ -217,55 +214,54 @@ class ExoHttpDataSource private constructor(
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher
-    ) : this( /* userAgent= */tokenRefresher, null,
-        DEFAULT_CONNECT_TIMEOUT_MILLIS,
-        DEFAULT_READ_TIMEOUT_MILLIS
-    )
-
-    @Suppress("deprecation")
-    @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
-    constructor(
-        tokenRefresher: TokenRefresher,
-        userAgent: String?
+        tokenRefresher: ITokenRefresher
     ) : this(
-        tokenRefresher,
-        userAgent,
+        /* userAgent= */ tokenRefresher,
+        null,
         DEFAULT_CONNECT_TIMEOUT_MILLIS,
-        DEFAULT_READ_TIMEOUT_MILLIS
+        DEFAULT_READ_TIMEOUT_MILLIS,
     )
 
     @Suppress("deprecation")
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher,
-        userAgent: String?, connectTimeoutMillis: Int, readTimeoutMillis: Int
+        tokenRefresher: ITokenRefresher,
+        userAgent: String?,
+    ) : this(tokenRefresher, userAgent, DEFAULT_CONNECT_TIMEOUT_MILLIS, DEFAULT_READ_TIMEOUT_MILLIS)
+
+    @Suppress("deprecation")
+    @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
+    constructor(
+        tokenRefresher: ITokenRefresher,
+        userAgent: String?,
+        connectTimeoutMillis: Int,
+        readTimeoutMillis: Int,
     ) : this(
         tokenRefresher,
         userAgent,
         connectTimeoutMillis,
-        readTimeoutMillis,  /* allowCrossProtocolRedirects= */
-        false,  /* defaultRequestProperties= */
-        null
+        readTimeoutMillis,
+        /* allowCrossProtocolRedirects= */ false,
+        /* defaultRequestProperties= */ null,
     )
 
     @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
     constructor(
-        tokenRefresher: TokenRefresher,
+        tokenRefresher: ITokenRefresher,
         userAgent: String?,
         connectTimeoutMillis: Int,
         readTimeoutMillis: Int,
         allowCrossProtocolRedirects: Boolean,
-        defaultRequestProperties: RequestProperties?
+        defaultRequestProperties: RequestProperties?,
     ) : this(
         tokenRefresher,
         userAgent,
         connectTimeoutMillis,
         readTimeoutMillis,
         allowCrossProtocolRedirects,
-        defaultRequestProperties,  /* contentTypePredicate= */
-        null,  /* keepPostFor302Redirects= */
-        false
+        defaultRequestProperties,
+        /* contentTypePredicate= */ null,
+        /* keepPostFor302Redirects= */ false,
     )
 
     init {
@@ -273,7 +269,10 @@ class ExoHttpDataSource private constructor(
         this.keepPostFor302Redirects = keepPostFor302Redirects
     }
 
-    @Deprecated("Use {@link DefaultHttpDataSource.Factory#setContentTypePredicate(Predicate)}\n" + "        instead.")
+    @Deprecated(
+        "Use {@link DefaultHttpDataSource.Factory#setContentTypePredicate(Predicate)}\n" +
+            "        instead."
+    )
     fun setContentTypePredicate(contentTypePredicate: Predicate<String>?) {
         this.contentTypePredicate = contentTypePredicate
     }
@@ -305,7 +304,7 @@ class ExoHttpDataSource private constructor(
         requestProperties.clear()
     }
 
-    /** Opens the source to read the specified data.  */
+    /** Opens the source to read the specified data. */
     @Throws(HttpDataSourceException::class)
     override fun open(dataSpec: DataSpec): Long {
         this.dataSpec = dataSpec
@@ -322,7 +321,9 @@ class ExoHttpDataSource private constructor(
         } catch (e: IOException) {
             closeConnectionQuietly()
             throw HttpDataSourceException.createForIOException(
-                e, dataSpec, HttpDataSourceException.TYPE_OPEN
+                e,
+                dataSpec,
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
 
@@ -341,19 +342,18 @@ class ExoHttpDataSource private constructor(
 
             Logger.d(
                 "onPlayerError",
-                " ExoPlayerDatasource   $responseCode and respose message : $responseMessage"
+                " ExoPlayerDatasource   $responseCode and respose message : $responseMessage",
             )
-
 
             if (responseCode == 401) {
                 runBlocking {
                     tokenRefresher?.let {
                         val token =
-                            CoroutineScope(Dispatchers.IO).async { tokenRefresher.refreshToken() }
+                            CoroutineScope(Dispatchers.IO)
+                                .async { tokenRefresher.refreshToken() }
                                 .await()
                         Logger.d("onPlayerError", "is $token")
                         defaultRequestProperties?.set("Authorization", "Bearer $token")
-
                     }
                 }
             }
@@ -362,15 +362,23 @@ class ExoHttpDataSource private constructor(
             var errorResponseBody: ByteArray
             try {
                 errorResponseBody =
-                    if (errorStream != null) Util.toByteArray(errorStream) else Util.EMPTY_BYTE_ARRAY
+                    if (errorStream != null) Util.toByteArray(errorStream)
+                    else Util.EMPTY_BYTE_ARRAY
             } catch (e: IOException) {
                 errorResponseBody = Util.EMPTY_BYTE_ARRAY
             }
             closeConnectionQuietly()
             val cause: IOException? =
-                if (responseCode == 416) DataSourceException(PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE) else null
+                if (responseCode == 416)
+                    DataSourceException(PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE)
+                else null
             throw InvalidResponseCodeException(
-                responseCode, responseMessage, cause, headers, dataSpec, errorResponseBody
+                responseCode,
+                responseMessage,
+                cause,
+                headers,
+                dataSpec,
+                errorResponseBody,
             )
         }
 
@@ -381,8 +389,10 @@ class ExoHttpDataSource private constructor(
             throw InvalidContentTypeException(contentType, dataSpec)
         }
 
-        // If we requested a range starting from a non-zero position and received a 200 rather than a
-        // 206, then the server does not support partial requests. We'll need to manually skip to the
+        // If we requested a range starting from a non-zero position and received a 200 rather than
+        // a
+        // 206, then the server does not support partial requests. We'll need to manually skip to
+        // the
         // requested position.
         val bytesToSkip =
             if (responseCode == 200 && dataSpec.position != 0L) dataSpec.position else 0
@@ -393,16 +403,20 @@ class ExoHttpDataSource private constructor(
             if (dataSpec.length != C.LENGTH_UNSET.toLong()) {
                 bytesToRead = dataSpec.length
             } else {
-                val contentLength = HttpUtil.getContentLength(
-                    connection.getHeaderField(HttpHeaders.CONTENT_LENGTH),
-                    connection.getHeaderField(HttpHeaders.CONTENT_RANGE)
-                )
+                val contentLength =
+                    HttpUtil.getContentLength(
+                        connection.getHeaderField(HttpHeaders.CONTENT_LENGTH),
+                        connection.getHeaderField(HttpHeaders.CONTENT_RANGE),
+                    )
                 bytesToRead =
-                    if (contentLength != C.LENGTH_UNSET.toLong()) contentLength - bytesToSkip else C.LENGTH_UNSET.toLong()
+                    if (contentLength != C.LENGTH_UNSET.toLong()) contentLength - bytesToSkip
+                    else C.LENGTH_UNSET.toLong()
             }
         } else {
-            // Gzip is enabled. If the server opts to use gzip then the content length in the response
-            // will be that of the compressed data, which isn't what we want. Always use the dataSpec
+            // Gzip is enabled. If the server opts to use gzip then the content length in the
+            // response
+            // will be that of the compressed data, which isn't what we want. Always use the
+            // dataSpec
             // length in this case.
             bytesToRead = dataSpec.length
         }
@@ -417,7 +431,7 @@ class ExoHttpDataSource private constructor(
                 e,
                 dataSpec,
                 PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-                HttpDataSourceException.TYPE_OPEN
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
         opened = true
@@ -433,7 +447,7 @@ class ExoHttpDataSource private constructor(
                 e,
                 dataSpec,
                 PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-                HttpDataSourceException.TYPE_OPEN
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
         return bytesToRead
@@ -445,7 +459,9 @@ class ExoHttpDataSource private constructor(
             return readInternal(buffer, offset, length)
         } catch (e: IOException) {
             throw HttpDataSourceException.createForIOException(
-                e, Util.castNonNull(dataSpec), HttpDataSourceException.TYPE_READ
+                e,
+                Util.castNonNull(dataSpec),
+                HttpDataSourceException.TYPE_READ,
             )
         }
     }
@@ -456,7 +472,8 @@ class ExoHttpDataSource private constructor(
             val inputStream = inputStream
             if (inputStream != null) {
                 val bytesRemaining =
-                    if (bytesToRead == C.LENGTH_UNSET.toLong()) C.LENGTH_UNSET.toLong() else bytesToRead - bytesRead
+                    if (bytesToRead == C.LENGTH_UNSET.toLong()) C.LENGTH_UNSET.toLong()
+                    else bytesToRead - bytesRead
                 maybeTerminateInputStream(connection, bytesRemaining)
                 try {
                     inputStream.close()
@@ -465,7 +482,7 @@ class ExoHttpDataSource private constructor(
                         e,
                         Util.castNonNull(dataSpec),
                         PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-                        HttpDataSourceException.TYPE_CLOSE
+                        HttpDataSourceException.TYPE_CLOSE,
                     )
                 }
             }
@@ -479,7 +496,7 @@ class ExoHttpDataSource private constructor(
         }
     }
 
-    /** Establishes a connection, following redirects to do so where permitted.  */
+    /** Establishes a connection, following redirects to do so where permitted. */
     @Throws(IOException::class)
     private fun makeConnection(dataSpec: DataSpec): HttpURLConnection {
         var url = URL(dataSpec.uri.toString())
@@ -489,7 +506,8 @@ class ExoHttpDataSource private constructor(
         val length = dataSpec.length
         val allowGzip = dataSpec.isFlagSet(DataSpec.FLAG_ALLOW_GZIP)
         if (!allowCrossProtocolRedirects && !keepPostFor302Redirects) {
-            // HttpURLConnection disallows cross-protocol redirects, but otherwise performs redirection
+            // HttpURLConnection disallows cross-protocol redirects, but otherwise performs
+            // redirection
             // automatically. This is the behavior we want, so use it.
             return makeConnection(
                 url,
@@ -497,35 +515,48 @@ class ExoHttpDataSource private constructor(
                 httpBody,
                 position,
                 length,
-                allowGzip,  /* followRedirects= */
-                true,
-                dataSpec.httpRequestHeaders
+                allowGzip,
+                /* followRedirects= */ true,
+                dataSpec.httpRequestHeaders,
             )
         }
 
-        // We need to handle redirects ourselves to allow cross-protocol redirects or to keep the POST
+        // We need to handle redirects ourselves to allow cross-protocol redirects or to keep the
+        // POST
         // request method for 302.
         var redirectCount = 0
         while (redirectCount++ <= MAX_REDIRECTS) {
-            val connection = makeConnection(
-                url,
-                httpMethod,
-                httpBody,
-                position,
-                length,
-                allowGzip,  /* followRedirects= */
-                false,
-                dataSpec.httpRequestHeaders
-            )
+            val connection =
+                makeConnection(
+                    url,
+                    httpMethod,
+                    httpBody,
+                    position,
+                    length,
+                    allowGzip,
+                    /* followRedirects= */ false,
+                    dataSpec.httpRequestHeaders,
+                )
             val responseCode = connection.responseCode
             val location = connection.getHeaderField("Location")
-            if ((httpMethod == DataSpec.HTTP_METHOD_GET || httpMethod == DataSpec.HTTP_METHOD_HEAD)
-                && (responseCode == HttpURLConnection.HTTP_MULT_CHOICE || responseCode == HttpURLConnection.HTTP_MOVED_PERM || responseCode == HttpURLConnection.HTTP_MOVED_TEMP || responseCode == HttpURLConnection.HTTP_SEE_OTHER || responseCode == HTTP_STATUS_TEMPORARY_REDIRECT || responseCode == HTTP_STATUS_PERMANENT_REDIRECT)
+            if (
+                (httpMethod == DataSpec.HTTP_METHOD_GET ||
+                    httpMethod == DataSpec.HTTP_METHOD_HEAD) &&
+                    (responseCode == HttpURLConnection.HTTP_MULT_CHOICE ||
+                        responseCode == HttpURLConnection.HTTP_MOVED_PERM ||
+                        responseCode == HttpURLConnection.HTTP_MOVED_TEMP ||
+                        responseCode == HttpURLConnection.HTTP_SEE_OTHER ||
+                        responseCode == HTTP_STATUS_TEMPORARY_REDIRECT ||
+                        responseCode == HTTP_STATUS_PERMANENT_REDIRECT)
             ) {
                 connection.disconnect()
                 url = handleRedirect(url, location, dataSpec)
-            } else if (httpMethod == DataSpec.HTTP_METHOD_POST
-                && (responseCode == HttpURLConnection.HTTP_MULT_CHOICE || responseCode == HttpURLConnection.HTTP_MOVED_PERM || responseCode == HttpURLConnection.HTTP_MOVED_TEMP || responseCode == HttpURLConnection.HTTP_SEE_OTHER)
+            } else if (
+                httpMethod == DataSpec.HTTP_METHOD_POST &&
+                    (responseCode == HttpURLConnection.HTTP_MULT_CHOICE ||
+                        responseCode == HttpURLConnection.HTTP_MOVED_PERM ||
+                        responseCode == HttpURLConnection.HTTP_MOVED_TEMP ||
+                        responseCode == HttpURLConnection.HTTP_SEE_OTHER)
             ) {
                 connection.disconnect()
                 val shouldKeepPost =
@@ -544,7 +575,7 @@ class ExoHttpDataSource private constructor(
             NoRouteToHostException("Too many redirects: $redirectCount"),
             dataSpec,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-            HttpDataSourceException.TYPE_OPEN
+            HttpDataSourceException.TYPE_OPEN,
         )
     }
 
@@ -569,7 +600,7 @@ class ExoHttpDataSource private constructor(
         length: Long,
         allowGzip: Boolean,
         followRedirects: Boolean,
-        requestParameters: Map<String, String>
+        requestParameters: Map<String, String>,
     ): HttpURLConnection {
         val connection = openConnection(url)
         connection.connectTimeout = connectTimeoutMillis
@@ -592,7 +623,7 @@ class ExoHttpDataSource private constructor(
         }
         connection.setRequestProperty(
             HttpHeaders.ACCEPT_ENCODING,
-            if (allowGzip) "gzip" else "identity"
+            if (allowGzip) "gzip" else "identity",
         )
         connection.instanceFollowRedirects = followRedirects
         connection.doOutput = httpBody != null
@@ -609,10 +640,10 @@ class ExoHttpDataSource private constructor(
         return connection
     }
 
-    /** Creates an [HttpURLConnection] that is connected with the `url`.  */
+    /** Creates an [HttpURLConnection] that is connected with the `url`. */
     @VisibleForTesting
     @Throws(IOException::class)
-    fun  /* package */openConnection(url: URL): HttpURLConnection {
+    fun /* package */ openConnection(url: URL): HttpURLConnection {
         return url.openConnection() as HttpURLConnection
     }
 
@@ -632,7 +663,7 @@ class ExoHttpDataSource private constructor(
                 "Null location redirect",
                 dataSpec,
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                HttpDataSourceException.TYPE_OPEN
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
         // Form the new url.
@@ -644,7 +675,7 @@ class ExoHttpDataSource private constructor(
                 e,
                 dataSpec,
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                HttpDataSourceException.TYPE_OPEN
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
 
@@ -655,19 +686,19 @@ class ExoHttpDataSource private constructor(
                 "Unsupported protocol redirect: $protocol",
                 dataSpec,
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                HttpDataSourceException.TYPE_OPEN
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
         if (!allowCrossProtocolRedirects && protocol != originalUrl.protocol) {
             throw HttpDataSourceException(
-                "Disallowed cross-protocol redirect ("
-                        + originalUrl.protocol
-                        + " to "
-                        + protocol
-                        + ")",
+                "Disallowed cross-protocol redirect (" +
+                    originalUrl.protocol +
+                    " to " +
+                    protocol +
+                    ")",
                 dataSpec,
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                HttpDataSourceException.TYPE_OPEN
+                HttpDataSourceException.TYPE_OPEN,
             )
         }
         return url
@@ -679,7 +710,7 @@ class ExoHttpDataSource private constructor(
      * @param bytesToSkip The number of bytes to skip.
      * @param dataSpec The [DataSpec].
      * @throws IOException If the thread is interrupted during the operation, or if the data ended
-     * before skipping the specified number of bytes.
+     *   before skipping the specified number of bytes.
      */
     @Throws(IOException::class)
     private fun skipFully(bytesToSkip: Long, dataSpec: DataSpec) {
@@ -696,14 +727,14 @@ class ExoHttpDataSource private constructor(
                     InterruptedIOException(),
                     dataSpec,
                     PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
-                    HttpDataSourceException.TYPE_OPEN
+                    HttpDataSourceException.TYPE_OPEN,
                 )
             }
             if (read == -1) {
                 throw HttpDataSourceException(
                     dataSpec,
                     PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
-                    HttpDataSourceException.TYPE_OPEN
+                    HttpDataSourceException.TYPE_OPEN,
                 )
             }
             bytesToSkip -= read.toLong()
@@ -712,9 +743,7 @@ class ExoHttpDataSource private constructor(
     }
 
     /**
-     * Reads up to `length` bytes of data and stores them into `buffer`, starting at index
-     * `offset`.
-     *
+     * Reads up to `length` bytes of data and stores them into `buffer`, starting at index `offset`.
      *
      * This method blocks until at least one byte of data can be read, the end of the opened range
      * is detected, or an exception is thrown.
@@ -722,8 +751,8 @@ class ExoHttpDataSource private constructor(
      * @param buffer The buffer into which the read data should be stored.
      * @param offset The start offset into `buffer` at which data should be written.
      * @param readLength The maximum number of bytes to read.
-     * @return The number of bytes read, or [C.RESULT_END_OF_INPUT] if the end of the opened
-     * range is reached.
+     * @return The number of bytes read, or [C.RESULT_END_OF_INPUT] if the end of the opened range
+     *   is reached.
      * @throws IOException If an error occurs reading from the source.
      */
     @Throws(IOException::class)
@@ -748,7 +777,7 @@ class ExoHttpDataSource private constructor(
         return read
     }
 
-    /** Closes the current connection quietly, if there is one.  */
+    /** Closes the current connection quietly, if there is one. */
     private fun closeConnectionQuietly() {
         if (connection != null) {
             try {
@@ -761,10 +790,10 @@ class ExoHttpDataSource private constructor(
     }
 
     companion object {
-        /** The default connection timeout, in milliseconds.  */
+        /** The default connection timeout, in milliseconds. */
         val DEFAULT_CONNECT_TIMEOUT_MILLIS = 8 * 1000
 
-        /** The default read timeout, in milliseconds.  */
+        /** The default read timeout, in milliseconds. */
         val DEFAULT_READ_TIMEOUT_MILLIS = 8 * 1000
         private val TAG = "DefaultHttpDataSource"
         private val MAX_REDIRECTS = 20 // Same limit as okhttp.
@@ -776,15 +805,16 @@ class ExoHttpDataSource private constructor(
          * On platform API levels 19 and 20, okhttp's implementation of [InputStream.close] can
          * block for a long time if the stream has a lot of data remaining. Call this method before
          * closing the input stream to make a best effort to cause the input stream to encounter an
-         * unexpected end of input, working around this issue. On other platform API levels, the method
-         * does nothing.
+         * unexpected end of input, working around this issue. On other platform API levels, the
+         * method does nothing.
          *
          * @param connection The connection whose [InputStream] should be terminated.
-         * @param bytesRemaining The number of bytes remaining to be read from the input stream if its
-         * length is known. [C.LENGTH_UNSET] otherwise.
+         * @param bytesRemaining The number of bytes remaining to be read from the input stream if
+         *   its length is known. [C.LENGTH_UNSET] otherwise.
          */
         private fun maybeTerminateInputStream(
-            connection: HttpURLConnection?, bytesRemaining: Long
+            connection: HttpURLConnection?,
+            bytesRemaining: Long,
         ) {
             if ((connection == null) || (Util.SDK_INT < 19) || (Util.SDK_INT > 20)) {
                 return
@@ -797,23 +827,30 @@ class ExoHttpDataSource private constructor(
                         return
                     }
                 } else if (bytesRemaining <= MAX_BYTES_TO_DRAIN) {
-                    // There isn't much data left. Prefer to allow it to drain, which may allow the socket to be
+                    // There isn't much data left. Prefer to allow it to drain, which may allow the
+                    // socket to be
                     // re-used.
                     return
                 }
                 val className = inputStream.javaClass.name
-                if ((("com.android.okhttp.internal.http.HttpTransport\$ChunkedInputStream" == className) || ("com.android.okhttp.internal.http.HttpTransport\$FixedLengthInputStream"
-                            == className))
+                if (
+                    (("com.android.okhttp.internal.http.HttpTransport\$ChunkedInputStream" ==
+                        className) ||
+                        ("com.android.okhttp.internal.http.HttpTransport\$FixedLengthInputStream" ==
+                            className))
                 ) {
                     val superclass: Class<*> = inputStream.javaClass.superclass
-                    val unexpectedEndOfInput = Assertions.checkNotNull(superclass)
-                        .getDeclaredMethod("unexpectedEndOfInput")
+                    val unexpectedEndOfInput =
+                        Assertions.checkNotNull(superclass)
+                            .getDeclaredMethod("unexpectedEndOfInput")
                     unexpectedEndOfInput.isAccessible = true
                     unexpectedEndOfInput.invoke(inputStream)
                 }
             } catch (e: Exception) {
-                // If an IOException then the connection didn't ever have an input stream, or it was closed
-                // already. If another type of exception then something went wrong, most likely the device
+                // If an IOException then the connection didn't ever have an input stream, or it was
+                // closed
+                // already. If another type of exception then something went wrong, most likely the
+                // device
                 // isn't using okhttp.
             }
         }

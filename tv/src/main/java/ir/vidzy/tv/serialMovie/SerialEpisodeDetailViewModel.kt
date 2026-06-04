@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Video
+import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase

@@ -65,7 +65,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.ext.authHeaders
 import ir.vidzy.tv.coreUi.ext.createImageUrl
@@ -107,46 +107,39 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
         if (isDownloaded) {
             viewModel.setPlayerType(PlayerType.OFFLINE)
             video?.let { viewModel.setOfflineVideo(it) }
-        } else videoId?.let { id ->
-            viewModel.getVideoData(videoId = id)
-        }
+        } else videoId?.let { id -> viewModel.getVideoData(videoId = id) }
     }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.Black),
-        contentAlignment = Alignment.BottomCenter
+        modifier = Modifier.fillMaxSize().background(Color.Black),
+        contentAlignment = Alignment.BottomCenter,
     ) {
+        InitialMediaPlayer(state, downloadCache) { exoPlayer -> viewModel.initExo(exoPlayer) }
 
-        InitialMediaPlayer(state, downloadCache) { exoPlayer ->
-            viewModel.initExo(exoPlayer)
-        }
-
-        MediaPlayerController(state = state, onPauseClick = { isPlay ->
-            if (isPlay) viewModel.pauseVideo()
-            else viewModel.resumeVideo()
-        }, onNextVideoClicked = {
-            viewModel.getNextVideo()
-        }, onPreviewClicked = {
-
-        }, onBackClicked = {
-            navigation.popBackStack()
-        }, adsContent = {
-            if (state.isAdVideo) AdsActionVideoPlayer(
-                adsImage = viewModel.getVideoImage(),
-                adsTimer = state.remainedSkippTime,
-                onSkipAds = {
-                    viewModel.skipAds()
-                })
-        })
+        MediaPlayerController(
+            state = state,
+            onPauseClick = { isPlay ->
+                if (isPlay) viewModel.pauseVideo() else viewModel.resumeVideo()
+            },
+            onNextVideoClicked = { viewModel.getNextVideo() },
+            onPreviewClicked = {},
+            onBackClicked = { navigation.popBackStack() },
+            adsContent = {
+                if (state.isAdVideo)
+                    AdsActionVideoPlayer(
+                        adsImage = viewModel.getVideoImage(),
+                        adsTimer = state.remainedSkippTime,
+                        onSkipAds = { viewModel.skipAds() },
+                    )
+            },
+        )
     }
 
-    PlayerStateHandler(exoPlayer = state.hlsVideoPlayer, onReady = {
-        if (state.isAdVideo) viewModel.setSkippTimer()
-    }, onEnded = {
-        viewModel.getNextVideo()
-    })
+    PlayerStateHandler(
+        exoPlayer = state.hlsVideoPlayer,
+        onReady = { if (state.isAdVideo) viewModel.setSkippTimer() },
+        onEnded = { viewModel.getNextVideo() },
+    )
 }
 
 @OptIn(UnstableApi::class)
@@ -154,22 +147,19 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
 fun InitialMediaPlayer(
     state: VideoPlayerViewModel.State,
     downloadCache: SimpleCache,
-    onInitMediaPlayer: (ExoPlayer) -> Unit
+    onInitMediaPlayer: (ExoPlayer) -> Unit,
 ) {
     val context = LocalContext.current
 
     when (state.playerType) {
 
-        //online mode
+        // online mode
         PlayerType.ONLINE -> {
             state.hlsStream?.let { hlsStream ->
-                val link =
-                    if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
+                val link = if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
 
                 val exoPlayer = remember {
-                    ExoPlayer.Builder(context).build().apply {
-                        playWhenReady = true
-                    }
+                    ExoPlayer.Builder(context).build().apply { playWhenReady = true }
                 }
 
                 LaunchedEffect(link) {
@@ -179,16 +169,14 @@ fun InitialMediaPlayer(
                         DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
 
                     val mediaItem = MediaItem.fromUri(link.toUri())
-                    val mediaSource = HlsMediaSource.Factory(dataSourceFactory)
-                        .createMediaSource(mediaItem)
+                    val mediaSource =
+                        HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
 
                     exoPlayer.setMediaSource(mediaSource)
                     exoPlayer.prepare()
                 }
 
-                LaunchedEffect(Unit) {
-                    onInitMediaPlayer(exoPlayer)
-                }
+                LaunchedEffect(Unit) { onInitMediaPlayer(exoPlayer) }
 
                 AndroidView(
                     factory = { ctx ->
@@ -199,31 +187,30 @@ fun InitialMediaPlayer(
                             setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
                         }
                     },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
 
-        //offline mode
+        // offline mode
         PlayerType.OFFLINE -> {
             state.offlineVideo?.let { offlineVideo ->
-                val videoUrl =
-                    RuntimeConfig.env.videoBaseUrl + offlineVideo.videoHash
+                val videoUrl = RuntimeConfig.env.videoBaseUrl + offlineVideo.videoHash
 
                 val exoPlayer = remember {
-                    ExoPlayer.Builder(context).build().apply {
-                        playWhenReady = true
-                    }
+                    ExoPlayer.Builder(context).build().apply { playWhenReady = true }
                 }
 
                 LaunchedEffect(videoUrl) {
-                    val cacheDataSourceFactory = CacheDataSource.Factory()
-                        .setCache(downloadCache)
-                        .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
-                        .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+                    val cacheDataSourceFactory =
+                        CacheDataSource.Factory()
+                            .setCache(downloadCache)
+                            .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
-                    val mediaSource = ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                        .createMediaSource(MediaItem.fromUri(videoUrl))
+                    val mediaSource =
+                        ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                            .createMediaSource(MediaItem.fromUri(videoUrl))
 
                     exoPlayer.setMediaSource(mediaSource)
                     exoPlayer.prepare()
@@ -241,7 +228,7 @@ fun InitialMediaPlayer(
                             clipToOutline = true
                         }
                     },
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
@@ -257,7 +244,7 @@ fun MediaPlayerController(
     onNextVideoClicked: () -> Unit,
     onPreviewClicked: () -> Unit,
     onBackClicked: () -> Unit,
-    adsContent: @Composable () -> Unit
+    adsContent: @Composable () -> Unit,
 ) {
     val exoPlayer = state.hlsVideoPlayer
     var sliderPosition by remember { mutableFloatStateOf(0f) }
@@ -275,125 +262,123 @@ fun MediaPlayerController(
         }
     }
 
-    LaunchedEffect(Unit) {
-        showControllerTemporarily()
-    }
+    LaunchedEffect(Unit) { showControllerTemporarily() }
 
     exoPlayer?.let { exo ->
-
         LaunchedEffect(exo) {
             while (true) {
                 position = exo.currentPosition
                 duration = exo.duration.takeIf { it > 0 } ?: 0L
-                sliderPosition = if (duration > 0) {
-                    position.toFloat() / duration
-                } else 0f
+                sliderPosition =
+                    if (duration > 0) {
+                        position.toFloat() / duration
+                    } else 0f
                 delay(500L)
             }
         }
 
         Box(
-            modifier = modifier
-                .fillMaxSize()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() }, indication = null
+            modifier =
+                modifier.fillMaxSize().clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
                 ) {
                     showControllerTemporarily()
-                }) {
-
+                }
+        ) {
             AnimatedVisibility(
                 visible = controllerVisible,
                 enter = fadeIn(),
                 exit = fadeOut(),
-                modifier = Modifier.align(Alignment.TopCenter)
+                modifier = Modifier.align(Alignment.TopCenter),
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter)
-                        .background(
-                            brush = Brush.verticalGradient(
-                                listOf(
-                                    Color.Black.copy(alpha = 0.8f), Color.Transparent
-                                )
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .align(Alignment.TopCenter)
+                            .background(
+                                brush =
+                                    Brush.verticalGradient(
+                                        listOf(Color.Black.copy(alpha = 0.8f), Color.Transparent)
+                                    )
                             )
-                        )
-                        .padding(12.dp)
-                        .padding(bottom = 20.dp),
+                            .padding(12.dp)
+                            .padding(bottom = 20.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-
-                    Text(
-                        text = state.videoTitleChanged, style = AppTextStyles.textWhite
-                    )
+                    Text(text = state.videoTitleChanged, style = AppTextStyles.textWhite)
 
                     Icon(
                         painter = painterResource(R.drawable.ic_back_transparent),
                         contentDescription = null,
                         tint = white,
-                        modifier = Modifier.clickable {
-                                onBackClicked()
-                        })
-
+                        modifier = Modifier.clickable { onBackClicked() },
+                    )
                 }
             }
 
             Column(
                 modifier = Modifier.align(AbsoluteAlignment.BottomRight),
                 verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = AbsoluteAlignment.Right
+                horizontalAlignment = AbsoluteAlignment.Right,
             ) {
-
                 adsContent()
 
                 AnimatedVisibility(
-                    visible = controllerVisible, enter = fadeIn(), exit = fadeOut()
+                    visible = controllerVisible,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
                 ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    listOf(
-                                        Color.Transparent, Color.Black.copy(alpha = 0.8f)
-                                    )
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .background(
+                                    brush =
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color.Transparent,
+                                                Color.Black.copy(alpha = 0.8f),
+                                            )
+                                        )
                                 )
-                            )
-                            .padding(12.dp)
-                            .padding(top = 20.dp)
+                                .padding(12.dp)
+                                .padding(top = 20.dp)
                     ) {
-
                         if (!state.isAdVideo)
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-
                                 Icon(
                                     painter = painterResource(R.drawable.ic_next_video),
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.clickable {
-                                        onNextVideoClicked()
-                                        showControllerTemporarily()
-                                    })
+                                    modifier =
+                                        Modifier.clickable {
+                                            onNextVideoClicked()
+                                            showControllerTemporarily()
+                                        },
+                                )
 
                                 Spacer(modifier = Modifier.width(12.dp))
 
                                 Icon(
-                                    painter = painterResource(
-                                        if (isPlay) R.drawable.ic_play_white
-                                        else R.drawable.ic_pause
-                                    ),
+                                    painter =
+                                        painterResource(
+                                            if (isPlay) R.drawable.ic_play_white
+                                            else R.drawable.ic_pause
+                                        ),
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.clickable {
-                                        onPauseClick(isPlay)
-                                        isPlay = !isPlay
-                                        showControllerTemporarily()
-                                    })
+                                    modifier =
+                                        Modifier.clickable {
+                                            onPauseClick(isPlay)
+                                            isPlay = !isPlay
+                                            showControllerTemporarily()
+                                        },
+                                )
 
                                 Spacer(modifier = Modifier.width(12.dp))
 
@@ -401,46 +386,50 @@ fun MediaPlayerController(
                                     painter = painterResource(R.drawable.ic_preview_video),
                                     contentDescription = null,
                                     tint = Color.White,
-                                    modifier = Modifier.clickable {
-                                        onPreviewClicked()
-                                        showControllerTemporarily()
-                                    })
+                                    modifier =
+                                        Modifier.clickable {
+                                            onPreviewClicked()
+                                            showControllerTemporarily()
+                                        },
+                                )
                             }
 
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides LayoutDirection.Ltr
+                        ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-
                                 Text(
                                     text = position.formatVideoTime(),
-                                    style = AppTextStyles.textWhite
+                                    style = AppTextStyles.textWhite,
                                 )
 
                                 Slider(
-                                    value = sliderPosition, onValueChange = { newValue ->
-                                    sliderPosition = newValue
-                                    controllerVisible = true
-                                    }, onValueChangeFinished = {
-                                    if (duration > 0) {
-                                        exo.seekTo((sliderPosition * duration).toLong())
-                                    }
-                                    showControllerTemporarily()
-                                    }, modifier = Modifier.fillMaxWidth(0.95f)
+                                    value = sliderPosition,
+                                    onValueChange = { newValue ->
+                                        sliderPosition = newValue
+                                        controllerVisible = true
+                                    },
+                                    onValueChangeFinished = {
+                                        if (duration > 0) {
+                                            exo.seekTo((sliderPosition * duration).toLong())
+                                        }
+                                        showControllerTemporarily()
+                                    },
+                                    modifier = Modifier.fillMaxWidth(0.95f),
                                 )
                                 Text(
                                     text = duration.formatVideoTime(),
-                                    style = AppTextStyles.textWhite
+                                    style = AppTextStyles.textWhite,
                                 )
                             }
                         }
                     }
                 }
             }
-
         }
     }
 }
@@ -448,61 +437,51 @@ fun MediaPlayerController(
 @Composable
 fun AdsActionVideoPlayer(adsImage: String?, adsTimer: Int?, onSkipAds: () -> Unit) {
     adsTimer?.let { timer ->
-
         var userCanSkipAds by remember { mutableStateOf(false) }
 
-        LaunchedEffect(timer) {
-            if (timer <= 0) userCanSkipAds = true
-        }
+        LaunchedEffect(timer) { if (timer <= 0) userCanSkipAds = true }
 
         Row(
-            modifier = Modifier
-                .padding(10.dp)
-                .height(60.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.Black.copy(alpha = 0.5f))
-                .clickable {
-                    if (userCanSkipAds) onSkipAds()
-                },
+            modifier =
+                Modifier.padding(10.dp)
+                    .height(60.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .clickable { if (userCanSkipAds) onSkipAds() },
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-
             AsyncImage(
                 model = adsImage.createImageUrl(),
                 contentDescription = null,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .aspectRatio(3 / 2f),
-                contentScale = ContentScale.Crop
+                modifier = Modifier.fillMaxHeight().aspectRatio(3 / 2f),
+                contentScale = ContentScale.Crop,
             )
 
             Text(
-                text = if (userCanSkipAds) stringResource(R.string.activity_play_skip_ads)
-                else stringResource(R.string.play_activity_seconds, timer),
+                text =
+                    if (userCanSkipAds) stringResource(R.string.activity_play_skip_ads)
+                    else stringResource(R.string.play_activity_seconds, timer),
                 style = AppTextStyles.textWhiteSmall,
-                modifier = Modifier.padding(horizontal = 6.dp)
+                modifier = Modifier.padding(horizontal = 6.dp),
             )
         }
     }
 }
 
 @Composable
-fun PlayerStateHandler(
-    exoPlayer: ExoPlayer?, onReady: () -> Unit, onEnded: () -> Unit
-) {
+fun PlayerStateHandler(exoPlayer: ExoPlayer?, onReady: () -> Unit, onEnded: () -> Unit) {
     var playbackState by remember {
-        mutableIntStateOf(
-            exoPlayer?.playbackState ?: Player.STATE_IDLE
-        )
+        mutableIntStateOf(exoPlayer?.playbackState ?: Player.STATE_IDLE)
     }
 
     DisposableEffect(exoPlayer) {
-        val listener = object : Player.Listener {
-            override fun onPlaybackStateChanged(state: Int) {
-                playbackState = state
+        val listener =
+            object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    playbackState = state
+                }
             }
-        }
         exoPlayer?.addListener(listener)
         onDispose {
             exoPlayer?.release()
@@ -520,6 +499,5 @@ fun PlayerStateHandler(
         Player.STATE_IDLE -> true.Loading()
 
         else -> {}
-
     }
 }

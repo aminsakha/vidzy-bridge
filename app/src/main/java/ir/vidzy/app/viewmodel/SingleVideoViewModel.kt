@@ -23,9 +23,9 @@ import ir.vidzy.app.model.toVideoUiModel
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
 import ir.vidzy.domain.usecase.favorite.AddToFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.IsFavUseCase

@@ -125,7 +125,7 @@ extensions.configure<BaseAppModuleExtension>("android") {
 
 dependencies {
     implementation(project(":domain"))
-    implementation(project(":data"))
+    runtimeOnly(project(":data"))
     implementation(project(":downloader"))
     implementation(project(":core:ui"))
 
@@ -169,6 +169,7 @@ dependencies {
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
     kapt(libs.hilt.androidx.compiler)
+    implementation(libs.gson)
 
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)

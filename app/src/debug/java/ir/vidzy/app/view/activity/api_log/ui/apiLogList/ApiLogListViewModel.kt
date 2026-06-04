@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.view.activity.api_log.ui.model.ApiLogRowModel
 import ir.vidzy.app.view.activity.api_log.ui.model.ApiSearchType
 import ir.vidzy.app.view.activity.api_log.ui.model.toApiLogRowModel
-import ir.vidzy.data.util.ApiMonitorInterceptor
+import ir.vidzy.domain.util.IApiMonitor
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -18,15 +18,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel
-class ApiLogListViewModel
-@Inject
-constructor(private val apiMonitorInterceptor: ApiMonitorInterceptor) : ViewModel() {
+class ApiLogListViewModel @Inject constructor(private val apiMonitor: IApiMonitor) : ViewModel() {
 
     val searchQuery = MutableStateFlow("")
     val searchType = MutableStateFlow(ApiSearchType.Url)
 
     val logs: StateFlow<ImmutableList<ApiLogRowModel>> =
-        combine(apiMonitorInterceptor.requestsFlow, searchQuery, searchType) { logs, query, type ->
+        combine(apiMonitor.requestsFlow, searchQuery, searchType) { logs, query, type ->
                 logs
                     .reversed()
                     .filter { log ->
@@ -61,7 +59,7 @@ constructor(private val apiMonitorInterceptor: ApiMonitorInterceptor) : ViewMode
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
 
     fun clearLogs() {
-        apiMonitorInterceptor.clear()
+        apiMonitor.clear()
     }
 
     fun onSearchQueryChange(query: String) {
