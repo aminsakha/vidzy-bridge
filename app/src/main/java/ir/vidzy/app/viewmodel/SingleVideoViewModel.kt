@@ -398,7 +398,7 @@ constructor(
     }
 
     fun startDownload() {
-        val storyModel = getVideoModel() ?: return
+        val videoModel = getVideoModel() ?: return
         viewModelScope.launch {
             if (isDownloadStarting) return@launch
             isDownloadStarting = true
@@ -406,8 +406,8 @@ constructor(
             try {
                 val handshakeSuccess =
                     startDownloadUseCase(
-                        videoModel = storyModel.toDomain(),
-                        downloadUrl = RuntimeConfig.env.videoBaseUrl + storyModel.videoHash,
+                        videoModel = videoModel.toDomain(),
+                        downloadUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash,
                         flavor = BuildConfig.FLAVOR,
                     )
                 if (!handshakeSuccess) {
@@ -426,13 +426,13 @@ constructor(
     }
 
     fun resumeDownload() {
-        val storyModel = getVideoModel() ?: return
-        resumeDownloadUseCase(storyModel.entityId, BuildConfig.FLAVOR)
+        val videoModel = getVideoModel() ?: return
+        resumeDownloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)
     }
 
     fun pauseDownload() {
-        val storyModel = getVideoModel() ?: return
-        pauseDownloadUseCase(storyModel.entityId)
+        val videoModel = getVideoModel() ?: return
+        pauseDownloadUseCase(videoModel.entityId)
     }
 
     fun handleClickOnDownloadButton() {

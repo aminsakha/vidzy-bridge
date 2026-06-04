@@ -22,7 +22,7 @@ constructor(
 ) {
 
     companion object {
-        const val DOWNLOAD_CHANNEL_NAME = "Story Downloads"
+        const val DOWNLOAD_CHANNEL_NAME = "Vidzy Downloader"
 
         fun downloadChannelId(context: Context): String {
             return context.packageName + ".DownloadNotification"
@@ -45,7 +45,7 @@ constructor(
                         android.app.NotificationManager.IMPORTANCE_HIGH,
                     )
                     .apply {
-                        description = "Channel for story download notifications"
+                        description = "Channel for vidzy download notifications"
                         enableLights(true)
                         enableVibration(true)
                         setShowBadge(true)
