@@ -17,7 +17,6 @@ import ir.vidzy.domain.usecase.authentication.GetTokenUseCase
 import ir.vidzy.downloader.DownloadController
 import ir.vidzy.downloader.Media3DownloadController
 import ir.vidzy.downloader.playback.data.Media3AuthHttpDataSourceFactory
-import ir.vidzy.downloader.util.AppVersionProvider
 import java.util.concurrent.Executor
 import javax.inject.Singleton
 
@@ -28,11 +27,8 @@ object Media3DownloadModule {
 
     @Provides
     @Singleton
-    fun provideHttpDataSourceFactory(
-        getTokenUseCase: GetTokenUseCase,
-        appVersionProvider: AppVersionProvider,
-    ): HttpDataSource.Factory {
-        return Media3AuthHttpDataSourceFactory(appVersionProvider) { getTokenUseCase() ?: "" }
+    fun provideHttpDataSourceFactory(getTokenUseCase: GetTokenUseCase): HttpDataSource.Factory {
+        return Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
     }
 
     @UnstableApi
