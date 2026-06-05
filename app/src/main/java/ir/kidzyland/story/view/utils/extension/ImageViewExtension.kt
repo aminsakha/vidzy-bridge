@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -142,7 +143,20 @@ fun ImageView.loadTopRoundedImage(
 }
 
 fun ImageView.loadAvatarImage(imageUrl: String?) {
-    loadCircleImage(imageUrl = imageUrl, placeholder = R.drawable.ic_placeholder_avatar)
+    val placeholder = R.drawable.ic_placeholder_avatar
+    val normalizedImageUrl = normalizeAvatarImageUrl(imageUrl)
+    if (normalizedImageUrl == null) {
+        Glide.with(context).clear(this)
+        setImageResource(placeholder)
+        return
+    }
+
+    createGlideBuilder(normalizedImageUrl, placeholder)
+        .placeholder(placeholder)
+        .error(placeholder)
+        .fallback(placeholder)
+        .circleCrop()
+        .into(this)
 }
 
 fun ImageView.loadCircleImage(
@@ -196,4 +210,20 @@ suspend fun loadBitmap(
 
 fun createImageUrlFromHash(imageHash: String?): String {
     return "${RuntimeConfig.env.imageBaseUrl}$imageHash"
+}
+
+private fun normalizeAvatarImageUrl(imageUrl: String?): String? {
+    val trimmedImageUrl = imageUrl?.trim()?.takeIf { it.isNotBlank() } ?: return null
+    if (trimmedImageUrl.any { it.isWhitespace() }) return null
+
+    val uri = Uri.parse(trimmedImageUrl)
+    return when (uri.scheme?.lowercase()) {
+        "http", "https" -> trimmedImageUrl.takeIf { uri.host.isNullOrBlank().not() }
+        null -> {
+            val baseUrl = RuntimeConfig.env.imageBaseUrl.trimEnd('/')
+            val imagePath = trimmedImageUrl.trimStart('/')
+            "$baseUrl/$imagePath"
+        }
+        else -> null
+    }
 }
