@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.Window
@@ -161,6 +162,14 @@ class StoryPlaybackActivity : BaseActivity() {
                 viewModel.changePlaybackState(state = StoryPlaybackState.Info)
             }
         }
+        binding.sentence.setOnTouchListener { _, event ->
+            if (isTouchOnControllerStrip(event)) {
+                forwardTouchToController(event)
+                true
+            } else {
+                false
+            }
+        }
         binding.slider.setOnPageChanged {
             viewModel.sliderPageChanged()
             toggleShowingControllingItems(overrideShow = false)
@@ -183,6 +192,32 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private fun isTouchOnControllerStrip(event: MotionEvent): Boolean {
+        val playerLocation = IntArray(2)
+        binding.playerView.getLocationOnScreen(playerLocation)
+        val controllerTop =
+            playerLocation[1] +
+                binding.playerView.height -
+                resources.getDimensionPixelSize(R.dimen.bg_single_shadow_bottom_height) -
+                resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
+        return event.rawY >= controllerTop
+    }
+
+    private fun forwardTouchToController(event: MotionEvent) {
+        val controllerView =
+            binding.playerView.findViewById<View>(androidx.media3.ui.R.id.exo_controller)
+                ?: binding.playerView
+        val controllerLocation = IntArray(2)
+        controllerView.getLocationOnScreen(controllerLocation)
+        val controllerEvent = MotionEvent.obtain(event)
+        controllerEvent.setLocation(
+            event.rawX - controllerLocation[0],
+            event.rawY - controllerLocation[1],
+        )
+        controllerView.dispatchTouchEvent(controllerEvent)
+        controllerEvent.recycle()
     }
 
     private fun retrieveEntityIdFromControllerIfAvailable() {
