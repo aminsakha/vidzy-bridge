@@ -260,6 +260,8 @@ constructor(
                 title = storyModel.persianName,
                 thumbnail = storyModel.previewImage ?: storyModel.coverImage,
                 submitted = storyModel.submitted,
+                rate = storyModel.rate,
+                rateCount = storyModel.rateCount,
             )
 
         val request =

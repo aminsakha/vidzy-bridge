@@ -174,8 +174,8 @@ internal fun Download.toStoryModel(): StoryUiModel {
         nightMode = false,
         isRated = false,
         submitted = metadata?.submitted ?: false,
-        rate = 0f,
-        rateCount = 0,
+        rate = metadata?.rate ?: 0f,
+        rateCount = metadata?.rateCount ?: 0,
         downloadId = null,
     )
 }
@@ -227,4 +227,3 @@ internal fun Story.toPresentation(): StoryUiModel {
         rateCount = rateCount,
     )
 }
-
