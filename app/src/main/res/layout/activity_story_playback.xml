@@ -189,7 +189,7 @@
         android:id="@+id/sentence"
         style="@style/Text.Bold"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
         android:alpha="0"
         android:background="@color/white_transparent_60"
         android:elevation="@dimen/cardview_default_elevation"
