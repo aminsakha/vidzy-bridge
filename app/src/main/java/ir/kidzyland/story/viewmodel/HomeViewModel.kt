@@ -63,7 +63,6 @@ constructor(
 
     val homeDataEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
     val sliders: MutableLiveData<List<BannerUiModel>> = MutableLiveData()
-    private var wasUserLoggedIn = isUserLoggedIn()
 
     fun isSlidersLoaded() = sliders.value != null
 
@@ -74,7 +73,7 @@ constructor(
         updateProfile()
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
-        notLoggedIn.value = !wasUserLoggedIn
+        notLoggedIn.value = !isUserLoggedIn()
     }
 
     fun isUserLoggedIn() = isUserLoggedInUseCase()
@@ -86,15 +85,6 @@ constructor(
                 is Result.Error -> {}
             }
         }
-    }
-
-    fun refreshProfileAfterLoginIfNeeded() {
-        val isLoggedIn = isUserLoggedIn()
-        if (isLoggedIn && wasUserLoggedIn.not()) {
-            updateProfile()
-        }
-        wasUserLoggedIn = isLoggedIn
-        notLoggedIn.value = isLoggedIn.not()
     }
 
     suspend fun getSliders() {
