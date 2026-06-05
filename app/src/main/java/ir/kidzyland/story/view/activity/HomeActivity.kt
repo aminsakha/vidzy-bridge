@@ -153,6 +153,7 @@ class HomeActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.isMute.value = viewModel.isMusicMute()
+        viewModel.refreshProfileAfterLoginIfNeeded()
         viewModel.getProfile()
         viewModel.loadHomeData()
         viewModel.updateNightMode()
