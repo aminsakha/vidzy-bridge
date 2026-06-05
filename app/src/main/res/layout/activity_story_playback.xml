@@ -200,6 +200,7 @@
         android:paddingTop="@dimen/margin_padding_xxLarge"
         android:paddingRight="@dimen/margin_padding_xxNormal"
         android:paddingBottom="@dimen/margin_padding_xLarge"
+        android:layout_marginBottom="@dimen/bg_single_shadow_bottom_height"
         android:requiresFadingEdge="vertical"
         android:scrollbars="vertical"
         android:textColor="@color/single_story_page_story_text_color"

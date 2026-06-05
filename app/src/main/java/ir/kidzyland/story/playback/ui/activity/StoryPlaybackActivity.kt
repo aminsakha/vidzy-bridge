@@ -537,6 +537,7 @@ class StoryPlaybackActivity : BaseActivity() {
                         if (currentPlaybackState != StoryPlaybackState.Sentence) binding.slider
                         else null
                     toggleShowingControllingItems(overrideShow = false)
+                    binding.playerView.showController()
                 }
 
                 StoryPlaybackState.Sentence -> {
@@ -548,6 +549,7 @@ class StoryPlaybackActivity : BaseActivity() {
                         if (currentPlaybackState != StoryPlaybackState.Info) binding.slider
                         else null
                     toggleShowingControllingItems(overrideShow = false)
+                    binding.playerView.showController()
                 }
             }
 
