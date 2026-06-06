@@ -9,8 +9,12 @@ import ir.kidzyland.core.ui.R
 @Immutable
 data class VidzyTypography(
     val label: TextStyle,
+    val labelLarge: TextStyle,
+    val labelMedium: TextStyle,
+    val labelSmall: TextStyle,
     val titleLarge: TextStyle,
     val titleMedium: TextStyle,
+    val titleSmall: TextStyle,
     val buttonGiant: TextStyle,
     val buttonLarge: TextStyle,
     val buttonMedium: TextStyle,
@@ -21,6 +25,8 @@ data class VidzyTypography(
     val bodyLarge: TextStyle,
     val bodyMedium: TextStyle,
     val bodySmall: TextStyle,
+    val caption: TextStyle,
+    val overline: TextStyle,
     val menuLarge: TextStyle,
     val menuMedium: TextStyle,
 )
@@ -33,75 +39,52 @@ private val VidzyFontFamily =
     )
 
 internal fun vidzyTypography() =
-    VidzyTypography(
-        label =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 14.sp,
-            ),
-        titleLarge =
-            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp),
-        titleMedium =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-            ),
-        buttonGiant =
-            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 20.sp),
-        buttonLarge =
-            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp),
-        buttonMedium =
-            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp),
-        buttonSmall =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-            ),
-        paragraphLarge =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 18.sp,
-            ),
-        paragraphMedium =
-            TextStyle(fontFamily = VidzyFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp),
-        paragraphSmall =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 14.sp,
-            ),
-        bodyLarge =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 18.sp,
-            ),
-        bodyMedium =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 14.sp,
-            ),
-        bodySmall =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
-            ),
-        menuLarge =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 15.sp,
-            ),
-        menuMedium =
-            TextStyle(
-                fontFamily = VidzyFontFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-            ),
-    )
+    run {
+        val labelLarge = vidzyTextStyle(FontWeight.Bold, 16)
+        val labelMedium = vidzyTextStyle(FontWeight.Normal, 14)
+        val labelSmall = vidzyTextStyle(FontWeight.Medium, 12)
+        val titleLarge = vidzyTextStyle(FontWeight.Bold, 18)
+        val titleMedium = vidzyTextStyle(FontWeight.Medium, 16)
+        val titleSmall = vidzyTextStyle(FontWeight.Medium, 14)
+        val paragraphLarge = vidzyTextStyle(FontWeight.Medium, 18)
+        val paragraphMedium = vidzyTextStyle(FontWeight.Bold, 14)
+        val paragraphSmall = vidzyTextStyle(FontWeight.Medium, 14)
+        val bodyMedium = vidzyTextStyle(FontWeight.Medium, 15)
+        val bodySmall = vidzyTextStyle(FontWeight.Normal, 12)
+        val caption = vidzyTextStyle(FontWeight.Medium, 12)
+        val overline = vidzyTextStyle(FontWeight.Medium, 10)
+
+        VidzyTypography(
+            label = labelMedium,
+            labelLarge = labelLarge,
+            labelMedium = labelMedium,
+            labelSmall = labelSmall,
+            titleLarge = titleLarge,
+            titleMedium = titleMedium,
+            titleSmall = titleSmall,
+            buttonGiant = titleLarge,
+            buttonLarge = labelLarge,
+            buttonMedium = paragraphMedium,
+            buttonSmall = labelSmall,
+            paragraphLarge = paragraphLarge,
+            paragraphMedium = paragraphMedium,
+            paragraphSmall = paragraphSmall,
+            bodyLarge = paragraphLarge,
+            bodyMedium = bodyMedium,
+            bodySmall = bodySmall,
+            caption = caption,
+            overline = overline,
+            menuLarge = bodyMedium,
+            menuMedium = caption,
+        )
+    }
+
+private fun vidzyTextStyle(
+    fontWeight: FontWeight,
+    fontSize: Int,
+) = TextStyle(
+    fontFamily = VidzyFontFamily,
+    fontWeight = fontWeight,
+    fontSize = fontSize.sp,
+    letterSpacing = 0.sp,
+)
