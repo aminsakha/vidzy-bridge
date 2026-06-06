@@ -7,6 +7,7 @@ plugins {
 }
 
 val adtraceKey = project.property("ADTRACE_KEY") as String
+
 fun String.asStringLiteral(): String = "\"${trim('"')}\""
 
 android {
@@ -21,18 +22,14 @@ android {
         buildConfigField("String", "ADTRACE_KEY", adtraceKey.asStringLiteral())
     }
 
-    buildFeatures {
-        compose = true
-    }
+    buildFeatures { compose = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        jvmToolchain(17)
-    }
+    kotlin { jvmToolchain(17) }
 }
 
 dependencies {
@@ -49,22 +46,23 @@ dependencies {
     debugImplementation(libs.activity.compose)
     debugImplementation(libs.compose.ui.tooling)
 
-    //hilt
+    // hilt
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
     kapt(libs.hilt.androidx.compiler)
 
-    //coroutine
+    // coroutine
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.android)
 
-    //analytics
+    // analytics
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.messaging)
     implementation(libs.install.referrer)
     implementation(libs.adtrace)
 
-    //date and time
+    // date and time
     implementation(libs.persian.date)
+    implementation(libs.coil3.compose)
 }

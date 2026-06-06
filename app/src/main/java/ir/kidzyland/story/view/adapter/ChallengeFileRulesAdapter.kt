@@ -11,16 +11,13 @@ class ChallengeFileRulesAdapter(objects: MutableList<String>) :
 
     override fun onCreateViewHolder(
         parent: ViewGroup,
-        viewType: Int
+        viewType: Int,
     ): ChallengeFileRulesViewHolder {
         val binding = RowChallengeRulesBinding.inflate(LayoutInflater.from(parent.context))
         return ChallengeFileRulesViewHolder(binding)
     }
 
-    override fun onBindViewHolder(
-        holder: ChallengeFileRulesViewHolder,
-        position: Int
-    ) {
+    override fun onBindViewHolder(holder: ChallengeFileRulesViewHolder, position: Int) {
         holder.bind(getItem(position), position)
     }
 
@@ -29,8 +26,6 @@ class ChallengeFileRulesAdapter(objects: MutableList<String>) :
         fun bind(item: String, position: Int) {
 
             binding.txtRules.text = "${position + 1}.   $item"
-
         }
     }
-
 }

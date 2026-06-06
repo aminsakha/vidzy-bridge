@@ -1,6 +1,5 @@
 package ir.kidzyland.story.view.adapter
 
-
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
@@ -12,12 +11,10 @@ import ir.kidzyland.story.view.adapter.basaAdapter.BaseRecyclerAdapter
 
 class SubCategoryAdapter(
     objects: MutableList<CategoryUiModel>,
-    val onClick: (CategoryUiModel) -> Unit
-) :
-    BaseRecyclerAdapter<CategoryUiModel, SubCategoryAdapter.SubCategoryViewHolder>(objects) {
+    val onClick: (CategoryUiModel) -> Unit,
+) : BaseRecyclerAdapter<CategoryUiModel, SubCategoryAdapter.SubCategoryViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
-
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubCategoryViewHolder {
         if (!::inflater.isInitialized) {
@@ -31,7 +28,6 @@ class SubCategoryAdapter(
         holder.bind(position)
     }
 
-
     inner class SubCategoryViewHolder(private val binding: RowSubTagBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -40,17 +36,14 @@ class SubCategoryAdapter(
             binding.subTagName.text = category.name
             if (category.selected) {
                 binding.subTagName.setTextColor(
-                    ContextCompat.getColor(
-                        binding.root.context,
-                        R.color.white
-                    )
+                    ContextCompat.getColor(binding.root.context, R.color.white)
                 )
                 binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_selected_2)
             } else {
                 binding.subTagName.setTextColor(
                     ContextCompat.getColor(
                         binding.root.context,
-                        R.color.color_sub_text_not_selected
+                        R.color.color_sub_text_not_selected,
                     )
                 )
                 binding.subTagName.setBackgroundResource(R.drawable.bg_row_sub_tags_2)
@@ -64,23 +57,15 @@ class SubCategoryAdapter(
 
     fun selectSubTag(position: Int) {
         try {
-            allItems.forEach {
-                it.selected = false
-            }
+            allItems.forEach { it.selected = false }
             allItems[position].selected = true
             notifyDataSetChanged()
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 
-    fun unSelectAllTags(){
+    fun unSelectAllTags() {
         try {
-            allItems.forEach {
-                it.selected = false
-            }
-        }catch (e : Exception){
-
-        }
+            allItems.forEach { it.selected = false }
+        } catch (e: Exception) {}
     }
-
 }
