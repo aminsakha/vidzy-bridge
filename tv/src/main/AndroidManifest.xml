@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -13,6 +14,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
 
     <application
         android:name="ir.vidzy.tv.App"
@@ -34,18 +37,33 @@
         </activity>
 
         <service
-            android:name="ir.vidzy.tv.coreUi.download.DownloadForegroundService"
-            android:foregroundServiceType="specialUse"
-            android:label="Service" />
-
-        <service
             android:name="ir.vidzy.tv.coreUi.notification.FirebaseMessagingService"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
+            <intent-filter
+                android:autoVerify="true"
+                android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:scheme="vdz" />
+                <data android:scheme="vidzy" />
+                <data android:host="vdz.vidzy.com" />
+                <data android:host="web.vidzy.ir" />
+            </intent-filter>
         </service>
+
+        <service
+            android:name="ir.vidzy.downloader.Media3DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            tools:ignore="ForegroundServicePermission" />
 
     </application>
 

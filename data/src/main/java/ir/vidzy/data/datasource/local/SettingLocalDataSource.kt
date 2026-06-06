@@ -7,11 +7,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SettingLocalDataSource @Inject constructor(
-    private val vidzyPreferences: VidzyPreferences
-) {
+class SettingLocalDataSource @Inject constructor(private val vidzyPreferences: VidzyPreferences) {
 
-    private fun usageTimerIsActive(): Boolean = /*vidzyPreferences.usageTimerIsActive*/false
+    private fun usageTimerIsActive(): Boolean = /*vidzyPreferences.usageTimerIsActive*/ false
 
     fun getUsedUsageTime(): Long = vidzyPreferences.usedUsageTime
 
@@ -37,7 +35,7 @@ class SettingLocalDataSource @Inject constructor(
         if (days > 0) {
             vidzyPreferences.usedUsageTime = 0
         }
-        return !usageTimerIsActive() || (usageTimerIsActive() && getWholeUsageTime() - getUsedUsageTime() > 0)
+        return !usageTimerIsActive() ||
+            (usageTimerIsActive() && getWholeUsageTime() - getUsedUsageTime() > 0)
     }
-
 }

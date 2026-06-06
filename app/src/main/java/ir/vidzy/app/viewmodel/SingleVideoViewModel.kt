@@ -6,7 +6,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import androidx.media3.exoplayer.offline.Download
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
@@ -15,13 +14,16 @@ import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.model.ActivityInfoUiModel
+import ir.vidzy.app.model.DownloadStateUiModel
 import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.toDomain
+import ir.vidzy.app.model.toDownloadUiModel
 import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.util.downloader.DownloadController
-import ir.vidzy.app.util.downloader.getEntityId
+import ir.vidzy.app.model.toVideoUiModel
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.download.DownloadRequestUseCase
@@ -36,6 +38,10 @@ import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.LikeProductToggleActionUseCase
 import ir.vidzy.domain.usecase.video.UserCanWatchUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -56,7 +62,10 @@ constructor(
     private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
     private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val downloadController: DownloadController,
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val startDownloadUseCase: StartDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -369,35 +378,38 @@ constructor(
 
     private fun observeDownloads() {
         viewModelScope.launch {
-            downloadController.downloads.collect { downloads ->
+            downloadsListUseCase().collect { downloads ->
                 val entityId = getVideoModel()?.entityId ?: return@collect
-                val download = downloads.firstOrNull { it.getEntityId() == entityId }
+                val download = downloads.firstOrNull { it.toVideoUiModel().entityId == entityId }
                 videoDownloadState.value =
-                    download?.let { toVideoDownloadState(it) } ?: VideoDownloadState.NotExist
+                    download?.let { toVideoDownloadState(it.toDownloadUiModel().downloadState) }
+                        ?: VideoDownloadState.NotExist
             }
         }
     }
 
-    private fun toVideoDownloadState(download: Download): VideoDownloadState {
-        return when (download.state) {
-            Download.STATE_COMPLETED -> VideoDownloadState.Completed
-            Download.STATE_DOWNLOADING,
-            Download.STATE_QUEUED,
-            Download.STATE_RESTARTING -> VideoDownloadState.IsDownloading
-            Download.STATE_STOPPED -> VideoDownloadState.Paused
-            Download.STATE_FAILED -> VideoDownloadState.Paused
+    private fun toVideoDownloadState(download: DownloadStateUiModel?): VideoDownloadState {
+        return when (download) {
+            DownloadStateUiModel.DOWNLOAD_COMPLETED -> VideoDownloadState.Completed
+            DownloadStateUiModel.IS_DOWNLOADING -> VideoDownloadState.IsDownloading
+            DownloadStateUiModel.IS_PAUSED -> VideoDownloadState.Paused
             else -> VideoDownloadState.Paused
         }
     }
 
     fun startDownload() {
-        val storyModel = getVideoModel() ?: return
+        val videoModel = getVideoModel() ?: return
         viewModelScope.launch {
             if (isDownloadStarting) return@launch
             isDownloadStarting = true
             loading.value = true
             try {
-                val handshakeSuccess = downloadController.startDownload(storyModel)
+                val handshakeSuccess =
+                    startDownloadUseCase(
+                        videoModel = videoModel.toDomain(),
+                        downloadUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash,
+                        flavor = BuildConfig.FLAVOR,
+                    )
                 if (!handshakeSuccess) {
                     loading.value = false
                     return@launch
@@ -414,13 +426,13 @@ constructor(
     }
 
     fun resumeDownload() {
-        val storyModel = getVideoModel() ?: return
-        downloadController.resumeDownload(storyModel.entityId)
+        val videoModel = getVideoModel() ?: return
+        resumeDownloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)
     }
 
     fun pauseDownload() {
-        val storyModel = getVideoModel() ?: return
-        downloadController.pauseDownload(storyModel.entityId)
+        val videoModel = getVideoModel() ?: return
+        pauseDownloadUseCase(videoModel.entityId)
     }
 
     fun handleClickOnDownloadButton() {

@@ -207,11 +207,6 @@
     <string name="dialog_need_premium_tittle_resume_download">میتونی ادامه این کارتون رو دانلود کنی.</string>
     <string name="dialog_need_premium_description_download">میخوای با خرید اشتراک ویژه، یه دنیا کارتون ببینی، اونم بدون اینترنت؟</string>
     <string name="home_banner_watch">تماشا</string>
-    <!--foreground service -->
-    <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
-    <string name="foreground_download_downloaded_percent">%1$d%% دانلود شده</string>
-    <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
-    <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
     <!--vpn dialog -->
     <string name="dialog_vpn_tittle">فیلترشکنت وصله ):</string>
     <string name="dialog_vpn_description">برای استفاده از اینترنت نیم بها باید فیلتر شکنتو قطع کنی</string>

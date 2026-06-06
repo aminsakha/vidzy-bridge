@@ -20,10 +20,10 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class EnterPhoneNumberViewModel

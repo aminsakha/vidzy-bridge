@@ -8,18 +8,15 @@ import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
-import ir.vidzy.tv.coreUi.download.NotificationModel
-import ir.vidzy.tv.coreUi.download.NotificationType
 import ir.vidzy.tv.coreUi.ext.createImageUrl
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.net.HttpURLConnection
-import java.net.URL
 
 @AndroidEntryPoint
 class FirebaseMessagingService : FirebaseMessagingService() {
-
 
     companion object {
         // Types
@@ -35,7 +32,6 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         private const val NOTIFICATION_LINK_KEY = "Link"
         private const val NOTIFICATION_ID_KEY = "NotificationId"
         private const val NOTIFICATION_MESSAGE_ID_KEY = "MessageId"
-
     }
 
     override fun onMessageReceived(newMessage: RemoteMessage) {
@@ -43,28 +39,29 @@ class FirebaseMessagingService : FirebaseMessagingService() {
 
         val extras = newMessage.data
 
-        if (extras.isNullOrEmpty())
-            return
+        if (extras.isNullOrEmpty()) return
         CoroutineScope(Dispatchers.IO).launch {
             extras.apply {
                 var userId: Long = 0
 
                 val type: NotificationType
                 if (containsKey(NOTIFICATION_TYPE_KEY)) {
-                    type = when (get(NOTIFICATION_TYPE_KEY)) {
-                        NOTIFICATION_TYPE_LINK -> NotificationType.LINK
-                        else -> NotificationType.ALERT
-                    }
+                    type =
+                        when (get(NOTIFICATION_TYPE_KEY)) {
+                            NOTIFICATION_TYPE_LINK -> NotificationType.LINK
+                            else -> NotificationType.ALERT
+                        }
                 } else {
                     return@launch
                 }
 
-                val notificationId = if (containsKey(NOTIFICATION_ID_KEY)) {
-                    get(NOTIFICATION_ID_KEY)!!.toLong()
-                } else {
-                    // generate random notification id
-                    (10000..99999).random().toLong()
-                }
+                val notificationId =
+                    if (containsKey(NOTIFICATION_ID_KEY)) {
+                        get(NOTIFICATION_ID_KEY)!!.toLong()
+                    } else {
+                        // generate random notification id
+                        (10000..99999).random().toLong()
+                    }
 
                 val title: String
                 if (containsKey(NOTIFICATION_TITLE_KEY)) {
@@ -81,8 +78,7 @@ class FirebaseMessagingService : FirebaseMessagingService() {
                 }
 
                 val link = get(NOTIFICATION_LINK_KEY)
-                if (type == NotificationType.LINK && TextUtils.isEmpty(link))
-                    return@launch
+                if (type == NotificationType.LINK && TextUtils.isEmpty(link)) return@launch
 
                 val imageHash = get(NOTIFICATION_IMAGE_KEY)
                 // get image bitmap
@@ -92,14 +88,20 @@ class FirebaseMessagingService : FirebaseMessagingService() {
                 if (containsKey(NOTIFICATION_MESSAGE_ID_KEY))
                     messageId = get(NOTIFICATION_MESSAGE_ID_KEY)!!.toLong()
 
-                val notificationModel = NotificationModel(
-                    type, notificationId, userId, title, body, link, image, messageId
-                )
+                val notificationModel =
+                    NotificationModel(
+                        type,
+                        notificationId,
+                        userId,
+                        title,
+                        body,
+                        link,
+                        image,
+                        messageId,
+                    )
                 NotificationManager.showNotification(applicationContext, notificationModel)
-
             }
         }
-
     }
 
     private fun getBitmapFromUrl(imageUrl: String): Bitmap? {
@@ -114,20 +116,15 @@ class FirebaseMessagingService : FirebaseMessagingService() {
         }
     }
 
-
     /**
      * There are two scenarios when onNewToken is called:
      * 1) When a new token is generated on initial app startup
-     * 2) Whenever an existing token is changed
-     * Under #2, there are three scenarios when the existing token is changed:
-     * A) App is restored to a new device
-     * B) User uninstalls/reinstalls the app
-     * C) User clears app data
+     * 2) Whenever an existing token is changed Under #2, there are three scenarios when the
+     *    existing token is changed: A) App is restored to a new device B) User
+     *    uninstalls/reinstalls the app C) User clears app data
      */
-
     override fun onNewToken(newToken: String) {
         Logger.d("New Firebase token : $newToken")
-//        AdTrace.setPushToken(newToken, this)/
+        //        AdTrace.setPushToken(newToken, this)/
     }
-
 }

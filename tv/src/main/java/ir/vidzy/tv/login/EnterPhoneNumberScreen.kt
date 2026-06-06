@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringResource
@@ -48,23 +51,17 @@ fun EnterPhoneNumberScreen() {
                 toast.showToast(event.message)
             }
 
-            Event.NavigateToProfileScreen ->
-                navigation.navigate(Screen.Profile.route)
+            Event.NavigateToProfileScreen -> navigation.navigate(Screen.Profile.route)
 
             is Event.NavigateToEnterOtpScreen ->
-                navigation.navigate(
-                    Screen.EnterOtpCode.withArg(
-                        event.phoneNumber,
-                        event.otpTimer
-                    )
-                )
+                navigation.navigate(Screen.EnterOtpCode.withArg(event.phoneNumber, event.otpTimer))
         }
     }
 
     EnterPhoneNumberScreenContent(
         state = state,
         onChangeValue = viewModel::setMobileNumber,
-        onSendClick = viewModel::requestForOtpCode
+        onSendClick = viewModel::requestForOtpCode,
     )
 }
 
@@ -72,37 +69,36 @@ fun EnterPhoneNumberScreen() {
 fun EnterPhoneNumberScreenContent(
     state: EnterPhoneNumberViewModel.State,
     onChangeValue: (String) -> Unit,
-    onSendClick: () -> Unit
+    onSendClick: () -> Unit,
 ) {
+
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     MainBackground {
         Box(
-            modifier = Modifier
-                .height(350.dp)
-                .width(550.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    brush = Brush.radialGradient(
-                        colors = listOf(
-                            secondaryColorYellow50, white
-                        ),
-                        center = Offset(1000f, 1500f),
-                        radius = 1400f
+            modifier =
+                Modifier.height(350.dp)
+                    .width(550.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(
+                        brush =
+                            Brush.radialGradient(
+                                colors = listOf(secondaryColorYellow50, white),
+                                center = Offset(1000f, 1500f),
+                                radius = 1400f,
+                            )
                     )
-                )
         )
 
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
-
             Text(
                 text = stringResource(R.string.login_import_phone_number_title_text),
-                style = AppTextStyles.textLargeBold
+                style = AppTextStyles.textLargeBold,
             )
 
             BaseTextField(
@@ -112,19 +108,16 @@ fun EnterPhoneNumberScreenContent(
                 maxLength = 11,
                 keyboardType = KeyboardType.Number,
                 textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(top = 20.dp)
-                    .height(50.dp),
-                onValueChange = onChangeValue
+                modifier = Modifier.padding(top = 20.dp).height(50.dp),
+                focusRequester = focusRequester,
+                onValueChange = onChangeValue,
             )
 
             PurpleButton(
                 textRes = R.string.Button_send_text,
-                modifier = Modifier
-                    .padding(top = 20.dp),
-                onClick = onSendClick
+                modifier = Modifier.padding(top = 20.dp),
+                onClick = onSendClick,
             )
         }
     }
-
 }

@@ -6,12 +6,9 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
-import ir.tonyodev.fetch2.Download
-import ir.tonyodev.fetch2.Fetch
-import ir.tonyodev.fetch2.FetchListener
-import ir.tonyodev.fetch2core.DownloadBlock
+import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
+import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
@@ -23,15 +20,21 @@ import ir.vidzy.domain.usecase.video.GetRelatedVideosPagingUseCase
 import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
-import ir.vidzy.tv.coreUi.download.DownloadForegroundService
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.ActivityInfoModel
+import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
 import ir.vidzy.tv.coreUi.model.FilmDetailModel
 import ir.vidzy.tv.coreUi.model.VideoModel
+import ir.vidzy.tv.coreUi.model.toDomain
+import ir.vidzy.tv.coreUi.model.toDownloadUiModel
 import ir.vidzy.tv.coreUi.model.toFilmDetailModel
 import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -60,10 +63,11 @@ constructor(
     private val isFavUseCase: IsFavUseCase,
     private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
     private val downloadRequestUseCase: DownloadRequestUseCase,
-    private val fetch: Fetch,
-) :
-    BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()),
-    FetchListener {
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val startDownloadUseCase: StartDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
+) : BaseViewModel<MoviesDetailViewModel.State, MoviesDetailViewModel.Event>(State()) {
 
     data class State(
         val video: VideoModel? = null,
@@ -89,6 +93,8 @@ constructor(
         val showExistInDownloadingList: Boolean = false,
         val isVideoDownloaded: Boolean = false,
         val videoDownloadState: VideoDownloadState = VideoDownloadState.NotExist,
+        val isDownloadStarting: Boolean = false,
+        val downloadLoading: Boolean = false,
     ) {
         val isVideoFaved: Boolean = video?.isFaved ?: false
 
@@ -99,6 +105,8 @@ constructor(
 
     sealed interface Event {
         data object NotLoggedIn : Event
+
+        data object NavigateToDownload : Event
 
         data class Toast(val message: KidzyToastModel) : Event
     }
@@ -132,7 +140,13 @@ constructor(
     }
 
     fun hidesDownloadDialog() {
-        setState { copy(showDownloadDialog = false) }
+        setState {
+            copy(
+                showDownloadDialog = false,
+                showExistInDownloadingList = false,
+                showExistInPausedDownloadList = false,
+            )
+        }
     }
 
     fun setVideoId(videoId: Long) {
@@ -155,6 +169,7 @@ constructor(
     fun onLaunch() {
         clearErrorState()
         getVideoData()
+        observeDownloads()
     }
 
     /** Video Detail */
@@ -182,10 +197,51 @@ constructor(
     }
 
     private fun checkVideoDownloaded(entityId: Long) {
-        fetch.getDownloads { downloads ->
-            val isVideoDownloaded = downloads.any { it.toVideoItemModel().videoId == entityId }
-            setState { copy(isVideoDownloaded = isVideoDownloaded) }
+        viewModelScope.launch {
+            downloadsListUseCase().collect { downloads ->
+                val isVideoDownloaded = downloads.any { it.toVideoItemModel().videoId == entityId }
+                setState { copy(isVideoDownloaded = isVideoDownloaded) }
+            }
         }
+    }
+
+    fun startDownload() {
+        val videoModel = currentState.video ?: return
+        viewModelScope.launch {
+            if (currentState.isDownloadStarting) return@launch
+            setState { copy(isDownloadStarting = true, downloadLoading = true) }
+            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.single_download_is_started)))
+            try {
+                val handshakeSuccess =
+                    startDownloadUseCase(
+                        videoModel = videoModel.toDomain(),
+                        downloadUrl = RuntimeConfig.env.videoBaseUrl + videoModel.videoHash,
+                        flavor = BuildConfig.FLAVOR,
+                    )
+                if (!handshakeSuccess) {
+                    setState { copy(isDownloadStarting = true, downloadLoading = false) }
+                    return@launch
+                }
+                setState { copy(downloadLoading = false) }
+                sendEvent(Event.NavigateToDownload)
+            } catch (_: Exception) {
+                setState { copy(downloadLoading = false) }
+            } finally {
+                setState { copy(isDownloadStarting = false) }
+            }
+        }
+    }
+
+    fun resumeDownload() {
+        val videoModel = currentState.video ?: return
+        hidesDownloadDialog()
+        resumeDownloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)
+    }
+
+    fun pauseDownload() {
+        val videoModel = currentState.video ?: return
+        hidesDownloadDialog()
+        pauseDownloadUseCase(videoModel.entityId)
     }
 
     fun checkWatchingAndGetRelativeVideos() {
@@ -200,7 +256,7 @@ constructor(
     private fun userCanWatch(entityId: Long) {
         loadResult(
             state = currentState.registerVideoState,
-            call = { registerVideoForStreamUseCase(entityId, "bazaar") },
+            call = { registerVideoForStreamUseCase(entityId, BuildConfig.FLAVOR) },
             result = {
                 setState { copy(registerVideoState = it) }
                 it.onData {
@@ -409,9 +465,7 @@ constructor(
         currentState.video?.let { videoModel ->
             loadResult(
                 state = currentState.downloadRequestState,
-                call = {
-                    downloadRequestUseCase(videoModel.entityId, "bazaar" /*BuildConfig.FLAVOR*/)
-                },
+                call = { downloadRequestUseCase(videoModel.entityId, BuildConfig.FLAVOR) },
                 result = {
                     setState { copy(downloadRequestState = it) }
                     it.onData { data ->
@@ -421,6 +475,7 @@ constructor(
                                 videoDownloadState = VideoDownloadState.IsDownloading,
                             )
                         }
+                        startDownload()
                     }
                     it.onError { e ->
                         Log.d("DownloadHelper", "getDownloadDetail  : msg ${e.error}")
@@ -428,6 +483,32 @@ constructor(
                     }
                 },
             )
+        }
+    }
+
+    private fun observeDownloads() {
+        viewModelScope.launch {
+            downloadsListUseCase().collect { downloads ->
+                val entityId = currentState.video?.entityId ?: return@collect
+                val download = downloads.firstOrNull { it.toVideoItemModel().videoId == entityId }
+                setState {
+                    copy(
+                        videoDownloadState =
+                            download?.let {
+                                toVideoDownloadState(it.toDownloadUiModel().downloadState)
+                            } ?: VideoDownloadState.NotExist
+                    )
+                }
+            }
+        }
+    }
+
+    private fun toVideoDownloadState(download: DownloadStateUiModel?): VideoDownloadState {
+        return when (download) {
+            DownloadStateUiModel.DOWNLOAD_COMPLETED -> VideoDownloadState.Completed
+            DownloadStateUiModel.IS_DOWNLOADING -> VideoDownloadState.IsDownloading
+            DownloadStateUiModel.IS_PAUSED -> VideoDownloadState.Paused
+            else -> VideoDownloadState.Paused
         }
     }
 
@@ -445,7 +526,6 @@ constructor(
                         KidzyToastModel(text = error.message, state = KidzyToastState.Error)
                     )
                 )
-                setState { copy(isServerError = true) }
             }
             is Error.AccessDenied ->
                 sendEvent(
@@ -458,103 +538,5 @@ constructor(
                 )
             else -> setState { copy(isServerError = true) }
         }
-    }
-
-    /** download listeners */
-    override fun onAdded(download: Download) {
-        Logger.d("single_download", "onAdded")
-    }
-
-    override fun onQueued(download: Download, waitingOnNetwork: Boolean) {
-        Logger.d("single_download", "onQueued")
-    }
-
-    override fun onWaitingNetwork(download: Download) {
-        Logger.d("single_download", "onWaitingNetwork")
-    }
-
-    override fun onCompleted(download: Download) {
-        Logger.d("single_download", "onCompleted")
-        checkVideoDownloaded(currentState.video!!.entityId)
-        if (isTheSame(currentState.video, download))
-            setState { copy(videoDownloadState = VideoDownloadState.Completed) }
-    }
-
-    override fun onError(
-        download: Download,
-        error: ir.tonyodev.fetch2.Error,
-        throwable: Throwable?,
-    ) {
-        Logger.d("single_download", "onError")
-        if (isTheSame(currentState.video, download))
-            setState { copy(videoDownloadState = VideoDownloadState.Paused) }
-    }
-
-    override fun onDownloadBlockUpdated(
-        download: Download,
-        downloadBlock: DownloadBlock,
-        totalBlocks: Int,
-    ) {
-        Logger.d("single_download", "onDownloadBlockUpdated")
-    }
-
-    override fun onStarted(
-        download: Download,
-        downloadBlocks: List<DownloadBlock>,
-        totalBlocks: Int,
-    ) {
-        Logger.d("single_download", "onStarted")
-        if (isTheSame(currentState.video, download)) {
-            setState {
-                copy(
-                    videoDownloadState = VideoDownloadState.IsDownloading,
-                    video = currentState.video?.copy(downloadId = download.id),
-                )
-            }
-        }
-    }
-
-    override fun onProgress(
-        download: Download,
-        etaInMilliSeconds: Long,
-        downloadedBytesPerSecond: Long,
-    ) {
-        Logger.d("single_download", "onProgress")
-        if (isTheSame(currentState.video, download)) {
-            setState {
-                copy(
-                    videoDownloadState = VideoDownloadState.IsDownloading,
-                    video = currentState.video?.copy(downloadId = download.id),
-                )
-            }
-        }
-    }
-
-    override fun onPaused(download: Download) {
-        Logger.d("single_download", "onPaused")
-        if (isTheSame(currentState.video, download))
-            setState { copy(videoDownloadState = VideoDownloadState.Paused) }
-    }
-
-    override fun onResumed(download: Download) {
-        Logger.d("single_download", "onResumed")
-    }
-
-    override fun onCancelled(download: Download) {
-        Logger.d("single_download", "onCancelled")
-    }
-
-    override fun onRemoved(download: Download) {
-        Logger.d("single_download", "onRemoved")
-    }
-
-    override fun onDeleted(download: Download) {
-        Logger.d("single_download", "onDeleted")
-    }
-
-    private fun isTheSame(videoModel: VideoModel?, download: Download): Boolean {
-        if (videoModel == null) return false
-        val entityId = download.extras.getString(DownloadForegroundService.ENTITY_ID, "").toLong()
-        return videoModel.entityId == entityId
     }
 }

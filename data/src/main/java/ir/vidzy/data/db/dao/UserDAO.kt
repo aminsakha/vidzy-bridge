@@ -10,15 +10,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface UserDAO {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveUser(user: UserEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveUser(user: UserEntity)
 
-    @Query("SELECT * FROM UserEntity LIMIT 1")
-    fun getUser(): Flow<UserEntity?>
+    @Query("SELECT * FROM UserEntity LIMIT 1") fun getUser(): Flow<UserEntity?>
 
-    @Query("DELETE FROM UserEntity")
-    suspend fun removeTable()
+    @Query("DELETE FROM UserEntity") suspend fun removeTable()
 
-    @Query("SELECT phoneNumber FROM UserEntity LIMIT 1")
-    suspend fun getMobileNumber(): String?
+    @Query("SELECT phoneNumber FROM UserEntity LIMIT 1") suspend fun getMobileNumber(): String?
 }

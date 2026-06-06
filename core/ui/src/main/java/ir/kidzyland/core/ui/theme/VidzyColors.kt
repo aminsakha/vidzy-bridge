@@ -49,7 +49,7 @@ data class VidzyColors(
     val backgroundBrand: Color,
 )
 
-internal val LightVidzyColors =
+val LightVidzyColors =
     VidzyColors(
         brandPrimary = Color(0xFF6126C1),
         onPrimary = Color(0xFFFFFFFF),

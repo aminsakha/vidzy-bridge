@@ -24,14 +24,12 @@ open class BaseDialog : DialogFragment() {
 
     var myWindow: Window? = null
 
-
     private var mBlurEngine: BlurDialogEngine? = null
-
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         try {
             dialog?.let {
@@ -51,7 +49,6 @@ open class BaseDialog : DialogFragment() {
         }
         return super.onCreateView(inflater, container, savedInstanceState)
     }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -78,7 +75,6 @@ open class BaseDialog : DialogFragment() {
             dialog?.let {
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
             }
-
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -86,7 +82,7 @@ open class BaseDialog : DialogFragment() {
 
     override fun onResume() {
         super.onResume()
-        mBlurEngine?.onResume(getRetainInstance());
+        mBlurEngine?.onResume(getRetainInstance())
     }
 
     override fun onStart() {
@@ -95,7 +91,7 @@ open class BaseDialog : DialogFragment() {
             dialog?.let {
                 it.window?.setLayout(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT
+                    ViewGroup.LayoutParams.MATCH_PARENT,
                 )
                 it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
                 it.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -115,7 +111,6 @@ open class BaseDialog : DialogFragment() {
             } catch (e: Exception) {
                 ir.kidzy.logger.Logger.e(e)
             }
-
         }
     }
 
@@ -130,10 +125,9 @@ open class BaseDialog : DialogFragment() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        mBlurEngine?.onDetach();
+        mBlurEngine?.onDetach()
         super.onDestroy()
     }
-
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)

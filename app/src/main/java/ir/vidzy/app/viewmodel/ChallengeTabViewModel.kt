@@ -61,7 +61,8 @@ constructor(
         challengesJob?.cancel()
         challengesJob =
             viewModelScope.launch {
-                getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest { pagingData ->
+                getAllChallengesUseCase(pageSize = 50).cachedIn(viewModelScope).collectLatest {
+                    pagingData ->
                     challengesList.emit(pagingData.map { it.toPresentation() })
                 }
             }

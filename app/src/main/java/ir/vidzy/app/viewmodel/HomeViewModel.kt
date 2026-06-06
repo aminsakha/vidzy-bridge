@@ -72,7 +72,7 @@ constructor(
     }
 
     init {
-        // set initial value
+        // set initial values
         homeVideos.value = arrayListOf()
         loadHomeData()
         updateActiveSubscriptionStatus()

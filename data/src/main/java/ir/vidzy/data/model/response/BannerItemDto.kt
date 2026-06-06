@@ -7,21 +7,15 @@ data class BannerItemDto(
     val entityId: Long,
     val postId: Long,
     val name: String,
-    val image: String,
     val description: String?,
     val targetProducts: List<Any>,
     val order: String,
-    @SerializedName("banner-type")
-    val bannerType: String,
-    @SerializedName("desktop-image")
-    val desktopImage: String,
-    @SerializedName("mobile-image")
-    val mobileImage: String,
+    @SerializedName("banner-type") val bannerType: String,
+    @SerializedName("desktop-image") val desktopImage: String,
+    @SerializedName("mobile-image") val mobileImage: String,
     val link: String,
-    @SerializedName("json-animation")
-    val jsonAnimation: String,
-    @SerializedName("video-hash")
-    val videoHash: String
+    @SerializedName("json-animation") val jsonAnimation: String,
+    @SerializedName("video-hash") val videoHash: String,
 )
 
 internal fun BannerItemDto.toEntity(): BannerEntity {
@@ -38,10 +32,10 @@ internal fun BannerItemDto.toEntity(): BannerEntity {
         description = description,
         orderValue = order as String?,
         bannerType = dtoBannerType,
-        desktopImage = image as String?,
+        desktopImage = desktopImage as String?,
         mobileImage = mobileImage as String?,
         link = link as String?,
         jsonAnimation = jsonAnimation as String?,
-        videoHash = videoHash as String?
+        videoHash = videoHash as String?,
     )
 }
