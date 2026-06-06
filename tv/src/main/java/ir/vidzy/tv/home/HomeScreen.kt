@@ -58,31 +58,20 @@ fun HomeScreen() {
     val navigation = LocalNavigation.current
     val toast = LocalToast.current
 
-    LaunchedEffect(Unit) {
-        viewModel.onLaunch()
-    }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
     SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-        if (event is Toast)
-            toast.showToast(event.message)
+        if (event is Toast) toast.showToast(event.message)
     }
 
     HomeScreenContent(
         state = state,
         onSearchTextChange = viewModel::searchText,
-        onSearchClick = {
-            navigation.navigate(Screen.Search.withArg(state.searchText))
-        },
-        onNavigate = { route, tags ->
-            navigation.apply {
-                currentBackStackEntry?.savedStateHandle?.set(Screen.VIDEO_TAGS_KEY, tags)
-                navigate(route)
-            }
-        },
+        onSearchClick = { navigation.navigate(Screen.Search.withArg(state.searchText)) },
+        onNavigate = { route -> navigation.navigate(route) },
         onErrorDismiss = viewModel::onLaunch,
-        onRetryLoad = viewModel::onLaunch
+        onRetryLoad = viewModel::onLaunch,
     )
-
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -91,25 +80,22 @@ fun HomeScreenContent(
     state: HomeViewModel.State,
     onSearchTextChange: (String) -> Unit,
     onSearchClick: () -> Unit,
-    onNavigate: (String, List<String>) -> Unit,
+    onNavigate: (String) -> Unit,
     onErrorDismiss: () -> Unit,
-    onRetryLoad: () -> Unit
+    onRetryLoad: () -> Unit,
 ) {
     MainBackground {
-
         Column(
-            modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             HeaderBannersSlider(state.banners)
 
             SearchBar(
                 value = state.searchText,
                 hint = stringResource(R.string.search_bar_hint_text),
                 onChangeValue = onSearchTextChange,
-                onSearchClicked = onSearchClick
+                onSearchClicked = onSearchClick,
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -118,58 +104,44 @@ fun HomeScreenContent(
                 HomeFilmList(
                     videoList = it,
                     onItemGroupClick = onNavigate,
-                    onItemFilmClick = { id ->
-                        onNavigate(Screen.MoviesDetail.withArg(id), emptyList())
-                    },
-                    onItemSerialClick = { id ->
-                        onNavigate(Screen.SerialDetail.withArg(id), emptyList())
-                    },
+                    onItemFilmClick = { id -> onNavigate(Screen.MoviesDetail.withArg(id)) },
+                    onItemSerialClick = { id -> onNavigate(Screen.SerialDetail.withArg(id)) },
                     onItemCharacterClick = { title ->
-                        onNavigate(Screen.CharacterMoviesList.withArg(title), emptyList())
-                    }
+                        onNavigate(Screen.CharacterMoviesList.withArg(title))
+                    },
                 )
             }
 
             state.isNoData.EmptyState()
         }
 
-        //State
+        // State
         state.videosListState.isLoading.Loading()
 
         state.isInternetError.NoInternetDialog(
             onDismiss = onErrorDismiss,
             onDenied = onRetryLoad,
-            onConfirm = onErrorDismiss
+            onConfirm = onErrorDismiss,
         )
 
-        state.isServerError.ServerErrorDialog(
-            onRetry = onRetryLoad,
-            onDismiss = onErrorDismiss
-        )
+        state.isServerError.ServerErrorDialog(onRetry = onRetryLoad, onDismiss = onErrorDismiss)
 
         state.hasPremiumService
-
     }
 }
 
 @Composable
 fun HomeFilmList(
     videoList: List<HomeGroupModel>,
-    onItemGroupClick: (String, List<String>) -> Unit,
+    onItemGroupClick: (String) -> Unit,
     onItemFilmClick: (Long) -> Unit,
     onItemSerialClick: (Long) -> Unit,
-    onItemCharacterClick: (String) -> Unit
+    onItemCharacterClick: (String) -> Unit,
 ) {
 
     val topFade = Brush.verticalGradient(0f to Color.Transparent, 0.03f to Primary500)
 
-    LazyColumn(
-        modifier = Modifier
-            .padding(top = 4.dp)
-            .fillMaxSize()
-            .fadingEdge(topFade)
-    ) {
-
+    LazyColumn(modifier = Modifier.padding(top = 4.dp).fillMaxSize().fadingEdge(topFade)) {
         items(videoList.size) {
             if (videoList[it].type != HomeProductType.Banners)
                 HomeFilmListItem(
@@ -177,78 +149,58 @@ fun HomeFilmList(
                     onItemGroupClick = onItemGroupClick,
                     onItemFilmClick = onItemFilmClick,
                     onItemSerialClick = onItemSerialClick,
-                    onItemCharacterClick = onItemCharacterClick
+                    onItemCharacterClick = onItemCharacterClick,
                 )
         }
-
     }
-
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun HomeFilmListItem(
     data: HomeGroupModel,
-    onItemGroupClick: (String, List<String>) -> Unit,
+    onItemGroupClick: (String) -> Unit,
     onItemFilmClick: (Long) -> Unit,
     onItemSerialClick: (Long) -> Unit,
     onItemCharacterClick: (String) -> Unit,
 ) {
 
     Column(
-        modifier = Modifier
-            .fillMaxHeight()
-            .padding(top = 12.dp),
+        modifier = Modifier.fillMaxHeight().padding(top = 12.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
-        horizontalAlignment = AbsoluteAlignment.Right
+        horizontalAlignment = AbsoluteAlignment.Right,
     ) {
-
-
-        Box(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-
+        Box(modifier = Modifier.fillMaxWidth()) {
             if (!data.isCharacterGroup())
                 Row(
-                    modifier = Modifier
-                        .align(alignment = Alignment.TopEnd)
-                        .clickable {
+                    modifier =
+                        Modifier.align(alignment = Alignment.TopEnd).clickable {
                             onItemGroupClick(
-                                handleItemGroupNavigationByType(data.type),
-                                data.getTags()
+                                handleItemGroupNavigationByType(data.type, data.getTags())
                             )
                         }
                 ) {
-
                     Text(
                         text = stringResource(R.string.home_more_item_text),
                         modifier = Modifier.padding(start = 8.dp),
-                        style = AppTextStyles.textTitleWhite
+                        style = AppTextStyles.textTitleWhite,
                     )
 
                     Image(
                         painter = painterResource(R.drawable.ic_more_items),
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 24.dp)
+                        modifier = Modifier.padding(end = 24.dp),
                     )
-
                 }
 
             Text(
                 text = data.title,
-                modifier = Modifier
-                    .align(alignment = Alignment.TopStart)
-                    .padding(start = 24.dp),
-                style = AppTextStyles.textTitleWhite
+                modifier = Modifier.align(alignment = Alignment.TopStart).padding(start = 24.dp),
+                style = AppTextStyles.textTitleWhite,
             )
         }
 
-        LazyRow(
-            Modifier
-                .fillMaxWidth()
-                .padding(bottom = 10.dp)
-                .focusGroup(),
-        ) {
+        LazyRow(Modifier.fillMaxWidth().padding(bottom = 10.dp).focusGroup()) {
             items(data.items.size) {
                 VideoItemList(
                     data = data.items[it],
@@ -261,15 +213,16 @@ fun HomeFilmListItem(
                             ProductType.Character -> onItemCharacterClick(title)
                             else -> onItemFilmClick(id)
                         }
-                    }
+                    },
                 )
             }
         }
     }
 }
 
-private fun handleItemGroupNavigationByType(type: HomeProductType): String = when (type) {
-    HomeProductType.Films -> Screen.Movie.route
-    HomeProductType.Serials -> Screen.SerialMovie.route
-    else -> Screen.MoviesListByTag.route
-}
+private fun handleItemGroupNavigationByType(type: HomeProductType, tags: List<String>): String =
+    when (type) {
+        HomeProductType.Films -> Screen.Movie.route
+        HomeProductType.Serials -> Screen.SerialMovie.route
+        else -> Screen.MoviesListByTag.withArg(tags)
+    }

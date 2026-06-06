@@ -30,10 +30,8 @@ include(":domain")
 
 include(":logger")
 
-include(":fetch2core")
-
-include(":fetch2")
-
 include(":tv")
 
 include(":core:ui")
+
+include(":downloader")

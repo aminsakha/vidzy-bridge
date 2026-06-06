@@ -14,7 +14,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.model.RemoteConfigInfoUiModel
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.util.downloader.DownloadController
 import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.extension.toEvent
@@ -31,8 +30,9 @@ import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
 import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
-import kotlinx.coroutines.launch
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class LoginViewModel
@@ -46,7 +46,7 @@ constructor(
     private val getAboutUsUseCase: GetAboutUsUseCase,
     private val getPrivacyUseCase: GetPrivacyUseCase,
     private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-    private val downloadController: DownloadController,
+    private val downloadsListUseCase: DownloadsListUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
@@ -120,9 +120,7 @@ constructor(
     }
 
     private fun getSavedLoggedInData() {
-        viewModelScope.launch {
-            getSavesMobileNumberUseCase()?.let { mobileNumber = it }
-        }
+        viewModelScope.launch { getSavesMobileNumberUseCase()?.let { mobileNumber = it } }
     }
 
     // navigation through fragments
@@ -369,7 +367,7 @@ constructor(
 
     private fun handleLoginErrorForDownloadDialog(error: Error) {
         viewModelScope.launch {
-            downloadController.downloads.collect { downloads ->
+            downloadsListUseCase().collect { downloads ->
                 if (downloads.isEmpty()) {
                     errorEvent.value = error.toEvent()
                     return@collect

@@ -27,6 +27,7 @@
 
     <!--download-->
     <string name="single_download_is_started">دانلود شروع شد.</string>
+    <string name="single_download_start_condition">برای شروع دانلود باید اول یکی از قسمت ها رو انتخاب کنی.</string>
     <string name="foreground_download_error">دانلود با اشکال مواجه شده</string>
     <string name="foreground_download_completed_notification">دانلود با موفقیت به پایان رسید.</string>
     <string name="foreground_is_downloading">آماده سازی برای دانلود …</string>
@@ -34,6 +35,8 @@
     <string name="download_needed_subscription">دانلود ویدیو نیاز به خرید اشتراک دارد</string>
     <string name="single_download_is_added_to_que">به لیست دانلود اضافه شد. برای دیدن جزئیات به صفحه دانلودها برو.</string>
     <string name="activity_single_already_download">این ویدیو رو قبلا دانلود کردی!</string>
+    <string name="single_activity_is_downloading_description">این ویدیو در لیست دانلودها قرار داره \n میخوای دانلودش رو ادامه بدی؟</string>
+    <string name="single_activity_is_paused_description">این ویدیو در حال دانلوده \n  میخوای دانلود رو متوقف کنی؟</string>
 
 
     <!--Daily Notification-->
@@ -116,6 +119,7 @@
     <string name="subscription_not_active_text">اشتراکت هنوز فعال نشده. لطفا چند دقیقه دیگه امتحان کن.</string>
     <string name="subscription_payment_success_button_text">پرداخت کردم</string>
     <string name="subscription_payment_later_button_text">بعدا پرداخت میکنم</string>
+    <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
 
     <!--login-->
     <string name="login_import_phone_number_title_text">شماره همراهت رو وارد کن</string>

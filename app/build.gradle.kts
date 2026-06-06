@@ -89,12 +89,6 @@ android {
                 "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\"",
             )
         }
-        create("tv") {
-            dimension = "version"
-            applicationIdSuffix = ".tv"
-            versionNameSuffix = ".tv"
-            buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app.tv\"")
-        }
     }
 
     buildFeatures {
@@ -132,6 +126,7 @@ extensions.configure<BaseAppModuleExtension>("android") {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
+    implementation(project(":downloader"))
     implementation(project(":core:ui"))
 
     implementation(libs.kotlin.stdlib)

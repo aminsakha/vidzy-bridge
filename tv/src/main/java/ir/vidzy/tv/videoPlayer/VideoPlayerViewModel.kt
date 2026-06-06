@@ -2,9 +2,9 @@
 
 package ir.vidzy.tv.videoPlayer
 
-import android.net.Uri
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,8 +15,6 @@ import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
 import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
@@ -29,6 +27,7 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
+import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -45,16 +44,15 @@ constructor(
     private val saveWatchTimeUseCase: SaveWatchTimeUseCase,
     private val getVideoUseCase: GetVideoUseCase,
     private val getNextVideoUseCase: GetNextVideoUseCase,
-    private val createPlayEventUseCase: CreatePlayEventUseCase,
     private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
     private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
-    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
     private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
+    private val _downloadCache: SimpleCache,
 ) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
 
     data class State(
         val video: VideoModel? = null,
-        val offlineVideo: VideoModel? = null,
+        val offlineVideo: DownloadVideoItemModel? = null,
         var hlsVideoPlayer: ExoPlayer? = null,
         val currentPosition: Long = 0L,
         val videoTitleChanged: String = "",
@@ -94,12 +92,11 @@ constructor(
 
     private fun getHlsVideoPlayer() = currentState.hlsVideoPlayer
 
+    fun getDownloadCache() = _downloadCache
+
     // jobs
     private var lastRegisterJob: Job? = null
     var skippTimer: Job? = null
-
-    private val ACTIVE_SKIP_ADS_INTERVAL = 10000
-
     val newVideoIsReady: MutableLiveData<Boolean> = MutableLiveData()
     private val watchTimeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var watchTimeStatsListener: PlaybackStatsListener? = null
@@ -120,7 +117,7 @@ constructor(
         setState { copy(playerType = playerType) }
     }
 
-    fun isOnlinePlayer(): Boolean = currentState.playerType.let { it == PlayerType.ONLINE }
+    fun isOnlinePlayer(): Boolean = currentState.playerType == PlayerType.ONLINE
 
     private fun isUsingIranianIp() {
         if (isOnlinePlayer())
@@ -131,38 +128,13 @@ constructor(
             )
     }
 
-    fun setSingleActivityType(activityType: String) {
-        /*        when (activityType) {
-            SingleVideoActivity.ONLINE_PLAYER_TYPE -> {
-                this.activityType = SingleActivityType.ONLINE
-            }
-
-            SingleVideoActivity.OFFLINE_PLAYER_TYPE -> {
-                this.activityType = SingleActivityType.OFFLINE
-            }
-        }*/
-    }
-
-    fun getVideoTitle(): String = getVideo().title
-
     fun getVideoImage(): String? = getVideo().image
 
-    fun isVideoLocked(): Boolean = getVideo().videoHash.isNullOrBlank()
-
-    fun isVideoFaved(): Boolean = getVideo().isFaved
-
     /** Video player */
-    private fun setVideo(videoModel: VideoModel) {
+    fun setOfflineVideo(videoModel: DownloadVideoItemModel) {
         lastRegisterJob?.cancel()
-
         setState {
-            copy(video = videoModel, videoTitleChanged = videoModel.title, hlsStream = null)
-        }
-
-        if (isOnlinePlayer()) registerVideo(videoModel.entityId)
-        else {
-            // play offline video
-            setState { copy(offlineVideo = videoModel) }
+            copy(offlineVideo = videoModel, videoTitleChanged = videoModel.title, hlsStream = null)
         }
     }
 
@@ -192,7 +164,7 @@ constructor(
             result = {
                 setState { copy(getNextVideoState = it) }
                 it.onData { data ->
-                    //                    needRegisterPremiumService.value =
+                    //                    needRegisterPremiumService.values =
                     // result.data.videoHash.isNullOrEmpty()
                     setState { copy(video = data.toPresentation()) }
                 }
@@ -336,31 +308,6 @@ constructor(
         }
         watchTimeStatsListener = null
         watchTimeStatsPlayer = null
-    }
-
-    /** handle payment */
-    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
-        Logger.d("paymentUri is :  ${paymentUri.toString()} ")
-        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-        val paid = paymentUri?.getQueryParameter("paid")
-        val isFree = paymentUri?.getQueryParameter("isFree")
-        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-        val entityId: String? = paymentUri?.getQueryParameter("entityId")
-        if (
-            (!paid.isNullOrEmpty() && paid == "True") ||
-                isFree.toBoolean() ||
-                paidByWallet.toBoolean()
-        ) {
-            secondsLeft?.let { saveSubscriptionTimeEndsUseCase(it.toInt() * 1000L) }
-            if (currentState.video != null) {
-                setVideo(getVideo())
-            } else {
-                entityId?.let { getVideoData(entityId.toLong()) }
-            }
-            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.subscription_plan_activated)))
-        } else {
-            sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.subscription_plan_canceled)))
-        }
     }
 
     fun releaseExo() {

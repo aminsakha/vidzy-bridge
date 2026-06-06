@@ -26,32 +26,45 @@ android {
         )
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file("vidzy.keystore")
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_NAME")
+            keyPassword = System.getenv("KEY_PASSWORD")
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
+
     buildTypes {
         debug {
             resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}")
             // sandbox
-            /*            buildConfigField(
+            buildConfigField(
                 "String",
                 "IMAGE_BASE_URL",
-                project.property("DEBUG_IMAGE_BASE_URL") as String
+                project.property("DEBUG_IMAGE_BASE_URL") as String,
             )
             buildConfigField(
                 "String",
                 "VIDEO_BASE_URL",
-                project.property("DEBUG_FILE_BASE_URL") as String
-            )*/
+                project.property("DEBUG_FILE_BASE_URL") as String,
+            )
 
             // production
-            buildConfigField(
-                "String",
-                "IMAGE_BASE_URL",
-                project.property("IMAGE_BASE_URL") as String,
-            )
-            buildConfigField(
-                "String",
-                "VIDEO_BASE_URL",
-                project.property("FILE_BASE_URL") as String,
-            )
+            /*
+                        buildConfigField(
+                            "String",
+                            "IMAGE_BASE_URL",
+                            project.property("IMAGE_BASE_URL") as String,
+                        )
+                        buildConfigField(
+                            "String",
+                            "VIDEO_BASE_URL",
+                            project.property("FILE_BASE_URL") as String,
+                        )
+            */
         }
 
         release {
@@ -92,8 +105,8 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
     implementation(project(":core:ui"))
+    implementation(project(":downloader"))
     implementation(project(":logger"))
-    implementation(project(":fetch2"))
 
     implementation(libs.core.ktx)
     implementation(libs.app.compat)
@@ -188,16 +201,6 @@ dependencies {
     //    implementation(libs.firebase.crashlytics)
     implementation(libs.play.services.auth)
     implementation(libs.playservice.ads)
-}
-
-// Set APK name for different variants
-android.applicationVariants.all {
-    outputs.all {
-        val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-        val versionName = versionName
-        val versionCode = versionCode
-        outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-    }
 }
 
 // Custom APK naming

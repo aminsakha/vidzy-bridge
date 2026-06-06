@@ -3,7 +3,6 @@ package ir.vidzy.app.view.widget.dotsindicator
 import android.content.res.Resources
 import android.util.TypedValue
 
-
 object Utils {
 
     fun dpToPx(dp: Int): Int {
@@ -18,8 +17,7 @@ object Utils {
         return TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_SP,
             sp,
-            Resources.getSystem().displayMetrics
+            Resources.getSystem().displayMetrics,
         )
     }
-
 }

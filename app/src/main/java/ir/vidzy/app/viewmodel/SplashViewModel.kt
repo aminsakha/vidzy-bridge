@@ -5,8 +5,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.general.ResetCheckUpdateFlagUseCase
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SplashViewModel

@@ -1,15 +1,24 @@
 package ir.vidzy.app.viewmodel
 
+import androidx.annotation.OptIn
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import androidx.media3.exoplayer.offline.Download
+import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.model.DownloadStateUiModel
 import ir.vidzy.app.model.VideoUiModel
-import ir.vidzy.app.model.toPresentation
-import ir.vidzy.app.util.downloader.DownloadController
+import ir.vidzy.app.model.toDownloadUiModel
+import ir.vidzy.app.model.toVideoUiModel
+import ir.vidzy.downloader.domain.usecase.DownloadUpdatesUseCase
+import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
+import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.RefreshDownloadsUseCase
+import ir.vidzy.downloader.domain.usecase.RemoveDownloadUseCase
+import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -17,12 +26,17 @@ import kotlinx.coroutines.launch
 class DownloadVideoViewModel
 @Inject
 constructor(
-    private val downloadController: DownloadController,
+    private val refreshDownloadsUseCase: RefreshDownloadsUseCase,
+    private val removeDownloadUseCase: RemoveDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val downloadUpdatesUseCase: DownloadUpdatesUseCase,
     private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val videos: MutableLiveData<List<VideoUiModel>> = MutableLiveData()
-    val downloadingVideo: MutableLiveData<Download> = MutableLiveData()
+    val downloadingVideo: MutableLiveData<VideoUiModel> = MutableLiveData()
 
     val isInternetConnected: MutableLiveData<Boolean> = MutableLiveData()
     val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
@@ -40,35 +54,38 @@ constructor(
 
     /** all downloads */
     fun getAllDownloadsVideos() {
-        viewModelScope.launch { downloadController.refreshDownloads() }
+        viewModelScope.launch { refreshDownloadsUseCase() }
     }
 
     fun removeDownloadVideo(videoModel: VideoUiModel) {
         sendDownloadRemovedEvent(videoModel.title, videoModel.type.name.lowercase())
-        downloadController.removeDownload(videoModel.entityId)
+        removeDownloadUseCase(videoModel.entityId)
     }
 
     fun pauseDownload(videoModel: VideoUiModel) {
-        downloadController.pauseDownload(videoModel.entityId)
+        pauseDownloadUseCase(videoModel.entityId)
     }
 
     fun resumeDownload(videoModel: VideoUiModel) {
-        downloadController.resumeDownload(videoModel.entityId)
+        resumeDownloadUseCase(videoModel.entityId, BuildConfig.FLAVOR)
     }
 
+    @OptIn(UnstableApi::class)
     private fun observeDownloads() {
         viewModelScope.launch {
-            downloadController.downloads.collect { downloads ->
-                videos.value = downloads.map { item -> item.toPresentation() }.toMutableList()
+            downloadsListUseCase().collect { downloads ->
+                videos.value = downloads.map { item -> item.toVideoUiModel() }.toMutableList()
                 downloads
-                    .firstOrNull { it.state == Download.STATE_DOWNLOADING }
-                    ?.let { downloadingVideo.value = it }
+                    .firstOrNull {
+                        it.toDownloadUiModel().downloadState == DownloadStateUiModel.IS_DOWNLOADING
+                    }
+                    ?.let { downloadingVideo.value = it.toVideoUiModel() }
             }
         }
 
         viewModelScope.launch {
-            downloadController.downloadUpdates.collect { download ->
-                downloadingVideo.value = download
+            downloadUpdatesUseCase().collect { download ->
+                downloadingVideo.value = download.toVideoUiModel()
             }
         }
     }

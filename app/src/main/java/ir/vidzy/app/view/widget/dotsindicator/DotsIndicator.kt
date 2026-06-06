@@ -14,6 +14,7 @@ class DotsIndicator : LinearLayout {
 
     var selection: Int = 0
         private set
+
     private var dotsCount: Int = 2
     private var dotHeight: Int = Utils.dpToPx(8)
     private var dotWidth: Int = Utils.dpToPx(8)
@@ -38,10 +39,7 @@ class DotsIndicator : LinearLayout {
         layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
         gravity = Gravity.CENTER
 
-        val ta = getContext().obtainStyledAttributes(
-            attrs,
-            R.styleable.DotsIndicator, 0, 0
-        )
+        val ta = getContext().obtainStyledAttributes(attrs, R.styleable.DotsIndicator, 0, 0)
         dotsCount = ta.getInt(R.styleable.DotsIndicator_dots_count, 3)
 
         selectedDotScaleFactor =
@@ -50,16 +48,15 @@ class DotsIndicator : LinearLayout {
         selectedDotResource =
             ta.getResourceId(R.styleable.DotsIndicator_selected_dot_resource, selectedDotResource)
 
-        unselectedDotResource = ta.getResourceId(
-            R.styleable.DotsIndicator_unselected_dot_resource,
-            unselectedDotResource
-        )
+        unselectedDotResource =
+            ta.getResourceId(
+                R.styleable.DotsIndicator_unselected_dot_resource,
+                unselectedDotResource,
+            )
 
-        dotHeight =
-            ta.getDimensionPixelSize(R.styleable.DotsIndicator_dot_height, dotHeight)
+        dotHeight = ta.getDimensionPixelSize(R.styleable.DotsIndicator_dot_height, dotHeight)
 
-        dotWidth =
-            ta.getDimensionPixelSize(R.styleable.DotsIndicator_dot_width, dotWidth)
+        dotWidth = ta.getDimensionPixelSize(R.styleable.DotsIndicator_dot_width, dotWidth)
 
         firstDotHeight =
             ta.getDimensionPixelSize(R.styleable.DotsIndicator_first_dot_height, firstDotHeight)
@@ -70,7 +67,7 @@ class DotsIndicator : LinearLayout {
         marginsBetweenDots =
             ta.getDimensionPixelSize(
                 R.styleable.DotsIndicator_margins_between_dots,
-                marginsBetweenDots
+                marginsBetweenDots,
             )
 
         initDots(dotsCount)
@@ -84,23 +81,22 @@ class DotsIndicator : LinearLayout {
             dot.id = i
             dot.tag = i
             if (i == 0) {
-                dot.layoutParams = LayoutParams(
-                    firstDotHeight, firstDotWidth
-                ).apply {
-                    this.setMargins(
-                        marginsBetweenDots,
-                        marginsVerticalDots,
-                        marginsBetweenDots,
-                        marginsVerticalDots
-                    )
-                    this.gravity = Gravity.CENTER_VERTICAL
-                }
-
+                dot.layoutParams =
+                    LayoutParams(firstDotHeight, firstDotWidth).apply {
+                        this.setMargins(
+                            marginsBetweenDots,
+                            marginsVerticalDots,
+                            marginsBetweenDots,
+                            marginsVerticalDots,
+                        )
+                        this.gravity = Gravity.CENTER_VERTICAL
+                    }
             } else {
-                dot.layoutParams = LayoutParams(dotHeight, dotWidth).apply {
-                    this.marginEnd = marginsBetweenDots
-                    this.gravity = Gravity.CENTER_VERTICAL
-                }
+                dot.layoutParams =
+                    LayoutParams(dotHeight, dotWidth).apply {
+                        this.marginEnd = marginsBetweenDots
+                        this.gravity = Gravity.CENTER_VERTICAL
+                    }
             }
 
             dot.scaleType = ImageView.ScaleType.FIT_XY
@@ -126,8 +122,7 @@ class DotsIndicator : LinearLayout {
     }
 
     fun setDotSelection(position: Int) {
-        if (position == selection)
-            return
+        if (position == selection) return
         val newSelection: ImageView = findViewById(position)
         val selectedDot: ImageView = findViewWithTag(selection)
 
@@ -149,29 +144,25 @@ class DotsIndicator : LinearLayout {
         increaseAnimator.start()
         decreaseAnimator.start()
 
+        val animationListener =
+            object : Animator.AnimatorListener {
+                override fun onAnimationRepeat(animation: Animator) {}
 
-        val animationListener = object : Animator.AnimatorListener {
-            override fun onAnimationRepeat(animation: Animator) {
+                override fun onAnimationEnd(animation: Animator) {
+                    newSelection.scaleX = selectedDotScaleFactor
+                    newSelection.scaleY = selectedDotScaleFactor
 
+                    selectedDot.scaleX = 1f
+                    selectedDot.scaleY = 1f
+                }
+
+                override fun onAnimationCancel(animation: Animator) {}
+
+                override fun onAnimationStart(animation: Animator) {}
             }
-
-            override fun onAnimationEnd(animation: Animator) {
-                newSelection.scaleX = selectedDotScaleFactor
-                newSelection.scaleY = selectedDotScaleFactor
-
-                selectedDot.scaleX = 1f
-                selectedDot.scaleY = 1f
-            }
-
-            override fun onAnimationCancel(animation: Animator) {}
-
-            override fun onAnimationStart(animation: Animator) {}
-
-        }
 
         increaseAnimator.addListener(animationListener)
         decreaseAnimator.addListener(animationListener)
-
 
         newSelection.setImageResource(selectedDotResource)
         selectedDot.setImageResource(unselectedDotResource)
@@ -180,55 +171,33 @@ class DotsIndicator : LinearLayout {
 
     fun setDotsDrawable(
         @DrawableRes selectedDot: Int = R.drawable.circle_selected,
-        @DrawableRes unselectedDot: Int = R.drawable.circle_unselected
+        @DrawableRes unselectedDot: Int = R.drawable.circle_unselected,
     ) {
         selectedDotResource = selectedDot
         unselectedDotResource = unselectedDot
     }
 
-    /**
-     * Usage
-     */
+    /** Usage */
 
     /**
-
-     ****XML***
-    <com.mazenrashed.dotsindicator.DotsIndicator
-    android:id="@+id/dots_indicator"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    app:dots_count="4"
-    />
-
-    <com.mazenrashed.dotsindicator.DotsIndicator
-    android:id="@+id/dots_indicator"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    app:dot_height="7dp"
-    app:dot_width="7dp"
-    app:dots_count="4"
-    app:first_dot_height="14dp"
-    app:first_dot_width="14dp"
-    app:selected_dot_resource="@drawable/circle_white"
-    app:unselected_dot_resource="@drawable/circle_gray"
-    app:margins_between_dots="17dp"
-    app:selected_dot_scale_factor="1.4"
-    />
-
-
-
-     ***KOTLIN***
-
-    // Set selection
-    dotsIndicator.setDotSelection(position)
-
-    // Set or change dots count
-    dotsIndicator.initDots(dotsCount)
-
-    // Select listener
-    dotsIndicator.onSelectListener = {
-    Toast.makeText(this, "page $it selected", Toast.LENGTH_SHORT).show()
-    }
-
+     * ***XML*** <com.mazenrashed.dotsindicator.DotsIndicator android:id="@+id/dots_indicator"
+     * android:layout_width="wrap_content" android:layout_height="wrap_content" app:dots_count="4"
+     * />
+     *
+     * <com.mazenrashed.dotsindicator.DotsIndicator android:id="@+id/dots_indicator"
+     * android:layout_width="wrap_content" android:layout_height="wrap_content" app:dot_height="7dp"
+     * app:dot_width="7dp" app:dots_count="4" app:first_dot_height="14dp" app:first_dot_width="14dp"
+     * app:selected_dot_resource="@drawable/circle_white"
+     * app:unselected_dot_resource="@drawable/circle_gray" app:margins_between_dots="17dp"
+     * app:selected_dot_scale_factor="1.4" />
+     *
+     * **KOTLIN***
+     *
+     * // Set selection dotsIndicator.setDotSelection(position)
+     *
+     * // Set or change dots count dotsIndicator.initDots(dotsCount)
+     *
+     * // Select listener dotsIndicator.onSelectListener = { Toast.makeText(this, "page $it
+     * selected", Toast.LENGTH_SHORT).show() }
      */
 }

@@ -15,6 +15,7 @@ import ir.vidzy.domain.model.Subscription
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.model.Voucher
+import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.CheckVoucherUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
@@ -38,12 +39,15 @@ import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SubscriptionPlansListViewModel
 @Inject
 constructor(
+    private val getUserProfileUseCase: GetUserProfileUseCase,
     private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
     private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
     private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
@@ -76,6 +80,7 @@ constructor(
         val checkVoucherState: UiState<Voucher> = UiState.NotLoaded,
         val validatePaymentState: UiState<Boolean> = UiState.NotLoaded,
         val lastActiveSubscriptionState: UiState<Long> = UiState.NotLoaded,
+        val isAuthorized: Boolean = false,
     )
 
     sealed interface Event {
@@ -104,13 +109,27 @@ constructor(
     val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
     fun onLaunch() {
-        getLastActiveSubscriptionOfUserRemainedTime()
+        getChildProfile()
         setState { copy(paymentIsSuccessful = false) }
     }
 
     /** State */
     fun setVoucherFlag(isSet: Boolean) {
         setState { copy(voucherIsSet = isSet) }
+    }
+
+    private fun getChildProfile() {
+        // no need to update from remote because updated in home page
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    handleError(Error.NotLoggedIn)
+                    return@onEach
+                }
+                setState { copy(isAuthorized = result.isAuthorized) }
+                getLastActiveSubscriptionOfUserRemainedTime()
+            }
+            .launchIn(viewModelScope)
     }
 
     fun showSetVoucherState(
@@ -147,6 +166,10 @@ constructor(
     }
 
     private fun getLastActiveSubscriptionOfUserRemainedTime() {
+        if (currentState.isAuthorized) {
+            sendEvent(Event.NavigateToSubscriptionProfile)
+            return
+        }
         loadResult(
             state = currentState.activeSubscriptionState,
             call = { getActiveSubscriptionOfUserInfoUseCase() },

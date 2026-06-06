@@ -4,10 +4,7 @@ import android.os.Parcelable
 import ir.vidzy.domain.model.ProductType
 import kotlinx.parcelize.Parcelize
 
-/**
- * Could be a season's episode or a film
- */
-
+/** Could be a season's episode or a film */
 @Parcelize
 data class VideoModel(
     val entityId: Long,
@@ -21,7 +18,6 @@ data class VideoModel(
     val duration: Int?,
     var offlineUrl: String?,
     val description: String?,
-    var downloadId: Int? = 0
 ) : Parcelable {
 
     fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
@@ -37,13 +33,6 @@ data class VideoModel(
     fun isEpisodeOrSeason() = type == ProductType.Season || type == ProductType.Episode
 
     fun getVideoName(): String = title.substringBefore("فصل").replace("-", " ")
-
-//    fun getVideoDetail(): String = title.keepSubstringAfterDelimiter("فصل").replace("-", " ")
-//
-//    fun getVideoEpisode(): String = title.keepSubstringAfterDelimiter("قسمت").replace("-", " ")
-
 }
 
 data class VideoGroupModel(val title: String, val items: MutableList<VideoModel>)
-
-class VideoErrorModel(val errorMessage: String, val errorCode: Int)

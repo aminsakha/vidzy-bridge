@@ -16,7 +16,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.vidzy.tv.coreUi.component.CountDownTimer
 import ir.vidzy.tv.coreUi.component.HeaderSubscriptionShop
 import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.ext.onDataComposable
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
@@ -30,50 +29,39 @@ fun SubscriptionProfileScreen() {
     val navigation = LocalNavigation.current
     val toast = LocalToast.current
 
-    LaunchedEffect(Unit) {
-        viewModel.onLaunch()
-    }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
     SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-        if (event is Event.Toast)
-            toast.showToast(event.message)
+        if (event is Event.Toast) toast.showToast(event.message)
     }
 
     SubscriptionProfileScreenContent(
         state = state,
-        onBuySubscription = {
-            navigation.navigate(Screen.SubscriptionPlansList.route)
-        }
+        onBuySubscription = { navigation.navigate(Screen.SubscriptionPlansList.route) },
     )
 }
 
 @Composable
 fun SubscriptionProfileScreenContent(
     state: SubscriptionProfileViewModel.State,
-    onBuySubscription: () -> Unit
+    onBuySubscription: () -> Unit,
 ) {
     MainBackground {
-        state.activeSubscriptionState.onDataComposable {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                HeaderSubscriptionShop()
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            HeaderSubscriptionShop()
 
-                Spacer(
-                    modifier = Modifier.height(34.dp)
-                )
+            Spacer(modifier = Modifier.height(34.dp))
 
-                CountDownTimer(
-                    isProfileScreen = false,
-                    subsName = state.purchasedSubscriptionName,
-                    timer = state.subscriptionTimeEnds,
-                    onBuySubscription = onBuySubscription
-                )
-            }
-
+            CountDownTimer(
+                isAuthorized = state.isAuthorized,
+                isProfileScreen = false,
+                subsName = state.purchasedSubscriptionName,
+                timer = state.subscriptionTimeEnds,
+                onBuySubscription = onBuySubscription,
+            )
         }
     }
 }
