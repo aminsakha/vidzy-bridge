@@ -145,7 +145,7 @@ class GridDownloadedStoriesAdapter(
 
         override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
             return oldEmployeeList[oldItemPosition].entityId ==
-                    newEmployeeList[newItemPosition].entityId
+                newEmployeeList[newItemPosition].entityId
         }
 
         override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {

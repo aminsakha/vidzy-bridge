@@ -26,28 +26,29 @@ import koleton.api.loadSkeleton
  * @param T The type of items in the list.
  * @param VH The type of ViewHolder used.
  * @param diffCallback Callback for calculating the diff between two non-null items.
- * @param recyclerView The custom PagingRecyclerView instance to apply shimmer and control loading state UI.
+ * @param recyclerView The custom PagingRecyclerView instance to apply shimmer and control loading
+ *   state UI.
  * @param layout The layout resource used for shimmer skeletons.
  */
 abstract class BasePagingAdapter<T : Any, VH : RecyclerView.ViewHolder>(
     diffCallback: DiffUtil.ItemCallback<T>,
     private val recyclerView: RecyclerView,
-    @LayoutRes private val layout : Int,
+    @LayoutRes private val layout: Int,
 ) : PagingDataAdapter<T, VH>(diffCallback) {
 
-    //custom text height and image corner
-    @DimenRes private var skeletonLineSpacing : Int? = null
-    @DimenRes private var skeletonCorner : Int? = null
+    // custom text height and image corner
+    @DimenRes private var skeletonLineSpacing: Int? = null
+    @DimenRes private var skeletonCorner: Int? = null
 
     private var externalLoadState: ((CombinedLoadStates) -> Unit)? = null
 
-    //enable or disable skeleton effect
-    private var skeletonLoadingEnabled : Boolean = true
+    // enable or disable skeleton effect
+    private var skeletonLoadingEnabled: Boolean = true
 
-    //number of skeleton item effect
-    private var skeletonItemCount : Int = 10
+    // number of skeleton item effect
+    private var skeletonItemCount: Int = 10
 
-    //more loading state
+    // more loading state
     var newPageLoading = MutableLiveData(false)
 
     init {
@@ -56,7 +57,6 @@ abstract class BasePagingAdapter<T : Any, VH : RecyclerView.ViewHolder>(
 
     /**
      * Observes load state changes for refresh and append operations.
-     *
      * - Shows shimmer loading during initial load (`refresh`).
      * - Toggles `newPageLoading` LiveData during paginated loads (`append`).
      * - Invokes external load state listener if provided.
@@ -89,21 +89,18 @@ abstract class BasePagingAdapter<T : Any, VH : RecyclerView.ViewHolder>(
         }
     }
 
-    private fun showNewPageLoading(){
-        if (!skeletonLoadingEnabled)
-            return
+    private fun showNewPageLoading() {
+        if (!skeletonLoadingEnabled) return
         newPageLoading.value = true
     }
 
-    private fun hideNewPageLoading(){
-        if (!skeletonLoadingEnabled)
-            return
+    private fun hideNewPageLoading() {
+        if (!skeletonLoadingEnabled) return
         newPageLoading.value = false
     }
 
-    private fun showSkeletonLoading(){
-        if (!skeletonLoadingEnabled)
-            return
+    private fun showSkeletonLoading() {
+        if (!skeletonLoadingEnabled) return
         recyclerView.loadSkeleton(layout) {
             itemCount(skeletonItemCount)
             if (skeletonLineSpacing != null) lineSpacing(dpToPx(skeletonLineSpacing!!))
@@ -111,30 +108,30 @@ abstract class BasePagingAdapter<T : Any, VH : RecyclerView.ViewHolder>(
         }
     }
 
-    private fun hideSkeletonLoading(){
-        if (!skeletonLoadingEnabled)
-            return
+    private fun hideSkeletonLoading() {
+        if (!skeletonLoadingEnabled) return
         recyclerView.hideSkeleton()
     }
 
-    //enable or disable skeleton effect
-    fun enableSkeletonLoading(){
+    // enable or disable skeleton effect
+    fun enableSkeletonLoading() {
         skeletonLoadingEnabled = true
     }
 
-    fun disableSkeletonLoading(){
+    fun disableSkeletonLoading() {
         skeletonLoadingEnabled = false
     }
 
-    //number of skeleton item effect
-    fun changeSkeletonItemCount(itemCount: Int){
+    // number of skeleton item effect
+    fun changeSkeletonItemCount(itemCount: Int) {
         skeletonItemCount = itemCount
     }
 
     /**
-     * Sets an external listener to observe load state changes.
-     * The provided listener will be invoked with the current `CombinedLoadStates` whenever the load state changes.
-     * This allows external code to react to loading, success, and error states.
+     * Sets an external listener to observe load state changes. The provided listener will be
+     * invoked with the current `CombinedLoadStates` whenever the load state changes. This allows
+     * external code to react to loading, success, and error states.
+     *
      * @param listener A lambda function that receives `CombinedLoadStates` as a parameter.
      */
     fun loadStateListener(listener: (CombinedLoadStates) -> Unit) {
@@ -142,17 +139,19 @@ abstract class BasePagingAdapter<T : Any, VH : RecyclerView.ViewHolder>(
     }
 
     /**
-     * Configures the changeSkeletonTextLineSpacing and changeSkeletonImageCornerSize(skeleton) loading effect.
+     * Configures the changeSkeletonTextLineSpacing and changeSkeletonImageCornerSize(skeleton)
+     * loading effect.
      * - Allows customization of the line spacing and corner radius for the shimmer effect.
      * - These values will be applied when the shimmer loading is displayed.
+     *
      * @param lineSpacing Optional resource ID for the line spacing between shimmer items.
      * @param corner Optional resource ID for the corner radius of the shimmer items.
      */
-    fun changeSkeletonTextLineSpacing(@DimenRes lineSpacing : Int? = null){
-       skeletonLineSpacing = lineSpacing
+    fun changeSkeletonTextLineSpacing(@DimenRes lineSpacing: Int? = null) {
+        skeletonLineSpacing = lineSpacing
     }
 
-    fun changeSkeletonImageCornerSize(@DimenRes corner : Int? = null){
+    fun changeSkeletonImageCornerSize(@DimenRes corner: Int? = null) {
         skeletonCorner = corner
     }
 
@@ -160,8 +159,7 @@ abstract class BasePagingAdapter<T : Any, VH : RecyclerView.ViewHolder>(
         return TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP,
             (recyclerView.context).resources.getDimension(dp),
-            recyclerView.context.resources.displayMetrics
+            recyclerView.context.resources.displayMetrics,
         )
     }
-
 }

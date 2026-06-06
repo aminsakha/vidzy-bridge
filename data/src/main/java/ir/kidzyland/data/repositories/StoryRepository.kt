@@ -9,17 +9,19 @@ import ir.kidzyland.domain.models.story.HLSItem
 import ir.kidzyland.domain.models.story.SearchedStoryState
 import ir.kidzyland.domain.models.story.Story
 import ir.kidzyland.domain.repositories.IStoryRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
-class StoryRepository @Inject constructor(
+class StoryRepository
+@Inject
+constructor(
     override val storyPreferences: StoryPreferences,
-    private val remoteStoryDataSource: RemoteStoryDataSource
+    private val remoteStoryDataSource: RemoteStoryDataSource,
 ) : BaseRepository, IStoryRepository {
 
     override suspend fun getSearchedStories(
         pageSize: Int,
-        storyName: String
+        storyName: String,
     ): Flow<PagingData<SearchedStoryState>> {
         return remoteStoryDataSource.getSearchedStories(pageSize = pageSize, storyName).flow
     }
@@ -29,14 +31,10 @@ class StoryRepository @Inject constructor(
     }
 
     override suspend fun registerStoryHLS(entityId: Long): Result<HLSItem> {
-        return requireLogin {
-            remoteStoryDataSource.registerStoryHLS(entityId)
-        }
+        return requireLogin { remoteStoryDataSource.registerStoryHLS(entityId) }
     }
 
-    override suspend fun getSuggestedStories(
-        storyId: Long,
-    ): Result<List<Story>> {
+    override suspend fun getSuggestedStories(storyId: Long): Result<List<Story>> {
         return remoteStoryDataSource.getSuggestedStories(storyId)
     }
 
@@ -44,19 +42,17 @@ class StoryRepository @Inject constructor(
         return requireLogin { remoteStoryDataSource.sendListenTime(entityId, listenTimeSeconds) }
     }
 
-    override suspend fun getAllStoryCategories(limitedCategories: List<String>?): Result<List<Category>> {
+    override suspend fun getAllStoryCategories(
+        limitedCategories: List<String>?
+    ): Result<List<Category>> {
         return remoteStoryDataSource.getAllStoryCategories()
     }
 
     override suspend fun getAllProductsOfCategory(
         categoryId: Long,
-        pageSize: Int
+        pageSize: Int,
     ): Flow<PagingData<Story>> {
         return remoteStoryDataSource.getAllProductsOfCategory(categoryId, pageSize).flow
-    }
-
-    override fun getUserChangedSliderTimerCount(): Int {
-        return storyPreferences.userChangedSliderWaitingTimerCount
     }
 
     override suspend fun rateStory(postId: Int, rate: Int): Result<Boolean> {

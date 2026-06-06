@@ -19,40 +19,26 @@ import ir.kidzyland.story.view.utils.AppLog
 import java.net.NetworkInterface
 import java.util.Collections
 
-
-/**
- * App Flavors
- */
+/** App Flavors */
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
-
-/**
- * Show fragment in a container
- */
+/** Show fragment in a container */
 fun FragmentActivity.showFragment(
     fragment: BaseFragment,
     @IdRes containerViewId: Int,
-    hasAnim: Boolean = true
+    hasAnim: Boolean = true,
 ) {
     val tag = fragment.fragmentTag() + System.currentTimeMillis().toString()
     val fragmentTransition = supportFragmentManager.beginTransaction()
-    //in & out transitions
-    if (hasAnim)
-        fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
-    fragmentTransition.replace(
-        containerViewId,
-        fragment,
-        tag
-    )
+    // in & out transitions
+    if (hasAnim) fragmentTransition.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+    fragmentTransition.replace(containerViewId, fragment, tag)
     fragmentTransition.commit()
 }
 
-
-/**
- * Share a text with or without image
- */
+/** Share a text with or without image */
 fun Activity.sharePost(@StringRes textRes: Int, imageUri: Uri? = null) {
     sharePost(getString(textRes), imageUri)
 }
@@ -64,20 +50,18 @@ fun Activity.sharePost(text: String, imageUri: Uri? = null) {
         sendIntent.type = "image/*"
         sendIntent.putExtra(Intent.EXTRA_TEXT, text)
         sendIntent.putExtra(Intent.EXTRA_STREAM, imageUri)
-    } ?: kotlin.run {
-        // share text
-        sendIntent.type = "text/plain"
-        sendIntent.putExtra(Intent.EXTRA_TEXT, text)
     }
+        ?: kotlin.run {
+            // share text
+            sendIntent.type = "text/plain"
+            sendIntent.putExtra(Intent.EXTRA_TEXT, text)
+        }
 
     sendIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
     startActivity(Intent.createChooser(sendIntent, getString(R.string.share_menu_title)))
 }
 
-/**
- * Market staff
- */
-
+/** Market staff */
 fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "") {
     try {
         when {
@@ -92,15 +76,16 @@ fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "
             else -> openUrlInBrowser(getMarketUrl())
         }
     } catch (e: ActivityNotFoundException) {
-        val marketUrl = when {
-            isBazaarVersion -> {
-                "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
-            }
+        val marketUrl =
+            when {
+                isBazaarVersion -> {
+                    "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
+                }
 
-            else -> {
-                "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+                else -> {
+                    "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+                }
             }
-        }
         openUrlInBrowser(marketUrl)
     }
 }
@@ -115,7 +100,6 @@ fun Activity.hideKeyboard(view: View) {
         getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
     inputMethodManager.hideSoftInputFromWindow(view.windowToken, 0)
 }
-
 
 fun Activity.getListsGridSize(): Int {
     return when (getDeviceSizeCategory()) {
@@ -133,10 +117,7 @@ fun Activity.getCatGridSize(): Int {
     }
 }
 
-/**
- * Screen on / off
- **/
-
+/** Screen on / off */
 fun Activity.keepScreenOn() {
     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 }
@@ -146,8 +127,8 @@ fun Activity.disableKeepScreenOn() {
 }
 
 fun Activity.isVpnActive(): Boolean {
-//    if (BuildConfig.DEBUG)
-//        return false
+    //    if (BuildConfig.DEBUG)
+    //        return false
 
     var iface = ""
     try {
@@ -164,4 +145,3 @@ fun Activity.isVpnActive(): Boolean {
     }
     return false
 }
-

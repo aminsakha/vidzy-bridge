@@ -1,7 +1,6 @@
 package ir.kidzyland.data.preferences
 
 import android.content.SharedPreferences
-import android.text.TextUtils
 
 class StoryPreferences(private val sharedPreferences: SharedPreferences) {
 
@@ -14,23 +13,15 @@ class StoryPreferences(private val sharedPreferences: SharedPreferences) {
 
         private const val PREF_TOKEN_EXPIRE_TIME = "Pref_token_expire_time"
 
-        // save logged in user data
-        private const val PREF_LOGGED_IN_MOBILE_NUMBER = "Pref_logged_in_mobile_number"
-
-        // check for update
         // check for music is mute
         private const val PREF_IS_BACKGROUND_MUSIC_MUTE = "Pref_is_Background_music_Mute"
 
         // nightMode
         private const val PREF_NIGHT_MODE = "night_mode"
 
-        // user changed slider waiting timer count
-        private const val PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT =
-            "Pref_user_changed_slider_waiting_timer_count"
-
         private const val PREF_SAVED_REFRESH_TOKENS = "Pref_saved_refresh_tokens"
 
-        private val expireTolerance = 60 * 1000 // 1 min
+        private const val EXPIRE_TO_TOLERANCE = 60 * 1000 // 1 min
 
         // token expiration interval time
         private const val EXPIRE_TIME_INTERVAL = 870
@@ -67,22 +58,7 @@ class StoryPreferences(private val sharedPreferences: SharedPreferences) {
         updateTokenTime()
     }
 
-    fun isUserLoggedIn(): Boolean {
-        return !TextUtils.isEmpty(userToken)
-    }
-
-    /** Saved logged in data */
-    var loggedInMobileNumber: String?
-        get() = sharedPreferences.getString(PREF_LOGGED_IN_MOBILE_NUMBER, null)
-        set(value) = sharedPreferences.edit { it.putString(PREF_LOGGED_IN_MOBILE_NUMBER, value) }
-
-    /** user changed slider waiting timer count in SingleStoryActivity */
-    var userChangedSliderWaitingTimerCount: Int
-        get() = sharedPreferences.getInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, 10)
-        set(value) =
-            sharedPreferences.edit {
-                it.putInt(PREF_USER_CHANGED_SLIDER_WAITING_TIMER_COUNT, value)
-            }
+    fun isUserLoggedIn(): Boolean = !userToken.isNullOrEmpty()
 
     /** nightMode */
     var nightMode: String?
@@ -112,11 +88,11 @@ class StoryPreferences(private val sharedPreferences: SharedPreferences) {
             .apply()
     }
 
-    fun updateTokenTime() {
+    private fun updateTokenTime() {
         tokenExpireTimeStamp = System.currentTimeMillis() + EXPIRE_TIME_INTERVAL * 1000
     }
 
     fun isTokenExpired(): Boolean {
-        return tokenExpireTimeStamp - expireTolerance < System.currentTimeMillis()
+        return tokenExpireTimeStamp - EXPIRE_TO_TOLERANCE < System.currentTimeMillis()
     }
 }

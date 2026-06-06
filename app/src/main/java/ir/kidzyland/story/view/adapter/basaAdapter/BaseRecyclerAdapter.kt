@@ -53,9 +53,7 @@ abstract class BaseRecyclerAdapter<T, VH : RecyclerView.ViewHolder>(objects: Mut
         }
     }
 
-    /**
-     * Remove all elements from the list.
-     */
+    /** Remove all elements from the list. */
     fun clear() {
         mObjects.clear()
         mObjects = arrayListOf()
@@ -84,7 +82,7 @@ abstract class BaseRecyclerAdapter<T, VH : RecyclerView.ViewHolder>(objects: Mut
      * Inserts the specified object at the specified index in the array.
      *
      * @param object The object to insert into the array.
-     * @param index  The index at which the object must be inserted.
+     * @param index The index at which the object must be inserted.
      */
     fun insert(`object`: T, index: Int) {
         `object`.let {
@@ -98,7 +96,6 @@ abstract class BaseRecyclerAdapter<T, VH : RecyclerView.ViewHolder>(objects: Mut
      *
      * @param object The object to update.
      */
-
     fun update(`object`: T) {
         val position = getPosition(`object`)
         mObjects[position] = `object`

@@ -106,7 +106,7 @@ constructor(
         return if (keyId == null || parentIdToken == null) {
             Result.Error(Error.NotLoggedIn)
         } else {
-            val phoneNumber = authLocalDataSource.getLoggedInPhoneNumber()
+            val phoneNumber = authLocalDataSource.getSavedMobileNumber() ?: ""
             loginAuthorizedChild(phoneNumber, keyId, ssoId, deviceId, parentIdToken).onResult {
                 favouriteRepository.getFavouritesFromServerAndSaveInDb()
             }

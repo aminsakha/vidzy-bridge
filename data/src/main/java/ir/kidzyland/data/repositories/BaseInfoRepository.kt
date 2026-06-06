@@ -8,9 +8,11 @@ import ir.kidzyland.domain.models.RemoteConfig
 import ir.kidzyland.domain.repositories.IBaseInfoRepository
 import javax.inject.Inject
 
-class BaseInfoRepository @Inject constructor(
+class BaseInfoRepository
+@Inject
+constructor(
     private val storyPreferences: StoryPreferences,
-    private val baseInfoRemoteDataSource: BaseInfoRemoteDataSource
+    private val baseInfoRemoteDataSource: BaseInfoRemoteDataSource,
 ) : IBaseInfoRepository {
 
     private var cachedRemoteConfig: RemoteConfig? = null
@@ -18,7 +20,6 @@ class BaseInfoRepository @Inject constructor(
     override suspend fun getAboutUsContent(): Result<String> {
         return baseInfoRemoteDataSource.getAboutUsContent()
     }
-
 
     override suspend fun getPrivacyPolicyContent(): Result<String> {
         return baseInfoRemoteDataSource.getPrivacyPolicyContent()
@@ -34,7 +35,7 @@ class BaseInfoRepository @Inject constructor(
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit> {
         return baseInfoRemoteDataSource.reportCrash(
             title = title,
@@ -42,10 +43,10 @@ class BaseInfoRepository @Inject constructor(
             appVersion = appVersion,
             androidVersion = androidVersion,
             deviceModel = deviceModel,
-            deviceBrand = deviceBrand
+            deviceBrand = deviceBrand,
         )
     }
-    
+
     override suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {
         cachedRemoteConfig?.let {
             return Result.Success(it)
@@ -53,15 +54,11 @@ class BaseInfoRepository @Inject constructor(
         val result = baseInfoRemoteDataSource.getRemoteConfig(currentVersionCode)
         if (result is Result.Success) {
             val info = result.data
-            updateUserChangedSliderTimerCount(info.userChangedSliderTimerCount)
             cachedRemoteConfig = info
         }
         return result
     }
 
-    private fun updateUserChangedSliderTimerCount(timerCount: Int?) {
-        timerCount?.let {
-            storyPreferences.userChangedSliderWaitingTimerCount = timerCount
-        }
-    }
+    override fun getUserChangedSliderTimerCount(): Int =
+        cachedRemoteConfig?.userChangedSliderTimerCount ?: 0
 }
