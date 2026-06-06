@@ -71,6 +71,13 @@ android {
         compose = true
     }
 
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
     kotlin { jvmToolchain(17) }
 }
 
@@ -109,6 +116,7 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.navigation)
     implementation(libs.hilt.navigation.compose)
+    implementation(libs.coil3.compose)
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.hilt.navigation.compose)
     implementation(libs.compose.navigation)

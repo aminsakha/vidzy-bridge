@@ -22,6 +22,7 @@ data class CustomFieldsDTO(
     @SerializedName("audioFile") val audioFile: CustomFieldItemDTO?,
     @SerializedName("aboutStory") val aboutStory: CustomFieldItemDTO?,
     @SerializedName("author") val author: CustomFieldItemDTO?,
+    @SerializedName("text") val text: CustomFieldItemDTO?,
     @SerializedName("translator") val translator: CustomFieldItemDTO?,
     @SerializedName("illustrator") val illustrator: CustomFieldItemDTO?,
     @SerializedName("editor") val editor: CustomFieldItemDTO?,

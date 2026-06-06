@@ -142,7 +142,10 @@ fun ImageView.loadTopRoundedImage(
 }
 
 fun ImageView.loadAvatarImage(imageUrl: String?) {
-    loadCircleImage(imageUrl = imageUrl, placeholder = R.drawable.ic_placeholder_avatar)
+    loadCircleImage(
+        imageUrl = imageUrl,
+        placeholder = ir.kidzyland.core.ui.R.drawable.ic_placeholder_avatar_core_version,
+    )
 }
 
 fun ImageView.loadCircleImage(

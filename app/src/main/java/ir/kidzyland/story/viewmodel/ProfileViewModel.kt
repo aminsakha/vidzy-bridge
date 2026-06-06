@@ -1,6 +1,5 @@
 package ir.kidzyland.story.viewmodel
 
-import android.text.TextUtils
 import androidx.annotation.OptIn
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -154,28 +153,6 @@ constructor(
     fun getUserAge(): Int = profile?.age ?: 0
 
     fun getUserAvatar(): String? = profile?.avatar
-
-    fun getChildSsoId() = profile?.ssoId
-
-    private fun isAgeOk(): Boolean {
-        profile?.let {
-            profile!!.age?.let {
-                return (profile!!.age!! > 0)
-            }
-        }
-        return false
-    }
-
-    fun authorizedChildrenListIsLoaded(): Boolean {
-        return authorizedChildrenList.value?.isNotEmpty() == true
-    }
-
-    private fun isNameOk(): Boolean {
-        profile?.let {
-            return !TextUtils.isEmpty(profile!!.name)
-        }
-        return false
-    }
 
     private fun getFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->

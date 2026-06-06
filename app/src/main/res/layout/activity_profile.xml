@@ -131,7 +131,7 @@
                 android:layout_width="@dimen/edit_profile_avatar_size"
                 android:layout_height="@dimen/edit_profile_avatar_size"
                 android:padding="4dp"
-                app:srcCompat="@drawable/ic_placeholder_avatar" />
+                app:srcCompat="@drawable/ic_placeholder_avatar_core_version" />
         </FrameLayout>
 
 
