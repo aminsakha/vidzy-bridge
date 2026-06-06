@@ -6,6 +6,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.util.Log
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -142,10 +143,21 @@ fun ImageView.loadTopRoundedImage(
 }
 
 fun ImageView.loadAvatarImage(imageUrl: String?) {
-    loadCircleImage(
-        imageUrl = imageUrl,
-        placeholder = ir.kidzyland.core.ui.R.drawable.ic_placeholder_avatar_core_version,
-    )
+    Log.d("HomeAvatar", "avatar=$imageUrl")
+    val placeholder = R.drawable.ic_placeholder_avatar
+    val normalizedImageUrl = imageUrl?.trim()?.takeIf { it.isNotBlank() }
+    if (normalizedImageUrl == null) {
+        Glide.with(context).clear(this)
+        setImageResource(placeholder)
+        return
+    }
+
+    createGlideBuilder(normalizedImageUrl, placeholder)
+        .placeholder(placeholder)
+        .error(placeholder)
+        .fallback(placeholder)
+        .circleCrop()
+        .into(this)
 }
 
 fun ImageView.loadCircleImage(

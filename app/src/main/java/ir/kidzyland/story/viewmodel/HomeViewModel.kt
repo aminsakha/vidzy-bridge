@@ -69,6 +69,7 @@ constructor(
     fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
     init {
+        getProfile()
         updateProfile()
         isMute.value = isMusicMute()
         categories.value = mutableListOf()
@@ -164,8 +165,12 @@ constructor(
     }
 
     /** user profile */
+    private var profileJob: Job? = null
+
     fun getProfile() {
-        getUserProfileUseCase()
+        if (profileJob?.isActive == true) return
+
+        profileJob = getUserProfileUseCase()
             .onEach { result ->
                 if (result == null) return@onEach
 

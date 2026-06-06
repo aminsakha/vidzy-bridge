@@ -1,33 +1,18 @@
 package ir.kidzyland.story.playback.ui.activity
 
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
-import android.view.ViewOutlineProvider
-import android.view.Window
+import android.text.method.ScrollingMovementMethod
+import android.view.*
 import android.widget.ImageButton
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
+import androidx.activity.*
 import androidx.annotation.OptIn
 import androidx.core.content.FileProvider
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.size
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.Player
+import androidx.core.view.*
+import androidx.lifecycle.*
+import androidx.media3.common.*
 import androidx.media3.common.Player.STATE_ENDED
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
@@ -50,22 +35,11 @@ import ir.kidzyland.story.view.activity.HomeActivity
 import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.htmlToString
-import ir.kidzyland.story.view.utils.extension.loadBitmap
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.visibleOrGone
-import ir.kidzyland.story.view.utils.extension.visibleOrInvisible
+import ir.kidzyland.story.view.utils.extension.*
+import kotlinx.coroutines.*
+import kotlinx.coroutines.guava.await
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.guava.await
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -127,6 +101,7 @@ class StoryPlaybackActivity : BaseActivity() {
             setupWith(binding.blurTarget)
             setBlurRadius(15f)
         }
+        initSentenceView()
         binding.retryRoot.setOnClickListener { viewModel.loadStory() }
         onBackPressedDispatcher.addCallback(
             this,
@@ -161,6 +136,14 @@ class StoryPlaybackActivity : BaseActivity() {
                 viewModel.changePlaybackState(state = StoryPlaybackState.Info)
             }
         }
+        binding.sentence.setOnTouchListener { _, event ->
+            if (isTouchOnControllerStrip(event)) {
+                forwardTouchToController(event)
+                true
+            } else {
+                false
+            }
+        }
         binding.slider.setOnPageChanged {
             viewModel.sliderPageChanged()
             toggleShowingControllingItems(overrideShow = false)
@@ -183,6 +166,42 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
             }
         }
+    }
+
+    private fun initSentenceView() {
+        binding.sentence.movementMethod = ScrollingMovementMethod.getInstance()
+        binding.sentence.isVerticalScrollBarEnabled = true
+    }
+
+    private fun setSentenceText(text: CharSequence) {
+        binding.sentence.text = text
+        binding.sentence.scrollTo(0, 0)
+    }
+
+    private fun isTouchOnControllerStrip(event: MotionEvent): Boolean {
+        val playerLocation = IntArray(2)
+        binding.playerView.getLocationOnScreen(playerLocation)
+        val controllerTop =
+            playerLocation[1] +
+                binding.playerView.height -
+                resources.getDimensionPixelSize(R.dimen.bg_single_shadow_bottom_height) -
+                resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
+        return event.rawY >= controllerTop
+    }
+
+    private fun forwardTouchToController(event: MotionEvent) {
+        val controllerView =
+            binding.playerView.findViewById<View>(androidx.media3.ui.R.id.exo_controller)
+                ?: binding.playerView
+        val controllerLocation = IntArray(2)
+        controllerView.getLocationOnScreen(controllerLocation)
+        val controllerEvent = MotionEvent.obtain(event)
+        controllerEvent.setLocation(
+            event.rawX - controllerLocation[0],
+            event.rawY - controllerLocation[1],
+        )
+        controllerView.dispatchTouchEvent(controllerEvent)
+        controllerEvent.recycle()
     }
 
     private fun retrieveEntityIdFromControllerIfAvailable() {
@@ -530,7 +549,7 @@ class StoryPlaybackActivity : BaseActivity() {
                 }
 
                 StoryPlaybackState.Info -> {
-                    binding.sentence.text = viewModel.getStoryInfo(context = applicationContext)
+                    setSentenceText(viewModel.getStoryInfo(context = applicationContext))
                     binding.sentence.show()
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
@@ -541,13 +560,14 @@ class StoryPlaybackActivity : BaseActivity() {
 
                 StoryPlaybackState.Sentence -> {
                     val text = viewModel.getStorySentence()
-                    binding.sentence.text = text.htmlToString()
+                    setSentenceText(text.htmlToString())
                     binding.sentence.show()
                     fadeInTarget = binding.sentence
                     fadeOutTarget =
                         if (currentPlaybackState != StoryPlaybackState.Info) binding.slider
                         else null
                     toggleShowingControllingItems(overrideShow = false)
+                    binding.playerView.showController()
                 }
             }
 

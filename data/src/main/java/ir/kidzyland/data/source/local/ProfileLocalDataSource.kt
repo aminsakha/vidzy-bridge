@@ -7,6 +7,7 @@ import ir.kidzyland.data.models.entity.toDomain
 import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.domain.models.profile.User
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -26,10 +27,7 @@ class ProfileLocalDataSource @Inject constructor(
         isAuthorized: Boolean,
         isChild: Boolean
     ) {
-        var user: UserEntity? = null
-        userDAO.getUser().collect {
-            user = it
-        }
+        val user = userDAO.getUser().first()
         user?.let {
             it.age = newAge
             it.image = newAvatar
