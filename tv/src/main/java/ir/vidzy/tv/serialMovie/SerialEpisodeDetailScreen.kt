@@ -1,12 +1,5 @@
 package ir.vidzy.tv.serialMovie
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
-import android.provider.Settings
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,10 +13,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -55,23 +46,6 @@ fun SerialEpisodeDetailScreen(id: Long) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
     val navigation = LocalNavigation.current
     val toast = LocalToast.current
-    val context = LocalContext.current
-
-    val requestNotificationPermissionLauncher =
-        rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
-            isGranted ->
-            if (isGranted) {
-                viewModel.showDownloadDialog()
-                return@rememberLauncherForActivityResult
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val intent =
-                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                context.startActivity(intent)
-            }
-        }
 
     LaunchedEffect(Unit) { viewModel.setSeasonId(id) }
 
@@ -114,22 +88,7 @@ fun SerialEpisodeDetailScreen(id: Long) {
                     return@SerialEpisodeDetailScreenComponent
                 }
             }
-            // check android 13+ notification
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.POST_NOTIFICATIONS,
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    requestNotificationPermissionLauncher.launch(
-                        Manifest.permission.POST_NOTIFICATIONS
-                    )
-                    return@SerialEpisodeDetailScreenComponent
-                } else {
-                    viewModel.showDownloadDialog()
-                }
-            }
+            viewModel.showDownloadDialog()
         },
         onConfirmDownload = viewModel::handleClickOnDownloadButton,
         onDeniedDownload = viewModel::hidesDownloadDialog,
