@@ -72,22 +72,14 @@ private val VidzyAvatarSize.containerSize: Dp
 @Composable
 private fun VidzyAvatarLightPreview() {
     ProvideVidzyTheme {
-        Box(
-            modifier =
-                Modifier
-                    .background(VidzyTheme.colors.surfaceBackground)
-                    .padding(20.dp),
-        ) {
+        Box(modifier = Modifier.background(VidzyTheme.colors.surfaceBackground).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     VidzyAvatarSize.entries.forEach { avatarSize ->
-                        VidzyAvatar(
-                            size = avatarSize,
-                            contentDescription = null,
-                        )
+                        VidzyAvatar(size = avatarSize, contentDescription = null)
                     }
                 }
 

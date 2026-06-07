@@ -20,23 +20,21 @@ import ir.vidzy.tv.coreUi.theme.secondaryColorYellow50
 @Composable
 fun DownloadProgress(percentDownloaded: Float, downloadState: DownloadStateUiModel) {
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(50.dp))
-            .background(primaryColorPurple200)
-            .padding(1.dp)
+        modifier =
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(50.dp))
+                .background(primaryColorPurple200)
+                .padding(1.dp)
     ) {
         LinearProgressIndicator(
             progress = { percentDownloaded / 100 },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(10.dp),
+            modifier = Modifier.fillMaxWidth().height(10.dp),
             trackColor = secondaryColorYellow50,
             color =
                 if (downloadState == DownloadStateUiModel.HAS_ERROR) colorErrorRed
                 else primaryColorPurple700,
             gapSize = 0.dp,
-            drawStopIndicator = {}
+            drawStopIndicator = {},
         )
     }
 }

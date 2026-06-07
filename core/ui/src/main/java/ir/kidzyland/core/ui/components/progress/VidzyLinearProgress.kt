@@ -18,10 +18,7 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
-fun VidzyLinearProgress(
-    progress: Float,
-    modifier: Modifier = Modifier,
-) {
+fun VidzyLinearProgress(progress: Float, modifier: Modifier = Modifier) {
     val colors = VidzyTheme.colors
     val safeProgress = progress.coerceIn(0f, 1f)
 
@@ -32,8 +29,7 @@ fun VidzyLinearProgress(
     ) {
         Box(
             modifier =
-                Modifier
-                    .weight(1f)
+                Modifier.weight(1f)
                     .height(8.dp)
                     .clip(RoundedCornerShape(9999.dp))
                     .background(colors.surface)
@@ -41,8 +37,7 @@ fun VidzyLinearProgress(
             if (safeProgress > 0f) {
                 Box(
                     modifier =
-                        Modifier
-                            .fillMaxWidth(safeProgress)
+                        Modifier.fillMaxWidth(safeProgress)
                             .height(8.dp)
                             .align(AbsoluteAlignment.CenterRight)
                             .clip(RoundedCornerShape(9999.dp))
@@ -69,10 +64,7 @@ fun VidzyLinearProgress(
 }
 
 @Composable
-private fun ProgressStripes(
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun ProgressStripes(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val spacing = 9.95.dp.toPx()
         val strokeWidth = 3.dp.toPx()

@@ -51,9 +51,7 @@ enum class VidzyChipSize(
     );
 
     val textStyle: TextStyle
-        @Composable
-        @ReadOnlyComposable
-        get() = VidzyTheme.typography.labelMedium
+        @Composable @ReadOnlyComposable get() = VidzyTheme.typography.labelMedium
 }
 
 enum class VidzyChipState {
@@ -82,9 +80,7 @@ enum class VidzyChipState {
             }
 
     val contentColor: Color
-        @Composable
-        @ReadOnlyComposable
-        get() = VidzyTheme.colors.textOnPrimary
+        @Composable @ReadOnlyComposable get() = VidzyTheme.colors.textOnPrimary
 }
 
 @Composable
@@ -113,17 +109,13 @@ fun VidzyChip(
         ) {
             Box(
                 modifier =
-                    Modifier
-                        .size(size.iconContainerSize)
+                    Modifier.size(size.iconContainerSize)
                         .clip(RoundedCornerShape(size.iconContainerRadius))
                         .background(VidzyTheme.colors.surfaceCardContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(size.iconPadding),
+                    modifier = Modifier.fillMaxSize().padding(size.iconPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     icon?.invoke(Modifier.size(size.iconSize))
@@ -138,28 +130,16 @@ fun VidzyChip(
 
             Text(
                 text = text,
-                style =
-                    size.textStyle.copy(
-                        color = contentColor,
-                        textAlign = TextAlign.Center,
-                    ),
+                style = size.textStyle.copy(color = contentColor, textAlign = TextAlign.Center),
                 maxLines = 1,
             )
-
         }
     }
 }
 
 @Composable
-private fun VidzyChipResourceIcon(
-    @DrawableRes iconRes: Int,
-    modifier: Modifier = Modifier,
-) {
-    Icon(
-        modifier = modifier,
-        painter = painterResource(iconRes),
-        contentDescription = null,
-    )
+private fun VidzyChipResourceIcon(@DrawableRes iconRes: Int, modifier: Modifier = Modifier) {
+    Icon(modifier = modifier, painter = painterResource(iconRes), contentDescription = null)
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3, widthDp = 400, heightDp = 380)

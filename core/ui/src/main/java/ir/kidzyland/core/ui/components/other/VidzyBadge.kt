@@ -21,22 +21,10 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
-enum class VidzyBadgeSize(
-    val height: Dp,
-    val iconSize: Dp,
-) {
-    Tiny(
-        height = 24.dp,
-        iconSize = 20.dp,
-    ),
-    Small(
-        height = 32.dp,
-        iconSize = 20.dp,
-    ),
-    Medium(
-        height = 40.dp,
-        iconSize = 24.dp,
-    );
+enum class VidzyBadgeSize(val height: Dp, val iconSize: Dp) {
+    Tiny(height = 24.dp, iconSize = 20.dp),
+    Small(height = 32.dp, iconSize = 20.dp),
+    Medium(height = 40.dp, iconSize = 24.dp);
 
     val textStyle: TextStyle
         @Composable
@@ -108,29 +96,19 @@ fun VidzyBadge(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showLeadingIcon) {
-                Box(
-                    modifier = Modifier.size(size.iconSize),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(modifier = Modifier.size(size.iconSize), contentAlignment = Alignment.Center) {
                     leadingIcon?.invoke() ?: VidzyBadgeAsteriskIcon()
                 }
             }
 
             Text(
                 text = text,
-                style =
-                    size.textStyle.copy(
-                        color = contentColor,
-                        textAlign = TextAlign.Center,
-                    ),
+                style = size.textStyle.copy(color = contentColor, textAlign = TextAlign.Center),
                 maxLines = 1,
             )
 
             if (showTrailingIcon) {
-                Box(
-                    modifier = Modifier.size(size.iconSize),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(modifier = Modifier.size(size.iconSize), contentAlignment = Alignment.Center) {
                     trailingIcon?.invoke() ?: VidzyBadgeAsteriskIcon()
                 }
             }
@@ -173,11 +151,7 @@ private fun VidzyBadgeLightPreview() {
             VidzyBadgeSize.entries.forEach { size ->
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     VidzyBadgeStyle.entries.forEach { style ->
-                        VidzyBadge(
-                            text = "سینمایی‌ها",
-                            size = size,
-                            style = style,
-                        )
+                        VidzyBadge(text = "سینمایی‌ها", size = size, style = style)
                     }
                 }
             }

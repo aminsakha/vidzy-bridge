@@ -45,10 +45,7 @@ fun VidzyBottomNavigation(
                 .height(64.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .background(VidzyTheme.colors.brandPrimary)
-                .padding(
-                    horizontal = 24.dp,
-                    vertical = 8.dp,
-                ),
+                .padding(horizontal = 24.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -91,37 +88,41 @@ private fun VidzyBottomNavigationItemContent(
     onClick: () -> Unit,
 ) {
     val selectedShape = RoundedCornerShape(8.dp)
-    val animatedHeight = animateDpAsState(
-        targetValue = if (selected) 46.dp else 32.dp,
-        label = "VidzyBottomNavigationItemHeight",
-    )
-    val animatedBackgroundColor = animateColorAsState(
-        targetValue = if (selected) VidzyTheme.colors.onPrimaryContainer else Color.Transparent,
-        label = "VidzyBottomNavigationItemBackground",
-    )
-    val animatedElevation = animateDpAsState(
-        targetValue = if (selected) 2.dp else 0.dp,
-        label = "VidzyBottomNavigationItemShadow",
-    )
-    val animatedContentColor = animateColorAsState(
-        targetValue =
-            if (item.enabled) {
-                VidzyTheme.colors.textOnPrimary
-            } else {
-                VidzyTheme.colors.onSurfaceDisable
-            },
-        label = "VidzyBottomNavigationItemContentColor",
-    )
-    val animatedAlpha = animateFloatAsState(
-        targetValue = if (item.enabled) 1f else 0.38f,
-        label = "VidzyBottomNavigationItemAlpha",
-    )
+    val animatedHeight =
+        animateDpAsState(
+            targetValue = if (selected) 46.dp else 32.dp,
+            label = "VidzyBottomNavigationItemHeight",
+        )
+    val animatedBackgroundColor =
+        animateColorAsState(
+            targetValue = if (selected) VidzyTheme.colors.onPrimaryContainer else Color.Transparent,
+            label = "VidzyBottomNavigationItemBackground",
+        )
+    val animatedElevation =
+        animateDpAsState(
+            targetValue = if (selected) 2.dp else 0.dp,
+            label = "VidzyBottomNavigationItemShadow",
+        )
+    val animatedContentColor =
+        animateColorAsState(
+            targetValue =
+                if (item.enabled) {
+                    VidzyTheme.colors.textOnPrimary
+                } else {
+                    VidzyTheme.colors.onSurfaceDisable
+                },
+            label = "VidzyBottomNavigationItemContentColor",
+        )
+    val animatedAlpha =
+        animateFloatAsState(
+            targetValue = if (item.enabled) 1f else 0.38f,
+            label = "VidzyBottomNavigationItemAlpha",
+        )
 
     CompositionLocalProvider(LocalContentColor provides animatedContentColor.value) {
         Column(
             modifier =
-                Modifier
-                    .width( 48.dp)
+                Modifier.width(48.dp)
                     .shadow(
                         elevation = animatedElevation.value,
                         shape = selectedShape,
@@ -131,11 +132,7 @@ private fun VidzyBottomNavigationItemContent(
                     .clip(selectedShape)
                     .background(animatedBackgroundColor.value, selectedShape)
                     .alpha(animatedAlpha.value)
-                    .clickable(
-                        enabled = item.enabled,
-                        role = Role.Tab,
-                        onClick = onClick,
-                    ),
+                    .clickable(enabled = item.enabled, role = Role.Tab, onClick = onClick),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         ) {
@@ -151,9 +148,7 @@ private fun VidzyBottomNavigationItemContent(
                 exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
             ) {
                 Text(
-                    modifier =
-                        Modifier
-                            .width(48.dp),
+                    modifier = Modifier.width(48.dp),
                     text = item.label,
                     style =
                         VidzyTheme.typography.caption.copy(
@@ -203,9 +198,7 @@ private fun VidzyBottomNavigationLightPreview() {
             VidzyBottomNavigationByIndex(
                 items = items,
                 selectedIndex = selectedIndex.intValue,
-                onItemClick = { index, _ ->
-                    selectedIndex.intValue = index
-                },
+                onItemClick = { index, _ -> selectedIndex.intValue = index },
             )
         }
     }

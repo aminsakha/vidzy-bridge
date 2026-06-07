@@ -9,44 +9,21 @@ import android.speech.SpeechRecognizer
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
-import android.view.KeyEvent
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
+import android.view.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
-import androidx.recyclerview.widget.DefaultItemAnimator
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.*
 import dagger.hilt.android.AndroidEntryPoint
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentHomeBinding
-import ir.vidzy.app.model.EmptyStateCauseUiModel
-import ir.vidzy.app.model.HomeGroupUiModel
-import ir.vidzy.app.model.HomeUiModel
-import ir.vidzy.app.model.VideoUiModel
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.changeState
-import ir.vidzy.app.util.extension.closeSoftKey
-import ir.vidzy.app.util.extension.fade
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.hideKeyboard
-import ir.vidzy.app.util.extension.isFade
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
-import ir.vidzy.app.util.extension.topToBottomOf
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.showSoftKey
-import ir.vidzy.app.view.activity.CollectionActivity
-import ir.vidzy.app.view.activity.FilmsActivity
-import ir.vidzy.app.view.activity.GridVideoListActivity
-import ir.vidzy.app.view.activity.MainActivity
-import ir.vidzy.app.view.activity.SerialActivity
-import ir.vidzy.app.view.activity.SingleVideoActivity
-import ir.vidzy.app.view.activity.SubscriptionActivity
+import ir.vidzy.app.view.activity.*
 import ir.vidzy.app.view.adapter.HomeDataAdapter
 import ir.vidzy.app.view.adapter.SearchedHomeAdapter
 import ir.vidzy.app.view.dialog.DialogManager
@@ -414,11 +391,12 @@ class HomeFragment : BaseFragment() {
                 if (!isTvDevice()) {
                     (it as? HomeDataAdapter)?.addAllToPosition(
                         0,
-                        videoGroups.subList(1, videoGroups.size - 1),
+                        videoGroups.subList(1, videoGroups.size),
                     )
                 } else {
                     val withOutFilmAndSerialList =
-                        mutableListOf(videoGroups[0]) + videoGroups.subList(3, videoGroups.size - 1)
+                        mutableListOf(videoGroups[0]) + videoGroups.drop(3)
+
                     (it as? HomeDataAdapter)?.addAllToPosition(0, withOutFilmAndSerialList)
                 }
             }

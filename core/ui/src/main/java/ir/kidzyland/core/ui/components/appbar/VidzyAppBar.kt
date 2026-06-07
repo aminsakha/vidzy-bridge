@@ -28,23 +28,11 @@ enum class VidzyAppBarSize(
     val horizontalPadding: Dp,
     val verticalPadding: Dp,
 ) {
-    Medium(
-        width = 328.dp,
-        height = 40.dp,
-        horizontalPadding = 8.dp,
-        verticalPadding = 4.dp,
-    ),
-    Large(
-        width = 475.dp,
-        height = 64.dp,
-        horizontalPadding = 16.dp,
-        verticalPadding = 16.dp,
-    );
+    Medium(width = 328.dp, height = 40.dp, horizontalPadding = 8.dp, verticalPadding = 4.dp),
+    Large(width = 475.dp, height = 64.dp, horizontalPadding = 16.dp, verticalPadding = 16.dp);
 
     val titleStyle: TextStyle
-        @Composable
-        @ReadOnlyComposable
-        get() = VidzyTheme.typography.labelMedium
+        @Composable @ReadOnlyComposable get() = VidzyTheme.typography.labelMedium
 }
 
 @Composable
@@ -62,31 +50,21 @@ fun VidzyAppBar(
                 .width(size.width)
                 .size(width = size.width, height = size.height)
                 .clip(shape)
-                .background(VidzyTheme.colors.surfaceCardContainer, shape),
+                .background(VidzyTheme.colors.surfaceCardContainer, shape)
     ) {
         VidzyAppBarCircle(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 35.dp),
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = 35.dp),
             color = VidzyTheme.colors.surfaceCard,
         )
         VidzyAppBarCircle(
-            modifier =
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 50.dp),
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = 50.dp),
             color = VidzyTheme.colors.surface,
         )
 
         Box(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(
-                        horizontal = size.horizontalPadding,
-                        vertical = size.verticalPadding
-                    ),
+                Modifier.fillMaxSize()
+                    .padding(horizontal = size.horizontalPadding, vertical = size.verticalPadding)
         ) {
             VidzyIconButton(
                 modifier = Modifier.align(Alignment.CenterEnd),
@@ -102,8 +80,7 @@ fun VidzyAppBar(
             )
 
             Text(
-                modifier =
-                    Modifier.align(Alignment.CenterStart),
+                modifier = Modifier.align(Alignment.CenterStart),
                 text = title,
                 style =
                     size.titleStyle.copy(
@@ -121,13 +98,7 @@ private fun VidzyAppBarCircle(
     color: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier =
-            modifier
-                .size(156.dp)
-                .clip(CircleShape)
-                .background(color, CircleShape),
-    )
+    Box(modifier = modifier.size(156.dp).clip(CircleShape).background(color, CircleShape))
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3, widthDp = 560, heightDp = 170)

@@ -18,15 +18,13 @@ fun StateAndDownloadedSize(state: DownloadStateUiModel, size: Long, totalsSize: 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-
         Text(text = state.toPersianState(), style = AppTextStyles.textPurple)
 
         Text(
             text = "${size / (1024 * 1024)}/ ${totalsSize / (1024 * 1024)} Mb",
-            style = AppTextStyles.textPurple
+            style = AppTextStyles.textPurple,
         )
     }
-
 }
 
 private fun DownloadStateUiModel.toPersianState(): String =

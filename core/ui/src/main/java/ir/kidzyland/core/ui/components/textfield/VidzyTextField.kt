@@ -21,28 +21,15 @@ import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
-enum class VidzyTextFieldSize(
-    val width: Dp,
-    val fieldHeight: Dp,
-) {
-    Medium(
-        width = 296.dp,
-        fieldHeight = 40.dp,
-    ),
-    Large(
-        width = 475.dp,
-        fieldHeight = 52.dp,
-    );
+enum class VidzyTextFieldSize(val width: Dp, val fieldHeight: Dp) {
+    Medium(width = 296.dp, fieldHeight = 40.dp),
+    Large(width = 475.dp, fieldHeight = 52.dp);
 
     val textStyle: TextStyle
-        @Composable
-        @ReadOnlyComposable
-        get() = VidzyTheme.typography.labelSmall
+        @Composable @ReadOnlyComposable get() = VidzyTheme.typography.labelSmall
 }
 
-enum class VidzyTextFieldState(
-    val multiline: Boolean,
-) {
+enum class VidzyTextFieldState(val multiline: Boolean) {
     Default(multiline = false),
     Select(multiline = false),
     Active(multiline = false),
@@ -96,8 +83,7 @@ fun VidzyTextField(
     ) {
         Box(
             modifier =
-                Modifier
-                    .fillMaxWidth()
+                Modifier.fillMaxWidth()
                     .height(fieldHeight)
                     .clip(shape)
                     .background(VidzyTheme.colors.primaryContainer, shape)
@@ -123,10 +109,7 @@ fun VidzyTextField(
             )
         }
 
-        VidzyTextFieldFooter(
-            count = displayValue.length,
-            maxLength = safeMaxLength,
-        )
+        VidzyTextFieldFooter(count = displayValue.length, maxLength = safeMaxLength)
     }
 }
 
@@ -140,11 +123,7 @@ private fun VidzyTextFieldInput(
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
 ) {
-    val textStyle =
-        size.textStyle.copy(
-            color = state.textColor,
-            textAlign = TextAlign.Right,
-        )
+    val textStyle = size.textStyle.copy(color = state.textColor, textAlign = TextAlign.Right)
 
     BasicTextField(
         modifier = Modifier.fillMaxWidth(),
@@ -156,16 +135,9 @@ private fun VidzyTextFieldInput(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.CenterStart,
-            ) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                 if (value.isEmpty()) {
-                    Text(
-                        text = placeholder,
-                        style = textStyle,
-                        maxLines = 1,
-                    )
+                    Text(text = placeholder, style = textStyle, maxLines = 1)
                 }
                 innerTextField()
             }
@@ -174,19 +146,14 @@ private fun VidzyTextFieldInput(
 }
 
 @Composable
-private fun VidzyTextFieldFooter(
-    count: Int,
-    maxLength: Int,
-) {
+private fun VidzyTextFieldFooter(count: Int, maxLength: Int) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.End,
     ) {
         Text(
-            modifier = Modifier
-                .fillMaxWidth()
-               ,
+            modifier = Modifier.fillMaxWidth(),
             text = "$count / $maxLength",
             style =
                 VidzyTheme.typography.titleMedium.copy(
@@ -210,27 +177,31 @@ private fun VidzyTextFieldLightPreview() {
             horizontalArrangement = Arrangement.spacedBy(90.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            listOf(VidzyTextFieldSize.Medium to mediumValues, VidzyTextFieldSize.Large to largeValues).forEach { (size, values) ->
-                Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                    VidzyTextFieldState.entries.forEach { state ->
-                        val initialValue =
-                            if (state == VidzyTextFieldState.Active) {
-                                "متن آزمایشی بعد از تایپ کردن کاربر"
-                            } else {
-                                ""
-                            }
-                        val value = values.getOrPut(state) { initialValue }
+            listOf(
+                    VidzyTextFieldSize.Medium to mediumValues,
+                    VidzyTextFieldSize.Large to largeValues,
+                )
+                .forEach { (size, values) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+                        VidzyTextFieldState.entries.forEach { state ->
+                            val initialValue =
+                                if (state == VidzyTextFieldState.Active) {
+                                    "متن آزمایشی بعد از تایپ کردن کاربر"
+                                } else {
+                                    ""
+                                }
+                            val value = values.getOrPut(state) { initialValue }
 
-                        VidzyTextField(
-                            value = value,
-                            onValueChange = { values[state] = it },
-                            size = size,
-                            state = state,
-                            placeholder = "فیلم 1",
-                        )
+                            VidzyTextField(
+                                value = value,
+                                onValueChange = { values[state] = it },
+                                size = size,
+                                state = state,
+                                placeholder = "فیلم 1",
+                            )
+                        }
                     }
                 }
-            }
         }
     }
 }

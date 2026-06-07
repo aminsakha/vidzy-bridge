@@ -116,29 +116,20 @@ fun VidzySearchBar(
                     spotColor = Color.Black.copy(alpha = 0.2f),
                 )
                 .clip(shape)
-                .background(colors.onPrimary, shape),
+                .background(colors.onPrimary, shape)
     ) {
         SearchAccent(
-            modifier =
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(size.accentWidth)
-                    .fillMaxHeight(),
+            modifier = Modifier.align(Alignment.CenterEnd).width(size.accentWidth).fillMaxHeight(),
             color = colors.secondaryContainer,
         )
 
         Row(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(start = 16.dp, end = size.contentStartPadding),
+                Modifier.fillMaxSize().padding(start = 16.dp, end = size.contentStartPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BasicTextField(
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .onFocusChanged { isFocused = it.isFocused },
+                modifier = Modifier.weight(1f).onFocusChanged { isFocused = it.isFocused },
                 value = value,
                 onValueChange = onValueChange,
                 enabled = enabled,
@@ -159,10 +150,7 @@ fun VidzySearchBar(
                         if (value.isEmpty()) {
                             Text(
                                 text = placeholder,
-                                style =
-                                    VidzyTheme.typography.labelSmall.copy(
-                                        color = textColor,
-                                    ),
+                                style = VidzyTheme.typography.labelSmall.copy(color = textColor),
                                 maxLines = 1,
                             )
                         }
@@ -189,8 +177,7 @@ fun VidzySearchBar(
 
         SearchDivider(
             modifier =
-                Modifier
-                    .align(Alignment.CenterEnd)
+                Modifier.align(Alignment.CenterEnd)
                     .offset(x = size.accentWidth - 0.5.dp)
                     .height(size.dividerHeight),
             color = colors.borderDefault,
@@ -220,10 +207,8 @@ private fun SearchActions(
         ) {
             Row(
                 modifier = Modifier.width(105.dp),
-                horizontalArrangement = Arrangement.spacedBy(
-                    size.actionsGap,
-                    Alignment.CenterHorizontally
-                ),
+                horizontalArrangement =
+                    Arrangement.spacedBy(size.actionsGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showMic) {
@@ -268,41 +253,30 @@ private fun SearchActionButton(
 ) {
     Box(
         modifier =
-            Modifier
-                .size(size.actionSize)
-                .clip(RoundedCornerShape(size.actionRadius))
-                .clickable(
-                    enabled = enabled && onClick != null,
-                    role = Role.Button,
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() },
-                ) {
-                    onClick?.invoke()
-                },
+            Modifier.size(size.actionSize).clip(RoundedCornerShape(size.actionRadius)).clickable(
+                enabled = enabled && onClick != null,
+                role = Role.Button,
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() },
+            ) {
+                onClick?.invoke()
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier.size(size.actionIconSize),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(modifier = Modifier.size(size.actionIconSize), contentAlignment = Alignment.Center) {
             customIcon?.invoke() ?: defaultIcon()
         }
     }
 }
 
 @Composable
-private fun SearchAccent(
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun SearchAccent(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         drawRoundRect(
             color = color,
             size = size,
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(
-                size.height / 2f,
-                size.height / 2f
-            ),
+            cornerRadius =
+                androidx.compose.ui.geometry.CornerRadius(size.height / 2f, size.height / 2f),
         )
         drawRect(
             color = color,
@@ -313,10 +287,7 @@ private fun SearchAccent(
 }
 
 @Composable
-private fun SearchDivider(
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun SearchDivider(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.width(1.dp)) {
         drawLine(
             color = color,

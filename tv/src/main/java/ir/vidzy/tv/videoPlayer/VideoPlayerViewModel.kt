@@ -28,14 +28,14 @@ import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
 class VideoPlayerViewModel
@@ -134,11 +134,7 @@ constructor(
     fun setOfflineVideo(videoModel: DownloadVideoItemModel) {
         lastRegisterJob?.cancel()
         setState {
-            copy(
-                offlineVideo = videoModel,
-                videoTitleChanged = videoModel.title,
-                hlsStream = null
-            )
+            copy(offlineVideo = videoModel, videoTitleChanged = videoModel.title, hlsStream = null)
         }
     }
 

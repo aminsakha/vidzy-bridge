@@ -20,26 +20,11 @@ import androidx.compose.ui.window.Dialog
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
-enum class VidzyDialogSize(
-    val width: Dp,
-    val height: Dp,
-) {
-    Small(
-        width = 328.dp,
-        height = 180.dp,
-    ),
-    Medium(
-        width = 328.dp,
-        height = 370.dp,
-    ),
-    Large(
-        width = 475.dp,
-        height = 270.dp,
-    ),
-    Giant(
-        width = 475.dp,
-        height = 400.dp,
-    );
+enum class VidzyDialogSize(val width: Dp, val height: Dp) {
+    Small(width = 328.dp, height = 180.dp),
+    Medium(width = 328.dp, height = 370.dp),
+    Large(width = 475.dp, height = 270.dp),
+    Giant(width = 475.dp, height = 400.dp);
 
     val contentPadding: Dp
         get() =
@@ -61,18 +46,10 @@ fun VidzyDialog(
 ) {
     if (onDismissRequest != null) {
         Dialog(onDismissRequest = onDismissRequest) {
-            VidzyDialogSurface(
-                modifier = modifier,
-                size = size,
-                content = content,
-            )
+            VidzyDialogSurface(modifier = modifier, size = size, content = content)
         }
     } else {
-        VidzyDialogSurface(
-            modifier = modifier,
-            size = size,
-            content = content,
-        )
+        VidzyDialogSurface(modifier = modifier, size = size, content = content)
     }
 }
 
@@ -109,7 +86,7 @@ private fun vidzyDialogBackgroundBrush(): Brush =
                 0f to VidzyTheme.colors.onSurfaceBackground,
                 0.40833f to VidzyTheme.colors.onSurfaceBackground,
                 1f to VidzyTheme.colors.secondaryContainer,
-            ),
+            )
     )
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3, widthDp = 860, heightDp = 640)
@@ -125,10 +102,7 @@ private fun VidzyDialogLightPreview() {
                 listOf(VidzyDialogSize.Small, VidzyDialogSize.Medium).forEach { size ->
                     VidzyDialog(size = size) {
                         Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(size.contentPadding),
+                            modifier = Modifier.fillMaxSize().padding(size.contentPadding),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -148,10 +122,7 @@ private fun VidzyDialogLightPreview() {
                 listOf(VidzyDialogSize.Large, VidzyDialogSize.Giant).forEach { size ->
                     VidzyDialog(size = size) {
                         Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(size.contentPadding),
+                            modifier = Modifier.fillMaxSize().padding(size.contentPadding),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(

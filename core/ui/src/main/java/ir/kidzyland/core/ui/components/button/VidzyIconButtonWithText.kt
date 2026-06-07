@@ -39,9 +39,7 @@ enum class VidzyIconActionButtonSize(
     );
 
     val textStyle: TextStyle
-        @Composable
-        @ReadOnlyComposable
-        get() = VidzyTheme.typography.labelSmall
+        @Composable @ReadOnlyComposable get() = VidzyTheme.typography.labelSmall
 }
 
 private enum class VidzyIconActionButtonState {
@@ -109,27 +107,19 @@ fun VidzyIconButtonWithText(
         ) {
             Box(
                 modifier =
-                    Modifier
-                        .size(size.iconContainerSize)
+                    Modifier.size(size.iconContainerSize)
                         .clip(RoundedCornerShape(size.iconContainerRadius))
                         .background(state.iconBackground),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier.size(size.iconSize),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(modifier = Modifier.size(size.iconSize), contentAlignment = Alignment.Center) {
                     icon()
                 }
             }
 
             Text(
                 text = text,
-                style =
-                    size.textStyle.copy(
-                        color = contentColor,
-                        textAlign = TextAlign.Center,
-                    ),
+                style = size.textStyle.copy(color = contentColor, textAlign = TextAlign.Center),
                 maxLines = 1,
             )
         }
@@ -211,8 +201,20 @@ private fun VidzyIconActionButtonLightPreview() {
                 val bottom = Offset(size.width * 0.72f, size.height * 0.78f)
                 val radius = 2.5.dp.toPx()
 
-                drawLine(color = color, start = start, end = top, strokeWidth = strokeWidth, cap = StrokeCap.Round)
-                drawLine(color = color, start = start, end = bottom, strokeWidth = strokeWidth, cap = StrokeCap.Round)
+                drawLine(
+                    color = color,
+                    start = start,
+                    end = top,
+                    strokeWidth = strokeWidth,
+                    cap = StrokeCap.Round,
+                )
+                drawLine(
+                    color = color,
+                    start = start,
+                    end = bottom,
+                    strokeWidth = strokeWidth,
+                    cap = StrokeCap.Round,
+                )
                 drawCircle(color = color, radius = radius, center = start)
                 drawCircle(color = color, radius = radius, center = top)
                 drawCircle(color = color, radius = radius, center = bottom)
@@ -223,38 +225,35 @@ private fun VidzyIconActionButtonLightPreview() {
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            listOf(
-                "علاقه" to favoriteIcon,
-                "دانلود" to downloadIcon,
-                "اشتراک" to shareIcon,
-            ).forEach { (text, icon) ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    VidzyIconButtonWithText(
-                        text = text,
-                        icon = icon,
-                        selected = false,
-                        enabled = true,
-                        onClick = {},
-                    )
-                    VidzyIconButtonWithText(
-                        text = text,
-                        icon = icon,
-                        selected = true,
-                        enabled = true,
-                        onClick = {},
-                    )
-                    VidzyIconButtonWithText(
-                        text = text,
-                        icon = icon,
-                        selected = false,
-                        enabled = false,
-                        onClick = {},
-                    )
+            listOf("علاقه" to favoriteIcon, "دانلود" to downloadIcon, "اشتراک" to shareIcon)
+                .forEach { (text, icon) ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        VidzyIconButtonWithText(
+                            text = text,
+                            icon = icon,
+                            selected = false,
+                            enabled = true,
+                            onClick = {},
+                        )
+                        VidzyIconButtonWithText(
+                            text = text,
+                            icon = icon,
+                            selected = true,
+                            enabled = true,
+                            onClick = {},
+                        )
+                        VidzyIconButtonWithText(
+                            text = text,
+                            icon = icon,
+                            selected = false,
+                            enabled = false,
+                            onClick = {},
+                        )
+                    }
                 }
-            }
         }
     }
 }
