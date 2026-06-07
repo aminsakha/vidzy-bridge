@@ -19,21 +19,9 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
-enum class VidzyInputSize(
-    val width: Dp,
-    val height: Dp,
-    val horizontalPadding: Dp,
-) {
-    Medium(
-        width = 248.dp,
-        height = 48.dp,
-        horizontalPadding = 36.dp,
-    ),
-    Large(
-        width = 326.dp,
-        height = 56.dp,
-        horizontalPadding = 36.dp,
-    );
+enum class VidzyInputSize(val width: Dp, val height: Dp, val horizontalPadding: Dp) {
+    Medium(width = 248.dp, height = 48.dp, horizontalPadding = 36.dp),
+    Large(width = 326.dp, height = 56.dp, horizontalPadding = 36.dp);
 
     val textStyle: TextStyle
         @Composable
@@ -135,8 +123,7 @@ fun VidzyInput(
     ) {
         Box(
             modifier =
-                Modifier
-                    .fillMaxWidth()
+                Modifier.fillMaxWidth()
                     .height(size.height)
                     .clip(shape)
                     .background(state.containerColor, shape)
@@ -151,7 +138,11 @@ fun VidzyInput(
                         onValueChange = onValueChange,
                         codeLength = codeLength,
                         enabled = enabled,
-                        textStyle = size.textStyle.copy(color = Color.Transparent, textAlign = TextAlign.Center),
+                        textStyle =
+                            size.textStyle.copy(
+                                color = Color.Transparent,
+                                textAlign = TextAlign.Center,
+                            ),
                         keyboardOptions = keyboardOptions,
                         keyboardActions = keyboardActions,
                     )
@@ -165,13 +156,18 @@ fun VidzyInput(
                         value = value,
                         onValueChange = onValueChange,
                         enabled = enabled,
-                        textStyle = size.textStyle.copy(color = textColor, textAlign = TextAlign.Center),
+                        textStyle =
+                            size.textStyle.copy(color = textColor, textAlign = TextAlign.Center),
                         keyboardOptions = keyboardOptions,
                         keyboardActions = keyboardActions,
                         decoration = {
                             VidzyInputPlaceholder(
                                 prefixText = prefixText,
-                                textStyle = size.textStyle.copy(color = textColor, textAlign = TextAlign.Right),
+                                textStyle =
+                                    size.textStyle.copy(
+                                        color = textColor,
+                                        textAlign = TextAlign.Right,
+                                    ),
                             )
                         },
                     )
@@ -214,10 +210,7 @@ private fun VidzyInputTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 if (value.isEmpty()) {
                     decoration?.invoke()
                 }
@@ -228,23 +221,13 @@ private fun VidzyInputTextField(
 }
 
 @Composable
-private fun VidzyInputPlaceholder(
-    prefixText: String,
-    textStyle: TextStyle,
-) {
+private fun VidzyInputPlaceholder(prefixText: String, textStyle: TextStyle) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        VidzyInputDottedLine(
-            modifier = Modifier.width(142.dp),
-            color = VidzyTheme.colors.onPrimary,
-        )
-        Text(
-            text = prefixText,
-            style = textStyle,
-            maxLines = 1,
-        )
+        VidzyInputDottedLine(modifier = Modifier.width(142.dp), color = VidzyTheme.colors.onPrimary)
+        Text(text = prefixText, style = textStyle, maxLines = 1)
     }
 }
 
@@ -271,10 +254,7 @@ private fun VidzyInputCodeField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         decorationBox = { innerTextField ->
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 VidzyInputCodeSlots(codeLength = safeCodeLength)
                 innerTextField()
             }
@@ -283,10 +263,7 @@ private fun VidzyInputCodeField(
 }
 
 @Composable
-private fun VidzyInputDottedLine(
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun VidzyInputDottedLine(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.height(1.dp)) {
         drawLine(
             color = color,
@@ -299,10 +276,7 @@ private fun VidzyInputDottedLine(
 }
 
 @Composable
-private fun VidzyInputCodeSlots(
-    codeLength: Int,
-    modifier: Modifier = Modifier,
-) {
+private fun VidzyInputCodeSlots(codeLength: Int, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.height(10.dp)) {
         val safeLength = codeLength.coerceAtLeast(1)
         val gap = 8.dp.toPx()
@@ -333,28 +307,29 @@ private fun VidzyInputLightPreview() {
             horizontalArrangement = Arrangement.spacedBy(80.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            listOf(VidzyInputSize.Medium to mediumValues, VidzyInputSize.Large to largeValues).forEach { (size, values) ->
-                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                    VidzyInputState.entries.forEach { state ->
-                        val initialValue =
-                            when (state) {
-                                VidzyInputState.Active -> "09377395180"
-                                VidzyInputState.Code -> ""
-                                else -> ""
-                            }
-                        val value = values.getOrPut(state) { initialValue }
+            listOf(VidzyInputSize.Medium to mediumValues, VidzyInputSize.Large to largeValues)
+                .forEach { (size, values) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        VidzyInputState.entries.forEach { state ->
+                            val initialValue =
+                                when (state) {
+                                    VidzyInputState.Active -> "09377395180"
+                                    VidzyInputState.Code -> ""
+                                    else -> ""
+                                }
+                            val value = values.getOrPut(state) { initialValue }
 
-                        VidzyInput(
-                            value = value,
-                            onValueChange = { values[state] = it },
-                            size = size,
-                            state = state,
-                            labelText = "لیبل کمکی",
-                            prefixText = "09",
-                        )
+                            VidzyInput(
+                                value = value,
+                                onValueChange = { values[state] = it },
+                                size = size,
+                                state = state,
+                                labelText = "لیبل کمکی",
+                                prefixText = "09",
+                            )
+                        }
                     }
                 }
-            }
         }
     }
 }

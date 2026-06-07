@@ -65,39 +65,39 @@ fun VidzyCheckbox(
     val shape = RoundedCornerShape(checkboxSize.checkboxRadius)
     val fillColor = state.checkedFillColor()
     val borderColor = state.uncheckedBorderColor()
-    val animatedFillColor by animateColorAsState(
-        targetValue = if (checked) fillColor else Color.Transparent,
-        animationSpec = tween(durationMillis = 300),
-        label = "VidzyCheckboxFill",
-    )
-    val animatedBorderColor by animateColorAsState(
-        targetValue = if (checked) fillColor else borderColor,
-        animationSpec = tween(durationMillis = 160),
-        label = "VidzyCheckboxBorder",
-    )
-    val checkmarkProgress by animateFloatAsState(
-        targetValue = if (checked) 1f else 0f,
-        animationSpec = tween(durationMillis = 160),
-        label = "VidzyCheckboxCheckmark",
-    )
+    val animatedFillColor by
+        animateColorAsState(
+            targetValue = if (checked) fillColor else Color.Transparent,
+            animationSpec = tween(durationMillis = 300),
+            label = "VidzyCheckboxFill",
+        )
+    val animatedBorderColor by
+        animateColorAsState(
+            targetValue = if (checked) fillColor else borderColor,
+            animationSpec = tween(durationMillis = 160),
+            label = "VidzyCheckboxBorder",
+        )
+    val checkmarkProgress by
+        animateFloatAsState(
+            targetValue = if (checked) 1f else 0f,
+            animationSpec = tween(durationMillis = 160),
+            label = "VidzyCheckboxCheckmark",
+        )
 
     Box(
         modifier =
-            modifier
-                .size(checkboxSize.clickableSize)
-                .clickable(
-                    enabled = onClick != null && state != VidzyCheckboxState.Disabled,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) {
-                    onClick?.invoke()
-                },
+            modifier.size(checkboxSize.clickableSize).clickable(
+                enabled = onClick != null && state != VidzyCheckboxState.Disabled,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+            ) {
+                onClick?.invoke()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier =
-                Modifier
-                    .size(checkboxSize.checkboxSize)
+                Modifier.size(checkboxSize.checkboxSize)
                     .clip(shape)
                     .background(animatedFillColor, shape)
                     .border(1.dp, animatedBorderColor, shape),
@@ -106,14 +106,15 @@ fun VidzyCheckbox(
             if (checkmarkProgress > 0f) {
                 Canvas(
                     modifier =
-                        Modifier
-                            .width(checkboxSize.checkmarkWidth)
-                            .height(checkboxSize.checkmarkHeight),
+                        Modifier.width(checkboxSize.checkmarkWidth)
+                            .height(checkboxSize.checkmarkHeight)
                 ) {
                     val checkmarkSize = drawContext.size
-                    val firstStart = Offset(checkmarkSize.width * 0.18f, checkmarkSize.height * 0.52f)
+                    val firstStart =
+                        Offset(checkmarkSize.width * 0.18f, checkmarkSize.height * 0.52f)
                     val firstEnd = Offset(checkmarkSize.width * 0.42f, checkmarkSize.height * 0.74f)
-                    val secondEnd = Offset(checkmarkSize.width * 0.84f, checkmarkSize.height * 0.26f)
+                    val secondEnd =
+                        Offset(checkmarkSize.width * 0.84f, checkmarkSize.height * 0.26f)
                     val firstProgress = (checkmarkProgress * 2f).coerceIn(0f, 1f)
                     val secondProgress = ((checkmarkProgress - 0.5f) * 2f).coerceIn(0f, 1f)
 
@@ -157,28 +158,20 @@ private fun VidzyCheckboxState.uncheckedBorderColor(): Color =
         VidzyCheckboxState.Disabled -> VidzyTheme.colors.textDisable
     }
 
-private fun Offset.lerp(
-    end: Offset,
-    fraction: Float,
-): Offset =
-    Offset(
-        x = x + (end.x - x) * fraction,
-        y = y + (end.y - y) * fraction,
-    )
+private fun Offset.lerp(end: Offset, fraction: Float): Offset =
+    Offset(x = x + (end.x - x) * fraction, y = y + (end.y - y) * fraction)
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3, widthDp = 220, heightDp = 220)
 @Composable
 private fun VidzyCheckboxInteractivePreview() {
-    val states = listOf(
-        VidzyCheckboxState.Default,
-        VidzyCheckboxState.Error,
-        VidzyCheckboxState.Success,
-        VidzyCheckboxState.Disabled,
-    )
-    val sizes = listOf(
-        VidzyCheckboxSize.Tiny,
-        VidzyCheckboxSize.Small,
-    )
+    val states =
+        listOf(
+            VidzyCheckboxState.Default,
+            VidzyCheckboxState.Error,
+            VidzyCheckboxState.Success,
+            VidzyCheckboxState.Disabled,
+        )
+    val sizes = listOf(VidzyCheckboxSize.Tiny, VidzyCheckboxSize.Small)
 
     ProvideVidzyTheme {
         Column(
@@ -188,8 +181,10 @@ private fun VidzyCheckboxInteractivePreview() {
             sizes.forEach { checkboxSize ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     states.forEach { checkboxState ->
-                        var unchecked by remember(checkboxSize, checkboxState) { mutableStateOf(false) }
-                        var checked by remember(checkboxSize, checkboxState) { mutableStateOf(true) }
+                        var unchecked by
+                            remember(checkboxSize, checkboxState) { mutableStateOf(false) }
+                        var checked by
+                            remember(checkboxSize, checkboxState) { mutableStateOf(true) }
 
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             VidzyCheckbox(
