@@ -260,3 +260,5 @@ fabric.properties
 
 /.idea
 .hotswan/
+
+ktfmt.jar
