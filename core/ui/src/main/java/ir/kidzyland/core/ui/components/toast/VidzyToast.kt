@@ -113,7 +113,7 @@ fun VidzyToast(
                     )
                     .clip(shape)
                     .background(state.backgroundColor, shape)
-                    .padding(8.dp),
+                    .padding(8.dp)
         ) {
             if (showCloseIcon) {
                 VidzyToastIconButton(
@@ -128,20 +128,13 @@ fun VidzyToast(
             Text(
                 modifier = Modifier.align(Alignment.Center),
                 text = text,
-                style =
-                    size.textStyle.copy(
-                        color = contentColor,
-                        textAlign = TextAlign.Center,
-                    ),
+                style = size.textStyle.copy(color = contentColor, textAlign = TextAlign.Center),
                 maxLines = 1,
             )
 
             if (leadingIcon != null) {
                 Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.CenterStart)
-                            .size(size.iconContainerSize),
+                    modifier = Modifier.align(Alignment.CenterStart).size(size.iconContainerSize),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
@@ -178,12 +171,7 @@ private fun VidzyToastIconButton(
                 },
         contentAlignment = Alignment.Center,
     ) {
-        Box(
-            modifier = Modifier.size(size.iconSize),
-            contentAlignment = Alignment.Center,
-        ) {
-            icon()
-        }
+        Box(modifier = Modifier.size(size.iconSize), contentAlignment = Alignment.Center) { icon() }
     }
 }
 

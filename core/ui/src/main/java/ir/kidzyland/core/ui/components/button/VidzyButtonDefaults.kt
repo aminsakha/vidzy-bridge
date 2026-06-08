@@ -10,10 +10,7 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 
 internal object VidzyButtonDefaults {
     @Composable
-    fun buttonColors(
-        style: VidzyButtonStyle,
-        enabled: Boolean,
-    ): ResolvedVidzyButtonColors {
+    fun buttonColors(style: VidzyButtonStyle, enabled: Boolean): ResolvedVidzyButtonColors {
         val colors = VidzyTheme.colors
 
         if (!enabled && style is VidzyButtonStyle.Text) {
@@ -29,16 +26,18 @@ internal object VidzyButtonDefaults {
                 else ->
                     ResolvedVidzyButtonColors(
                         background =
-                            if (style is VidzyButtonStyle.Text.Filled ||
-                                style is VidzyButtonStyle.Text.Tonal
+                            if (
+                                style is VidzyButtonStyle.Text.Filled ||
+                                    style is VidzyButtonStyle.Text.Tonal
                             ) {
                                 colors.surfaceDisable
                             } else {
                                 Color.Transparent
                             },
                         contentColor =
-                            if (style is VidzyButtonStyle.Text.Filled ||
-                                style is VidzyButtonStyle.Text.Tonal
+                            if (
+                                style is VidzyButtonStyle.Text.Filled ||
+                                    style is VidzyButtonStyle.Text.Tonal
                             ) {
                                 colors.onSurfaceDisable
                             } else {
@@ -62,10 +61,7 @@ internal object VidzyButtonDefaults {
                 )
 
             VidzyButtonStyle.Text.Filled.Error ->
-                ResolvedVidzyButtonColors(
-                    background = colors.error,
-                    contentColor = colors.onError,
-                )
+                ResolvedVidzyButtonColors(background = colors.error, contentColor = colors.onError)
 
             VidzyButtonStyle.Text.Filled.Success ->
                 ResolvedVidzyButtonColors(

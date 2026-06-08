@@ -31,11 +31,7 @@ private fun VidzyButtonMatrixPreview() {
                 VidzyButtonStyle.Text.Outline.Error,
                 VidzyButtonStyle.Text.Outline.Success,
             )
-        val textButtonStyles =
-            listOf(
-                VidzyButtonStyle.Text.Primary,
-                VidzyButtonStyle.Text.White,
-            )
+        val textButtonStyles = listOf(VidzyButtonStyle.Text.Primary, VidzyButtonStyle.Text.White)
         val iconButtonStyles =
             listOf(
                 VidzyButtonStyle.Icon.Primary,
@@ -113,27 +109,28 @@ private fun VidzyButtonMatrixPreview() {
             }
 
             listOf(
-                VidzyButtonStyle.Text.Filled.Primary,
-                VidzyButtonStyle.Text.Outline.Primary,
-                VidzyButtonStyle.Text.Primary,
-            ).forEach { style ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    buttonSpecs.asReversed().forEach { buttonSpec ->
-                        VidzyButton(
-                            text = "پرداخت",
-                            onClick = {},
-                            style = style,
-                            buttonSpec = buttonSpec,
-                            enabled = false,
-                            leadingIcon = { arrowIcon(true) },
-                            trailingIcon = { arrowIcon(false) },
-                        )
+                    VidzyButtonStyle.Text.Filled.Primary,
+                    VidzyButtonStyle.Text.Outline.Primary,
+                    VidzyButtonStyle.Text.Primary,
+                )
+                .forEach { style ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        buttonSpecs.asReversed().forEach { buttonSpec ->
+                            VidzyButton(
+                                text = "پرداخت",
+                                onClick = {},
+                                style = style,
+                                buttonSpec = buttonSpec,
+                                enabled = false,
+                                leadingIcon = { arrowIcon(true) },
+                                trailingIcon = { arrowIcon(false) },
+                            )
+                        }
                     }
                 }
-            }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 iconButtonStyles.asReversed().forEach { style ->

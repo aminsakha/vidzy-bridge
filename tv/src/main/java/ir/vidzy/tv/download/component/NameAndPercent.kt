@@ -16,7 +16,6 @@ fun NameAndPercent(name: String, percent: Float) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-
         Text(text = name, style = AppTextStyles.textPurple)
 
         Text(text = "${percent.toInt()}%", style = AppTextStyles.textPurple)

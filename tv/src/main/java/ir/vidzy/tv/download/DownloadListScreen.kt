@@ -28,14 +28,11 @@ fun DownloadListScreen() {
     val toast = LocalToast.current
     val navigation = LocalNavigation.current
 
-    LaunchedEffect(Unit) {
-        vm.onLaunched()
-    }
+    LaunchedEffect(Unit) { vm.onLaunched() }
 
     SingleEventEffect(sideEffectFlow = vm.events) { event ->
         when (event) {
-            is DownloadListViewModel.Event.Toast ->
-                toast.showToast(event.message)
+            is DownloadListViewModel.Event.Toast -> toast.showToast(event.message)
 
             is DownloadListViewModel.Event.NavigateOfflineVideoScreen ->
                 navigation.navigate(Screen.VideoPlayer.withArg(event.id, true, event.video))
@@ -48,9 +45,8 @@ fun DownloadListScreen() {
         onRemove = vm::removeDownloadVideo,
         onPause = vm::pauseDownload,
         onResume = vm::resumeDownload,
-        onRetry = vm::resumeDownload
+        onRetry = vm::resumeDownload,
     )
-
 }
 
 @Composable
@@ -64,22 +60,15 @@ fun DownloadListScreenContent(
 ) {
 
     MainBackground {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp)
-        ) {
-            items(
-                items = state.downloadList,
-                key = { it.videoId }
-            ) { item ->
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+            items(items = state.downloadList, key = { it.videoId }) { item ->
                 DownloadVideoItem(
                     data = item,
                     onRemove = onRemove,
                     onPause = onPause,
                     onResume = onResume,
                     onRetry = onRetry,
-                    onItemClick = onItemClick
+                    onItemClick = onItemClick,
                 )
             }
         }
@@ -87,5 +76,4 @@ fun DownloadListScreenContent(
         state.downloadList.isEmpty().EmptyState()
         state.loading.Loading()
     }
-
 }
