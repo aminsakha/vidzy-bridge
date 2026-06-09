@@ -1,6 +1,8 @@
 package ir.vidzy.tv.coreUi.ext
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,4 +33,12 @@ fun Modifier.tvFocusableScale(focusedScale: Float = 1.1f): Modifier = composed {
       scaleX = scale
       scaleY = scale
     }
+}
+
+fun Modifier.noRippleClick(onClick: () -> Unit) = composed {
+  clickable(
+    interactionSource = remember { MutableInteractionSource() },
+    indication = null,
+    onClick = onClick,
+  )
 }
