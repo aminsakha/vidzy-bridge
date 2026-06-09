@@ -23,7 +23,7 @@
 
     <!--must login -->
     <string name="dialog_must_login_button_text">ورود / ثبت نام</string>
-    <string name="dialog_must_login_description_text">برای مشاهده کارتون لطفا وارد شو</string>
+    <string name="dialog_must_login_description_text">برای استفاده از ویدزی وارد شو</string>
 
     <!--download-->
     <string name="single_download_is_started">دانلود شروع شد.</string>
