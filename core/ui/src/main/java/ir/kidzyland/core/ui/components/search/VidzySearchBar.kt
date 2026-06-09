@@ -89,6 +89,11 @@ enum class VidzySearchBarSize(
     get() = accentWidth - contentStartPadding
 }
 
+/**
+ * TV-only modifiers for per-action focus & animation handling. Each action button (mic, search,
+ * clear) may have independent focus behavior, used primarily for scale and visual feedback in
+ * Android TV environments.
+ */
 @Composable
 fun VidzySearchBar(
   value: String,
