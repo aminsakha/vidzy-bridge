@@ -1,53 +1,44 @@
 package ir.vidzy.data.api.middleware
 
+import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.preferences.VidzyPreferences
 import okhttp3.Interceptor
 import okhttp3.Response
 import retrofit2.Invocation
 
-/**
- * for detecting apis that need authorization in header
- */
+/** for detecting apis that need authorization in header */
 annotation class NeedAuthentication
 
-
-/**
- * Add user token in the request's header if needed
- */
+/** Add user token in the request's header if needed */
 class HeaderInterceptor(private val vidzyPreferences: VidzyPreferences) : Interceptor {
-
 
     override fun intercept(chain: Interceptor.Chain): Response {
 
         val original = chain.request()
         val originalHttpUrl = original.url
-        val requestBuilder = original.newBuilder()
-            .addHeader("Content-Type", "application/json")
-            .addHeader("Accept-Language", "fa")
-            .url(originalHttpUrl)
+        val requestBuilder =
+            original
+                .newBuilder()
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept-Language", "fa")
+                .addHeader("Origin", "Vidzy Android App")
+                .url(originalHttpUrl)
 
         // check need authentication or not
-        val needAuthAnnotation = original.tag(Invocation::class.java)?.method()
-            ?.getAnnotation(NeedAuthentication::class.java)
+        val needAuthAnnotation =
+            original
+                .tag(Invocation::class.java)
+                ?.method()
+                ?.getAnnotation(NeedAuthentication::class.java)
 
         when {
-            needAuthAnnotation != null -> vidzyPreferences.userToken?.let {
-                requestBuilder.addHeader("accessToken", it)
-            }
+            needAuthAnnotation != null ->
+                vidzyPreferences.userToken?.let { requestBuilder.addHeader("accessToken", it) }
         }
 
         vidzyPreferences.apply {
-            userSsoId?.let {
-                requestBuilder.addHeader("ssoId", it.toString())
-            }
-
-            versionName?.let {
-                requestBuilder.addHeader("versionName", it)
-            }
-
-            appVersion?.let {
-                requestBuilder.addHeader("appVersion", it.toString())
-            }
+            userSsoId?.let { requestBuilder.addHeader("ssoId", it.toString()) }
+            requestBuilder.addHeader("appVersion", BuildConfig.VERSION_CODE.toString())
         }
 
         return chain.proceed(requestBuilder.build())
