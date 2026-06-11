@@ -21,8 +21,7 @@ import ir.vidzy.domain.usecase.authentication.LogoutUseCase
 import ir.vidzy.domain.usecase.authentication.SwitchAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.favorite.GetFavoritesUseCase
 import ir.vidzy.domain.usecase.favorite.RemoveFromFavoritesUseCase
-import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
-import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
+import ir.vidzy.domain.usecase.general.*
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
@@ -35,6 +34,7 @@ import kotlinx.coroutines.flow.*
 class ProfileViewModel
 @Inject
 constructor(
+    private val getSupportNumberUseCase: GetSupportNumberUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
     private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
@@ -359,6 +359,8 @@ constructor(
             )
         )
     }
+
+    fun getSupportNumber() = getSupportNumberUseCase()
 
     private fun sendRemoveFavoriteEvent(contentTitle: String, contentType: String) {
         sendEventUseCase(
