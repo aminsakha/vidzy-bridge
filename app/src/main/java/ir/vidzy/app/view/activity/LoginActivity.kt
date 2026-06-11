@@ -149,13 +149,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
     }
 
     override fun onOTPReceived(otp: String?) {
-        Logger.d("otp received, $otp")
-
         otp?.let {
             val otpCodeString = extractSixDigitNumber(it)
-            val otpCode = otpCodeString?.toIntOrNull()
-            Logger.d("otpTest", "otpCode is :  $otpCode")
-            otpCode?.let { code -> viewModel.setRetrivedOtpCode(code.toString()) }
+            otpCodeString?.let { code -> viewModel.setRetrivedOtpCode(code) }
         }
 
         smsReceiver?.let {
