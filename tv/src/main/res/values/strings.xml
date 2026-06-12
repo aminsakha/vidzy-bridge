@@ -122,8 +122,8 @@
     <string name="profile_fragment_zypod_collaboration">زیپادی عزیز، تو به تمام امکانات ویدزی به صورت رایگان دسترسی داری</string>
 
     <!--login-->
-    <string name="login_import_phone_number_title_text">شماره همراهت رو وارد کن</string>
-    <string name="login_import_otp_title_text">کد ارسالی را وارد کنید</string>
+    <string name="login_import_phone_number_title_text">لطفا شماره همراهت رو وارد کن</string>
+    <string name="login_import_otp_title_text">لطفا کدی که برات پیامک شده رو وارد کن</string>
     <string name="login_mobile_error_empty">لطفا شماره موبایلت رو وارد کن</string>
     <string name="login_mobile_error_short">لطفا شماره موبایلت رو کامل وارد کن</string>
     <string name="login_mobile_error_not_number">شماره موبایل فقط باید شامل عدد باشه</string>
@@ -134,8 +134,8 @@
     <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
     <string name="login_sso_code_error_empty">مشکلی در ادامه روند ورود بوجودآمد</string>
     <string name="login_empty_otp_error">"وارد کردن کد پیامک شده اجباری است! "</string>
-    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال دوباره</string>
-    <string name="login_validate_send_code_again">ارسال دوباره</string>
+    <string name="login_validate_send_code_again_timer">زمان باقی مانده: %1$s</string>
+    <string name="login_validate_send_code_again">دریافت کد</string>
     <string name="login_select_child_text">با کدوم فرزندت میخوای وارد بشی؟</string>
     <string name="login_select_child_on_click_text">کلیک کن!</string>
 

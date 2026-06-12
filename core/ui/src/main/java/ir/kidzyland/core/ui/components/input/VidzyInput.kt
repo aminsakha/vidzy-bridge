@@ -159,8 +159,7 @@ fun VidzyInput(
             onValueChange = onValueChange,
             codeLength = codeLength,
             enabled = enabled,
-            textStyle =
-              size.textStyle.copy(color = Color.Transparent, textAlign = TextAlign.Center),
+            textStyle = size.textStyle.copy(color = textColor, textAlign = TextAlign.Center),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
           )
