@@ -39,7 +39,7 @@ fun HeaderSubscriptionShop() {
     Text(
       text = stringResource(R.string.subscription_detail_shop_title_text),
       style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.onPrimary,
+      color = VidzyTheme.colors.textOnPrimary,
     )
 
     Spacer(modifier = Modifier.height(10.dp))
@@ -47,7 +47,7 @@ fun HeaderSubscriptionShop() {
     Text(
       text = stringResource(R.string.subscription_detail_shop_desc_text),
       style = VidzyTheme.typography.titleSmall,
-      color = VidzyTheme.colors.onPrimary,
+      color = VidzyTheme.colors.textOnPrimary,
     )
 
     LazyRow(

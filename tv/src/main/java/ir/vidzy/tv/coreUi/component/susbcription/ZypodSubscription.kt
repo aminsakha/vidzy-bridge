@@ -49,7 +49,7 @@ fun ZypodSubscription(modifier: Modifier = Modifier) {
       Text(
         text = stringResource(R.string.profile_fragment_zypod_collaboration),
         style = VidzyTheme.typography.caption,
-        color = VidzyTheme.colors.onPrimary,
+        color = VidzyTheme.colors.textOnPrimary,
         textAlign = TextAlign.Center,
       )
     }

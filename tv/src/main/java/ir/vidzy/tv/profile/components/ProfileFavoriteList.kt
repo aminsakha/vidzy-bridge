@@ -29,7 +29,7 @@ fun ProfileFavoriteList(
       Text(
         text = stringResource(R.string.profile_favorite_list_title_text),
         style = VidzyTheme.typography.titleMedium,
-        color = VidzyTheme.colors.onPrimary,
+        color = VidzyTheme.colors.textOnPrimary,
         modifier = Modifier.padding(start = 24.dp),
       )
 

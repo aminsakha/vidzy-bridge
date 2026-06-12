@@ -73,7 +73,7 @@ fun HomeFilmListItem(
         text = data.title,
         modifier = Modifier.align(alignment = Alignment.CenterStart).padding(start = 24.dp),
         style = VidzyTheme.typography.titleMedium,
-        color = VidzyTheme.colors.onPrimary,
+        color = VidzyTheme.colors.textOnPrimary,
       )
     }
 

@@ -78,7 +78,7 @@ fun CountDownTimerItem(time: Long, itemName: String) {
         text = if (time < 10) "0$time" else "$time",
         modifier = Modifier.padding(horizontal = 2.dp),
         style = VidzyTheme.typography.titleLarge.copy(fontSize = 28.sp),
-        color = VidzyTheme.colors.onPrimary,
+        color = VidzyTheme.colors.textOnPrimary,
         textAlign = TextAlign.Center,
         maxLines = 1,
       )

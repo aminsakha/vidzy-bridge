@@ -153,7 +153,7 @@ fun SubscriptionShopScreenContent(
         Text(
           text = stringResource(R.string.subscription_free_account_option_text),
           style = VidzyTheme.typography.titleSmall,
-          color = VidzyTheme.colors.onPrimary,
+          color = VidzyTheme.colors.textOnPrimary,
         )
 
         Spacer(modifier = Modifier.padding(bottom = 22.dp))

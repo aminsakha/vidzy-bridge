@@ -36,7 +36,7 @@ fun SubscriptionDescItem(data: SubscriptionDetailItemModel) {
     Text(
       text = stringResource(data.title),
       style = VidzyTheme.typography.labelSmall,
-      color = VidzyTheme.colors.onPrimary,
+      color = VidzyTheme.colors.textOnPrimary,
     )
   }
 }

@@ -23,7 +23,7 @@ fun SubscriptionList(
     Text(
       text = stringResource(R.string.subscription_product_list_unlimited_time_title_text),
       style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.onPrimary,
+      color = VidzyTheme.colors.textOnPrimary,
     )
 
     LazyRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
