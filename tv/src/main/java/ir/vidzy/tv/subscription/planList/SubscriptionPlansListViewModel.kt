@@ -32,7 +32,7 @@ import ir.vidzy.tv.coreUi.model.toPresentation
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
 import ir.vidzy.tv.coreUi.viewModel.UiState
 import ir.vidzy.tv.coreUi.viewModel.loadResult
-import ir.vidzy.tv.market.BuySubscription
+import ir.vidzy.tv.subscription.subscriptionStore.BuySubscription
 import ir.vidzy.tv.subscription.subscriptionStore.MarketPurchaseState
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
