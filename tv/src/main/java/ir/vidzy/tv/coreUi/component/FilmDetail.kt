@@ -1,8 +1,6 @@
 package ir.vidzy.tv.coreUi.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,20 +11,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
+import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import ir.kidzyland.core.ui.components.button.VidzyButton
+import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
+import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
+import ir.vidzy.tv.coreUi.ext.noRippleClick
+import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 import ir.vidzy.tv.coreUi.model.FilmDetailModel
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.Dimens
-import ir.vidzy.tv.coreUi.theme.warningColorYellow
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -47,25 +50,17 @@ fun FilmDetail(
     detail.title?.let { title ->
       Text(
         text = title,
-        style = AppTextStyles.textTitleWhiteBold,
-        modifier =
-          Modifier.clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-          ) {},
+        style = VidzyTheme.typography.titleLarge,
+        color = VidzyTheme.colors.textOnPrimary,
+        modifier = Modifier.noRippleClick {},
       )
     }
 
     if (!detail.description.isNullOrEmpty()) {
       Text(
-        text = stringResource(R.string.serial_detail_description_text),
-        style = AppTextStyles.textWhite,
-        modifier = Modifier.padding(top = 14.dp),
-      )
-
-      Text(
         text = detail.description,
-        style = AppTextStyles.textWhite,
+        style = VidzyTheme.typography.bodySmall,
+        color = VidzyTheme.colors.textOnPrimary,
         modifier = Modifier.padding(top = 6.dp),
       )
     }
@@ -77,16 +72,18 @@ fun FilmDetail(
       ) {
         Text(
           text = "$ageRange +",
-          style = AppTextStyles.textEnglishSmall,
+          style = VidzyTheme.typography.labelSmall,
+          color = VidzyTheme.colors.textBrand,
           modifier =
             Modifier.clip(RoundedCornerShape(Dimens.cornerRadiusButton))
-              .background(warningColorYellow)
+              .background(VidzyTheme.colors.brandSecondary)
               .padding(4.dp),
         )
 
         Text(
           text = stringResource(R.string.serial_detail_age_range_text, ageRange),
-          style = AppTextStyles.textWhiteSmall,
+          style = VidzyTheme.typography.bodySmall,
+          color = VidzyTheme.colors.textOnPrimary,
           modifier = Modifier.padding(start = 8.dp),
         )
       }
@@ -100,11 +97,19 @@ fun FilmDetail(
       modifier = Modifier.align(Alignment.Start),
     ) {
       if (isDownloadButtonVisible)
-        WhiteButton(
-          textRes = R.string.movie_download_button_text,
-          icon = R.drawable.ic_download,
-          modifier = Modifier.width(135.dp).height(30.dp),
+        VidzyButton(
+          text = stringResource(R.string.movie_download_button_text),
+          modifier = Modifier.tvFocusableScale().noRippleClick { onDownloadClick() },
+          leadingIcon = {
+            Icon(
+              painter = painterResource(R.drawable.ic_download),
+              contentDescription = null,
+              tint = VidzyTheme.colors.brandPrimary,
+            )
+          },
           onClick = onDownloadClick,
+          style = VidzyButtonStyle.Text.Tonal,
+          buttonSpec = VidzyButtonSpec.Small,
         )
 
       Spacer(modifier = Modifier.width(16.dp))
@@ -112,18 +117,34 @@ fun FilmDetail(
       if (isFavoriteButtonVisible)
         detail.isFaved?.let {
           if (it)
-            DarkPurpleButton(
-              text = R.string.movie_un_fave_button_text,
-              icon = R.drawable.ic_favorite,
-              modifier = Modifier.width(135.dp).height(30.dp),
+            VidzyButton(
+              text = stringResource(R.string.movie_un_fave_button_text),
+              modifier = Modifier.tvFocusableScale().noRippleClick { onFavoriteClick() },
+              leadingIcon = {
+                Icon(
+                  painter = painterResource(R.drawable.ic_favorite),
+                  contentDescription = null,
+                  tint = VidzyTheme.colors.onError,
+                )
+              },
               onClick = onFavoriteClick,
+              style = VidzyButtonStyle.Text.Filled.Error,
+              buttonSpec = VidzyButtonSpec.Small,
             )
           else
-            WhiteButton(
-              textRes = R.string.movie_fave_button_text,
-              icon = R.drawable.ic_favorite,
-              modifier = Modifier.width(130.dp).height(30.dp),
+            VidzyButton(
+              text = stringResource(R.string.movie_fave_button_text),
+              modifier = Modifier.tvFocusableScale().noRippleClick { onFavoriteClick() },
+              leadingIcon = {
+                Icon(
+                  painter = painterResource(R.drawable.ic_favorite),
+                  contentDescription = null,
+                  tint = VidzyTheme.colors.brandPrimary,
+                )
+              },
               onClick = onFavoriteClick,
+              style = VidzyButtonStyle.Text.Tonal,
+              buttonSpec = VidzyButtonSpec.Small,
             )
         }
     }

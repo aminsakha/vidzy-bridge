@@ -1,4 +1,4 @@
-package ir.vidzy.tv.movie
+package ir.vidzy.tv.movie.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,44 +8,26 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.paging.PagingData
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.tv.material3.ExperimentalTvMaterial3Api
-import androidx.tv.material3.Text
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.FilmDetail
 import ir.vidzy.tv.coreUi.component.HeaderBanner
 import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.VideoDetailItemList
 import ir.vidzy.tv.coreUi.component.dialogs.ConfirmationDialog
 import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.ext.Loading
-import ir.vidzy.tv.coreUi.ext.PagingTvLazyRow
-import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
-import ir.vidzy.tv.coreUi.model.FilmDetailModel
-import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
-import ir.vidzy.tv.movie.MoviesDetailViewModel.Event.NotLoggedIn
-import ir.vidzy.tv.movie.MoviesDetailViewModel.Event.Toast
-import kotlinx.coroutines.flow.MutableStateFlow
+import ir.vidzy.tv.movie.detail.component.SuggestedFilm
 
 @Composable
 fun MoviesDetailScreen(filmId: Long) {
@@ -58,8 +40,8 @@ fun MoviesDetailScreen(filmId: Long) {
 
   SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
     when (event) {
-      NotLoggedIn -> navigation.navigate(Screen.NeedLoginDialog.route)
-      is Toast -> toast.showToast(event.message)
+      MoviesDetailViewModel.Event.NotLoggedIn -> navigation.navigate(Screen.NeedLoginDialog.route)
+      is MoviesDetailViewModel.Event.Toast -> toast.showToast(event.message)
       MoviesDetailViewModel.Event.NavigateToDownload -> navigation.navigate(Screen.Downloads.route)
     }
   }
@@ -113,24 +95,31 @@ fun MoviesDetailScreenContent(
         onWhiteButtonClicked = {},
         onPurpleButtonClicked = onVideoPlay,
       )
+      Column(
+        modifier =
+          Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
+        horizontalAlignment = AbsoluteAlignment.Right,
+        verticalArrangement = Arrangement.Top,
+      ) {
+        if (!state.isLoading)
+          state.detail?.let {
+            FilmDetail(
+              detail = it,
+              modifier = Modifier.padding(start = 50.dp, end = 54.dp),
+              isDownloadButtonVisible = !state.isVideoDownloaded,
+              onDownloadClick = onDownloadClick,
+              onFavoriteClick = onFavoriteClick,
+            )
+          }
 
-      if (!state.isNoData)
-        DetailSuggestedFilm(
-          state.relativeVideos,
-          state.detail,
-          state.isVideoDownloaded,
-          onFavoriteClick = onFavoriteClick,
-          onItemClick = onItemClick,
-          onDownloadClick = onDownloadClick,
-        )
-
-      state.isNoData.EmptyState()
+        if (!state.isLoading && !state.isNoData)
+          SuggestedFilm(relativeVideos = state.relativeVideos, onItemClick = onItemClick)
+      }
     }
 
-    (state.favoriteState.isLoading ||
-        state.registerVideoState.isLoading ||
-        state.videoState.isLoading)
-      .Loading()
+    if (state.isLoading || state.favoriteState.isLoading) Loading()
+
+    state.isNoData.EmptyState()
 
     state.isActivityInfoIsLoading.Loading()
 
@@ -177,66 +166,5 @@ fun MoviesDetailScreenContent(
       onDenied = onDeniedDownload,
       onDismiss = onDeniedDownload,
     )
-  }
-}
-
-@OptIn(ExperimentalTvMaterial3Api::class)
-@Composable
-fun DetailSuggestedFilm(
-  relativeVideos: MutableStateFlow<PagingData<VideoModel>>,
-  detail: FilmDetailModel?,
-  isVideoDownloaded: Boolean,
-  onFavoriteClick: () -> Unit,
-  onDownloadClick: () -> Unit,
-  onItemClick: (Long) -> Unit,
-) {
-
-  val pagingData = relativeVideos.collectAsLazyPagingItems()
-  var isNoData by remember { mutableStateOf(false) }
-
-  Column(
-    modifier =
-      Modifier.fillMaxSize().padding(vertical = 14.dp).verticalScroll(rememberScrollState()),
-    horizontalAlignment = AbsoluteAlignment.Right,
-    verticalArrangement = Arrangement.Top,
-  ) {
-    detail?.let {
-      FilmDetail(
-        detail = it,
-        modifier = Modifier.padding(start = 50.dp, end = 54.dp),
-        isDownloadButtonVisible = !isVideoDownloaded,
-        onDownloadClick = onDownloadClick,
-        onFavoriteClick = onFavoriteClick,
-      )
-    }
-
-    if (!isNoData) {
-      Text(
-        text = stringResource(R.string.movie_detail_suggested_film_text),
-        style = AppTextStyles.textWhiteBold,
-        modifier = Modifier.padding(top = 18.dp, start = 50.dp),
-      )
-
-      pagingData.PagingTvLazyRow(
-        item = { serial, index, dataSize ->
-          VideoDetailItemList(
-            data = serial.toVideoItemModel(),
-            index = index,
-            dataSize = dataSize,
-            onFocusedItem = {},
-            onItemClick = onItemClick,
-          )
-        },
-        itemShimmer = { VideoItemLoadingShimmer() },
-        errorItem = {
-          isNoData = true
-          //                    LoadMoreItemError { pagingData.retry() }
-        },
-        fullPageError = { error ->
-          isNoData = true
-          //                    error.HandlePagingScreenError(pagingData)
-        },
-      )
-    }
   }
 }
