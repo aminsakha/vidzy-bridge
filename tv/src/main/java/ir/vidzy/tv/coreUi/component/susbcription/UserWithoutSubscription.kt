@@ -16,6 +16,7 @@ import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
 import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
+import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 
 @Composable
 fun UserWithoutSubscription(onBuySubscription: () -> Unit) {
@@ -32,7 +33,7 @@ fun UserWithoutSubscription(onBuySubscription: () -> Unit) {
 
     VidzyButton(
       text = stringResource(R.string.profile_buy_subscription_Button_text),
-      modifier = Modifier.fillMaxWidth(0.90f),
+      modifier = Modifier.fillMaxWidth(0.90f).tvFocusableScale(1.05f),
       style = VidzyButtonStyle.Text.Filled.Secondary,
       buttonSpec = VidzyButtonSpec.Medium,
       onClick = onBuySubscription,
