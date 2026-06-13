@@ -188,7 +188,7 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
         tint = Color.White,
         modifier =
           Modifier.align(Alignment.BottomStart)
-            .padding(bottom = 70.dp, start = 24.dp)
+            .padding(bottom = 60.dp, start = 14.dp)
             .size(24.dp)
             .onFocusChanged { isFullFocused = it.isFocused }
             .graphicsLayer(scaleX = fullScale, scaleY = fullScale)
@@ -304,7 +304,7 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
                   },
             )
 
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
 
             Icon(
               painterResource(if (isPlay) R.drawable.ic_play_white else R.drawable.ic_pause),
