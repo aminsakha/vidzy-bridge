@@ -7,17 +7,22 @@ object PhoneNumberContract {
   data class State(
     val phoneNumber: String = "",
     val isLoading: Boolean = false,
-    val isSubmitEnabled: Boolean = false,
+    val isSubmitButtonEnabled: Boolean = false,
+    val hasPhoneNumberError: Boolean = false,
   )
 
   sealed interface Action {
     data class PhoneNumberChanged(val phoneNumber: String) : Action
 
-    data object SubmitClicked : Action
+    data object SubmitButtonClicked : Action
+
+    data object BackClicked : Action
   }
 
   sealed interface Effect {
-    data object NavigateToOtp : Effect
+    data class NavigateToOtp(val phoneNumber: String) : Effect
+
+    data object NavigateBack : Effect
 
     data class ShowMessage(val message: UiText) : Effect
   }

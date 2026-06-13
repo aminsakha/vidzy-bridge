@@ -50,6 +50,10 @@
     <string name="splash_version" formatted="false">Version : %s</string>
     <!--Login-->
     <string name="login_mobile_number_hint">۰۹................</string>
+    <string name="login_phone_number_app_bar_title">ورود</string>
+    <string name="login_phone_number_title">لطفا شماره همراهت رو وارد کن</string>
+    <string name="login_phone_number_prefix">09</string>
+    <string name="login_request_otp_button">دریافت کد</string>
     <string name="login_confirm_button">برو بریم</string>
     <string name="login_validate_code_description">لطفا کد پیامک شده رو وارد کن</string>
     <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده</string>
@@ -67,8 +71,6 @@
     <string name="login_mobile_error_without_zero">لطفا شماره موبایلت رو با 09 وارد کن</string>
     <string name="login_otp_code_error_empty">لطفا کد ارسال شده در پیامک دریافتی را وارد کن</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
-    <string name="login_go_to_download_dialog_text">متاسفانه در ورود به ویدزی با خطا مواجه شدیم \n \nمیتونی کارتون‌های دانلود شده رو به صورت آفلاین ببینی</string>
-    <string name="login_go_to_download_positive_button_text">رفتن به دانلودها</string>
     <!--Home-->
     <string name="home_page_edit_text_hint">نام کارتون</string>
     <string name="fragment_home_not_found_search">"نتیجه ای یافت نشد. "</string>
