@@ -6,6 +6,7 @@ object PhoneNumberContract {
 
   data class State(
     val phoneNumber: String = "",
+    val textInputErrorLabel: UiText? = UiText.initial(),
     val isLoading: Boolean = false,
     val isSubmitButtonEnabled: Boolean = false,
     val hasPhoneNumberError: Boolean = false,

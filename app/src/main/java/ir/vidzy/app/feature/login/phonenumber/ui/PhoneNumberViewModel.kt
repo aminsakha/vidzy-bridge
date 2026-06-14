@@ -1,5 +1,6 @@
 package ir.vidzy.app.feature.login.phonenumber.ui
 
+import androidx.core.text.isDigitsOnly
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
@@ -7,7 +8,6 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.R
-import ir.vidzy.app.util.extension.onlyContainNumber
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
@@ -56,6 +56,7 @@ constructor(
 
   private fun updatePhoneNumber(phoneNumber: String) {
     val limitedPhoneNumber = phoneNumber.take(PHONE_NUMBER_LENGTH)
+
     updateUiState {
       copy(
         phoneNumber = limitedPhoneNumber,
@@ -69,7 +70,7 @@ constructor(
     val currentState = uiState.value
     if (currentState.isLoading) return
 
-    val validationMessage = validatePhoneNumber(currentState.phoneNumber)
+    val validationMessage = getPhoneNumberValidationError(currentState.phoneNumber)
     if (validationMessage != null) {
       updateUiState { copy(hasPhoneNumberError = true) }
       emitSideEffect(PhoneNumberContract.Effect.ShowMessage(validationMessage))
@@ -79,17 +80,17 @@ constructor(
     requestOtpForParent(currentState.phoneNumber)
   }
 
-  private fun validatePhoneNumber(phoneNumber: String): UiText? {
+  private fun getPhoneNumberValidationError(phoneNumber: String): UiText? {
     return when {
       phoneNumber.isEmpty() -> UiText.StringResource(R.string.login_mobile_error_empty)
-      !phoneNumber.startsWith(PHONE_NUMBER_START) ->
-        UiText.StringResource(R.string.login_mobile_error_without_zero)
 
       phoneNumber.length < PHONE_NUMBER_LENGTH ->
         UiText.StringResource(R.string.login_mobile_error_short)
 
-      !phoneNumber.onlyContainNumber() ->
-        UiText.StringResource(R.string.login_mobile_error_not_number)
+      !phoneNumber.isDigitsOnly() -> UiText.StringResource(R.string.login_mobile_error_not_number)
+
+      !phoneNumber.startsWith(PHONE_NUMBER_START) ->
+        UiText.StringResource(R.string.login_mobile_error_without_zero)
 
       else -> null
     }
