@@ -273,14 +273,15 @@ private fun VidzyInputCodeField(
 
       if (hasNewDigit) {
         hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-        changedNewDigitIndexes.forEach { index -> exitingDigits.remove(index) }
+        exitingDigits.clear()
         animatedSlotStart = changedNewDigitIndexes.first()
         animatedSlotEnd = changedNewDigitIndexes.last()
         digitEntryPulse += 1
       }
 
       if (removedDigitIndexes.isNotEmpty()) {
-        removedDigitIndexes.forEach { index ->
+        exitingDigits.clear()
+        removedDigitIndexes.firstOrNull()?.let { index ->
           currentCode.getOrNull(index)?.let { exitingDigits[index] = it }
         }
         digitExitPulse += 1
@@ -390,7 +391,14 @@ private fun VidzyInputCodeSlot(
   val visibleDigit = digit ?: exitingDigit
 
   LaunchedEffect(animationTrigger, digit, shouldAnimate) {
-    if (!shouldAnimate || digit == null || animationTrigger == 0) return@LaunchedEffect
+    if (!shouldAnimate || digit == null || animationTrigger == 0) {
+      if (digit != null && exitingDigit == null) {
+        scale.snapTo(1f)
+        alpha.snapTo(1f)
+        translationY.snapTo(0f)
+      }
+      return@LaunchedEffect
+    }
 
     scale.snapTo(0.62f)
     alpha.snapTo(0f)
