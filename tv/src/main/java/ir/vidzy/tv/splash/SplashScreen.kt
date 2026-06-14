@@ -54,7 +54,7 @@ fun SplashScreen() {
 
     LaunchedEffect(Unit) {
       MusicManager.getInstance().playSplashSound(context)
-      delay(6000)
+      delay(5000)
       MusicManager.getInstance().stopSplashSound()
       navigation.navigate(Screen.Home.route) { popUpTo(Screen.Splash.route) { inclusive = true } }
     }
