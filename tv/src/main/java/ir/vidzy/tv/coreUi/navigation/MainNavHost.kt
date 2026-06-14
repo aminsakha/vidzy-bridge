@@ -18,9 +18,9 @@ import ir.vidzy.tv.movie.moviesList.MoviesListScreen
 import ir.vidzy.tv.moviesList.MoviesListByTagScreen
 import ir.vidzy.tv.profile.ProfileScreen
 import ir.vidzy.tv.search.SearchScreen
-import ir.vidzy.tv.serialMovie.SerialEpisodeDetailScreen
-import ir.vidzy.tv.serialMovie.SerialMovieListScreen
-import ir.vidzy.tv.serialMovie.SerialSeasonDetailScreen
+import ir.vidzy.tv.serialMovie.episodeDetail.SerialEpisodeDetailScreen
+import ir.vidzy.tv.serialMovie.seasonDetail.SerialSeasonDetailScreen
+import ir.vidzy.tv.serialMovie.serialList.SerialMovieListScreen
 import ir.vidzy.tv.splash.SplashScreen
 import ir.vidzy.tv.videoPlayer.VideoPlayerScreen
 
