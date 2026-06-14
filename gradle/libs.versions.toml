@@ -86,7 +86,6 @@ adtrace = "2.4.1"
 
 # --- Utilities ----------------------------------------------------------------
 persianDate = "1.7.1"
-logger = "2.2.0"
 
 # Qr Code
 qrose = "1.0.1"
@@ -239,7 +238,6 @@ myket-billing = { module = "com.github.myketstore:myket-billing-client", version
 
 # --- Localization & Utilities -------------------------------------------------
 persian-date = { module = "com.github.samanzamani:PersianDate", version.ref = "persianDate" }
-logger = { module = "com.orhanobut:logger", version.ref = "logger" }
 
 # QR Code
 qrose-oned = { module = "io.github.alexzhirkevich:qrose-oned", version.ref = "qroseOned" }

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.IntentFilter
 import android.os.Build
 import com.google.android.gms.auth.api.phone.SmsRetriever
-import ir.kidzy.logger.Logger
+import ir.vidzy.data.util.Logger
 
 class OtpRetrieverDelegate(
   private val context: Context,

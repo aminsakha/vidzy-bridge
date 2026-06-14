@@ -5,7 +5,7 @@ import androidx.core.os.BundleCompat
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
-import ir.kidzy.logger.Logger
+import ir.vidzy.data.util.Logger
 
 class SmsRetrieverReceiver(private val listener: Listener) : BroadcastReceiver() {
 

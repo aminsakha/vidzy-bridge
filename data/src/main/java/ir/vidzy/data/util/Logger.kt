@@ -1,7 +1,7 @@
-package ir.kidzy.logger
+package ir.vidzy.data.util
 
 import android.util.Log
-import com.orhanobut.logger.BuildConfig
+import ir.vidzy.data.BuildConfig
 
 object Logger {
 
