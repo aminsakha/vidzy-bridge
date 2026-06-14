@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -20,10 +21,12 @@ import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.input.*
 import ir.kidzyland.core.ui.components.surface.VidzySurface
+import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.LoginLoadingOverlay
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -62,75 +65,83 @@ private fun PhoneNumberScreen(
 ) {
   val focusManager = LocalFocusManager.current
 
-  Column(
-    modifier =
-      Modifier.fillMaxSize()
-        .background(VidzyTheme.colors.surfaceBackground)
-        .verticalScroll(rememberScrollState()),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    VidzyAppBar(
-      modifier = Modifier.padding(top = 16.dp, end = 16.dp, start = 16.dp).fillMaxWidth(),
-      title = stringResource(R.string.login_phone_number_app_bar_title),
-      onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
-    )
-
-    VidzySurface(
-      modifier = Modifier.fillMaxWidth().padding(top = 32.dp, start = 16.dp, end = 16.dp)
+  Box(modifier = Modifier.fillMaxSize()) {
+    Column(
+      modifier =
+        Modifier.fillMaxSize()
+          .conditional(state.isLoading) { blur(8.dp) }
+          .background(VidzyTheme.colors.surfaceBackground)
+          .verticalScroll(rememberScrollState()),
+      horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Column(
-        modifier = Modifier.padding(top = 50.dp, bottom = 36.dp, end = 40.dp, start = 40.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
+      VidzyAppBar(
+        modifier = Modifier.padding(top = 16.dp, end = 16.dp, start = 16.dp).fillMaxWidth(),
+        title = stringResource(R.string.login_phone_number_app_bar_title),
+        onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
+      )
+
+      VidzySurface(
+        modifier = Modifier.fillMaxWidth().padding(top = 32.dp, start = 16.dp, end = 16.dp)
       ) {
-        Text(
-          modifier = Modifier.fillMaxWidth().padding(24.dp),
-          text = stringResource(R.string.login_phone_number_title),
-          style =
-            VidzyTheme.typography.paragraphSmall.copy(
-              color = VidzyTheme.colors.textBrand,
-              textAlign = TextAlign.Center,
-            ),
-          maxLines = 1,
-        )
+        Column(
+          modifier = Modifier.padding(top = 50.dp, bottom = 36.dp, end = 40.dp, start = 40.dp),
+          verticalArrangement = Arrangement.Center,
+          horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+          Text(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            text = stringResource(R.string.login_phone_number_title),
+            style =
+              VidzyTheme.typography.paragraphSmall.copy(
+                color = VidzyTheme.colors.textBrand,
+                textAlign = TextAlign.Center,
+              ),
+            maxLines = 1,
+          )
 
-        VidzyInput(
-          value = state.phoneNumber,
-          onValueChange = { onAction(PhoneNumberContract.Action.PhoneNumberChanged(it)) },
-          modifier = Modifier,
-          size = VidzyInputSize.Medium,
-          state =
-            if (state.hasPhoneNumberError) {
-              VidzyInputState.Error
-            } else {
-              VidzyInputState.Default
+          VidzyInput(
+            value = state.phoneNumber,
+            onValueChange = { onAction(PhoneNumberContract.Action.PhoneNumberChanged(it)) },
+            modifier = Modifier,
+            size = VidzyInputSize.Medium,
+            state =
+              if (state.hasPhoneNumberError) {
+                VidzyInputState.Error
+              } else {
+                VidzyInputState.Default
+              },
+            showLabel = state.hasPhoneNumberError,
+            labelText = state.textInputErrorLabel?.asString() ?: "",
+            prefixText = stringResource(R.string.login_phone_number_prefix),
+            keyboardOptions =
+              KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions =
+              KeyboardActions(
+                onDone = {
+                  focusManager.clearFocus()
+                  onAction(PhoneNumberContract.Action.SubmitButtonClicked)
+                }
+              ),
+          )
+
+          Spacer(Modifier.height(90.dp))
+
+          VidzyButton(
+            text = stringResource(R.string.login_request_otp_button),
+            onClick = {
+              focusManager.clearFocus()
+              onAction(PhoneNumberContract.Action.SubmitButtonClicked)
             },
-          showLabel = state.hasPhoneNumberError,
-          prefixText = stringResource(R.string.login_phone_number_prefix),
-          keyboardOptions =
-            KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-          keyboardActions =
-            KeyboardActions(
-              onDone = {
-                focusManager.clearFocus()
-                onAction(PhoneNumberContract.Action.SubmitButtonClicked)
-              }
-            ),
-        )
-
-        Spacer(Modifier.height(90.dp))
-
-        VidzyButton(
-          text = stringResource(R.string.login_request_otp_button),
-          onClick = {
-            focusManager.clearFocus()
-            onAction(PhoneNumberContract.Action.SubmitButtonClicked)
-          },
-          style = VidzyButtonStyle.Text.Filled.Primary,
-          buttonSpec = VidzyButtonSpec.Medium,
-          enabled = state.isSubmitButtonEnabled && !state.isLoading,
-        )
+            style = VidzyButtonStyle.Text.Filled.Primary,
+            buttonSpec = VidzyButtonSpec.Medium,
+            enabled = state.isSubmitButtonEnabled && !state.isLoading,
+          )
+        }
       }
+    }
+
+    if (state.isLoading) {
+      LoginLoadingOverlay()
     }
   }
 }

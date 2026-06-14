@@ -72,8 +72,7 @@ constructor(
 
     val validationMessage = getPhoneNumberValidationError(currentState.phoneNumber)
     if (validationMessage != null) {
-      updateUiState { copy(hasPhoneNumberError = true) }
-      emitSideEffect(PhoneNumberContract.Effect.ShowMessage(validationMessage))
+      updateUiState { copy(hasPhoneNumberError = true, textInputErrorLabel = validationMessage) }
       return
     }
 
