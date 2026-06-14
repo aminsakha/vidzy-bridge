@@ -176,7 +176,8 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
         .background(Color.Black),
     contentAlignment = Alignment.BottomCenter,
   ) {
-    InitialMediaPlayer(state, downloadCache) { exoPlayer -> viewModel.initExo(exoPlayer) }
+    if (state.newVideoIsReady)
+      InitialMediaPlayer(state, downloadCache) { exoPlayer -> viewModel.initExo(exoPlayer) }
 
     var isFullFocused by remember { mutableStateOf(false) }
     val fullScale by animateFloatAsState(if (isFullFocused) 1.3f else 1f)
@@ -393,6 +394,8 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
         }
       }
     }
+
+    (!state.newVideoIsReady).Loading()
   }
 
   PlayerStateHandler(
