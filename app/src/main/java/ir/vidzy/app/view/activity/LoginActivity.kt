@@ -11,8 +11,7 @@ import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.app.feature.login.phonenumber.ui.PhoneNumberScreenRoot
-import ir.vidzy.app.feature.login.phonenumber.ui.PhoneNumberViewModel
+import ir.vidzy.app.feature.login.phonenumber.ui.*
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity() {
@@ -20,14 +19,6 @@ class LoginActivity : BaseActivity() {
   private val phoneNumberViewModel: PhoneNumberViewModel by viewModels()
 
   private var destination: LoginDestination by mutableStateOf(LoginDestination.PhoneNumber)
-
-  private sealed interface LoginDestination {
-    data object PhoneNumber : LoginDestination
-
-    data class Otp(val phoneNumber: String) : LoginDestination
-
-    data object SelectChild : LoginDestination
-  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
