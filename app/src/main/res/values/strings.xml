@@ -59,6 +59,7 @@
     <string name="login_validate_code_sent_to">شماره همراه %s</string>
     <string name="login_validate_send_code_again_timer">زمان باقی مانده: %s</string>
     <string name="login_validate_send_code_again">ارسال دوباره</string>
+    <string name="login_validate_resend_code_button">ارسال دوباره کد</string>
     <string name="login_successful_page_description">به ویدزی خوش اومدی</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>

@@ -174,7 +174,14 @@ private fun OtpScreen(state: OtpContract.State, onAction: (OtpContract.Action) -
           }
           Spacer(Modifier.height(90.dp))
           VidzyButton(
-            text = stringResource(R.string.login_request_otp_button),
+            text =
+              stringResource(
+                if (state.canResendCode) {
+                  R.string.login_validate_resend_code_button
+                } else {
+                  R.string.login_request_otp_button
+                }
+              ),
             onClick = {
               focusManager.clearFocus()
               onAction(OtpContract.Action.ResendOtpClicked)
