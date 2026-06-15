@@ -58,7 +58,7 @@ constructor(
     val videoTitleChanged: String = "",
     val hlsStream: Stream? = null,
     val halfDurationOfVideo: Long? = null,
-    val remainedSkippTime: Int? = null,
+    val remainedSkippTime: Int = 5,
     val playerType: PlayerType = PlayerType.ONLINE,
     val videoIsPlaying: Boolean = false,
     val needRegisterAgain: Boolean = false,
@@ -70,6 +70,7 @@ constructor(
     val publishMiddleSent: Boolean = false,
     val videoIsDownloading: Boolean = false,
     val isAdVideo: Boolean = false,
+    val newVideoIsReady: Boolean = false,
     val getNextVideoState: UiState<Video> = UiState.NotLoaded,
     val registerVideoState: UiState<Stream> = UiState.NotLoaded,
   )
@@ -158,15 +159,21 @@ constructor(
   }
 
   private fun getNextVideoData(videoId: Long) {
-    loadResult(
+    setState { copy(newVideoIsReady = false) }loadResult(
       state = currentState.getNextVideoState,
       call = { getNextVideoUseCase(videoId) },
       result = {
         setState { copy(getNextVideoState = it) }
         it.onData { data ->
-          //                    needRegisterPremiumService.values =
-          // result.data.videoHash.isNullOrEmpty()
-          setState { copy(video = data.toPresentation()) }
+          setState {
+            copy(
+          video = data.toPresentation(),
+              needRegisterPremiumService = data.videoHash.isNullOrEmpty(),
+          videoTitleChanged = data.name,
+            )
+          }
+
+          registerVideo(data.entityId, true)
         }
       },
     )
@@ -202,8 +209,8 @@ constructor(
           setState { copy(registerVideoState = it) }
           it.onData { data ->
             getHlsVideoPlayer()?.release()
-            setState { copy(publishMiddleSent = false) }
-            newVideoIsReady.value = false
+            setState { copy(publishMiddleSent = false,
+            newVideoIsReady= true) }
             isUsingIranianIp()
             if (secondRegister) {
               setState { copy(hlsStream = data, isAdVideo = false) }

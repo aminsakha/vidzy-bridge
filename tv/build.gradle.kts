@@ -51,20 +51,6 @@ android {
         "VIDEO_BASE_URL",
         project.property("DEBUG_FILE_BASE_URL") as String,
       )
-
-      // production
-      /*
-                  buildConfigField(
-                      "String",
-                      "IMAGE_BASE_URL",
-                      project.property("IMAGE_BASE_URL") as String,
-                  )
-                  buildConfigField(
-                      "String",
-                      "VIDEO_BASE_URL",
-                      project.property("FILE_BASE_URL") as String,
-                  )
-      */
     }
 
     release {
@@ -148,20 +134,7 @@ dependencies {
   implementation(libs.coroutines.core)
   implementation(libs.kotlinx.collections.immutable)
 
-  // HTTP
-  api(libs.retrofit)
-  api(libs.retrofit.moshi.converter)
-  api(libs.okhttp.logging)
-
-  // Database
-  api(libs.room.runtime)
-  ksp(libs.room.compiler)
-  api(libs.room.ktx)
-
-  // Data Store
-  implementation(libs.androidx.datastore.preferences)
-
-  // Lottie
+  //  Lottie
   implementation(libs.lottie.compose)
 
   // Shimmer
@@ -176,10 +149,7 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.compose)
   implementation(libs.androidx.media3.exoplayer.hls)
 
-  // Baazar
-  implementation(libs.bazaar.poolakey)
-
-  // Qr code
+  //  Qr code
   implementation(libs.qrose)
   implementation(libs.qrose.oned)
 
@@ -187,7 +157,7 @@ dependencies {
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.analytics)
   implementation(libs.firebase.messaging)
-  //    implementation(libs.firebase.crashlytics)
+
   implementation(libs.play.services.auth)
   implementation(libs.playservice.ads)
 }

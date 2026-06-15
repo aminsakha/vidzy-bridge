@@ -21,20 +21,11 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
-import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
-import ir.vidzy.domain.usecase.video.GetVideoUseCase
-import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
-import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
+import ir.vidzy.domain.usecase.video.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class PlayVideoViewModel
@@ -375,31 +366,52 @@ constructor(
 
   fun getNextVideo() {
     if (isAdVideo) {
-      if (isVideoStreamInitialized) {
-        viewModelScope.launch { isAdVideo = false }
-        hlsStream.value = videoStream
-      }
+      playMainVideoAfterAd()
     } else {
       // play next video
       getNextVideoData(videoUiModel.entityId)
     }
   }
 
+  fun playMainVideoAfterAd() {
+    if (!isVideoStreamInitialized) return
+
+    skippTimer?.cancel()
+    isAdVideo = false
+    hlsStream.value = videoStream
+  }
+
+  fun updateAdSkipStateFromPlayerPosition(positionMs: Long) {
+    val advertisement = if (isVideoStreamInitialized) videoStream.advertisement else null
+    if (!isAdVideo || advertisement?.isSkippable != true) return
+
+    val skipAfterMs = advertisement.skipAfterInSeconds.coerceAtLeast(0).toLong() * 1000L
+    val remainingSeconds = ((skipAfterMs - positionMs).coerceAtLeast(0L) + 999L) / 1000L
+    val remaining = remainingSeconds.toInt()
+
+    if (remainedSkippTime.value != remaining) {
+      remainedSkippTime.value = remaining
+    }
+  }
+
   fun setSkippTimer() {
-    if (::videoStream.isInitialized && videoStream.advertisement!!.isSkippable) {
+    skippTimer?.cancel()
+    val advertisement = if (isVideoStreamInitialized) videoStream.advertisement else null
+    if (isAdVideo && advertisement?.isSkippable == true) {
       var spendTime = 0
-      val skipAfterInSeconds = videoStream.advertisement!!.skipAfterInSeconds
+      val skipAfterInSeconds = advertisement.skipAfterInSeconds.coerceAtLeast(0)
       remainedSkippTime.value = skipAfterInSeconds
       Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
-      skippTimer =
-        premiumTimer(1500, 1000) {
-          spendTime += 1
-          if (videoStream.advertisement!!.skipAfterInSeconds.toLong() > 0) {
-            Logger.d("setSkippTimer_javad", "spendTime $spendTime")
-            remainedSkippTime.value = skipAfterInSeconds - spendTime
-            if (skipAfterInSeconds == spendTime) skippTimer?.cancel()
+      if (skipAfterInSeconds == 0)
+        returnskippTimer =
+          premiumTimer(1500, 1000) {
+            spendTime += 1
+            if (advertisement.skipAfterInSeconds.toLong() > 0) {
+              Logger.d("setSkippTimer_javad", "spendTime $spendTime")
+              remainedSkippTime.value = skipAfterInSeconds - spendTime
+              if (skipAfterInSeconds == spendTime) skippTimer?.cancel()
+            }
           }
-        }
     }
   }
 

@@ -11,14 +11,8 @@ import android.widget.LinearLayout
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
-import androidx.media3.common.C
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
+import androidx.lifecycle.*
+import androidx.media3.common.*
 import androidx.media3.common.Player.Listener
 import androidx.media3.common.Player.PositionInfo
 import androidx.media3.common.Player.STATE_BUFFERING
@@ -32,12 +26,8 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
-import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
-import androidx.media3.exoplayer.trackselection.MappingTrackSelector
-import androidx.media3.exoplayer.trackselection.TrackSelector
-import androidx.media3.ui.DefaultTimeBar
-import androidx.media3.ui.PlayerView
-import androidx.media3.ui.TrackSelectionDialogBuilder
+import androidx.media3.exoplayer.trackselection.*
+import androidx.media3.ui.*
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
@@ -49,20 +39,14 @@ import ir.vidzy.app.databinding.ActivityPlayVideoBinding
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.deeplink.handleDeepLink
-import ir.vidzy.app.util.extension.gone
-import ir.vidzy.app.util.extension.initializeUsageTimerLocker
-import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
-import ir.vidzy.app.util.extension.setMargins
-import ir.vidzy.app.util.extension.setTvFocusableChange
-import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.*
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
-import ir.vidzy.app.view.widget.ImageButton
-import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.app.view.widget.*
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.data.util.TokenRefresher
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -112,6 +96,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
   lateinit var binding: ActivityPlayVideoBinding
   private val viewModel: PlayVideoViewModel by viewModels()
   @Inject lateinit var downloadCache: SimpleCache
+  @Inject lateinit var tokenRefresher: TokenRefresher
 
   private var videoViewCornerSize = 35
 
@@ -350,8 +335,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         // Create a data source factory.
         val headersMap: MutableMap<String, String> = HashMap()
         headersMap["Authorization"] = "Bearer ${stream.userToken}"
-        val dataSourceFactory: DefaultHttpDataSource.Factory =
-          DefaultHttpDataSource.Factory().setDefaultRequestProperties(headersMap)
+        val dataSourceFactory =
+          ExoHttpDataSource.Factory(tokenRefresher).setDefaultRequestProperties(headersMap)
 
         // Create a HLS media source pointing to a playlist uri.
         val hlsMediaSource: HlsMediaSource =
@@ -373,6 +358,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         videoPlayer!!.setMediaSource(hlsMediaSource)
 
         addControllerListener()
+        videoPlayer!!.addListener(this)
 
         // Prepare the player.
         videoPlayer!!.playWhenReady = true
@@ -409,6 +395,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
         viewModel.startTrackingPlayerProgress(player).collect { (pos, dur) ->
+          viewModel.updateAdSkipStateFromPlayerPosition(pos)
           if (dur == 0L) return@collect
 
           val percent = (pos * 100f) / dur
@@ -501,9 +488,7 @@ class PlayVideoActivity : BaseActivity(), Listener {
         ) {
           videoPlayer?.release()
           startLoading()
-          viewModelScope.launch { isAdVideo = false }
-
-          hlsStream.value = videoStream
+          playMainVideoAfterAd()
         }
       }
     }
@@ -658,8 +643,13 @@ class PlayVideoActivity : BaseActivity(), Listener {
       findViewById<LinearLayout>(R.id.playerHolder).gone()
       progressBar.hideScrubber(false)
       binding.lockController.show()
-      binding.skippButton.show()
-      shakeSkipButton()
+      if (isSkippable == true) {
+        binding.skippButton.show()
+        shakeSkipButton()
+      } else {
+        binding.skippButton.gone()
+        changeAdsClickableState(false)
+      }
       if (showActionLinkButton) {
         binding.actionLinkButton.show()
 

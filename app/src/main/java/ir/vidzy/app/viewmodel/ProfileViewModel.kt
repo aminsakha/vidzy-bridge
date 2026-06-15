@@ -2,9 +2,7 @@ package ir.vidzy.app.viewmodel
 
 import UiState
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
@@ -12,10 +10,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
-import ir.vidzy.app.model.FormattedTimeUiModel
-import ir.vidzy.app.model.PurchasedSubscriptionUiModel
-import ir.vidzy.app.model.UserUiModel
-import ir.vidzy.app.model.toPresentation
+import ir.vidzy.app.model.*
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -33,16 +28,8 @@ import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 
 @HiltViewModel
 class ProfileViewModel
@@ -65,6 +52,7 @@ constructor(
 
   // favourites
   val favouritesVideos: MutableLiveData<MutableList<Video>> = MutableLiveData()
+  private var favouritesJob: Job? = null
 
   val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
@@ -142,7 +130,8 @@ constructor(
 
   // favourites
   fun getFavourites() {
-    viewModelScope.launch {
+    favouritesJob?.cancel()
+    favouritesJob =viewModelScope.launch {
       when (val result = getFavoritesUseCase(1, 3)) {
         is Result.Success -> {
           val list = result.data
@@ -161,7 +150,9 @@ constructor(
     }
   }
 
-  fun removeFromFavourites(video: Video) {
+  private fun clearFavourites() {
+    favouritesVideos.value = arrayListOf()
+  }fun removeFromFavourites(video: Video) {
     viewModelScope.launch {
       startLoading()
       when (
@@ -222,20 +213,20 @@ constructor(
 
   fun switchAuthorizedChild(ssoId: Long) {
     setPageState(ProfileState.LOADING)
-    viewModelScope.launch {
+    favouritesJob?.cancel()viewModelScope.launch {
       when (
         val result =
-          switchAuthorizedChildUseCase(ssoId, deviceId).also {
-            setPageState(ProfileState.NOT_LOADING)
-          }
+          switchAuthorizedChildUseCase(ssoId, deviceId)
       ) {
-        is Result.Success -> {
-          getChildProfile()
+        is Result.Success -> {clearFavourites()
+          getChildProfile()getFavourites()
           sendSwitchProfileEvent(isSuccess = true)
           userSwitched.value = true
+        setPageState(ProfileState.NOT_LOADING)
         }
 
         is Result.Error -> {
+          setPageState(ProfileState.NOT_LOADING)
           sendSwitchProfileEvent(isSuccess = false, errorMessage = result.error.message ?: "")
           errorEvent.postValue(result.error.toEvent())
         }
