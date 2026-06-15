@@ -20,7 +20,7 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyViewModel.Event
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyViewModel.State
 import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.ext.Loading
+import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.ext.htmlToString
 import ir.vidzy.tv.coreUi.ext.onDataComposable
 import ir.vidzy.tv.coreUi.ext.onLoadingComposable

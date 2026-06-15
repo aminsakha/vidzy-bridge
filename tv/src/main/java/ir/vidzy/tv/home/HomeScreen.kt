@@ -20,7 +20,7 @@ import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
-import ir.vidzy.tv.coreUi.ext.Loading
+import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
@@ -94,7 +94,7 @@ fun HomeScreenContent(
       if (state.isNoData) EmptyState()
     }
 
-    state.videosListState.isLoading.Loading()
+    if (state.videosListState.isLoading) Loading()
 
     if (state.isInternetError)
       NoInternetDialog(

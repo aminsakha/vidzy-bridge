@@ -28,116 +28,98 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.ext.createImageUrl
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.Dimens
 import ir.vidzy.tv.coreUi.theme.ItemBorder
 import ir.vidzy.tv.coreUi.theme.transparent
 
-
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun VideoDetailItemList(
-    data: VideoItemModel,
-    index: Int,
-    dataSize: Int,
-    startPadding: Int = 50,
-    endPadding: Int = 54,
-    onFocusedItem: (VideoItemModel) -> Unit,
-    onItemClick: (Long) -> Unit
+  data: VideoItemModel,
+  index: Int,
+  dataSize: Int,
+  startPadding: Int = 50,
+  endPadding: Int = 54,
+  onFocusedItem: (VideoItemModel) -> Unit,
+  onItemClick: (Long) -> Unit,
 ) {
 
-    var isFocused by remember { mutableStateOf(false) }
+  var isFocused by remember { mutableStateOf(false) }
 
-    val scale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
-        label = "scaleAnim"
+  val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
+
+  val itemWidth by
+    animateDpAsState(targetValue = if (isFocused) 210.dp else 180.dp, label = "widthAnim")
+
+  val itemHeight by
+    animateDpAsState(targetValue = if (isFocused) 220.dp else 190.dp, label = "widthAnim")
+
+  val itemBorderWidth by animateDpAsState(targetValue = if (isFocused) 2.dp else 0.dp)
+
+  val itemPaddingStart by
+    animateDpAsState(
+      targetValue =
+        when {
+          index == 0 -> startPadding.dp
+          isFocused && index == 0 -> (startPadding * 2).dp
+          isFocused -> 12.dp
+          else -> 6.dp
+        }
     )
 
-    val itemWidth by animateDpAsState(
-        targetValue = if (isFocused) 210.dp else 180.dp,
-        label = "widthAnim"
+  val itemPaddingEnd by
+    animateDpAsState(
+      targetValue =
+        when {
+          index == dataSize - 1 -> endPadding.dp
+          isFocused && index == dataSize - 1 -> (endPadding * 2).dp
+          isFocused -> 12.dp
+          else -> 6.dp
+        }
     )
 
-    val itemHeight by animateDpAsState(
-        targetValue = if (isFocused) 220.dp else 190.dp,
-        label = "widthAnim"
+  Column(
+    modifier =
+      Modifier.padding(start = itemPaddingStart, end = itemPaddingEnd, top = 12.dp)
+        .height(itemHeight)
+        .width(itemWidth)
+        .onFocusChanged {
+          if (it.isFocused) onFocusedItem(data)
+          isFocused = it.isFocused
+        }
+        .graphicsLayer(scaleX = scale, scaleY = scale)
+        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+          onItemClick(data.videoId)
+        }
+        .background(transparent),
+    verticalArrangement = Arrangement.Top,
+    horizontalAlignment = Alignment.CenterHorizontally,
+  ) {
+    AsyncImage(
+      model = data.image.createImageUrl(),
+      contentDescription = null,
+      placeholder = painterResource(R.drawable.ic_image_placeholder),
+      modifier =
+        Modifier.background(transparent)
+          .height(120.dp)
+          .clip(RoundedCornerShape(Dimens.cornerRadiusVideoItem))
+          .border(
+            width = itemBorderWidth,
+            color = ItemBorder,
+            shape = RoundedCornerShape(Dimens.cornerRadiusVideoItem),
+          ),
+      contentScale = ContentScale.FillBounds,
     )
 
-    val itemBorderWidth by animateDpAsState(
-        targetValue = if (isFocused) 2.dp else 0.dp
+    Text(
+      text = data.title,
+      modifier = Modifier.padding(top = 6.dp).padding(horizontal = 6.dp),
+      style = VidzyTheme.typography.labelMedium,
+      color = VidzyTheme.colors.textOnPrimary,
     )
-
-    val itemPaddingStart by animateDpAsState(
-        targetValue =
-            when {
-                index == 0 -> startPadding.dp
-                isFocused && index == 0 -> (startPadding * 2).dp
-                isFocused -> 12.dp
-                else -> 6.dp
-            }
-    )
-
-    val itemPaddingEnd by animateDpAsState(
-        targetValue =
-            when {
-                index == dataSize - 1 -> endPadding.dp
-                isFocused && index == dataSize - 1 -> (endPadding * 2).dp
-                isFocused -> 12.dp
-                else -> 6.dp
-            }
-    )
-
-    Column(
-        modifier = Modifier
-            .padding(start = itemPaddingStart, end = itemPaddingEnd, top = 12.dp)
-            .height(itemHeight)
-            .width(itemWidth)
-            .onFocusChanged {
-                if (it.isFocused)
-                    onFocusedItem(data)
-                isFocused = it.isFocused
-            }
-            .graphicsLayer(
-                scaleX = scale,
-                scaleY = scale
-            )
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null
-            ) {
-                onItemClick(data.videoId)
-            }
-            .background(transparent),
-        verticalArrangement = Arrangement.Top,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        AsyncImage(
-            model = data.image.createImageUrl(),
-            contentDescription = null,
-            placeholder = painterResource(R.drawable.ic_image_placeholder),
-            modifier = Modifier
-                .background(transparent)
-                .height(120.dp)
-                .clip(RoundedCornerShape(Dimens.cornerRadiusVideoItem))
-                .border(
-                    width = itemBorderWidth,
-                    color = ItemBorder,
-                    shape = RoundedCornerShape(Dimens.cornerRadiusVideoItem)
-                ),
-            contentScale = ContentScale.FillBounds
-        )
-
-        Text(
-            text = data.title,
-            modifier = Modifier
-                .padding(top = 6.dp)
-                .padding(horizontal = 6.dp),
-            style = AppTextStyles.textWhiteCenterAlign,
-        )
-    }
-
+  }
 }

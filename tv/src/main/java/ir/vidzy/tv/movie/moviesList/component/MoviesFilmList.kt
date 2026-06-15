@@ -5,10 +5,10 @@ import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.vidzy.tv.coreUi.component.LoadMoreItemError
 import ir.vidzy.tv.coreUi.component.VideoItemList
+import ir.vidzy.tv.coreUi.component.loading.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
-import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.model.VideoModel
 import kotlinx.coroutines.flow.MutableStateFlow
 

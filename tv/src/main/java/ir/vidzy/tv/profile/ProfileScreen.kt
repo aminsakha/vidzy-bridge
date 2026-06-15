@@ -17,8 +17,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.dialogs.ConfirmationDialog
+import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.component.susbcription.SubscriptionStatus
-import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
@@ -120,10 +120,7 @@ fun ProfileScreenContent(
       }
     }
 
-    (state.authorizedChildrenState.isLoading ||
-        state.removeFavouritesState.isLoading ||
-        state.switchAuthorizedChildState.isLoading)
-      .Loading()
+    if (state.isLoading) Loading()
 
     if (state.showLogoutDialog)
       ConfirmationDialog(

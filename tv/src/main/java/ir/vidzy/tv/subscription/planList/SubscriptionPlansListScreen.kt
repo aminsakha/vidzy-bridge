@@ -23,9 +23,9 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.MainBackground
+import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
-import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.ext.onDataComposable
 import ir.vidzy.tv.coreUi.model.SubscriptionModel
 import ir.vidzy.tv.coreUi.navigation.Screen
@@ -162,6 +162,6 @@ fun SubscriptionShopScreenContent(
 
     state.paymentUrl?.let { url -> onPaymentUrl(url) }
 
-    state.isLoading.Loading()
+    if (state.isLoading) Loading()
   }
 }

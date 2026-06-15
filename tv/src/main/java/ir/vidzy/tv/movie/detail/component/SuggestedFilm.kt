@@ -20,9 +20,9 @@ import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.VideoDetailItemList
+import ir.vidzy.tv.coreUi.component.loading.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyRow
-import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.model.VideoModel
 import kotlinx.coroutines.flow.MutableStateFlow
 

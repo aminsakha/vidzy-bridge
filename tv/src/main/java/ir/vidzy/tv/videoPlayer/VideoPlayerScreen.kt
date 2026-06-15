@@ -31,7 +31,7 @@ import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.Loading
+import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 import ir.vidzy.tv.coreUi.navigation.Screen
@@ -217,6 +217,6 @@ private fun VideoPlayerContent(
       }
     }
 
-    state.isLoading.Loading()
+    if (state.isLoading) Loading()
   }
 }

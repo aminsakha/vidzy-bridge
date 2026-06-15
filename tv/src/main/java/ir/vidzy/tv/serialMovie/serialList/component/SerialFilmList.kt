@@ -4,11 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.paging.compose.LazyPagingItems
 import ir.vidzy.tv.coreUi.component.LoadMoreItemError
 import ir.vidzy.tv.coreUi.component.VideoItemList
+import ir.vidzy.tv.coreUi.component.loading.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
 import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
-import ir.vidzy.tv.coreUi.ext.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.model.VideoModel
 
 @Composable

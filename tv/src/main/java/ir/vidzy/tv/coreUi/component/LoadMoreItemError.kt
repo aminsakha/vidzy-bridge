@@ -11,39 +11,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.white
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun LoadMoreItemError(onRefresh: () -> Unit) {
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-            .clickable {
-                onRefresh()
-            },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
+  Column(
+    modifier = Modifier.fillMaxWidth().padding(16.dp).clickable { onRefresh() },
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.Center,
+  ) {
+    Text(
+      text = stringResource(R.string.error_server_timeout),
+      style = VidzyTheme.typography.bodyMedium,
+      color = VidzyTheme.colors.textOnPrimary,
+      textAlign = TextAlign.Center,
+    )
 
-        Text(
-            text = stringResource(R.string.error_server_timeout),
-            style = AppTextStyles.textWhiteCenterAlign
-        )
-
-        Icon(
-            imageVector = Icons.Outlined.Refresh,
-            contentDescription = null,
-            tint = white
-        )
-    }
-
+    Icon(imageVector = Icons.Outlined.Refresh, contentDescription = null, tint = white)
+  }
 }

@@ -82,7 +82,12 @@ constructor(
     var deviceId: String? = null,
     var removeFavouritesState: UiState<Unit> = UiState.NotLoaded,
     val isLogoutState: Boolean = false,
-  )
+  ) {
+    val isLoading =
+      authorizedChildrenState.isLoading ||
+        removeFavouritesState.isLoading ||
+        switchAuthorizedChildState.isLoading
+  }
 
   sealed interface Event {
     data class Toast(val message: KidzyToastModel) : Event

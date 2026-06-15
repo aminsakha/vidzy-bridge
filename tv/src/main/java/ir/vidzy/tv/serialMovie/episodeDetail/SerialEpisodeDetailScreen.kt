@@ -21,8 +21,8 @@ import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.dialogs.ConfirmationDialog
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
+import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.theme.LocalNavigation
 import ir.vidzy.tv.coreUi.theme.LocalToast
@@ -132,7 +132,7 @@ fun SerialEpisodeDetailScreenComponent(
         }
     }
 
-    state.isLoading.Loading()
+    if (state.isLoading) Loading()
 
     if (state.isInternetError)
       NoInternetDialog(onDismiss = onDismiss, onDenied = onDismiss, onConfirm = onRetry)
