@@ -20,6 +20,7 @@ import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
+import ir.vidzy.tv.coreUi.ext.createImageUrl
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.VideoModel
@@ -47,10 +48,11 @@ constructor(
   private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
   private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
   private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
-  private val _downloadCache: SimpleCache,
-) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
+  downloadCache: SimpleCache,
+) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State(downloadCache)) {
 
   data class State(
+    val downloadCache: SimpleCache,
     val video: VideoModel? = null,
     val offlineVideo: DownloadVideoItemModel? = null,
     var hlsVideoPlayer: ExoPlayer? = null,
@@ -73,12 +75,25 @@ constructor(
     val newVideoIsReady: Boolean = false,
     val getNextVideoState: UiState<Video> = UiState.NotLoaded,
     val registerVideoState: UiState<Stream> = UiState.NotLoaded,
-  )
+    val isPlay: Boolean = true,
+    val controllerVisible: Boolean = true,
+  ) {
+    val videoImage = video?.image.createImageUrl()
+    val isLoading = !newVideoIsReady
+  }
 
   sealed interface Event {
     data object NotLoggedIn : Event
 
     data class Toast(val message: KidzyToastModel) : Event
+  }
+
+  fun setPlayerStatus(isPlay: Boolean) {
+    setState { copy(isPlay = isPlay) }
+  }
+
+  fun setControllerStatus(isVisible: Boolean) {
+    setState { copy(controllerVisible = isVisible) }
   }
 
   fun initExo(hlsVideoPlayer: ExoPlayer) {
@@ -92,8 +107,6 @@ constructor(
   private fun getVideo() = currentState.video!!
 
   private fun getHlsVideoPlayer() = currentState.hlsVideoPlayer
-
-  fun getDownloadCache() = _downloadCache
 
   // jobs
   private var lastRegisterJob: Job? = null
@@ -128,8 +141,6 @@ constructor(
         result = { it.onData { data -> setState { copy(isUsingIranianIp = data) } } },
       )
   }
-
-  fun getVideoImage(): String? = getVideo().image
 
   /** Video player */
   fun setOfflineVideo(videoModel: DownloadVideoItemModel) {
@@ -183,12 +194,6 @@ constructor(
   private fun replayPlayer() {
     getHlsVideoPlayer()?.seekTo(0)
     getHlsVideoPlayer()?.playWhenReady = true
-  }
-
-  private fun playNextVideo(videoModel: VideoModel) {
-    Logger.d("update video model, title is: ${videoModel.title}")
-
-    setState { copy(video = videoModel, videoTitleChanged = videoModel.title) }
   }
 
   fun pauseVideo() {
