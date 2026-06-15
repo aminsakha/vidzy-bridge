@@ -15,38 +15,25 @@ import ir.vidzy.tv.coreUi.theme.LocalToast
 @Composable
 fun <T : LazyPagingItems<*>> Throwable.HandlePagingScreenError(data: T) {
 
-    val toast = LocalToast.current
-    val navigation = LocalNavigation.current
+  val toast = LocalToast.current
+  val navigation = LocalNavigation.current
 
-    when (this) {
-        is Error.EmptyResult -> true.EmptyState()
+  when (this) {
+    is Error.EmptyResult -> EmptyState()
 
-        is Error.NotFound -> true.EmptyState()
+    is Error.NotFound -> EmptyState()
 
-        is Error.Internet -> true.NoInternetDialog(
-            onDismiss = { },
-            onConfirm = { },
-            onDenied = { data.refresh() }
-        )
+    is Error.Internet ->
+      NoInternetDialog(onDismiss = {}, onConfirm = {}, onDenied = { data.refresh() })
 
-        is Error.NotLoggedIn, Error.TokenExpired -> navigation.navigate(Screen.NeedLoginDialog.route)
+    is Error.NotLoggedIn,
+    Error.TokenExpired -> navigation.navigate(Screen.NeedLoginDialog.route)
 
-        is Error.ServerError -> {
-            toast.showToast(
-                KidzyToastModel(
-                    text = this.message,
-                    state = KidzyToastState.Error
-                )
-            )
-            true.ServerErrorDialog(
-                onDismiss = { },
-                onRetry = { data.refresh() }
-            )
-        }
-
-        else -> true.ServerErrorDialog(
-            onDismiss = { },
-            onRetry = { data.refresh() }
-        )
+    is Error.ServerError -> {
+      toast.showToast(KidzyToastModel(text = this.message, state = KidzyToastState.Error))
+      ServerErrorDialog(onDismiss = {}, onRetry = { data.refresh() })
     }
+
+    else -> ServerErrorDialog(onDismiss = {}, onRetry = { data.refresh() })
+  }
 }

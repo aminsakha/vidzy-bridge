@@ -1,48 +1,45 @@
 package ir.vidzy.tv.coreUi.component.dialogs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.Preview
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 
 @Composable
-fun Boolean.NoInternetDialog(
-    onDismiss: (() -> Unit)? = null,
-    onConfirm: (() -> Unit)? = null,
-    onDenied: (() -> Unit)? = null
+fun NoInternetDialog(
+  onDismiss: (() -> Unit)? = null,
+  onConfirm: (() -> Unit)? = null,
+  onDenied: (() -> Unit)? = null,
 ) {
-
-    ConfirmationDialog(
-        showDialog = this,
-        image = R.drawable.bg_download_dialog,
-        title = R.string.download_dialog_title,
-        description = R.string.dialog_download_description_text,
-        buttonAcceptText = R.string.dialog_download_downloads,
-        buttonDeniedText = R.string.dialog_download_try_again,
-        buttonAcceptIcon = R.drawable.ic_download,
-        buttonDeniedIcon = R.drawable.ic_try_again_light_purple,
-        onDismiss = onDismiss,
-        onConfirm = onConfirm,
-        onDenied = onDenied
-    )
+  ConfirmationDialog(
+    image = R.drawable.bg_download_dialog,
+    title = R.string.download_dialog_title,
+    description = R.string.dialog_download_description_text,
+    buttonAcceptText = R.string.dialog_download_downloads,
+    buttonDeniedText = R.string.dialog_download_try_again,
+    onDismiss = onDismiss,
+    onConfirm = onConfirm,
+    onDenied = onDenied,
+  )
 }
 
-@PreviewLightDark
+@Preview(device = "id:tv_4k")
 @Composable
 fun NoInternetDialogPreview() {
+  ProvideVidzyTheme {
     Column(
-        Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Top
+      modifier = Modifier.fillMaxSize().background(VidzyTheme.colors.brandPrimary),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Top,
     ) {
-        true.NoInternetDialog(
-            onDenied = {},
-            onConfirm = {},
-            onDismiss = {}
-        )
+      NoInternetDialog(onDenied = {}, onConfirm = {}, onDismiss = {})
     }
+  }
 }

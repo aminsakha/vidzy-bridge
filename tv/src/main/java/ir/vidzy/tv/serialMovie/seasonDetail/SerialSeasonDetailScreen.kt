@@ -103,12 +103,9 @@ fun SerialSeasonDetailScreenComponent(
 
     state.isLoading.Loading()
 
-    state.isInternetError.NoInternetDialog(
-      onDismiss = onDismiss,
-      onDenied = onDismiss,
-      onConfirm = onRetry,
-    )
+    if (state.isInternetError)
+      NoInternetDialog(onDismiss = onDismiss, onDenied = onDismiss, onConfirm = onRetry)
 
-    state.isServerError.ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
+    if (state.isServerError) ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
   }
 }

@@ -125,15 +125,15 @@ fun ProfileScreenContent(
         state.switchAuthorizedChildState.isLoading)
       .Loading()
 
-    ConfirmationDialog(
-      showDialog = state.showLogoutDialog,
-      description = R.string.dialog_logout_message,
-      buttonAcceptText = R.string.button_confirm_text,
-      buttonDeniedText = R.string.button_cancel_text,
-      onConfirm = onConfirmLogoutClick,
-      onDenied = onDismissLogoutDialog,
-      onDismiss = onDismissLogoutDialog,
-    )
+    if (state.showLogoutDialog)
+      ConfirmationDialog(
+        description = R.string.dialog_logout_message,
+        buttonAcceptText = R.string.button_confirm_text,
+        buttonDeniedText = R.string.button_cancel_text,
+        onConfirm = onConfirmLogoutClick,
+        onDenied = onDismissLogoutDialog,
+        onDismiss = onDismissLogoutDialog,
+      )
   }
 }
 

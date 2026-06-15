@@ -91,17 +91,18 @@ fun HomeScreenContent(
         )
       }
 
-      state.isNoData.EmptyState()
+      if (state.isNoData) EmptyState()
     }
 
     state.videosListState.isLoading.Loading()
 
-    state.isInternetError.NoInternetDialog(
-      onDismiss = onErrorDismiss,
-      onDenied = onRetryLoad,
-      onConfirm = onErrorDismiss,
-    )
+    if (state.isInternetError)
+      NoInternetDialog(
+        onDismiss = onErrorDismiss,
+        onDenied = onRetryLoad,
+        onConfirm = onErrorDismiss,
+      )
 
-    state.isServerError.ServerErrorDialog(onRetry = onRetryLoad, onDismiss = onErrorDismiss)
+    if (state.isServerError) ServerErrorDialog(onRetry = onRetryLoad, onDismiss = onErrorDismiss)
   }
 }

@@ -134,48 +134,45 @@ fun SerialEpisodeDetailScreenComponent(
 
     state.isLoading.Loading()
 
-    state.isInternetError.NoInternetDialog(
-      onDismiss = onDismiss,
-      onDenied = onDismiss,
-      onConfirm = onRetry,
-    )
+    if (state.isInternetError)
+      NoInternetDialog(onDismiss = onDismiss, onDenied = onDismiss, onConfirm = onRetry)
 
-    state.isServerError.ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
+    if (state.isServerError) ServerErrorDialog(onRetry = onRetry, onDismiss = onDismiss)
 
-    ConfirmationDialog(
-      showDialog = state.showDownloadDialog,
-      image = null,
-      title = null,
-      description = R.string.single_do_you_want_to_download,
-      buttonAcceptText = R.string.button_confirm_text,
-      buttonDeniedText = R.string.button_cancel_text,
-      onConfirm = onConfirmDownload,
-      onDenied = onDeniedDownload,
-      onDismiss = onDeniedDownload,
-    )
+    if (state.showDownloadDialog)
+      ConfirmationDialog(
+        image = null,
+        title = null,
+        description = R.string.single_do_you_want_to_download,
+        buttonAcceptText = R.string.button_confirm_text,
+        buttonDeniedText = R.string.button_cancel_text,
+        onConfirm = onConfirmDownload,
+        onDenied = onDeniedDownload,
+        onDismiss = onDeniedDownload,
+      )
 
-    ConfirmationDialog(
-      showDialog = state.showExistInDownloadingList,
-      image = null,
-      title = null,
-      description = R.string.single_activity_is_downloading_description,
-      buttonAcceptText = R.string.button_confirm_text,
-      buttonDeniedText = R.string.button_cancel_text,
-      onConfirm = onContinueDownload,
-      onDenied = onDeniedDownload,
-      onDismiss = onDeniedDownload,
-    )
+    if (state.showExistInDownloadingList)
+      ConfirmationDialog(
+        image = null,
+        title = null,
+        description = R.string.single_activity_is_downloading_description,
+        buttonAcceptText = R.string.button_confirm_text,
+        buttonDeniedText = R.string.button_cancel_text,
+        onConfirm = onContinueDownload,
+        onDenied = onDeniedDownload,
+        onDismiss = onDeniedDownload,
+      )
 
-    ConfirmationDialog(
-      showDialog = state.showExistInPausedDownloadList,
-      image = null,
-      title = null,
-      description = R.string.single_activity_is_paused_description,
-      buttonAcceptText = R.string.button_confirm_text,
-      buttonDeniedText = R.string.button_cancel_text,
-      onConfirm = onStopDownload,
-      onDenied = onDeniedDownload,
-      onDismiss = onDeniedDownload,
-    )
+    if (state.showExistInPausedDownloadList)
+      ConfirmationDialog(
+        image = null,
+        title = null,
+        description = R.string.single_activity_is_paused_description,
+        buttonAcceptText = R.string.button_confirm_text,
+        buttonDeniedText = R.string.button_cancel_text,
+        onConfirm = onStopDownload,
+        onDenied = onDeniedDownload,
+        onDismiss = onDeniedDownload,
+      )
   }
 }
