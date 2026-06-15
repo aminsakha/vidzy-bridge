@@ -1,6 +1,7 @@
 package ir.vidzy.app.feature.login.otp.ui
 
 import ir.kidzyland.core.ui.common.UiText
+import ir.vidzy.domain.model.User
 
 object OtpContract {
 
@@ -34,7 +35,7 @@ object OtpContract {
 
     data object NavigateToPhoneNumber : Effect
 
-    data object NavigateToSelectChild : Effect
+    data class NavigateToSelectChild(val authorizedChildren: List<User>) : Effect
 
     data object FinishLogin : Effect
 

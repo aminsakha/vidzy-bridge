@@ -63,6 +63,9 @@
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
+    <string name="login_select_child_title">با کدوم فرزندت میخوای وارد بشی؟</string>
+    <string name="login_select_child_subtitle">کلیک کن!</string>
+    <string name="child_choose">انتخاب فرزند</string>
     <string name="login_enter_mobile_title">شماره همراهت رو وارد کن</string>
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایلت رو وارد کن</string>

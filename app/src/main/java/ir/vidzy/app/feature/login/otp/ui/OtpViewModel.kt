@@ -158,7 +158,7 @@ constructor(
       1 -> autoLoginSingleAuthorizedChild(children.first())
       else -> {
         updateUiState { copy(isLoading = false) }
-        emitSideEffect(OtpContract.Effect.NavigateToSelectChild)
+        emitSideEffect(OtpContract.Effect.NavigateToSelectChild(children))
       }
     }
   }

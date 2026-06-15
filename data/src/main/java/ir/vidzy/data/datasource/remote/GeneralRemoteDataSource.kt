@@ -61,19 +61,6 @@ constructor(
       )
       .mapSuccessOrError()
 
-  /** get user ip */
-  suspend fun getUserPublicIpAddress(): Result<String> {
-
-    try {
-      val ip = generalApiService.getPublicIpAddress()
-      Logger.d("getUserPublicIpAddress", "user ip is  $ip")
-      return Result.Success(ip)
-    } catch (e: Exception) {
-      Logger.d("getUserPublicIpAddress", "Exception  is  ${e.message}")
-      return Result.Error(Error.NotFound)
-    }
-  }
-
   suspend fun isUsingIranianIp(): Result<Boolean> {
     try {
       val ip = generalApiService.getPublicIpAddress()

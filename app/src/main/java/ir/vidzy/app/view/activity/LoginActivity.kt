@@ -4,8 +4,7 @@ import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.animation.*
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -14,9 +13,12 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.login.loginNavigationTransitionSpec
 import ir.vidzy.app.feature.login.otp.receiver.OtpRetrieverDelegate
 import ir.vidzy.app.feature.login.otp.ui.*
 import ir.vidzy.app.feature.login.phonenumber.ui.*
+import ir.vidzy.app.feature.login.selectchild.ui.SelectChildScreenRoot
+import ir.vidzy.app.feature.login.selectchild.ui.SelectChildViewModel
 import ir.vidzy.app.view.widget.Toaster
 
 @AndroidEntryPoint
@@ -24,6 +26,7 @@ class LoginActivity : BaseActivity() {
 
   private val phoneNumberViewModel: PhoneNumberViewModel by viewModels()
   private val otpViewModel: OtpViewModel by viewModels()
+  private val selectChildViewModel: SelectChildViewModel by viewModels()
 
   private var destination: LoginDestination by mutableStateOf(LoginDestination.PhoneNumber)
   private val otpRetriever: OtpRetrieverDelegate by lazy {
@@ -49,24 +52,7 @@ class LoginActivity : BaseActivity() {
         ) {
           AnimatedContent(
             targetState = destination,
-            transitionSpec = {
-              slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(durationMillis = LOGIN_NAVIGATION_ANIMATION_DURATION),
-              ) +
-                fadeIn(
-                  animationSpec = tween(durationMillis = LOGIN_NAVIGATION_ANIMATION_DURATION)
-                ) togetherWith
-                slideOutOfContainer(
-                  towards = AnimatedContentTransitionScope.SlideDirection.End,
-                  animationSpec = tween(durationMillis = LOGIN_NAVIGATION_ANIMATION_DURATION),
-                ) +
-                  fadeOut(
-                    animationSpec = tween(durationMillis = LOGIN_NAVIGATION_ANIMATION_DURATION)
-                  ) using
-                SizeTransform(clip = false)
-            },
-            label = "LoginDestinationAnimation",
+            transitionSpec = loginNavigationTransitionSpec(),
           ) { currentDestination ->
             when (currentDestination) {
               LoginDestination.PhoneNumber ->
@@ -84,7 +70,9 @@ class LoginActivity : BaseActivity() {
                   phoneNumber = currentDestination.phoneNumber,
                   onNavigateBack = { destination = LoginDestination.PhoneNumber },
                   onNavigateToPhoneNumber = { destination = LoginDestination.PhoneNumber },
-                  onNavigateToSelectChild = { destination = LoginDestination.SelectChild },
+                  onNavigateToSelectChild = { authorizedChildren ->
+                    destination = LoginDestination.SelectChild(authorizedChildren)
+                  },
                   onFinishLogin = {
                     Toaster.message(this@LoginActivity, R.string.login_successful_page_description)
                     finishLoginActivity(RESULT_CANCELED)
@@ -93,17 +81,21 @@ class LoginActivity : BaseActivity() {
                 )
               }
 
-              LoginDestination.SelectChild -> EmptyLoginDestination()
+              is LoginDestination.SelectChild ->
+                SelectChildScreenRoot(
+                  viewModel = selectChildViewModel,
+                  authorizedChildren = currentDestination.authorizedChildren,
+                  onNavigateBack = { destination = LoginDestination.PhoneNumber },
+                  onFinishLogin = {
+                    Toaster.message(this@LoginActivity, R.string.login_successful_page_description)
+                    finishLoginActivity(RESULT_CANCELED)
+                  },
+                )
             }
           }
         }
       }
     }
-  }
-
-  @Composable
-  private fun EmptyLoginDestination() {
-    Box(modifier = Modifier.fillMaxSize().background(VidzyTheme.colors.surfaceBackground))
   }
 
   private fun setupBackHandler() {
@@ -114,7 +106,7 @@ class LoginActivity : BaseActivity() {
           when (destination) {
             LoginDestination.PhoneNumber -> showMainActivity()
             is LoginDestination.Otp -> destination = LoginDestination.PhoneNumber
-            LoginDestination.SelectChild -> destination = LoginDestination.PhoneNumber
+            is LoginDestination.SelectChild -> destination = LoginDestination.PhoneNumber
           }
         }
       },
@@ -124,9 +116,5 @@ class LoginActivity : BaseActivity() {
   override fun onDestroy() {
     otpRetriever.stop()
     super.onDestroy()
-  }
-
-  private companion object {
-    const val LOGIN_NAVIGATION_ANIMATION_DURATION = 300
   }
 }

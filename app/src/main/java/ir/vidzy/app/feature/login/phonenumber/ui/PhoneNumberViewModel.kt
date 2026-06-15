@@ -100,7 +100,6 @@ constructor(
 
     viewModelScope.launch {
       val result = requestParentOtpUseCase(parentPhoneNumber)
-
       updateUiState { copy(isLoading = false) }
 
       when (result) {

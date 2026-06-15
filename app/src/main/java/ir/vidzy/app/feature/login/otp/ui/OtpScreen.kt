@@ -29,6 +29,7 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.login.LoginLoadingOverlay
 import ir.vidzy.app.view.widget.Toaster
+import ir.vidzy.domain.model.User
 
 @Composable
 fun OtpScreenRoot(
@@ -36,7 +37,7 @@ fun OtpScreenRoot(
   phoneNumber: String,
   onNavigateBack: () -> Unit,
   onNavigateToPhoneNumber: () -> Unit,
-  onNavigateToSelectChild: () -> Unit,
+  onNavigateToSelectChild: (List<User>) -> Unit,
   onFinishLogin: () -> Unit,
   onStartListeningForOtp: () -> Unit,
 ) {
@@ -58,7 +59,8 @@ fun OtpScreenRoot(
 
       OtpContract.Effect.NavigateToPhoneNumber -> onNavigateToPhoneNumber()
 
-      OtpContract.Effect.NavigateToSelectChild -> onNavigateToSelectChild()
+      is OtpContract.Effect.NavigateToSelectChild ->
+        onNavigateToSelectChild(effect.authorizedChildren)
 
       OtpContract.Effect.FinishLogin -> onFinishLogin()
 
