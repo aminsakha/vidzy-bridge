@@ -72,6 +72,10 @@ constructor(
       return
     }
 
+    if (uiState.value.phoneNumber == phoneNumber && uiState.value.remainingSeconds > 0) {
+      return
+    }
+
     updateUiState { copy(phoneNumber = phoneNumber, otpCode = "", hasOtpError = false) }
     resetAndStartTimer()
   }

@@ -54,7 +54,7 @@
     <string name="login_phone_number_title">لطفا شماره همراهت رو وارد کن</string>
     <string name="login_phone_number_prefix">09</string>
     <string name="login_request_otp_button">دریافت کد</string>
-    <string name="login_confirm_button">برو بریم</string>
+    <string name="login_confirm_button">ورود</string>
     <string name="login_validate_code_description">لطفا کدی که برات پیامک شده رو وارد کن</string>
     <string name="login_validate_code_sent_to">شماره همراه %s</string>
     <string name="login_validate_send_code_again_timer">زمان باقی مانده: %s</string>

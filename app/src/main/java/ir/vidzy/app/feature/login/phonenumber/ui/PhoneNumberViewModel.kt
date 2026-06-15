@@ -13,6 +13,8 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -26,6 +28,9 @@ constructor(
   MviViewModel<PhoneNumberContract.State, PhoneNumberContract.Action, PhoneNumberContract.Effect>(
     initialUiState = PhoneNumberContract.State()
   ) {
+
+  private var lastRequestedPhoneNumber: String? = null
+  private var otpSessionValidUntil: TimeSource.Monotonic.ValueTimeMark? = null
 
   init {
     loadSavedPhoneNumber()
@@ -76,6 +81,11 @@ constructor(
       return
     }
 
+    if (hasActiveOtpSessionFor(currentState.phoneNumber)) {
+      emitSideEffect(PhoneNumberContract.Effect.NavigateToOtp(currentState.phoneNumber))
+      return
+    }
+
     requestOtpForParent(currentState.phoneNumber)
   }
 
@@ -105,6 +115,7 @@ constructor(
       when (result) {
         is Result.Success -> {
           sendEventUseCase(AppAnalyticsEvents.RequestOtp)
+          rememberSuccessfulOtpRequest(parentPhoneNumber)
           emitSideEffect(PhoneNumberContract.Effect.NavigateToOtp(parentPhoneNumber))
         }
 
@@ -115,8 +126,21 @@ constructor(
     }
   }
 
+  /**
+   * Prevents re-requesting OTP for the same phone while the previous 120s OTP session is still
+   * valid.
+   */
+  private fun hasActiveOtpSessionFor(phoneNumber: String): Boolean =
+    phoneNumber == lastRequestedPhoneNumber && (otpSessionValidUntil?.hasNotPassedNow() == true)
+
+  private fun rememberSuccessfulOtpRequest(phoneNumber: String) {
+    lastRequestedPhoneNumber = phoneNumber
+    otpSessionValidUntil = TimeSource.Monotonic.markNow() + OTP_SESSION_DURATION
+  }
+
   companion object {
     private const val PHONE_NUMBER_LENGTH = 11
     private const val PHONE_NUMBER_START = "09"
+    private val OTP_SESSION_DURATION = 120.seconds
   }
 }
