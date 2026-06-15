@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
+import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
@@ -30,24 +32,36 @@ fun ControllerButtons(
     horizontalArrangement = Arrangement.Center,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Icon(
-      painterResource(R.drawable.ic_next_video),
-      null,
-      tint = Color.White,
-      modifier = Modifier.size(28.dp).tvFocusableScale(1.4f).noRippleClick { onNextVideo() },
+    VidzyIconButton(
+      modifier = Modifier.size(32.dp).tvFocusableScale(1.4f).noRippleClick { onNextVideo() },
+      icon = {
+        Icon(
+          painter = painterResource(R.drawable.ic_next_video),
+          contentDescription = null,
+          tint = Color.White,
+        )
+      },
+      style = VidzyButtonStyle.Icon.NoBack,
+      onClick = {},
     )
 
     Spacer(Modifier.width(14.dp))
 
-    Icon(
-      painterResource(if (isPlay) R.drawable.ic_play_white else R.drawable.ic_pause),
-      null,
-      tint = Color.White,
+    VidzyIconButton(
       modifier =
-        Modifier.size(28.dp).tvFocusableScale(1.4f).noRippleClick {
+        Modifier.size(32.dp).tvFocusableScale(1.4f).noRippleClick {
           if (isPlay) onPauseVideo() else onResumeVideo()
           onPlayStateChanged(!isPlay)
         },
+      icon = {
+        Icon(
+          painter = painterResource(if (isPlay) R.drawable.ic_play_white else R.drawable.ic_pause),
+          contentDescription = null,
+          tint = Color.White,
+        )
+      },
+      style = VidzyButtonStyle.Icon.NoBack,
+      onClick = {},
     )
   }
 }

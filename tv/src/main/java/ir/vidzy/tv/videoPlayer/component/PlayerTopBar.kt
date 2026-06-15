@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
@@ -43,6 +44,7 @@ fun PlayerTopBar(videoTitle: String, modifier: Modifier = Modifier, onBackClick:
     VidzyIconButton(
       modifier = Modifier.tvFocusableScale(1.4f).noRippleClick { onBackClick() },
       onClick = { onBackClick() },
+      style = VidzyButtonStyle.Icon.NoBack,
       icon = {
         Icon(
           painter = painterResource(R.drawable.ic_back_transparent),

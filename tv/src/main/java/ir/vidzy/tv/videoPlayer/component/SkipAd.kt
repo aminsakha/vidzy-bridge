@@ -24,9 +24,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
 
 @Composable
 fun SkipAd(remainedSkippTime: Int, videoImage: String, onSkipAd: () -> Unit) {
@@ -55,7 +55,8 @@ fun SkipAd(remainedSkippTime: Int, videoImage: String, onSkipAd: () -> Unit) {
       text =
         if (userCanSkipAds) stringResource(R.string.activity_play_skip_ads)
         else stringResource(R.string.play_activity_seconds, remainedSkippTime),
-      style = AppTextStyles.textWhiteSmall,
+      style = VidzyTheme.typography.labelMedium,
+      color = VidzyTheme.colors.textOnPrimary,
       modifier = Modifier.padding(horizontal = 6.dp),
     )
   }

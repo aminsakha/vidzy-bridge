@@ -27,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
@@ -156,19 +157,20 @@ private fun VideoPlayerContent(
 
     if (!state.isAdVideo)
       VidzyIconButton(
+        modifier =
+          Modifier.align(Alignment.BottomStart)
+            .padding(bottom = 56.dp, start = 14.dp)
+            .tvFocusableScale(1.3f)
+            .noRippleClick { onControllerVisibilityChanged(!state.controllerVisible) },
         icon = {
           Icon(
             painter = painterResource(R.drawable.ic_full_screen),
             contentDescription = null,
+            modifier = Modifier.size(24.dp),
             tint = VidzyTheme.colors.onPrimary,
           )
         },
-        modifier =
-          Modifier.align(Alignment.BottomStart)
-            .padding(bottom = 60.dp, start = 14.dp)
-            .size(24.dp)
-            .tvFocusableScale(1.3f)
-            .noRippleClick { onControllerVisibilityChanged(!state.controllerVisible) },
+        style = VidzyButtonStyle.Icon.NoBack,
         onClick = {},
       )
 

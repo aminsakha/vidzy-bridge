@@ -31,8 +31,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.ExoPlayer
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.tv.coreUi.ext.formatVideoTime
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
 import ir.vidzy.tv.coreUi.theme.purple300
 import ir.vidzy.tv.coreUi.theme.purple900
 import kotlinx.coroutines.delay
@@ -57,7 +57,11 @@ fun PlayerSeekbar(exoPlayer: ExoPlayer, onControllerVisibilityChanged: (Boolean)
 
   Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-      Text(position.formatVideoTime(), style = AppTextStyles.textWhite)
+      Text(
+        text = position.formatVideoTime(),
+        style = VidzyTheme.typography.labelMedium,
+        color = VidzyTheme.colors.textOnPrimary,
+      )
 
       Spacer(Modifier.width(14.dp))
 
@@ -98,7 +102,11 @@ fun PlayerSeekbar(exoPlayer: ExoPlayer, onControllerVisibilityChanged: (Boolean)
 
       Spacer(Modifier.width(14.dp))
 
-      Text(duration.formatVideoTime(), style = AppTextStyles.textWhite)
+      Text(
+        text = duration.formatVideoTime(),
+        style = VidzyTheme.typography.labelMedium,
+        color = VidzyTheme.colors.textOnPrimary,
+      )
     }
   }
 }
