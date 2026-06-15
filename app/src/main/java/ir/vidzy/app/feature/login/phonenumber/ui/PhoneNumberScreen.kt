@@ -20,13 +20,13 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.components.input.*
+import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.login.LoginLoadingOverlay
 import ir.vidzy.app.view.widget.Toaster
 
 @Composable
@@ -141,7 +141,7 @@ private fun PhoneNumberScreen(
     }
 
     if (state.isLoading) {
-      LoginLoadingOverlay()
+      VidzyLoadingOverlay()
     }
   }
 }

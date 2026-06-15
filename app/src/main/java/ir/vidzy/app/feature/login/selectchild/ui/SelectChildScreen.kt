@@ -23,12 +23,13 @@ import ir.kidzyland.core.ui.components.appbar.VidzyAppBar
 import ir.kidzyland.core.ui.components.avatar.VidzyAvatar
 import ir.kidzyland.core.ui.components.avatar.VidzyAvatarSize
 import ir.kidzyland.core.ui.components.button.*
+import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.components.surface.VidzySurface
+import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.login.LoginLoadingOverlay
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.domain.model.User
 
@@ -75,7 +76,7 @@ private fun SelectChildScreen(
     Column(
       modifier =
         Modifier.fillMaxSize()
-          .then(if (state.isLoading) Modifier.blur(8.dp) else Modifier)
+          .conditional(state.isLoading) { blur(8.dp) }
           .background(VidzyTheme.colors.surfaceBackground)
           .verticalScroll(rememberScrollState()),
       horizontalAlignment = Alignment.CenterHorizontally,
@@ -148,7 +149,7 @@ private fun SelectChildScreen(
     }
 
     if (state.isLoading) {
-      LoginLoadingOverlay()
+      VidzyLoadingOverlay()
     }
   }
 }

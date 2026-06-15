@@ -3,12 +3,11 @@ package ir.vidzy.app.feature.login.selectchild.ui
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
-import ir.vidzy.app.R
 import ir.vidzy.app.feature.login.selectchild.ui.SelectChildContract.AuthorizedChildUiModel
+import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
@@ -114,7 +113,7 @@ constructor(
 
   private fun showError(error: Error) {
     updateUiState { copy(isLoading = false, selectedChildSsoId = null) }
-    emitSideEffect(SelectChildContract.Effect.ShowMessage(error.toLoginUiText()))
+    emitSideEffect(SelectChildContract.Effect.ShowMessage(error.toUiText()))
   }
 
   private fun finishLoginSuccessfully() {
@@ -134,19 +133,5 @@ constructor(
         errorMessage = errorMessage,
       )
     )
-  }
-
-  private fun Error.toLoginUiText(): UiText {
-    return when (this) {
-      is Error.ServerError ->
-        message?.takeIf { it.isNotBlank() }?.let { UiText.DynamicString(it) }
-          ?: UiText.StringResource(R.string.error_server_unknown)
-
-      Error.Internet -> UiText.StringResource(R.string.error_no_network)
-      Error.TokenExpired -> UiText.StringResource(R.string.error_token_expired)
-      Error.NotLoggedIn -> UiText.StringResource(R.string.error_not_login)
-      Error.AccessDenied -> UiText.StringResource(R.string.error_access_denied)
-      else -> UiText.StringResource(R.string.error_server_unknown)
-    }
   }
 }

@@ -13,7 +13,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
-import ir.vidzy.app.feature.login.loginNavigationTransitionSpec
+import ir.vidzy.app.feature.login.common.loginNavigationTransitionSpec
 import ir.vidzy.app.feature.login.otp.receiver.OtpRetrieverDelegate
 import ir.vidzy.app.feature.login.otp.ui.*
 import ir.vidzy.app.feature.login.phonenumber.ui.*

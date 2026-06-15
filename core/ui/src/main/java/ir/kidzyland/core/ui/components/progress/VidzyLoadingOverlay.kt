@@ -1,7 +1,9 @@
-package ir.vidzy.app.feature.login
+package ir.kidzyland.core.ui.components.progress
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.runtime.Composable
@@ -12,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
-fun LoginLoadingOverlay(modifier: Modifier = Modifier) {
+fun VidzyLoadingOverlay(modifier: Modifier = Modifier) {
   Box(
     modifier =
       modifier

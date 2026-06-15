@@ -8,7 +8,7 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
 import ir.vidzy.app.R
-import ir.vidzy.domain.base.Error
+import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
@@ -109,23 +109,9 @@ constructor(
         }
 
         is Result.Error -> {
-          emitSideEffect(PhoneNumberContract.Effect.ShowMessage(result.error.toLoginUiText()))
+          emitSideEffect(PhoneNumberContract.Effect.ShowMessage(result.error.toUiText()))
         }
       }
-    }
-  }
-
-  internal fun Error.toLoginUiText(): UiText {
-    return when (this) {
-      is Error.ServerError ->
-        message?.takeIf { it.isNotBlank() }?.let { UiText.DynamicString(it) }
-          ?: UiText.StringResource(R.string.error_server_unknown)
-
-      Error.Internet -> UiText.StringResource(R.string.error_no_network)
-      Error.TokenExpired -> UiText.StringResource(R.string.error_token_expired)
-      Error.NotLoggedIn -> UiText.StringResource(R.string.error_not_login)
-      Error.AccessDenied -> UiText.StringResource(R.string.error_access_denied)
-      else -> UiText.StringResource(R.string.error_server_unknown)
     }
   }
 
