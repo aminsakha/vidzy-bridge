@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
@@ -37,7 +38,6 @@ import ir.vidzy.app.view.fragment.PaymentSuccessFragment
 import ir.vidzy.app.view.widget.RtlGridLayoutManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
-import ir.vidzy.data.util.Logger
 
 @AndroidEntryPoint
 class SubscriptionActivity : BaseActivity() {

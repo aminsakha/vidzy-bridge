@@ -5,10 +5,10 @@ import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.data.util.Logger
 import ir.vidzy.domain.base.Result.Error
 import ir.vidzy.domain.base.Result.Success
 import ir.vidzy.domain.model.environment.EnvironmentType

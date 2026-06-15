@@ -13,13 +13,13 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.airbnb.lottie.LottieAnimationView
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.*
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.data.util.Logger
 import ir.vidzy.domain.model.BannerType
 
 class PromotionDialog : BaseDialog() {

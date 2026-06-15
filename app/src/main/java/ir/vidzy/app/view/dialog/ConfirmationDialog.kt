@@ -7,10 +7,10 @@ import android.view.ViewGroup
 import androidx.annotation.StringRes
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
-import ir.vidzy.data.util.Logger
 
 class ConfirmationDialog : BaseDialog() {
 

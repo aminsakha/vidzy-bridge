@@ -125,6 +125,7 @@ dependencies {
   implementation(project(":data"))
   implementation(project(":downloader"))
   implementation(project(":core:ui"))
+  implementation(project(":logger"))
 
   implementation(libs.kotlin.stdlib)
   implementation(libs.core.ktx)

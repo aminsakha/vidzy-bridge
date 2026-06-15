@@ -8,8 +8,8 @@ import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.util.extension.createImageUrl
-import ir.vidzy.data.util.Logger
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject

@@ -41,6 +41,7 @@ import androidx.media3.ui.TrackSelectionDialogBuilder
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
+import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -62,7 +63,6 @@ import ir.vidzy.app.view.widget.ImageButton
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.data.util.Logger
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 

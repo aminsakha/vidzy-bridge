@@ -15,8 +15,8 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.view.widget.blurdialogfragment.BlurDialogEngine
-import ir.vidzy.data.util.Logger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

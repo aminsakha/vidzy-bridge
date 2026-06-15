@@ -6,8 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.recyclerview.widget.RecyclerView
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
-import ir.vidzy.data.util.Logger
 
 class DPadVerticalRecyclerView
 @JvmOverloads

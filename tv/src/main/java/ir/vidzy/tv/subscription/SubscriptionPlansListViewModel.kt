@@ -6,9 +6,9 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.util.Logger
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.model.Subscription

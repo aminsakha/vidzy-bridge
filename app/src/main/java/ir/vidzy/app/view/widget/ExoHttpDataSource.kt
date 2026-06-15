@@ -16,7 +16,7 @@ import androidx.media3.datasource.HttpUtil
 import androidx.media3.datasource.TransferListener
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
-import ir.vidzy.data.util.Logger
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.util.TokenRefresher
 import java.io.IOException
 import java.io.InputStream

@@ -6,7 +6,7 @@ import android.media.MediaPlayer;
 import org.jetbrains.annotations.NotNull;
 
 
-import ir.vidzy.data.util.Logger;
+import ir.kidzy.logger.Logger;
 import ir.vidzy.app.R;
 
 /**

@@ -12,11 +12,11 @@ import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.view.fragment.BaseFragment
 import ir.vidzy.app.view.widget.Toaster
-import ir.vidzy.data.util.Logger
 
 /** App Flavors */
 val isBazaarVersion: Boolean

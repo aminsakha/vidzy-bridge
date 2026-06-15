@@ -2,8 +2,8 @@ package ir.vidzy.tv.coreUi.util
 
 import android.content.Context
 import android.media.MediaPlayer
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.util.Logger
 
 class MusicManager {
   private var clickMediaPlayer: MediaPlayer? = null

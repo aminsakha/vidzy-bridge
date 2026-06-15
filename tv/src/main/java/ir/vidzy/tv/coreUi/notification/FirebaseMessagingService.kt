@@ -7,7 +7,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.data.util.Logger
+import ir.kidzy.logger.Logger
 import ir.vidzy.tv.coreUi.ext.createImageUrl
 import java.net.HttpURLConnection
 import java.net.URL

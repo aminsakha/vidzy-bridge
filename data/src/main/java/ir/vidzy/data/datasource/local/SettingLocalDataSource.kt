@@ -1,7 +1,7 @@
 package ir.vidzy.data.datasource.local
 
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.preferences.VidzyPreferences
-import ir.vidzy.data.util.Logger
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton

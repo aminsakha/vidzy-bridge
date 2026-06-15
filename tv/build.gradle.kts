@@ -95,6 +95,7 @@ dependencies {
   implementation(project(":data"))
   implementation(project(":core:ui"))
   implementation(project(":downloader"))
+  implementation(project(":logger"))
 
   implementation(libs.core.ktx)
   implementation(libs.app.compat)

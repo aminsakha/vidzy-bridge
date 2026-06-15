@@ -9,11 +9,11 @@ import ir.cafebazaar.poolakey.config.PaymentConfiguration
 import ir.cafebazaar.poolakey.config.SecurityCheck
 import ir.cafebazaar.poolakey.entity.PurchaseInfo
 import ir.cafebazaar.poolakey.request.PurchaseRequest
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.data.util.Logger
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest

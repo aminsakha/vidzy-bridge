@@ -5,13 +5,13 @@ import android.content.Context
 import android.util.Log
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
+import ir.kidzy.logger.Logger
 import ir.myket.billingclient.IabHelper
 import ir.myket.billingclient.util.Purchase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.IBuySubscription
 import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.data.logger.Logger
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionRequest

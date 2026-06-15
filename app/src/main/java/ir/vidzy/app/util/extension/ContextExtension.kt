@@ -15,11 +15,11 @@ import androidx.annotation.StringRes
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.model.ReviewErrorCode
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.CalendarTool
 import ir.vidzy.app.view.widget.Toaster
-import ir.vidzy.data.util.Logger
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat

@@ -5,9 +5,9 @@ import android.app.Application
 import android.os.Bundle
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.*
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.data.util.Logger
 import java.io.File
 import javax.inject.Inject
 

@@ -1,5 +1,6 @@
 package ir.vidzy.data.datasource.remote
 
+import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.RemoteConfigApiService
 import ir.vidzy.data.datasource.BaseDataSource
@@ -7,7 +8,6 @@ import ir.vidzy.data.extension.*
 import ir.vidzy.data.model.body.CrashReportBody
 import ir.vidzy.data.model.response.BannerItemDto
 import ir.vidzy.data.model.response.RemoteConfigDto
-import ir.vidzy.data.util.Logger
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import javax.inject.Inject

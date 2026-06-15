@@ -2,8 +2,8 @@ package ir.vidzy.app.viewmodel
 
 import android.os.Build
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
-import ir.vidzy.data.util.Logger
 import ir.vidzy.domain.usecase.general.ReportCrashUseCase
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
