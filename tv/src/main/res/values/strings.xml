@@ -20,6 +20,10 @@
     <string name="dialog_download_try_again">تلاش مجدد</string>
     <string name="dialog_download_downloads"> دانلودها</string>
     <string name="dialog_logout_message">میخوای از ویدزی خارج بشی ؟</string>
+    <string name="dialog_update_app_default_title">بروزرسانی</string>
+    <string name="dialog_update_app_default_description">نسخه جدید ویدزی تی وی با ویژگی های زیر آماده ست</string>
+    <string name="dialog_update_app_default_accept_button">آپدیت میکنم</string>
+    <string name="dialog_update_app_default_denied_button">فعلا نه</string>
 
     <!--must login -->
     <string name="dialog_must_login_button_text">ورود / ثبت نام</string>
