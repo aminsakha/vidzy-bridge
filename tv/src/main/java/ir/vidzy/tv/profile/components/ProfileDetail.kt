@@ -40,9 +40,9 @@ import ir.kidzyland.core.ui.components.dialog.DialogSizeMode
 import ir.kidzyland.core.ui.components.dialog.VidzyDialog
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.createImageUrl
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
+import ir.vidzy.tv.common.ext.createImageUrl
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.ext.tvFocusableScale
 import ir.vidzy.tv.profile.components.model.ChildrenItemModel
 import ir.vidzy.tv.profile.components.model.ProfileDetailModel
 

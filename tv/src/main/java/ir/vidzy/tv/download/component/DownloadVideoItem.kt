@@ -23,9 +23,9 @@ import ir.kidzyland.core.ui.components.progress.VidzyLinearProgress
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.tv.coreUi.ext.createImageUrl
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
+import ir.vidzy.tv.common.ext.createImageUrl
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.model.DownloadStateUiModel
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 
 @Composable

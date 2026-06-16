@@ -2,12 +2,12 @@ package ir.vidzy.tv.appInfo.privacyPolicy
 
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
-import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
-import ir.vidzy.tv.coreUi.ext.onData
-import ir.vidzy.tv.coreUi.ext.onError
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
-import ir.vidzy.tv.coreUi.viewModel.UiState
-import ir.vidzy.tv.coreUi.viewModel.loadResult
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.ext.onData
+import ir.vidzy.tv.common.ext.onError
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import ir.vidzy.tv.common.viewModel.UiState
+import ir.vidzy.tv.common.viewModel.loadResult
 import javax.inject.Inject
 
 @HiltViewModel

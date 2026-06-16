@@ -14,9 +14,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.model.SubscriptionModel
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.ext.tvFocusableScale
+import ir.vidzy.tv.common.model.SubscriptionModel
 
 @Composable
 fun SubscriptionListItem(data: SubscriptionModel, onItemClick: (plan: SubscriptionModel) -> Unit) {

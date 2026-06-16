@@ -19,13 +19,13 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyViewModel.Event
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyViewModel.State
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.loading.Loading
-import ir.vidzy.tv.coreUi.ext.htmlToString
-import ir.vidzy.tv.coreUi.ext.onDataComposable
-import ir.vidzy.tv.coreUi.ext.onLoadingComposable
-import ir.vidzy.tv.coreUi.util.LocalToast
-import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.loading.Loading
+import ir.vidzy.tv.common.ext.htmlToString
+import ir.vidzy.tv.common.ext.onDataComposable
+import ir.vidzy.tv.common.ext.onLoadingComposable
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.SingleEventEffect
 
 @Composable
 fun PrivacyPolicyScreen() {

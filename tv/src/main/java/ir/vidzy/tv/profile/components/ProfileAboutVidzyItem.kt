@@ -14,9 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.model.AboutVidzyItemModel
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.ext.tvFocusableScale
+import ir.vidzy.tv.common.model.AboutVidzyItemModel
 
 @Composable
 fun ProfileAboutVidzyItem(data: AboutVidzyItemModel, onItemClick: (Int) -> Unit) {

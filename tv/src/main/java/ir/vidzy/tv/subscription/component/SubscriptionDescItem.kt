@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.tv.coreUi.model.SubscriptionDetailItemModel
+import ir.vidzy.tv.common.model.SubscriptionDetailItemModel
 
 @Composable
 fun SubscriptionDescItem(data: SubscriptionDetailItemModel) {

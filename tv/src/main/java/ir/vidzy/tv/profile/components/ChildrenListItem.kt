@@ -22,9 +22,9 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.createImageUrl
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
+import ir.vidzy.tv.common.ext.createImageUrl
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.ext.tvFocusableScale
 import ir.vidzy.tv.profile.components.model.ChildrenItemModel
 
 @Composable

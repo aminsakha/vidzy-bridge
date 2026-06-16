@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.domain.model.HomeProductType
-import ir.vidzy.tv.coreUi.ext.fadingEdge
-import ir.vidzy.tv.coreUi.model.HomeGroupModel
+import ir.vidzy.tv.common.ext.fadingEdge
+import ir.vidzy.tv.common.model.HomeGroupModel
 
 @Composable
 fun HomeFilmList(

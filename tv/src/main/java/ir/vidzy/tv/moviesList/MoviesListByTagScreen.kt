@@ -7,14 +7,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.tv.coreUi.component.LoadMoreItemError
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.VideoItemList
-import ir.vidzy.tv.coreUi.component.loading.VideoItemLoadingShimmer
-import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
-import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.common.component.LoadMoreItemError
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.VideoItemList
+import ir.vidzy.tv.common.component.loading.VideoItemLoadingShimmer
+import ir.vidzy.tv.common.ext.HandlePagingScreenError
+import ir.vidzy.tv.common.ext.PagingTvLazyVerticalGrid
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
 
 @Composable
 fun MoviesListByTagScreen(tags: List<String>) {

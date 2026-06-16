@@ -29,10 +29,10 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.domain.model.ProductType
-import ir.vidzy.tv.coreUi.component.VideoItemList
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.model.HomeGroupModel
-import ir.vidzy.tv.coreUi.navigation.Screen
+import ir.vidzy.tv.common.component.VideoItemList
+import ir.vidzy.tv.common.ext.tvFocusableScale
+import ir.vidzy.tv.common.model.HomeGroupModel
+import ir.vidzy.tv.common.navigation.Screen
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable

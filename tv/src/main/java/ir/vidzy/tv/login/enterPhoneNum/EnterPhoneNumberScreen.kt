@@ -28,13 +28,13 @@ import ir.kidzyland.core.ui.components.input.VidzyInputState
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.util.LocalNavigation
-import ir.vidzy.tv.coreUi.util.LocalToast
-import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.ext.tvFocusableScale
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.SingleEventEffect
 import ir.vidzy.tv.login.enterPhoneNum.EnterPhoneNumberViewModel.Event
 
 @Composable

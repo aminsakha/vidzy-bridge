@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.model.SubscriptionModel
+import ir.vidzy.tv.common.model.SubscriptionModel
 import kotlinx.collections.immutable.ImmutableList
 
 @Composable

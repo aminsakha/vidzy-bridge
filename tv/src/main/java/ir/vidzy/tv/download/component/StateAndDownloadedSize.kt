@@ -8,7 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
+import ir.vidzy.tv.common.model.DownloadStateUiModel
 
 @Composable
 fun StateAndDownloadedSize(state: DownloadStateUiModel, size: Long, totalsSize: Long) {

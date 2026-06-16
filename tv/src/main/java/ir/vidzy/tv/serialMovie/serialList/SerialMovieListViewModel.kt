@@ -6,10 +6,10 @@ import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.usecase.serial.GetAllSerialsPagingUseCase
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
-import ir.vidzy.tv.coreUi.model.VideoModel
-import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import ir.vidzy.tv.common.component.model.VideoItemModel
+import ir.vidzy.tv.common.model.VideoModel
+import ir.vidzy.tv.common.model.toPresentation
+import ir.vidzy.tv.common.viewModel.BaseViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest

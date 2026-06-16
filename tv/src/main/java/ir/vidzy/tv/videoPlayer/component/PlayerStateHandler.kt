@@ -9,7 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import ir.vidzy.tv.coreUi.component.loading.Loading
+import ir.vidzy.tv.common.component.loading.Loading
 
 @Composable
 fun PlayerStateHandler(exoPlayer: ExoPlayer?, onReady: () -> Unit, onEnded: () -> Unit) {

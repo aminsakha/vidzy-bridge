@@ -20,7 +20,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import ir.vidzy.data.runtime.RuntimeConfig
-import ir.vidzy.tv.coreUi.ext.authHeaders
+import ir.vidzy.tv.common.ext.authHeaders
 import ir.vidzy.tv.videoPlayer.VideoPlayerViewModel
 import ir.vidzy.tv.videoPlayer.VideoPlayerViewModel.PlayerType
 

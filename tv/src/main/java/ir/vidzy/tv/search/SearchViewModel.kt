@@ -10,10 +10,10 @@ import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
-import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
-import ir.vidzy.tv.coreUi.model.VideoModel
-import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.model.VideoModel
+import ir.vidzy.tv.common.model.toPresentation
+import ir.vidzy.tv.common.viewModel.BaseViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest

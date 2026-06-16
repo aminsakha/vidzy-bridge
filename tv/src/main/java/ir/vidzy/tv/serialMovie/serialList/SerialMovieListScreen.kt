@@ -8,11 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
-import ir.vidzy.tv.coreUi.component.HeaderBanner
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.common.component.HeaderBanner
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.model.VideoItemModel
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
 import ir.vidzy.tv.serialMovie.serialList.component.SerialFilmList
 
 @Composable

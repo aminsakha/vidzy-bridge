@@ -27,14 +27,14 @@ import ir.kidzyland.core.ui.components.input.VidzyInputState
 import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
-import ir.vidzy.tv.coreUi.ext.noRippleClick
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.util.LocalNavigation
-import ir.vidzy.tv.coreUi.util.LocalToast
-import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.ext.noRippleClick
+import ir.vidzy.tv.common.ext.tvFocusableScale
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.SingleEventEffect
 import ir.vidzy.tv.login.enterOtp.EnterOtpViewModel.Event
 
 @Composable

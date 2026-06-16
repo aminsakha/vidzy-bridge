@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.dialog.VidzyDialog
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.model.AboutVidzyItemModel
+import ir.vidzy.tv.common.model.AboutVidzyItemModel
 
 @Composable
 fun ProfileAboutVidzyList(onItemClick: (Int) -> Unit, onLogoutClick: () -> Unit) {

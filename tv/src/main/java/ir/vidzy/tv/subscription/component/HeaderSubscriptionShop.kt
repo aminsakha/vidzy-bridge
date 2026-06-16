@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.util.subscriptionDetailItem
+import ir.vidzy.tv.common.util.subscriptionDetailItem
 
 @Composable
 fun HeaderSubscriptionShop() {

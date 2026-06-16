@@ -1,0 +1,3 @@
+package ir.vidzy.tv.common.model
+
+data class SubscriptionDetailItemModel(val title: Int, val icon: Int)

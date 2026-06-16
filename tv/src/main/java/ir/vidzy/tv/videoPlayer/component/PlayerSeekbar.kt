@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.ExoPlayer
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.tv.coreUi.ext.formatVideoTime
+import ir.vidzy.tv.common.ext.formatVideoTime
 import kotlinx.coroutines.delay
 
 @Composable

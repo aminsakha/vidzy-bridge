@@ -20,7 +20,7 @@ import ir.kidzyland.core.ui.components.input.VidzyInput
 import ir.kidzyland.core.ui.components.input.VidzyInputSize
 import ir.kidzyland.core.ui.components.input.VidzyInputState
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.tvFocusableScale
+import ir.vidzy.tv.common.ext.tvFocusableScale
 
 @Composable
 fun AddVoucher(value: String, onValueChange: (String) -> Unit, onAddVoucherClick: () -> Unit) {

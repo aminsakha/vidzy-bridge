@@ -11,14 +11,14 @@ import androidx.compose.runtime.remember
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
-import ir.vidzy.tv.coreUi.component.SideNavigationDrawer
-import ir.vidzy.tv.coreUi.component.toast.ToastDispatcher
-import ir.vidzy.tv.coreUi.component.toast.ToastProvider
-import ir.vidzy.tv.coreUi.component.toast.ToastState
-import ir.vidzy.tv.coreUi.navigation.MainNavHost
-import ir.vidzy.tv.coreUi.util.LocalNavigation
-import ir.vidzy.tv.coreUi.util.LocalToast
-import ir.vidzy.tv.coreUi.util.deeplink.HandleDeepLink
+import ir.vidzy.tv.common.component.SideNavigationDrawer
+import ir.vidzy.tv.common.component.toast.ToastDispatcher
+import ir.vidzy.tv.common.component.toast.ToastProvider
+import ir.vidzy.tv.common.component.toast.ToastState
+import ir.vidzy.tv.common.navigation.MainNavHost
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.deeplink.HandleDeepLink
 import javax.inject.Inject
 
 @AndroidEntryPoint

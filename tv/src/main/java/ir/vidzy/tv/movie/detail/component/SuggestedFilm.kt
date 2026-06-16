@@ -19,11 +19,11 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.component.VideoDetailItemList
-import ir.vidzy.tv.coreUi.component.loading.VideoItemLoadingShimmer
-import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.ext.PagingTvLazyRow
-import ir.vidzy.tv.coreUi.model.VideoModel
+import ir.vidzy.tv.common.component.VideoDetailItemList
+import ir.vidzy.tv.common.component.loading.VideoItemLoadingShimmer
+import ir.vidzy.tv.common.component.model.toVideoItemModel
+import ir.vidzy.tv.common.ext.PagingTvLazyRow
+import ir.vidzy.tv.common.model.VideoModel
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @OptIn(ExperimentalTvMaterial3Api::class)

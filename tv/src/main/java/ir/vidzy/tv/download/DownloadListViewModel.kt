@@ -8,8 +8,8 @@ import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
 import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.RemoveDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
-import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 import ir.vidzy.tv.download.component.model.toDownloadVideoItemModel
 import javax.inject.Inject

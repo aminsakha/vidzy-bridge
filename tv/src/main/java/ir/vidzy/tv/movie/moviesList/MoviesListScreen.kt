@@ -8,12 +8,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ir.vidzy.tv.coreUi.component.HeaderBannersSlider
-import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.util.LocalNavigation
-import ir.vidzy.tv.coreUi.util.LocalToast
-import ir.vidzy.tv.coreUi.util.SingleEventEffect
+import ir.vidzy.tv.common.component.HeaderBannersSlider
+import ir.vidzy.tv.common.component.MainBackground
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.SingleEventEffect
 import ir.vidzy.tv.movie.moviesList.MoviesListViewModel.Event
 import ir.vidzy.tv.movie.moviesList.component.MoviesFilmList
 

@@ -13,8 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.component.VideoDetailItemList
-import ir.vidzy.tv.coreUi.component.model.VideoItemModel
+import ir.vidzy.tv.common.component.VideoDetailItemList
+import ir.vidzy.tv.common.component.model.VideoItemModel
 
 @Composable
 fun OtherSeasonList(seasons: List<VideoItemModel>, onItemClick: (Long) -> Unit) {

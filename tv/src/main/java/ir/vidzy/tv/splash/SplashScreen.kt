@@ -19,10 +19,10 @@ import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.LottieView
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.util.LocalNavigation
-import ir.vidzy.tv.coreUi.util.MusicManager
+import ir.vidzy.tv.common.ext.LottieView
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.MusicManager
 import kotlinx.coroutines.delay
 
 @Composable
