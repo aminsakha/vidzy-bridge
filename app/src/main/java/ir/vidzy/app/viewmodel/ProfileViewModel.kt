@@ -131,7 +131,7 @@ constructor(
   // favourites
   fun getFavourites() {
     favouritesJob?.cancel()
-    favouritesJob =viewModelScope.launch {
+    favouritesJob = viewModelScope.launch {
       when (val result = getFavoritesUseCase(1, 3)) {
         is Result.Success -> {
           val list = result.data
@@ -152,7 +152,9 @@ constructor(
 
   private fun clearFavourites() {
     favouritesVideos.value = arrayListOf()
-  }fun removeFromFavourites(video: Video) {
+  }
+
+  fun removeFromFavourites(video: Video) {
     viewModelScope.launch {
       startLoading()
       when (
@@ -213,16 +215,16 @@ constructor(
 
   fun switchAuthorizedChild(ssoId: Long) {
     setPageState(ProfileState.LOADING)
-    favouritesJob?.cancel()viewModelScope.launch {
-      when (
-        val result =
-          switchAuthorizedChildUseCase(ssoId, deviceId)
-      ) {
-        is Result.Success -> {clearFavourites()
-          getChildProfile()getFavourites()
+    favouritesJob?.cancel()
+    viewModelScope.launch {
+      when (val result = switchAuthorizedChildUseCase(ssoId, deviceId)) {
+        is Result.Success -> {
+          clearFavourites()
+          getChildProfile()
+          getFavourites()
           sendSwitchProfileEvent(isSuccess = true)
           userSwitched.value = true
-        setPageState(ProfileState.NOT_LOADING)
+          setPageState(ProfileState.NOT_LOADING)
         }
 
         is Result.Error -> {
