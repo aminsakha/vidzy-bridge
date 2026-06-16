@@ -12,7 +12,7 @@ import ir.vidzy.tv.coreUi.component.HeaderBanner
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 import ir.vidzy.tv.serialMovie.serialList.component.SerialFilmList
 
 @Composable

@@ -24,7 +24,7 @@ import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.ext.htmlToString
 import ir.vidzy.tv.coreUi.ext.onDataComposable
 import ir.vidzy.tv.coreUi.ext.onLoadingComposable
-import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.util.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 
 @Composable

@@ -21,7 +21,7 @@ import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.LottieView
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 import ir.vidzy.tv.coreUi.util.MusicManager
 import kotlinx.coroutines.delay
 

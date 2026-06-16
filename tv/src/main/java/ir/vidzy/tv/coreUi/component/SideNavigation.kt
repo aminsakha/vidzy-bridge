@@ -42,12 +42,7 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.model.NavItem
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.Primary800
-import ir.vidzy.tv.coreUi.theme.primaryColorPurple400
-import ir.vidzy.tv.coreUi.theme.primaryColorPurple500
-import ir.vidzy.tv.coreUi.theme.transparent
-import ir.vidzy.tv.coreUi.theme.white
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 import kotlinx.coroutines.launch
 
 private fun getRouteScreenByIndex(index: Int): String =
@@ -117,9 +112,12 @@ fun SideNavigationDrawer(content: @Composable () -> Unit) {
         Box(
           modifier =
             Modifier.fillMaxHeight()
-              .background(primaryColorPurple500)
+              .background(VidzyTheme.colors.brandPrimary)
               .background(
-                brush = Brush.horizontalGradient(colors = listOf(transparent, Primary800))
+                brush =
+                  Brush.horizontalGradient(
+                    colors = listOf(Color.Transparent, VidzyTheme.colors.surfaceCardDesktop)
+                  )
               )
               .onPreviewKeyEvent() { event ->
                 if (event.type == KeyEventType.KeyDown) {
@@ -173,15 +171,15 @@ fun SideNavigationDrawer(content: @Composable () -> Unit) {
                   Icon(
                     painter = painterResource(item.icon),
                     contentDescription = stringResource(item.label),
-                    tint = white,
+                    tint = VidzyTheme.colors.onPrimary,
                     modifier = Modifier.size(20.dp).padding(start = 4.dp),
                   )
                 },
                 colors =
                   NavigationDrawerItemDefaults.colors(
                     containerColor = Color.Transparent,
-                    focusedContainerColor = primaryColorPurple400,
-                    focusedSelectedContainerColor = primaryColorPurple400,
+                    focusedContainerColor = VidzyTheme.colors.surfaceBackground,
+                    focusedSelectedContainerColor = VidzyTheme.colors.surfaceBackground,
                   ),
               ) {
                 Text(

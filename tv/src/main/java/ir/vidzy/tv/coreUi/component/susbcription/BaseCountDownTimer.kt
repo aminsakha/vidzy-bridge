@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
-import ir.vidzy.tv.coreUi.theme.primaryColorPurple200
-import ir.vidzy.tv.coreUi.theme.white
 import kotlinx.coroutines.delay
 
 @Composable
@@ -71,7 +69,7 @@ fun CountDownTimerItem(time: Long, itemName: String) {
           .height(70.dp)
           .padding(3.5.dp)
           .clip(RoundedCornerShape(8.dp))
-          .background(primaryColorPurple200),
+          .background(VidzyTheme.colors.surfaceCardContainer),
       contentAlignment = Alignment.Center,
     ) {
       Text(
@@ -96,5 +94,7 @@ fun CountDownTimerItem(time: Long, itemName: String) {
 @Preview
 fun Prev() {
 
-  Column(modifier = Modifier.fillMaxSize().background(white)) { BaseCountDownTimer(39643569) }
+  Column(modifier = Modifier.fillMaxSize().background(VidzyTheme.colors.onPrimary)) {
+    BaseCountDownTimer(39643569)
+  }
 }

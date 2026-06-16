@@ -29,8 +29,8 @@ import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.ext.onDataComposable
 import ir.vidzy.tv.coreUi.model.SubscriptionModel
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 import ir.vidzy.tv.subscription.component.HeaderSubscriptionShop
 import ir.vidzy.tv.subscription.planList.component.AddVoucher

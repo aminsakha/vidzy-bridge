@@ -16,8 +16,8 @@ import ir.vidzy.tv.coreUi.component.toast.ToastDispatcher
 import ir.vidzy.tv.coreUi.component.toast.ToastProvider
 import ir.vidzy.tv.coreUi.component.toast.ToastState
 import ir.vidzy.tv.coreUi.navigation.MainNavHost
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalToast
 import ir.vidzy.tv.coreUi.util.deeplink.HandleDeepLink
 import javax.inject.Inject
 

@@ -15,19 +15,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import ir.kidzyland.core.ui.components.progress.VidzyLinearProgress
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.tv.coreUi.ext.createImageUrl
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
-import ir.vidzy.tv.coreUi.theme.primaryColorPurple50
-import ir.vidzy.tv.coreUi.theme.white
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 
 @Composable
@@ -47,8 +45,8 @@ fun DownloadVideoItem(
         .padding(vertical = 6.dp)
         .padding(horizontal = 4.dp)
         .clip(RoundedCornerShape(6.dp))
-        .background(white)
-        .border(1.dp, color = primaryColorPurple50)
+        .background(VidzyTheme.colors.onPrimary)
+        .border(1.dp, color = VidzyTheme.colors.borderVariant)
         .padding(6.dp),
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
@@ -104,7 +102,7 @@ fun DownloadVideoItem(
 private fun DownloadVideoItemPreview() {
   ProvideVidzyTheme {
     Column(
-      modifier = Modifier.fillMaxWidth().background(Color.White),
+      modifier = Modifier.fillMaxWidth().background(VidzyTheme.colors.onPrimary),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.SpaceEvenly,
     ) {

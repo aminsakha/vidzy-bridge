@@ -17,8 +17,6 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 import ir.vidzy.tv.coreUi.model.SubscriptionModel
-import ir.vidzy.tv.coreUi.theme.Dimens
-import ir.vidzy.tv.coreUi.theme.primaryColorPurple25
 
 @Composable
 fun SubscriptionListItem(data: SubscriptionModel, onItemClick: (plan: SubscriptionModel) -> Unit) {
@@ -30,8 +28,8 @@ fun SubscriptionListItem(data: SubscriptionModel, onItemClick: (plan: Subscripti
         .width(180.dp)
         .tvFocusableScale()
         .noRippleClick { onItemClick(data) }
-        .clip(RoundedCornerShape(Dimens.cornerRadiusButton))
-        .background(primaryColorPurple25)
+        .clip(RoundedCornerShape(4.dp))
+        .background(VidzyTheme.colors.primaryContainer)
         .padding(horizontal = 10.dp)
         .padding(vertical = 15.dp),
     verticalArrangement = Arrangement.Top,

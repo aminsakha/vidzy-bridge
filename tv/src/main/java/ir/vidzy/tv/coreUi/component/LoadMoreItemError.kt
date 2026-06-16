@@ -18,7 +18,6 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.theme.white
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -36,6 +35,10 @@ fun LoadMoreItemError(onRefresh: () -> Unit) {
       textAlign = TextAlign.Center,
     )
 
-    Icon(imageVector = Icons.Outlined.Refresh, contentDescription = null, tint = white)
+    Icon(
+      imageVector = Icons.Outlined.Refresh,
+      contentDescription = null,
+      tint = VidzyTheme.colors.onPrimary,
+    )
   }
 }

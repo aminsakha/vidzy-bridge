@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -42,12 +43,11 @@ import com.valentinilk.shimmer.shimmer
 import ir.kidzyland.core.ui.components.button.VidzyButton
 import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
 import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.createImageUrl
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.theme.Primary500
-import ir.vidzy.tv.coreUi.theme.transparent
 
 @Composable
 fun HeaderBanner(
@@ -115,7 +115,12 @@ fun HeaderBanner(
       modifier =
         Modifier.fillMaxWidth()
           .height(20.dp)
-          .background(brush = Brush.verticalGradient(colors = listOf(transparent, Primary500)))
+          .background(
+            brush =
+              Brush.verticalGradient(
+                colors = listOf(Color.Transparent, VidzyTheme.colors.brandPrimary)
+              )
+          )
           .align(Alignment.BottomCenter)
     )
 

@@ -10,11 +10,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
@@ -38,7 +38,7 @@ fun ControllerButtons(
         Icon(
           painter = painterResource(R.drawable.ic_next_video),
           contentDescription = null,
-          tint = Color.White,
+          tint = VidzyTheme.colors.onPrimary,
         )
       },
       style = VidzyButtonStyle.Icon.NoBack,
@@ -57,7 +57,7 @@ fun ControllerButtons(
         Icon(
           painter = painterResource(if (isPlay) R.drawable.ic_play_white else R.drawable.ic_pause),
           contentDescription = null,
-          tint = Color.White,
+          tint = VidzyTheme.colors.onPrimary,
         )
       },
       style = VidzyButtonStyle.Icon.NoBack,

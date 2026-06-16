@@ -15,7 +15,6 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.tv.coreUi.model.SubscriptionDetailItemModel
-import ir.vidzy.tv.coreUi.theme.white
 
 @Composable
 fun SubscriptionDescItem(data: SubscriptionDetailItemModel) {
@@ -27,7 +26,7 @@ fun SubscriptionDescItem(data: SubscriptionDetailItemModel) {
     Icon(
       painter = painterResource(data.icon),
       contentDescription = null,
-      tint = white,
+      tint = VidzyTheme.colors.onPrimary,
       modifier = Modifier.size(25.dp),
     )
 

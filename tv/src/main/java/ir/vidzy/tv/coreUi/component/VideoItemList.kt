@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -33,9 +34,6 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.domain.model.ProductType
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.ext.createImageUrl
-import ir.vidzy.tv.coreUi.theme.Dimens
-import ir.vidzy.tv.coreUi.theme.ItemBorder
-import ir.vidzy.tv.coreUi.theme.transparent
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -71,7 +69,7 @@ fun VideoItemList(
         .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
           onItemClick(data.videoId, data.type!!, data.title)
         }
-        .background(transparent),
+        .background(Color.Transparent),
     verticalArrangement = Arrangement.Top,
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -80,14 +78,13 @@ fun VideoItemList(
       placeholder = painterResource(R.drawable.ic_image_placeholder),
       contentDescription = null,
       modifier =
-        Modifier.background(transparent)
+        Modifier.background(Color.Transparent)
           .height(120.dp)
-          .clip(if (isCharacter) CircleShape else RoundedCornerShape(Dimens.cornerRadiusVideoItem))
+          .clip(if (isCharacter) CircleShape else RoundedCornerShape(8.dp))
           .border(
             width = if (isFocused) 2.dp else 0.dp,
-            color = ItemBorder,
-            shape =
-              if (isCharacter) CircleShape else RoundedCornerShape(Dimens.cornerRadiusVideoItem),
+            color = VidzyTheme.colors.primaryContainer,
+            shape = if (isCharacter) CircleShape else RoundedCornerShape(8.dp),
           ),
       contentScale = ContentScale.FillBounds,
     )

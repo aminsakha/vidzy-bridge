@@ -29,7 +29,6 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 import ir.vidzy.tv.coreUi.model.FilmDetailModel
-import ir.vidzy.tv.coreUi.theme.Dimens
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -75,7 +74,7 @@ fun FilmDetail(
           style = VidzyTheme.typography.labelSmall,
           color = VidzyTheme.colors.textBrand,
           modifier =
-            Modifier.clip(RoundedCornerShape(Dimens.cornerRadiusButton))
+            Modifier.clip(RoundedCornerShape(4.dp))
               .background(VidzyTheme.colors.brandSecondary)
               .padding(4.dp),
         )

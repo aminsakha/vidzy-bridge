@@ -9,8 +9,8 @@ import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
 import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalToast
 
 @Composable
 fun <T : LazyPagingItems<*>> Throwable.HandlePagingScreenError(data: T) {

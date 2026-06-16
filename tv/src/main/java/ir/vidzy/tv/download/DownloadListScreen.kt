@@ -15,8 +15,8 @@ import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.dialogs.EmptyState
 import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 import ir.vidzy.tv.download.component.DownloadVideoItem
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel

@@ -8,10 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.domain.model.HomeProductType
 import ir.vidzy.tv.coreUi.ext.fadingEdge
 import ir.vidzy.tv.coreUi.model.HomeGroupModel
-import ir.vidzy.tv.coreUi.theme.Primary500
 
 @Composable
 fun HomeFilmList(
@@ -22,7 +22,8 @@ fun HomeFilmList(
   onItemCharacterClick: (String) -> Unit,
 ) {
 
-  val topFade = Brush.verticalGradient(0f to Color.Transparent, 0.03f to Primary500)
+  val topFade =
+    Brush.verticalGradient(0f to Color.Transparent, 0.03f to VidzyTheme.colors.brandPrimary)
 
   LazyColumn(modifier = Modifier.padding(top = 4.dp).fillMaxSize().fadingEdge(topFade)) {
     items(videoList.size) {

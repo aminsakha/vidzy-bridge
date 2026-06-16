@@ -33,8 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.exoplayer.ExoPlayer
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.tv.coreUi.ext.formatVideoTime
-import ir.vidzy.tv.coreUi.theme.purple300
-import ir.vidzy.tv.coreUi.theme.purple900
 import kotlinx.coroutines.delay
 
 @Composable
@@ -43,7 +41,10 @@ fun PlayerSeekbar(exoPlayer: ExoPlayer, onControllerVisibilityChanged: (Boolean)
   var duration by remember { mutableLongStateOf(0L) }
   var position by remember { mutableLongStateOf(0L) }
   var isFocused by remember { mutableStateOf(false) }
-  val color by animateColorAsState(if (isFocused) purple300 else purple900)
+  val color by
+    animateColorAsState(
+      if (isFocused) VidzyTheme.colors.surfaceCardContainer else VidzyTheme.colors.onSecondary
+    )
   val scale by animateFloatAsState(if (isFocused) 1.02f else 1f)
 
   LaunchedEffect(exoPlayer) {

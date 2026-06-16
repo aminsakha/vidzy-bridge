@@ -3,7 +3,7 @@ package ir.vidzy.tv.coreUi.component.dialogs
 import androidx.compose.runtime.Composable
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 
 @Composable
 fun NeedLoginDialog() {

@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.LottieView
-import ir.vidzy.tv.coreUi.theme.Dimens
 
 @Composable
 fun Loading() {
@@ -18,6 +18,6 @@ fun Loading() {
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
   ) {
-    LottieView(animation = R.raw.loading_white, modifier = Modifier.size(Dimens.loadingSize))
+    LottieView(animation = R.raw.loading_white, modifier = Modifier.size(110.dp))
   }
 }

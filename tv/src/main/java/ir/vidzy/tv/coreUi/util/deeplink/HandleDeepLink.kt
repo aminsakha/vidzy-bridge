@@ -9,54 +9,54 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import ir.vidzy.tv.coreUi.ext.openUrlInBrowser
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 
 @Composable
 fun HandleDeepLink(intent: Intent?) {
 
-    val navController = LocalNavigation.current
-    val activity = LocalContext.current as? Activity
+  val navController = LocalNavigation.current
+  val activity = LocalContext.current as? Activity
 
-    LaunchedEffect(intent) {
-        intent?.data?.let { uri ->
-            handleDeepLink(
-                navController = navController,
-                link = uri.toString(),
-                dataUri = uri,
-                openUrlInBrowser = { url -> activity?.openUrlInBrowser(url) },
-                finish = { activity?.finish() },
-            )
-        }
+  LaunchedEffect(intent) {
+    intent?.data?.let { uri ->
+      handleDeepLink(
+        navController = navController,
+        link = uri.toString(),
+        dataUri = uri,
+        openUrlInBrowser = { url -> activity?.openUrlInBrowser(url) },
+        finish = { activity?.finish() },
+      )
     }
+  }
 }
 
 /** deep link */
 fun handleDeepLink(
-    navController: NavController,
-    link: String,
-    dataUri: Uri? = null,
-    openUrlInBrowser: (String) -> Unit,
-    finish: (() -> Unit)? = null,
+  navController: NavController,
+  link: String,
+  dataUri: Uri? = null,
+  openUrlInBrowser: (String) -> Unit,
+  finish: (() -> Unit)? = null,
 ) {
-    when (val destination = parseDeepLinkDestination(link, dataUri)) {
-        is DeepLinkDestination.OpenFilm ->
-            navController.navigate(Screen.VideoPlayer.withArg(destination.videoId, false))
+  when (val destination = parseDeepLinkDestination(link, dataUri)) {
+    is DeepLinkDestination.OpenFilm ->
+      navController.navigate(Screen.VideoPlayer.withArg(destination.videoId, false))
 
-        is DeepLinkDestination.OpenSeason ->
-            navController.navigate(Screen.SerialDetail.withArg(destination.seasonId))
+    is DeepLinkDestination.OpenSeason ->
+      navController.navigate(Screen.SerialDetail.withArg(destination.seasonId))
 
-        is DeepLinkDestination.OpenSerial ->
-            navController.navigate(Screen.SerialDetail.withArg(destination.serialId))
+    is DeepLinkDestination.OpenSerial ->
+      navController.navigate(Screen.SerialDetail.withArg(destination.serialId))
 
-        is DeepLinkDestination.OpenProfile -> navController.navigate(Screen.Profile.route)
+    is DeepLinkDestination.OpenProfile -> navController.navigate(Screen.Profile.route)
 
-        is DeepLinkDestination.OpenTagData ->
-            navController.navigate(Screen.MoviesListByTag.withArg(destination.tags))
+    is DeepLinkDestination.OpenTagData ->
+      navController.navigate(Screen.MoviesListByTag.withArg(destination.tags))
 
-        is DeepLinkDestination.OpenBrowser -> openUrlInBrowser(destination.url)
+    is DeepLinkDestination.OpenBrowser -> openUrlInBrowser(destination.url)
 
-        is DeepLinkDestination.FinishCurrentActivity -> finish?.invoke()
+    is DeepLinkDestination.FinishCurrentActivity -> finish?.invoke()
 
-        is DeepLinkDestination.NoOp -> Unit
-    }
+    is DeepLinkDestination.NoOp -> Unit
+  }
 }

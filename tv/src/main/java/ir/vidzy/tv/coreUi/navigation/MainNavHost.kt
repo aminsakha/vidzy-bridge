@@ -10,7 +10,7 @@ import ir.vidzy.tv.appInfo.aboutUs.AboutUsScreen
 import ir.vidzy.tv.appInfo.privacyPolicy.PrivacyPolicyScreen
 import ir.vidzy.tv.characterList.CharacterListScreen
 import ir.vidzy.tv.coreUi.component.dialogs.NeedLoginDialog
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 import ir.vidzy.tv.download.DownloadListScreen
 import ir.vidzy.tv.home.HomeScreen
 import ir.vidzy.tv.movie.detail.MoviesDetailScreen

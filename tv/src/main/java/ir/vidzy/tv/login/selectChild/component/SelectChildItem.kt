@@ -18,9 +18,6 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.createImageUrl
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.theme.Primary500
-import ir.vidzy.tv.coreUi.theme.purple100
-import ir.vidzy.tv.coreUi.theme.white
 import ir.vidzy.tv.login.selectChild.component.model.SelectChildModel
 
 @Composable
@@ -39,11 +36,9 @@ fun SelectChildItem(child: SelectChildModel, onSelectedChild: (ssoId: Long) -> U
         Modifier.size(65.dp)
           .padding(2.dp)
           .clip(RoundedCornerShape(100.dp))
-          .border(1.5.dp, purple100, RoundedCornerShape(100.dp))
+          .border(1.dp, VidzyTheme.colors.brandPrimary, RoundedCornerShape(100.dp))
           .padding(1.dp)
-          .border(1.dp, Primary500, RoundedCornerShape(100.dp))
-          .padding(1.dp)
-          .border(1.5.dp, white, RoundedCornerShape(100.dp)),
+          .border(1.5.dp, VidzyTheme.colors.onPrimary, RoundedCornerShape(100.dp)),
     )
 
     child.name?.let {

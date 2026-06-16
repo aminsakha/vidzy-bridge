@@ -26,132 +26,114 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
-import ir.vidzy.tv.coreUi.theme.Primary500
-import ir.vidzy.tv.coreUi.theme.primaryColorPurple50
-import ir.vidzy.tv.coreUi.theme.toasterBackgroundColor
-import ir.vidzy.tv.coreUi.theme.white
 import kotlinx.coroutines.delay
 
 data class KidzyToastModel(
-    val text: String? = null,
-    val textRes: Int? = null,
-    val state: KidzyToastState = KidzyToastState.Default,
+  val text: String? = null,
+  val textRes: Int? = null,
+  val state: KidzyToastState = KidzyToastState.Default,
 )
 
 enum class KidzyToastState {
-    Default,
-    Error,
+  Default,
+  Error,
 }
 
 @Composable
-fun KidzyToast(
-    data: KidzyToastModel,
-    modifier: Modifier = Modifier,
-    onDismiss: () -> Unit = {},
-) {
-    val borderAndIconColor = data.state.borderAndIconColor()
-    val backgroundColor = data.state.backgroundColor()
-    val rightIcon = data.state.rightIcon()
-    val leftIcon = data.state.leftIcon()
+fun KidzyToast(data: KidzyToastModel, modifier: Modifier = Modifier, onDismiss: () -> Unit = {}) {
+  val borderAndIconColor = data.state.borderAndIconColor()
+  val backgroundColor = data.state.backgroundColor()
+  val rightIcon = data.state.rightIcon()
+  val leftIcon = data.state.leftIcon()
 
-    LaunchedEffect(data) {
-        delay(3500)
-        onDismiss()
-    }
+  LaunchedEffect(data) {
+    delay(3500)
+    onDismiss()
+  }
 
-    if (data.textRes != null || data.text != null)
-        Box(
-            modifier = modifier
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
+  if (data.textRes != null || data.text != null)
+    Box(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+      Box(modifier = Modifier.wrapContentWidth()) {
+        Row(
+          modifier =
+            Modifier.padding(top = 14.dp)
+              .fillMaxWidth(0.65f)
+              .wrapContentHeight()
+              .shadow(8.dp, RoundedCornerShape(8.dp))
+              .background(backgroundColor, RoundedCornerShape(8.dp))
+              .padding(horizontal = 14.dp, vertical = 12.dp)
+              .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+              ) {},
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Box(
-                modifier = Modifier.wrapContentWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(top = 14.dp)
-                        .fillMaxWidth(0.65f)
-                        .wrapContentHeight()
-                        .shadow(8.dp, RoundedCornerShape(8.dp))
-                        .background(backgroundColor, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 14.dp, vertical = 12.dp)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) {},
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Icon(
-                        painter = painterResource(rightIcon),
-                        contentDescription = null,
-                        tint = borderAndIconColor
-                    )
-                    Spacer(Modifier.width(15.dp))
-                    Text(
-                        text = data.text ?: stringResource(data.textRes!!),
-                        style = AppTextStyles.textWhiteBold,
-                        color = borderAndIconColor,
-                        maxLines = 5,
-                        modifier = Modifier.fillMaxWidth(0.9f)
-                    )
-                    Spacer(Modifier.width(15.dp))
-                    /*Icon(
-                        painter = painterResource(leftIcon),
-                        contentDescription = null,
-                        tint = borderAndIconColor
-                    )*/
-                }
-            }
+          Icon(
+            painter = painterResource(rightIcon),
+            contentDescription = null,
+            tint = borderAndIconColor,
+          )
+          Spacer(Modifier.width(15.dp))
+          Text(
+            text = data.text ?: stringResource(data.textRes!!),
+            style = VidzyTheme.typography.labelMedium,
+            color = borderAndIconColor,
+            maxLines = 5,
+            modifier = Modifier.fillMaxWidth(0.9f),
+          )
+          Spacer(Modifier.width(15.dp))
+          /*Icon(
+              painter = painterResource(leftIcon),
+              contentDescription = null,
+              tint = borderAndIconColor
+          )*/
         }
+      }
+    }
 }
 
 @Composable
 private fun KidzyToastState.backgroundColor(): Color {
-    return when (this) {
-        KidzyToastState.Default -> primaryColorPurple50
-        KidzyToastState.Error -> toasterBackgroundColor
-    }
+  return when (this) {
+    KidzyToastState.Default -> VidzyTheme.colors.borderVariant
+    KidzyToastState.Error -> VidzyTheme.colors.error
+  }
 }
 
 @Composable
 private fun KidzyToastState.borderAndIconColor(): Color {
-    return when (this) {
-        KidzyToastState.Default -> Primary500
-        KidzyToastState.Error -> white
-    }
+  return when (this) {
+    KidzyToastState.Default -> VidzyTheme.colors.brandPrimary
+    KidzyToastState.Error -> VidzyTheme.colors.onPrimary
+  }
 }
 
 @Composable
 private fun KidzyToastState.leftIcon(): Int {
-    return when (this) {
-        KidzyToastState.Default -> R.drawable.ic_close_narrow
-        KidzyToastState.Error -> R.drawable.ic_close_narrow
-    }
+  return when (this) {
+    KidzyToastState.Default -> R.drawable.ic_close_narrow
+    KidzyToastState.Error -> R.drawable.ic_close_narrow
+  }
 }
 
 @Composable
 private fun KidzyToastState.rightIcon(): Int {
-    return when (this) {
-        KidzyToastState.Default -> R.drawable.ic_toast_info
-        KidzyToastState.Error -> R.drawable.ic_toast_error
-    }
+  return when (this) {
+    KidzyToastState.Default -> R.drawable.ic_toast_info
+    KidzyToastState.Error -> R.drawable.ic_toast_error
+  }
 }
 
 @Preview
 @Composable
 private fun KidzyToastPreview() {
 
-    KidzyToastState.entries.forEach {
-        KidzyToast(
-            data = KidzyToastModel(
-                text = stringResource(R.string.home_more_item_text),
-                state = it,
-            )
-        )
-    }
-
+  KidzyToastState.entries.forEach {
+    KidzyToast(
+      data = KidzyToastModel(text = stringResource(R.string.home_more_item_text), state = it)
+    )
+  }
 }

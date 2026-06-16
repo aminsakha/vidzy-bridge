@@ -14,7 +14,7 @@ import ir.vidzy.tv.coreUi.component.loading.VideoItemLoadingShimmer
 import ir.vidzy.tv.coreUi.ext.HandlePagingScreenError
 import ir.vidzy.tv.coreUi.ext.PagingTvLazyVerticalGrid
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalNavigation
 
 @Composable
 fun MoviesListByTagScreen(tags: List<String>) {

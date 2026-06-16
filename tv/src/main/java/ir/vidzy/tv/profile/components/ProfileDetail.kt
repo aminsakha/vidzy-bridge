@@ -43,8 +43,6 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.ext.createImageUrl
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
-import ir.vidzy.tv.coreUi.theme.Primary500
-import ir.vidzy.tv.coreUi.theme.white
 import ir.vidzy.tv.profile.components.model.ChildrenItemModel
 import ir.vidzy.tv.profile.components.model.ProfileDetailModel
 
@@ -150,11 +148,11 @@ fun ProfileDetail(
             thickness = 1.dp,
             modifier =
               Modifier.padding(vertical = 8.dp)
-                .background(Primary500)
+                .background(VidzyTheme.colors.brandPrimary)
                 .height(1.dp)
                 .fillMaxWidth()
                 .align(Alignment.CenterHorizontally),
-            color = Primary500,
+            color = VidzyTheme.colors.brandPrimary,
           )
 
           ChildrenList(children = children, onItemClick = onItemClick)
@@ -174,7 +172,11 @@ fun ProfileDetail(
             .padding(start = 12.dp)
             .size(70.dp)
             .clip(RoundedCornerShape(100.dp))
-            .border(width = 2.dp, color = white, shape = RoundedCornerShape(100.dp)),
+            .border(
+              width = 2.dp,
+              color = VidzyTheme.colors.onPrimary,
+              shape = RoundedCornerShape(100.dp),
+            ),
       )
   }
 }

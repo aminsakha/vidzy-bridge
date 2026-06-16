@@ -16,8 +16,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.susbcription.SubscriptionStatus
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
+import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 import ir.vidzy.tv.subscription.component.HeaderSubscriptionShop
 

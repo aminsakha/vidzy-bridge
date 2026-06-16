@@ -19,7 +19,7 @@ import io.github.alexzhirkevich.qrose.options.QrPixelShape
 import io.github.alexzhirkevich.qrose.options.circle
 import io.github.alexzhirkevich.qrose.options.roundCorners
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
+import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
 fun QrCodeGenerator(url: String, isProblem: Boolean = false) {
@@ -46,8 +46,9 @@ fun QrCodeGenerator(url: String, isProblem: Boolean = false) {
       )
 
       Text(
-        "مشکلی در نمایش qr code به وجود اومدی!",
-        style = AppTextStyles.textWhite,
+        "مشکلی در نمایش qr code به وجود اومده!",
+        style = VidzyTheme.typography.bodyMedium,
+        color = VidzyTheme.colors.textOnPrimary,
         textAlign = TextAlign.Center,
         modifier = Modifier.padding(horizontal = 4.dp),
       )

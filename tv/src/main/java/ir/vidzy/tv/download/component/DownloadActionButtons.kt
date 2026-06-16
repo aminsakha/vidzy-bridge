@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -109,7 +108,7 @@ private fun DownloadActionButtonsPreview() {
     Column(
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.SpaceEvenly,
-      modifier = Modifier.padding(12.dp).background(Color.White),
+      modifier = Modifier.padding(12.dp).background(VidzyTheme.colors.onPrimary),
     ) {
       DownloadActionButtons(
         state = DownloadStateUiModel.IS_DOWNLOADING,

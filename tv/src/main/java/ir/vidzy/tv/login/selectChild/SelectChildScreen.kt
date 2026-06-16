@@ -24,10 +24,8 @@ import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.loading.Loading
 import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
-import ir.vidzy.tv.coreUi.theme.secondaryColorYellow50
-import ir.vidzy.tv.coreUi.theme.white
+import ir.vidzy.tv.coreUi.util.LocalNavigation
+import ir.vidzy.tv.coreUi.util.LocalToast
 import ir.vidzy.tv.coreUi.util.SingleEventEffect
 import ir.vidzy.tv.login.selectChild.component.SelectChildList
 
@@ -66,7 +64,8 @@ fun SelectChildScreenContent(state: SelectChildViewModel.State, onSelectedChild:
               .background(
                 brush =
                   Brush.radialGradient(
-                    colors = listOf(secondaryColorYellow50, white),
+                    colors =
+                      listOf(VidzyTheme.colors.secondaryContainer, VidzyTheme.colors.onPrimary),
                     center = Offset(1000f, 1500f),
                     radius = 1400f,
                   )
