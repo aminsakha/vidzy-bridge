@@ -56,13 +56,15 @@ fun ToastProvider(toastState: ToastState, content: @Composable () -> Unit) {
             )
           }
             ?: run {
-              VidzyToast(
-                modifier = Modifier.padding(top = 16.dp),
-                text = stringResource(it.textRes ?: 0),
-                state = it.state,
-                size = VidzyToastSize.Large,
-                leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
-              )
+              it.textRes?.let { messageRes ->
+                VidzyToast(
+                  modifier = Modifier.padding(top = 16.dp),
+                  text = stringResource(messageRes),
+                  state = it.state,
+                  size = VidzyToastSize.Large,
+                  leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
+                )
+              }
             }
         }
       }
