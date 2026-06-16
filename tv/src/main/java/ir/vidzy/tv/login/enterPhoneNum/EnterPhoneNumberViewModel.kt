@@ -4,14 +4,14 @@ import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.ext.onlyContainNumber
@@ -51,7 +51,7 @@ constructor(
   )
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
 
     data object NavigateToProfileScreen : Event
 
@@ -97,7 +97,7 @@ constructor(
 
             else -> {
               sendEvent(
-                Event.Toast(KidzyToastModel(text = e.error.message, state = KidzyToastState.Error))
+                Event.Toast(VidzyToastModel(text = e.error.message, state = VidzyToastState.Error))
               )
             }
           }
@@ -118,9 +118,9 @@ constructor(
       TextUtils.isEmpty(currentState.mobileNumber) ->
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.login_mobile_error_empty,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -128,9 +128,9 @@ constructor(
       !currentState.mobileNumber.startsWith("09") ->
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.login_mobile_error_without_zero,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -138,9 +138,9 @@ constructor(
       currentState.mobileNumber.length < MOBILE_NUMBER_LENGTH ->
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.login_mobile_error_short,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -148,9 +148,9 @@ constructor(
       !currentState.mobileNumber.onlyContainNumber() ->
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.login_mobile_error_not_number,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -169,7 +169,7 @@ constructor(
     if (currentState.userAge == 0) {
       sendEvent(
         Event.Toast(
-          KidzyToastModel(textRes = R.string.login_user_age_error, state = KidzyToastState.Error)
+          VidzyToastModel(textRes = R.string.login_user_age_error, state = VidzyToastState.Error)
         )
       )
       return false
@@ -181,7 +181,7 @@ constructor(
     if (currentState.userAvatar.isNullOrBlank()) {
       sendEvent(
         Event.Toast(
-          KidzyToastModel(textRes = R.string.login_user_avatar_error, state = KidzyToastState.Error)
+          VidzyToastModel(textRes = R.string.login_user_avatar_error, state = VidzyToastState.Error)
         )
       )
       return false

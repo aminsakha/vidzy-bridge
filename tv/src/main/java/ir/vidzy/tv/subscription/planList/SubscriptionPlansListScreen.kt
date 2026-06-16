@@ -19,13 +19,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.MainBackground
 import ir.vidzy.tv.coreUi.component.loading.Loading
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onDataComposable
 import ir.vidzy.tv.coreUi.model.SubscriptionModel
 import ir.vidzy.tv.coreUi.navigation.Screen
@@ -83,9 +83,9 @@ fun SubscriptionPlansListScreen() {
     onAddVoucherClick = {
       if (BuildConfig.FLAVOR == viewModel.MYKET_VERSION)
         toast.showToast(
-          KidzyToastModel(
+          VidzyToastModel(
             textRes = R.string.subscription_do_not_use_myket_market,
-            state = KidzyToastState.Error,
+            state = VidzyToastState.Error,
           )
         )
       else viewModel.checkVoucher()
@@ -105,9 +105,9 @@ fun SubscriptionPlansListScreen() {
         viewModel.clearPaymentUrl()
       } else {
         toast.showToast(
-          KidzyToastModel(
+          VidzyToastModel(
             textRes = R.string.subscription_plan_activated,
-            state = KidzyToastState.Default,
+            state = VidzyToastState.Default,
           )
         )
       }

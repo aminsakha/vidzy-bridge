@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
@@ -22,8 +23,7 @@ import ir.vidzy.domain.usecase.subscription.GetAllSubscriptionPlansUseCase
 import ir.vidzy.domain.usecase.subscription.GetLastUserActiveSubscriptionUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.FormattedTimeModel
@@ -95,7 +95,7 @@ constructor(
 
     data object NavigateToSubscriptionProfile : Event
 
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
   }
 
   fun clearPaymentUrl() {
@@ -147,9 +147,9 @@ constructor(
       ?: run {
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.subscription_plan_not_selected_error,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -215,9 +215,9 @@ constructor(
     if (TextUtils.isEmpty(currentState.voucher)) {
       sendEvent(
         Event.Toast(
-          KidzyToastModel(
+          VidzyToastModel(
             textRes = R.string.subscription_voucher_not_set_error,
-            state = KidzyToastState.Error,
+            state = VidzyToastState.Error,
           )
         )
       )
@@ -238,18 +238,18 @@ constructor(
             )
             sendEvent(
               Event.Toast(
-                KidzyToastModel(
+                VidzyToastModel(
                   textRes = R.string.subscription_voucher_applied,
-                  state = KidzyToastState.Error,
+                  state = VidzyToastState.Error,
                 )
               )
             )
           } else {
             sendEvent(
               Event.Toast(
-                KidzyToastModel(
+                VidzyToastModel(
                   textRes = R.string.subscription_voucher_not_active_error,
-                  state = KidzyToastState.Error,
+                  state = VidzyToastState.Error,
                 )
               )
             )
@@ -260,9 +260,9 @@ constructor(
             is Error.NotFound ->
               sendEvent(
                 Event.Toast(
-                  KidzyToastModel(
+                  VidzyToastModel(
                     textRes = R.string.subscription_voucher_not_found_error,
-                    state = KidzyToastState.Error,
+                    state = VidzyToastState.Error,
                   )
                 )
               )
@@ -270,9 +270,9 @@ constructor(
             is Error.AlreadyUsed ->
               sendEvent(
                 Event.Toast(
-                  KidzyToastModel(
+                  VidzyToastModel(
                     textRes = R.string.subscription_voucher_already_used_error,
-                    state = KidzyToastState.Error,
+                    state = VidzyToastState.Error,
                   )
                 )
               )
@@ -538,7 +538,7 @@ constructor(
   fun handleError(error: Error) {
     if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
     else
-      sendEvent(Event.Toast(KidzyToastModel(text = error.message, state = KidzyToastState.Error)))
+      sendEvent(Event.Toast(VidzyToastModel(text = error.message, state = VidzyToastState.Error)))
   }
 
   override fun onCleared() {

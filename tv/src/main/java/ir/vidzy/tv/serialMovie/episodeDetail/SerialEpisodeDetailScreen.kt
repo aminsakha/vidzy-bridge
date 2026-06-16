@@ -22,7 +22,7 @@ import ir.vidzy.tv.coreUi.component.dialogs.ConfirmationDialog
 import ir.vidzy.tv.coreUi.component.dialogs.NoInternetDialog
 import ir.vidzy.tv.coreUi.component.dialogs.ServerErrorDialog
 import ir.vidzy.tv.coreUi.component.loading.Loading
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.navigation.Screen
 import ir.vidzy.tv.coreUi.util.LocalNavigation
 import ir.vidzy.tv.coreUi.util.LocalToast
@@ -70,7 +70,7 @@ fun SerialEpisodeDetailScreen(id: Long) {
     onDownloadClick = {
       state.detail?.let {
         if (it.entityId == id) {
-          toast.showToast(KidzyToastModel(textRes = R.string.single_download_start_condition))
+          toast.showToast(VidzyToastModel(textRes = R.string.single_download_start_condition))
           return@SerialEpisodeDetailScreenComponent
         }
       }

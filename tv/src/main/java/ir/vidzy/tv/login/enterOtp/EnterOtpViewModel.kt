@@ -3,12 +3,12 @@ package ir.vidzy.tv.login.enterOtp
 import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.usecase.authentication.ConfirmParentOtpCodeUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -49,7 +49,7 @@ constructor(
   }
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
 
     data object NavigateToSelectChildScreen : Event
 
@@ -77,9 +77,9 @@ constructor(
       TextUtils.isEmpty(currentState.otpCode) -> {
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.login_otp_code_error_empty,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -88,9 +88,9 @@ constructor(
       currentState.otpCode.length < OTP_CODE_LENGTH -> {
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.login_otp_code_error_short,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -111,7 +111,7 @@ constructor(
     if (currentState.otpCode.isEmpty()) {
       sendEvent(
         Event.Toast(
-          KidzyToastModel(textRes = R.string.login_empty_otp_error, state = KidzyToastState.Error)
+          VidzyToastModel(textRes = R.string.login_empty_otp_error, state = VidzyToastState.Error)
         )
       )
       return
@@ -125,7 +125,7 @@ constructor(
         it.onData { sendEvent(Event.NavigateToSelectChildScreen) }
         it.onError { e ->
           sendEvent(
-            Event.Toast(KidzyToastModel(text = e.error.message, state = KidzyToastState.Error))
+            Event.Toast(VidzyToastModel(text = e.error.message, state = VidzyToastState.Error))
           )
         }
       },
@@ -154,7 +154,7 @@ constructor(
 
             else -> {
               sendEvent(
-                Event.Toast(KidzyToastModel(text = e.error.message, state = KidzyToastState.Error))
+                Event.Toast(VidzyToastModel(text = e.error.message, state = VidzyToastState.Error))
               )
             }
           }

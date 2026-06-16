@@ -2,12 +2,12 @@ package ir.vidzy.tv.login.selectChild
 
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.usecase.authentication.LoginAuthorizedChildUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
@@ -38,7 +38,7 @@ constructor(
   }
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
 
     data object NavigateToProfileScreen : Event
   }
@@ -69,7 +69,7 @@ constructor(
             is Error.TestUser -> sendEvent(Event.NavigateToProfileScreen)
             else ->
               sendEvent(
-                Event.Toast(KidzyToastModel(text = e.error.message, state = KidzyToastState.Error))
+                Event.Toast(VidzyToastModel(text = e.error.message, state = VidzyToastState.Error))
               )
           }
         }
@@ -85,7 +85,7 @@ constructor(
         it.onData { sendEvent(Event.NavigateToProfileScreen) }
         it.onError { e ->
           sendEvent(
-            Event.Toast(KidzyToastModel(text = e.error.message, state = KidzyToastState.Error))
+            Event.Toast(VidzyToastModel(text = e.error.message, state = VidzyToastState.Error))
           )
         }
       },

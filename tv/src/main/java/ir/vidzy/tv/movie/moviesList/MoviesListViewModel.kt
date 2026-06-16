@@ -11,7 +11,7 @@ import ir.vidzy.domain.usecase.video.GetAllFilmsPagingUseCase
 import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
 import ir.vidzy.tv.coreUi.component.model.BannerSliderModel
 import ir.vidzy.tv.coreUi.component.model.toSliderModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.model.VideoModel
 import ir.vidzy.tv.coreUi.model.toPresentation
@@ -43,7 +43,7 @@ constructor(
   )
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
   }
 
   fun onLaunch() {

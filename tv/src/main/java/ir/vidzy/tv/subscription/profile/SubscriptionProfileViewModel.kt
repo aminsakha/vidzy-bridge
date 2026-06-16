@@ -2,14 +2,14 @@ package ir.vidzy.tv.subscription.profile
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.PurchasedSubscription
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionOfUserInfoUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.FormattedTimeModel
@@ -42,7 +42,7 @@ constructor(
   )
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
 
     data object NotLoggedIn : Event
   }
@@ -88,7 +88,7 @@ constructor(
         }
         it.onError { e ->
           e.error.message?.let { error ->
-            sendEvent(Event.Toast(KidzyToastModel(text = error, state = KidzyToastState.Error)))
+            sendEvent(Event.Toast(VidzyToastModel(text = error, state = VidzyToastState.Error)))
           }
         }
       },
@@ -109,6 +109,6 @@ constructor(
 
   private fun handleError(error: Error) {
     if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
-    else sendEvent(Event.Toast(KidzyToastModel(text = error.message)))
+    else sendEvent(Event.Toast(VidzyToastModel(text = error.message)))
   }
 }

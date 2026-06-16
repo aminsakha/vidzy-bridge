@@ -3,6 +3,7 @@ package ir.vidzy.tv.serialMovie.episodeDetail
 import android.util.Log
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
 import ir.vidzy.data.runtime.RuntimeConfig
@@ -20,8 +21,7 @@ import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
@@ -87,7 +87,7 @@ constructor(
   }
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
 
     data object NotLoggedIn : Event
 
@@ -186,7 +186,7 @@ constructor(
     viewModelScope.launch {
       if (currentState.isDownloadStarting) return@launch
       setState { copy(isDownloadStarting = true, downloadLoading = true) }
-      sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.single_download_is_started)))
+      sendEvent(Event.Toast(VidzyToastModel(textRes = R.string.single_download_is_started)))
       try {
         val handshakeSuccess =
           startDownloadUseCase(
@@ -241,7 +241,7 @@ constructor(
   fun switchFavStatus() {
     if (currentState.favoriteState.isLoading) {
       sendEvent(
-        Event.Toast(KidzyToastModel(textRes = R.string.please_wait, state = KidzyToastState.Error))
+        Event.Toast(VidzyToastModel(textRes = R.string.please_wait, state = VidzyToastState.Error))
       )
       return
     }
@@ -263,7 +263,7 @@ constructor(
               detail = detail?.copy(isFaved = true),
             )
           }
-          sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.video_added_to_favourite)))
+          sendEvent(Event.Toast(VidzyToastModel(textRes = R.string.video_added_to_favourite)))
         }
         it.onError { e -> handleError(e.error) }
       },
@@ -314,9 +314,9 @@ constructor(
           }
           sendEvent(
             Event.Toast(
-              KidzyToastModel(
+              VidzyToastModel(
                 textRes = R.string.video_remove_from_favourite,
-                state = KidzyToastState.Error,
+                state = VidzyToastState.Error,
               )
             )
           )
@@ -328,7 +328,7 @@ constructor(
 
   fun handleClickOnDownloadButton() {
     if (currentState.isDownloadedVideo) {
-      sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.activity_single_already_download)))
+      sendEvent(Event.Toast(VidzyToastModel(textRes = R.string.activity_single_already_download)))
       return
     }
 
@@ -406,15 +406,15 @@ constructor(
       is Error.NotFound -> setState { copy(isNoData = true) }
       is Error.NoCache -> setState { copy(isNoData = true) }
       is Error.ServerError -> {
-        sendEvent(Event.Toast(KidzyToastModel(text = error.message, state = KidzyToastState.Error)))
+        sendEvent(Event.Toast(VidzyToastModel(text = error.message, state = VidzyToastState.Error)))
       }
 
       is Error.AccessDenied ->
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.download_needed_subscription,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )

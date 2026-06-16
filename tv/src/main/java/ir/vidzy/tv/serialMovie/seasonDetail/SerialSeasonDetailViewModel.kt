@@ -1,6 +1,7 @@
 package ir.vidzy.tv.serialMovie.seasonDetail
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Season
@@ -10,8 +11,7 @@ import ir.vidzy.domain.usecase.video.GetUserProductInfoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.ActivityInfoModel
@@ -60,7 +60,7 @@ constructor(
   sealed interface Event {
     data object NotLoggedIn : Event
 
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
   }
 
   fun setSerialIdAndLoadSeasons(serialId: Long) {
@@ -92,9 +92,9 @@ constructor(
       ?: run {
         sendEvent(
           Event.Toast(
-            KidzyToastModel(
+            VidzyToastModel(
               textRes = R.string.season_there_is_problem,
-              state = KidzyToastState.Error,
+              state = VidzyToastState.Error,
             )
           )
         )
@@ -149,7 +149,7 @@ constructor(
       is Error.NotFound -> setState { copy(isNoData = true) }
       is Error.NoCache -> setState { copy(isNoData = true) }
       is Error.ServerError -> {
-        sendEvent(Event.Toast(KidzyToastModel(text = error.message, state = KidzyToastState.Error)))
+        sendEvent(Event.Toast(VidzyToastModel(text = error.message, state = VidzyToastState.Error)))
       }
 
       else -> setState { copy(isServerError = true) }

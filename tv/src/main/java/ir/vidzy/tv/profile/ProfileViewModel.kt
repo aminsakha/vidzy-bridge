@@ -23,7 +23,7 @@ import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.tv.coreUi.component.model.VideoItemModel
 import ir.vidzy.tv.coreUi.component.model.toVideoItemModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
 import ir.vidzy.tv.coreUi.model.FormattedTimeModel
@@ -90,7 +90,7 @@ constructor(
   }
 
   sealed interface Event {
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
 
     data object NotLoggedIn : Event
 
@@ -173,7 +173,7 @@ constructor(
       result = {
         setState { copy(removeFavouritesState = it) }
         it.onData {
-          sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.video_remove_from_favourite)))
+          sendEvent(Event.Toast(VidzyToastModel(textRes = R.string.video_remove_from_favourite)))
           getFavourites()
         }
         it.onError { e -> handleError(e.error) }
@@ -218,7 +218,7 @@ constructor(
             )
           }
         }
-        it.onError { e -> sendEvent(Event.Toast(KidzyToastModel(text = e.error.message))) }
+        it.onError { e -> sendEvent(Event.Toast(VidzyToastModel(text = e.error.message))) }
       },
     )
   }
@@ -326,6 +326,6 @@ constructor(
 
   private fun handleError(error: Error) {
     if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
-    else sendEvent(Event.Toast(KidzyToastModel(text = error.message)))
+    else sendEvent(Event.Toast(VidzyToastModel(text = error.message)))
   }
 }

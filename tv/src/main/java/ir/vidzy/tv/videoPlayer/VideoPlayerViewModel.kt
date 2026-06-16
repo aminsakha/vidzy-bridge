@@ -19,7 +19,7 @@ import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.createImageUrl
 import ir.vidzy.tv.coreUi.ext.onData
 import ir.vidzy.tv.coreUi.ext.onError
@@ -85,7 +85,7 @@ constructor(
   sealed interface Event {
     data object NotLoggedIn : Event
 
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
   }
 
   fun setPlayerStatus(isPlay: Boolean) {
@@ -236,7 +236,7 @@ constructor(
             when (e.error) {
               Error.NotFound -> {
                 sendEvent(
-                  Event.Toast(KidzyToastModel(textRes = R.string.video_play_source_error_not_found))
+                  Event.Toast(VidzyToastModel(textRes = R.string.video_play_source_error_not_found))
                 )
               }
 
@@ -255,7 +255,7 @@ constructor(
               }
 
               else -> {
-                sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.video_play_source_error)))
+                sendEvent(Event.Toast(VidzyToastModel(textRes = R.string.video_play_source_error)))
               }
             }
           }

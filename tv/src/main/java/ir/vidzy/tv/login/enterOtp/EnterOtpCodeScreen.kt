@@ -24,11 +24,11 @@ import ir.kidzyland.core.ui.components.dialog.VidzyDialogSize
 import ir.kidzyland.core.ui.components.input.VidzyInput
 import ir.kidzyland.core.ui.components.input.VidzyInputSize
 import ir.kidzyland.core.ui.components.input.VidzyInputState
+import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.R
 import ir.vidzy.tv.coreUi.component.MainBackground
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastState
+import ir.vidzy.tv.coreUi.component.toast.VidzyToastModel
 import ir.vidzy.tv.coreUi.ext.noRippleClick
 import ir.vidzy.tv.coreUi.ext.tvFocusableScale
 import ir.vidzy.tv.coreUi.navigation.Screen
@@ -61,7 +61,7 @@ fun EnterOtpCodeScreen(phoneNumber: String, requestOtpNumber: Int) {
     onSendCodeAgain = {
       if (state.canSendCodeAgain) {
         toast.showToast(
-          KidzyToastModel(textRes = R.string.please_wait, state = KidzyToastState.Error)
+          VidzyToastModel(textRes = R.string.please_wait, state = VidzyToastState.Error)
         )
         viewModel.sendCodeAgain()
       }
