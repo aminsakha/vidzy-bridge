@@ -121,7 +121,7 @@ fun SerialEpisodeDetailScreenComponent(
             FilmDetail(
               detail = detail,
               modifier = Modifier.padding(start = 50.dp, end = 54.dp),
-              isDownloadButtonVisible = state.isVideoDownloaded,
+              isDownloadButtonVisible = !state.isVideoDownloaded,
               onDownloadClick = onDownloadClick,
               onFavoriteClick = onFavoriteClick,
             )

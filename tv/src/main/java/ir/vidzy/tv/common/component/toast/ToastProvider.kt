@@ -46,16 +46,24 @@ fun ToastProvider(toastState: ToastState, content: @Composable () -> Unit) {
           exit = fadeOut() + slideOutVertically(),
           modifier = Modifier.align(Alignment.Center),
         ) {
-          val textRes = it.textRes ?: return@AnimatedVisibility
-          val message = it.text ?: stringResource(textRes)
-
-          VidzyToast(
-            modifier = Modifier.padding(top = 16.dp),
-            text = message,
-            state = it.state,
-            size = VidzyToastSize.Large,
-            leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
-          )
+          it.text?.let { message ->
+            VidzyToast(
+              modifier = Modifier.padding(top = 16.dp),
+              text = message,
+              state = it.state,
+              size = VidzyToastSize.Large,
+              leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
+            )
+          }
+            ?: run {
+              VidzyToast(
+                modifier = Modifier.padding(top = 16.dp),
+                text = stringResource(it.textRes ?: 0),
+                state = it.state,
+                size = VidzyToastSize.Large,
+                leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
+              )
+            }
         }
       }
     }
