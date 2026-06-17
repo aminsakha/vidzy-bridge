@@ -3,21 +3,17 @@ package ir.vidzy.tv.mainActivity
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.app.tv.BuildConfig
-import ir.vidzy.data.extension.mapResultOrError
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.RemoteConfigInfo
 import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
-import ir.vidzy.tv.common.ext.onData
 import ir.vidzy.tv.common.ext.onError
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import ir.vidzy.tv.mainActivity.model.RemoteConfigInfoUiModel
-import ir.vidzy.tv.mainActivity.model.toPresentation
 import javax.inject.Inject
 import kotlinx.coroutines.launch
-import okhttp3.internal.toImmutableList
 
 @HiltViewModel
 class MainViewModel
@@ -28,10 +24,7 @@ constructor(
   private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel<MainViewModel.State, MainViewModel.Event>(State()) {
 
-  data class State(val updateReadyState: UiState<RemoteConfigInfoUiModel> = UiState.NotLoaded) {
-    val featureList = updateReadyState.data?.newFeatures?.toImmutableList() ?: emptyList()
-    val isForceUpdate = updateReadyState.data?.isForceUpdate ?: false
-  }
+  data class State(val updateReadyState: UiState<RemoteConfigInfo> = UiState.NotLoaded)
 
   sealed interface Event
 
@@ -66,14 +59,9 @@ constructor(
   private fun getRemoteConfig() {
     loadResult(
       state = currentState.updateReadyState,
-      call = {
-        getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR).mapResultOrError {
-          it.toPresentation()
-        }
-      },
+      call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
       result = {
         setState { copy(updateReadyState = it) }
-        it.onData { data -> setState { copy(updateReadyState = UiState.Data(data)) } }
         it.onError { e -> setState { copy(updateReadyState = UiState.Error(e.error)) } }
       },
     )

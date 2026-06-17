@@ -13,10 +13,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.tv.common.component.SideNavigationDrawer
 import ir.vidzy.tv.common.component.toast.ToastDispatcher
 import ir.vidzy.tv.common.component.toast.ToastProvider
 import ir.vidzy.tv.common.component.toast.ToastState
+import ir.vidzy.tv.common.ext.getAvailableStore
 import ir.vidzy.tv.common.ext.onDataComposable
 import ir.vidzy.tv.common.ext.openAppPageInMarket
 import ir.vidzy.tv.common.navigation.MainNavHost
@@ -62,10 +64,16 @@ class MainActivity : ComponentActivity() {
               state.updateReadyState.onDataComposable {
                 if (it.isUpdateReady)
                   UpdateDialog(
-                    newFeatures = state.featureList,
-                    onUpdateClick = { openAppPageInMarket(url = it.link) },
+                    newFeatures = it.newFeatures,
+                    onUpdateClick = {
+                      openAppPageInMarket(
+                        packageName = BuildConfig.APPLICATION_ID,
+                        link = it.link,
+                        storeType = getAvailableStore(),
+                      )
+                    },
                     onDeniedClick = {
-                      if (state.isForceUpdate) finish() else mainViewModel.goneUpdateDialog()
+                      if (it.isForceUpdate) finish() else mainViewModel.goneUpdateDialog()
                     },
                   )
               }
