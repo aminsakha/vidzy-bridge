@@ -48,6 +48,7 @@ foundationVersion = "1.9.3"
 foundationTvVersion = "1.0.0-alpha12"
 animationCore = "1.9.3"
 kotlinComposeCompiler = "2.0.21"
+material3Compose = "1.4.0-alpha01"
 
 # --- UI Widgets & Animations --------------------------------------------------
 otpView = "2.1.2"
@@ -114,10 +115,6 @@ datastorePreferences = "1.1.7"
 navigationCompose = "2.9.3"
 hiltNavigationCompose = "1.2.0"
 
-# Spotless
-spotless = "7.0.2"
-
-
 [libraries]
 # --- Kotlin & Core ------------------------------------------------------------
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
@@ -146,7 +143,7 @@ androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3Compose" }
 material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 lifecycle-java8 = { group = "androidx.lifecycle" , name = "lifecycle-common-java8" , version.ref = "lifecycle" }
@@ -168,7 +165,7 @@ shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 compose-ui = { group = "androidx.compose.ui", name = "ui" }
 compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3Compose" }
 compose-animation = { group = "androidx.compose.animation", name = "animation" }
 compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
@@ -275,7 +272,6 @@ lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "
 # Dependencies of the included build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
-spotless-gradlePlugin = { group = "com.diffplug.spotless", name = "spotless-plugin-gradle", version.ref = "spotless" }
 
 [bundles]
 # --- Firebase Platform --------------------------------------------------------
@@ -303,6 +299,3 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 # --- KSP ----------------------------------------------------------------------
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-
-# Spotless
-spotless-plugin = { id = "com.diffplug.spotless", version.ref = "spotless" }

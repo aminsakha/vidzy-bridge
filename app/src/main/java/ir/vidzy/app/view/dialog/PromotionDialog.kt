@@ -31,176 +31,176 @@ import ir.vidzy.domain.runtime.RuntimeConfig
 
 class PromotionDialog : BaseDialog() {
 
-    private var promotionUiModel: PromotionUiModel? = null
-    private lateinit var onDismiss: () -> Unit
-    private lateinit var onEndPromotionBanner: () -> Unit
-    private lateinit var onOpenLink: (String?) -> Unit
+  private var promotionUiModel: PromotionUiModel? = null
+  private lateinit var onDismiss: () -> Unit
+  private lateinit var onEndPromotionBanner: () -> Unit
+  private lateinit var onOpenLink: (String?) -> Unit
 
-    private var exoPlayer: ExoPlayer? = null
+  private var exoPlayer: ExoPlayer? = null
 
-    private val params =
-        FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-        )
+  private val params =
+    FrameLayout.LayoutParams(
+      ViewGroup.LayoutParams.MATCH_PARENT,
+      ViewGroup.LayoutParams.MATCH_PARENT,
+    )
 
-    lateinit var binding: DialogPromotionBinding
+  lateinit var binding: DialogPromotionBinding
 
-    fun setValues(
-        promotionUiModel: PromotionUiModel,
-        onOpenLink: (String?) -> Unit,
-        onDismiss: () -> Unit,
-        onEndPromotionBanner: () -> Unit,
-    ): PromotionDialog {
-        this.promotionUiModel = promotionUiModel
-        this.onOpenLink = onOpenLink
-        this.onDismiss = onDismiss
-        this.onEndPromotionBanner = onEndPromotionBanner
-        return this
+  fun setValues(
+    promotionUiModel: PromotionUiModel,
+    onOpenLink: (String?) -> Unit,
+    onDismiss: () -> Unit,
+    onEndPromotionBanner: () -> Unit,
+  ): PromotionDialog {
+    this.promotionUiModel = promotionUiModel
+    this.onOpenLink = onOpenLink
+    this.onDismiss = onDismiss
+    this.onEndPromotionBanner = onEndPromotionBanner
+    return this
+  }
+
+  override fun onCreateView(
+    inflater: LayoutInflater,
+    container: ViewGroup?,
+    savedInstanceState: Bundle?,
+  ): View? {
+    binding = DialogPromotionBinding.inflate(layoutInflater)
+    return binding.root
+  }
+
+  override fun onResume() {
+    super.onResume()
+    exoPlayer?.play()
+  }
+
+  override fun onPause() {
+    super.onPause()
+    exoPlayer?.pause()
+  }
+
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    showDialog(binding.dialogParent)
+    initViews()
+  }
+
+  private fun initViews() {
+
+    binding.promotionContent.setVidzyClickListener {
+      if (::onOpenLink.isInitialized) {
+        onOpenLink(promotionUiModel?.link)
+      }
+      dismiss()
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?,
-    ): View? {
-        binding = DialogPromotionBinding.inflate(layoutInflater)
-        return binding.root
+    binding.promotionTitle.text = promotionUiModel?.title
+
+    binding.btnClose.setVidzyClickListener { dismiss() }
+
+    when (promotionUiModel?.type) {
+      BannerType.IMAGE -> addImageViewAndLoadImage()
+      BannerType.GIF -> addGifImageViewAndLoadGif()
+      BannerType.VIDEO -> addExoPlayerAndLoadVideo()
+      BannerType.LOTTIE -> addLottieViewAndLoadAnimation()
+      else -> {}
     }
+  }
 
-    override fun onResume() {
-        super.onResume()
-        exoPlayer?.play()
-    }
+  private fun addImageViewAndLoadImage() {
+    val imageView = ImageView(binding.promotionContent.context)
+    imageView.layoutParams = params
+    binding.promotionContent.addView(imageView)
+    imageView.loadImageWithRoundedCorners(promotionUiModel?.hash, 0)
+  }
 
-    override fun onPause() {
-        super.onPause()
-        exoPlayer?.pause()
-    }
+  private fun addGifImageViewAndLoadGif() {
+    val imageView = ImageView(binding.promotionContent.context)
+    imageView.layoutParams = params
+    binding.promotionContent.addView(imageView)
+    imageView.loadGif(
+      promotionUiModel?.hash,
+      resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius),
+    )
+  }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        showDialog(binding.dialogParent)
-        initViews()
-    }
-
-    private fun initViews() {
-
-        binding.promotionContent.setVidzyClickListener {
-            if (::onOpenLink.isInitialized) {
-                onOpenLink(promotionUiModel?.link)
+  private fun addExoPlayerAndLoadVideo() {
+    MusicManager.getInstance().muteMusic()
+    val playerView = PlayerView(binding.promotionContent.context)
+    binding.dataLoading.show()
+    playerView.layoutParams = params
+    playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+    playerView.clipToOutline = true
+    binding.promotionContent.addView(playerView)
+    val mediaItem: MediaItem =
+      MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
+    exoPlayer = ExoPlayer.Builder(binding.promotionContent.context).build()
+    exoPlayer?.addListener(
+      object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+          super.onPlaybackStateChanged(playbackState)
+          if (playbackState == Player.STATE_READY) {
+            Logger.d("promotion", "state is : STATE_READY")
+            binding.dataLoading.gone()
+          }
+          if (playbackState == Player.STATE_ENDED) {
+            if (::onEndPromotionBanner.isInitialized) onEndPromotionBanner()
+            try {
+              dismiss()
+            } catch (e: Exception) {
+              Logger.d(e.message.toString())
             }
-            dismiss()
+          }
         }
+      }
+    )
+    playerView.player = exoPlayer
+    exoPlayer!!.setMediaItem(mediaItem)
+    exoPlayer!!.prepare()
+    exoPlayer!!.playWhenReady = true
+    playerView.hideController()
+    playerView.controllerAutoShow = false
+    playerView.useController = false
 
-        binding.promotionTitle.text = promotionUiModel?.title
+    playerView.setOnClickListener {
+      if (::onOpenLink.isInitialized) {
+        onOpenLink(promotionUiModel?.link)
+      }
+      dismiss()
+    }
+  }
 
-        binding.btnClose.setVidzyClickListener { dismiss() }
-
-        when (promotionUiModel?.type) {
-            BannerType.IMAGE -> addImageViewAndLoadImage()
-            BannerType.GIF -> addGifImageViewAndLoadGif()
-            BannerType.VIDEO -> addExoPlayerAndLoadVideo()
-            BannerType.LOTTIE -> addLottieViewAndLoadAnimation()
-            else -> {}
+  private fun addLottieViewAndLoadAnimation() {
+    val lottieView = LottieAnimationView(binding.promotionContent.context)
+    lottieView.layoutParams = params
+    lottieView.scaleType = ImageView.ScaleType.CENTER_CROP
+    lottieView.repeatCount = 0
+    lottieView.outlineProvider =
+      object : ViewOutlineProvider() {
+        override fun getOutline(view: View, outline: Outline) {
+          outline.setRoundRect(
+            0,
+            0,
+            view.width,
+            view.height,
+            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat(),
+          )
         }
-    }
+      }
+    lottieView.clipToOutline = true
+    binding.promotionContent.addView(lottieView)
+    lottieView.setAnimationFromUrl(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
+    lottieView.playAnimation()
+  }
 
-    private fun addImageViewAndLoadImage() {
-        val imageView = ImageView(binding.promotionContent.context)
-        imageView.layoutParams = params
-        binding.promotionContent.addView(imageView)
-        imageView.loadImageWithRoundedCorners(promotionUiModel?.hash, 0)
+  override fun onDismiss(dialog: DialogInterface) {
+    super.onDismiss(dialog)
+    try {
+      exoPlayer?.pause()
+      exoPlayer?.release()
+      onDismiss()
+    } catch (e: Exception) {
+      Logger.d(Log.getStackTraceString(e))
     }
-
-    private fun addGifImageViewAndLoadGif() {
-        val imageView = ImageView(binding.promotionContent.context)
-        imageView.layoutParams = params
-        binding.promotionContent.addView(imageView)
-        imageView.loadGif(
-            promotionUiModel?.hash,
-            resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius),
-        )
-    }
-
-    private fun addExoPlayerAndLoadVideo() {
-        MusicManager.getInstance().muteMusic()
-        val playerView = PlayerView(binding.promotionContent.context)
-        binding.dataLoading.show()
-        playerView.layoutParams = params
-        playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
-        playerView.clipToOutline = true
-        binding.promotionContent.addView(playerView)
-        val mediaItem: MediaItem =
-            MediaItem.fromUri(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
-        exoPlayer = ExoPlayer.Builder(binding.promotionContent.context).build()
-        exoPlayer?.addListener(
-            object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    super.onPlaybackStateChanged(playbackState)
-                    if (playbackState == Player.STATE_READY) {
-                        Logger.d("promotion", "state is : STATE_READY")
-                        binding.dataLoading.gone()
-                    }
-                    if (playbackState == Player.STATE_ENDED) {
-                        if (::onEndPromotionBanner.isInitialized) onEndPromotionBanner()
-                        try {
-                            dismiss()
-                        } catch (e: Exception) {
-                            Logger.d(e.message.toString())
-                        }
-                    }
-                }
-            }
-        )
-        playerView.player = exoPlayer
-        exoPlayer!!.setMediaItem(mediaItem)
-        exoPlayer!!.prepare()
-        exoPlayer!!.playWhenReady = true
-        playerView.hideController()
-        playerView.controllerAutoShow = false
-        playerView.useController = false
-
-        playerView.setOnClickListener {
-            if (::onOpenLink.isInitialized) {
-                onOpenLink(promotionUiModel?.link)
-            }
-            dismiss()
-        }
-    }
-
-    private fun addLottieViewAndLoadAnimation() {
-        val lottieView = LottieAnimationView(binding.promotionContent.context)
-        lottieView.layoutParams = params
-        lottieView.scaleType = ImageView.ScaleType.CENTER_CROP
-        lottieView.repeatCount = 0
-        lottieView.outlineProvider =
-            object : ViewOutlineProvider() {
-                override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(
-                        0,
-                        0,
-                        view.width,
-                        view.height,
-                        resources.getDimensionPixelOffset(R.dimen.dialog_corner_radius).toFloat(),
-                    )
-                }
-            }
-        lottieView.clipToOutline = true
-        binding.promotionContent.addView(lottieView)
-        lottieView.setAnimationFromUrl(RuntimeConfig.env.videoBaseUrl + promotionUiModel?.hash)
-        lottieView.playAnimation()
-    }
-
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        try {
-            exoPlayer?.pause()
-            exoPlayer?.release()
-            onDismiss()
-        } catch (e: Exception) {
-            Logger.d(Log.getStackTraceString(e))
-        }
-    }
+  }
 }

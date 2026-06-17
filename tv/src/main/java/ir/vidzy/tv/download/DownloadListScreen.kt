@@ -23,69 +23,57 @@ import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 
 @Composable
 fun DownloadListScreen() {
-    val vm = hiltViewModel<DownloadListViewModel>()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    val toast = LocalToast.current
-    val navigation = LocalNavigation.current
+  val vm = hiltViewModel<DownloadListViewModel>()
+  val state by vm.uiState.collectAsStateWithLifecycle()
+  val toast = LocalToast.current
+  val navigation = LocalNavigation.current
 
-    LaunchedEffect(Unit) {
-        vm.onLaunched()
+  LaunchedEffect(Unit) { vm.onLaunched() }
+
+  SingleEventEffect(sideEffectFlow = vm.events) { event ->
+    when (event) {
+      is DownloadListViewModel.Event.Toast -> toast.showToast(event.message)
+
+      is DownloadListViewModel.Event.NavigateOfflineVideoScreen ->
+        navigation.navigate(Screen.VideoPlayer.withArg(event.id, true, event.video))
     }
+  }
 
-    SingleEventEffect(sideEffectFlow = vm.events) { event ->
-        when (event) {
-            is DownloadListViewModel.Event.Toast ->
-                toast.showToast(event.message)
-
-            is DownloadListViewModel.Event.NavigateOfflineVideoScreen ->
-                navigation.navigate(Screen.VideoPlayer.withArg(event.id, true, event.video))
-        }
-    }
-
-    DownloadListScreenContent(
-        state = state,
-        onItemClick = vm::navigateToSingleScreen,
-        onRemove = vm::removeDownloadVideo,
-        onPause = vm::pauseDownload,
-        onResume = vm::resumeDownload,
-        onRetry = vm::resumeDownload
-    )
-
+  DownloadListScreenContent(
+    state = state,
+    onItemClick = vm::navigateToSingleScreen,
+    onRemove = vm::removeDownloadVideo,
+    onPause = vm::pauseDownload,
+    onResume = vm::resumeDownload,
+    onRetry = vm::resumeDownload,
+  )
 }
 
 @Composable
 fun DownloadListScreenContent(
-    state: DownloadListViewModel.State,
-    onItemClick: (Long, DownloadVideoItemModel) -> Unit,
-    onRemove: (Long) -> Unit,
-    onPause: (Long) -> Unit,
-    onResume: (Long) -> Unit,
-    onRetry: (Long) -> Unit,
+  state: DownloadListViewModel.State,
+  onItemClick: (Long, DownloadVideoItemModel) -> Unit,
+  onRemove: (Long) -> Unit,
+  onPause: (Long) -> Unit,
+  onResume: (Long) -> Unit,
+  onRetry: (Long) -> Unit,
 ) {
 
-    MainBackground {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp)
-        ) {
-            items(
-                items = state.downloadList,
-                key = { it.videoId }
-            ) { item ->
-                DownloadVideoItem(
-                    data = item,
-                    onRemove = onRemove,
-                    onPause = onPause,
-                    onResume = onResume,
-                    onRetry = onRetry,
-                    onItemClick = onItemClick
-                )
-            }
-        }
-
-        state.downloadList.isEmpty().EmptyState()
-        state.loading.Loading()
+  MainBackground {
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+      items(items = state.downloadList, key = { it.videoId }) { item ->
+        DownloadVideoItem(
+          data = item,
+          onRemove = onRemove,
+          onPause = onPause,
+          onResume = onResume,
+          onRetry = onRetry,
+          onItemClick = onItemClick,
+        )
+      }
     }
 
+    state.downloadList.isEmpty().EmptyState()
+    state.loading.Loading()
+  }
 }

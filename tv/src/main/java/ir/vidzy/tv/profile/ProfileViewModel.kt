@@ -50,290 +50,277 @@ import kotlinx.coroutines.launch
 class ProfileViewModel
 @Inject
 constructor(
-    private val getUserProfileUseCase: GetUserProfileUseCase,
-    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-    private val setMusicStateUseCase: SetMusicStateUseCase,
-    private val logoutUseCase: LogoutUseCase,
-    private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
-    private val getFavoritesUseCase: GetFavoritesUseCase,
-    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
-    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
-    private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
-    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-    private val readMusicStateUseCase: ReadMusicStateUseCase,
+  private val getUserProfileUseCase: GetUserProfileUseCase,
+  private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+  private val setMusicStateUseCase: SetMusicStateUseCase,
+  private val logoutUseCase: LogoutUseCase,
+  private val switchAuthorizedChildUseCase: SwitchAuthorizedChildUseCase,
+  private val getFavoritesUseCase: GetFavoritesUseCase,
+  private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+  private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+  private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
+  private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+  private val readMusicStateUseCase: ReadMusicStateUseCase,
 ) : BaseViewModel<ProfileViewModel.State, ProfileViewModel.Event>(State()) {
 
-    data class State(
-        val loggedInChildProfile: UserModel? = null,
-        val profileDetail: ProfileDetailModel? = null,
-        val phoneNumber: String = "",
-        val favouritesVideos: ImmutableList<VideoItemModel> = persistentListOf(),
-        val isMute: Boolean = false,
-        val subscriptionTimeEnds: Long = 0,
-        val remainTimer: FormattedTimeModel? = null,
-        val purchasedSubscriptionName: String? = null,
-        var authorizedChildrenList: ImmutableList<UserModel> = persistentListOf(),
-        var authorizedChildrenState: UiState<List<User>> = UiState.NotLoaded,
-        var switchAuthorizedChildState: UiState<String> = UiState.NotLoaded,
-        val childrenList: ImmutableList<ChildrenItemModel> = persistentListOf(),
-        val userSwitched: Boolean = false,
-        val showSelectChild: Boolean = false,
-        val showLogoutDialog: Boolean = false,
-        var deviceId: String? = null,
-        var removeFavouritesState: UiState<Unit> = UiState.NotLoaded,
-        val isLogoutState: Boolean = false,
+  data class State(
+    val loggedInChildProfile: UserModel? = null,
+    val profileDetail: ProfileDetailModel? = null,
+    val phoneNumber: String = "",
+    val favouritesVideos: ImmutableList<VideoItemModel> = persistentListOf(),
+    val isMute: Boolean = false,
+    val subscriptionTimeEnds: Long = 0,
+    val remainTimer: FormattedTimeModel? = null,
+    val purchasedSubscriptionName: String? = null,
+    var authorizedChildrenList: ImmutableList<UserModel> = persistentListOf(),
+    var authorizedChildrenState: UiState<List<User>> = UiState.NotLoaded,
+    var switchAuthorizedChildState: UiState<String> = UiState.NotLoaded,
+    val childrenList: ImmutableList<ChildrenItemModel> = persistentListOf(),
+    val userSwitched: Boolean = false,
+    val showSelectChild: Boolean = false,
+    val showLogoutDialog: Boolean = false,
+    var deviceId: String? = null,
+    var removeFavouritesState: UiState<Unit> = UiState.NotLoaded,
+    val isLogoutState: Boolean = false,
+  )
+
+  sealed interface Event {
+    data class Toast(val message: KidzyToastModel) : Event
+
+    data object NotLoggedIn : Event
+
+    data object UserLoggedOut : Event
+  }
+
+  fun onLaunch() {
+    getChildProfile()
+    getFirebaseToken()
+    updateActiveSubscriptionStatus()
+  }
+
+  fun showLogoutDialog() {
+    setState { copy(showLogoutDialog = true) }
+  }
+
+  fun hideLogoutDialog() {
+    setState { copy(showLogoutDialog = false) }
+  }
+
+  fun getChildProfile() {
+    // no need to update from remote because updated in home page
+    getUserProfileUseCase()
+      .onEach { result ->
+        if (result == null) {
+          if (!currentState.isLogoutState) handleError(Error.NotLoggedIn)
+          return@onEach
+        }
+        setState {
+          copy(
+            loggedInChildProfile = result.toPresentation(),
+            profileDetail = result.toProfileDetailModel(),
+            phoneNumber = result.phoneNumber ?: "",
+          )
+        }
+        getAuthorizedChildren()
+        getFavourites()
+      }
+      .launchIn(viewModelScope)
+  }
+
+  fun getUserName(): String? = currentState.loggedInChildProfile?.name
+
+  fun getUserAge(): Int = currentState.loggedInChildProfile?.age ?: kotlin.run { 0 }
+
+  fun getUserAvatar(): String? = currentState.loggedInChildProfile?.avatar
+
+  fun getChildSsoId() = currentState.loggedInChildProfile?.ssoId
+
+  fun authorizedChildrenListIsLoaded() = currentState.authorizedChildrenList.isNotEmpty()
+
+  // favourites
+  private fun getFavourites() {
+    loadResult(
+      state = UiState.NotLoaded,
+      call = { getFavoritesUseCase(1, 50) },
+      result = {
+        it.onData { data ->
+          Logger.d("favourites", "getFavourites size is : ${data.size} ")
+          if (!data.isNullOrEmpty()) {
+            setState {
+              copy(favouritesVideos = data.map { it.toVideoItemModel() }.toImmutableList())
+            }
+          } else {
+            setState { copy(favouritesVideos = emptyList<VideoItemModel>().toImmutableList()) }
+          }
+        }
+        it.onError { e ->
+          if (e.error == EmptyResult)
+            setState { copy(favouritesVideos = emptyList<VideoItemModel>().toImmutableList()) }
+        }
+      },
     )
+  }
 
-    sealed interface Event {
-        data class Toast(val message: KidzyToastModel) : Event
-
-        data object NotLoggedIn : Event
-
-        data object UserLoggedOut : Event
-    }
-
-    fun onLaunch() {
-        getChildProfile()
-        getFirebaseToken()
-        updateActiveSubscriptionStatus()
-    }
-
-    fun showLogoutDialog() {
-        setState { copy(showLogoutDialog = true) }
-    }
-
-    fun hideLogoutDialog() {
-        setState { copy(showLogoutDialog = false) }
-    }
-
-    fun getChildProfile() {
-        // no need to update from remote because updated in home page
-        getUserProfileUseCase()
-            .onEach { result ->
-                if (result == null) {
-                    if (!currentState.isLogoutState) handleError(Error.NotLoggedIn)
-                    return@onEach
-                }
-                setState {
-                    copy(
-                        loggedInChildProfile = result.toPresentation(),
-                        profileDetail = result.toProfileDetailModel(),
-                        phoneNumber = result.phoneNumber ?: "",
-                    )
-                }
-                getAuthorizedChildren()
-                getFavourites()
-            }
-            .launchIn(viewModelScope)
-    }
-
-    fun getUserName(): String? = currentState.loggedInChildProfile?.name
-
-    fun getUserAge(): Int = currentState.loggedInChildProfile?.age ?: kotlin.run { 0 }
-
-    fun getUserAvatar(): String? = currentState.loggedInChildProfile?.avatar
-
-    fun getChildSsoId() = currentState.loggedInChildProfile?.ssoId
-
-    fun authorizedChildrenListIsLoaded() = currentState.authorizedChildrenList.isNotEmpty()
-
-    // favourites
-    private fun getFavourites() {
-        loadResult(
-            state = UiState.NotLoaded,
-            call = { getFavoritesUseCase(1, 50) },
-            result = {
-                it.onData { data ->
-                    Logger.d("favourites", "getFavourites size is : ${data.size} ")
-                    if (!data.isNullOrEmpty()) {
-                        setState {
-                            copy(
-                                favouritesVideos =
-                                    data.map { it.toVideoItemModel() }.toImmutableList()
-                            )
-                        }
-                    } else {
-                        setState {
-                            copy(favouritesVideos = emptyList<VideoItemModel>().toImmutableList())
-                        }
-                    }
-                }
-                it.onError { e ->
-                    if (e.error == EmptyResult)
-                        setState {
-                            copy(favouritesVideos = emptyList<VideoItemModel>().toImmutableList())
-                        }
-                }
-            },
-        )
-    }
-
-    fun removeFromFavourites(entityId: Long, postId: Long) {
-        loadResult(
-            state = currentState.removeFavouritesState,
-            call = { removeFromFavoritesUseCase(entityId, postId) },
-            result = {
-                setState { copy(removeFavouritesState = it) }
-                it.onData {
-                    sendEvent(
-                        Event.Toast(KidzyToastModel(textRes = R.string.video_remove_from_favourite))
-                    )
-                    getFavourites()
-                }
-                it.onError { e -> handleError(e.error) }
-            },
-        )
-    }
-
-    /** Log out */
-    fun logout() {
-        hideLogoutDialog()
-        loadNoResult(
-            call = { logoutUseCase() },
-            result = { result ->
-                when (result) {
-                    is Result.Success -> {
-                        sendEvent(Event.UserLoggedOut)
-                        setState { copy(isLogoutState = true) }
-                    }
-
-                    is Result.Error -> {
-                        handleError(result.error)
-                    }
-                }
-            },
-        )
-    }
-
-    /** switch account */
-    private fun getAuthorizedChildren() {
-        loadResult(
-            state = currentState.authorizedChildrenState,
-            call = { getAuthorizedChildrenUseCase() },
-            result = {
-                setState { copy(authorizedChildrenState = it) }
-                it.onData { data ->
-                    setState {
-                        copy(
-                            childrenList =
-                                data
-                                    .map { dependentUser -> dependentUser.toChildrenItemModel() }
-                                    .toImmutableList(),
-                            authorizedChildrenList =
-                                data.map { children -> children.toPresentation() }.toImmutableList(),
-                        )
-                    }
-                }
-                it.onError { e -> sendEvent(Event.Toast(KidzyToastModel(text = e.error.message))) }
-            },
-        )
-    }
-
-    fun switchAuthorizedChild(ssoId: Long) {
-        loadResult(
-            state = currentState.switchAuthorizedChildState,
-            call = { switchAuthorizedChildUseCase(ssoId, currentState.deviceId) },
-            result = {
-                setState { copy(switchAuthorizedChildState = it) }
-                it.onData {
-                    getChildProfile()
-                    setState { copy(userSwitched = true, showSelectChild = false) }
-                    getAuthorizedChildren()
-                }
-                it.onError { e -> handleError(e.error) }
-            },
-        )
-    }
-
-    private fun getFirebaseToken() {
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                task.result?.let { setState { copy(deviceId = it) } }
-            }
+  fun removeFromFavourites(entityId: Long, postId: Long) {
+    loadResult(
+      state = currentState.removeFavouritesState,
+      call = { removeFromFavoritesUseCase(entityId, postId) },
+      result = {
+        setState { copy(removeFavouritesState = it) }
+        it.onData {
+          sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.video_remove_from_favourite)))
+          getFavourites()
         }
-    }
+        it.onError { e -> handleError(e.error) }
+      },
+    )
+  }
 
-    /** toggle music mute-unMute */
-    fun toggleMainIntro() {
-        if (!currentState.isMute) {
-            muteBackgroundMusic()
-            setState { copy(isMute = true) }
-            setMusicStateUseCase(true)
-        } else {
-            unMuteBackgroundMusic()
-            setState { copy(isMute = false) }
-            setMusicStateUseCase(false)
+  /** Log out */
+  fun logout() {
+    hideLogoutDialog()
+    loadNoResult(
+      call = { logoutUseCase() },
+      result = { result ->
+        when (result) {
+          is Result.Success -> {
+            sendEvent(Event.UserLoggedOut)
+            setState { copy(isLogoutState = true) }
+          }
+
+          is Result.Error -> {
+            handleError(result.error)
+          }
         }
-    }
+      },
+    )
+  }
 
-    /** Background music initialization */
-    fun initializeBackgroundMusicState(context: Context?) {
-        context?.let {
-            initializeMediaPlayer(it)
-            setState { copy(isMute = readMusicStateUseCase()) }
-            if (currentState.isMute) muteBackgroundMusic() else unMuteBackgroundMusic()
+  /** switch account */
+  private fun getAuthorizedChildren() {
+    loadResult(
+      state = currentState.authorizedChildrenState,
+      call = { getAuthorizedChildrenUseCase() },
+      result = {
+        setState { copy(authorizedChildrenState = it) }
+        it.onData { data ->
+          setState {
+            copy(
+              childrenList =
+                data.map { dependentUser -> dependentUser.toChildrenItemModel() }.toImmutableList(),
+              authorizedChildrenList =
+                data.map { children -> children.toPresentation() }.toImmutableList(),
+            )
+          }
         }
-    }
+        it.onError { e -> sendEvent(Event.Toast(KidzyToastModel(text = e.error.message))) }
+      },
+    )
+  }
 
-    /** Media player initialization */
-    private fun initializeMediaPlayer(context: Context) {
-        //        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
-    }
-
-    private fun muteBackgroundMusic() {
-        //        MusicManager.getInstance().muteMusic()
-    }
-
-    private fun unMuteBackgroundMusic() {
-        //        MusicManager.getInstance().unMuteMusic()
-    }
-
-    /** get subscription time ends onCreate */
-    fun updateActiveSubscriptionStatus() {
-        if (currentState.profileDetail?.isAuthorized == true) return
-        viewModelScope.launch {
-            getLastActiveSubscriptionOfUserRemainedTime()
-            getSubscriptionTimeEnds()
-            updateSubscriptionStatusUseCase()
-            getSubscriptionTimeEnds()
+  fun switchAuthorizedChild(ssoId: Long) {
+    loadResult(
+      state = currentState.switchAuthorizedChildState,
+      call = { switchAuthorizedChildUseCase(ssoId, currentState.deviceId) },
+      result = {
+        setState { copy(switchAuthorizedChildState = it) }
+        it.onData {
+          getChildProfile()
+          setState { copy(userSwitched = true, showSelectChild = false) }
+          getAuthorizedChildren()
         }
-    }
+        it.onError { e -> handleError(e.error) }
+      },
+    )
+  }
 
-    private fun getLastActiveSubscriptionOfUserRemainedTime() {
-        loadResult(
-            state = UiState.NotLoaded,
-            call = { getActiveSubscriptionOfUserInfoUseCase() },
-            result = {
-                it.onData { data ->
-                    calculateSubscriptionTimer(data.remained / 1000)
-                    setState { copy(purchasedSubscriptionName = data.name) }
-                }
-            },
-        )
+  private fun getFirebaseToken() {
+    FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+      if (task.isSuccessful) {
+        task.result?.let { setState { copy(deviceId = it) } }
+      }
     }
+  }
 
-    private fun getSubscriptionTimeEnds() {
-        setState { copy(subscriptionTimeEnds = getSubscriptionTimeEndsUseCase()) }
+  /** toggle music mute-unMute */
+  fun toggleMainIntro() {
+    if (!currentState.isMute) {
+      muteBackgroundMusic()
+      setState { copy(isMute = true) }
+      setMusicStateUseCase(true)
+    } else {
+      unMuteBackgroundMusic()
+      setState { copy(isMute = false) }
+      setMusicStateUseCase(false)
     }
+  }
 
-    /** Timer calculator */
-    private fun calculateSubscriptionTimer(seconds: Long) {
-        val day = TimeUnit.SECONDS.toDays(seconds).toInt()
-        val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
-        val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
-        val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-        setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
+  /** Background music initialization */
+  fun initializeBackgroundMusicState(context: Context?) {
+    context?.let {
+      initializeMediaPlayer(it)
+      setState { copy(isMute = readMusicStateUseCase()) }
+      if (currentState.isMute) muteBackgroundMusic() else unMuteBackgroundMusic()
     }
+  }
 
-    fun decreaseRemainingTimer() {
-        val decreasedRemainingTimeSeconds = currentState.remainTimer?.getTimeSec()?.minus(1)
-        decreasedRemainingTimeSeconds?.let {
-            calculateSubscriptionTimer(decreasedRemainingTimeSeconds)
+  /** Media player initialization */
+  private fun initializeMediaPlayer(context: Context) {
+    //        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+  }
+
+  private fun muteBackgroundMusic() {
+    //        MusicManager.getInstance().muteMusic()
+  }
+
+  private fun unMuteBackgroundMusic() {
+    //        MusicManager.getInstance().unMuteMusic()
+  }
+
+  /** get subscription time ends onCreate */
+  fun updateActiveSubscriptionStatus() {
+    if (currentState.profileDetail?.isAuthorized == true) return
+    viewModelScope.launch {
+      getLastActiveSubscriptionOfUserRemainedTime()
+      getSubscriptionTimeEnds()
+      updateSubscriptionStatusUseCase()
+      getSubscriptionTimeEnds()
+    }
+  }
+
+  private fun getLastActiveSubscriptionOfUserRemainedTime() {
+    loadResult(
+      state = UiState.NotLoaded,
+      call = { getActiveSubscriptionOfUserInfoUseCase() },
+      result = {
+        it.onData { data ->
+          calculateSubscriptionTimer(data.remained / 1000)
+          setState { copy(purchasedSubscriptionName = data.name) }
         }
-    }
+      },
+    )
+  }
 
-    private fun handleError(error: Error) {
-        if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
-        else sendEvent(Event.Toast(KidzyToastModel(text = error.message)))
-    }
+  private fun getSubscriptionTimeEnds() {
+    setState { copy(subscriptionTimeEnds = getSubscriptionTimeEndsUseCase()) }
+  }
+
+  /** Timer calculator */
+  private fun calculateSubscriptionTimer(seconds: Long) {
+    val day = TimeUnit.SECONDS.toDays(seconds).toInt()
+    val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
+    val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
+    val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
+    setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
+  }
+
+  fun decreaseRemainingTimer() {
+    val decreasedRemainingTimeSeconds = currentState.remainTimer?.getTimeSec()?.minus(1)
+    decreasedRemainingTimeSeconds?.let { calculateSubscriptionTimer(decreasedRemainingTimeSeconds) }
+  }
+
+  private fun handleError(error: Error) {
+    if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
+    else sendEvent(Event.Toast(KidzyToastModel(text = error.message)))
+  }
 }

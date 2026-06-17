@@ -1,62 +1,50 @@
 package ir.kidzy.logger
 
 import android.util.Log
-import com.orhanobut.logger.*
-import com.orhanobut.logger.Logger
-import java.lang.Exception
+import com.orhanobut.logger.BuildConfig
 
 object Logger {
 
-    private val isDebugMode: Boolean
-        get() = BuildConfig.DEBUG
+  private const val DEFAULT_TAG = "VidzyTest"
 
-    init {
-        val formatStrategy: FormatStrategy = PrettyFormatStrategy.newBuilder()
-            .showThreadInfo(false)
-            .methodOffset(7)
-            .tag("Vidzy")
-            .build()
+  private val isDebugMode: Boolean
+    get() = BuildConfig.DEBUG
 
-        Logger.addLogAdapter(AndroidLogAdapter(formatStrategy))
+  fun e(message: String) {
+    if (isDebugMode) {
+      Log.e(DEFAULT_TAG, message)
     }
+  }
 
+  fun e(exception: Exception) {
+    e(Log.getStackTraceString(exception))
+  }
 
-    fun e(message: String) {
-        if (isDebugMode) {
-            Logger.e(message)
-        }
+  fun w(message: String) {
+    if (isDebugMode) {
+      Log.w(DEFAULT_TAG, message)
     }
+  }
 
-    fun e(exception: Exception) {
-        e(Log.getStackTraceString(exception))
+  fun i(message: String) {
+    Log.i(DEFAULT_TAG, message)
+  }
+
+  fun d(message: String) {
+    if (isDebugMode) {
+      Log.d(DEFAULT_TAG, message)
     }
+  }
 
-    fun w(message: String) {
-        if (isDebugMode) {
-            Logger.w(message)
-        }
+  fun d(tag: String, message: String) {
+    if (isDebugMode) {
+      Log.d(DEFAULT_TAG, "$tag =>> $message")
     }
+  }
 
-    fun i(message: String) {
-        Logger.i(message)
+  fun v(message: String) {
+    if (isDebugMode) {
+      Log.v(DEFAULT_TAG, message)
     }
-
-    fun d(message: String) {
-        if (isDebugMode) {
-            Logger.d(message)
-        }
-    }
-
-    fun d(tag: String, message: String) {
-        if (isDebugMode) {
-            Logger.d("$tag =>> $message")
-        }
-    }
-
-    fun v(message: String) {
-        if (isDebugMode) {
-            Logger.v(message)
-        }
-    }
-
+  }
 }

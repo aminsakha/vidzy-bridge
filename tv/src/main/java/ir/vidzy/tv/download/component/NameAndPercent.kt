@@ -11,14 +11,13 @@ import ir.vidzy.tv.coreUi.theme.AppTextStyles
 
 @Composable
 fun NameAndPercent(name: String, percent: Float) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
+  Row(
+    modifier = Modifier.fillMaxWidth(),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceBetween,
+  ) {
+    Text(text = name, style = AppTextStyles.textPurple)
 
-        Text(text = name, style = AppTextStyles.textPurple)
-
-        Text(text = "${percent.toInt()}%", style = AppTextStyles.textPurple)
-    }
+    Text(text = "${percent.toInt()}%", style = AppTextStyles.textPurple)
+  }
 }
