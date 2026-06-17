@@ -164,7 +164,7 @@ fun VidzySearchBar(
         enabled = enabled,
         singleLine = true,
         textStyle =
-          VidzyTheme.typography.labelSmall.copy(color = textColor, textAlign = TextAlign.Start),
+          VidzyTheme.typography.labelSmall.copy(color = textColor, textAlign = TextAlign.End),
         cursorBrush = SolidColor(textColor),
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,

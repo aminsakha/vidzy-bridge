@@ -22,186 +22,181 @@ import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
 enum class VidzyTextFieldSize(val width: Dp, val fieldHeight: Dp) {
-    Medium(width = 296.dp, fieldHeight = 40.dp),
-    Large(width = 475.dp, fieldHeight = 52.dp);
+  Medium(width = 296.dp, fieldHeight = 40.dp),
+  Large(width = 475.dp, fieldHeight = 52.dp);
 
-    val textStyle: TextStyle
-        @Composable @ReadOnlyComposable get() = VidzyTheme.typography.labelSmall
+  val textStyle: TextStyle
+    @Composable @ReadOnlyComposable get() = VidzyTheme.typography.labelSmall
 }
 
 enum class VidzyTextFieldState(val multiline: Boolean) {
-    Default(multiline = false),
-    Select(multiline = false),
-    Active(multiline = false),
-    Wide(multiline = true);
+  Default(multiline = false),
+  Select(multiline = false),
+  Active(multiline = false),
+  Wide(multiline = true);
 
-    val fieldHeightOverride: Dp?
-        get() =
-            when (this) {
-                Wide -> 80.dp
-                Default,
-                Select,
-                Active -> null
-            }
+  val fieldHeightOverride: Dp?
+    get() =
+      when (this) {
+        Wide -> 80.dp
+        Default,
+        Select,
+        Active -> null
+      }
 
-    val hasBorder: Boolean
-        get() = this == Select
+  val hasBorder: Boolean
+    get() = this == Select
 
-    val textColor: Color
-        @Composable
-        @ReadOnlyComposable
-        get() =
-            when (this) {
-                Active -> VidzyTheme.colors.textBrand
-                Default,
-                Select,
-                Wide -> VidzyTheme.colors.textOnPrimary
-            }
+  val textColor: Color
+    @Composable
+    @ReadOnlyComposable
+    get() =
+      when (this) {
+        Active -> VidzyTheme.colors.textBrand
+        Default,
+        Select,
+        Wide -> VidzyTheme.colors.textOnPrimary
+      }
 }
 
 @Composable
 fun VidzyTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-    size: VidzyTextFieldSize = VidzyTextFieldSize.Medium,
-    state: VidzyTextFieldState = VidzyTextFieldState.Default,
-    placeholder: String = "",
-    maxLength: Int = 500,
-    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+  value: String,
+  onValueChange: (String) -> Unit,
+  modifier: Modifier = Modifier,
+  size: VidzyTextFieldSize = VidzyTextFieldSize.Medium,
+  state: VidzyTextFieldState = VidzyTextFieldState.Default,
+  placeholder: String = "",
+  maxLength: Int = 500,
+  keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+  keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
-    val shape = RoundedCornerShape(6.dp)
-    val fieldHeight = state.fieldHeightOverride ?: size.fieldHeight
-    val safeMaxLength = maxLength.coerceAtLeast(0)
-    val displayValue = value.take(safeMaxLength)
+  val shape = RoundedCornerShape(6.dp)
+  val fieldHeight = state.fieldHeightOverride ?: size.fieldHeight
+  val safeMaxLength = maxLength.coerceAtLeast(0)
+  val displayValue = value.take(safeMaxLength)
 
-    Column(
-        modifier = modifier.width(size.width),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        horizontalAlignment = Alignment.Start,
+  Column(
+    modifier = modifier.width(size.width),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    horizontalAlignment = Alignment.Start,
+  ) {
+    Box(
+      modifier =
+        Modifier.fillMaxWidth()
+          .height(fieldHeight)
+          .clip(shape)
+          .background(VidzyTheme.colors.primaryContainer, shape)
+          .conditional(state.hasBorder) { border(1.dp, VidzyTheme.colors.borderDefault, shape) }
+          .padding(8.dp),
+      contentAlignment =
+        if (state.multiline) {
+          Alignment.TopStart
+        } else {
+          Alignment.CenterStart
+        },
     ) {
-        Box(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .height(fieldHeight)
-                    .clip(shape)
-                    .background(VidzyTheme.colors.primaryContainer, shape)
-                    .conditional(state.hasBorder) {
-                        border(1.dp, VidzyTheme.colors.borderDefault, shape)
-                    }
-                    .padding(8.dp),
-            contentAlignment =
-                if (state.multiline) {
-                    Alignment.TopStart
-                } else {
-                    Alignment.CenterStart
-                },
-        ) {
-            VidzyTextFieldInput(
-                value = displayValue,
-                onValueChange = { onValueChange(it.take(safeMaxLength)) },
-                placeholder = placeholder,
-                state = state,
-                size = size,
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-            )
-        }
-
-        VidzyTextFieldFooter(count = displayValue.length, maxLength = safeMaxLength)
+      VidzyTextFieldInput(
+        value = displayValue,
+        onValueChange = { onValueChange(it.take(safeMaxLength)) },
+        placeholder = placeholder,
+        state = state,
+        size = size,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+      )
     }
+
+    VidzyTextFieldFooter(count = displayValue.length, maxLength = safeMaxLength)
+  }
 }
 
 @Composable
 private fun VidzyTextFieldInput(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    state: VidzyTextFieldState,
-    size: VidzyTextFieldSize,
-    keyboardOptions: KeyboardOptions,
-    keyboardActions: KeyboardActions,
+  value: String,
+  onValueChange: (String) -> Unit,
+  placeholder: String,
+  state: VidzyTextFieldState,
+  size: VidzyTextFieldSize,
+  keyboardOptions: KeyboardOptions,
+  keyboardActions: KeyboardActions,
 ) {
-    val textStyle = size.textStyle.copy(color = state.textColor, textAlign = TextAlign.Right)
+  val textStyle = size.textStyle.copy(color = state.textColor, textAlign = TextAlign.Right)
 
-    BasicTextField(
-        modifier = Modifier.fillMaxWidth(),
-        value = value,
-        onValueChange = onValueChange,
-        singleLine = !state.multiline,
-        textStyle = textStyle,
-        cursorBrush = SolidColor(textStyle.color),
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        decorationBox = { innerTextField ->
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) {
-                    Text(text = placeholder, style = textStyle, maxLines = 1)
-                }
-                innerTextField()
-            }
-        },
-    )
+  BasicTextField(
+    modifier = Modifier.fillMaxWidth(),
+    value = value,
+    onValueChange = onValueChange,
+    singleLine = !state.multiline,
+    textStyle = textStyle,
+    cursorBrush = SolidColor(textStyle.color),
+    keyboardOptions = keyboardOptions,
+    keyboardActions = keyboardActions,
+    decorationBox = { innerTextField ->
+      Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        if (value.isEmpty()) {
+          Text(text = placeholder, style = textStyle, maxLines = 1)
+        }
+        innerTextField()
+      }
+    },
+  )
 }
 
 @Composable
 private fun VidzyTextFieldFooter(count: Int, maxLength: Int) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        horizontalAlignment = Alignment.End,
-    ) {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = "$count / $maxLength",
-            style =
-                VidzyTheme.typography.titleMedium.copy(
-                    color = VidzyTheme.colors.textVariant,
-                    textAlign = TextAlign.Right,
-                ),
-            maxLines = 1,
-        )
-    }
+  Column(
+    modifier = Modifier.fillMaxWidth(),
+    verticalArrangement = Arrangement.spacedBy(4.dp),
+    horizontalAlignment = Alignment.End,
+  ) {
+    Text(
+      modifier = Modifier.fillMaxWidth(),
+      text = "$count / $maxLength",
+      style =
+        VidzyTheme.typography.titleMedium.copy(
+          color = VidzyTheme.colors.textVariant,
+          textAlign = TextAlign.Right,
+        ),
+      maxLines = 1,
+    )
+  }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3, widthDp = 860, heightDp = 530)
 @Composable
 private fun VidzyTextFieldLightPreview() {
-    ProvideVidzyTheme {
-        val mediumValues = remember { mutableStateMapOf<VidzyTextFieldState, String>() }
-        val largeValues = remember { mutableStateMapOf<VidzyTextFieldState, String>() }
+  ProvideVidzyTheme {
+    val mediumValues = remember { mutableStateMapOf<VidzyTextFieldState, String>() }
+    val largeValues = remember { mutableStateMapOf<VidzyTextFieldState, String>() }
 
-        Row(
-            modifier = Modifier.padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(90.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            listOf(
-                    VidzyTextFieldSize.Medium to mediumValues,
-                    VidzyTextFieldSize.Large to largeValues,
-                )
-                .forEach { (size, values) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
-                        VidzyTextFieldState.entries.forEach { state ->
-                            val initialValue =
-                                if (state == VidzyTextFieldState.Active) {
-                                    "متن آزمایشی بعد از تایپ کردن کاربر"
-                                } else {
-                                    ""
-                                }
-                            val value = values.getOrPut(state) { initialValue }
-
-                            VidzyTextField(
-                                value = value,
-                                onValueChange = { values[state] = it },
-                                size = size,
-                                state = state,
-                                placeholder = "فیلم 1",
-                            )
-                        }
-                    }
+    Row(
+      modifier = Modifier.padding(20.dp),
+      horizontalArrangement = Arrangement.spacedBy(90.dp),
+      verticalAlignment = Alignment.Top,
+    ) {
+      listOf(VidzyTextFieldSize.Medium to mediumValues, VidzyTextFieldSize.Large to largeValues)
+        .forEach { (size, values) ->
+          Column(verticalArrangement = Arrangement.spacedBy(32.dp)) {
+            VidzyTextFieldState.entries.forEach { state ->
+              val initialValue =
+                if (state == VidzyTextFieldState.Active) {
+                  "متن آزمایشی بعد از تایپ کردن کاربر"
+                } else {
+                  ""
                 }
+              val value = values.getOrPut(state) { initialValue }
+
+              VidzyTextField(
+                value = value,
+                onValueChange = { values[state] = it },
+                size = size,
+                state = state,
+                placeholder = "فیلم 1",
+              )
+            }
+          }
         }
     }
+  }
 }

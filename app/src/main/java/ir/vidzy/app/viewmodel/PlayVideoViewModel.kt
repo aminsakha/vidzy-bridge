@@ -1,9 +1,11 @@
 package ir.vidzy.app.viewmodel
 
 import android.util.Log
+import androidx.annotation.OptIn
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +29,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.flow
 
+@UnstableApi
 @HiltViewModel
 class PlayVideoViewModel
 @Inject
@@ -313,6 +316,7 @@ constructor(
     }
   }
 
+  @OptIn(UnstableApi::class)
   private fun clearWatchTimeStatsListener() {
     watchTimeStatsPlayer?.let { player ->
       watchTimeStatsListener?.let { listener -> player.removeAnalyticsListener(listener) }
@@ -403,7 +407,6 @@ constructor(
       remainedSkippTime.value = skipAfterInSeconds
       Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
       if (skipAfterInSeconds == 0) return
-
       skippTimer =
         premiumTimer(1500, 1000) {
           spendTime += 1

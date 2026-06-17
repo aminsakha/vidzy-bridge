@@ -29,6 +29,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import ir.kidzyland.core.ui.components.surface.VidzySurface
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 
@@ -66,10 +67,10 @@ fun VidzyDialog(
 ) {
   if (onDismissRequest != null) {
     Dialog(onDismissRequest = onDismissRequest) {
-      VidzyDialogSurface(modifier = modifier, size = size, sizeMode = sizeMode, content = content)
+      VidzySurface(modifier = modifier.contentDialogSize(size, sizeMode), content = content)
     }
   } else {
-    VidzyDialogSurface(modifier = modifier, size = size, sizeMode = sizeMode, content = content)
+    VidzySurface(modifier = modifier.contentDialogSize(size, sizeMode), content = content)
   }
 }
 

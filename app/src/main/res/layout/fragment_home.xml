@@ -91,7 +91,7 @@
                     android:layout_width="0dp"
                     android:visibility="gone"
                     android:layout_marginTop="@dimen/margin_padding_normal"
-                    android:text="@string/subscription_premium_service_watch_unlimited"
+                    android:text="@string/dialog_update_buy_subscription"
                     app:layout_constraintLeft_toLeftOf="@id/searchBox"
                     app:layout_constraintRight_toRightOf="@id/searchBox"
                     app:layout_constraintTop_toBottomOf="@id/searchBox" />

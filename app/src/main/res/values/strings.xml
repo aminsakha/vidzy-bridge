@@ -50,15 +50,23 @@
     <string name="splash_version" formatted="false">Version : %s</string>
     <!--Login-->
     <string name="login_mobile_number_hint">۰۹................</string>
-    <string name="login_confirm_button">برو بریم</string>
-    <string name="login_validate_code_description">لطفا کد پیامک شده رو وارد کن</string>
-    <string name="login_validate_code_sent_to" formatted="false">کد به شماره %s ارسال شده</string>
-    <string name="login_validate_send_code_again_timer" formatted="false">%s  ثانیه تا ارسال دوباره</string>
+    <string name="login_phone_number_app_bar_title">ورود</string>
+    <string name="login_phone_number_title">لطفا شماره همراهت رو وارد کن</string>
+    <string name="login_phone_number_prefix">09</string>
+    <string name="login_request_otp_button">دریافت کد</string>
+    <string name="login_confirm_button">ورود</string>
+    <string name="login_validate_code_description">لطفا کدی که برات پیامک شده رو وارد کن</string>
+    <string name="login_validate_code_sent_to">شماره همراه %s</string>
+    <string name="login_validate_send_code_again_timer">زمان باقی مانده: %s</string>
     <string name="login_validate_send_code_again">ارسال دوباره</string>
+    <string name="login_validate_resend_code_button">ارسال دوباره کد</string>
     <string name="login_successful_page_description">به ویدزی خوش اومدی</string>
     <string name="login_about_page">درباره ما</string>
     <string name="login_privacy">حریم خصوصی</string>
     <string name="login_choose_dependent_user">حساب های کاربری قبلی</string>
+    <string name="login_select_child_title">با کدوم فرزندت میخوای وارد بشی؟</string>
+    <string name="login_select_child_subtitle">کلیک کن!</string>
+    <string name="child_choose">انتخاب فرزند</string>
     <string name="login_enter_mobile_title">شماره همراهت رو وارد کن</string>
     <!--login errors-->
     <string name="login_mobile_error_empty">لطفا شماره موبایلت رو وارد کن</string>
@@ -67,8 +75,6 @@
     <string name="login_mobile_error_without_zero">لطفا شماره موبایلت رو با 09 وارد کن</string>
     <string name="login_otp_code_error_empty">لطفا کد ارسال شده در پیامک دریافتی را وارد کن</string>
     <string name="login_otp_code_error_short">لطفا کد دریافتی رو کامل وارد کن</string>
-    <string name="login_go_to_download_dialog_text">متاسفانه در ورود به ویدزی با خطا مواجه شدیم \n \nمیتونی کارتون‌های دانلود شده رو به صورت آفلاین ببینی</string>
-    <string name="login_go_to_download_positive_button_text">رفتن به دانلودها</string>
     <!--Home-->
     <string name="home_page_edit_text_hint">نام کارتون</string>
     <string name="fragment_home_not_found_search">"نتیجه ای یافت نشد. "</string>
