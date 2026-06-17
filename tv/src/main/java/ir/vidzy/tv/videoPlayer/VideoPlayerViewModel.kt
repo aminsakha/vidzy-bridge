@@ -159,7 +159,8 @@ constructor(
   }
 
   private fun getNextVideoData(videoId: Long) {
-    setState { copy(newVideoIsReady = false) }loadResult(
+    setState { copy(newVideoIsReady = false) }
+    loadResult(
       state = currentState.getNextVideoState,
       call = { getNextVideoUseCase(videoId) },
       result = {
@@ -167,9 +168,9 @@ constructor(
         it.onData { data ->
           setState {
             copy(
-          video = data.toPresentation(),
+              video = data.toPresentation(),
               needRegisterPremiumService = data.videoHash.isNullOrEmpty(),
-          videoTitleChanged = data.name,
+              videoTitleChanged = data.name,
             )
           }
 
@@ -209,8 +210,7 @@ constructor(
           setState { copy(registerVideoState = it) }
           it.onData { data ->
             getHlsVideoPlayer()?.release()
-            setState { copy(publishMiddleSent = false,
-            newVideoIsReady= true) }
+            setState { copy(publishMiddleSent = false, newVideoIsReady = true) }
             isUsingIranianIp()
             if (secondRegister) {
               setState { copy(hlsStream = data, isAdVideo = false) }

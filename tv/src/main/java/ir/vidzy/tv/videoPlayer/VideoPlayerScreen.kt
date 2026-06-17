@@ -124,15 +124,16 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
     }
   }
 
-    LaunchedEffect(videoId) {
-        if (isDownloaded) {
-            viewModel.setPlayerType(PlayerType.OFFLINE)
-            video?.let { viewModel.setOfflineVideo(it) }
-        } else videoId?.let { id -> viewModel.getVideoData(videoId = id) }
-    }
+  LaunchedEffect(videoId) {
+    if (isDownloaded) {
+      viewModel.setPlayerType(PlayerType.OFFLINE)
+      video?.let { viewModel.setOfflineVideo(it) }
+    } else videoId?.let { id -> viewModel.getVideoData(videoId = id) }
+  }
 
-    Box(
-        modifier = Modifier.onPreviewKeyEvent { event ->
+  Box(
+    modifier =
+      Modifier.onPreviewKeyEvent { event ->
           if (event.type == KeyEventType.KeyDown) {
             when (event.key) {
               Key.MediaPlay -> {
@@ -170,10 +171,13 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
           } else {
             false
           }
-        }.fillMaxSize().background(Color.Black),
-        contentAlignment = Alignment.BottomCenter,
-    ) {
-  if (state.newVideoIsReady)      InitialMediaPlayer(state, downloadCache) { exoPlayer -> viewModel.initExo(exoPlayer) }
+        }
+        .fillMaxSize()
+        .background(Color.Black),
+    contentAlignment = Alignment.BottomCenter,
+  ) {
+    if (state.newVideoIsReady)
+      InitialMediaPlayer(state, downloadCache) { exoPlayer -> viewModel.initExo(exoPlayer) }
 
     var isFullFocused by remember { mutableStateOf(false) }
     val fullScale by animateFloatAsState(if (isFullFocused) 1.3f else 1f)
@@ -392,10 +396,11 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
     }
 
     (!state.newVideoIsReady).Loading()
-  }PlayerStateHandler(
-        exoPlayer = state.hlsVideoPlayer,
-        onReady = { if (state.isAdVideo) viewModel.setSkippTimer() },
-        onEnded = { viewModel.getNextVideo() },
+  }
+  PlayerStateHandler(
+    exoPlayer = state.hlsVideoPlayer,
+    onReady = { if (state.isAdVideo) viewModel.setSkippTimer() },
+    onEnded = { viewModel.getNextVideo() },
   )
 }
 
@@ -415,9 +420,9 @@ fun InitialMediaPlayer(
       state.hlsStream?.let { hlsStream ->
         val link = if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
 
-                val exoPlayer = remember {
-                    ExoPlayer.Builder(context).build().apply { playWhenReady = true }
-                }
+        val exoPlayer = remember {
+          ExoPlayer.Builder(context).build().apply { playWhenReady = true }
+        }
 
         LaunchedEffect(link) {
           link ?: return@LaunchedEffect
@@ -426,8 +431,7 @@ fun InitialMediaPlayer(
             DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
 
           val mediaItem = MediaItem.fromUri(link.toUri())
-          val mediaSource =
-                        HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+          val mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
 
           exoPlayer.setMediaSource(mediaSource)
           exoPlayer.prepare()
@@ -454,20 +458,20 @@ fun InitialMediaPlayer(
       state.offlineVideo?.let { offlineVideo ->
         val videoUrl = RuntimeConfig.env.videoBaseUrl + offlineVideo.videoHash
 
-                val exoPlayer = remember {
-                    ExoPlayer.Builder(context).build().apply { playWhenReady = true }
-                }
+        val exoPlayer = remember {
+          ExoPlayer.Builder(context).build().apply { playWhenReady = true }
+        }
 
-                LaunchedEffect(videoUrl) {
-                    val cacheDataSourceFactory =
-                        CacheDataSource.Factory()
-                            .setCache(downloadCache)
-                            .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
-                            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        LaunchedEffect(videoUrl) {
+          val cacheDataSourceFactory =
+            CacheDataSource.Factory()
+              .setCache(downloadCache)
+              .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+              .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
-                    val mediaSource =
-                        ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-                            .createMediaSource(MediaItem.fromUri(videoUrl))
+          val mediaSource =
+            ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+              .createMediaSource(MediaItem.fromUri(videoUrl))
 
           exoPlayer.setMediaSource(mediaSource)
           exoPlayer.prepare()
@@ -494,23 +498,21 @@ fun InitialMediaPlayer(
 
 @Composable
 fun PlayerStateHandler(exoPlayer: ExoPlayer?, onReady: () -> Unit, onEnded: () -> Unit) {
-    var playbackState by remember {
-        mutableIntStateOf(exoPlayer?.playbackState ?: Player.STATE_IDLE)
-    }
+  var playbackState by remember { mutableIntStateOf(exoPlayer?.playbackState ?: Player.STATE_IDLE) }
 
-    DisposableEffect(exoPlayer) {
-        val listener =
-            object : Player.Listener {
-                override fun onPlaybackStateChanged(state: Int) {
-                    playbackState = state
-                }
-            }
-        exoPlayer?.addListener(listener)
-        onDispose {
-            exoPlayer?.release()
-            exoPlayer?.removeListener(listener)
+  DisposableEffect(exoPlayer) {
+    val listener =
+      object : Player.Listener {
+        override fun onPlaybackStateChanged(state: Int) {
+          playbackState = state
         }
+      }
+    exoPlayer?.addListener(listener)
+    onDispose {
+      exoPlayer?.release()
+      exoPlayer?.removeListener(listener)
     }
+  }
 
   when (playbackState) {
     Player.STATE_BUFFERING -> true.Loading()
@@ -521,6 +523,6 @@ fun PlayerStateHandler(exoPlayer: ExoPlayer?, onReady: () -> Unit, onEnded: () -
 
     Player.STATE_IDLE -> true.Loading()
 
-        else -> {}
-    }
+    else -> {}
+  }
 }
