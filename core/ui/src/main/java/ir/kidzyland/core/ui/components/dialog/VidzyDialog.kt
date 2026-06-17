@@ -17,8 +17,13 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -62,10 +67,10 @@ fun VidzyDialog(
 ) {
   if (onDismissRequest != null) {
     Dialog(onDismissRequest = onDismissRequest) {
-      VidzySurface(modifier = modifier.height(size.height).width(size.width), content = content)
+      VidzySurface(modifier = modifier.contentDialogSize(size, sizeMode), content = content)
     }
   } else {
-    VidzySurface(modifier = modifier, content = content)
+    VidzySurface(modifier = modifier.contentDialogSize(size, sizeMode), content = content)
   }
 }
 

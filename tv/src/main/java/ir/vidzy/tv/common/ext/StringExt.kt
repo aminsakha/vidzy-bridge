@@ -3,8 +3,8 @@ package ir.vidzy.tv.common.ext
 import android.os.Build
 import android.text.Html
 import android.text.Spanned
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.domain.model.Stream
+import ir.vidzy.domain.runtime.RuntimeConfig
 
 fun String?.createImageUrl(): String {
   return if (this?.contains("http") == true) this else RuntimeConfig.env.imageBaseUrl + this
