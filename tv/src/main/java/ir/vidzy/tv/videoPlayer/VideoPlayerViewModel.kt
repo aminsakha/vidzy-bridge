@@ -19,14 +19,15 @@ import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
 import ir.vidzy.domain.usecase.video.GetVideoUseCase
 import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
 import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
-import ir.vidzy.tv.coreUi.component.toast.KidzyToastModel
-import ir.vidzy.tv.coreUi.ext.onData
-import ir.vidzy.tv.coreUi.ext.onError
-import ir.vidzy.tv.coreUi.model.VideoModel
-import ir.vidzy.tv.coreUi.model.toPresentation
-import ir.vidzy.tv.coreUi.viewModel.BaseViewModel
-import ir.vidzy.tv.coreUi.viewModel.UiState
-import ir.vidzy.tv.coreUi.viewModel.loadResult
+import ir.vidzy.tv.common.component.toast.VidzyToastModel
+import ir.vidzy.tv.common.ext.createImageUrl
+import ir.vidzy.tv.common.ext.onData
+import ir.vidzy.tv.common.ext.onError
+import ir.vidzy.tv.common.model.VideoModel
+import ir.vidzy.tv.common.model.toPresentation
+import ir.vidzy.tv.common.viewModel.BaseViewModel
+import ir.vidzy.tv.common.viewModel.UiState
+import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -47,10 +48,11 @@ constructor(
   private val registerVideoForStreamUseCase: RegisterVideoForStreamUseCase,
   private val getSubscriptionTimeEndsUseCase: GetSubscriptionTimeEndsUseCase,
   private val isUsingIranianIpUseCase: IsUsingIranianIpUseCase,
-  private val _downloadCache: SimpleCache,
-) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State()) {
+  downloadCache: SimpleCache,
+) : BaseViewModel<VideoPlayerViewModel.State, VideoPlayerViewModel.Event>(State(downloadCache)) {
 
   data class State(
+    val downloadCache: SimpleCache,
     val video: VideoModel? = null,
     val offlineVideo: DownloadVideoItemModel? = null,
     var hlsVideoPlayer: ExoPlayer? = null,
@@ -73,12 +75,25 @@ constructor(
     val newVideoIsReady: Boolean = false,
     val getNextVideoState: UiState<Video> = UiState.NotLoaded,
     val registerVideoState: UiState<Stream> = UiState.NotLoaded,
-  )
+    val isPlay: Boolean = true,
+    val controllerVisible: Boolean = true,
+  ) {
+    val videoImage = video?.image.createImageUrl()
+    val isLoading = !newVideoIsReady
+  }
 
   sealed interface Event {
     data object NotLoggedIn : Event
 
-    data class Toast(val message: KidzyToastModel) : Event
+    data class Toast(val message: VidzyToastModel) : Event
+  }
+
+  fun setPlayerStatus(isPlay: Boolean) {
+    setState { copy(isPlay = isPlay) }
+  }
+
+  fun setControllerStatus(isVisible: Boolean) {
+    setState { copy(controllerVisible = isVisible) }
   }
 
   fun initExo(hlsVideoPlayer: ExoPlayer) {
@@ -92,8 +107,6 @@ constructor(
   private fun getVideo() = currentState.video!!
 
   private fun getHlsVideoPlayer() = currentState.hlsVideoPlayer
-
-  fun getDownloadCache() = _downloadCache
 
   // jobs
   private var lastRegisterJob: Job? = null
@@ -128,8 +141,6 @@ constructor(
         result = { it.onData { data -> setState { copy(isUsingIranianIp = data) } } },
       )
   }
-
-  fun getVideoImage(): String? = getVideo().image
 
   /** Video player */
   fun setOfflineVideo(videoModel: DownloadVideoItemModel) {
@@ -185,12 +196,6 @@ constructor(
     getHlsVideoPlayer()?.playWhenReady = true
   }
 
-  private fun playNextVideo(videoModel: VideoModel) {
-    Logger.d("update video model, title is: ${videoModel.title}")
-
-    setState { copy(video = videoModel, videoTitleChanged = videoModel.title) }
-  }
-
   fun pauseVideo() {
     lastRegisterJob?.cancel()
     setState { copy(videoIsPlaying = false) }
@@ -231,7 +236,7 @@ constructor(
             when (e.error) {
               Error.NotFound -> {
                 sendEvent(
-                  Event.Toast(KidzyToastModel(textRes = R.string.video_play_source_error_not_found))
+                  Event.Toast(VidzyToastModel(textRes = R.string.video_play_source_error_not_found))
                 )
               }
 
@@ -250,7 +255,7 @@ constructor(
               }
 
               else -> {
-                sendEvent(Event.Toast(KidzyToastModel(textRes = R.string.video_play_source_error)))
+                sendEvent(Event.Toast(VidzyToastModel(textRes = R.string.video_play_source_error)))
               }
             }
           }

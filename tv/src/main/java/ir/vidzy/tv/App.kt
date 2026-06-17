@@ -9,13 +9,13 @@ import javax.inject.Inject
 @HiltAndroidApp
 class App : Application() {
 
-    @Inject lateinit var initializeRuntimeConfigUseCase: InitializeRuntimeConfigUseCase
+  @Inject lateinit var initializeRuntimeConfigUseCase: InitializeRuntimeConfigUseCase
 
-    override fun onCreate() {
-        super.onCreate()
-        if (FirebaseApp.getApps(this).isEmpty()) {
-            FirebaseApp.initializeApp(this)
-        }
-        initializeRuntimeConfigUseCase()
+  override fun onCreate() {
+    super.onCreate()
+    if (FirebaseApp.getApps(this).isEmpty()) {
+      FirebaseApp.initializeApp(this)
     }
+    initializeRuntimeConfigUseCase()
+  }
 }

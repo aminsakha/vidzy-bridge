@@ -17,77 +17,77 @@ import okio.Buffer
 @Singleton
 class ApiMonitorInterceptor @Inject constructor() : Interceptor, IApiMonitor {
 
-    private val _requests = MutableStateFlow<List<ApiRequest>>(emptyList())
-    override val requestsFlow: StateFlow<List<ApiRequest>> = _requests.asStateFlow()
+  private val _requests = MutableStateFlow<List<ApiRequest>>(emptyList())
+  override val requestsFlow: StateFlow<List<ApiRequest>> = _requests.asStateFlow()
 
-    val requests: List<ApiRequest>
-        get() = _requests.value
+  val requests: List<ApiRequest>
+    get() = _requests.value
 
-    override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
-        val requestId = UUID.randomUUID().toString()
+  override fun intercept(chain: Interceptor.Chain): Response {
+    val request = chain.request()
+    val requestId = UUID.randomUUID().toString()
 
-        val startTime = System.currentTimeMillis()
+    val startTime = System.currentTimeMillis()
 
-        return try {
-            val response = chain.proceed(request)
-            val duration = System.currentTimeMillis() - startTime
+    return try {
+      val response = chain.proceed(request)
+      val duration = System.currentTimeMillis() - startTime
 
-            val apiRequest =
-                ApiRequest(
-                    id = requestId,
-                    url = request.url.toString(),
-                    method = request.method,
-                    headers = request.headers.toMap(),
-                    body =
-                        request.body?.let { body ->
-                            val buffer = Buffer()
-                            body.writeTo(buffer)
-                            buffer.readUtf8()
-                        },
-                    response =
-                        ApiResponse(
-                            statusCode = response.code,
-                            headers = response.headers.toMap(),
-                            body = response.peekBody(1024 * 1024).string(), // 1MB limit
-                            duration = duration,
-                            isSuccessful = response.isSuccessful,
-                        ),
-                )
-            _requests.update { it + apiRequest }
+      val apiRequest =
+        ApiRequest(
+          id = requestId,
+          url = request.url.toString(),
+          method = request.method,
+          headers = request.headers.toMap(),
+          body =
+            request.body?.let { body ->
+              val buffer = Buffer()
+              body.writeTo(buffer)
+              buffer.readUtf8()
+            },
+          response =
+            ApiResponse(
+              statusCode = response.code,
+              headers = response.headers.toMap(),
+              body = response.peekBody(1024 * 1024).string(), // 1MB limit
+              duration = duration,
+              isSuccessful = response.isSuccessful,
+            ),
+        )
+      _requests.update { it + apiRequest }
 
-            response
-        } catch (e: Exception) {
-            val duration = System.currentTimeMillis() - startTime
+      response
+    } catch (e: Exception) {
+      val duration = System.currentTimeMillis() - startTime
 
-            val apiRequest =
-                ApiRequest(
-                    id = requestId,
-                    url = request.url.toString(),
-                    method = request.method,
-                    headers = request.headers.toMap(),
-                    body =
-                        request.body?.let { body ->
-                            val buffer = Buffer()
-                            body.writeTo(buffer)
-                            buffer.readUtf8()
-                        },
-                    response =
-                        ApiResponse(
-                            statusCode = -1,
-                            headers = emptyMap(),
-                            body = null,
-                            duration = duration,
-                            isSuccessful = false,
-                            error = e.message,
-                        ),
-                )
-            _requests.update { it + apiRequest }
-            throw e
-        }
+      val apiRequest =
+        ApiRequest(
+          id = requestId,
+          url = request.url.toString(),
+          method = request.method,
+          headers = request.headers.toMap(),
+          body =
+            request.body?.let { body ->
+              val buffer = Buffer()
+              body.writeTo(buffer)
+              buffer.readUtf8()
+            },
+          response =
+            ApiResponse(
+              statusCode = -1,
+              headers = emptyMap(),
+              body = null,
+              duration = duration,
+              isSuccessful = false,
+              error = e.message,
+            ),
+        )
+      _requests.update { it + apiRequest }
+      throw e
     }
+  }
 
-    override fun clear() {
-        _requests.value = emptyList()
-    }
+  override fun clear() {
+    _requests.value = emptyList()
+  }
 }

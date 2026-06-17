@@ -8,56 +8,56 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import ir.vidzy.tv.coreUi.component.SideNavigationDrawer
-import ir.vidzy.tv.coreUi.component.toast.ToastDispatcher
-import ir.vidzy.tv.coreUi.component.toast.ToastProvider
-import ir.vidzy.tv.coreUi.component.toast.ToastState
-import ir.vidzy.tv.coreUi.navigation.MainNavHost
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.theme.LocalToast
-import ir.vidzy.tv.coreUi.util.deeplink.HandleDeepLink
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.vidzy.tv.common.component.SideNavigationDrawer
+import ir.vidzy.tv.common.component.toast.ToastDispatcher
+import ir.vidzy.tv.common.component.toast.ToastProvider
+import ir.vidzy.tv.common.component.toast.ToastState
+import ir.vidzy.tv.common.navigation.MainNavHost
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.LocalToast
+import ir.vidzy.tv.common.util.deeplink.HandleDeepLink
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
-    @Inject lateinit var toastDispatcher: ToastDispatcher
-    private val mainViewModel: MainViewModel by viewModels()
+  @Inject lateinit var toastDispatcher: ToastDispatcher
+  private val mainViewModel: MainViewModel by viewModels()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        mainViewModel.onLaunch()
-        setContent {
-            val toastState = remember { ToastState() }
-            val navController = rememberNavController()
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    mainViewModel.onLaunch()
+    setContent {
+      ProvideVidzyTheme {
+        val toastState = remember { ToastState() }
+        val navController = rememberNavController()
 
-            val locals =
-                buildList {
-                        add(LocalNavigation provides navController)
-                        add(LocalLayoutDirection provides LayoutDirection.Rtl)
-                        add(LocalToast provides toastState)
-                    }
-                    .toTypedArray()
-
-            CompositionLocalProvider(values = locals) {
-                HandleDeepLink(intent)
-                ToastProvider(toastState) {
-                    val toast = LocalToast.current
-                    LaunchedEffect(Unit) {
-                        toastDispatcher.events.collect { message -> toast.showToast(message) }
-                    }
-                    SideNavigationDrawer { MainNavHost() }
-                }
+        val locals =
+          buildList {
+              add(LocalNavigation provides navController)
+              add(LocalToast provides toastState)
             }
-        }
-    }
+            .toTypedArray()
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
+        CompositionLocalProvider(values = locals) {
+          HandleDeepLink(intent)
+          ToastProvider(toastState) {
+            val toast = LocalToast.current
+            LaunchedEffect(Unit) {
+              toastDispatcher.events.collect { message -> toast.showToast(message) }
+            }
+            SideNavigationDrawer { MainNavHost() }
+          }
+        }
+      }
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+  }
 }

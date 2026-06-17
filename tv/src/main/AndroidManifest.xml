@@ -37,7 +37,7 @@
         </activity>
 
         <service
-            android:name="ir.vidzy.tv.coreUi.notification.FirebaseMessagingService"
+            android:name="ir.vidzy.tv.common.notification.FirebaseMessagingService"
             android:enabled="true"
             android:exported="false">
             <intent-filter>

@@ -1,25 +1,53 @@
 package ir.kidzyland.core.ui.components.input
 
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
 import kotlinx.coroutines.launch
@@ -44,7 +72,8 @@ enum class VidzyInputState {
   Success,
   Disabled,
   Active,
-  Code;
+  Code,
+  Plain;
 
   val containerColor: Color
     @Composable
@@ -56,6 +85,7 @@ enum class VidzyInputState {
         Error,
         Success,
         Active,
+        Plain,
         Code -> VidzyTheme.colors.secondaryContainer
       }
 
@@ -69,6 +99,7 @@ enum class VidzyInputState {
         Disabled -> VidzyTheme.colors.borderDisable
         Default,
         Active,
+        Plain,
         Code -> VidzyTheme.colors.borderVariant
       }
 
@@ -83,6 +114,7 @@ enum class VidzyInputState {
         Disabled -> VidzyTheme.colors.onSurfaceDisable
         Default,
         Error,
+        Plain,
         Success -> VidzyTheme.colors.textVariant
       }
 
@@ -96,6 +128,7 @@ enum class VidzyInputState {
         Disabled -> VidzyTheme.colors.textDisable
         Default,
         Active,
+        Plain,
         Code -> VidzyTheme.colors.textVariant
       }
 
@@ -172,6 +205,21 @@ fun VidzyInput(
               )
             },
           )
+        VidzyInputState.Plain ->
+          VidzyInputTextField(
+            value = value,
+            onValueChange = onValueChange,
+            enabled = enabled,
+            textStyle = size.textStyle.copy(color = textColor, textAlign = TextAlign.Center),
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            decoration = {
+              VidzyInputPlaceholderWithOutDottedLine(
+                prefixText = prefixText,
+                textStyle = size.textStyle.copy(color = textColor, textAlign = TextAlign.Right),
+              )
+            },
+          )
       }
     }
 
@@ -225,6 +273,16 @@ private fun VidzyInputPlaceholder(prefixText: String, textStyle: TextStyle) {
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
     VidzyInputDottedLine(modifier = Modifier.width(142.dp), color = VidzyTheme.colors.onPrimary)
+    Text(text = prefixText, style = textStyle, maxLines = 1)
+  }
+}
+
+@Composable
+private fun VidzyInputPlaceholderWithOutDottedLine(prefixText: String, textStyle: TextStyle) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
+  ) {
     Text(text = prefixText, style = textStyle, maxLines = 1)
   }
 }

@@ -49,7 +49,7 @@
 -keep class * { @androidx.room.TypeConverters *; }
 
 # Data models
--keepclasseswithmembers class ir.vidzy.tv.coreUi.model.** { *; }
+-keepclasseswithmembers class ir.vidzy.tv.common.model.** { *; }
 -keepclasseswithmembers class ir.vidzy.data.model.** { *; }
 -keepclasseswithmembers class ir.vidzy.domain.base.** { *; }
 -keepclasseswithmembers class ir.vidzy.domain.model.** { *; }

@@ -7,7 +7,7 @@ import javax.inject.Inject
 class InitializeRuntimeConfigUseCase
 @Inject
 constructor(private val environmentRepository: IEnvironmentRepository) {
-    operator fun invoke() {
-        RuntimeConfig.initialize(environmentRepository)
-    }
+  operator fun invoke() {
+    RuntimeConfig.initialize(environmentRepository)
+  }
 }

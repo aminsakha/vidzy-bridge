@@ -16,13 +16,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
-import ir.vidzy.tv.coreUi.ext.LottieView
-import ir.vidzy.tv.coreUi.navigation.Screen
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
-import ir.vidzy.tv.coreUi.theme.LocalNavigation
-import ir.vidzy.tv.coreUi.util.MusicManager
+import ir.vidzy.tv.common.ext.LottieView
+import ir.vidzy.tv.common.navigation.Screen
+import ir.vidzy.tv.common.util.LocalNavigation
+import ir.vidzy.tv.common.util.MusicManager
 import kotlinx.coroutines.delay
 
 @Composable
@@ -48,7 +48,8 @@ fun SplashScreen() {
     Text(
       text = stringResource(R.string.splash_version, BuildConfig.VERSION_NAME),
       modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
-      style = AppTextStyles.textTitleWhite,
+      style = VidzyTheme.typography.titleMedium,
+      color = VidzyTheme.colors.textOnPrimary,
     )
 
     LaunchedEffect(Unit) {

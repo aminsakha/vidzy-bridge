@@ -1,12 +1,34 @@
 package ir.kidzyland.core.ui.components.search
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,11 +89,19 @@ enum class VidzySearchBarSize(
     get() = accentWidth - contentStartPadding
 }
 
+/**
+ * TV-only modifiers for per-action focus & animation handling. Each action button (mic, search,
+ * clear) may have independent focus behavior, used primarily for scale and visual feedback in
+ * Android TV environments.
+ */
 @Composable
 fun VidzySearchBar(
   value: String,
   onValueChange: (String) -> Unit,
   modifier: Modifier = Modifier,
+  micModifier: Modifier = Modifier,
+  searchModifier: Modifier = Modifier,
+  clearModifier: Modifier = Modifier,
   placeholder: String = "",
   size: VidzySearchBarSize = VidzySearchBarSize.Medium,
   state: VidzySearchBarState? = null,
@@ -158,6 +188,9 @@ fun VidzySearchBar(
         showMic = showMic,
         showClear = showClear,
         showSearch = showSearch,
+        micModifier = micModifier,
+        searchModifier = searchModifier,
+        clearModifier = clearModifier,
         onMicClick = onMicClick,
         onClearClick = { onClearClick?.invoke() ?: onValueChange("") },
         onSearchClick = onSearchClick,
@@ -185,6 +218,9 @@ private fun SearchActions(
   showMic: Boolean,
   showClear: Boolean,
   showSearch: Boolean,
+  micModifier: Modifier = Modifier,
+  searchModifier: Modifier = Modifier,
+  clearModifier: Modifier = Modifier,
   onMicClick: (() -> Unit)?,
   onClearClick: () -> Unit,
   onSearchClick: (() -> Unit)?,
@@ -201,7 +237,7 @@ private fun SearchActions(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         if (showMic) {
-          SearchActionButton(size, enabled, onMicClick, micIcon) {
+          SearchActionButton(size, enabled, micModifier, onMicClick, micIcon) {
             Icon(
               modifier = Modifier.fillMaxSize(),
               painter = painterResource(R.drawable.ic_vidzy_search_mic),
@@ -210,7 +246,7 @@ private fun SearchActions(
           }
         }
         if (showClear) {
-          SearchActionButton(size, enabled, onClearClick, clearIcon) {
+          SearchActionButton(size, enabled, searchModifier, onClearClick, clearIcon) {
             Icon(
               modifier = Modifier.fillMaxSize(),
               painter = painterResource(R.drawable.ic_vidzy_search_close),
@@ -219,7 +255,7 @@ private fun SearchActions(
           }
         }
         if (showSearch) {
-          SearchActionButton(size, enabled, onSearchClick, searchIcon) {
+          SearchActionButton(size, enabled, clearModifier, onSearchClick, searchIcon) {
             Icon(
               modifier = Modifier.fillMaxSize(),
               painter = painterResource(R.drawable.ic_vidzy_search_magnifier),
@@ -236,13 +272,14 @@ private fun SearchActions(
 private fun SearchActionButton(
   size: VidzySearchBarSize,
   enabled: Boolean,
+  modifier: Modifier = Modifier,
   onClick: (() -> Unit)?,
   customIcon: @Composable (() -> Unit)?,
   defaultIcon: @Composable () -> Unit,
 ) {
   Box(
     modifier =
-      Modifier.size(size.actionSize).clip(RoundedCornerShape(size.actionRadius)).clickable(
+      modifier.size(size.actionSize).clip(RoundedCornerShape(size.actionRadius)).clickable(
         enabled = enabled && onClick != null,
         role = Role.Button,
         indication = null,

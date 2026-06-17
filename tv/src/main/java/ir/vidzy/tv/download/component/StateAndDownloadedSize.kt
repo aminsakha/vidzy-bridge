@@ -7,22 +7,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.tv.material3.Text
-import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
-import ir.vidzy.tv.coreUi.theme.AppTextStyles
+import ir.kidzyland.core.ui.theme.VidzyTheme
+import ir.vidzy.tv.common.model.DownloadStateUiModel
 
 @Composable
 fun StateAndDownloadedSize(state: DownloadStateUiModel, size: Long, totalsSize: Long) {
+
+  val stateTextColor =
+    if (state == DownloadStateUiModel.HAS_ERROR) VidzyTheme.colors.error
+    else VidzyTheme.colors.textVariant
 
   Row(
     modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    Text(text = state.toPersianState(), style = AppTextStyles.textPurple)
+    Text(
+      text = state.toPersianState(),
+      style = VidzyTheme.typography.overline,
+      color = stateTextColor,
+    )
 
     Text(
       text = "${size / (1024 * 1024)}/ ${totalsSize / (1024 * 1024)} Mb",
-      style = AppTextStyles.textPurple,
+      style = VidzyTheme.typography.overline,
+      color = VidzyTheme.colors.textVariant,
     )
   }
 }
