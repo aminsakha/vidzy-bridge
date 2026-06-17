@@ -6,10 +6,10 @@ import androidx.core.net.toUri
 import ir.kidzy.logger.Logger
 
 fun Activity.openUrlInBrowser(url: String) {
-    try {
-        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-        startActivity(intent)
-    } catch (e: Exception) {
-        Logger.e(exception = e)
-    }
+  try {
+    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+    startActivity(intent)
+  } catch (e: Exception) {
+    Logger.e(exception = e)
+  }
 }
