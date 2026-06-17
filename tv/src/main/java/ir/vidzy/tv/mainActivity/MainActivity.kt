@@ -18,6 +18,7 @@ import ir.vidzy.tv.common.component.toast.ToastDispatcher
 import ir.vidzy.tv.common.component.toast.ToastProvider
 import ir.vidzy.tv.common.component.toast.ToastState
 import ir.vidzy.tv.common.ext.onDataComposable
+import ir.vidzy.tv.common.ext.openAppPageInMarket
 import ir.vidzy.tv.common.navigation.MainNavHost
 import ir.vidzy.tv.common.util.LocalNavigation
 import ir.vidzy.tv.common.util.LocalToast
@@ -39,7 +40,6 @@ class MainActivity : ComponentActivity() {
         val toastState = remember { ToastState() }
         val navController = rememberNavController()
         val state by mainViewModel.uiState.collectAsStateWithLifecycle()
-        val toast = LocalToast.current
 
         val locals =
           buildList {
@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
         CompositionLocalProvider(values = locals) {
           HandleDeepLink(intent)
           ToastProvider(toastState) {
+            val toast = LocalToast.current
             LaunchedEffect(Unit) {
               toastDispatcher.events.collect { message -> toast.showToast(message) }
             }
@@ -62,8 +63,10 @@ class MainActivity : ComponentActivity() {
                 if (it.isUpdateReady)
                   UpdateDialog(
                     newFeatures = state.featureList,
-                    onUpdateClick = {},
-                    onDeniedClick = { if (state.isForceUpdate) finish() },
+                    onUpdateClick = { openAppPageInMarket(url = it.link) },
+                    onDeniedClick = {
+                      if (state.isForceUpdate) finish() else mainViewModel.goneUpdateDialog()
+                    },
                   )
               }
             }

@@ -29,7 +29,11 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 @Composable
 fun UpdateDialog(newFeatures: List<String>, onUpdateClick: () -> Unit, onDeniedClick: () -> Unit) {
 
-  VidzyDialog(modifier = Modifier, onDismissRequest = onDeniedClick, size = VidzyDialogSize.Giant) {
+  VidzyDialog(
+    modifier = Modifier,
+    onDismissRequest = { onDeniedClick() },
+    size = VidzyDialogSize.Giant,
+  ) {
     Column(
       modifier = Modifier.fillMaxSize().padding(vertical = 14.dp).padding(horizontal = 18.dp),
       verticalArrangement = Arrangement.SpaceBetween,

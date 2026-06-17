@@ -35,6 +35,15 @@ constructor(
 
   sealed interface Event
 
+  fun goneUpdateDialog() {
+    setState {
+      copy(
+        updateReadyState =
+          UiState.Data(currentState.updateReadyState.data!!.copy(isUpdateReady = false))
+      )
+    }
+  }
+
   fun onLaunch() {
     refreshBannersAtStartup()
     updateProfile()
