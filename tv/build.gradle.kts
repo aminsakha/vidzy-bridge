@@ -78,7 +78,7 @@ android {
 
 dependencies {
   implementation(project(":domain"))
-  implementation(project(":data"))
+  runtimeOnly(project(":data"))
   implementation(project(":core:ui"))
   implementation(project(":downloader"))
   implementation(project(":logger"))
@@ -124,6 +124,7 @@ dependencies {
   // Navigation
   implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.hilt.navigation.compose)
+  implementation(libs.gson)
 
   implementation(libs.material)
   testImplementation(libs.junit)
@@ -134,7 +135,7 @@ dependencies {
   implementation(libs.coroutines.core)
   implementation(libs.kotlinx.collections.immutable)
 
-  // Lottie
+  //  Lottie
   implementation(libs.lottie.compose)
 
   // Shimmer
@@ -149,7 +150,7 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.compose)
   implementation(libs.androidx.media3.exoplayer.hls)
 
-  // Qr code
+  //  Qr code
   implementation(libs.qrose)
   implementation(libs.qrose.oned)
 
@@ -157,6 +158,7 @@ dependencies {
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.analytics)
   implementation(libs.firebase.messaging)
+
   implementation(libs.play.services.auth)
   implementation(libs.playservice.ads)
 }

@@ -1,5 +1,6 @@
 package ir.kidzyland.core.ui.components.input
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,17 +24,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.*
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
 import ir.kidzyland.core.ui.theme.VidzyTheme
+import kotlinx.coroutines.launch
 
 enum class VidzyInputSize(val width: Dp, val height: Dp, val horizontalPadding: Dp) {
   Medium(width = 248.dp, height = 48.dp, horizontalPadding = 36.dp),
@@ -159,7 +164,12 @@ fun VidzyInput(
             onValueChange = onValueChange,
             codeLength = codeLength,
             enabled = enabled,
-            textStyle = size.textStyle.copy(color = textColor, textAlign = TextAlign.Center),
+            textStyle =
+              size.textStyle.copy(
+                color = textColor,
+                textAlign = TextAlign.Center,
+                letterSpacing = 8.sp,
+              ),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
           )
@@ -206,7 +216,7 @@ fun VidzyInput(
         modifier = Modifier.fillMaxWidth(),
         text = labelText,
         style =
-          VidzyTheme.typography.caption.copy(color = state.labelColor, textAlign = TextAlign.End),
+          VidzyTheme.typography.caption.copy(color = state.labelColor, textAlign = TextAlign.Start),
         maxLines = 1,
       )
     }
@@ -276,21 +286,79 @@ private fun VidzyInputCodeField(
   keyboardActions: KeyboardActions,
 ) {
   val safeCodeLength = codeLength.coerceAtLeast(1)
+  val hapticFeedback = LocalHapticFeedback.current
+  var digitEntryPulse by remember { mutableIntStateOf(0) }
+  var digitExitPulse by remember { mutableIntStateOf(0) }
+  var animatedSlotStart by remember { mutableIntStateOf(-1) }
+  var animatedSlotEnd by remember { mutableIntStateOf(-1) }
+  var isCodeFieldFocused by remember { mutableStateOf(false) }
+  val exitingDigits = remember { mutableStateMapOf<Int, Char>() }
 
   BasicTextField(
-    modifier = Modifier.width(131.dp),
+    modifier =
+      Modifier.width(CODE_FIELD_WIDTH).onFocusChanged { focusState ->
+        isCodeFieldFocused = focusState.isFocused
+      },
     value = value.take(safeCodeLength),
-    onValueChange = { onValueChange(it.take(safeCodeLength)) },
+    onValueChange = { newValue ->
+      val currentCode = value.take(safeCodeLength)
+      val updatedCode = newValue.take(safeCodeLength)
+      val removedDigitIndexes =
+        if (updatedCode.length < currentCode.length) {
+          (updatedCode.length until currentCode.length).toList()
+        } else {
+          emptyList()
+        }
+      val changedNewDigitIndexes =
+        updatedCode.indices.filter { index ->
+          updatedCode[index].isDigit() &&
+            (index >= currentCode.length || currentCode.getOrNull(index) != updatedCode[index])
+        }
+      val hasNewDigit =
+        updatedCode.length > currentCode.length && changedNewDigitIndexes.isNotEmpty()
+
+      if (hasNewDigit) {
+        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        exitingDigits.clear()
+        animatedSlotStart = changedNewDigitIndexes.first()
+        animatedSlotEnd = changedNewDigitIndexes.last()
+        digitEntryPulse += 1
+      }
+
+      if (removedDigitIndexes.isNotEmpty()) {
+        exitingDigits.clear()
+        removedDigitIndexes.firstOrNull()?.let { index ->
+          currentCode.getOrNull(index)?.let { exitingDigits[index] = it }
+        }
+        digitExitPulse += 1
+      }
+
+      onValueChange(updatedCode)
+    },
     enabled = enabled,
     singleLine = true,
-    textStyle = textStyle,
+    textStyle = textStyle.copy(color = Color.Transparent),
     cursorBrush = SolidColor(Color.Transparent),
     keyboardOptions = keyboardOptions,
     keyboardActions = keyboardActions,
     decorationBox = { innerTextField ->
       Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        VidzyInputCodeSlots(codeLength = safeCodeLength)
-        innerTextField()
+        VidzyInputCodeSlots(
+          code = value.take(safeCodeLength),
+          codeLength = safeCodeLength,
+          textStyle = textStyle,
+          animatedSlotStart = animatedSlotStart,
+          animatedSlotEnd = animatedSlotEnd,
+          animationTrigger = digitEntryPulse,
+          exitingDigits = exitingDigits,
+          exitAnimationTrigger = digitExitPulse,
+          focusedCodeIndex =
+            value.take(safeCodeLength).length.takeIf {
+              enabled && isCodeFieldFocused && it < safeCodeLength
+            },
+          onExitAnimationFinished = { index -> exitingDigits.remove(index) },
+        )
+        Box(modifier = Modifier.matchParentSize().graphicsLayer { alpha = 0f }) { innerTextField() }
       }
     },
   )
@@ -310,24 +378,173 @@ private fun VidzyInputDottedLine(color: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun VidzyInputCodeSlots(codeLength: Int, modifier: Modifier = Modifier) {
-  Canvas(modifier = modifier.height(10.dp)) {
-    val safeLength = codeLength.coerceAtLeast(1)
-    val gap = 8.dp.toPx()
-    val slotWidth = (size.width - gap * (safeLength - 1)) / safeLength
-    val y = size.height / 2f
+private fun VidzyInputCodeSlots(
+  code: String,
+  codeLength: Int,
+  textStyle: TextStyle,
+  animatedSlotStart: Int,
+  animatedSlotEnd: Int,
+  animationTrigger: Int,
+  exitingDigits: Map<Int, Char>,
+  exitAnimationTrigger: Int,
+  focusedCodeIndex: Int?,
+  onExitAnimationFinished: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val safeLength = codeLength.coerceAtLeast(1)
 
-    repeat(safeLength) { index ->
-      val startX = index * (slotWidth + gap)
-      drawLine(
-        color = Color.White,
-        start = Offset(startX, y),
-        end = Offset(startX + slotWidth, y),
-        strokeWidth = 1.dp.toPx(),
+  Row(
+    modifier = modifier.fillMaxWidth().height(24.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.Bottom,
+  ) {
+    repeat(safeLength) { visualIndex ->
+      val codeIndex = safeLength - visualIndex - 1
+      VidzyInputCodeSlot(
+        codeIndex = codeIndex,
+        digit = code.getOrNull(codeIndex),
+        exitingDigit = exitingDigits[codeIndex],
+        textStyle = textStyle,
+        shouldAnimate = codeIndex in animatedSlotStart..animatedSlotEnd,
+        animationTrigger = animationTrigger,
+        exitAnimationTrigger = exitAnimationTrigger,
+        showCursor = focusedCodeIndex == codeIndex,
+        onExitAnimationFinished = onExitAnimationFinished,
+        modifier = Modifier.weight(1f),
       )
     }
   }
 }
+
+@Composable
+private fun VidzyInputCodeSlot(
+  codeIndex: Int,
+  digit: Char?,
+  exitingDigit: Char?,
+  textStyle: TextStyle,
+  shouldAnimate: Boolean,
+  animationTrigger: Int,
+  exitAnimationTrigger: Int,
+  showCursor: Boolean,
+  onExitAnimationFinished: (Int) -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val scale = remember { Animatable(1f) }
+  val alpha = remember { Animatable(1f) }
+  val translationY = remember { Animatable(0f) }
+  val cursorAlpha = remember { Animatable(1f) }
+  val startOffset = with(LocalDensity.current) { 4.dp.toPx() }
+  val visibleDigit = digit ?: exitingDigit
+
+  LaunchedEffect(animationTrigger, digit, shouldAnimate) {
+    if (!shouldAnimate || digit == null || animationTrigger == 0) {
+      if (digit != null && exitingDigit == null) {
+        scale.snapTo(1f)
+        alpha.snapTo(1f)
+        translationY.snapTo(0f)
+      }
+      return@LaunchedEffect
+    }
+
+    scale.snapTo(0.62f)
+    alpha.snapTo(0f)
+    translationY.snapTo(startOffset)
+    launch {
+      scale.animateTo(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 170, easing = FastOutSlowInEasing),
+      )
+    }
+    launch {
+      alpha.animateTo(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 90, easing = LinearOutSlowInEasing),
+      )
+    }
+    translationY.animateTo(
+      targetValue = 0f,
+      animationSpec = tween(durationMillis = 170, easing = FastOutSlowInEasing),
+    )
+  }
+
+  LaunchedEffect(exitAnimationTrigger, exitingDigit, digit) {
+    if (exitingDigit == null || digit != null || exitAnimationTrigger == 0) return@LaunchedEffect
+
+    scale.snapTo(1f)
+    alpha.snapTo(1f)
+    translationY.snapTo(0f)
+    launch {
+      scale.animateTo(
+        targetValue = 0.62f,
+        animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+      )
+    }
+    launch {
+      alpha.animateTo(
+        targetValue = 0f,
+        animationSpec = tween(durationMillis = 100, easing = LinearOutSlowInEasing),
+      )
+    }
+    translationY.animateTo(
+      targetValue = startOffset,
+      animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+    )
+    onExitAnimationFinished(codeIndex)
+  }
+
+  LaunchedEffect(showCursor) {
+    if (!showCursor) {
+      cursorAlpha.snapTo(1f)
+      return@LaunchedEffect
+    }
+
+    while (true) {
+      cursorAlpha.animateTo(
+        targetValue = 0.18f,
+        animationSpec = tween(durationMillis = 450, easing = LinearOutSlowInEasing),
+      )
+      cursorAlpha.animateTo(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 450, easing = LinearOutSlowInEasing),
+      )
+    }
+  }
+
+  Box(modifier = modifier.fillMaxHeight(), contentAlignment = Alignment.Center) {
+    Box(
+      modifier =
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(1.dp).background(Color.White)
+    )
+
+    if (visibleDigit != null) {
+      Text(
+        modifier =
+          Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp).graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+            this.alpha = alpha.value
+            this.translationY = translationY.value
+          },
+        text = visibleDigit.toString(),
+        style = textStyle.copy(textAlign = TextAlign.Center, letterSpacing = 0.sp),
+        maxLines = 1,
+      )
+    }
+
+    if (showCursor && visibleDigit == null) {
+      Box(
+        modifier =
+          Modifier.align(Alignment.BottomCenter)
+            .padding(bottom = 4.dp)
+            .width(1.dp)
+            .height(17.dp)
+            .background(textStyle.color.copy(alpha = cursorAlpha.value))
+      )
+    }
+  }
+}
+
+private val CODE_FIELD_WIDTH = 131.dp
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3, widthDp = 760, heightDp = 660)
 @Composable

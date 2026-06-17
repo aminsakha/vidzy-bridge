@@ -21,6 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import ir.kidzyland.core.ui.components.button.VidzyButtonDefaults.buttonColors
 import ir.kidzyland.core.ui.extensions.conditional
@@ -30,8 +31,9 @@ fun VidzyButton(
   text: String,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
-  style: VidzyButtonStyle.Text = VidzyButtonStyle.Text.Filled.Primary,
+  style: VidzyButtonStyle = VidzyButtonStyle.Text.Filled.Primary,
   buttonSpec: VidzyButtonSpec = VidzyButtonSpec.Giant,
+  buttonWidth: Dp = buttonSpec.buttonWidth,
   enabled: Boolean = true,
   leadingIcon: (@Composable () -> Unit)? = null,
   trailingIcon: (@Composable () -> Unit)? = null,
@@ -42,7 +44,7 @@ fun VidzyButton(
   Row(
     modifier =
       modifier
-        .width(buttonSpec.buttonWidth)
+        .width(buttonWidth)
         .height(buttonSpec.buttonHeight)
         .conditional(colors.hasShadow) {
           shadow(

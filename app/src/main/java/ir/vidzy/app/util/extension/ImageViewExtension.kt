@@ -15,94 +15,81 @@ import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.glide.RoundedCornersTransformations
 import ir.vidzy.app.util.glide.RoundedCornersTransformations.CornerType
-import ir.vidzy.data.runtime.RuntimeConfig
-
+import ir.vidzy.domain.runtime.RuntimeConfig
 
 @GlideModule
 class VidzyGlideModule : AppGlideModule() {
-    override fun applyOptions(context: Context, builder: GlideBuilder) {
-        builder.setLogLevel(Log.ERROR)
-    }
+  override fun applyOptions(context: Context, builder: GlideBuilder) {
+    builder.setLogLevel(Log.ERROR)
+  }
 }
 
-enum class ImageSize { ACTUAL, LARGE, MEDIUM, SMALL }
+enum class ImageSize {
+  ACTUAL,
+  LARGE,
+  MEDIUM,
+  SMALL,
+}
 
 fun getImageSizeBaseOnDensity(context: Context): ImageSize {
-    val density: Float = context.resources.displayMetrics.density
-    return if (BuildConfig.FLAVOR == "podbox") {
-        ImageSize.ACTUAL
-    } else if (density == 0.75f) {
-        ImageSize.MEDIUM
-    } else if (density >= 1.0f && density < 1.5f) {
-        ImageSize.MEDIUM
-    } else if (density == 1.5f) {
-        ImageSize.MEDIUM
-    } else if (density > 1.5f && density <= 2.0f) {
-        ImageSize.MEDIUM
-    } else if (density > 2.0f && density <= 3.0f) {
-        ImageSize.LARGE
-    } else {
-        ImageSize.ACTUAL
-    }
+  val density: Float = context.resources.displayMetrics.density
+  return if (BuildConfig.FLAVOR == "podbox") {
+    ImageSize.ACTUAL
+  } else if (density == 0.75f) {
+    ImageSize.MEDIUM
+  } else if (density >= 1.0f && density < 1.5f) {
+    ImageSize.MEDIUM
+  } else if (density == 1.5f) {
+    ImageSize.MEDIUM
+  } else if (density > 1.5f && density <= 2.0f) {
+    ImageSize.MEDIUM
+  } else if (density > 2.0f && density <= 3.0f) {
+    ImageSize.LARGE
+  } else {
+    ImageSize.ACTUAL
+  }
 }
 
-
 fun createImageUrl(image: String?): String {
-    return if (image?.contains("http") == true)
-        image
-    else
-        RuntimeConfig.env.imageBaseUrl + image
-
+  return if (image?.contains("http") == true) image else RuntimeConfig.env.imageBaseUrl + image
 }
 
 fun createFileUrlFromHash(fileHash: String?): String {
-    return RuntimeConfig.env.videoBaseUrl + fileHash
+  return RuntimeConfig.env.videoBaseUrl + fileHash
 }
-
 
 /**
  * Load image from url
  *
  * @param hash image hash string
- *
  */
 fun ImageView.loadImage(
-    hash: String?,
-    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
+  hash: String?,
+  @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder,
 ) {
-    Glide
-        .with(context)
-        .load(createImageUrl(hash))
-        .centerCrop()
-        .placeholder(placeholder)
-        .into(this)
-
+  Glide.with(context).load(createImageUrl(hash)).centerCrop().placeholder(placeholder).into(this)
 }
-
 
 /**
  * Load gif from url
  *
  * @param hash gif hash string
- *
  */
 fun ImageView.loadGif(hash: String?, cornerInPixel: Int) {
-    Glide
-        .with(context)
-        .asGif()
-        .load(createFileUrlFromHash(hash))
-        .transform(
-            CenterCrop(),
-            RoundedCornersTransformations(
-                context,
-                cornerInPixel,
-                0,
-                RoundedCornersTransformations.CornerType.ALL
-            )
-        )
-        .placeholder(R.drawable.ic_image_placeholder)
-        .into(this)
-
+  Glide.with(context)
+    .asGif()
+    .load(createFileUrlFromHash(hash))
+    .transform(
+      CenterCrop(),
+      RoundedCornersTransformations(
+        context,
+        cornerInPixel,
+        0,
+        RoundedCornersTransformations.CornerType.ALL,
+      ),
+    )
+    .placeholder(R.drawable.ic_image_placeholder)
+    .into(this)
 }
 
 /**
@@ -110,100 +97,72 @@ fun ImageView.loadGif(hash: String?, cornerInPixel: Int) {
  *
  * @param hash image hash string
  * @param cornerInPixel corner radius pixel size
- *
  */
 fun ImageView.loadImageWithRoundedCorners(
-    hash: String?,
-    cornerInPixel: Int,
-    cornerType: CornerType = RoundedCornersTransformations.CornerType.ALL
+  hash: String?,
+  cornerInPixel: Int,
+  cornerType: CornerType = RoundedCornersTransformations.CornerType.ALL,
 ) {
-    Glide
-        .with(context)
-        .load(createImageUrl(hash))
-        .transform(
-            CenterCrop(),
-            RoundedCornersTransformations(
-                context,
-                cornerInPixel,
-                0,
-                cornerType
-            )
-        )
-        .placeholder(R.drawable.ic_image_placeholder)
-        .into(this)
-
+  Glide.with(context)
+    .load(createImageUrl(hash))
+    .transform(CenterCrop(), RoundedCornersTransformations(context, cornerInPixel, 0, cornerType))
+    .placeholder(R.drawable.ic_image_placeholder)
+    .into(this)
 }
 
 /**
  * Load circle image from url
  *
  * @param hash image hash string
- *
  */
 fun ImageView.loadCircleImage(
-    hash: String?,
-    @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder_circle
+  hash: String?,
+  @DrawableRes placeholder: Int = R.drawable.ic_image_placeholder_circle,
 ) {
-    Glide
-        .with(context)
-        .load(createImageUrl(hash))
-        .circleCrop()
-        .placeholder(placeholder)
-        .into(this)
-
+  Glide.with(context).load(createImageUrl(hash)).circleCrop().placeholder(placeholder).into(this)
 }
 
 fun ImageView.loadAvatar(image: String?) {
-    loadCircleImage(image, placeholder = R.mipmap.ic_default_avatar)
+  loadCircleImage(image, placeholder = R.mipmap.ic_default_avatar)
 }
 
-
 /**
- * Load image as Adjustable image, set width MATCH_PARENT  and calculate image width base on its new height
+ * Load image as Adjustable image, set width MATCH_PARENT and calculate image width base on its new
+ * height
  *
  * @param hash image hash string
- *
  */
 fun ImageView.loadAdjustable(hash: String?, cornerInPixel: Int = 0) {
-    Glide.with(context)
-        .load(createImageUrl(hash))
-        .transform(
-            FitCenter(),
-            RoundedCornersTransformations(
-                context,
-                cornerInPixel,
-                0,
-                RoundedCornersTransformations.CornerType.ALL
-            )
-        )
-        .into(this)
+  Glide.with(context)
+    .load(createImageUrl(hash))
+    .transform(
+      FitCenter(),
+      RoundedCornersTransformations(
+        context,
+        cornerInPixel,
+        0,
+        RoundedCornersTransformations.CornerType.ALL,
+      ),
+    )
+    .into(this)
 }
 
 /**
  * Create a binding adapter to load image from xml
+ *
  * @param imageUrl url to load
  * @param circleCrop is circle image?
  * @param cornerRadius image corner radius, only works if its not circular!
  */
-
-@BindingAdapter(
-    "imageUrl",
-    "circleCrop",
-    "cornerRadius",
-    requireAll = false
-)
-fun ImageView.bindImageUrl(
-    imageUrl: String?,
-    circleCrop: Boolean = false,
-    cornerRadius: Float,
-) {
-    if (circleCrop) {
-        loadCircleImage(imageUrl)
+@BindingAdapter("imageUrl", "circleCrop", "cornerRadius", requireAll = false)
+fun ImageView.bindImageUrl(imageUrl: String?, circleCrop: Boolean = false, cornerRadius: Float) {
+  if (circleCrop) {
+    loadCircleImage(imageUrl)
+  } else {
+    if (cornerRadius > 0) {
+      loadImageWithRoundedCorners(imageUrl, cornerRadius.toInt())
     } else {
-        if (cornerRadius > 0) {
-            loadImageWithRoundedCorners(imageUrl, cornerRadius.toInt())
-        } else {
-            loadImage(imageUrl, R.drawable.ic_image_placeholder)
-        }
+      loadImage(imageUrl, R.drawable.ic_image_placeholder)
     }
+  }
 }

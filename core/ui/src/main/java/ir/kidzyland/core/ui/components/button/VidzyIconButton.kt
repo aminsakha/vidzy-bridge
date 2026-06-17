@@ -19,40 +19,40 @@ import ir.kidzyland.core.ui.extensions.conditional
 
 @Composable
 fun VidzyIconButton(
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    buttonSpec: VidzyButtonSpec = VidzyButtonSpec.Giant,
-    style: VidzyButtonStyle.Icon = VidzyButtonStyle.Icon.Primary,
-    enabled: Boolean = true,
+  onClick: () -> Unit,
+  icon: @Composable () -> Unit,
+  modifier: Modifier = Modifier,
+  buttonSpec: VidzyButtonSpec = VidzyButtonSpec.Giant,
+  style: VidzyButtonStyle.Icon = VidzyButtonStyle.Icon.Primary,
+  enabled: Boolean = true,
 ) {
-    val colors = buttonColors(style = style, enabled = enabled)
-    val shape = RoundedCornerShape(buttonSpec.iconButtonRadius)
+  val colors = buttonColors(style = style, enabled = enabled)
+  val shape = RoundedCornerShape(buttonSpec.iconButtonRadius)
 
-    Box(
-        modifier =
-            modifier
-                .size(buttonSpec.iconButtonSize)
-                .conditional(colors.hasShadow) {
-                    shadow(
-                        elevation = 4.dp,
-                        shape = shape,
-                        ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
-                        spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
-                    )
-                }
-                .clip(shape)
-                .background(colors.background, shape)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
-            Box(
-                modifier = Modifier.size(buttonSpec.iconButtonIconSize),
-                contentAlignment = Alignment.Center,
-            ) {
-                icon()
-            }
+  Box(
+    modifier =
+      modifier
+        .size(buttonSpec.iconButtonSize)
+        .conditional(colors.hasShadow) {
+          shadow(
+            elevation = 4.dp,
+            shape = shape,
+            ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
+            spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.2f),
+          )
         }
+        .clip(shape)
+        .background(colors.background, shape)
+        .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    contentAlignment = Alignment.Center,
+  ) {
+    CompositionLocalProvider(LocalContentColor provides colors.contentColor) {
+      Box(
+        modifier = Modifier.size(buttonSpec.iconButtonIconSize),
+        contentAlignment = Alignment.Center,
+      ) {
+        icon()
+      }
     }
+  }
 }

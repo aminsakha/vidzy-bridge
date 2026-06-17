@@ -2,6 +2,7 @@ package ir.vidzy.data.util
 
 import ir.vidzy.domain.model.ApiRequest
 import ir.vidzy.domain.model.ApiResponse
+import ir.vidzy.domain.util.IApiMonitor
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,78 +15,79 @@ import okhttp3.Response
 import okio.Buffer
 
 @Singleton
-class ApiMonitorInterceptor @Inject constructor() : Interceptor {
-    private val _requests = MutableStateFlow<List<ApiRequest>>(emptyList())
-    val requestsFlow: StateFlow<List<ApiRequest>> = _requests.asStateFlow()
+class ApiMonitorInterceptor @Inject constructor() : Interceptor, IApiMonitor {
 
-    val requests: List<ApiRequest>
-        get() = _requests.value
+  private val _requests = MutableStateFlow<List<ApiRequest>>(emptyList())
+  override val requestsFlow: StateFlow<List<ApiRequest>> = _requests.asStateFlow()
 
-    override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
-        val requestId = UUID.randomUUID().toString()
+  val requests: List<ApiRequest>
+    get() = _requests.value
 
-        val startTime = System.currentTimeMillis()
+  override fun intercept(chain: Interceptor.Chain): Response {
+    val request = chain.request()
+    val requestId = UUID.randomUUID().toString()
 
-        return try {
-            val response = chain.proceed(request)
-            val duration = System.currentTimeMillis() - startTime
+    val startTime = System.currentTimeMillis()
 
-            val apiRequest =
-                ApiRequest(
-                    id = requestId,
-                    url = request.url.toString(),
-                    method = request.method,
-                    headers = request.headers.toMap(),
-                    body =
-                        request.body?.let { body ->
-                            val buffer = Buffer()
-                            body.writeTo(buffer)
-                            buffer.readUtf8()
-                        },
-                    response =
-                        ApiResponse(
-                            statusCode = response.code,
-                            headers = response.headers.toMap(),
-                            body = response.peekBody(1024 * 1024).string(), // 1MB limit
-                            duration = duration,
-                            isSuccessful = response.isSuccessful,
-                        ),
-                )
-            _requests.update { it + apiRequest }
+    return try {
+      val response = chain.proceed(request)
+      val duration = System.currentTimeMillis() - startTime
 
-            response
-        } catch (e: Exception) {
-            val duration = System.currentTimeMillis() - startTime
+      val apiRequest =
+        ApiRequest(
+          id = requestId,
+          url = request.url.toString(),
+          method = request.method,
+          headers = request.headers.toMap(),
+          body =
+            request.body?.let { body ->
+              val buffer = Buffer()
+              body.writeTo(buffer)
+              buffer.readUtf8()
+            },
+          response =
+            ApiResponse(
+              statusCode = response.code,
+              headers = response.headers.toMap(),
+              body = response.peekBody(1024 * 1024).string(), // 1MB limit
+              duration = duration,
+              isSuccessful = response.isSuccessful,
+            ),
+        )
+      _requests.update { it + apiRequest }
 
-            val apiRequest =
-                ApiRequest(
-                    id = requestId,
-                    url = request.url.toString(),
-                    method = request.method,
-                    headers = request.headers.toMap(),
-                    body =
-                        request.body?.let { body ->
-                            val buffer = Buffer()
-                            body.writeTo(buffer)
-                            buffer.readUtf8()
-                        },
-                    response =
-                        ApiResponse(
-                            statusCode = -1,
-                            headers = emptyMap(),
-                            body = null,
-                            duration = duration,
-                            isSuccessful = false,
-                            error = e.message,
-                        ),
-                )
-            _requests.update { it + apiRequest }
-            throw e
-        }
+      response
+    } catch (e: Exception) {
+      val duration = System.currentTimeMillis() - startTime
+
+      val apiRequest =
+        ApiRequest(
+          id = requestId,
+          url = request.url.toString(),
+          method = request.method,
+          headers = request.headers.toMap(),
+          body =
+            request.body?.let { body ->
+              val buffer = Buffer()
+              body.writeTo(buffer)
+              buffer.readUtf8()
+            },
+          response =
+            ApiResponse(
+              statusCode = -1,
+              headers = emptyMap(),
+              body = null,
+              duration = duration,
+              isSuccessful = false,
+              error = e.message,
+            ),
+        )
+      _requests.update { it + apiRequest }
+      throw e
     }
+  }
 
-    fun clear() {
-        _requests.value = emptyList()
-    }
+  override fun clear() {
+    _requests.value = emptyList()
+  }
 }
