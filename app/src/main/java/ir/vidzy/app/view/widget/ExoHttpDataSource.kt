@@ -11,13 +11,16 @@ import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
-import androidx.media3.datasource.HttpDataSource.*
+import androidx.media3.datasource.HttpDataSource.HttpDataSourceException
+import androidx.media3.datasource.HttpDataSource.InvalidContentTypeException
+import androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException
+import androidx.media3.datasource.HttpDataSource.RequestProperties
 import androidx.media3.datasource.HttpUtil
 import androidx.media3.datasource.TransferListener
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
 import ir.kidzy.logger.Logger
-import ir.vidzy.data.util.TokenRefresher
+import ir.vidzy.domain.util.ITokenRefresher
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -44,7 +47,7 @@ import kotlinx.coroutines.runBlocking
  */
 class ExoHttpDataSource
 private constructor(
-  val tokenRefresher: TokenRefresher?,
+  val tokenRefresher: ITokenRefresher?,
   private val userAgent: String?,
   private val connectTimeoutMillis: Int,
   private val readTimeoutMillis: Int,
@@ -54,8 +57,8 @@ private constructor(
   keepPostFor302Redirects: Boolean,
 ) : BaseDataSource(/* isNetwork= */ true), HttpDataSource {
   /** [DataSource.Factory] for [DefaultHttpDataSource] instances. */
-  class Factory(tokenRefresher: TokenRefresher?) : HttpDataSource.Factory {
-    private var tokenRefresher: TokenRefresher? = null
+  class Factory(tokenRefresher: ITokenRefresher?) : HttpDataSource.Factory {
+    private var tokenRefresher: ITokenRefresher? = null
     private val defaultRequestProperties: RequestProperties
     private var transferListener: TransferListener? = null
     private var contentTypePredicate: Predicate<String>? = null
@@ -91,8 +94,8 @@ private constructor(
      * The default is `null`, which causes the default user agent of the underlying platform to be
      * used.
      *
-     * @param userAgent The user agent that will be used, or `null` to use the default user agent of
-     *   the underlying platform.
+     * @param userAgent The user agent that will be used, or `null` to use the default user agent
+     *   of* the underlying platform.
      * @return This factory.
      */
     fun setUserAgent(userAgent: String?): Factory {
@@ -142,11 +145,10 @@ private constructor(
     /**
      * Sets a content type [Predicate]. If a content type is rejected by the predicate then a
      * [HttpDataSource.InvalidContentTypeException] is thrown from [ ][DefaultHttpDataSource.open].
-     *
      * The default is `null`.
      *
-     * @param contentTypePredicate The content type [Predicate], or `null` to clear a predicate that
-     *   was previously set.
+     * @param contentTypePredicate The content type [Predicate], or `null` to clear a predicate
+     *   that* was previously set.
      * @return This factory.
      */
     fun setContentTypePredicate(contentTypePredicate: Predicate<String>?): Factory {
@@ -210,7 +212,7 @@ private constructor(
   @Suppress("deprecation")
   @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
   constructor(
-    tokenRefresher: TokenRefresher
+    tokenRefresher: ITokenRefresher
   ) : this(
     /* userAgent= */ tokenRefresher,
     null,
@@ -221,14 +223,14 @@ private constructor(
   @Suppress("deprecation")
   @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
   constructor(
-    tokenRefresher: TokenRefresher,
+    tokenRefresher: ITokenRefresher,
     userAgent: String?,
   ) : this(tokenRefresher, userAgent, DEFAULT_CONNECT_TIMEOUT_MILLIS, DEFAULT_READ_TIMEOUT_MILLIS)
 
   @Suppress("deprecation")
   @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
   constructor(
-    tokenRefresher: TokenRefresher,
+    tokenRefresher: ITokenRefresher,
     userAgent: String?,
     connectTimeoutMillis: Int,
     readTimeoutMillis: Int,
@@ -243,7 +245,7 @@ private constructor(
 
   @Deprecated("Use {@link DefaultHttpDataSource.Factory} instead. ")
   constructor(
-    tokenRefresher: TokenRefresher,
+    tokenRefresher: ITokenRefresher,
     userAgent: String?,
     connectTimeoutMillis: Int,
     readTimeoutMillis: Int,
@@ -382,8 +384,10 @@ private constructor(
       throw InvalidContentTypeException(contentType, dataSpec)
     }
 
-    // If we requested a range starting from a non-zero position and received a 200 rather than a
-    // 206, then the server does not support partial requests. We'll need to manually skip to the
+    // If we requested a range starting from a non-zero position and received a 200 rather than
+    // a
+    // 206, then the server does not support partial requests. We'll need to manually skip to
+    // the
     // requested position.
     val bytesToSkip = if (responseCode == 200 && dataSpec.position != 0L) dataSpec.position else 0
 
@@ -403,8 +407,10 @@ private constructor(
           else C.LENGTH_UNSET.toLong()
       }
     } else {
-      // Gzip is enabled. If the server opts to use gzip then the content length in the response
-      // will be that of the compressed data, which isn't what we want. Always use the dataSpec
+      // Gzip is enabled. If the server opts to use gzip then the content length in the
+      // response
+      // will be that of the compressed data, which isn't what we want. Always use the
+      // dataSpec
       // length in this case.
       bytesToRead = dataSpec.length
     }
@@ -494,7 +500,8 @@ private constructor(
     val length = dataSpec.length
     val allowGzip = dataSpec.isFlagSet(DataSpec.FLAG_ALLOW_GZIP)
     if (!allowCrossProtocolRedirects && !keepPostFor302Redirects) {
-      // HttpURLConnection disallows cross-protocol redirects, but otherwise performs redirection
+      // HttpURLConnection disallows cross-protocol redirects, but otherwise performs
+      // redirection
       // automatically. This is the behavior we want, so use it.
       return makeConnection(
         url,
@@ -508,7 +515,8 @@ private constructor(
       )
     }
 
-    // We need to handle redirects ourselves to allow cross-protocol redirects or to keep the POST
+    // We need to handle redirects ourselves to allow cross-protocol redirects or to keep the
+    // POST
     // request method for 302.
     var redirectCount = 0
     while (redirectCount++ <= MAX_REDIRECTS) {
@@ -725,14 +733,13 @@ private constructor(
 
   /**
    * Reads up to `length` bytes of data and stores them into `buffer`, starting at index `offset`.
-   *
    * This method blocks until at least one byte of data can be read, the end of the opened range is
    * detected, or an exception is thrown.
    *
    * @param buffer The buffer into which the read data should be stored.
    * @param offset The start offset into `buffer` at which data should be written.
    * @param readLength The maximum number of bytes to read.
-   * @return The number of bytes read, or [C.RESULT_END_OF_INPUT] if the end of the opened range is
+   * @return The number of bytes read, or [C.RESULT_END_OF_INPUT] if the end of the opened range is*
    *   reached.
    * @throws IOException If an error occurs reading from the source.
    */
@@ -805,8 +812,8 @@ private constructor(
             return
           }
         } else if (bytesRemaining <= MAX_BYTES_TO_DRAIN) {
-          // There isn't much data left. Prefer to allow it to drain, which may allow the socket to
-          // be
+          // There isn't much data left. Prefer to allow it to drain, which may allow the
+          // socket to be
           // re-used.
           return
         }
@@ -822,8 +829,10 @@ private constructor(
           unexpectedEndOfInput.invoke(inputStream)
         }
       } catch (e: Exception) {
-        // If an IOException then the connection didn't ever have an input stream, or it was closed
-        // already. If another type of exception then something went wrong, most likely the device
+        // If an IOException then the connection didn't ever have an input stream, or it was
+        // closed
+        // already. If another type of exception then something went wrong, most likely the
+        // device
         // isn't using okhttp.
       }
     }

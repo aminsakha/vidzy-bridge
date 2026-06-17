@@ -71,7 +71,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil3.compose.AsyncImage
 import ir.vidzy.app.tv.R
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.tv.coreUi.ext.Loading
 import ir.vidzy.tv.coreUi.ext.authHeaders
 import ir.vidzy.tv.coreUi.ext.createImageUrl
@@ -397,7 +397,6 @@ fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVide
 
     (!state.newVideoIsReady).Loading()
   }
-
   PlayerStateHandler(
     exoPlayer = state.hlsVideoPlayer,
     onReady = { if (state.isAdVideo) viewModel.setSkippTimer() },

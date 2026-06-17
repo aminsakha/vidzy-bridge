@@ -3,6 +3,7 @@ package ir.vidzy.data.util
 import ir.vidzy.data.BuildConfig
 import ir.vidzy.data.api.RefreshTokenApiService
 import ir.vidzy.data.preferences.VidzyPreferences
+import ir.vidzy.domain.util.ITokenRefresher
 import javax.inject.Inject
 
 class TokenRefresher
@@ -10,7 +11,7 @@ class TokenRefresher
 constructor(
     private val refreshTokenApiService: RefreshTokenApiService,
     private val vidzyPreferences: VidzyPreferences,
-) {
+) : ITokenRefresher {
 
     private val RETRY_LIMIT = 2
     private var retryCounter = 0
@@ -20,7 +21,7 @@ constructor(
      * token
      */
     @Synchronized
-    fun refreshToken(): String? {
+    override fun refreshToken(): String? {
         // token refreshed in another thread
         if (
             !vidzyPreferences.isTokenExpired() && vidzyPreferences.userToken.isNullOrEmpty().not()

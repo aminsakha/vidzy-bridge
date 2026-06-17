@@ -43,97 +43,87 @@ import ir.vidzy.tv.coreUi.theme.white
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SearchBar(
-    value: String,
-    hint: String,
-    onChangeValue: (String) -> Unit,
-    onSearchClicked: () -> Unit,
+  value: String,
+  hint: String,
+  onChangeValue: (String) -> Unit,
+  onSearchClicked: () -> Unit,
 ) {
 
-    var isFocused by remember { mutableStateOf(false) }
-    var isClearFocused by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
-    val clearScale by
-        animateFloatAsState(
-            targetValue = if (isClearFocused) 1.15f else 1f,
-            label = "clearScaleAnim",
-        )
+  var isFocused by remember { mutableStateOf(false) }
+  var isClearFocused by remember { mutableStateOf(false) }
+  val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
+  val clearScale by
+    animateFloatAsState(targetValue = if (isClearFocused) 1.15f else 1f, label = "clearScaleAnim")
 
-    Row(
-        Modifier.padding(vertical = 5.dp)
-            .fillMaxWidth(0.65f)
-            .height(50.dp)
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            .clip(CircleShape)
-            .background(white)
-    ) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = { onChangeValue(it) },
-            modifier =
-                Modifier.fillMaxHeight().fillMaxWidth(0.7f).onFocusChanged { focusState ->
-                    isFocused = focusState.isFocused
-                },
-            placeholder = {
-                Text(
-                    text = hint,
-                    modifier = Modifier.fillMaxSize(),
-                    style = AppTextStyles.textSearchBar,
-                )
-            },
-            textStyle = AppTextStyles.textSearchBar,
-            singleLine = true,
-            colors =
-                OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
-                    disabledBorderColor = Color.Transparent,
-                    errorBorderColor = Color.Transparent,
-                    focusedTextColor = Primary500,
-                    unfocusedTextColor = Primary500,
-                    cursorColor = Primary500,
-                ),
-        )
+  Row(
+    Modifier.padding(vertical = 5.dp)
+      .fillMaxWidth(0.65f)
+      .height(50.dp)
+      .graphicsLayer(scaleX = scale, scaleY = scale)
+      .clip(CircleShape)
+      .background(white)
+  ) {
+    OutlinedTextField(
+      value = value,
+      onValueChange = { onChangeValue(it) },
+      modifier =
+        Modifier.fillMaxHeight().fillMaxWidth(0.7f).onFocusChanged { focusState ->
+          isFocused = focusState.isFocused
+        },
+      placeholder = {
+        Text(text = hint, modifier = Modifier.fillMaxSize(), style = AppTextStyles.textSearchBar)
+      },
+      textStyle = AppTextStyles.textSearchBar,
+      singleLine = true,
+      colors =
+        OutlinedTextFieldDefaults.colors(
+          focusedBorderColor = Color.Transparent,
+          unfocusedBorderColor = Color.Transparent,
+          disabledBorderColor = Color.Transparent,
+          errorBorderColor = Color.Transparent,
+          focusedTextColor = Primary500,
+          unfocusedTextColor = Primary500,
+          cursorColor = Primary500,
+        ),
+    )
 
-        Icon(
-            painter = painterResource(R.drawable.ic_close_narrow),
-            contentDescription = null,
-            tint = Primary500,
-            modifier =
-                Modifier.padding(horizontal = 6.dp)
-                    .size(25.dp)
-                    .fillMaxHeight()
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                        isClearFocused = focusState.isFocused
-                    }
-                    .graphicsLayer(scaleX = clearScale, scaleY = clearScale)
-                    .align(Alignment.CenterVertically)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {
-                        onChangeValue("")
-                    },
-        )
+    Icon(
+      painter = painterResource(R.drawable.ic_close_narrow),
+      contentDescription = null,
+      tint = Primary500,
+      modifier =
+        Modifier.padding(horizontal = 6.dp)
+          .size(25.dp)
+          .fillMaxHeight()
+          .onFocusChanged { focusState ->
+            isFocused = focusState.isFocused
+            isClearFocused = focusState.isFocused
+          }
+          .graphicsLayer(scaleX = clearScale, scaleY = clearScale)
+          .align(Alignment.CenterVertically)
+          .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+          ) {
+            onChangeValue("")
+          },
+    )
 
-        Spacer(
-            modifier =
-                Modifier.fillMaxHeight(0.85f)
-                    .width(Dimens.boarderWidthTiny)
-                    .background(Primary500)
-                    .align(Alignment.CenterVertically)
-        )
+    Spacer(
+      modifier =
+        Modifier.fillMaxHeight(0.85f)
+          .width(Dimens.boarderWidthTiny)
+          .background(Primary500)
+          .align(Alignment.CenterVertically)
+    )
 
-        Box(
-            modifier =
-                Modifier.fillMaxSize().background(Secondary50).clickable { onSearchClicked() }
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_search),
-                contentDescription = null,
-                tint = Primary500,
-                modifier = Modifier.size(35.dp).fillMaxSize().align(Alignment.Center),
-            )
-        }
+    Box(modifier = Modifier.fillMaxSize().background(Secondary50).clickable { onSearchClicked() }) {
+      Icon(
+        painter = painterResource(R.drawable.ic_search),
+        contentDescription = null,
+        tint = Primary500,
+        modifier = Modifier.size(35.dp).fillMaxSize().align(Alignment.Center),
+      )
     }
+  }
 }

@@ -4,7 +4,10 @@ import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.media3.common.MediaItem
@@ -18,9 +21,13 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionUiModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.*
-import ir.vidzy.data.runtime.RuntimeConfig
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.loadGif
+import ir.vidzy.app.util.extension.loadImageWithRoundedCorners
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.show
 import ir.vidzy.domain.model.BannerType
+import ir.vidzy.domain.runtime.RuntimeConfig
 
 class PromotionDialog : BaseDialog() {
 

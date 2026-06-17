@@ -2,6 +2,7 @@ package ir.vidzy.data.util
 
 import ir.vidzy.domain.model.ApiRequest
 import ir.vidzy.domain.model.ApiResponse
+import ir.vidzy.domain.util.IApiMonitor
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,9 +15,10 @@ import okhttp3.Response
 import okio.Buffer
 
 @Singleton
-class ApiMonitorInterceptor @Inject constructor() : Interceptor {
+class ApiMonitorInterceptor @Inject constructor() : Interceptor, IApiMonitor {
+
     private val _requests = MutableStateFlow<List<ApiRequest>>(emptyList())
-    val requestsFlow: StateFlow<List<ApiRequest>> = _requests.asStateFlow()
+    override val requestsFlow: StateFlow<List<ApiRequest>> = _requests.asStateFlow()
 
     val requests: List<ApiRequest>
         get() = _requests.value
@@ -85,7 +87,7 @@ class ApiMonitorInterceptor @Inject constructor() : Interceptor {
         }
     }
 
-    fun clear() {
+    override fun clear() {
         _requests.value = emptyList()
     }
 }

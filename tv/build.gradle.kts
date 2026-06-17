@@ -78,7 +78,7 @@ android {
 
 dependencies {
   implementation(project(":domain"))
-  implementation(project(":data"))
+  runtimeOnly(project(":data"))
   implementation(project(":core:ui"))
   implementation(project(":downloader"))
   implementation(project(":logger"))
@@ -124,6 +124,7 @@ dependencies {
   // Navigation
   implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.hilt.navigation.compose)
+  implementation(libs.gson)
 
   implementation(libs.material)
   testImplementation(libs.junit)

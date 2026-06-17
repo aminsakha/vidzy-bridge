@@ -45,8 +45,8 @@ import ir.vidzy.app.util.removeSystemUi
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.*
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
-import ir.vidzy.data.runtime.RuntimeConfig
 import ir.vidzy.data.util.TokenRefresher
+import ir.vidzy.domain.runtime.RuntimeConfig
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 

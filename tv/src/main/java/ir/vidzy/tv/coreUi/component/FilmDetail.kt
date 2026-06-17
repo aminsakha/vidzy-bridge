@@ -31,101 +31,101 @@ import ir.vidzy.tv.coreUi.theme.warningColorYellow
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun FilmDetail(
-    detail: FilmDetailModel,
-    modifier: Modifier = Modifier,
-    isDownloadButtonVisible: Boolean = true,
-    isFavoriteButtonVisible: Boolean = true,
-    onDownloadClick: () -> Unit,
-    onFavoriteClick: () -> Unit,
+  detail: FilmDetailModel,
+  modifier: Modifier = Modifier,
+  isDownloadButtonVisible: Boolean = true,
+  isFavoriteButtonVisible: Boolean = true,
+  onDownloadClick: () -> Unit,
+  onFavoriteClick: () -> Unit,
 ) {
 
-    Column(
-        modifier = modifier.fillMaxWidth().padding(vertical = 14.dp),
-        horizontalAlignment = AbsoluteAlignment.Right,
-        verticalArrangement = Arrangement.Top,
+  Column(
+    modifier = modifier.fillMaxWidth().padding(vertical = 14.dp),
+    horizontalAlignment = AbsoluteAlignment.Right,
+    verticalArrangement = Arrangement.Top,
+  ) {
+    detail.title?.let { title ->
+      Text(
+        text = title,
+        style = AppTextStyles.textTitleWhiteBold,
+        modifier =
+          Modifier.clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+          ) {},
+      )
+    }
+
+    if (!detail.description.isNullOrEmpty()) {
+      Text(
+        text = stringResource(R.string.serial_detail_description_text),
+        style = AppTextStyles.textWhite,
+        modifier = Modifier.padding(top = 14.dp),
+      )
+
+      Text(
+        text = detail.description,
+        style = AppTextStyles.textWhite,
+        modifier = Modifier.padding(top = 6.dp),
+      )
+    }
+
+    detail.ageRange?.let { ageRange ->
+      Row(
+        modifier = Modifier.padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = "$ageRange +",
+          style = AppTextStyles.textEnglishSmall,
+          modifier =
+            Modifier.clip(RoundedCornerShape(Dimens.cornerRadiusButton))
+              .background(warningColorYellow)
+              .padding(4.dp),
+        )
+
+        Text(
+          text = stringResource(R.string.serial_detail_age_range_text, ageRange),
+          style = AppTextStyles.textWhiteSmall,
+          modifier = Modifier.padding(start = 8.dp),
+        )
+      }
+    }
+
+    Spacer(modifier = Modifier.height(20.dp))
+
+    Row(
+      horizontalArrangement = Arrangement.Absolute.Right,
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.align(Alignment.Start),
     ) {
-        detail.title?.let { title ->
-            Text(
-                text = title,
-                style = AppTextStyles.textTitleWhiteBold,
-                modifier =
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {},
+      if (isDownloadButtonVisible)
+        WhiteButton(
+          textRes = R.string.movie_download_button_text,
+          icon = R.drawable.ic_download,
+          modifier = Modifier.width(135.dp).height(30.dp),
+          onClick = onDownloadClick,
+        )
+
+      Spacer(modifier = Modifier.width(16.dp))
+
+      if (isFavoriteButtonVisible)
+        detail.isFaved?.let {
+          if (it)
+            DarkPurpleButton(
+              text = R.string.movie_un_fave_button_text,
+              icon = R.drawable.ic_favorite,
+              modifier = Modifier.width(135.dp).height(30.dp),
+              onClick = onFavoriteClick,
             )
-        }
-
-        if (!detail.description.isNullOrEmpty()) {
-            Text(
-                text = stringResource(R.string.serial_detail_description_text),
-                style = AppTextStyles.textWhite,
-                modifier = Modifier.padding(top = 14.dp),
+          else
+            WhiteButton(
+              textRes = R.string.movie_fave_button_text,
+              icon = R.drawable.ic_favorite,
+              modifier = Modifier.width(130.dp).height(30.dp),
+              onClick = onFavoriteClick,
             )
-
-            Text(
-                text = detail.description,
-                style = AppTextStyles.textWhite,
-                modifier = Modifier.padding(top = 6.dp),
-            )
-        }
-
-        detail.ageRange?.let { ageRange ->
-            Row(
-                modifier = Modifier.padding(top = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "$ageRange +",
-                    style = AppTextStyles.textEnglishSmall,
-                    modifier =
-                        Modifier.clip(RoundedCornerShape(Dimens.cornerRadiusButton))
-                            .background(warningColorYellow)
-                            .padding(4.dp),
-                )
-
-                Text(
-                    text = stringResource(R.string.serial_detail_age_range_text, ageRange),
-                    style = AppTextStyles.textWhiteSmall,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Row(
-            horizontalArrangement = Arrangement.Absolute.Right,
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.align(Alignment.Start),
-        ) {
-            if (isDownloadButtonVisible)
-                WhiteButton(
-                    textRes = R.string.movie_download_button_text,
-                    icon = R.drawable.ic_download,
-                    modifier = Modifier.width(135.dp).height(30.dp),
-                    onClick = onDownloadClick,
-                )
-
-            Spacer(modifier = Modifier.width(16.dp))
-
-            if (isFavoriteButtonVisible)
-                detail.isFaved?.let {
-                    if (it)
-                        DarkPurpleButton(
-                            text = R.string.movie_un_fave_button_text,
-                            icon = R.drawable.ic_favorite,
-                            modifier = Modifier.width(135.dp).height(30.dp),
-                            onClick = onFavoriteClick,
-                        )
-                    else
-                        WhiteButton(
-                            textRes = R.string.movie_fave_button_text,
-                            icon = R.drawable.ic_favorite,
-                            modifier = Modifier.width(130.dp).height(30.dp),
-                            onClick = onFavoriteClick,
-                        )
-                }
         }
     }
+  }
 }

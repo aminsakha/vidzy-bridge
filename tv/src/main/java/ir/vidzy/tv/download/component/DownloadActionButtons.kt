@@ -23,83 +23,83 @@ import ir.vidzy.tv.coreUi.model.DownloadStateUiModel
 
 @Composable
 fun DownloadActionButtons(
-    state: DownloadStateUiModel,
-    onRemove: () -> Unit,
-    onPause: () -> Unit,
-    onResume: () -> Unit,
-    onRetry: () -> Unit,
+  state: DownloadStateUiModel,
+  onRemove: () -> Unit,
+  onPause: () -> Unit,
+  onResume: () -> Unit,
+  onRetry: () -> Unit,
 ) {
 
-    var isFocused by remember { mutableStateOf(false) }
-    var isDeleteFocused by remember { mutableStateOf(false) }
+  var isFocused by remember { mutableStateOf(false) }
+  var isDeleteFocused by remember { mutableStateOf(false) }
 
-    val scale by animateFloatAsState(targetValue = if (isFocused) 1.2f else 1f, label = "scaleAnim")
+  val scale by animateFloatAsState(targetValue = if (isFocused) 1.2f else 1f, label = "scaleAnim")
 
-    val deleteScale by
-        animateFloatAsState(targetValue = if (isDeleteFocused) 1.2f else 1f, label = "scaleAnim")
+  val deleteScale by
+    animateFloatAsState(targetValue = if (isDeleteFocused) 1.2f else 1f, label = "scaleAnim")
 
-    Row(
-        modifier = Modifier.width(80.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceEvenly,
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_delete_download),
-            contentDescription = null,
-            modifier =
-                Modifier.onFocusChanged { isDeleteFocused = it.isFocused }
-                    .graphicsLayer(scaleX = deleteScale, scaleY = deleteScale)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {
-                        onRemove()
-                    },
-        )
+  Row(
+    modifier = Modifier.width(80.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.SpaceEvenly,
+  ) {
+    Image(
+      painter = painterResource(R.drawable.ic_delete_download),
+      contentDescription = null,
+      modifier =
+        Modifier.onFocusChanged { isDeleteFocused = it.isFocused }
+          .graphicsLayer(scaleX = deleteScale, scaleY = deleteScale)
+          .clickable(
+            interactionSource = remember { MutableInteractionSource() },
+            indication = null,
+          ) {
+            onRemove()
+          },
+    )
 
-        if (state == DownloadStateUiModel.IS_DOWNLOADING)
-            Image(
-                painter = painterResource(R.drawable.ic_pause),
-                contentDescription = null,
-                modifier =
-                    Modifier.onFocusChanged { isFocused = it.isFocused }
-                        .graphicsLayer(scaleX = scale, scaleY = scale)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) {
-                            onPause()
-                        },
-            )
+    if (state == DownloadStateUiModel.IS_DOWNLOADING)
+      Image(
+        painter = painterResource(R.drawable.ic_pause),
+        contentDescription = null,
+        modifier =
+          Modifier.onFocusChanged { isFocused = it.isFocused }
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clickable(
+              interactionSource = remember { MutableInteractionSource() },
+              indication = null,
+            ) {
+              onPause()
+            },
+      )
 
-        if (state == DownloadStateUiModel.IS_PAUSED)
-            Image(
-                painter = painterResource(R.drawable.ic_resume_download),
-                contentDescription = null,
-                modifier =
-                    Modifier.onFocusChanged { isFocused = it.isFocused }
-                        .graphicsLayer(scaleX = scale, scaleY = scale)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) {
-                            onResume()
-                        },
-            )
+    if (state == DownloadStateUiModel.IS_PAUSED)
+      Image(
+        painter = painterResource(R.drawable.ic_resume_download),
+        contentDescription = null,
+        modifier =
+          Modifier.onFocusChanged { isFocused = it.isFocused }
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clickable(
+              interactionSource = remember { MutableInteractionSource() },
+              indication = null,
+            ) {
+              onResume()
+            },
+      )
 
-        if (state == DownloadStateUiModel.HAS_ERROR)
-            Image(
-                painter = painterResource(R.drawable.ic_retry_download),
-                contentDescription = null,
-                modifier =
-                    Modifier.onFocusChanged { isFocused = it.isFocused }
-                        .graphicsLayer(scaleX = scale, scaleY = scale)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) {
-                            onRetry()
-                        },
-            )
-    }
+    if (state == DownloadStateUiModel.HAS_ERROR)
+      Image(
+        painter = painterResource(R.drawable.ic_retry_download),
+        contentDescription = null,
+        modifier =
+          Modifier.onFocusChanged { isFocused = it.isFocused }
+            .graphicsLayer(scaleX = scale, scaleY = scale)
+            .clickable(
+              interactionSource = remember { MutableInteractionSource() },
+              indication = null,
+            ) {
+              onRetry()
+            },
+      )
+  }
 }
