@@ -251,7 +251,9 @@ class MainActivity : BaseActivity() {
     // challenge
     listOf(binding.btnShowChallenge, binding.btnShowChallengeTextView).forEach { viwe ->
       viwe.setVidzyClickListener {
-        if (!viewModel.isChallengePageState()) {
+        if (viewModel.challengeEnabled.value == false) {
+          showFeatureDisabledDialog()
+        } else if (!viewModel.isChallengePageState()) {
           viewModel.sendNavigationItemClick(AppAnalyticsEvents.NavigationItem.CHALLENGE)
           viewModel.setMainPageState(MainViewModel.MainPageState.CHALLENGE)
         }
@@ -319,8 +321,13 @@ class MainActivity : BaseActivity() {
         }
 
         MainViewModel.MainPageState.CHALLENGE -> {
-          animateSelectedNavIcon(binding.btnShowChallenge)
-          showFragment(ChallengeFragment())
+          if (viewModel.challengeEnabled.value == false) {
+            viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+            showFeatureDisabledDialog()
+          } else {
+            animateSelectedNavIcon(binding.btnShowChallenge)
+            showFragment(ChallengeFragment())
+          }
         }
       }
     }
@@ -351,6 +358,14 @@ class MainActivity : BaseActivity() {
     viewModel.needForceLogout.observe(this) { loggedOut ->
       if (loggedOut) {
         showMustLogOutDialog()
+      }
+    }
+
+    viewModel.challengeEnabled.observe(this) { enabled ->
+      setChallengeNavigationVisible(enabled)
+      if (!enabled && viewModel.isChallengePageState()) {
+        viewModel.setMainPageState(MainViewModel.MainPageState.HOME)
+        showFeatureDisabledDialog()
       }
     }
 
@@ -454,6 +469,25 @@ class MainActivity : BaseActivity() {
       onLogoutClicked = {},
       onDismiss = { viewModel.logout() },
     )
+  }
+
+  private fun showFeatureDisabledDialog() {
+    DialogManager.showInformationDialog(
+      context = this,
+      message = getString(R.string.feature_disabled_dialog_text),
+      onPositive = {},
+    )
+  }
+
+  private fun setChallengeNavigationVisible(isVisible: Boolean) {
+    if (isVisible) {
+      binding.btnShowChallenge.show()
+      binding.btnShowChallengeTextView.show()
+    } else {
+      binding.btnShowChallenge.gone()
+      binding.btnShowChallengeTextView.gone()
+      binding.challengeSelectedBackground.gone()
+    }
   }
 
   private fun showFragment(fragment: BaseFragment) {

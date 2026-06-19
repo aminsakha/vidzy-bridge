@@ -1,17 +1,19 @@
 package ir.vidzy.app.feature.login.phonenumber.ui
 
 import androidx.core.text.isDigitsOnly
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.common.UiText
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.kidzyland.core.ui.mvi.MviViewModel
+import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.mapper.toUiText
 import ir.vidzy.domain.base.Result
-import ir.vidzy.domain.usecase.authentication.GetSavesMobileNumberUseCase
 import ir.vidzy.domain.usecase.authentication.RequestParentOtpUseCase
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -21,9 +23,9 @@ import kotlinx.coroutines.launch
 class PhoneNumberViewModel
 @Inject
 constructor(
-  private val getSavesMobileNumberUseCase: GetSavesMobileNumberUseCase,
   private val requestParentOtpUseCase: RequestParentOtpUseCase,
   private val sendEventUseCase: ISendEventUseCase,
+  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) :
   MviViewModel<PhoneNumberContract.State, PhoneNumberContract.Action, PhoneNumberContract.Effect>(
     initialUiState = PhoneNumberContract.State()
@@ -31,9 +33,10 @@ constructor(
 
   private var lastRequestedPhoneNumber: String? = null
   private var otpSessionValidUntil: TimeSource.Monotonic.ValueTimeMark? = null
+  val loginEnabled: MutableLiveData<Boolean> = MutableLiveData()
 
   init {
-    loadSavedPhoneNumber()
+    checkLoginEnabled()
     sendEventUseCase(AppAnalyticsEvents.StartLogin(AppAnalyticsEvents.LoginType.MANUAL))
   }
 
@@ -46,16 +49,6 @@ constructor(
 
       PhoneNumberContract.Action.BackClicked ->
         emitSideEffect(PhoneNumberContract.Effect.NavigateBack)
-    }
-  }
-
-  private fun loadSavedPhoneNumber() {
-    viewModelScope.launch {
-      getSavesMobileNumberUseCase()?.let { savedPhoneNumber ->
-        if (uiState.value.phoneNumber.isEmpty()) {
-          updatePhoneNumber(savedPhoneNumber)
-        }
-      }
     }
   }
 
@@ -87,6 +80,16 @@ constructor(
     }
 
     requestOtpForParent(currentState.phoneNumber)
+  }
+
+  private fun checkLoginEnabled() {
+    viewModelScope.launch {
+      loginEnabled.value =
+        when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
+          is Result.Success -> result.data.loginEnabled
+          is Result.Error -> true
+        }
+    }
   }
 
   private fun getPhoneNumberValidationError(phoneNumber: String): UiText? {
