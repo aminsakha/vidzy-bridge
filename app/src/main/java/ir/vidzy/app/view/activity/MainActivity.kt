@@ -155,7 +155,7 @@ class MainActivity : BaseActivity() {
 
     viewModel.initializeBackgroundMusicState(this)
     viewModel.getProfile()
-    viewModel.checkForSubscriptionAndRemoteConfig(this)
+    viewModel.checkRemoteConfigAndPromotion(this)
   }
 
   override fun onStart() {

@@ -94,7 +94,6 @@ constructor(
   val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
   val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
   var selectedPlane: SubscriptionUiModel? = null
-  private var hasCheckedRemoteConfig = false
 
   enum class MainPageState {
     PROFILE,
@@ -248,14 +247,11 @@ constructor(
     }
   }
 
-  /** Check For Update */
-  fun checkForSubscriptionAndRemoteConfig(context: Context) {
-    if (hasCheckedRemoteConfig) return
-
+  /** Remote config and promotion */
+  fun checkRemoteConfigAndPromotion(context: Context) {
     viewModelScope.launch(Dispatchers.IO) {
       when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
         is Result.Success -> {
-          hasCheckedRemoteConfig = true
           challengeEnabled.postValue(result.data.challengeEnabled)
           Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update succs")
           val updateInfoModel = result.data.toPresentation()
