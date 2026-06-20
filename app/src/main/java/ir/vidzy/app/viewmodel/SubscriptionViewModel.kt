@@ -6,7 +6,6 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
@@ -34,10 +33,10 @@ import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionViewModel
@@ -454,7 +453,6 @@ constructor(
             buySubscription.consumeProduct(context = context, purchaseToken)
           } else {
             buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-            Logger.d("bazaar validation api response is false !")
           }
         }
 
@@ -462,7 +460,6 @@ constructor(
           stopLoading()
           setMarketModelToNull()
           buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-          Logger.d("bazaar validation api is not successful  !")
         }
       }
     }

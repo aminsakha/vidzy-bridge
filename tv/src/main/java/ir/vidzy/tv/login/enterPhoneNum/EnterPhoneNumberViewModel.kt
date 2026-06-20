@@ -3,7 +3,6 @@ package ir.vidzy.tv.login.enterPhoneNum
 import android.text.TextUtils
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
@@ -20,10 +19,10 @@ import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class EnterPhoneNumberViewModel
@@ -206,7 +205,6 @@ constructor(
             }
           }
         }
-        it.onError { Logger.d("Error in checking for update ") }
       },
     )
   }

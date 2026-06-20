@@ -41,8 +41,6 @@ android {
 
 dependencies {
   implementation(project(":domain"))
-  implementation(project(":logger"))
-
   implementation(libs.kotlin.stdlib)
 
   implementation(libs.hilt.android)

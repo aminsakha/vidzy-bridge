@@ -15,7 +15,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.view.widget.blurdialogfragment.BlurDialogEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -107,7 +106,6 @@ open class BaseDialog : DialogFragment() {
         delay(300)
         dismiss()
       } catch (e: Exception) {
-        Logger.e(e)
       }
     }
   }
@@ -139,7 +137,6 @@ open class BaseDialog : DialogFragment() {
         delay(300)
         YoYo.with(Techniques.BounceInUp).duration(duration).playOn(parent)
       } catch (e: Exception) {
-        Logger.e(e)
       }
     }
   }

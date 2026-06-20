@@ -10,7 +10,6 @@ import android.net.NetworkCapabilities
 import android.net.NetworkInfo
 import android.net.NetworkRequest
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.LiveData
 import kotlinx.coroutines.CoroutineScope
@@ -38,7 +37,6 @@ object CheckConnectivityUtil {
         val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         connectionLiveData.observeForever { hasConnection ->
-            Log.d("CheckConnectivityModule", "hasConnection :  $hasConnection")
             this.hasConnection = hasConnection
 
             coroutineScope.launch {
@@ -47,7 +45,6 @@ object CheckConnectivityUtil {
                 } else {
                     false
                 }
-                Log.d("CheckConnectivityModule", "hasInternet : $hasInternet")
             }
         }
         return this

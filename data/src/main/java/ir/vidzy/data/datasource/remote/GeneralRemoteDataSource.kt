@@ -1,10 +1,12 @@
 package ir.vidzy.data.datasource.remote
 
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.api.GeneralApiService
 import ir.vidzy.data.api.RemoteConfigApiService
 import ir.vidzy.data.datasource.BaseDataSource
-import ir.vidzy.data.extension.*
+import ir.vidzy.data.extension.mapEntitiesOrError
+import ir.vidzy.data.extension.mapEntityOrError
+import ir.vidzy.data.extension.mapLastOrError
+import ir.vidzy.data.extension.mapSuccessOrError
 import ir.vidzy.data.model.body.CrashReportBody
 import ir.vidzy.data.model.response.BannerItemDto
 import ir.vidzy.data.model.response.RemoteConfigDto
@@ -64,15 +66,12 @@ constructor(
   suspend fun isUsingIranianIp(): Result<Boolean> {
     try {
       val ip = generalApiService.getPublicIpAddress()
-      Logger.d("getUserPublicIpAddress", "user ip is  $ip")
       val countryCode =
         generalApiService
           .isUsingIranianIp(baseUrl = "https://api.ipbase.com/v1/json/$ip")
           .country_code
-      Logger.d("getUserPublicIpAddress", "countryCode is  $countryCode")
       return Result.Success(countryCode == "IR")
     } catch (e: Exception) {
-      Logger.d("getUserPublicIpAddress", "Exception  is  ${e.message}")
       return Result.Error(Error.NotFound)
     }
   }

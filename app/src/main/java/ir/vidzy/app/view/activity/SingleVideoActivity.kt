@@ -18,16 +18,25 @@ import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.*
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySingleVideoBinding
 import ir.vidzy.app.model.ActivityInfoUiModel
 import ir.vidzy.app.model.VideoUiModel
 import ir.vidzy.app.util.MusicManager
-import ir.vidzy.app.util.extension.*
+import ir.vidzy.app.util.extension.fade
+import ir.vidzy.app.util.extension.gone
+import ir.vidzy.app.util.extension.initializeUsageTimerLocker
+import ir.vidzy.app.util.extension.loadImage
+import ir.vidzy.app.util.extension.setVidzyClickListener
+import ir.vidzy.app.util.extension.sharePost
+import ir.vidzy.app.util.extension.show
+import ir.vidzy.app.util.extension.start
+import ir.vidzy.app.util.extension.unFade
 import ir.vidzy.app.view.adapter.RelativeVideosAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
@@ -527,7 +536,6 @@ class SingleVideoActivity : BaseActivity() {
 
   override fun onDestroy() {
     super.onDestroy()
-    Logger.d("javad_link", "onDestroy , SingleVideoActivity ")
   }
 
   override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

@@ -15,7 +15,6 @@ import androidx.annotation.StringRes
 import com.google.android.play.core.review.ReviewException
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.review.model.ReviewErrorCode
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.CalendarTool
@@ -204,7 +203,6 @@ fun Context.deleteFile(fileName: String) {
       }
     }
   } catch (e: Exception) {
-    Logger.e("${e.message}")
   }
 }
 
@@ -216,15 +214,12 @@ fun Context.writeBytesToFile(fileOutput: String, bytes: ByteArray) {
 
 fun Context.saveFile(videoHash: String, resultArrays: ByteArray) {
   val file = File("${getFilesDirFilesPath()}/${videoHash}")
-  Logger.d("vidzyDownload", "file write pass is :   ${getFilesDirFilesPath()} ")
 
   if (!file.exists()) {
     file.createNewFile()
-    Logger.d("vidzyDownload", "file write is created ! ")
   }
 
   writeBytesToFile("${getFilesDirFilesPath()}/${videoHash}", resultArrays)
-  Logger.d("vidzyDownload", "file write is written  ! ")
 }
 
 fun Context.getDownloadedBytes(videoHash: String): Long {
@@ -242,7 +237,6 @@ fun Context.callToNumber(phone: String) {
     val intent = Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", phone, null))
     this.startActivity(intent)
   } catch (e: Exception) {
-    Logger.d(e.stackTraceToString())
   }
 }
 

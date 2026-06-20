@@ -26,8 +26,6 @@ include(":app")
 
 include(":data")
 
-include(":logger")
-
 include(":domain")
 
 include(":tv")

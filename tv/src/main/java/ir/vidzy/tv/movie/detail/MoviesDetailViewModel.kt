@@ -1,6 +1,5 @@
 package ir.vidzy.tv.movie.detail
 
-import android.util.Log
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
@@ -456,7 +455,6 @@ constructor(
             startDownload()
           }
           it.onError { e ->
-            Log.d("DownloadHelper", "getDownloadDetail  : msg ${e.error}")
             handleError(e.error)
           }
         },

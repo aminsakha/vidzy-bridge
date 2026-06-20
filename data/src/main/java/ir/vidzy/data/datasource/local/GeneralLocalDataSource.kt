@@ -1,6 +1,5 @@
 package ir.vidzy.data.datasource.local
 
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.db.dao.BannerDAO
 import ir.vidzy.data.model.entity.BannerCategory
 import ir.vidzy.data.model.entity.toChallengeBanner
@@ -59,20 +58,10 @@ constructor(private val bannerDAO: BannerDAO, private val vidzyPreferences: Vidz
   }
 
   fun dontShowConditionPassed(): Boolean {
-    Logger.d(
-      "isUserAllowedToRate",
-      "dontShowConditionPassed : ${vidzyPreferences.dontShowDateRate + DONT_SHOW_INTERVAL}" +
-        "System.currentTimeMillis() : ${System.currentTimeMillis()}",
-    )
     return vidzyPreferences.dontShowDateRate + DONT_SHOW_INTERVAL > System.currentTimeMillis()
   }
 
   fun rememberMeConditionPassed(): Boolean {
-    Logger.d(
-      "isUserAllowedToRate",
-      "rememberMeConditionPassed : ${vidzyPreferences.rememberMeDateRate + REMEMBER_ME_INTERVAL}" +
-        "System.currentTimeMillis() : ${System.currentTimeMillis()}",
-    )
     return vidzyPreferences.rememberMeDateRate + REMEMBER_ME_INTERVAL > System.currentTimeMillis()
   }
 

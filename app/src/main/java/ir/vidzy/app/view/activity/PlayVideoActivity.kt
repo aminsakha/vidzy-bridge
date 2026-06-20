@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Bundle
-import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.widget.LinearLayout
@@ -40,7 +39,6 @@ import androidx.media3.ui.TrackSelectionDialogBuilder
 import com.daimajia.androidanimations.library.Techniques
 import com.daimajia.androidanimations.library.YoYo
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
@@ -64,8 +62,8 @@ import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.PlayVideoViewModel
 import ir.vidzy.domain.runtime.RuntimeConfig
 import ir.vidzy.domain.util.ITokenRefresher
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @UnstableApi
 @AndroidEntryPoint
@@ -247,7 +245,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     viewModel.remainedSkippTime.observe(this) { remainedSkippTime ->
-      Logger.d("setSkippTimer_javad", "remainedSkippTime $remainedSkippTime")
       if (remainedSkippTime < 1) {
         binding.apply {
           changeAdsClickableState(true)
@@ -359,10 +356,8 @@ class PlayVideoActivity : BaseActivity(), Listener {
         val hlsMediaSource: HlsMediaSource =
           HlsMediaSource.Factory(dataSourceFactory).createMediaSource(MediaItem.fromUri(playLink!!))
 
-        Logger.d("hlsPlayerTest", "this is  :  $this")
 
         // Create a player instance.
-        Logger.d("hlsPlayerTest", "trackSelector is initialized ")
         trackSelector = DefaultTrackSelector(this)
 
         videoPlayer =
@@ -486,7 +481,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     binding.registerAgainButton.setVidzyClickListener {
       if (!viewModel.isVideoModelInitialized) {
-        Log.w("PlayVideoActivity", "videoModel not initialized: registerAgainButton click")
         return@setVidzyClickListener
       }
       viewModel.apply { registerVideo(videoUiModel.entityId) }
@@ -515,7 +509,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
     }
 
     (findViewById<View>(R.id.exo_progress) as DefaultTimeBar).setOnKeyListener { _, _, keyEvent ->
-      Logger.d("DefaultTimeBar", "keyEvent is : $keyEvent")
       if (
         keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
           keyEvent.keyCode == KeyEvent.KEYCODE_DPAD_LEFT
@@ -571,7 +564,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
         binding.videoImage.show()
       }
 
-      if (video.videoHash == null) Log.d("javad", "videoHash is null   :  ")
 
       viewModel.apply { setVideo(video) }
     }
@@ -727,7 +719,6 @@ class PlayVideoActivity : BaseActivity(), Listener {
 
     if (requestCode == SINGLE_VIDEO_ACTIVITY_RESULT_CODE) {
       if (!viewModel.isVideoModelInitialized) {
-        Log.w("PlayVideoActivity", "videoModel not initialized: onActivityResult")
         return
       }
       setVideo(viewModel.videoUiModel)
@@ -737,15 +728,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
   override fun onPlayerError(error: PlaybackException) {
     super.onPlayerError(error)
 
-    Log.d(
-      "onPlayerError",
-      "onPlayerError  , error code is  :  ${error.message} , error code name is : ${error.errorCodeName}  , error code is :  ${error.errorCode}",
-    )
 
     when (error.errorCode) {
       PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> {
         if (!viewModel.isVideoModelInitialized) {
-          Log.w("PlayVideoActivity", "videoModel not initialized: onPlayerError BAD_HTTP_STATUS")
           return
         }
         currentPosition = videoPlayer?.currentPosition
@@ -772,16 +758,10 @@ class PlayVideoActivity : BaseActivity(), Listener {
     reason: Int,
   ) {
     super.onPositionDiscontinuity(oldPosition, newPosition, reason)
-    Log.d(
-      "playertest",
-      "onPositionDiscontinuity : oldPosition = ${oldPosition.positionMs} and newPosition = ${newPosition.positionMs}",
-    )
   }
 
   override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
     super.onPlayerStateChanged(playWhenReady, playbackState)
-    Log.d("playertest", "onPlayerStateChanged : player duration is : ${videoPlayer?.duration}")
-    Log.d("playertest", "onPlayerStateChanged : playbackState is : $playbackState")
 
     viewModel.apply {
       when (playbackState) {
@@ -811,16 +791,11 @@ class PlayVideoActivity : BaseActivity(), Listener {
       STATE_ENDED -> {
         videoPlayer?.pause()
         if (!viewModel.isVideoModelInitialized) {
-          Log.w(
-            "PlayVideoActivity",
-            "videoModel not initialized: onPlaybackStateChanged STATE_ENDED",
-          )
           return
         }
         viewModel.getNextVideo()
       }
     }
-    Log.d("playbackState", "onPlaybackStateChanged  : $playbackState")
   }
 
   override fun onDestroy() {

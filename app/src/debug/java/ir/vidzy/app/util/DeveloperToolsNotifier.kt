@@ -18,31 +18,15 @@ object DeveloperToolsNotifier {
 
     fun show(context: Context) {
         if (!BuildConfig.DEBUG) return
-        android.util.Log.d(
-            "DeveloperToolsNotifier",
-            "DEBUG build: attempting to show developer notification",
-        )
 
         // Android 13+ explicit POST_NOTIFICATIONS permission check
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            android.util.Log.d(
-                "DeveloperToolsNotifier",
-                "Android 13+ detected, checking POST_NOTIFICATIONS permission",
-            )
             val hasPermission =
                 context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
                     android.content.pm.PackageManager.PERMISSION_GRANTED
             if (!hasPermission) {
-                android.util.Log.w(
-                    "DeveloperToolsNotifier",
-                    "POST_NOTIFICATIONS permission NOT granted — notification will NOT be shown",
-                )
                 return
             } else {
-                android.util.Log.d(
-                    "DeveloperToolsNotifier",
-                    "POST_NOTIFICATIONS permission GRANTED",
-                )
             }
         }
 
@@ -62,14 +46,9 @@ object DeveloperToolsNotifier {
                         setShowBadge(false)
                     }
             notificationManager.createNotificationChannel(channel)
-            android.util.Log.d("DeveloperToolsNotifier", "Notification channel created/verified")
         }
 
         if (!notificationManager.areNotificationsEnabled()) {
-            android.util.Log.w(
-                "DeveloperToolsNotifier",
-                "System notifications are DISABLED for this app — cannot show developer notification",
-            )
             return
         }
 
@@ -100,7 +79,6 @@ object DeveloperToolsNotifier {
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build()
 
-        android.util.Log.d("DeveloperToolsNotifier", "Posting developer notification now")
         notificationManager.notify(NOTIFICATION_ID, notification)
     }
 

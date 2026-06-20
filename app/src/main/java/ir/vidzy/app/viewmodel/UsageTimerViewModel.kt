@@ -4,15 +4,14 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.domain.usecase.setting.CalculateUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetUsedUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.GetWholeUsageTimeUseCase
 import ir.vidzy.domain.usecase.setting.IsPermittedToUseAppUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class UsageTimerViewModel
@@ -50,7 +49,6 @@ constructor(
       usageTimerJob = viewModelScope.launch {
         delay(240000)
         while (true) {
-          Logger.d("checkBeforeFinishingAppUsageTimer", " checkAppUsageTimer")
           calculateUsedUsageTime(System.currentTimeMillis() / 1000 - startResumeTime)
           startResumeTime = System.currentTimeMillis() / 1000
           checkAppUsagePermission()
@@ -69,12 +67,6 @@ constructor(
         wholeUsageTime - usedUsageTime < SHOW_ENDIG_APP_USAGE_TIME_INTERVAL
     ) {
       showEndingAppUsageInterval.value = true
-      Logger.d("checkBeforeFinishingAppUsageTimer", " usedUsageTime : $usedUsageTime")
-      Logger.d("checkBeforeFinishingAppUsageTimer", " wholeUsageTime : $wholeUsageTime")
-      Logger.d(
-        "checkBeforeFinishingAppUsageTimer",
-        " showEndingAppUsageInterval : ${showEndingAppUsageInterval.value}",
-      )
     }
   }
 

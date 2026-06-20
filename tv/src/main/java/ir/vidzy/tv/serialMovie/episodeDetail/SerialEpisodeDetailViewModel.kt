@@ -1,6 +1,5 @@
 package ir.vidzy.tv.serialMovie.episodeDetail
 
-import android.util.Log
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.core.ui.components.toast.VidzyToastState
@@ -34,12 +33,12 @@ import ir.vidzy.tv.common.model.toPresentation
 import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SerialEpisodeDetailViewModel
@@ -364,7 +363,6 @@ constructor(
             startDownload()
           }
           it.onError { e ->
-            Log.d("DownloadHelper", "getDownloadDetail  : msg ${e.error}")
             handleError(e.error)
           }
         },

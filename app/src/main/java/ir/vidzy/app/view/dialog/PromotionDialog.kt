@@ -3,7 +3,6 @@ package ir.vidzy.app.view.dialog
 import android.content.DialogInterface
 import android.graphics.Outline
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +15,6 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.airbnb.lottie.LottieAnimationView
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogPromotionBinding
 import ir.vidzy.app.model.PromotionUiModel
@@ -140,7 +138,6 @@ class PromotionDialog : BaseDialog() {
         override fun onPlaybackStateChanged(playbackState: Int) {
           super.onPlaybackStateChanged(playbackState)
           if (playbackState == Player.STATE_READY) {
-            Logger.d("promotion", "state is : STATE_READY")
             binding.dataLoading.gone()
           }
           if (playbackState == Player.STATE_ENDED) {
@@ -148,7 +145,6 @@ class PromotionDialog : BaseDialog() {
             try {
               dismiss()
             } catch (e: Exception) {
-              Logger.d(e.message.toString())
             }
           }
         }
@@ -200,7 +196,6 @@ class PromotionDialog : BaseDialog() {
       exoPlayer?.release()
       onDismiss()
     } catch (e: Exception) {
-      Logger.d(Log.getStackTraceString(e))
     }
   }
 }

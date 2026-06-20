@@ -12,7 +12,6 @@ import androidx.lifecycle.asLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
@@ -69,7 +68,6 @@ class ProfileFragment : BaseFragment() {
 
   override fun onResume() {
     super.onResume()
-    Logger.d("profileState", "onresume called ")
     viewModel.getChildProfile()
     viewModel.initializeBackgroundMusicState(context)
     viewModel.getFavourites()
@@ -147,7 +145,6 @@ class ProfileFragment : BaseFragment() {
     }
 
     viewModel.favouritesVideos.observe(viewLifecycleOwner) { list ->
-      Logger.d("favourites", "favouritesVideos size is : ${list.size} ")
       binding.shimmerFrameLayout.stopShimmer()
       binding.shimmerFrameLayout.gone()
       if (list.isNotEmpty()) {

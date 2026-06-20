@@ -1,6 +1,5 @@
 package ir.vidzy.data.datasource.local
 
-import ir.kidzy.logger.Logger
 import ir.vidzy.data.preferences.VidzyPreferences
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -19,7 +18,6 @@ class SettingLocalDataSource @Inject constructor(private val vidzyPreferences: V
     if (usageTimerIsActive() && isPermittedToUseApp()) {
       val usedTime = vidzyPreferences.usedUsageTime
       vidzyPreferences.usedUsageTime = usedTime + usageTime
-      Logger.d("timerLog", "lastSaveUsageTimeDate is :  saved !! ")
       vidzyPreferences.lastSaveUsageTimeDate = System.currentTimeMillis() / 1000
     }
   }
@@ -30,8 +28,6 @@ class SettingLocalDataSource @Inject constructor(private val vidzyPreferences: V
     val lastSavedTime = getLastSaveUsageTimeDate()
     val currentTime = System.currentTimeMillis() / 1000
     val days = TimeUnit.DAYS.convert(currentTime - lastSavedTime, TimeUnit.SECONDS)
-    Logger.d("timerLog", "currentTime is :  $currentTime" + "lastSavedTime is : $lastSavedTime")
-    Logger.d("timerLog", "days is :  $days")
     if (days > 0) {
       vidzyPreferences.usedUsageTime = 0
     }

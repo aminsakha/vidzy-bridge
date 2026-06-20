@@ -2,11 +2,9 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -36,13 +34,13 @@ import ir.vidzy.domain.usecase.subscription.GetZypodSubscriptionDialogSkippedUse
 import ir.vidzy.domain.usecase.subscription.SaveSubscriptionTimeEndsUseCase
 import ir.vidzy.domain.usecase.subscription.SetZypodSubscriptionDialogSkippedUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel
@@ -253,7 +251,6 @@ constructor(
       when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
         is Result.Success -> {
           challengeEnabled.postValue(result.data.challengeEnabled)
-          Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update succs")
           val updateInfoModel = result.data.toPresentation()
           if (updateInfoModel.isUpdateReady) {
             updateReady.postValue(updateInfoModel)
@@ -270,11 +267,6 @@ constructor(
 
         is Result.Error -> {
           challengeEnabled.postValue(true)
-          Log.d(
-            "checkForSubscription",
-            "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}",
-          )
-          Logger.d("Error in checking for update ")
         }
 
         else -> {}
@@ -339,7 +331,6 @@ constructor(
   fun isVpnConnected(context: Context) {
     viewModelScope.launch {
       delay(500)
-      Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
       vpnIsConnected.value = context.vpnIsConnected()
     }
   }

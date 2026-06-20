@@ -5,7 +5,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.Assertions
-import androidx.media3.common.util.Log
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSourceException
@@ -19,8 +18,11 @@ import androidx.media3.datasource.HttpUtil
 import androidx.media3.datasource.TransferListener
 import com.google.common.base.Predicate
 import com.google.common.net.HttpHeaders
-import ir.kidzy.logger.Logger
 import ir.vidzy.domain.util.ITokenRefresher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -29,10 +31,6 @@ import java.net.MalformedURLException
 import java.net.NoRouteToHostException
 import java.net.URL
 import java.util.zip.GZIPInputStream
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.runBlocking
 
 /**
  * An [HttpDataSource] that uses Android's [HttpURLConnection].
@@ -338,17 +336,12 @@ private constructor(
         }
       }
 
-      Logger.d(
-        "onPlayerError",
-        " ExoPlayerDatasource   $responseCode and respose message : $responseMessage",
-      )
 
       if (responseCode == 401) {
         runBlocking {
           tokenRefresher?.let {
             val token =
               CoroutineScope(Dispatchers.IO).async { tokenRefresher.refreshToken() }.await()
-            Logger.d("onPlayerError", "is $token")
             defaultRequestProperties?.set("Authorization", "Bearer $token")
           }
         }
@@ -771,7 +764,6 @@ private constructor(
       try {
         connection!!.disconnect()
       } catch (e: Exception) {
-        Log.e(TAG, "Unexpected error while disconnecting", e)
       }
       connection = null
     }

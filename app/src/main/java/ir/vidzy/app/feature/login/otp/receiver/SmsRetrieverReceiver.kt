@@ -1,11 +1,12 @@
 package ir.vidzy.app.feature.login.otp.receiver
 
-import android.content.*
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
 import androidx.core.os.BundleCompat
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
-import ir.kidzy.logger.Logger
 
 class SmsRetrieverReceiver(private val listener: Listener) : BroadcastReceiver() {
 
@@ -32,7 +33,6 @@ class SmsRetrieverReceiver(private val listener: Listener) : BroadcastReceiver()
         else -> listener.onError(ERROR_UNKNOWN)
       }
     } catch (exception: Exception) {
-      Logger.e(exception = exception)
       listener.onError(ERROR_UNKNOWN)
     }
   }

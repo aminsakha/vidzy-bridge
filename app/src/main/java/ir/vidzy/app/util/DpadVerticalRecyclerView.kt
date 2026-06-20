@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.recyclerview.widget.RecyclerView
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.R
 
 class DPadVerticalRecyclerView
@@ -16,7 +15,6 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyle: Int = 0) :
 
   override fun focusSearch(focused: View?, direction: Int): View? {
 
-    Logger.d("focusSearch", "parent direction is $direction , curPos : ${focused}")
 
     // Let the system decide first
     val nextFocus = super.focusSearch(focused, direction)

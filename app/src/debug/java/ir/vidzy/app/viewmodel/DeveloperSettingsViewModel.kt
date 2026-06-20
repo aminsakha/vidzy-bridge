@@ -1,11 +1,9 @@
 package ir.vidzy.app.viewmodel
 
 import android.os.Build
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -24,10 +22,10 @@ import ir.vidzy.domain.usecase.environment.GetEnvironmentApiBaseUrlUseCase
 import ir.vidzy.domain.usecase.environment.IsProductionEnvironmentUseCase
 import ir.vidzy.domain.usecase.environment.SetEnvironmentUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class DeveloperSettingsViewModel
@@ -88,10 +86,6 @@ constructor(
     updateEnvironmentFlag(isProduction)
     refreshToken.value = null
     accessToken.value = null
-    Log.d(
-      "DeveloperSettings",
-      "Environment switched to ${if (isProduction) "Production" else "Sandbox"}",
-    )
     viewModelScope.launch {
       setEnvironmentUseCase(isProduction)
       delay(1000)
@@ -105,7 +99,6 @@ constructor(
 
   fun setAccessToken(accessToken: String) {
     setAccessTokenUseCase(accessToken)
-    Logger.d("inside of setAccessToken ${getTokenUseCase()}")
   }
 
   fun setRefreshToken() {
@@ -194,7 +187,6 @@ constructor(
   private suspend fun handleManualRefreshTokenLogin(token: String) {
     when (val result = loginUserWithManualRefreshToken(token)) {
       is Error -> {
-        Logger.e("Manual refresh token login failed: ${result.error}")
         accessToken.postValue(null)
         messageEvent.postValue(MessageEvent(textRes = R.string.dev_settings_refresh_token_error))
         messageEvent.postValue(MessageEvent(text = result.error.message ?: ""))
@@ -217,7 +209,6 @@ constructor(
         getProfileInfo()
         delay(3000)
         restartEventFromScratch.postValue(true)
-        Logger.d("DeveloperSettings", "Manual refresh token login succeeded")
       }
     }
   }

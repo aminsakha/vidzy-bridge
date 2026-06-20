@@ -1,13 +1,11 @@
 package ir.vidzy.app.viewmodel
 
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -42,9 +40,9 @@ import ir.vidzy.downloader.domain.usecase.DownloadsListUseCase
 import ir.vidzy.downloader.domain.usecase.PauseDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.ResumeDownloadUseCase
 import ir.vidzy.downloader.domain.usecase.StartDownloadUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class SingleVideoViewModel
@@ -301,7 +299,6 @@ constructor(
 
   /** handle payment */
   fun extractionDataFromPaymentUri(paymentUri: Uri?) {
-    Logger.d("paymentUri is :  ${paymentUri.toString()} ")
     val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
     val paid = paymentUri?.getQueryParameter("paid")
     val isFree = paymentUri?.getQueryParameter("isFree")
@@ -347,7 +344,6 @@ constructor(
           }
 
           is Result.Error -> {
-            Log.d("DownloadHelper", "getDownloadDetail  : msg ${result.error}")
             isPermitToDownload.postValue(false)
             when (result.error) {
               Error.AccessDenied -> {

@@ -8,7 +8,6 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.model.Stream
@@ -29,14 +28,14 @@ import ir.vidzy.tv.common.viewModel.BaseViewModel
 import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.download.component.model.DownloadVideoItemModel
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class VideoPlayerViewModel
@@ -330,12 +329,10 @@ constructor(
       var spendTime = 0
       val skipAfterInSeconds = currentState.hlsStream!!.advertisement!!.skipAfterInSeconds
       setState { copy(remainedSkippTime = skipAfterInSeconds) }
-      Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
       skippTimer =
         premiumTimer(1500, 1000) {
           spendTime += 1
           if (currentState.hlsStream!!.advertisement!!.skipAfterInSeconds.toLong() > 0) {
-            Logger.d("setSkippTimer_javad", "spendTime $spendTime")
 
             setState { copy(remainedSkippTime = skipAfterInSeconds - spendTime) }
             if (skipAfterInSeconds == spendTime) skippTimer?.cancel()

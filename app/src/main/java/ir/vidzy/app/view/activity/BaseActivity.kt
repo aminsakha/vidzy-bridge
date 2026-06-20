@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -14,7 +13,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.util.MusicManager
@@ -23,9 +21,9 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MusicPreferenceViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
-import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
   /** setting (timer) */
@@ -58,7 +56,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
     AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
     Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-      Log.e("GlobalCrash", getStackTrace(throwable))
       try {
         val intent =
           CrashActivity.createIntent(
@@ -99,7 +96,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
       }
     }
     usageTimerViewModel.checkAppUsagePermission()
-    Logger.d("tst", "onResume base")
     usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000
 
     if (isTvFlavor()) removeSystemUi(window)
@@ -112,7 +108,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
       usageTimerViewModel.calculateUsedUsageTime(
         System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime
       )
-    Logger.d("tst", "onPause base")
   }
 
   override fun onBackPressed() {

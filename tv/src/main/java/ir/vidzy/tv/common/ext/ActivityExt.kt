@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import androidx.core.net.toUri
-import ir.kidzy.logger.Logger
 import ir.vidzy.tv.common.model.StoreConfig
 import ir.vidzy.tv.common.model.StoreType
 
@@ -17,7 +16,6 @@ fun Activity.openUrlInBrowser(url: String) {
       startActivity(intent)
     }
   } catch (e: Exception) {
-    Logger.e(exception = e)
   }
 }
 

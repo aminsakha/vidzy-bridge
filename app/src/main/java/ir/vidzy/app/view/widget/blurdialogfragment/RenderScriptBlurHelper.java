@@ -6,7 +6,6 @@ import android.renderscript.Allocation;
 import android.renderscript.Element;
 import android.renderscript.RenderScript;
 import android.renderscript.ScriptIntrinsicBlur;
-import android.util.Log;
 
 /**
  * Simple helper used to blur a bitmap thanks to render script.
@@ -62,8 +61,6 @@ final class RenderScriptBlurHelper {
             output.copyTo(bitmap);
             return bitmap;
         } catch (Exception e) {
-            Log.e(TAG, "RenderScript known error : https://code.google.com/p/android/issues/detail?id=71347 "
-                + "continue with the FastBlur approach.");
         }
 
         return null;

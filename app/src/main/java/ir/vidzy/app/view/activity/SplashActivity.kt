@@ -2,7 +2,6 @@ package ir.vidzy.app.view.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.daimajia.androidanimations.library.Techniques
@@ -55,7 +54,6 @@ class SplashActivity : BaseActivity() {
 
   private fun initObservers() {
     viewModel.appAccessEnabled.observe(this) { enabled ->
-      Log.d("initObservers", "initObservers: obeserve $enabled")
       if (enabled) {
         startSplashFlow()
       } else {

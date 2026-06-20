@@ -6,7 +6,6 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.components.toast.VidzyToastState
 import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.app.tv.R
@@ -34,14 +33,14 @@ import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.subscription.subscriptionStore.BuySubscription
 import ir.vidzy.tv.subscription.subscriptionStore.MarketPurchaseState
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansListViewModel
@@ -457,13 +456,11 @@ constructor(
             buySubscription.consumeProduct(context = context, purchaseToken)
           } else {
             buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-            Logger.d("bazaar validation api response is false !")
           }
         }
         it.onError {
           setMarketModelToNull()
           buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-          Logger.d("bazaar validation api is not successful  !")
         }
       },
     )

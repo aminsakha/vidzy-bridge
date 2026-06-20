@@ -9,7 +9,6 @@ import ir.cafebazaar.poolakey.config.PaymentConfiguration
 import ir.cafebazaar.poolakey.config.SecurityCheck
 import ir.cafebazaar.poolakey.entity.PurchaseInfo
 import ir.cafebazaar.poolakey.request.PurchaseRequest
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.IBuySubscription
@@ -53,11 +52,9 @@ class BuySubscription @Inject constructor(private val getBazaarJWTUseCase: GetBa
         getBazaarJWTUseCase(selectedPlan.id, selectedPlan.cafeBazarProductId ?: "", voucher)
     }
 
-    Logger.d("dynamicPriceToken is :  $dynamicPriceToken")
 
     paymentConnection = payment?.connect {
       connectionSucceed {
-        Logger.d("bazaar connection successful")
         val purchaseRequest =
           dynamicPriceToken?.let {
             PurchaseRequest(
@@ -74,22 +71,18 @@ class BuySubscription @Inject constructor(private val getBazaarJWTUseCase: GetBa
             }
 
         payment?.purchaseProduct(activityResultRegistry!!, purchaseRequest) {
-          purchaseFlowBegan { Logger.d("purchaseFlowBegan") }
           failedToBeginFlow { throwable ->
-            Logger.d("throwable is : ${throwable.message}")
             errorMassage.postValue(throwable.message)
             Result.Error(Error.Unknown)
           }
           purchaseSucceed { purchaseEntity ->
-            Logger.d("token : ${purchaseEntity.purchaseToken}")
             purchaseToken.value = purchaseEntity.purchaseToken
           }
           purchaseCanceled { Result.Error(Error.Unknown) }
           purchaseFailed { throwable -> Result.Error(Error.Unknown) }
         }
       }
-      connectionFailed { throwable -> Logger.d("token : throwable is : ${throwable.message}") }
-      disconnected { Logger.d("bazaar disconnected ! ") }
+        connectionFailed { throwable -> Unit }
     }
     return Result.Error(Error.Unknown)
   }
@@ -109,11 +102,9 @@ class BuySubscription @Inject constructor(private val getBazaarJWTUseCase: GetBa
 
     payment?.consumeProduct(purchaseBazaarToken) {
       consumeSucceed {
-        Logger.d("bazaar consume is succeed !")
         checkMarketPurchase.setValue(MarketPurchaseState.CONSUMED)
       }
       consumeFailed { throwable ->
-        Logger.d("bazaar consume is failed , message is : ${throwable.message} !")
         checkMarketPurchase.setValue(MarketPurchaseState.FAILED_CONSUMED)
       }
     }
@@ -123,7 +114,6 @@ class BuySubscription @Inject constructor(private val getBazaarJWTUseCase: GetBa
     initializeBazaarPayment(context)
     paymentConnection = payment?.connect {
       connectionSucceed {
-        Logger.d("bazaar connection successful")
         payment?.getPurchasedProducts {
           querySucceed { purchases ->
             if (!purchases.isNullOrEmpty()) {
@@ -137,17 +127,14 @@ class BuySubscription @Inject constructor(private val getBazaarJWTUseCase: GetBa
             }
           }
           queryFailed { throwable ->
-            Logger.d(" queryFailed : throwable is : ${throwable.message}")
             checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
           }
         }
       }
       connectionFailed { throwable ->
-        Logger.d("token : throwable is : ${throwable.message}")
         checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
       }
       disconnected {
-        Logger.d("bazaar disconnected ! ")
         checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
       }
     }

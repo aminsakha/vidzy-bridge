@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
 import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Error.EmptyResult
@@ -37,14 +36,14 @@ import ir.vidzy.tv.profile.components.model.ChildrenItemModel
 import ir.vidzy.tv.profile.components.model.ProfileDetailModel
 import ir.vidzy.tv.profile.components.model.toChildrenItemModel
 import ir.vidzy.tv.profile.components.model.toProfileDetailModel
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel
@@ -149,7 +148,6 @@ constructor(
       call = { getFavoritesUseCase(1, 50) },
       result = {
         it.onData { data ->
-          Logger.d("favourites", "getFavourites size is : ${data.size} ")
           if (!data.isNullOrEmpty()) {
             setState {
               copy(favouritesVideos = data.map { it.toVideoItemModel() }.toImmutableList())

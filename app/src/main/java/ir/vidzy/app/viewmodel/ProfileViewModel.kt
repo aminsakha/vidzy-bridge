@@ -2,15 +2,19 @@ package ir.vidzy.app.viewmodel
 
 import UiState
 import android.content.Context
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.R
-import ir.vidzy.app.model.*
+import ir.vidzy.app.model.FormattedTimeUiModel
+import ir.vidzy.app.model.PurchasedSubscriptionUiModel
+import ir.vidzy.app.model.UserUiModel
+import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.util.MusicManager
 import ir.vidzy.app.util.extension.toEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
@@ -26,10 +30,18 @@ import ir.vidzy.domain.usecase.general.SetMusicStateUseCase
 import ir.vidzy.domain.usecase.profile.GetAuthorizedChildrenUseCase
 import ir.vidzy.domain.usecase.profile.GetUserProfileUseCase
 import ir.vidzy.domain.usecase.subscription.GetActiveSubscriptionUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
 
 @HiltViewModel
 class ProfileViewModel
@@ -135,7 +147,6 @@ constructor(
       when (val result = getFavoritesUseCase(1, 3)) {
         is Result.Success -> {
           val list = result.data
-          Logger.d("favourites", "getFavourites size is : ${list.size} ")
           if (!list.isNullOrEmpty()) {
             favouritesVideos.value = list.toMutableList()
           } else {
@@ -309,7 +320,6 @@ constructor(
     subscriptionTimerJob = viewModelScope.launch {
       var remaining = seconds
       while (remaining >= 0) {
-        Logger.d("FormattedTimeModel", "FormattedTimeModel is : $remaining")
         val day = TimeUnit.SECONDS.toDays(remaining).toInt()
         val hours = TimeUnit.SECONDS.toHours(remaining) - day * 24
         val minute =

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.IntentFilter
 import android.os.Build
 import com.google.android.gms.auth.api.phone.SmsRetriever
-import ir.kidzy.logger.Logger
 
 class OtpRetrieverDelegate(
   private val context: Context,
@@ -32,10 +31,7 @@ class OtpRetrieverDelegate(
 
       SmsRetriever.getClient(context)
         .startSmsRetriever()
-        .addOnSuccessListener { Logger.d("SmsRetriever start successfully") }
-        .addOnFailureListener { Logger.d("SmsRetriever start has error, ${it.stackTrace}") }
     } catch (exception: Exception) {
-      Logger.e(exception = exception)
     }
   }
 
@@ -44,25 +40,21 @@ class OtpRetrieverDelegate(
       try {
         context.unregisterReceiver(receiver)
       } catch (exception: Exception) {
-        Logger.e(exception = exception)
       }
       smsReceiver = null
     }
   }
 
   override fun onSmsReceived(message: String?) {
-    Logger.d("otp received, $message")
     message?.let { sms -> extractSixDigitOtp(sms)?.let(onOtpReceived) }
     stop()
   }
 
   override fun onTimeout() {
-    Logger.d("Otp retriever timeout")
     stop()
   }
 
   override fun onError(error: String) {
-    Logger.d("Otp retriever has an error, $error")
     stop()
   }
 

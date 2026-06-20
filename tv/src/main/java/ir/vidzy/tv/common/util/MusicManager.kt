@@ -2,7 +2,6 @@ package ir.vidzy.tv.common.util
 
 import android.content.Context
 import android.media.MediaPlayer
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.tv.R
 
 class MusicManager {
@@ -32,7 +31,6 @@ class MusicManager {
           try {
             stopMusic()
           } catch (e: Exception) {
-            Logger.e(e)
           }
         }
 
@@ -47,7 +45,6 @@ class MusicManager {
       try {
         mediaPlayer.stop()
       } catch (e: Exception) {
-        Logger.e(e)
       }
 
       mediaPlayer.release()
@@ -60,7 +57,6 @@ class MusicManager {
     try {
       backgroundMediaPlayer?.takeIf { it.isPlaying }?.pause()
     } catch (e: IllegalStateException) {
-      Logger.e(e)
     }
   }
 
@@ -103,7 +99,6 @@ class MusicManager {
         clickMediaPlayer?.start()
       }
     } catch (e: IllegalStateException) {
-      Logger.e(e)
     }
   }
 
@@ -113,7 +108,6 @@ class MusicManager {
 
       backgroundMediaPlayer?.start()
     } catch (e: IllegalStateException) {
-      Logger.e(e)
     }
   }
 

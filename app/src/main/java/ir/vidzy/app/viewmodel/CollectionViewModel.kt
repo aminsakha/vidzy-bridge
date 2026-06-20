@@ -4,7 +4,6 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -23,9 +22,9 @@ import ir.vidzy.domain.usecase.general.SetRateDontShowDateUseCase
 import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.serial.GetAllSerialsUseCase
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
-import kotlinx.coroutines.launch
 
 @HiltViewModel
 class CollectionViewModel
@@ -151,12 +150,10 @@ constructor(
     when (searchType) {
       "keyboard" -> {
         sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
-        Logger.d("searchButtonMode", "SEARCH_READY: ")
       }
 
       "voice" -> {
         sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
-        Logger.d("searchButtonMode", "VOICE_READY: ")
       }
     }
 
@@ -290,7 +287,6 @@ constructor(
 
         is Result.Error -> {
           showRateDialog.value = false
-          Logger.d(result.error.toString())
         }
       }
     }

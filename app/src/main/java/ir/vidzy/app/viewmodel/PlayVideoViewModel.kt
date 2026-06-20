@@ -1,6 +1,5 @@
 package ir.vidzy.app.viewmodel
 
-import android.util.Log
 import androidx.annotation.OptIn
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -9,7 +8,6 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.PlaybackStatsListener
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -23,11 +21,20 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Stream
 import ir.vidzy.domain.usecase.general.IsUsingIranianIpUseCase
 import ir.vidzy.domain.usecase.subscription.GetSubscriptionTimeEndsUseCase
-import ir.vidzy.domain.usecase.video.*
+import ir.vidzy.domain.usecase.video.CreatePlayEventUseCase
+import ir.vidzy.domain.usecase.video.GetNextVideoUseCase
+import ir.vidzy.domain.usecase.video.GetVideoUseCase
+import ir.vidzy.domain.usecase.video.RegisterVideoForStreamUseCase
+import ir.vidzy.domain.usecase.video.SaveWatchTimeUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.flow
 
 @UnstableApi
 @HiltViewModel
@@ -298,7 +305,6 @@ constructor(
   }
 
   private fun sendFinalWatchTime() {
-    Log.d("sendFinalWatchTime", "sendFinalWatchTime: $finalWatchTimeSent ")
     if (finalWatchTimeSent) return
 
     val entityId = if (isVideoModelInitialized) videoUiModel.entityId else challengeVideoId
@@ -310,8 +316,8 @@ constructor(
     finalWatchTimeSent = true
     watchTimeScope.launch {
       when (val result = saveWatchTimeUseCase(entityId, seconds.toLong(), BuildConfig.FLAVOR)) {
-        is Result.Success -> Logger.d("javad", "final watch time sent: ${result.data}")
-        is Result.Error -> Logger.d("javad", "final watch time send failed: ${result.error}")
+          is Result.Success -> Unit
+          is Result.Error -> Unit
       }
     }
   }
@@ -405,13 +411,11 @@ constructor(
       var spendTime = 0
       val skipAfterInSeconds = advertisement.skipAfterInSeconds.coerceAtLeast(0)
       remainedSkippTime.value = skipAfterInSeconds
-      Logger.d("setSkippTimer_javad", "skipAfterInSeconds $skipAfterInSeconds")
       if (skipAfterInSeconds == 0) return
       skippTimer =
         premiumTimer(1500, 1000) {
           spendTime += 1
           if (advertisement.skipAfterInSeconds.toLong() > 0) {
-            Logger.d("setSkippTimer_javad", "spendTime $spendTime")
             remainedSkippTime.value = skipAfterInSeconds - spendTime
             if (skipAfterInSeconds == spendTime) skippTimer?.cancel()
           }

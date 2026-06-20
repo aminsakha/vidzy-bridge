@@ -4,7 +4,6 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -24,9 +23,9 @@ import ir.vidzy.domain.usecase.character.GetCollectionCharacterUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import ir.vidzy.domain.usecase.video.GetHomeDataUseCase
-import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel
@@ -110,14 +109,6 @@ constructor(
       when (val response = getHomeDataUseCase(1)) {
         is Result.Success -> {
           if (response.data.isNotEmpty()) {
-            Logger.d(
-              "HomeViewModel",
-              "Home groups from API: ${
-                                response.data.joinToString { group ->
-                                    "${group.title}:${group.type}"
-                                }
-                            }",
-            )
             val videoList = response.data.map { it.toPresentation() }.toMutableList()
             val characterListResult = async { getCollectionCharacterUseCase(1, 50) }.await()
             when (characterListResult) {
@@ -175,12 +166,10 @@ constructor(
     when (searchType) {
       "keyboard" -> {
         sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
-        Logger.d("searchButtonMode", "SEARCH_READY: ")
       }
 
       "voice" -> {
         sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
-        Logger.d("searchButtonMode", "VOICE_READY: ")
       }
     }
 

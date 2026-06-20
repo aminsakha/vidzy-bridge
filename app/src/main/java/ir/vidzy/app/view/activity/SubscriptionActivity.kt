@@ -9,12 +9,10 @@ import android.os.Bundle
 import android.os.IBinder
 import android.text.Editable
 import android.text.TextWatcher
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.viewModels
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
@@ -220,7 +218,6 @@ class SubscriptionActivity : BaseActivity() {
     }
 
     viewModel.getCheckMarketPurchaseState().observe(this) { marketState ->
-      Logger.d("marketState is :  ${marketState?.name}")
       when (marketState) {
         MarketPurchaseState.CONSUMED -> {
           viewModel.showPaymentSuccess()
@@ -438,17 +435,13 @@ class SubscriptionActivity : BaseActivity() {
       service = ILoginCheckService.Stub.asInterface(iBinder as IBinder?)
       try {
         isLoggedIn = service?.isLoggedIn
-        Log.d("javad", " onService  Connected")
-        Log.d("javad", "result is :    $isLoggedIn")
         checkBazaarLoginState()
       } catch (e: Exception) {
         e.printStackTrace()
-        Log.d("javad", " Exception  ${e.message}")
       }
     }
 
     override fun onServiceDisconnected(componentName: ComponentName) {
-      Log.d("javad", "onService  Disconnected")
 
       service = null
     }

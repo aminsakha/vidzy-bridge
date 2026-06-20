@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.util.AttributeSet
-import android.util.Log
 import ir.vidzy.app.R
 
 class AlignedTextView : androidx.appcompat.widget.AppCompatTextView {
@@ -22,7 +21,6 @@ class AlignedTextView : androidx.appcompat.widget.AppCompatTextView {
             if (alignment != null && alignment != 0) {
                 setAlignment(alignment)
             } else {
-                Log.e("AlignedTextView", "You did not set an alignment for an AlignedTextView. Default is top alignment.")
             }
 
             invalidate()

@@ -2,10 +2,8 @@ package ir.vidzy.app.market
 
 import android.app.Activity
 import android.content.Context
-import android.util.Log
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
-import ir.kidzy.logger.Logger
 import ir.myket.billingclient.IabHelper
 import ir.myket.billingclient.util.Purchase
 import ir.vidzy.app.BuildConfig
@@ -44,19 +42,13 @@ class BuySubscription @Inject constructor() : IBuySubscription {
         purchaseResult,
         purchase ->
         if (purchaseResult.isSuccess) {
-          Log.d("myketinitialization", "purchase : ${purchase.originalJson.toString()}")
           purchaseToken.postValue(purchase.token)
         } else {
-          Log.d(
-            "myketinitialization",
-            "launchPurchaseFlow failed : message : ${purchaseResult.message}: ",
-          )
           errorMassage.postValue(purchaseResult.message)
         }
       }
     } catch (e: Exception) {
       errorMassage.postValue("مشکلی در فرایند خرید به وجود آمده است! ")
-      Log.d("myketinitialization", " successful failed , message is :  ${e.message}  ")
     }
 
     return Result.Error(Error.Unknown)
@@ -100,11 +92,9 @@ class BuySubscription @Inject constructor() : IBuySubscription {
             }
           }
             ?: kotlin.run {
-              Logger.d(" purchase is not found !   ")
               checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
             }
         } else {
-          Logger.d(" queryInventoryAsync  ")
           checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
         }
       }
@@ -131,7 +121,6 @@ class BuySubscription @Inject constructor() : IBuySubscription {
             }
           }
         } catch (exception: Exception) {
-          Logger.d("queryInventoryAsync exception :  ${exception.message}")
         }
       },
       isFailure = { errorMassage.postValue(it) },
