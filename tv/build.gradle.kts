@@ -95,9 +95,9 @@ dependencies {
   implementation(libs.androidx.compose.foundation)
   implementation(libs.androidx.compose.animation.core)
   androidTestImplementation(platform(libs.androidx.compose.bom))
-  androidTestImplementation(libs.compose.ui.test.junit4)
-  debugImplementation(libs.compose.ui.tooling)
-  debugImplementation(libs.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
+    debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.test.manifest)
 
   // DI
   implementation(libs.hilt.android)
@@ -116,7 +116,6 @@ dependencies {
   implementation(libs.dexter)
 
   // Slider
-  implementation(libs.androidx.foundation)
   implementation(libs.dotsindicator)
 
   // Navigation
@@ -130,7 +129,6 @@ dependencies {
   androidTestImplementation(libs.androidx.espresso.core)
 
   // Async
-  implementation(libs.coroutines.core)
   implementation(libs.kotlinx.collections.immutable)
 
   //  Lottie

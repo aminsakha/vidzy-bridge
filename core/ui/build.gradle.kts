@@ -38,17 +38,17 @@ android {
 }
 
 dependencies {
-  implementation(platform(libs.compose.bom))
-  implementation(libs.compose.ui)
-  implementation(libs.compose.foundation)
-  implementation(libs.compose.material3)
-  implementation(libs.compose.animation)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.compose.animation)
   implementation(libs.coil)
   implementation(libs.lifecycle.runtime)
-  implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.androidx.ui.tooling.preview)
 
-  debugImplementation(libs.activity.compose)
-  debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.androidx.activity.compose)
+    debugImplementation(libs.androidx.ui.tooling)
 
   // hilt
   implementation(libs.hilt.android)
