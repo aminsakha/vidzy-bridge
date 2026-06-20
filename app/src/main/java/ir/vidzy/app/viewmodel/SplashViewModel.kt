@@ -1,10 +1,11 @@
 package ir.vidzy.app.viewmodel
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.vidzy.domain.usecase.general.ReadMusicStateUseCase
-import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
-import ir.vidzy.domain.usecase.general.ResetCheckUpdateFlagUseCase
+import ir.vidzy.app.BuildConfig
+import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.usecase.general.*
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -12,25 +13,38 @@ import kotlinx.coroutines.launch
 class SplashViewModel
 @Inject
 constructor(
-    private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
-    private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-    private val readMusicStateUseCase: ReadMusicStateUseCase,
+  private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
+  private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
+  private val readMusicStateUseCase: ReadMusicStateUseCase,
+  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel() {
 
-    init {
-        refreshBannersAtStartup()
-    }
+  val appAccessEnabled: MutableLiveData<Boolean> = MutableLiveData()
 
-    private fun refreshBannersAtStartup() {
-        viewModelScope.launch { runCatching { refreshBannersAtStartupUseCase() } }
-    }
+  init {
+    refreshBannersAtStartup()
+  }
 
-    fun resetUpdateCheckFlag() {
-        viewModelScope.launch { resetCheckUpdateFlagUseCase() }
-    }
+  private fun refreshBannersAtStartup() {
+    viewModelScope.launch { runCatching { refreshBannersAtStartupUseCase() } }
+  }
 
-    /** evens */
-    fun isBackgroundMusicMuted(): Boolean {
-        return readMusicStateUseCase()
+  fun resetUpdateCheckFlag() {
+    resetCheckUpdateFlagUseCase()
+  }
+
+  fun checkAppAccessEnabled() {
+    viewModelScope.launch {
+      appAccessEnabled.value =
+        when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
+          is Result.Success -> result.data.appAccessEnabled
+          is Result.Error -> true
+        }
     }
+  }
+
+  /** evens */
+  fun isBackgroundMusicMuted(): Boolean {
+    return readMusicStateUseCase()
+  }
 }

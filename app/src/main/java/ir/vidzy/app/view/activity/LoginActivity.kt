@@ -6,8 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
@@ -15,10 +19,15 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.R
 import ir.vidzy.app.feature.login.common.loginNavigationTransitionSpec
 import ir.vidzy.app.feature.login.otp.receiver.OtpRetrieverDelegate
-import ir.vidzy.app.feature.login.otp.ui.*
-import ir.vidzy.app.feature.login.phonenumber.ui.*
+import ir.vidzy.app.feature.login.otp.ui.OtpContract
+import ir.vidzy.app.feature.login.otp.ui.OtpScreenRoot
+import ir.vidzy.app.feature.login.otp.ui.OtpViewModel
+import ir.vidzy.app.feature.login.phonenumber.ui.LoginDestination
+import ir.vidzy.app.feature.login.phonenumber.ui.PhoneNumberScreenRoot
+import ir.vidzy.app.feature.login.phonenumber.ui.PhoneNumberViewModel
 import ir.vidzy.app.feature.login.selectchild.ui.SelectChildScreenRoot
 import ir.vidzy.app.feature.login.selectchild.ui.SelectChildViewModel
+import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 
 @AndroidEntryPoint
@@ -41,6 +50,7 @@ class LoginActivity : BaseActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     setupBackHandler()
+    initObservers()
 
     setContent {
       ProvideVidzyTheme {
@@ -98,6 +108,12 @@ class LoginActivity : BaseActivity() {
     }
   }
 
+  private fun initObservers() {
+    phoneNumberViewModel.loginEnabled.observe(this) { enabled ->
+      if (!enabled) showLoginDisabledDialog()
+    }
+  }
+
   private fun setupBackHandler() {
     onBackPressedDispatcher.addCallback(
       this,
@@ -116,5 +132,15 @@ class LoginActivity : BaseActivity() {
   override fun onDestroy() {
     otpRetriever.stop()
     super.onDestroy()
+  }
+
+  private fun showLoginDisabledDialog() {
+    DialogManager.showInformationDialog(
+      context = this,
+      message = getString(R.string.feature_disabled_dialog_text),
+      positiveButtonTextRes = R.string.ok,
+      onPositive = { finish() },
+      onDismiss = { finish() },
+    )
   }
 }
