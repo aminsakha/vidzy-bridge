@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,30 +53,27 @@ class MainActivity : ComponentActivity() {
 
         CompositionLocalProvider(values = locals) {
           HandleDeepLink(intent)
-          ToastProvider(toastState) {
-            val toast = LocalToast.current
-            LaunchedEffect(Unit) {
-              toastDispatcher.events.collect { message -> toast.showToast(message) }
-            }
+          val toast = LocalToast.current
 
-            SideNavigationDrawer {
-              MainNavHost()
+          LaunchedEffect(Unit) { toastDispatcher.events.collect { toast.showToast(it) } }
 
-              state.updateReadyState.onDataComposable {
-                if (it.isUpdateReady)
-                  UpdateDialog(
-                    newFeatures = it.newFeatures,
-                    onUpdateClick = {
-                      openAppPageInMarket(
-                        packageName = BuildConfig.APPLICATION_ID,
-                        link = it.link,
-                        storeType = getAvailableStore(),
-                      )
-                    },
-                    onDeniedClick = {
-                      if (it.isForceUpdate) finish() else mainViewModel.goneUpdateDialog()
-                    },
-                  )
+          Box {
+            ToastProvider(toastState) { SideNavigationDrawer { MainNavHost() } }
+            state.updateReadyState.onDataComposable { update ->
+              if (update.isUpdateReady) {
+                UpdateDialog(
+                  newFeatures = update.newFeatures,
+                  onUpdateClick = {
+                    openAppPageInMarket(
+                      packageName = BuildConfig.APPLICATION_ID,
+                      link = update.link,
+                      storeType = getAvailableStore(),
+                    )
+                  },
+                  onDeniedClick = {
+                    if (update.isForceUpdate) finish() else mainViewModel.goneUpdateDialog()
+                  },
+                )
               }
             }
           }
