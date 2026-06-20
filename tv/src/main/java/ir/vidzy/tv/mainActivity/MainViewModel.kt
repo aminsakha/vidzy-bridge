@@ -1,11 +1,17 @@
-package ir.vidzy.tv
+package ir.vidzy.tv.mainActivity
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ir.vidzy.app.tv.BuildConfig
 import ir.vidzy.domain.base.Result
+import ir.vidzy.domain.model.RemoteConfigInfo
+import ir.vidzy.domain.usecase.general.GetRemoteConfigUseCase
 import ir.vidzy.domain.usecase.general.RefreshBannersAtStartupUseCase
 import ir.vidzy.domain.usecase.profile.UpdateUserProfileUseCase
+import ir.vidzy.tv.common.ext.onError
 import ir.vidzy.tv.common.viewModel.BaseViewModel
+import ir.vidzy.tv.common.viewModel.UiState
+import ir.vidzy.tv.common.viewModel.loadResult
 import javax.inject.Inject
 import kotlinx.coroutines.launch
 
@@ -15,15 +21,26 @@ class MainViewModel
 constructor(
   private val updateUserProfileUseCase: UpdateUserProfileUseCase,
   private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
+  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel<MainViewModel.State, MainViewModel.Event>(State()) {
 
-  data class State(val loading: Boolean = false)
+  data class State(val updateReadyState: UiState<RemoteConfigInfo> = UiState.NotLoaded)
 
   sealed interface Event
+
+  fun goneUpdateDialog() {
+    setState {
+      copy(
+        updateReadyState =
+          UiState.Data(currentState.updateReadyState.data!!.copy(isUpdateReady = false))
+      )
+    }
+  }
 
   fun onLaunch() {
     refreshBannersAtStartup()
     updateProfile()
+    getRemoteConfig()
   }
 
   private fun refreshBannersAtStartup() {
@@ -37,5 +54,16 @@ constructor(
         is Result.Error -> {}
       }
     }
+  }
+
+  private fun getRemoteConfig() {
+    loadResult(
+      state = currentState.updateReadyState,
+      call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
+      result = {
+        setState { copy(updateReadyState = it) }
+        it.onError { e -> setState { copy(updateReadyState = UiState.Error(e.error)) } }
+      },
+    )
   }
 }

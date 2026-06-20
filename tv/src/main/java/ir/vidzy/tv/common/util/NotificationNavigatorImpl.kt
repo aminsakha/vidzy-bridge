@@ -3,7 +3,7 @@ package ir.vidzy.tv.common.util
 import android.content.Context
 import android.content.Intent
 import ir.vidzy.downloader.util.NotificationNavigator
-import ir.vidzy.tv.MainActivity
+import ir.vidzy.tv.mainActivity.MainActivity
 import javax.inject.Inject
 
 class NotificationNavigatorImpl @Inject constructor() : NotificationNavigator {
