@@ -4,6 +4,11 @@
 
     <!--General-->
     <string name="exit_description">برای خروج، یک بار دیگر بازگشت را بزنید</string>
+    <string name="feature_unavailable_title">فعلاً امکان استفاده از این قابلیت وجود ندارد</string>
+    <string name="app_access_unavailable_message">پرنده فعلا در دسترس نیست. لطفا کمی بعد دوباره سر بزن.</string>
+    <string name="login_unavailable_message">ورود به حساب کاربری فعلا در دسترس نیست. لطفا کمی بعد دوباره تلاش کن.</string>
+    <string name="challenge_unavailable_message">مسابقه‌ها فعلا در دسترس نیستند. لطفا کمی بعد دوباره سر بزن.</string>
+    <string name="button_exit_text">خروج</string>
     <string name="share_menu_title">ارسال به ...</string>
     <string name="please_wait">لطفا چند لحظه صبر کنید ...</string>
     <string name="retry">تلاش مجدد</string>
