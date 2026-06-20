@@ -24,15 +24,15 @@ class NoData : FrameLayout {
         initialView()
     }
 
-    constructor(context: Context?, attrs: AttributeSet?) : super(
-        context!!, attrs
-    ) {
+    constructor(context: Context?, attrs: AttributeSet?) : super(context!!, attrs) {
         initialView()
     }
 
-    constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int) : super(
-        context!!, attrs, defStyleAttr
-    ) {
+    constructor(
+        context: Context?,
+        attrs: AttributeSet?,
+        defStyleAttr: Int,
+    ) : super(context!!, attrs, defStyleAttr) {
         initialView()
     }
 
@@ -49,16 +49,16 @@ class NoData : FrameLayout {
     /**
      * Initialize NoData Component
      *
-     * @param icon                txtIcon from material txtIcon font
-     * @param title               text
-     * @param buttonText          button text
+     * @param icon txtIcon from material txtIcon font
+     * @param title text
+     * @param buttonText button text
      * @param buttonClickListener button click listener
      */
     fun setData(
         @DrawableRes icon: Int,
         @StringRes title: Int,
         @StringRes buttonText: Int,
-        buttonClickListener: OnClickListener?
+        buttonClickListener: OnClickListener?,
     ) {
         binding.iconImageView.visibility = VISIBLE
         binding.iconImageView.setImageResource(icon)
@@ -70,8 +70,8 @@ class NoData : FrameLayout {
     }
 
     /**
-     * @param icon                txtIcon from material txtIcon font
-     * @param title               text
+     * @param icon txtIcon from material txtIcon font
+     * @param title text
      */
     fun setData(@DrawableRes icon: Int, @StringRes title: Int) {
         binding.iconImageView.visibility = VISIBLE
@@ -83,14 +83,14 @@ class NoData : FrameLayout {
     }
 
     /**
-     * @param title               text
-     * @param buttonText               button's text
-     * @param buttonClickListener               Click listener
+     * @param title text
+     * @param buttonText button's text
+     * @param buttonClickListener Click listener
      */
     fun setData(
         @StringRes title: Int,
         @StringRes buttonText: Int,
-        buttonClickListener: OnClickListener?
+        buttonClickListener: OnClickListener?,
     ) {
         binding.iconImageView.visibility = GONE
         binding.txtTitle.text = context.getString(title)
@@ -100,15 +100,9 @@ class NoData : FrameLayout {
         this.buttonClickListener = buttonClickListener
     }
 
-
-    /**
-     * show noData with animation
-     */
-
+    /** show noData with animation */
     fun showWithAnimation(duration: Long = 500) {
         this.show()
-        YoYo.with(Techniques.FadeIn)
-            .duration(duration)
-            .playOn(this)
+        YoYo.with(Techniques.FadeIn).duration(duration).playOn(this)
     }
 }

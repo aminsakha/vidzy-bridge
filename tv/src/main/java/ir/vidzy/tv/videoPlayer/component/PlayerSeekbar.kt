@@ -37,77 +37,82 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun PlayerSeekbar(exoPlayer: ExoPlayer, onControllerVisibilityChanged: (Boolean) -> Unit) {
-  var sliderPosition by remember { mutableFloatStateOf(0f) }
-  var duration by remember { mutableLongStateOf(0L) }
-  var position by remember { mutableLongStateOf(0L) }
-  var isFocused by remember { mutableStateOf(false) }
-  val color by
+    var sliderPosition by remember { mutableFloatStateOf(0f) }
+    var duration by remember { mutableLongStateOf(0L) }
+    var position by remember { mutableLongStateOf(0L) }
+    var isFocused by remember { mutableStateOf(false) }
+    val color by
     animateColorAsState(
-      if (isFocused) VidzyTheme.colors.surfaceCardContainer else VidzyTheme.colors.onSecondary
+        if (isFocused) VidzyTheme.colors.surfaceCardContainer else VidzyTheme.colors.onSecondary
     )
-  val scale by animateFloatAsState(if (isFocused) 1.02f else 1f)
+    val scale by animateFloatAsState(if (isFocused) 1.02f else 1f)
 
-  LaunchedEffect(exoPlayer) {
-    while (true) {
-      position = exoPlayer.currentPosition
-      duration = exoPlayer.duration.takeIf { it > 0 } ?: 0L
-      sliderPosition = if (duration > 0) position / duration.toFloat() else 0f
-      delay(500)
+    LaunchedEffect(exoPlayer) {
+        while (true) {
+            position = exoPlayer.currentPosition
+            duration = exoPlayer.duration.takeIf { it > 0 } ?: 0L
+            sliderPosition = if (duration > 0) position / duration.toFloat() else 0f
+            delay(500)
+        }
     }
-  }
 
-  Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-      Text(
-        text = position.formatVideoTime(),
-        style = VidzyTheme.typography.labelMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-      )
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                text = position.formatVideoTime(),
+                style = VidzyTheme.typography.labelMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+            )
 
-      Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(14.dp))
 
-      Slider(
-        modifier =
-          Modifier.weight(1f)
-            .onFocusChanged { isFocused = it.isFocused }
-            .graphicsLayer(scaleX = scale, scaleY = scale)
-            .onPreviewKeyEvent { event ->
-              if (isFocused && event.type == KeyEventType.KeyDown) {
-                when (event.key) {
-                  Key.DirectionRight -> {
-                    exoPlayer.seekTo(
-                      (exoPlayer.currentPosition + 10000).coerceAtMost(exoPlayer.duration)
-                    )
-                    true
-                  }
+            Slider(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .onFocusChanged { isFocused = it.isFocused }
+                        .graphicsLayer(scaleX = scale, scaleY = scale)
+                        .onPreviewKeyEvent { event ->
+                            if (isFocused && event.type == KeyEventType.KeyDown) {
+                                when (event.key) {
+                                    Key.DirectionRight -> {
+                                        exoPlayer.seekTo(
+                                            (exoPlayer.currentPosition + 10000).coerceAtMost(
+                                                exoPlayer.duration
+                                            )
+                                        )
+                                        true
+                                    }
 
-                  Key.DirectionLeft -> {
-                    exoPlayer.seekTo((exoPlayer.currentPosition - 10000).coerceAtLeast(0))
-                    true
-                  }
+                                    Key.DirectionLeft -> {
+                                        exoPlayer.seekTo(
+                                            (exoPlayer.currentPosition - 10000).coerceAtLeast(0)
+                                        )
+                                        true
+                                    }
 
-                  else -> false
-                }
-              } else {
-                false
-              }
-            },
-        value = sliderPosition,
-        colors = SliderDefaults.colors(color, color),
-        onValueChange = {
-          sliderPosition = it
-          onControllerVisibilityChanged(true)
-        },
-        onValueChangeFinished = { exoPlayer.seekTo((sliderPosition * duration).toLong()) },
-      )
+                                    else -> false
+                                }
+                            } else {
+                                false
+                            }
+                        },
+                value = sliderPosition,
+                colors = SliderDefaults.colors(color, color),
+                onValueChange = {
+                    sliderPosition = it
+                    onControllerVisibilityChanged(true)
+                },
+                onValueChangeFinished = { exoPlayer.seekTo((sliderPosition * duration).toLong()) },
+            )
 
-      Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(14.dp))
 
-      Text(
-        text = duration.formatVideoTime(),
-        style = VidzyTheme.typography.labelMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-      )
+            Text(
+                text = duration.formatVideoTime(),
+                style = VidzyTheme.typography.labelMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+            )
+        }
     }
-  }
 }

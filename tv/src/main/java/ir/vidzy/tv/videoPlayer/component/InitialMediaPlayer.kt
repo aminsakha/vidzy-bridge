@@ -27,91 +27,92 @@ import ir.vidzy.tv.videoPlayer.VideoPlayerViewModel.PlayerType
 @OptIn(UnstableApi::class)
 @Composable
 fun InitialMediaPlayer(
-  state: VideoPlayerViewModel.State,
-  downloadCache: SimpleCache,
-  onInitMediaPlayer: (ExoPlayer) -> Unit,
+    state: VideoPlayerViewModel.State,
+    downloadCache: SimpleCache,
+    onInitMediaPlayer: (ExoPlayer) -> Unit,
 ) {
-  val context = LocalContext.current
+    val context = LocalContext.current
 
-  when (state.playerType) {
+    when (state.playerType) {
 
-    // online mode
-    PlayerType.ONLINE -> {
-      state.hlsStream?.let { hlsStream ->
-        val link = if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
+        // online mode
+        PlayerType.ONLINE -> {
+            state.hlsStream?.let { hlsStream ->
+                val link = if (state.isAdVideo) hlsStream.advertisement?.link else hlsStream.link
 
-        val exoPlayer = remember {
-          ExoPlayer.Builder(context).build().apply { playWhenReady = true }
-        }
+                val exoPlayer = remember {
+                    ExoPlayer.Builder(context).build().apply { playWhenReady = true }
+                }
 
-        LaunchedEffect(link) {
-          link ?: return@LaunchedEffect
-          val headers = hlsStream.authHeaders()
-          val dataSourceFactory =
-            DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
+                LaunchedEffect(link) {
+                    link ?: return@LaunchedEffect
+                    val headers = hlsStream.authHeaders()
+                    val dataSourceFactory =
+                        DefaultHttpDataSource.Factory().setDefaultRequestProperties(headers)
 
-          val mediaItem = MediaItem.fromUri(link.toUri())
-          val mediaSource = HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
+                    val mediaItem = MediaItem.fromUri(link.toUri())
+                    val mediaSource =
+                        HlsMediaSource.Factory(dataSourceFactory).createMediaSource(mediaItem)
 
-          exoPlayer.setMediaSource(mediaSource)
-          exoPlayer.prepare()
-        }
+                    exoPlayer.setMediaSource(mediaSource)
+                    exoPlayer.prepare()
+                }
 
-        LaunchedEffect(Unit) { onInitMediaPlayer(exoPlayer) }
+                LaunchedEffect(Unit) { onInitMediaPlayer(exoPlayer) }
 
-        AndroidView(
-          factory = { ctx ->
-            PlayerView(ctx).apply {
-              player = exoPlayer
-              useController = false
-              resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-              setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                AndroidView(
+                    factory = { ctx ->
+                        PlayerView(ctx).apply {
+                            player = exoPlayer
+                            useController = false
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
-          },
-          modifier = Modifier.fillMaxSize(),
-        )
-      }
-    }
-
-    // offline mode
-    PlayerType.OFFLINE -> {
-      state.offlineVideo?.let { offlineVideo ->
-        val videoUrl = RuntimeConfig.env.videoBaseUrl + offlineVideo.videoHash
-
-        val exoPlayer = remember {
-          ExoPlayer.Builder(context).build().apply { playWhenReady = true }
         }
 
-        LaunchedEffect(videoUrl) {
-          val cacheDataSourceFactory =
-            CacheDataSource.Factory()
-              .setCache(downloadCache)
-              .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
-              .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        // offline mode
+        PlayerType.OFFLINE -> {
+            state.offlineVideo?.let { offlineVideo ->
+                val videoUrl = RuntimeConfig.env.videoBaseUrl + offlineVideo.videoHash
 
-          val mediaSource =
-            ProgressiveMediaSource.Factory(cacheDataSourceFactory)
-              .createMediaSource(MediaItem.fromUri(videoUrl))
+                val exoPlayer = remember {
+                    ExoPlayer.Builder(context).build().apply { playWhenReady = true }
+                }
 
-          exoPlayer.setMediaSource(mediaSource)
-          exoPlayer.prepare()
-        }
+                LaunchedEffect(videoUrl) {
+                    val cacheDataSourceFactory =
+                        CacheDataSource.Factory()
+                            .setCache(downloadCache)
+                            .setUpstreamDataSourceFactory(DefaultHttpDataSource.Factory())
+                            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 
-        LaunchedEffect(Unit) { onInitMediaPlayer(exoPlayer) }
+                    val mediaSource =
+                        ProgressiveMediaSource.Factory(cacheDataSourceFactory)
+                            .createMediaSource(MediaItem.fromUri(videoUrl))
 
-        AndroidView(
-          factory = { ctx ->
-            PlayerView(ctx).apply {
-              player = exoPlayer
-              useController = false
-              resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-              setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
-              clipToOutline = true
+                    exoPlayer.setMediaSource(mediaSource)
+                    exoPlayer.prepare()
+                }
+
+                LaunchedEffect(Unit) { onInitMediaPlayer(exoPlayer) }
+
+                AndroidView(
+                    factory = { ctx ->
+                        PlayerView(ctx).apply {
+                            player = exoPlayer
+                            useController = false
+                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                            setShowBuffering(PlayerView.SHOW_BUFFERING_NEVER)
+                            clipToOutline = true
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
-          },
-          modifier = Modifier.fillMaxSize(),
-        )
-      }
+        }
     }
-  }
 }

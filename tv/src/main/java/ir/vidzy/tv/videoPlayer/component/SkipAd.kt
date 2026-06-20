@@ -30,34 +30,37 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 
 @Composable
 fun SkipAd(remainedSkippTime: Int, videoImage: String, onSkipAd: () -> Unit) {
-  var userCanSkipAds by remember { mutableStateOf(false) }
-  LaunchedEffect(remainedSkippTime) { if (remainedSkippTime <= 0) userCanSkipAds = true }
+    var userCanSkipAds by remember { mutableStateOf(false) }
+    LaunchedEffect(remainedSkippTime) { if (remainedSkippTime <= 0) userCanSkipAds = true }
 
-  Row(
-    modifier =
-      Modifier.padding(10.dp)
-        .height(60.dp)
-        .tvFocusableScale()
-        .clip(RoundedCornerShape(12.dp))
-        .background(Color.Black.copy(alpha = 0.5f))
-        .clickable { if (userCanSkipAds) onSkipAd() },
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    AsyncImage(
-      model = videoImage,
-      contentDescription = null,
-      modifier = Modifier.fillMaxHeight().aspectRatio(3 / 2f),
-      contentScale = ContentScale.Crop,
-    )
+    Row(
+        modifier =
+            Modifier
+                .padding(10.dp)
+                .height(60.dp)
+                .tvFocusableScale()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.Black.copy(alpha = 0.5f))
+                .clickable { if (userCanSkipAds) onSkipAd() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        AsyncImage(
+            model = videoImage,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxHeight()
+                .aspectRatio(3 / 2f),
+            contentScale = ContentScale.Crop,
+        )
 
-    Text(
-      text =
-        if (userCanSkipAds) stringResource(R.string.activity_play_skip_ads)
-        else stringResource(R.string.play_activity_seconds, remainedSkippTime),
-      style = VidzyTheme.typography.labelMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-      modifier = Modifier.padding(horizontal = 6.dp),
-    )
-  }
+        Text(
+            text =
+                if (userCanSkipAds) stringResource(R.string.activity_play_skip_ads)
+                else stringResource(R.string.play_activity_seconds, remainedSkippTime),
+            style = VidzyTheme.typography.labelMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+            modifier = Modifier.padding(horizontal = 6.dp),
+        )
+    }
 }

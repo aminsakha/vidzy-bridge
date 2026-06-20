@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import ir.vidzy.app.databinding.DialogNeedLoginBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class NeedLoginDialog : BaseDialog() {
 
     private var message: String? = null
@@ -16,11 +15,7 @@ class NeedLoginDialog : BaseDialog() {
 
     private lateinit var binding: DialogNeedLoginBinding
 
-    fun setValues(
-        message: String,
-        onCancel: () -> Unit,
-        onAction: () -> Unit,
-    ): NeedLoginDialog {
+    fun setValues(message: String, onCancel: () -> Unit, onAction: () -> Unit): NeedLoginDialog {
         this.message = message
         this.onCancelDialog = onCancel
         this.onAction = onAction
@@ -30,7 +25,7 @@ class NeedLoginDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogNeedLoginBinding.inflate(inflater)
         return binding.root
@@ -39,25 +34,19 @@ class NeedLoginDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-
-        message?.let {
-            binding.dialogDescription.text = this.message
-        }
+        message?.let { binding.dialogDescription.text = this.message }
 
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.btnAction.setVidzyClickListener {
-            if (::onAction.isInitialized)
-                onAction()
+            if (::onAction.isInitialized) onAction()
             dismiss()
         }
 
         binding.btnClose.setVidzyClickListener {
-            if (::onCancelDialog.isInitialized)
-                onCancelDialog()
+            if (::onCancelDialog.isInitialized) onCancelDialog()
             dismiss()
         }
-
     }
 }

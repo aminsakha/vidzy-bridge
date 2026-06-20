@@ -7,7 +7,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentChallengeSummeryBinding
 import ir.vidzy.app.model.ChallengeUiModel
 import ir.vidzy.app.util.extension.*
-import java.lang.System.currentTimeMillis
 import kotlin.text.compareTo
 
 class ChallengeSummeryFragment : BaseFragment() {
@@ -59,7 +58,8 @@ class ChallengeSummeryFragment : BaseFragment() {
                         showWinnerButtonGroup.show()
                         announcementWinnerDateGroup.hide()
                         imgShapes.setMargins(
-                            topMarginPx = resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
+                            topMarginPx =
+                                resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
                         )
 
                         btnShowWinner.setOnClickListener { onShowWinnerClick?.invoke(url) }

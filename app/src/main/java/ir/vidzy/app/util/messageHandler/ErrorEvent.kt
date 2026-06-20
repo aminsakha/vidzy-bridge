@@ -9,8 +9,8 @@ class ErrorEvent(text: String = "", @StringRes textRes: Int = 0) : PopupEvent(te
 
     override fun showToast(context: Context, isFullScreen: Boolean, duration: Int) {
         if (!TextUtils.isEmpty(text))
-            Toaster.error(context, text,isFullScreen = isFullScreen, duration = duration)
+            Toaster.error(context, text, isFullScreen = isFullScreen, duration = duration)
         else if (textRes > 0)
-            Toaster.error(context, textRes,isFullScreen = isFullScreen, duration = duration)
+            Toaster.error(context, textRes, isFullScreen = isFullScreen, duration = duration)
     }
 }

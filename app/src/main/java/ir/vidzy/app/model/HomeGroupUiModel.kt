@@ -8,7 +8,7 @@ data class HomeGroupUiModel(
     val englishTagName: String,
     val categoryImageHash: String?,
     val items: MutableList<HomeUiModel>,
-    val type: HomeProductType
+    val type: HomeProductType,
 ) {
 
     private fun hasItems() = items.isNotEmpty()
@@ -26,21 +26,23 @@ data class HomeGroupUiModel(
     fun showMoreTags(): List<String> =
         englishTagName.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
 
-    fun supportsShowMore(): Boolean = when {
-        !hasItems() -> false
-        isCharacterGroup() -> false
-        isBannerGroup() -> false
-        isFilmGroup() || isSerialGroup() -> true
-        isOtherGroup() -> showMoreTags().isNotEmpty()
-        else -> false
-    }
+    fun supportsShowMore(): Boolean =
+        when {
+            !hasItems() -> false
+            isCharacterGroup() -> false
+            isBannerGroup() -> false
+            isFilmGroup() || isSerialGroup() -> true
+            isOtherGroup() -> showMoreTags().isNotEmpty()
+            else -> false
+        }
 }
+
 fun HomeSection.toPresentation(): HomeGroupUiModel {
     return HomeGroupUiModel(
         title = title,
         englishTagName = englishTagName,
         categoryImageHash = categoryImageHash,
         items = items.map { it.toPresentation() }.toMutableList(),
-        type = type
+        type = type,
     )
 }

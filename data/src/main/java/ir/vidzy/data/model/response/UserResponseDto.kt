@@ -11,8 +11,9 @@ data class UserResponseDto(
     val name: String?,
     val image: String?,
     val gender: Int?,
-    val authorized: Boolean
+    val authorized: Boolean,
 )
+
 internal fun UserResponseDto.toDomain(isCached: Boolean): User {
     return User(
         ssoId = ssoId,
@@ -24,6 +25,6 @@ internal fun UserResponseDto.toDomain(isCached: Boolean): User {
         userType = UserType.CHILD,
         isAuthorized = authorized,
         isCached = isCached,
-        phoneNumber = null
+        phoneNumber = null,
     )
 }

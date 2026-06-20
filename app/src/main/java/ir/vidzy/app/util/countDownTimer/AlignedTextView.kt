@@ -12,10 +12,17 @@ class AlignedTextView : androidx.appcompat.widget.AppCompatTextView {
     private val textRect = Rect()
 
     constructor(context: Context) : this(context, null)
+
     constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(context, attrs, defStyleAttr) {
+
+    constructor(
+        context: Context,
+        attrs: AttributeSet?,
+        defStyleAttr: Int,
+    ) : super(context, attrs, defStyleAttr) {
         attrs?.let {
-            val typedArray = context?.obtainStyledAttributes(attrs, R.styleable.AlignedTextView, defStyleAttr, 0)
+            val typedArray =
+                context?.obtainStyledAttributes(attrs, R.styleable.AlignedTextView, defStyleAttr, 0)
 
             val alignment = typedArray?.getInt(R.styleable.AlignedTextView_alignment, 0)
             if (alignment != null && alignment != 0) {
@@ -33,12 +40,13 @@ class AlignedTextView : androidx.appcompat.widget.AppCompatTextView {
             canvas.getClipBounds(textRect)
             val cHeight = textRect.height()
             paint.getTextBounds(this.text.toString(), 0, this.text.length, textRect)
-            val bottom = textRect.bottom;
+            val bottom = textRect.bottom
             textRect.offset(-textRect.left, -textRect.top)
             paint.textAlign = Paint.Align.CENTER
             var drawY = 0f
             if (alignment == ProperTextAlignment.TOP) {
-                drawY = (textRect.bottom - bottom).toFloat() - ((textRect.bottom - textRect.top) / 2)
+                drawY =
+                    (textRect.bottom - bottom).toFloat() - ((textRect.bottom - textRect.top) / 2)
             } else if (alignment == ProperTextAlignment.BOTTOM) {
                 drawY = top + cHeight.toFloat() + ((textRect.bottom - textRect.top) / 2)
             }
@@ -58,6 +66,6 @@ class AlignedTextView : androidx.appcompat.widget.AppCompatTextView {
 
     private enum class ProperTextAlignment {
         TOP,
-        BOTTOM
+        BOTTOM,
     }
 }

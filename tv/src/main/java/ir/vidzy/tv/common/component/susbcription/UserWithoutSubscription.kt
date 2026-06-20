@@ -20,23 +20,27 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 
 @Composable
 fun UserWithoutSubscription(onBuySubscription: () -> Unit) {
-  Column(
-    Modifier.fillMaxSize().padding(6.dp),
-    verticalArrangement = Arrangement.SpaceEvenly,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = stringResource(R.string.profile_download_see_free_video_text),
-      style = VidzyTheme.typography.titleSmall,
-      color = VidzyTheme.colors.textBrand,
-    )
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(6.dp),
+        verticalArrangement = Arrangement.SpaceEvenly,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.profile_download_see_free_video_text),
+            style = VidzyTheme.typography.titleSmall,
+            color = VidzyTheme.colors.textBrand,
+        )
 
-    VidzyButton(
-      text = stringResource(R.string.profile_buy_subscription_Button_text),
-      modifier = Modifier.fillMaxWidth(0.90f).tvFocusableScale(1.05f),
-      style = VidzyButtonStyle.Text.Filled.Secondary,
-      buttonSpec = VidzyButtonSpec.Medium,
-      onClick = onBuySubscription,
-    )
-  }
+        VidzyButton(
+            text = stringResource(R.string.profile_buy_subscription_Button_text),
+            modifier = Modifier
+                .fillMaxWidth(0.90f)
+                .tvFocusableScale(1.05f),
+            style = VidzyButtonStyle.Text.Filled.Secondary,
+            buttonSpec = VidzyButtonSpec.Medium,
+            onClick = onBuySubscription,
+        )
+    }
 }

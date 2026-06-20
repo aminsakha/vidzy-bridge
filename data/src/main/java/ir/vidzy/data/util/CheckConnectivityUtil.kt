@@ -12,25 +12,25 @@ import android.net.NetworkRequest
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.LiveData
+import java.net.InetAddress
+import java.net.UnknownHostException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import java.net.InetAddress
-import java.net.UnknownHostException
-
 
 object CheckConnectivityUtil {
-
 
     private var hasInternet: Boolean = true
     private var hasConnection: Boolean = true
 
     /**
-     * This method have to use in application class.
-     * Don't forget to initialize class using this method
-     * @param context use application context if you want to observe Internet connection in whole application
+     * This method have to use in application class. Don't forget to initialize class using this
+     * method
+     *
+     * @param context use application context if you want to observe Internet connection in whole
+     *   application
      */
     fun initialize(context: Context): CheckConnectivityUtil {
         val connectionLiveData = ConnectionLiveData(context)
@@ -40,11 +40,12 @@ object CheckConnectivityUtil {
             this.hasConnection = hasConnection
 
             coroutineScope.launch {
-                hasInternet = if (hasConnection) {
-                    googlePingTest() || internetConnectionAvailable(1000)
-                } else {
-                    false
-                }
+                hasInternet =
+                    if (hasConnection) {
+                        googlePingTest() || internetConnectionAvailable(1000)
+                    } else {
+                        false
+                    }
             }
         }
         return this
@@ -52,20 +53,16 @@ object CheckConnectivityUtil {
 
     /**
      * This method return Internet connection state.
-     * @return This returns connectivity state.
-     * The return type is enum class
+     *
+     * @return This returns connectivity state. The return type is enum class
      */
     fun checkHasConnectionAndInternet(): ConnectivityState {
         return if (!hasConnection) {
             ConnectivityState.NOCONNECTION
         } else {
-            if (hasInternet)
-                ConnectivityState.HASINTERNET
-            else
-                ConnectivityState.NOINTERNET
+            if (hasInternet) ConnectivityState.HASINTERNET else ConnectivityState.NOINTERNET
         }
     }
-
 
     class ConnectionLiveData(val context: Context) : LiveData<Boolean>() {
 
@@ -84,15 +81,14 @@ object CheckConnectivityUtil {
             super.onActive()
             updateConnection()
             when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N -> connectivityManager.registerDefaultNetworkCallback(
-                    networkCallback
-                )
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.N ->
+                    connectivityManager.registerDefaultNetworkCallback(networkCallback)
 
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP -> {
-                    val builder = NetworkRequest.Builder()
-                        .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR).addTransportType(
-                            NetworkCapabilities.TRANSPORT_WIFI
-                        )
+                    val builder =
+                        NetworkRequest.Builder()
+                            .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+                            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
                     connectivityManager.registerNetworkCallback(builder.build(), networkCallback)
                 }
 
@@ -111,12 +107,12 @@ object CheckConnectivityUtil {
             }
         }
 
-
-        private val networkReceiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                updateConnection()
+        private val networkReceiver =
+            object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    updateConnection()
+                }
             }
-        }
 
         fun updateConnection() {
             val activeNetwork: NetworkInfo? = connectivityManager.activeNetworkInfo
@@ -126,7 +122,6 @@ object CheckConnectivityUtil {
         @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
         class NetworkCallback(val liveData: ConnectionLiveData) :
             ConnectivityManager.NetworkCallback() {
-
 
             override fun onAvailable(network: Network) {
                 liveData.postValue(true)
@@ -139,7 +134,7 @@ object CheckConnectivityUtil {
     }
 
     private fun googlePingTest(): Boolean {
-        val runtime = Runtime.getRuntime();
+        val runtime = Runtime.getRuntime()
         return try {
             val mIpAddrProcess = runtime.exec("/system/bin/ping -c 1 8.8.8.8")
             val mExitValue = mIpAddrProcess.waitFor()
@@ -150,7 +145,9 @@ object CheckConnectivityUtil {
     }
 
     enum class ConnectivityState {
-        NOCONNECTION, HASINTERNET, NOINTERNET
+        NOCONNECTION,
+        HASINTERNET,
+        NOINTERNET,
     }
 
     private suspend fun internetConnectionAvailable(timeOut: Int): Boolean {

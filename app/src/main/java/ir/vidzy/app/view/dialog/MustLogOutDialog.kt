@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import ir.vidzy.app.databinding.DialogMustLogOutBinding
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class MustLogOutDialog : BaseDialog() {
 
     private var message: String? = null
@@ -17,11 +16,7 @@ class MustLogOutDialog : BaseDialog() {
 
     private lateinit var binding: DialogMustLogOutBinding
 
-    fun setValues(
-        message: String,
-        onLogout: () -> Unit,
-        onDismiss: () -> Unit
-    ): MustLogOutDialog {
+    fun setValues(message: String, onLogout: () -> Unit, onDismiss: () -> Unit): MustLogOutDialog {
         this.message = message
         this.onLogoutClicked = onLogout
         this.onDialogDismiss = onDismiss
@@ -31,7 +26,7 @@ class MustLogOutDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogMustLogOutBinding.inflate(inflater)
         return binding.root
@@ -40,18 +35,16 @@ class MustLogOutDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.dialogDescription.text = message
 
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.logOutButton.setVidzyClickListener {
-            if (::onLogoutClicked.isInitialized)
-                onLogoutClicked()
+            if (::onLogoutClicked.isInitialized) onLogoutClicked()
             dismiss()
         }
-
     }
 
     override fun onDismiss(dialog: DialogInterface) {
@@ -60,5 +53,4 @@ class MustLogOutDialog : BaseDialog() {
             onDialogDismiss()
         }
     }
-
 }

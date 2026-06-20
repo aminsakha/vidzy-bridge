@@ -148,8 +148,9 @@ class ChallengeAnswersAdapter(
 
         fun bind(item: FormOptionUiModel) =
             with(binding) {
-                val previousText =
-                    selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+                val previousText = selectedAnswerIds.firstOrNull {
+                    it != item.questionId.toString()
+                }
 
                 maxLength?.let { configuredMaxLength ->
                     textInputLayout.counterMaxLength = configuredMaxLength
@@ -220,8 +221,9 @@ class ChallengeAnswersAdapter(
 
         fun bind(item: FormOptionUiModel) =
             with(binding) {
-                val previousText =
-                    selectedAnswerIds.firstOrNull { it != item.questionId.toString() }
+                val previousText = selectedAnswerIds.firstOrNull {
+                    it != item.questionId.toString()
+                }
 
                 maxLength?.let { configuredMaxLength ->
                     textInputLayout.counterMaxLength = configuredMaxLength

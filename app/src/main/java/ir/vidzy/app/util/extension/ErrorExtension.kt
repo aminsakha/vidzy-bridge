@@ -1,10 +1,8 @@
 package ir.vidzy.app.util.extension
 
-import android.os.Message
 import ir.vidzy.app.R
 import ir.vidzy.app.util.messageHandler.ErrorEvent
 import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.util.messageHandler.PopupEvent
 import ir.vidzy.domain.base.Error
 
 fun Error.toEvent(): ErrorEvent {
@@ -20,7 +18,6 @@ fun Error.toEvent(): ErrorEvent {
         else -> ErrorEvent(textRes = R.string.error_server_unknown)
     }
 }
-
 
 fun Int.toErrorEvent(): ErrorEvent {
     return ErrorEvent(textRes = this)

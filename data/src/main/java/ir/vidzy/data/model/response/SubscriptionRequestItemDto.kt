@@ -8,7 +8,7 @@ data class SubscriptionRequestItemDto(
     val fromDate: Long,
     val toDate: Long,
     val invoiceId: Long?,
-    val paymentGatewayURL: String?
+    val paymentGatewayURL: String?,
 )
 
 internal fun SubscriptionRequestItemDto.toDomain(): SubscriptionRequest {
@@ -20,6 +20,6 @@ internal fun SubscriptionRequestItemDto.toDomain(): SubscriptionRequest {
         isActivated = isActivated,
         invoiceId = invoiceId,
         seconds = seconds,
-        paymentURL = paymentGatewayURL
+        paymentURL = paymentGatewayURL,
     )
 }

@@ -33,114 +33,125 @@ import ir.vidzy.app.view.widget.Toaster
 @AndroidEntryPoint
 class LoginActivity : BaseActivity() {
 
-  private val phoneNumberViewModel: PhoneNumberViewModel by viewModels()
-  private val otpViewModel: OtpViewModel by viewModels()
-  private val selectChildViewModel: SelectChildViewModel by viewModels()
+    private val phoneNumberViewModel: PhoneNumberViewModel by viewModels()
+    private val otpViewModel: OtpViewModel by viewModels()
+    private val selectChildViewModel: SelectChildViewModel by viewModels()
 
-  private var destination: LoginDestination by mutableStateOf(LoginDestination.PhoneNumber)
-  private val otpRetriever: OtpRetrieverDelegate by lazy {
-    OtpRetrieverDelegate(
-      context = this,
-      onOtpReceived = { otpCode ->
-        otpViewModel.onAction(OtpContract.Action.OtpCodeChanged(otpCode))
-      },
-    )
-  }
+    private var destination: LoginDestination by mutableStateOf(LoginDestination.PhoneNumber)
+    private val otpRetriever: OtpRetrieverDelegate by lazy {
+        OtpRetrieverDelegate(
+            context = this,
+            onOtpReceived = { otpCode ->
+                otpViewModel.onAction(OtpContract.Action.OtpCodeChanged(otpCode))
+            },
+        )
+    }
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    setupBackHandler()
-    initObservers()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setupBackHandler()
+        initObservers()
 
-    setContent {
-      ProvideVidzyTheme {
-        Box(
-          modifier =
-            Modifier.fillMaxSize()
-              .systemBarsPadding()
-              .background(VidzyTheme.colors.surfaceBackground)
-        ) {
-          AnimatedContent(
-            targetState = destination,
-            transitionSpec = loginNavigationTransitionSpec(),
-          ) { currentDestination ->
-            when (currentDestination) {
-              LoginDestination.PhoneNumber ->
-                PhoneNumberScreenRoot(
-                  viewModel = phoneNumberViewModel,
-                  onNavigateToOtp = { phoneNumber ->
-                    destination = LoginDestination.Otp(phoneNumber)
-                  },
-                  onNavigateBack = { showMainActivity() },
-                )
+        setContent {
+            ProvideVidzyTheme {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .systemBarsPadding()
+                            .background(VidzyTheme.colors.surfaceBackground)
+                ) {
+                    AnimatedContent(
+                        targetState = destination,
+                        transitionSpec = loginNavigationTransitionSpec(),
+                    ) { currentDestination ->
+                        when (currentDestination) {
+                            LoginDestination.PhoneNumber ->
+                                PhoneNumberScreenRoot(
+                                    viewModel = phoneNumberViewModel,
+                                    onNavigateToOtp = { phoneNumber ->
+                                        destination = LoginDestination.Otp(phoneNumber)
+                                    },
+                                    onNavigateBack = { showMainActivity() },
+                                )
 
-              is LoginDestination.Otp -> {
-                OtpScreenRoot(
-                  viewModel = otpViewModel,
-                  phoneNumber = currentDestination.phoneNumber,
-                  onNavigateBack = { destination = LoginDestination.PhoneNumber },
-                  onNavigateToPhoneNumber = { destination = LoginDestination.PhoneNumber },
-                  onNavigateToSelectChild = { authorizedChildren ->
-                    destination = LoginDestination.SelectChild(authorizedChildren)
-                  },
-                  onFinishLogin = {
-                    Toaster.message(this@LoginActivity, R.string.login_successful_page_description)
-                    finishLoginActivity(RESULT_CANCELED)
-                  },
-                  onStartListeningForOtp = { otpRetriever.start() },
-                )
-              }
+                            is LoginDestination.Otp -> {
+                                OtpScreenRoot(
+                                    viewModel = otpViewModel,
+                                    phoneNumber = currentDestination.phoneNumber,
+                                    onNavigateBack = { destination = LoginDestination.PhoneNumber },
+                                    onNavigateToPhoneNumber = {
+                                        destination = LoginDestination.PhoneNumber
+                                    },
+                                    onNavigateToSelectChild = { authorizedChildren ->
+                                        destination =
+                                            LoginDestination.SelectChild(authorizedChildren)
+                                    },
+                                    onFinishLogin = {
+                                        Toaster.message(
+                                            this@LoginActivity,
+                                            R.string.login_successful_page_description,
+                                        )
+                                        finishLoginActivity(RESULT_CANCELED)
+                                    },
+                                    onStartListeningForOtp = { otpRetriever.start() },
+                                )
+                            }
 
-              is LoginDestination.SelectChild ->
-                SelectChildScreenRoot(
-                  viewModel = selectChildViewModel,
-                  authorizedChildren = currentDestination.authorizedChildren,
-                  onNavigateBack = { destination = LoginDestination.PhoneNumber },
-                  onFinishLogin = {
-                    Toaster.message(this@LoginActivity, R.string.login_successful_page_description)
-                    finishLoginActivity(RESULT_CANCELED)
-                  },
-                )
+                            is LoginDestination.SelectChild ->
+                                SelectChildScreenRoot(
+                                    viewModel = selectChildViewModel,
+                                    authorizedChildren = currentDestination.authorizedChildren,
+                                    onNavigateBack = { destination = LoginDestination.PhoneNumber },
+                                    onFinishLogin = {
+                                        Toaster.message(
+                                            this@LoginActivity,
+                                            R.string.login_successful_page_description,
+                                        )
+                                        finishLoginActivity(RESULT_CANCELED)
+                                    },
+                                )
+                        }
+                    }
+                }
             }
-          }
         }
-      }
     }
-  }
 
-  private fun initObservers() {
-    phoneNumberViewModel.loginEnabled.observe(this) { enabled ->
-      if (!enabled) showLoginDisabledDialog()
-    }
-  }
-
-  private fun setupBackHandler() {
-    onBackPressedDispatcher.addCallback(
-      this,
-      object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-          when (destination) {
-            LoginDestination.PhoneNumber -> showMainActivity()
-            is LoginDestination.Otp -> destination = LoginDestination.PhoneNumber
-            is LoginDestination.SelectChild -> destination = LoginDestination.PhoneNumber
-          }
+    private fun initObservers() {
+        phoneNumberViewModel.loginEnabled.observe(this) { enabled ->
+            if (!enabled) showLoginDisabledDialog()
         }
-      },
-    )
-  }
+    }
 
-  override fun onDestroy() {
-    otpRetriever.stop()
-    super.onDestroy()
-  }
+    private fun setupBackHandler() {
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    when (destination) {
+                        LoginDestination.PhoneNumber -> showMainActivity()
+                        is LoginDestination.Otp -> destination = LoginDestination.PhoneNumber
+                        is LoginDestination.SelectChild ->
+                            destination = LoginDestination.PhoneNumber
+                    }
+                }
+            },
+        )
+    }
 
-  private fun showLoginDisabledDialog() {
-    DialogManager.showInformationDialog(
-      context = this,
-      message = getString(R.string.feature_disabled_dialog_text),
-      positiveButtonTextRes = R.string.ok,
-      onPositive = { finish() },
-      onDismiss = { finish() },
-    )
-  }
+    override fun onDestroy() {
+        otpRetriever.stop()
+        super.onDestroy()
+    }
+
+    private fun showLoginDisabledDialog() {
+        DialogManager.showInformationDialog(
+            context = this,
+            message = getString(R.string.feature_disabled_dialog_text),
+            positiveButtonTextRes = R.string.ok,
+            onPositive = { finish() },
+            onDismiss = { finish() },
+        )
+    }
 }

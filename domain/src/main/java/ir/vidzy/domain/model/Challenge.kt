@@ -12,5 +12,5 @@ data class Challenge(
     val winnersAnnouncementDateTime: Long,
     val expired: Boolean,
     val prize: String?,
-    val displayType: ChallengeDisplayType
+    val displayType: ChallengeDisplayType,
 )

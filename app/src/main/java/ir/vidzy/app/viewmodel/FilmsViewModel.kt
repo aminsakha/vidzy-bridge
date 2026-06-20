@@ -24,304 +24,308 @@ import ir.vidzy.domain.usecase.general.SetRateRememberMeDateUseCase
 import ir.vidzy.domain.usecase.search.SearchVideoPagingUseCase
 import ir.vidzy.domain.usecase.video.GetAllFilmsUseCase
 import ir.vidzy.domain.usecase.video.GetFilmsBannersUseCase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class FilmsViewModel
 @Inject
 constructor(
-  private val getAllFilmsUseCase: GetAllFilmsUseCase,
-  private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
-  private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
-  private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
-  private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
-  private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+    private val getAllFilmsUseCase: GetAllFilmsUseCase,
+    private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
+    private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
+    private val isUserAllowedToRateUseCase: IsUserAllowedToRateUseCase,
+    private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
+    private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
-  val filmBanners: MutableLiveData<List<FilmBannerUiModel>> = MutableLiveData()
-  private var filmPageNum = 1
-  private var hasMoreFilms = true
-  private val filmItemsSize = 50
+    val filmBanners: MutableLiveData<List<FilmBannerUiModel>> = MutableLiveData()
+    private var filmPageNum = 1
+    private var hasMoreFilms = true
+    private val filmItemsSize = 50
 
-  val films: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    val films: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
-  val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
+    val showRateDialog: MutableLiveData<Boolean> = MutableLiveData()
 
-  val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
-  val filmEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
+    val noVideosFound: MutableLiveData<Boolean> = MutableLiveData()
+    val filmEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
-  // search
-  private var searchKeyword: String = ""
-  private var pageNumSearch = 1
-  private var hasMoreSearchedVideos = true
-  private var isSearchRequestInFlight = false
-  private var isFirstSearchPageRendered = false
+    // search
+    private var searchKeyword: String = ""
+    private var pageNumSearch = 1
+    private var hasMoreSearchedVideos = true
+    private var isSearchRequestInFlight = false
+    private var isFirstSearchPageRendered = false
 
-  enum class SearchButtonMode {
-    SEARCH_READY,
-    CLEAR_READY,
-  }
-
-  enum class PageState {
-    SEARCHED,
-    FILMS,
-  }
-
-  val pageState: MutableLiveData<PageState> = MutableLiveData()
-  val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
-  private val searchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
-  val updatedSearchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
-
-  init {
-    resetData()
-    isUserAllowedToRate()
-    changePageState(PageState.FILMS)
-    changeSearchButtonState(SearchButtonMode.SEARCH_READY)
-  }
-
-  fun firstPageIsLoaded() = filmPageNum == 2
-
-  fun changePageState(pageState: PageState) {
-    this.pageState.value = pageState
-  }
-
-  fun changeSearchButtonState(buttonState: SearchButtonMode) {
-    this.searchButtonMode.value = buttonState
-  }
-
-  private fun resetData() {
-
-    filmPageNum = 1
-    hasMoreFilms = true
-    films.value = arrayListOf()
-
-    getFilmBanners()
-
-    getAllFilms("")
-  }
-
-  private fun getFilmBanners() {
-    viewModelScope.launch(Dispatchers.IO) {
-      when (val result = getFilmsBannersUseCase()) {
-        is ir.vidzy.domain.base.Result.Success -> {
-
-          if (!result.data.isNullOrEmpty()) {
-            val list = result.data
-            filmBanners.postValue(list.map { it -> it.toPresentation() })
-          }
-        }
-
-        is ir.vidzy.domain.base.Result.Error -> {}
-      }
-    }
-  }
-
-  fun getAllFilms(filmName: String) {
-
-    if (isLoading()) return
-
-    if (!hasMoreFilms) return
-
-    startLoading()
-    viewModelScope.launch {
-      when (
-        val result = getAllFilmsUseCase(filmName, filmPageNum, filmItemsSize).also { stopLoading() }
-      ) {
-        is Result.Success -> {
-          if (result.data.isNullOrEmpty()) {
-            if (filmPageNum != 1) hasMoreFilms = false
-          } else {
-            val list = result.data.map { item -> item.toPresentation() }.toMutableList()
-            films.postValue(list)
-            filmPageNum += 1
-          }
-        }
-
-        is Result.Error -> {
-          handleNoSerials(result.error)
-        }
-      }
-    }
-  }
-
-  private fun handleNoSerials(error: Error? = null) {
-    if (filmPageNum == 1) {
-      noVideosFound.value = true
-      when (error) {
-        is Error.Internet -> setNoInternet()
-        else -> filmEmptyState.postValue(EmptyStateCauseUiModel.Server)
-      }
-    } else {
-      error?.let { handleError(it) }
-      hasMoreFilms = false
-    }
-  }
-
-  /** search video */
-  fun searchTheWord(keyword: String, searchType: String) {
-    if (TextUtils.isEmpty(keyword)) {
-      searchKeyword = keyword
-      errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
-      return
+    enum class SearchButtonMode {
+        SEARCH_READY,
+        CLEAR_READY,
     }
 
-    when (searchType) {
-      "keyboard" -> {
-        sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
-      }
-
-      "voice" -> {
-        sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
-      }
+    enum class PageState {
+        SEARCHED,
+        FILMS,
     }
 
-    resetSearchPaging(keyword)
-    searchFilm(searchKeyword)
-  }
+    val pageState: MutableLiveData<PageState> = MutableLiveData()
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
+    private val searchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    val updatedSearchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
-  fun loadMoreSearchedVideos() {
-    if (!canTriggerSearchLoadMore()) return
-    searchFilm(searchKeyword)
-  }
+    init {
+        resetData()
+        isUserAllowedToRate()
+        changePageState(PageState.FILMS)
+        changeSearchButtonState(SearchButtonMode.SEARCH_READY)
+    }
 
-  fun canTriggerSearchLoadMore(): Boolean {
-    if (pageState.value != PageState.SEARCHED) return false
-    if (searchKeyword.isBlank()) return false
-    if (!hasMoreSearchedVideos) return false
-    if (isLoading()) return false
-    if (isSearchRequestInFlight) return false
-    if (!isFirstSearchPageRendered) return false
-    return true
-  }
+    fun firstPageIsLoaded() = filmPageNum == 2
 
-  private fun searchFilm(keyword: String) {
-    changePageState(PageState.SEARCHED)
+    fun changePageState(pageState: PageState) {
+        this.pageState.value = pageState
+    }
 
-    if (!hasMoreSearchedVideos) return
+    fun changeSearchButtonState(buttonState: SearchButtonMode) {
+        this.searchButtonMode.value = buttonState
+    }
 
-    if (isLoading()) return
+    private fun resetData() {
 
-    isSearchRequestInFlight = true
-    startLoading()
-    viewModelScope.launch {
-      try {
-        when (
-          val response =
-            searchVideoPagingUseCase(
-                pageSize = 50,
-                name = keyword,
-                searchType = SearchType.Film,
-                stopAfterFirstPage = true,
-                initialPage = pageNumSearch,
-              )
-              .firstPageResult()
-              .also {
-                stopLoading()
-                searchButtonMode.value = SearchButtonMode.CLEAR_READY
-              }
-        ) {
-          is Result.Success -> {
-            if (response.data.isNullOrEmpty()) {
-              hasMoreSearchedVideos = false
-              if (pageNumSearch == 1) {
-                isFirstSearchPageRendered = true
-                updatedSearchedFilms.value = arrayListOf()
-              }
-            } else {
-              val result = response.data.map { it.toPresentation() }
-              val allItems = searchedFilms.value ?: arrayListOf()
-              allItems.addAll(result)
-              searchedFilms.value = allItems
-              updatedSearchedFilms.value = result.toMutableList()
-              if (pageNumSearch == 1) {
-                isFirstSearchPageRendered = true
-              }
-              pageNumSearch += 1
-            }
-          }
+        filmPageNum = 1
+        hasMoreFilms = true
+        films.value = arrayListOf()
 
-          is Result.Error -> {
-            when (response.error) {
-              is Error.NotFound -> {
-                hasMoreSearchedVideos = false
-                if (pageNumSearch == 1) {
-                  isFirstSearchPageRendered = true
-                  updatedSearchedFilms.value = arrayListOf()
+        getFilmBanners()
+
+        getAllFilms("")
+    }
+
+    private fun getFilmBanners() {
+        viewModelScope.launch(Dispatchers.IO) {
+            when (val result = getFilmsBannersUseCase()) {
+                is ir.vidzy.domain.base.Result.Success -> {
+
+                    if (!result.data.isNullOrEmpty()) {
+                        val list = result.data
+                        filmBanners.postValue(list.map { it -> it.toPresentation() })
+                    }
                 }
-              }
 
-              else -> handleError(response.error)
+                is ir.vidzy.domain.base.Result.Error -> {}
             }
-          }
         }
-      } finally {
+    }
+
+    fun getAllFilms(filmName: String) {
+
+        if (isLoading()) return
+
+        if (!hasMoreFilms) return
+
+        startLoading()
+        viewModelScope.launch {
+            when (
+                val result =
+                    getAllFilmsUseCase(filmName, filmPageNum, filmItemsSize).also { stopLoading() }
+            ) {
+                is Result.Success -> {
+                    if (result.data.isNullOrEmpty()) {
+                        if (filmPageNum != 1) hasMoreFilms = false
+                    } else {
+                        val list = result.data.map { item -> item.toPresentation() }.toMutableList()
+                        films.postValue(list)
+                        filmPageNum += 1
+                    }
+                }
+
+                is Result.Error -> {
+                    handleNoSerials(result.error)
+                }
+            }
+        }
+    }
+
+    private fun handleNoSerials(error: Error? = null) {
+        if (filmPageNum == 1) {
+            noVideosFound.value = true
+            when (error) {
+                is Error.Internet -> setNoInternet()
+                else -> filmEmptyState.postValue(EmptyStateCauseUiModel.Server)
+            }
+        } else {
+            error?.let { handleError(it) }
+            hasMoreFilms = false
+        }
+    }
+
+    /** search video */
+    fun searchTheWord(keyword: String, searchType: String) {
+        if (TextUtils.isEmpty(keyword)) {
+            searchKeyword = keyword
+            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
+            return
+        }
+
+        when (searchType) {
+            "keyboard" -> {
+                sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
+            }
+
+            "voice" -> {
+                sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
+            }
+        }
+
+        resetSearchPaging(keyword)
+        searchFilm(searchKeyword)
+    }
+
+    fun loadMoreSearchedVideos() {
+        if (!canTriggerSearchLoadMore()) return
+        searchFilm(searchKeyword)
+    }
+
+    fun canTriggerSearchLoadMore(): Boolean {
+        if (pageState.value != PageState.SEARCHED) return false
+        if (searchKeyword.isBlank()) return false
+        if (!hasMoreSearchedVideos) return false
+        if (isLoading()) return false
+        if (isSearchRequestInFlight) return false
+        if (!isFirstSearchPageRendered) return false
+        return true
+    }
+
+    private fun searchFilm(keyword: String) {
+        changePageState(PageState.SEARCHED)
+
+        if (!hasMoreSearchedVideos) return
+
+        if (isLoading()) return
+
+        isSearchRequestInFlight = true
+        startLoading()
+        viewModelScope.launch {
+            try {
+                when (
+                    val response =
+                        searchVideoPagingUseCase(
+                            pageSize = 50,
+                            name = keyword,
+                            searchType = SearchType.Film,
+                            stopAfterFirstPage = true,
+                            initialPage = pageNumSearch,
+                        )
+                            .firstPageResult()
+                            .also {
+                                stopLoading()
+                                searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                            }
+                ) {
+                    is Result.Success -> {
+                        if (response.data.isNullOrEmpty()) {
+                            hasMoreSearchedVideos = false
+                            if (pageNumSearch == 1) {
+                                isFirstSearchPageRendered = true
+                                updatedSearchedFilms.value = arrayListOf()
+                            }
+                        } else {
+                            val result = response.data.map { it.toPresentation() }
+                            val allItems = searchedFilms.value ?: arrayListOf()
+                            allItems.addAll(result)
+                            searchedFilms.value = allItems
+                            updatedSearchedFilms.value = result.toMutableList()
+                            if (pageNumSearch == 1) {
+                                isFirstSearchPageRendered = true
+                            }
+                            pageNumSearch += 1
+                        }
+                    }
+
+                    is Result.Error -> {
+                        when (response.error) {
+                            is Error.NotFound -> {
+                                hasMoreSearchedVideos = false
+                                if (pageNumSearch == 1) {
+                                    isFirstSearchPageRendered = true
+                                    updatedSearchedFilms.value = arrayListOf()
+                                }
+                            }
+
+                            else -> handleError(response.error)
+                        }
+                    }
+                }
+            } finally {
+                isSearchRequestInFlight = false
+            }
+        }
+    }
+
+    private fun resetSearchPaging(keyword: String) {
+        searchKeyword = keyword
+        pageNumSearch = 1
+        hasMoreSearchedVideos = true
+        searchedFilms.value = arrayListOf()
         isSearchRequestInFlight = false
-      }
+        isFirstSearchPageRendered = false
     }
-  }
 
-  private fun resetSearchPaging(keyword: String) {
-    searchKeyword = keyword
-    pageNumSearch = 1
-    hasMoreSearchedVideos = true
-    searchedFilms.value = arrayListOf()
-    isSearchRequestInFlight = false
-    isFirstSearchPageRendered = false
-  }
+    private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
 
-  private fun isTheSameWord(keyword: String): Boolean = searchKeyword == keyword
-
-  /** event */
-  private fun sendSearchQueryEnterEvent(searchType: String, searchQuery: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.SearchQueryEnter(
-        searchType = searchType,
-        sourceScreen = SourceScreens.FILM_LIST,
-        searchQuery = searchQuery,
-      )
-    )
-  }
-
-  fun sendClickOnFilmBanner(parameter: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.BannerClick(bannerInfo = parameter, sourceScreen = SourceScreens.HOME)
-    )
-  }
-
-  fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.VideoDetailView(
-        contentTitle = contentTitle,
-        contentType = contentType,
-        sourceScreen = AppAnalyticsEvents.SourceScreens.FILM_LIST,
-      )
-    )
-  }
-
-  /** Rate */
-  private fun isUserAllowedToRate() {
-    viewModelScope.launch {
-      when (val result = isUserAllowedToRateUseCase(BuildConfig.FLAVOR)) {
-        is Result.Success -> {
-          showRateDialog.value = result.data
-        }
-
-        is Result.Error -> {
-          showRateDialog.value = false
-        }
-      }
+    /** event */
+    private fun sendSearchQueryEnterEvent(searchType: String, searchQuery: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.SearchQueryEnter(
+                searchType = searchType,
+                sourceScreen = SourceScreens.FILM_LIST,
+                searchQuery = searchQuery,
+            )
+        )
     }
-  }
 
-  fun setDontShowDate() {
-    setRateDontShowDateUseCase(Calendar.getInstance().time)
-  }
+    fun sendClickOnFilmBanner(parameter: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.BannerClick(
+                bannerInfo = parameter,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
+    }
 
-  fun setRememberMeDate() {
-    setRateRememberMeDateUseCase(Calendar.getInstance().time)
-  }
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = AppAnalyticsEvents.SourceScreens.FILM_LIST,
+            )
+        )
+    }
+
+    /** Rate */
+    private fun isUserAllowedToRate() {
+        viewModelScope.launch {
+            when (val result = isUserAllowedToRateUseCase(BuildConfig.FLAVOR)) {
+                is Result.Success -> {
+                    showRateDialog.value = result.data
+                }
+
+                is Result.Error -> {
+                    showRateDialog.value = false
+                }
+            }
+        }
+    }
+
+    fun setDontShowDate() {
+        setRateDontShowDateUseCase(Calendar.getInstance().time)
+    }
+
+    fun setRememberMeDate() {
+        setRateRememberMeDateUseCase(Calendar.getInstance().time)
+    }
 }

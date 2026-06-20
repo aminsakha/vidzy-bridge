@@ -15,29 +15,29 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
 fun VidzyLoadingOverlay(modifier: Modifier = Modifier) {
-  Box(
-    modifier =
-      modifier
-        .fillMaxSize()
-        .background(VidzyTheme.colors.backgroundBrand.copy(alpha = 0.48f))
-        .pointerInput(Unit) {
-          awaitPointerEventScope {
-            while (true) {
-              val event = awaitPointerEvent()
-              event.changes.forEach { it.consume() }
-            }
-          }
-        },
-    contentAlignment = Alignment.Center,
-  ) {
-    VidzyLoadingIndicator(isLoading = true)
-  }
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(VidzyTheme.colors.backgroundBrand.copy(alpha = 0.48f))
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            event.changes.forEach { it.consume() }
+                        }
+                    }
+                },
+        contentAlignment = Alignment.Center,
+    ) {
+        VidzyLoadingIndicator(isLoading = true)
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun VidzyLoadingIndicator(isLoading: Boolean, modifier: Modifier = Modifier) {
-  if (isLoading) {
-    LoadingIndicator(modifier = modifier.size(64.dp), color = VidzyTheme.colors.onPrimary)
-  }
+    if (isLoading) {
+        LoadingIndicator(modifier = modifier.size(64.dp), color = VidzyTheme.colors.onPrimary)
+    }
 }

@@ -8,7 +8,7 @@ class SaveWatchTimeUseCase @Inject constructor(private val repository: IVideoRep
     suspend operator fun invoke(
         entityId: Long,
         watchTime: Long,
-        marketType: String
+        marketType: String,
     ): Result<Boolean> {
         return repository.saveWatchTime(entityId, watchTime, marketType)
     }

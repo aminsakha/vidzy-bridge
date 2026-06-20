@@ -5,9 +5,11 @@ import ir.vidzy.domain.repository.IAuthRepository
 import ir.vidzy.domain.usecase.subscription.UpdateSubscriptionStatusUseCase
 import javax.inject.Inject
 
-class RequestParentOtpUseCase @Inject constructor(
+class RequestParentOtpUseCase
+@Inject
+constructor(
     private val repository: IAuthRepository,
-    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
 ) {
     suspend operator fun invoke(parentPhoneNumber: String): Result<Int> {
         updateSubscriptionStatusUseCase()

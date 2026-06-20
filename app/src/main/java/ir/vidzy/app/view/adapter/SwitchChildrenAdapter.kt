@@ -8,14 +8,10 @@ import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.util.extension.loadAvatar
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-class SwitchChildrenAdapter(
-    objects: MutableList<UserUiModel>,
-    val onClick: (UserUiModel) -> Unit
-) :
+class SwitchChildrenAdapter(objects: MutableList<UserUiModel>, val onClick: (UserUiModel) -> Unit) :
     BaseRecyclerAdapter<UserUiModel, SwitchChildrenAdapter.SwitchUserViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
-
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SwitchUserViewHolder {
         if (!::inflater.isInitialized) {
@@ -29,7 +25,6 @@ class SwitchChildrenAdapter(
         holder.bind(position)
     }
 
-
     inner class SwitchUserViewHolder(private val binding: RowSwitchChildrenBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -38,11 +33,7 @@ class SwitchChildrenAdapter(
             binding.dependentUser = dependentUser
             binding.executePendingBindings()
             binding.dependentUserAvatar.loadAvatar(dependentUser.avatar)
-            binding.root.setVidzyClickListener {
-                onClick(dependentUser)
-            }
+            binding.root.setVidzyClickListener { onClick(dependentUser) }
         }
     }
-
-
 }

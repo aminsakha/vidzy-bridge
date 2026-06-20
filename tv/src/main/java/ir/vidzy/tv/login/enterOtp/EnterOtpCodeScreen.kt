@@ -39,86 +39,96 @@ import ir.vidzy.tv.login.enterOtp.EnterOtpViewModel.Event
 
 @Composable
 fun EnterOtpCodeScreen(phoneNumber: String, requestOtpNumber: Int) {
-  val viewModel = hiltViewModel<EnterOtpViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<EnterOtpViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { viewModel.setMobileNumberAndOtpTimer(phoneNumber, requestOtpNumber) }
+    LaunchedEffect(Unit) { viewModel.setMobileNumberAndOtpTimer(phoneNumber, requestOtpNumber) }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      is Event.Toast -> toast.showToast(event.message)
-      Event.NavigateToProfileScreen -> navigation.navigate(Screen.Profile.route)
-      Event.NavigateToSelectChildScreen -> navigation.navigate(Screen.SelectedChild.route)
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            is Event.Toast -> toast.showToast(event.message)
+            Event.NavigateToProfileScreen -> navigation.navigate(Screen.Profile.route)
+            Event.NavigateToSelectChildScreen -> navigation.navigate(Screen.SelectedChild.route)
+        }
     }
-  }
 
-  EnterOtpCodeScreenContent(
-    state = state,
-    onValueChange = viewModel::setOtpCode,
-    onSendClicked = { viewModel.confirmParentOtpCode() },
-    onSendCodeAgain = {
-      if (state.canSendCodeAgain) {
-        toast.showToast(
-          VidzyToastModel(textRes = R.string.please_wait, state = VidzyToastState.Error)
-        )
-        viewModel.sendCodeAgain()
-      }
-    },
-  )
+    EnterOtpCodeScreenContent(
+        state = state,
+        onValueChange = viewModel::setOtpCode,
+        onSendClicked = { viewModel.confirmParentOtpCode() },
+        onSendCodeAgain = {
+            if (state.canSendCodeAgain) {
+                toast.showToast(
+                    VidzyToastModel(textRes = R.string.please_wait, state = VidzyToastState.Error)
+                )
+                viewModel.sendCodeAgain()
+            }
+        },
+    )
 }
 
 @Composable
 fun EnterOtpCodeScreenContent(
-  state: EnterOtpViewModel.State,
-  onValueChange: (String) -> Unit,
-  onSendClicked: (String) -> Unit,
-  onSendCodeAgain: () -> Unit,
+    state: EnterOtpViewModel.State,
+    onValueChange: (String) -> Unit,
+    onSendClicked: (String) -> Unit,
+    onSendCodeAgain: () -> Unit,
 ) {
-  val focusRequester = remember { FocusRequester() }
-  LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-  LaunchedEffect(state.otpCode) { if (state.otpCode.length == 6) onSendClicked(state.otpCode) }
+    LaunchedEffect(state.otpCode) { if (state.otpCode.length == 6) onSendClicked(state.otpCode) }
 
-  MainBackground {
-    VidzyDialog(size = VidzyDialogSize.Small, sizeMode = DialogSizeMode.WrapHeight) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 42.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        Text(
-          text = stringResource(R.string.login_import_otp_title_text),
-          style = VidzyTheme.typography.paragraphSmall,
-          color = VidzyTheme.colors.textBrand,
-        )
+    MainBackground {
+        VidzyDialog(size = VidzyDialogSize.Small, sizeMode = DialogSizeMode.WrapHeight) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 42.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(R.string.login_import_otp_title_text),
+                    style = VidzyTheme.typography.paragraphSmall,
+                    color = VidzyTheme.colors.textBrand,
+                )
 
-        VidzyInput(
-          value = state.otpCode,
-          onValueChange = onValueChange,
-          modifier =
-            Modifier.padding(top = 20.dp).tvFocusableScale().focusRequester(focusRequester),
-          size = VidzyInputSize.Medium,
-          state = VidzyInputState.Code,
-          showLabel = true,
-          codeLength = 6,
-          labelText =
-            stringResource(
-              R.string.login_validate_send_code_again_timer,
-              state.secondsToSendCodeAgain.toString(),
-            ),
-        )
+                VidzyInput(
+                    value = state.otpCode,
+                    onValueChange = onValueChange,
+                    modifier =
+                        Modifier
+                            .padding(top = 20.dp)
+                            .tvFocusableScale()
+                            .focusRequester(focusRequester),
+                    size = VidzyInputSize.Medium,
+                    state = VidzyInputState.Code,
+                    showLabel = true,
+                    codeLength = 6,
+                    labelText =
+                        stringResource(
+                            R.string.login_validate_send_code_again_timer,
+                            state.secondsToSendCodeAgain.toString(),
+                        ),
+                )
 
-        VidzyButton(
-          text = stringResource(R.string.login_validate_send_code_again),
-          modifier =
-            Modifier.padding(top = 20.dp).tvFocusableScale().noRippleClick { onSendCodeAgain() },
-          enabled = state.secondsToSendCodeAgain == 0,
-          buttonSpec = VidzyButtonSpec.Medium,
-          onClick = onSendCodeAgain,
-        )
-      }
+                VidzyButton(
+                    text = stringResource(R.string.login_validate_send_code_again),
+                    modifier =
+                        Modifier
+                            .padding(top = 20.dp)
+                            .tvFocusableScale()
+                            .noRippleClick {
+                                onSendCodeAgain()
+                            },
+                    enabled = state.secondsToSendCodeAgain == 0,
+                    buttonSpec = VidzyButtonSpec.Medium,
+                    onClick = onSendCodeAgain,
+                )
+            }
+        }
     }
-  }
 }

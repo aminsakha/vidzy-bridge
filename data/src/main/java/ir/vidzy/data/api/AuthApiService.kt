@@ -19,15 +19,22 @@ interface AuthApiService {
     suspend fun revokeToken(@Header("refreshToken") refreshToken: String): GenericResponse<String>
 
     @POST("api/account/refreshToken")
-    suspend fun refreshToken(@Header("refreshToken") refreshToken: String): GenericResponse<RefreshTokenDto>
+    suspend fun refreshToken(
+        @Header("refreshToken") refreshToken: String
+    ): GenericResponse<RefreshTokenDto>
 
     @POST("api/account/requestForOTPParent")
-    suspend fun requestOTPForParent(@Body requestOTPBody: RequestOtpParentBody): GenericResponse<RequestOTPDto>
+    suspend fun requestOTPForParent(
+        @Body requestOTPBody: RequestOtpParentBody
+    ): GenericResponse<RequestOTPDto>
 
     @POST("api/account/loginParent")
-    suspend fun confirmParentOtpCode(@Body confirmOtpForParentBody: ConfirmOtpForParentBody): GenericResponse<ConfirmOtpForParentDto>
+    suspend fun confirmParentOtpCode(
+        @Body confirmOtpForParentBody: ConfirmOtpForParentBody
+    ): GenericResponse<ConfirmOtpForParentDto>
 
     @POST("api/account/login-authorized-child")
-    suspend fun loginAuthorizedChild(@Body childLoginBody: ChildLoginBody): GenericResponse<ChildLoginDto>
-
+    suspend fun loginAuthorizedChild(
+        @Body childLoginBody: ChildLoginBody
+    ): GenericResponse<ChildLoginDto>
 }

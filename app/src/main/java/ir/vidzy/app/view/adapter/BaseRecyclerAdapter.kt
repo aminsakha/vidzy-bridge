@@ -2,8 +2,9 @@ package ir.vidzy.app.view.adapter
 
 import java.util.*
 
-
-abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.RecyclerView.ViewHolder>(objects: MutableList<T>) : androidx.recyclerview.widget.RecyclerView.Adapter<VH>() {
+abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.RecyclerView.ViewHolder>(
+    objects: MutableList<T>
+) : androidx.recyclerview.widget.RecyclerView.Adapter<VH>() {
 
     private var mObjects: MutableList<T> = objects
 
@@ -45,9 +46,7 @@ abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.Recycler
         }
     }
 
-    /**
-     * Remove all elements from the list.
-     */
+    /** Remove all elements from the list. */
     fun clear() {
         mObjects.clear()
         mObjects = arrayListOf()
@@ -76,7 +75,7 @@ abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.Recycler
      * Inserts the specified object at the specified index in the array.
      *
      * @param object The object to insert into the array.
-     * @param index  The index at which the object must be inserted.
+     * @param index The index at which the object must be inserted.
      */
     fun insert(`object`: T, index: Int) {
         `object`.let {
@@ -90,7 +89,6 @@ abstract class BaseRecyclerAdapter<T, VH : androidx.recyclerview.widget.Recycler
      *
      * @param object The object to update.
      */
-
     fun update(`object`: T) {
         val position = getPosition(`object`)
         mObjects[position] = `object`

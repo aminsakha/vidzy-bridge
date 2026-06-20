@@ -21,30 +21,33 @@ import kotlinx.coroutines.launch
 class MoviesListByTagViewModel
 @Inject
 constructor(private val getVideoListByTagPagingUseCase: GetVideoListByTagPagingUseCase) :
-  BaseViewModel<MoviesListByTagViewModel.State, MoviesListByTagViewModel.Event>(State()) {
+    BaseViewModel<MoviesListByTagViewModel.State, MoviesListByTagViewModel.Event>(State()) {
 
-  data class State(
-    val videoListByTag: MutableStateFlow<PagingData<VideoItemModel>> =
-      MutableStateFlow(PagingData.empty()),
-    val tags: ImmutableList<String> = persistentListOf(),
-  )
+    data class State(
+        val videoListByTag: MutableStateFlow<PagingData<VideoItemModel>> =
+            MutableStateFlow(PagingData.empty()),
+        val tags: ImmutableList<String> = persistentListOf(),
+    )
 
-  sealed interface Event
+    sealed interface Event
 
-  fun setTagList(tags: List<String>) {
-    setState { copy(tags = tags.toImmutableList()) }
-    getAllSerials()
-  }
+    fun setTagList(tags: List<String>) {
+        setState { copy(tags = tags.toImmutableList()) }
+        getAllSerials()
+    }
 
-  private fun getAllSerials() {
-    viewModelScope.launch {
-      getVideoListByTagPagingUseCase(tags = currentState.tags)
-        .cachedIn(viewModelScope)
-        .collectLatest { pagingData ->
-          setState {
-            copy(videoListByTag = MutableStateFlow(pagingData.map { it.toVideoItemModel() }))
-          }
+    private fun getAllSerials() {
+        viewModelScope.launch {
+            getVideoListByTagPagingUseCase(tags = currentState.tags)
+                .cachedIn(viewModelScope)
+                .collectLatest { pagingData ->
+                    setState {
+                        copy(
+                            videoListByTag =
+                                MutableStateFlow(pagingData.map { it.toVideoItemModel() })
+                        )
+                    }
+                }
         }
     }
-  }
 }

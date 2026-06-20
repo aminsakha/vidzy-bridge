@@ -10,5 +10,4 @@ class RegisterAnswerUseCase @Inject constructor(private val repository: IChallen
     suspend operator fun invoke(answers: ChallengeSubmission): Result<String> {
         return repository.registerAnswers(answers)
     }
-
 }

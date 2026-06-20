@@ -13,11 +13,11 @@ import ir.vidzy.tv.common.ext.LottieView
 
 @Composable
 fun Loading() {
-  Column(
-    modifier = Modifier.fillMaxSize(),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
-  ) {
-    LottieView(animation = R.raw.loading_white, modifier = Modifier.size(110.dp))
-  }
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        LottieView(animation = R.raw.loading_white, modifier = Modifier.size(110.dp))
+    }
 }

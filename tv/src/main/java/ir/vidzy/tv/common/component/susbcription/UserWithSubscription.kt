@@ -13,17 +13,19 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
 fun UserWithSubscription(subsName: String, timer: Long) {
-  Column(
-    Modifier.fillMaxSize().padding(6.dp),
-    verticalArrangement = Arrangement.SpaceEvenly,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Text(
-      text = subsName,
-      style = VidzyTheme.typography.paragraphSmall,
-      color = VidzyTheme.colors.textBrand,
-    )
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(6.dp),
+        verticalArrangement = Arrangement.SpaceEvenly,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = subsName,
+            style = VidzyTheme.typography.paragraphSmall,
+            color = VidzyTheme.colors.textBrand,
+        )
 
-    BaseCountDownTimer(timer)
-  }
+        BaseCountDownTimer(timer)
+    }
 }

@@ -16,20 +16,20 @@ import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun SubscriptionList(
-  subscriptionPlans: ImmutableList<SubscriptionModel>,
-  onItemClick: (plan: SubscriptionModel) -> Unit,
+    subscriptionPlans: ImmutableList<SubscriptionModel>,
+    onItemClick: (plan: SubscriptionModel) -> Unit,
 ) {
-  Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    Text(
-      text = stringResource(R.string.subscription_product_list_unlimited_time_title_text),
-      style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = stringResource(R.string.subscription_product_list_unlimited_time_title_text),
+            style = VidzyTheme.typography.titleMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+        )
 
-    LazyRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-      items(subscriptionPlans.size) {
-        SubscriptionListItem(subscriptionPlans[it]) { plane -> onItemClick(plane) }
-      }
+        LazyRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            items(subscriptionPlans.size) {
+                SubscriptionListItem(subscriptionPlans[it]) { plane -> onItemClick(plane) }
+            }
+        }
     }
-  }
 }

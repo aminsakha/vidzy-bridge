@@ -28,56 +28,61 @@ import ir.vidzy.tv.search.component.SearchFilmList
 
 @Composable
 fun SearchScreen(searchText: String?) {
-  val viewModel = hiltViewModel<SearchViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<SearchViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  LaunchedEffect(searchText) {
-    searchText?.let { if (it != "{SEARCH_TEXT_ARG}") viewModel.searchTextHomeRoute(searchText) }
-      ?: run { navigation.popBackStack() }
-  }
+    LaunchedEffect(searchText) {
+        searchText?.let { if (it != "{SEARCH_TEXT_ARG}") viewModel.searchTextHomeRoute(searchText) }
+            ?: run { navigation.popBackStack() }
+    }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    if (event is Event.Toast) toast.showToast(event.message)
-  }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        if (event is Event.Toast) toast.showToast(event.message)
+    }
 
-  SearchScreenContent(
-    state = state,
-    onChangeValue = viewModel::searchText,
-    onSearchClick = viewModel::searchTheWord,
-    onItemClick = { id, type ->
-      if (type == ProductType.Serial) navigation.navigate(Screen.SerialDetail.withArg(id))
-      else navigation.navigate(Screen.MoviesDetail.withArg(id))
-    },
-  )
+    SearchScreenContent(
+        state = state,
+        onChangeValue = viewModel::searchText,
+        onSearchClick = viewModel::searchTheWord,
+        onItemClick = { id, type ->
+            if (type == ProductType.Serial) navigation.navigate(Screen.SerialDetail.withArg(id))
+            else navigation.navigate(Screen.MoviesDetail.withArg(id))
+        },
+    )
 }
 
 @Composable
 fun SearchScreenContent(
-  state: SearchViewModel.State,
-  onChangeValue: (String) -> Unit,
-  onSearchClick: () -> Unit,
-  onItemClick: (Long, ProductType) -> Unit,
+    state: SearchViewModel.State,
+    onChangeValue: (String) -> Unit,
+    onSearchClick: () -> Unit,
+    onItemClick: (Long, ProductType) -> Unit,
 ) {
-  MainBackground {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-      Spacer(modifier = Modifier.height(32.dp))
+    MainBackground {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(modifier = Modifier.height(32.dp))
 
-      VidzySearchBar(
-        value = state.searchText,
-        onValueChange = onChangeValue,
-        modifier = Modifier.padding(top = 6.dp).tvFocusableScale(),
-        searchModifier = Modifier.tvFocusableScale(1.2f),
-        clearModifier = Modifier.tvFocusableScale(1.2f),
-        placeholder = stringResource(R.string.search_bar_hint_text),
-        showMic = false,
-        size = VidzySearchBarSize.Medium,
-        onSearchClick = onSearchClick,
-        onClearClick = { onChangeValue("") },
-      )
+            VidzySearchBar(
+                value = state.searchText,
+                onValueChange = onChangeValue,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .tvFocusableScale(),
+                searchModifier = Modifier.tvFocusableScale(1.2f),
+                clearModifier = Modifier.tvFocusableScale(1.2f),
+                placeholder = stringResource(R.string.search_bar_hint_text),
+                showMic = false,
+                size = VidzySearchBarSize.Medium,
+                onSearchClick = onSearchClick,
+                onClearClick = { onChangeValue("") },
+            )
 
-      SearchFilmList(data = state.videoList, onItemClick = onItemClick)
+            SearchFilmList(data = state.videoList, onItemClick = onItemClick)
+        }
     }
-  }
 }

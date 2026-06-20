@@ -12,26 +12,27 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SearchVideoRemoteDataSource @Inject constructor(
-    private val searchApiService: SearchApiService
-) {
+class SearchVideoRemoteDataSource
+@Inject
+constructor(private val searchApiService: SearchApiService) {
 
     suspend fun searchVideo(
         searchText: String,
         page: Int,
         pageSize: Int = 50,
-        searchType: SearchType = SearchType.Home
+        searchType: SearchType = SearchType.Home,
     ): Result<List<Video>> =
         searchApiService
             .search(
                 offset = calculateOffsetFromPageNum(page, pageSize),
                 size = pageSize,
                 name = searchText,
-                productType = searchType.toApiProductType()
-            ).mapEntitiesOrError(
+                productType = searchType.toApiProductType(),
+            )
+            .mapEntitiesOrError(
                 getList = { it.result },
                 mapItem = { it.toDomain() },
-                emptyError = Error.NotFound
+                emptyError = Error.NotFound,
             )
 
     private fun SearchType.toApiProductType(): String? =

@@ -48,357 +48,372 @@ import org.imaginativeworld.whynotimagecarousel.model.CarouselItem
 @AndroidEntryPoint
 class FilmsActivity : BaseActivity() {
 
-  companion object {
-    fun showMoviesActivity(context: Context) {
-      context.startActivity(Intent(context, FilmsActivity::class.java))
-    }
-  }
-
-  private val viewModel: FilmsViewModel by viewModels()
-
-  private lateinit var binding: ActivityFilmsBinding
-
-  private var filmsAdapter: FilmsAdapter? = null
-  private var searchedAdapter: FilmsAdapter? = null
-  private lateinit var pagingScrollListener: EndlessRecyclerViewScrollListener
-  private var hasUserScrolledInSearchMode: Boolean = false
-
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    binding = ActivityFilmsBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-    handleEdgeToEdge(binding.root)
-
-    initViews()
-    initObservers()
-  }
-
-  override fun onResume() {
-    super.onResume()
-    closeSoftKey()
-  }
-
-  override fun onBackPressed() {
-
-    super.onBackPressed()
-  }
-
-  override fun onTrimMemory(level: Int) {
-    super.onTrimMemory(level)
-    if (level == TRIM_MEMORY_COMPLETE) {
-      GlideApp.get(this).clearMemory()
-    } else if (level == TRIM_MEMORY_MODERATE) {
-      GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
-    }
-  }
-
-  private fun initViews() {
-
-    binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
-
-    initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
-
-    val rowCount = if (isLandscapeDevice()) 4 else 2
-    val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
-    val screenWith = windowManager.defaultDisplay.width
-    val itemWidth =
-      (screenWith -
-        rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) -
-        resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)) / rowCount
-
-    searchedAdapter =
-      FilmsAdapter(
-        itemWidth,
-        mutableListOf(),
-        onClick = { film ->
-          viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
-          SingleVideoActivity.showVideo(this@FilmsActivity, film)
-        },
-        this@FilmsActivity,
-      )
-
-    filmsAdapter =
-      FilmsAdapter(
-        itemWidth,
-        mutableListOf(),
-        onClick = { film ->
-          viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
-          SingleVideoActivity.showVideo(this@FilmsActivity, film)
-        },
-        this@FilmsActivity,
-      )
-    binding.filmsList.apply {
-      layoutManager = filmLayoutManager
-      itemAnimator = DefaultItemAnimator()
-      adapter = filmsAdapter
+    companion object {
+        fun showMoviesActivity(context: Context) {
+            context.startActivity(Intent(context, FilmsActivity::class.java))
+        }
     }
 
-    pagingScrollListener =
-      object : EndlessRecyclerViewScrollListener(filmLayoutManager) {
-        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-          super.onScrolled(recyclerView, dx, dy)
-          if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED && dy > 0) {
-            hasUserScrolledInSearchMode = true
-          }
+    private val viewModel: FilmsViewModel by viewModels()
+
+    private lateinit var binding: ActivityFilmsBinding
+
+    private var filmsAdapter: FilmsAdapter? = null
+    private var searchedAdapter: FilmsAdapter? = null
+    private lateinit var pagingScrollListener: EndlessRecyclerViewScrollListener
+    private var hasUserScrolledInSearchMode: Boolean = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityFilmsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        handleEdgeToEdge(binding.root)
+
+        initViews()
+        initObservers()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        closeSoftKey()
+    }
+
+    override fun onBackPressed() {
+
+        super.onBackPressed()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level == TRIM_MEMORY_COMPLETE) {
+            GlideApp.get(this).clearMemory()
+        } else if (level == TRIM_MEMORY_MODERATE) {
+            GlideApp.with(this).onTrimMemory(TRIM_MEMORY_MODERATE)
+        }
+    }
+
+    private fun initViews() {
+
+        binding.searchBox?.searchVideoEditText?.hint = getString(R.string.film_page_edit_text_hint)
+
+        initializeUsageTimerLocker(binding.usageTimerLockView.exitButton, onExitClick = {})
+
+        val rowCount = if (isLandscapeDevice()) 4 else 2
+        val filmLayoutManager = RtlGridLayoutManager(this, rowCount)
+        val screenWith = windowManager.defaultDisplay.width
+        val itemWidth =
+            (screenWith -
+                    rowCount * (2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small)) -
+                    resources.getDimensionPixelSize(R.dimen.margin_padding_xxNormal)) / rowCount
+
+        searchedAdapter =
+            FilmsAdapter(
+                itemWidth,
+                mutableListOf(),
+                onClick = { film ->
+                    viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
+                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                },
+                this@FilmsActivity,
+            )
+
+        filmsAdapter =
+            FilmsAdapter(
+                itemWidth,
+                mutableListOf(),
+                onClick = { film ->
+                    viewModel.sendVideoDetailViewEvent(film.title, film.type.name.lowercase())
+                    SingleVideoActivity.showVideo(this@FilmsActivity, film)
+                },
+                this@FilmsActivity,
+            )
+        binding.filmsList.apply {
+            layoutManager = filmLayoutManager
+            itemAnimator = DefaultItemAnimator()
+            adapter = filmsAdapter
         }
 
-        override fun onLoadMore() {
-          when (viewModel.pageState.value) {
-            FilmsViewModel.PageState.FILMS -> viewModel.getAllFilms("")
-            FilmsViewModel.PageState.SEARCHED -> {
-              if (hasUserScrolledInSearchMode && viewModel.canTriggerSearchLoadMore()) {
-                viewModel.loadMoreSearchedVideos()
-              }
+        pagingScrollListener =
+            object : EndlessRecyclerViewScrollListener(filmLayoutManager) {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED && dy > 0) {
+                        hasUserScrolledInSearchMode = true
+                    }
+                }
+
+                override fun onLoadMore() {
+                    when (viewModel.pageState.value) {
+                        FilmsViewModel.PageState.FILMS -> viewModel.getAllFilms("")
+                        FilmsViewModel.PageState.SEARCHED -> {
+                            if (
+                                hasUserScrolledInSearchMode && viewModel.canTriggerSearchLoadMore()
+                            ) {
+                                viewModel.loadMoreSearchedVideos()
+                            }
+                        }
+
+                        else -> Unit
+                    }
+                }
             }
+        binding.filmsList.addOnScrollListener(pagingScrollListener)
 
-            else -> Unit
-          }
+        binding.btnBack.setVidzyClickListener { onBackPressed() }
+
+        binding.searchBox.voiceSearchIcon.setVidzyClickListener {
+            hideKeyboard(binding.searchBox.searchVideoEditText)
+            askSpeechInput()
         }
-      }
-    binding.filmsList.addOnScrollListener(pagingScrollListener)
 
-    binding.btnBack.setVidzyClickListener { onBackPressed() }
-
-    binding.searchBox.voiceSearchIcon.setVidzyClickListener {
-      hideKeyboard(binding.searchBox.searchVideoEditText)
-      askSpeechInput()
-    }
-
-    binding.searchBox.clearTextIcon.setVidzyClickListener {
-      binding.searchBox.searchVideoEditText.hint = getString(R.string.film_page_edit_text_hint)
-      binding.searchBox.searchVideoEditText.text?.clear()
-      binding.searchNotFoundLayout.root.gone()
-      binding.filmsList.adapter = filmsAdapter
-      binding.filmsList.layoutManager = filmLayoutManager
-      binding.filmsList.show()
-      pagingScrollListener.resetState()
-      hasUserScrolledInSearchMode = false
-      viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
-      viewModel.changePageState(FilmsViewModel.PageState.FILMS)
-    }
-
-    binding.searchBox.searchVideoEditText.addTextChangedListener(
-      object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-
-        override fun afterTextChanged(s: Editable?) {
-          if (!s.isNullOrEmpty()) {
-            if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED) {
-              pagingScrollListener.resetState()
-              hasUserScrolledInSearchMode = false
-              viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
-              viewModel.changePageState(FilmsViewModel.PageState.FILMS)
-            }
-          }
-        }
-      }
-    )
-
-    binding.searchBox?.searchVideoIcon?.setVidzyClickListener {
-      viewModel.searchButtonMode.value?.let {
-        when (it) {
-          FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
-            searchForTheWord()
-          }
-
-          FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
+        binding.searchBox.clearTextIcon.setVidzyClickListener {
             binding.searchBox.searchVideoEditText.hint =
-              getString(R.string.film_page_edit_text_hint)
+                getString(R.string.film_page_edit_text_hint)
             binding.searchBox.searchVideoEditText.text?.clear()
+            binding.searchNotFoundLayout.root.gone()
             binding.filmsList.adapter = filmsAdapter
+            binding.filmsList.layoutManager = filmLayoutManager
+            binding.filmsList.show()
             pagingScrollListener.resetState()
             hasUserScrolledInSearchMode = false
-            binding.filmsList.show()
             viewModel.changeSearchButtonState(FilmsViewModel.SearchButtonMode.SEARCH_READY)
             viewModel.changePageState(FilmsViewModel.PageState.FILMS)
-          }
-        }
-      }
-    }
-
-    binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
-      if (hasFocus) binding.searchBox.searchVideoEditText.showSoftKey(this)
-    }
-
-    // Carousel listener
-    (binding.bannersList as ImageCarousel).carouselListener =
-      object : CarouselListener {
-
-        override fun onClick(position: Int, carouselItem: CarouselItem) {
-          carouselItem.caption?.let {
-            viewModel.sendClickOnFilmBanner(it)
-            handleDeepLink(link = it, dataUri = Uri.parse(it))
-          }
         }
 
-        override fun onLongClick(position: Int, dataObject: CarouselItem) {
-          // ...
-        }
-      }
+        binding.searchBox.searchVideoEditText.addTextChangedListener(
+            object : TextWatcher {
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int,
+                ) {
+                }
 
-    binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
-      if (hasFocus) binding.searchBox.searchVideoEditText.showSoftKey(this)
-    }
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
-    binding.searchBox.searchVideoEditText.setOnEditorActionListener(
-      object : TextView.OnEditorActionListener {
-        override fun onEditorAction(p0: TextView, actionId: Int, event: KeyEvent?): Boolean {
-          if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-            hideKeyboard(binding.searchBox.searchVideoEditText)
-            searchForTheWord()
-            return true
-          }
-          return false
-        }
-      }
-    )
-  }
-
-  private fun initObservers() {
-
-    usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
-      if (isFinished) {
-        binding.usageTimerLockView.root.show()
-        binding.usageTimerLockView.exitButton.requestFocus()
-      } else {
-        binding.usageTimerLockView.root.gone()
-      }
-    }
-
-    viewModel.errorEvent.observe(this) { error -> error.showToast(this) }
-
-    viewModel.showRateDialog.observe(this) { isAllowed ->
-      if (isAllowed) {
-        DialogManager.showRateDialog(
-          this,
-          onGoAction = {
-            this.giveMarketRate()
-            viewModel.setDontShowDate()
-          },
-          onRememberMe = { viewModel.setRememberMeDate() },
-          onDontShowAction = { viewModel.setDontShowDate() },
+                override fun afterTextChanged(s: Editable?) {
+                    if (!s.isNullOrEmpty()) {
+                        if (viewModel.pageState.value == FilmsViewModel.PageState.SEARCHED) {
+                            pagingScrollListener.resetState()
+                            hasUserScrolledInSearchMode = false
+                            viewModel.changeSearchButtonState(
+                                FilmsViewModel.SearchButtonMode.SEARCH_READY
+                            )
+                            viewModel.changePageState(FilmsViewModel.PageState.FILMS)
+                        }
+                    }
+                }
+            }
         )
-      }
-    }
 
-    viewModel.searchButtonMode.observe(this) {
-      when (it) {
-        FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
-          binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
-          binding.searchBox.clearTextIcon.show()
+        binding.searchBox?.searchVideoIcon?.setVidzyClickListener {
+            viewModel.searchButtonMode.value?.let {
+                when (it) {
+                    FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
+                        searchForTheWord()
+                    }
+
+                    FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
+                        binding.searchBox.searchVideoEditText.hint =
+                            getString(R.string.film_page_edit_text_hint)
+                        binding.searchBox.searchVideoEditText.text?.clear()
+                        binding.filmsList.adapter = filmsAdapter
+                        pagingScrollListener.resetState()
+                        hasUserScrolledInSearchMode = false
+                        binding.filmsList.show()
+                        viewModel.changeSearchButtonState(
+                            FilmsViewModel.SearchButtonMode.SEARCH_READY
+                        )
+                        viewModel.changePageState(FilmsViewModel.PageState.FILMS)
+                    }
+                }
+            }
         }
 
-        FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
-          binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
-          if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
-            binding.searchBox.clearTextIcon.gone()
-          else binding.searchBox.clearTextIcon.show()
+        binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus) binding.searchBox.searchVideoEditText.showSoftKey(this)
         }
-      }
-    }
 
-    viewModel.updatedSearchedFilms.observe(this) { films ->
-      if (films.isNotEmpty()) {
-        binding.filmsList.adapter = searchedAdapter
-        binding.filmsList.show()
-        binding.searchNotFoundLayout.root.gone()
-        binding.filmsList.adapter.let { (it as FilmsAdapter).addAll(films) }
-      } else {
-        binding.filmsList.gone()
-        Toaster.error(this, "نتیجه ای یافت نشد. ")
-        binding.searchNotFoundLayout.root.show()
-      }
-    }
+        // Carousel listener
+        (binding.bannersList as ImageCarousel).carouselListener =
+            object : CarouselListener {
 
-    viewModel.getInternetConnection().observe(this) {
-      DialogManager.showOfflineDialog(
-        this,
-        onDownloadsAction = { MainActivity.showDownloadPage(this) },
-        onTryAgainAction = { viewModel.getAllFilms("") },
-      )
-    }
+                override fun onClick(position: Int, carouselItem: CarouselItem) {
+                    carouselItem.caption?.let {
+                        viewModel.sendClickOnFilmBanner(it)
+                        handleDeepLink(link = it, dataUri = Uri.parse(it))
+                    }
+                }
 
-    viewModel.filmBanners.observe(this) { banners ->
-      val list = mutableListOf<CarouselItem>()
-      for (banner in banners) list.add(
-        CarouselItem(
-          imageUrl = RuntimeConfig.env.imageBaseUrl + banner.imageHash,
-          caption = banner.link,
+                override fun onLongClick(position: Int, dataObject: CarouselItem) {
+                    // ...
+                }
+            }
+
+        binding.searchBox.searchVideoEditText.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus) binding.searchBox.searchVideoEditText.showSoftKey(this)
+        }
+
+        binding.searchBox.searchVideoEditText.setOnEditorActionListener(
+            object : TextView.OnEditorActionListener {
+                override fun onEditorAction(
+                    p0: TextView,
+                    actionId: Int,
+                    event: KeyEvent?,
+                ): Boolean {
+                    if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                        hideKeyboard(binding.searchBox.searchVideoEditText)
+                        searchForTheWord()
+                        return true
+                    }
+                    return false
+                }
+            }
         )
-      )
-
-      (binding.bannersList as ImageCarousel).setData(list)
     }
 
-    viewModel.films.observe(this) { films ->
-      if (films.isNotEmpty()) {
-        binding.searchNotFoundLayout.root.gone()
-        binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+    private fun initObservers() {
 
-        // focus on first item of list in tv flavor
-        if (isTvFlavor() && viewModel.firstPageIsLoaded()) {
-          binding.filmsList.post {
-            (binding.filmsList.layoutManager as RtlGridLayoutManager).scrollToPositionWithOffset(
-              0,
-              0,
+        usageTimerViewModel.usageTimerIsFinished.observe(this) { isFinished ->
+            if (isFinished) {
+                binding.usageTimerLockView.root.show()
+                binding.usageTimerLockView.exitButton.requestFocus()
+            } else {
+                binding.usageTimerLockView.root.gone()
+            }
+        }
+
+        viewModel.errorEvent.observe(this) { error -> error.showToast(this) }
+
+        viewModel.showRateDialog.observe(this) { isAllowed ->
+            if (isAllowed) {
+                DialogManager.showRateDialog(
+                    this,
+                    onGoAction = {
+                        this.giveMarketRate()
+                        viewModel.setDontShowDate()
+                    },
+                    onRememberMe = { viewModel.setRememberMeDate() },
+                    onDontShowAction = { viewModel.setDontShowDate() },
+                )
+            }
+        }
+
+        viewModel.searchButtonMode.observe(this) {
+            when (it) {
+                FilmsViewModel.SearchButtonMode.CLEAR_READY -> {
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search_disable)
+                    binding.searchBox.clearTextIcon.show()
+                }
+
+                FilmsViewModel.SearchButtonMode.SEARCH_READY -> {
+                    binding.searchBox.searchVideoIcon.setImageResource(R.drawable.ic_search)
+                    if (binding.searchBox.searchVideoEditText.text.isNullOrEmpty())
+                        binding.searchBox.clearTextIcon.gone()
+                    else binding.searchBox.clearTextIcon.show()
+                }
+            }
+        }
+
+        viewModel.updatedSearchedFilms.observe(this) { films ->
+            if (films.isNotEmpty()) {
+                binding.filmsList.adapter = searchedAdapter
+                binding.filmsList.show()
+                binding.searchNotFoundLayout.root.gone()
+                binding.filmsList.adapter.let { (it as FilmsAdapter).addAll(films) }
+            } else {
+                binding.filmsList.gone()
+                Toaster.error(this, "نتیجه ای یافت نشد. ")
+                binding.searchNotFoundLayout.root.show()
+            }
+        }
+
+        viewModel.getInternetConnection().observe(this) {
+            DialogManager.showOfflineDialog(
+                this,
+                onDownloadsAction = { MainActivity.showDownloadPage(this) },
+                onTryAgainAction = { viewModel.getAllFilms("") },
             )
-            (binding.filmsList.layoutManager as RtlGridLayoutManager)
-              .findViewByPosition(0)
-              ?.requestFocus()
-          }
         }
-      }
+
+        viewModel.filmBanners.observe(this) { banners ->
+            val list = mutableListOf<CarouselItem>()
+            for (banner in banners) list.add(
+                CarouselItem(
+                    imageUrl = RuntimeConfig.env.imageBaseUrl + banner.imageHash,
+                    caption = banner.link,
+                )
+            )
+
+            (binding.bannersList as ImageCarousel).setData(list)
+        }
+
+        viewModel.films.observe(this) { films ->
+            if (films.isNotEmpty()) {
+                binding.searchNotFoundLayout.root.gone()
+                binding.filmsList.adapter?.let { (it as FilmsAdapter).addAll(films) }
+
+                // focus on first item of list in tv flavor
+                if (isTvFlavor() && viewModel.firstPageIsLoaded()) {
+                    binding.filmsList.post {
+                        (binding.filmsList.layoutManager as RtlGridLayoutManager)
+                            .scrollToPositionWithOffset(0, 0)
+                        (binding.filmsList.layoutManager as RtlGridLayoutManager)
+                            .findViewByPosition(0)
+                            ?.requestFocus()
+                    }
+                }
+            }
+        }
+
+        viewModel.filmEmptyState.observe(this) { state ->
+            when (state) {
+                EmptyStateCauseUiModel.Internet -> showNoInternetEmptyState()
+                EmptyStateCauseUiModel.None -> hideEmptyState()
+                else -> showServerEmptyState()
+            }
+        }
+
+        viewModel.loading.observe(this) { isLoading -> binding.filmsLoading.changeState(isLoading) }
+
+        viewModel.noVideosFound.observe(this) {
+            if (it) {
+                binding.bannersList.unFade()
+            } else {
+                binding.bannersList.fade()
+            }
+        }
     }
 
-    viewModel.filmEmptyState.observe(this) { state ->
-      when (state) {
-        EmptyStateCauseUiModel.Internet -> showNoInternetEmptyState()
-        EmptyStateCauseUiModel.None -> hideEmptyState()
-        else -> showServerEmptyState()
-      }
+    private fun searchForTheWord(searchType: String = "keyboard") {
+        binding.searchBox.searchVideoEditText.text.toString().let { word ->
+            searchedAdapter?.clear()
+            pagingScrollListener.resetState()
+            hasUserScrolledInSearchMode = false
+            closeSoftKey()
+            viewModel.searchTheWord(word, searchType)
+        }
     }
 
-    viewModel.loading.observe(this) { isLoading -> binding.filmsLoading.changeState(isLoading) }
+    private fun showNoInternetEmptyState() {}
 
-    viewModel.noVideosFound.observe(this) {
-      if (it) {
-        binding.bannersList.unFade()
-      } else {
-        binding.bannersList.fade()
-      }
+    private fun hideEmptyState() {}
+
+    private fun showServerEmptyState() {}
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
+            val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            res?.get(0).toString()
+            res?.get(0)?.let {
+                binding.searchBox?.searchVideoEditText?.setText(it)
+                pagingScrollListener.resetState()
+                hasUserScrolledInSearchMode = false
+                viewModel.searchTheWord(it, "voice")
+            }
+        }
     }
-  }
-
-  private fun searchForTheWord(searchType: String = "keyboard") {
-    binding.searchBox.searchVideoEditText.text.toString().let { word ->
-      searchedAdapter?.clear()
-      pagingScrollListener.resetState()
-      hasUserScrolledInSearchMode = false
-      closeSoftKey()
-      viewModel.searchTheWord(word, searchType)
-    }
-  }
-
-  private fun showNoInternetEmptyState() {}
-
-  private fun hideEmptyState() {}
-
-  private fun showServerEmptyState() {}
-
-  override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-    super.onActivityResult(requestCode, resultCode, data)
-
-    if (requestCode == RQ_SPEECH_REC && resultCode == Activity.RESULT_OK) {
-      val res = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
-      res?.get(0).toString()
-      res?.get(0)?.let {
-        binding.searchBox?.searchVideoEditText?.setText(it)
-        pagingScrollListener.resetState()
-        hasUserScrolledInSearchMode = false
-        viewModel.searchTheWord(it, "voice")
-      }
-    }
-  }
 }

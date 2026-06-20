@@ -21,168 +21,168 @@ import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.widget.Toaster
 import ir.vidzy.app.viewmodel.MusicPreferenceViewModel
 import ir.vidzy.app.viewmodel.UsageTimerViewModel
+import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
-  /** setting (timer) */
-  val usageTimerViewModel: UsageTimerViewModel by viewModels()
-  val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
+    /** setting (timer) */
+    val usageTimerViewModel: UsageTimerViewModel by viewModels()
+    val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
 
-  /** Loading dialog */
-  private var loadingDialog: DialogFragment? = null
+    /** Loading dialog */
+    private var loadingDialog: DialogFragment? = null
 
-  fun showLoadingDialog() {
-    loadingDialog?.dismiss()
-    loadingDialog = DialogManager.showLoadingDialog(this)
-  }
-
-  fun hideLoadingDialog() {
-    loadingDialog?.dismiss()
-  }
-
-  /** tv device flag */
-  fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
-
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-
-    requestedOrientation =
-      if (BuildConfig.FLAVOR == "tv") {
-        ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-      } else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-
-    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-
-    Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
-      try {
-        val intent =
-          CrashActivity.createIntent(
-            this@BaseActivity,
-            throwable.toString(),
-            getStackTrace(throwable),
-          )
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        startActivity(intent)
-      } catch (e: Exception) {
-        e.printStackTrace()
-      }
-      exitProcess(0)
+    fun showLoadingDialog() {
+        loadingDialog?.dismiss()
+        loadingDialog = DialogManager.showLoadingDialog(this)
     }
 
-    usageTimerViewModel.showEndingAppUsageInterval.observe(this) {
-      if (it) Toaster.error(this, R.string.setting_usage_timer_is_coming)
+    fun hideLoadingDialog() {
+        loadingDialog?.dismiss()
     }
-  }
 
-  /** Create stack trace from Throwable */
-  private fun getStackTrace(throwable: Throwable): String {
-    val stack = throwable.stackTrace
-    val report = StringBuffer()
-    for (item in stack) {
-      report.append(item.toString())
-      report.append("\r\n")
+    /** tv device flag */
+    fun isTvFlavor() = BuildConfig.FLAVOR == "tv"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        requestedOrientation =
+            if (BuildConfig.FLAVOR == "tv") {
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            } else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+
+        Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+            try {
+                val intent =
+                    CrashActivity.createIntent(
+                        this@BaseActivity,
+                        throwable.toString(),
+                        getStackTrace(throwable),
+                    )
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                startActivity(intent)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            exitProcess(0)
+        }
+
+        usageTimerViewModel.showEndingAppUsageInterval.observe(this) {
+            if (it) Toaster.error(this, R.string.setting_usage_timer_is_coming)
+        }
     }
-    return report.toString()
-  }
 
-  override fun onResume() {
-    super.onResume()
-    lifecycleScope.launch {
-      if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
-        MusicManager.getInstance().resumeMusic()
-      }
+    /** Create stack trace from Throwable */
+    private fun getStackTrace(throwable: Throwable): String {
+        val stack = throwable.stackTrace
+        val report = StringBuffer()
+        for (item in stack) {
+            report.append(item.toString())
+            report.append("\r\n")
+        }
+        return report.toString()
     }
-    usageTimerViewModel.checkAppUsagePermission()
-    usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000
 
-    if (isTvFlavor()) removeSystemUi(window)
-  }
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+                MusicManager.getInstance().resumeMusic()
+            }
+        }
+        usageTimerViewModel.checkAppUsagePermission()
+        usageTimerViewModel.startResumeTime = System.currentTimeMillis() / 1000
 
-  override fun onPause() {
-    super.onPause()
-    MusicManager.getInstance().pauseMusic()
-    if (usageTimerViewModel.usageTimerIsFinished.value == false)
-      usageTimerViewModel.calculateUsedUsageTime(
-        System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime
-      )
-  }
-
-  override fun onBackPressed() {
-    super.onBackPressed()
-    usageTimerViewModel.usageTimerIsFinished.value?.let { isFinished ->
-      if (isFinished) {
-        finishAffinity()
-      }
+        if (isTvFlavor()) removeSystemUi(window)
     }
-  }
 
-  /** Show activity */
-  fun showMainActivity() {
-    if (isTaskRoot) {
-      startActivity(Intent(this, MainActivity::class.java))
+    override fun onPause() {
+        super.onPause()
+        MusicManager.getInstance().pauseMusic()
+        if (usageTimerViewModel.usageTimerIsFinished.value == false)
+            usageTimerViewModel.calculateUsedUsageTime(
+                System.currentTimeMillis() / 1000 - usageTimerViewModel.startResumeTime
+            )
     }
-    val returnIntent = Intent()
-    setResult(Activity.RESULT_OK, returnIntent)
-    finish()
-  }
 
-  /** Show activity */
-  fun finishLoginActivity(activityResultCode: Int) {
-    if (isTaskRoot) {
-      startActivity(Intent(this, MainActivity::class.java))
+    override fun onBackPressed() {
+        super.onBackPressed()
+        usageTimerViewModel.usageTimerIsFinished.value?.let { isFinished ->
+            if (isFinished) {
+                finishAffinity()
+            }
+        }
     }
-    val returnIntent = Intent()
-    setResult(activityResultCode, returnIntent)
-    finish()
-  }
 
-  fun showLoginActivity(
-    showToast: Boolean = true,
-    notLoginText: String = this.getString(R.string.error_not_login),
-    timeMillis: Long = 1500,
-    activity: Activity? = null,
-    finishLastActivity: Boolean = false,
-  ) {
-    lifecycleScope.launch {
-      if (showToast) {
-        Toaster.mustLoginMessage(this@BaseActivity, notLoginText)
-        delay(timeMillis)
-      }
-      startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
-      if (finishLastActivity) activity?.finish()
+    /** Show activity */
+    fun showMainActivity() {
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        val returnIntent = Intent()
+        setResult(Activity.RESULT_OK, returnIntent)
+        finish()
     }
-  }
 
-  fun resetApp() {
-    lifecycleScope.launch {
-      val intent = Intent(this@BaseActivity, SplashActivity::class.java)
-      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-      intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-      startActivity(intent)
-      finish()
+    /** Show activity */
+    fun finishLoginActivity(activityResultCode: Int) {
+        if (isTaskRoot) {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
+        val returnIntent = Intent()
+        setResult(activityResultCode, returnIntent)
+        finish()
     }
-  }
 
-  override fun onAudioFocusChange(hasFocus: Int) {
-    if (hasFocus <= 0) {
-      // audio focus lost
-      MusicManager.getInstance().pauseMusic()
-    } else {
-      if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
-        MusicManager.getInstance().resumeMusic()
-      }
+    fun showLoginActivity(
+        showToast: Boolean = true,
+        notLoginText: String = this.getString(R.string.error_not_login),
+        timeMillis: Long = 1500,
+        activity: Activity? = null,
+        finishLastActivity: Boolean = false,
+    ) {
+        lifecycleScope.launch {
+            if (showToast) {
+                Toaster.mustLoginMessage(this@BaseActivity, notLoginText)
+                delay(timeMillis)
+            }
+            startActivity(Intent(this@BaseActivity, LoginActivity::class.java))
+            if (finishLastActivity) activity?.finish()
+        }
     }
-  }
 
-  /** Handle edge to edge */
-  protected fun handleEdgeToEdge(view: View) {
-    ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
-      val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-      view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-      insets
+    fun resetApp() {
+        lifecycleScope.launch {
+            val intent = Intent(this@BaseActivity, SplashActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            startActivity(intent)
+            finish()
+        }
     }
-  }
+
+    override fun onAudioFocusChange(hasFocus: Int) {
+        if (hasFocus <= 0) {
+            // audio focus lost
+            MusicManager.getInstance().pauseMusic()
+        } else {
+            if (!musicPreferenceViewModel.isBackgroundMusicMuted()) {
+                MusicManager.getInstance().resumeMusic()
+            }
+        }
+    }
+
+    /** Handle edge to edge */
+    protected fun handleEdgeToEdge(view: View) {
+        ViewCompat.setOnApplyWindowInsetsListener(view) { view, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+    }
 }

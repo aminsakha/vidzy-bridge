@@ -9,29 +9,29 @@ import ir.vidzy.tv.common.model.SubscriptionModel
 
 interface IBuySubscription {
 
-  suspend fun activeSubscriptionPlan(
-    selectedPlan: SubscriptionModel,
-    voucher: String,
-    createRedirectUrl: String,
-    sendLikToParent: Boolean,
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ): Result<SubscriptionRequest>
+    suspend fun activeSubscriptionPlan(
+        selectedPlan: SubscriptionModel,
+        voucher: String,
+        createRedirectUrl: String,
+        sendLikToParent: Boolean,
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?,
+    ): Result<SubscriptionRequest>
 
-  fun consumeProduct(context: Context, purchaseBazaarToken: String)
+    fun consumeProduct(context: Context, purchaseBazaarToken: String)
 
-  suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>)
+    suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionModel>)
 
-  fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?>
+    fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?>
 
-  fun setCheckMarketPurchase(state: MarketPurchaseState)
+    fun setCheckMarketPurchase(state: MarketPurchaseState)
 
-  fun getSelectedPlan(): SubscriptionModel?
+    fun getSelectedPlan(): SubscriptionModel?
 
-  fun setMarketModelToNull()
+    fun setMarketModelToNull()
 
-  fun getPurchaseErrorMassage(): MutableLiveData<String?>
+    fun getPurchaseErrorMassage(): MutableLiveData<String?>
 
-  fun dispose()
+    fun dispose()
 }

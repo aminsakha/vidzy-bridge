@@ -27,116 +27,126 @@ import ir.vidzy.tv.common.model.DownloadStateUiModel
 
 @Composable
 fun DownloadActionButtons(
-  state: DownloadStateUiModel,
-  onRemove: () -> Unit,
-  onPause: () -> Unit,
-  onResume: () -> Unit,
-  onRetry: () -> Unit,
+    state: DownloadStateUiModel,
+    onRemove: () -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onRetry: () -> Unit,
 ) {
 
-  Row(
-    modifier = Modifier.width(80.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceEvenly,
-  ) {
-    VidzyIconButton(
-      modifier = Modifier.tvFocusableScale(1.2f).noRippleClick { onRemove() },
-      buttonSpec = VidzyButtonSpec.Medium,
-      style = VidzyButtonStyle.Icon.NoBack,
-      icon = {
-        Icon(
-          painter = painterResource(R.drawable.ic_delete_download),
-          tint = VidzyTheme.colors.brandPrimary,
-          contentDescription = null,
+    Row(
+        modifier = Modifier.width(80.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        VidzyIconButton(
+            modifier = Modifier
+                .tvFocusableScale(1.2f)
+                .noRippleClick { onRemove() },
+            buttonSpec = VidzyButtonSpec.Medium,
+            style = VidzyButtonStyle.Icon.NoBack,
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_delete_download),
+                    tint = VidzyTheme.colors.brandPrimary,
+                    contentDescription = null,
+                )
+            },
+            onClick = { onRemove() },
         )
-      },
-      onClick = { onRemove() },
-    )
 
-    if (state == DownloadStateUiModel.IS_DOWNLOADING)
-      VidzyIconButton(
-        modifier = Modifier.tvFocusableScale(1.2f).noRippleClick { onPause() },
-        buttonSpec = VidzyButtonSpec.Medium,
-        style = VidzyButtonStyle.Icon.NoBack,
-        icon = {
-          Icon(
-            painter = painterResource(R.drawable.ic_pause),
-            tint = VidzyTheme.colors.brandPrimary,
-            contentDescription = null,
-          )
-        },
-        onClick = { onPause() },
-      )
+        if (state == DownloadStateUiModel.IS_DOWNLOADING)
+            VidzyIconButton(
+                modifier = Modifier
+                    .tvFocusableScale(1.2f)
+                    .noRippleClick { onPause() },
+                buttonSpec = VidzyButtonSpec.Medium,
+                style = VidzyButtonStyle.Icon.NoBack,
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_pause),
+                        tint = VidzyTheme.colors.brandPrimary,
+                        contentDescription = null,
+                    )
+                },
+                onClick = { onPause() },
+            )
 
-    if (state == DownloadStateUiModel.IS_PAUSED)
-      VidzyIconButton(
-        modifier = Modifier.tvFocusableScale(1.2f).noRippleClick { onResume() },
-        buttonSpec = VidzyButtonSpec.Medium,
-        style = VidzyButtonStyle.Icon.NoBack,
-        icon = {
-          Icon(
-            painter = painterResource(R.drawable.ic_resume_download),
-            tint = VidzyTheme.colors.brandPrimary,
-            contentDescription = null,
-          )
-        },
-        onClick = { onResume() },
-      )
+        if (state == DownloadStateUiModel.IS_PAUSED)
+            VidzyIconButton(
+                modifier = Modifier
+                    .tvFocusableScale(1.2f)
+                    .noRippleClick { onResume() },
+                buttonSpec = VidzyButtonSpec.Medium,
+                style = VidzyButtonStyle.Icon.NoBack,
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_resume_download),
+                        tint = VidzyTheme.colors.brandPrimary,
+                        contentDescription = null,
+                    )
+                },
+                onClick = { onResume() },
+            )
 
-    if (state == DownloadStateUiModel.HAS_ERROR)
-      VidzyIconButton(
-        modifier = Modifier.tvFocusableScale(1.2f).noRippleClick { onRetry() },
-        buttonSpec = VidzyButtonSpec.Medium,
-        style = VidzyButtonStyle.Icon.NoBack,
-        icon = {
-          Icon(
-            painter = painterResource(R.drawable.ic_retry_download),
-            tint = VidzyTheme.colors.brandPrimary,
-            contentDescription = null,
-          )
-        },
-        onClick = { onRetry() },
-      )
-  }
+        if (state == DownloadStateUiModel.HAS_ERROR)
+            VidzyIconButton(
+                modifier = Modifier
+                    .tvFocusableScale(1.2f)
+                    .noRippleClick { onRetry() },
+                buttonSpec = VidzyButtonSpec.Medium,
+                style = VidzyButtonStyle.Icon.NoBack,
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_retry_download),
+                        tint = VidzyTheme.colors.brandPrimary,
+                        contentDescription = null,
+                    )
+                },
+                onClick = { onRetry() },
+            )
+    }
 }
 
 @Preview
 @Composable
 private fun DownloadActionButtonsPreview() {
 
-  ProvideVidzyTheme {
-    Column(
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.SpaceEvenly,
-      modifier = Modifier.padding(12.dp).background(VidzyTheme.colors.onPrimary),
-    ) {
-      DownloadActionButtons(
-        state = DownloadStateUiModel.IS_DOWNLOADING,
-        onRemove = {},
-        onPause = {},
-        onResume = {},
-        onRetry = {},
-      )
+    ProvideVidzyTheme {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier
+                .padding(12.dp)
+                .background(VidzyTheme.colors.onPrimary),
+        ) {
+            DownloadActionButtons(
+                state = DownloadStateUiModel.IS_DOWNLOADING,
+                onRemove = {},
+                onPause = {},
+                onResume = {},
+                onRetry = {},
+            )
 
-      Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-      DownloadActionButtons(
-        state = DownloadStateUiModel.IS_PAUSED,
-        onRemove = {},
-        onPause = {},
-        onResume = {},
-        onRetry = {},
-      )
+            DownloadActionButtons(
+                state = DownloadStateUiModel.IS_PAUSED,
+                onRemove = {},
+                onPause = {},
+                onResume = {},
+                onRetry = {},
+            )
 
-      Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-      DownloadActionButtons(
-        state = DownloadStateUiModel.HAS_ERROR,
-        onRemove = {},
-        onPause = {},
-        onResume = {},
-        onRetry = {},
-      )
+            DownloadActionButtons(
+                state = DownloadStateUiModel.HAS_ERROR,
+                onRemove = {},
+                onPause = {},
+                onResume = {},
+                onRetry = {},
+            )
+        }
     }
-  }
 }

@@ -38,62 +38,69 @@ import ir.vidzy.tv.common.ext.createImageUrl
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun VideoItemList(
-  data: VideoItemModel,
-  index: Int,
-  dataSize: Int,
-  startPadding: Int = 24,
-  endPadding: Int = 24,
-  onFocusedItem: (VideoItemModel) -> Unit,
-  onItemClick: (Long, ProductType, String) -> Unit,
+    data: VideoItemModel,
+    index: Int,
+    dataSize: Int,
+    startPadding: Int = 24,
+    endPadding: Int = 24,
+    onFocusedItem: (VideoItemModel) -> Unit,
+    onItemClick: (Long, ProductType, String) -> Unit,
 ) {
 
-  var isFocused by remember { mutableStateOf(false) }
-  val isCharacter = data.type == ProductType.Character
+    var isFocused by remember { mutableStateOf(false) }
+    val isCharacter = data.type == ProductType.Character
 
-  val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
+    val scale by animateFloatAsState(targetValue = if (isFocused) 1.1f else 1f, label = "scaleAnim")
 
-  Column(
-    modifier =
-      Modifier.padding(
-          start = if (index == 0) startPadding.dp else 8.dp,
-          end = if (index == dataSize - 1) endPadding.dp else 8.dp,
-          top = 12.dp,
+    Column(
+        modifier =
+            Modifier
+                .padding(
+                    start = if (index == 0) startPadding.dp else 8.dp,
+                    end = if (index == dataSize - 1) endPadding.dp else 8.dp,
+                    top = 12.dp,
+                )
+                .height(180.dp)
+                .width(if (isCharacter) 125.dp else 200.dp)
+                .onFocusChanged {
+                    if (it.isFocused) onFocusedItem(data)
+                    isFocused = it.isFocused
+                }
+                .graphicsLayer(scaleX = scale, scaleY = scale)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                ) {
+                    onItemClick(data.videoId, data.type!!, data.title)
+                }
+                .background(Color.Transparent),
+        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AsyncImage(
+            model = data.image.createImageUrl(),
+            placeholder = painterResource(R.drawable.ic_image_placeholder),
+            contentDescription = null,
+            modifier =
+                Modifier
+                    .background(Color.Transparent)
+                    .height(120.dp)
+                    .clip(if (isCharacter) CircleShape else RoundedCornerShape(8.dp))
+                    .border(
+                        width = if (isFocused) 2.dp else 0.dp,
+                        color = VidzyTheme.colors.primaryContainer,
+                        shape = if (isCharacter) CircleShape else RoundedCornerShape(8.dp),
+                    ),
+            contentScale = ContentScale.FillBounds,
         )
-        .height(180.dp)
-        .width(if (isCharacter) 125.dp else 200.dp)
-        .onFocusChanged {
-          if (it.isFocused) onFocusedItem(data)
-          isFocused = it.isFocused
-        }
-        .graphicsLayer(scaleX = scale, scaleY = scale)
-        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-          onItemClick(data.videoId, data.type!!, data.title)
-        }
-        .background(Color.Transparent),
-    verticalArrangement = Arrangement.Top,
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    AsyncImage(
-      model = data.image.createImageUrl(),
-      placeholder = painterResource(R.drawable.ic_image_placeholder),
-      contentDescription = null,
-      modifier =
-        Modifier.background(Color.Transparent)
-          .height(120.dp)
-          .clip(if (isCharacter) CircleShape else RoundedCornerShape(8.dp))
-          .border(
-            width = if (isFocused) 2.dp else 0.dp,
-            color = VidzyTheme.colors.primaryContainer,
-            shape = if (isCharacter) CircleShape else RoundedCornerShape(8.dp),
-          ),
-      contentScale = ContentScale.FillBounds,
-    )
 
-    Text(
-      text = data.title,
-      modifier = Modifier.padding(top = 6.dp).padding(horizontal = 6.dp),
-      style = VidzyTheme.typography.labelMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
-  }
+        Text(
+            text = data.title,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .padding(horizontal = 6.dp),
+            style = VidzyTheme.typography.labelMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+        )
+    }
 }

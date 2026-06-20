@@ -31,72 +31,76 @@ import ir.vidzy.tv.login.selectChild.component.SelectChildList
 
 @Composable
 fun SelectChildScreen() {
-  val viewModel = hiltViewModel<SelectChildViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<SelectChildViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      is SelectChildViewModel.Event.Toast -> {
-        toast.showToast(event.message)
-      }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            is SelectChildViewModel.Event.Toast -> {
+                toast.showToast(event.message)
+            }
 
-      SelectChildViewModel.Event.NavigateToProfileScreen ->
-        navigation.navigate(Screen.Profile.route) {
-          popUpTo(Screen.LoginRoute.route) { inclusive = true }
+            SelectChildViewModel.Event.NavigateToProfileScreen ->
+                navigation.navigate(Screen.Profile.route) {
+                    popUpTo(Screen.LoginRoute.route) { inclusive = true }
+                }
         }
     }
-  }
 
-  SelectChildScreenContent(state = state, onSelectedChild = viewModel::loginAuthorizedChild)
+    SelectChildScreenContent(state = state, onSelectedChild = viewModel::loginAuthorizedChild)
 }
 
 @Composable
 fun SelectChildScreenContent(state: SelectChildViewModel.State, onSelectedChild: (Long) -> Unit) {
-  MainBackground {
-    if (state.dependentUsers.isNotEmpty()) {
-      Card(shape = RoundedCornerShape(10.dp)) {
-        Column(
-          modifier =
-            Modifier.height(350.dp)
-              .width(550.dp)
-              .background(
-                brush =
-                  Brush.radialGradient(
-                    colors =
-                      listOf(VidzyTheme.colors.secondaryContainer, VidzyTheme.colors.onPrimary),
-                    center = Offset(1000f, 1500f),
-                    radius = 1400f,
-                  )
-              )
-              .padding(10.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.Center,
-        ) {
-          Text(
-            text = stringResource(R.string.login_select_child_text),
-            style = VidzyTheme.typography.paragraphSmall,
-            color = VidzyTheme.colors.textBrand,
-          )
+    MainBackground {
+        if (state.dependentUsers.isNotEmpty()) {
+            Card(shape = RoundedCornerShape(10.dp)) {
+                Column(
+                    modifier =
+                        Modifier
+                            .height(350.dp)
+                            .width(550.dp)
+                            .background(
+                                brush =
+                                    Brush.radialGradient(
+                                        colors =
+                                            listOf(
+                                                VidzyTheme.colors.secondaryContainer,
+                                                VidzyTheme.colors.onPrimary,
+                                            ),
+                                        center = Offset(1000f, 1500f),
+                                        radius = 1400f,
+                                    )
+                            )
+                            .padding(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = stringResource(R.string.login_select_child_text),
+                        style = VidzyTheme.typography.paragraphSmall,
+                        color = VidzyTheme.colors.textBrand,
+                    )
 
-          Text(
-            text = stringResource(R.string.login_select_child_on_click_text),
-            style = VidzyTheme.typography.paragraphSmall,
-            color = VidzyTheme.colors.textBrand,
-            modifier = Modifier.padding(top = 4.dp),
-          )
+                    Text(
+                        text = stringResource(R.string.login_select_child_on_click_text),
+                        style = VidzyTheme.typography.paragraphSmall,
+                        color = VidzyTheme.colors.textBrand,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
 
-          Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-          SelectChildList(
-            childList = state.dependentUsers.toList(),
-            onSelectedChild = onSelectedChild,
-          )
+                    SelectChildList(
+                        childList = state.dependentUsers.toList(),
+                        onSelectedChild = onSelectedChild,
+                    )
+                }
+            }
         }
-      }
-    }
 
-    if (state.loading) Loading()
-  }
+        if (state.loading) Loading()
+    }
 }

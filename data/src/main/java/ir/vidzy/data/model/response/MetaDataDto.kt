@@ -1,6 +1,5 @@
 package ir.vidzy.data.model.response
 
-
 data class MetaDataDto(
     val age: Int = 1,
     val image: String?,
@@ -8,5 +7,5 @@ data class MetaDataDto(
     val gender: Int?,
     val ssoId: String,
     val authorized: Boolean,
-    val isChild: Boolean
+    val isChild: Boolean,
 )

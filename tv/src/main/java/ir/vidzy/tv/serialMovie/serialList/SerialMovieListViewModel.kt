@@ -19,29 +19,32 @@ import kotlinx.coroutines.launch
 class SerialMovieListViewModel
 @Inject
 constructor(private val getAllSerialsPagingUseCase: GetAllSerialsPagingUseCase) :
-  BaseViewModel<SerialMovieListViewModel.State, SerialMovieListViewModel.Event>(State()) {
+    BaseViewModel<SerialMovieListViewModel.State, SerialMovieListViewModel.Event>(State()) {
 
-  data class State(
-    val serials: MutableStateFlow<PagingData<VideoModel>> = MutableStateFlow(PagingData.empty()),
-    val focusedItem: VideoItemModel? = null,
-  )
+    data class State(
+        val serials: MutableStateFlow<PagingData<VideoModel>> =
+            MutableStateFlow(PagingData.empty()),
+        val focusedItem: VideoItemModel? = null,
+    )
 
-  sealed interface Event
+    sealed interface Event
 
-  fun setFocusedItem(data: VideoItemModel) {
-    setState { copy(focusedItem = data) }
-  }
-
-  init {
-    getAllSerials()
-  }
-
-  fun getAllSerials() {
-
-    viewModelScope.launch {
-      getAllSerialsPagingUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
-        setState { copy(serials = MutableStateFlow(pagingData.map { it.toPresentation() })) }
-      }
+    fun setFocusedItem(data: VideoItemModel) {
+        setState { copy(focusedItem = data) }
     }
-  }
+
+    init {
+        getAllSerials()
+    }
+
+    fun getAllSerials() {
+
+        viewModelScope.launch {
+            getAllSerialsPagingUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
+                setState {
+                    copy(serials = MutableStateFlow(pagingData.map { it.toPresentation() }))
+                }
+            }
+        }
+    }
 }

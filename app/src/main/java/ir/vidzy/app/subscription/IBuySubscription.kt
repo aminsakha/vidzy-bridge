@@ -34,5 +34,4 @@ interface IBuySubscription {
     fun getPurchaseErrorMassage(): MutableLiveData<String?>
 
     fun dispose()
-
 }

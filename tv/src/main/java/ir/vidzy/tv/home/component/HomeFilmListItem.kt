@@ -37,69 +37,85 @@ import ir.vidzy.tv.common.navigation.Screen
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun HomeFilmListItem(
-  data: HomeGroupModel,
-  onItemGroupClick: (String) -> Unit,
-  onItemFilmClick: (Long) -> Unit,
-  onItemSerialClick: (Long) -> Unit,
-  onItemCharacterClick: (String) -> Unit,
+    data: HomeGroupModel,
+    onItemGroupClick: (String) -> Unit,
+    onItemFilmClick: (Long) -> Unit,
+    onItemSerialClick: (Long) -> Unit,
+    onItemCharacterClick: (String) -> Unit,
 ) {
 
-  Column(
-    modifier = Modifier.fillMaxHeight().padding(top = 10.dp),
-    verticalArrangement = Arrangement.SpaceEvenly,
-    horizontalAlignment = AbsoluteAlignment.Right,
-  ) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-      if (!data.isCharacterGroup())
-        VidzyButton(
-          text = stringResource(R.string.home_more_item_text),
-          onClick = {},
-          modifier =
-            Modifier.align(Alignment.CenterEnd).tvFocusableScale().clickable(
-              interactionSource = remember { MutableInteractionSource() },
-              indication = null,
-            ) {
-              onItemGroupClick(handleItemGroupNavigationByType(data.type, data.getTags()))
-            },
-          style = VidzyButtonStyle.Text.White,
-          buttonSpec = VidzyButtonSpec.Medium,
-          enabled = true,
-          trailingIcon = {
-            Image(painter = painterResource(R.drawable.ic_more_items), contentDescription = null)
-          },
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .padding(top = 10.dp),
+        verticalArrangement = Arrangement.SpaceEvenly,
+        horizontalAlignment = AbsoluteAlignment.Right,
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            if (!data.isCharacterGroup())
+                VidzyButton(
+                    text = stringResource(R.string.home_more_item_text),
+                    onClick = {},
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .tvFocusableScale()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                            ) {
+                                onItemGroupClick(
+                                    handleItemGroupNavigationByType(data.type, data.getTags())
+                                )
+                            },
+                    style = VidzyButtonStyle.Text.White,
+                    buttonSpec = VidzyButtonSpec.Medium,
+                    enabled = true,
+                    trailingIcon = {
+                        Image(
+                            painter = painterResource(R.drawable.ic_more_items),
+                            contentDescription = null,
+                        )
+                    },
+                )
 
-      Text(
-        text = data.title,
-        modifier = Modifier.align(alignment = Alignment.CenterStart).padding(start = 24.dp),
-        style = VidzyTheme.typography.titleMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-      )
-    }
+            Text(
+                text = data.title,
+                modifier = Modifier
+                    .align(alignment = Alignment.CenterStart)
+                    .padding(start = 24.dp),
+                style = VidzyTheme.typography.titleMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+            )
+        }
 
-    LazyRow(Modifier.fillMaxWidth().height(200.dp).padding(bottom = 10.dp).focusGroup()) {
-      items(data.items.size) {
-        VideoItemList(
-          data = data.items[it],
-          index = it,
-          dataSize = data.items.size,
-          onFocusedItem = {},
-          onItemClick = { id, type, title ->
-            when (type) {
-              ProductType.Serial -> onItemSerialClick(id)
-              ProductType.Character -> onItemCharacterClick(title)
-              else -> onItemFilmClick(id)
+        LazyRow(Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .padding(bottom = 10.dp)
+            .focusGroup()) {
+            items(data.items.size) {
+                VideoItemList(
+                    data = data.items[it],
+                    index = it,
+                    dataSize = data.items.size,
+                    onFocusedItem = {},
+                    onItemClick = { id, type, title ->
+                        when (type) {
+                            ProductType.Serial -> onItemSerialClick(id)
+                            ProductType.Character -> onItemCharacterClick(title)
+                            else -> onItemFilmClick(id)
+                        }
+                    },
+                )
             }
-          },
-        )
-      }
+        }
     }
-  }
 }
 
 private fun handleItemGroupNavigationByType(type: HomeProductType, tags: List<String>): String =
-  when (type) {
-    HomeProductType.Films -> Screen.Movie.route
-    HomeProductType.Serials -> Screen.SerialMovie.route
-    else -> Screen.MoviesListByTag.withArg(tags)
-  }
+    when (type) {
+        HomeProductType.Films -> Screen.Movie.route
+        HomeProductType.Serials -> Screen.SerialMovie.route
+        else -> Screen.MoviesListByTag.withArg(tags)
+    }

@@ -5,9 +5,8 @@ import ir.vidzy.app.model.VideoUiModel
 
 class DownloadDiffCallBack(
     private val oldEmployeeList: List<VideoUiModel>,
-    private val newEmployeeList: List<VideoUiModel>
-) :
-    DiffUtil.Callback() {
+    private val newEmployeeList: List<VideoUiModel>,
+) : DiffUtil.Callback() {
 
     override fun getOldListSize(): Int {
         return oldEmployeeList.size
@@ -18,7 +17,8 @@ class DownloadDiffCallBack(
     }
 
     override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-        return oldEmployeeList[oldItemPosition].entityId == newEmployeeList[newItemPosition].entityId
+        return oldEmployeeList[oldItemPosition].entityId ==
+                newEmployeeList[newItemPosition].entityId
     }
 
     override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {

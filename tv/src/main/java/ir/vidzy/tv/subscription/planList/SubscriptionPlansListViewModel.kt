@@ -33,513 +33,531 @@ import ir.vidzy.tv.common.viewModel.UiState
 import ir.vidzy.tv.common.viewModel.loadResult
 import ir.vidzy.tv.subscription.subscriptionStore.BuySubscription
 import ir.vidzy.tv.subscription.subscriptionStore.MarketPurchaseState
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionPlansListViewModel
 @Inject
 constructor(
-  private val getUserProfileUseCase: GetUserProfileUseCase,
-  private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
-  private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
-  private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
-  private val checkVoucherUseCase: CheckVoucherUseCase,
-  private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
-  private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
-  private val buySubscription: BuySubscription,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val getActiveSubscriptionOfUserInfoUseCase: GetActiveSubscriptionOfUserInfoUseCase,
+    private val getAllSubscriptionPlansUseCase: GetAllSubscriptionPlansUseCase,
+    private val validateBazaarPaymentUseCase: ValidateBazaarPaymentUseCase,
+    private val checkVoucherUseCase: CheckVoucherUseCase,
+    private val validateMyketPaymentUseCase: ValidateMyketPaymentUseCase,
+    private val getLastUserActiveSubscriptionUseCase: GetLastUserActiveSubscriptionUseCase,
+    private val buySubscription: BuySubscription,
 ) :
-  BaseViewModel<SubscriptionPlansListViewModel.State, SubscriptionPlansListViewModel.Event>(
-    State()
-  ) {
+    BaseViewModel<SubscriptionPlansListViewModel.State, SubscriptionPlansListViewModel.Event>(
+        State()
+    ) {
 
-  data class State(
-    val selectedPlan: SubscriptionModel? = null,
-    val subscriptionPlansState: UiState<List<Subscription>> = UiState.NotLoaded,
-    val subscriptionPlans: ImmutableList<SubscriptionModel> = persistentListOf(),
-    val subscriptionPlansAfterVoucher: ImmutableList<SubscriptionModel> = persistentListOf(),
-    val paymentUrl: String? = null,
-    val subscriptionTimeEnds: Long = 0,
-    val redirectUrl: String? = null,
-    val remainTimer: FormattedTimeModel? = null,
-    val purchasedSubscriptionName: String? = "",
-    val voucherIsSet: Boolean = false,
-    val entityId: String? = "",
-    val voucher: String = "",
-    val needObservePlans: Boolean = true,
-    val paymentIsSuccessful: Boolean = false,
-    val activeSubscriptionState: UiState<PurchasedSubscription> = UiState.NotLoaded,
-    val activeSubscriptionRequestState: UiState<SubscriptionRequest> = UiState.NotLoaded,
-    val checkVoucherState: UiState<Voucher> = UiState.NotLoaded,
-    val validatePaymentState: UiState<Boolean> = UiState.NotLoaded,
-    val lastActiveSubscriptionState: UiState<Long> = UiState.NotLoaded,
-    val isAuthorized: Boolean = false,
-  ) {
-    val isLoading =
-      activeSubscriptionState.isLoading ||
-        activeSubscriptionRequestState.isLoading ||
-        checkVoucherState.isLoading ||
-        validatePaymentState.isLoading ||
-        lastActiveSubscriptionState.isLoading
-  }
-
-  sealed interface Event {
-    data object NotLoggedIn : Event
-
-    data object NavigateToSubscriptionProfile : Event
-
-    data class Toast(val message: VidzyToastModel) : Event
-  }
-
-  fun clearPaymentUrl() {
-    setState { copy(paymentUrl = null) }
-  }
-
-  fun setVoucher(voucher: String) {
-    setState { copy(voucher = voucher) }
-  }
-
-  val BAZAAR_VERSION = "bazaar"
-  val MYKET_VERSION = "myket"
-  val isIranianMarket = BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
-  val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
-  val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
-  val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
-  val isDirectVersion = BuildConfig.FLAVOR == "direct"
-
-  fun onLaunch() {
-    getChildProfile()
-    setState { copy(paymentIsSuccessful = false) }
-  }
-
-  /** State */
-  fun setVoucherFlag(isSet: Boolean) {
-    setState { copy(voucherIsSet = isSet) }
-  }
-
-  private fun getChildProfile() {
-    // no need to update from remote because updated in home page
-    getUserProfileUseCase()
-      .onEach { result ->
-        if (result == null) {
-          handleError(Error.NotLoggedIn)
-          return@onEach
-        }
-        setState { copy(isAuthorized = result.isAuthorized) }
-        getLastActiveSubscriptionOfUserRemainedTime()
-      }
-      .launchIn(viewModelScope)
-  }
-
-  fun showSetVoucherState(
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ) {
-    currentState.selectedPlan?.let {}
-      ?: run {
-        sendEvent(
-          Event.Toast(
-            VidzyToastModel(
-              textRes = R.string.subscription_plan_not_selected_error,
-              state = VidzyToastState.Error,
-            )
-          )
-        )
-      }
-  }
-
-  /** Timer calculator */
-  private fun calculateLeagueTimer(seconds: Long) {
-    val day = TimeUnit.SECONDS.toDays(seconds).toInt()
-    val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
-    val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
-    val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
-
-    setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
-  }
-
-  fun decreaseRemainingTimer() {
-    val decreasedRemainingTimeSeconds = currentState.remainTimer?.getTimeSec()?.minus(1)
-    decreasedRemainingTimeSeconds?.let { calculateLeagueTimer(decreasedRemainingTimeSeconds) }
-  }
-
-  private fun getLastActiveSubscriptionOfUserRemainedTime() {
-    if (currentState.isAuthorized) {
-      sendEvent(Event.NavigateToSubscriptionProfile)
-      return
-    }
-    loadResult(
-      state = currentState.activeSubscriptionState,
-      call = { getActiveSubscriptionOfUserInfoUseCase() },
-      result = {
-        setState { copy(activeSubscriptionState = it) }
-        it.onData { sendEvent(Event.NavigateToSubscriptionProfile) }
-        it.onError { loadSubscriptionsPlans() }
-      },
-    )
-  }
-
-  /** Selected plan */
-  fun selectedPlanName(): String? = currentState.selectedPlan?.name
-
-  fun getSelectedPlan() = currentState.selectedPlan
-
-  fun loadSubscriptionsPlans(needObserve: Boolean = false) {
-    setState { copy(needObservePlans = needObserve) }
-    loadResult(
-      state = currentState.subscriptionPlansState,
-      call = { getAllSubscriptionPlansUseCase() },
-      result = {
-        setState { copy(subscriptionPlansState = it) }
-        it.onData { data ->
-          setState { copy(subscriptionPlans = data.map { it.toPresentation() }.toImmutableList()) }
-        }
-        it.onError { e -> handleError(e.error) }
-      },
-    )
-  }
-
-  fun setSelectedPlan(plan: SubscriptionModel?) {
-    setState { copy(selectedPlan = plan) }
-  }
-
-  fun checkVoucher() {
-    if (TextUtils.isEmpty(currentState.voucher)) {
-      sendEvent(
-        Event.Toast(
-          VidzyToastModel(
-            textRes = R.string.subscription_voucher_not_set_error,
-            state = VidzyToastState.Error,
-          )
-        )
-      )
-      return
+    data class State(
+        val selectedPlan: SubscriptionModel? = null,
+        val subscriptionPlansState: UiState<List<Subscription>> = UiState.NotLoaded,
+        val subscriptionPlans: ImmutableList<SubscriptionModel> = persistentListOf(),
+        val subscriptionPlansAfterVoucher: ImmutableList<SubscriptionModel> = persistentListOf(),
+        val paymentUrl: String? = null,
+        val subscriptionTimeEnds: Long = 0,
+        val redirectUrl: String? = null,
+        val remainTimer: FormattedTimeModel? = null,
+        val purchasedSubscriptionName: String? = "",
+        val voucherIsSet: Boolean = false,
+        val entityId: String? = "",
+        val voucher: String = "",
+        val needObservePlans: Boolean = true,
+        val paymentIsSuccessful: Boolean = false,
+        val activeSubscriptionState: UiState<PurchasedSubscription> = UiState.NotLoaded,
+        val activeSubscriptionRequestState: UiState<SubscriptionRequest> = UiState.NotLoaded,
+        val checkVoucherState: UiState<Voucher> = UiState.NotLoaded,
+        val validatePaymentState: UiState<Boolean> = UiState.NotLoaded,
+        val lastActiveSubscriptionState: UiState<Long> = UiState.NotLoaded,
+        val isAuthorized: Boolean = false,
+    ) {
+        val isLoading =
+            activeSubscriptionState.isLoading ||
+                    activeSubscriptionRequestState.isLoading ||
+                    checkVoucherState.isLoading ||
+                    validatePaymentState.isLoading ||
+                    lastActiveSubscriptionState.isLoading
     }
 
-    loadResult(
-      state = currentState.checkVoucherState,
-      call = { checkVoucherUseCase(currentState.voucher) },
-      result = {
-        setState { copy(checkVoucherState = it) }
-        it.onData { data ->
-          if (data.active) {
-            calculatePricesAfterVoucher(
-              data.ignoreSubscriptionPlans,
-              data.discountPercentage.toFloat(),
-              currentState.voucher,
-            )
-            sendEvent(
-              Event.Toast(
-                VidzyToastModel(
-                  textRes = R.string.subscription_voucher_applied,
-                  state = VidzyToastState.Error,
-                )
-              )
-            )
-          } else {
-            sendEvent(
-              Event.Toast(
-                VidzyToastModel(
-                  textRes = R.string.subscription_voucher_not_active_error,
-                  state = VidzyToastState.Error,
-                )
-              )
-            )
-          }
-        }
-        it.onError { e ->
-          when (e.error) {
-            is Error.NotFound ->
-              sendEvent(
-                Event.Toast(
-                  VidzyToastModel(
-                    textRes = R.string.subscription_voucher_not_found_error,
-                    state = VidzyToastState.Error,
-                  )
-                )
-              )
+    sealed interface Event {
+        data object NotLoggedIn : Event
 
-            is Error.AlreadyUsed ->
-              sendEvent(
-                Event.Toast(
-                  VidzyToastModel(
-                    textRes = R.string.subscription_voucher_already_used_error,
-                    state = VidzyToastState.Error,
-                  )
-                )
-              )
+        data object NavigateToSubscriptionProfile : Event
 
-            is Error.NotLoggedIn,
-            Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
+        data class Toast(val message: VidzyToastModel) : Event
+    }
 
-            else -> handleError(e.error)
-          }
-        }
-      },
-    )
-  }
+    fun clearPaymentUrl() {
+        setState { copy(paymentUrl = null) }
+    }
 
-  private fun calculatePricesAfterVoucher(
-    ignoreSubscriptionPlans: MutableList<Int>,
-    discountPercent: Float,
-    voucherHash: String,
-  ) {
-    val subList = currentState.subscriptionPlans.map { it.copy() }
+    fun setVoucher(voucher: String) {
+        setState { copy(voucher = voucher) }
+    }
 
-    currentState.subscriptionPlans.let { subscriptionPlans ->
-      if (
-        ignoreSubscriptionPlans.isNotEmpty() &&
-          ignoreSubscriptionPlans.size < subscriptionPlans.size
-      ) {
-        setState {
-          copy(
-            subscriptionPlansAfterVoucher =
-              subList
-                .map { item ->
-                  var thereIs = false
-                  ignoreSubscriptionPlans.forEach { ignoreItem ->
-                    if (item.productId.toInt() == ignoreItem) {
-                      thereIs = true
-                    }
-                  }
-                  if (thereIs) {
-                    val discountPrice: Int = (item.price * (discountPercent / 100)).toInt()
-                    val price = (item.price - discountPrice)
-                    item.beforeDiscountPrice = item.price
-                    item.price = price
-                    item.voucher = voucherHash
-                    item.discountPrice = discountPrice
-                  }
-                  item.copy()
+    val BAZAAR_VERSION = "bazaar"
+    val MYKET_VERSION = "myket"
+    val isIranianMarket =
+        BuildConfig.FLAVOR == BAZAAR_VERSION || BuildConfig.FLAVOR == MYKET_VERSION
+    val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
+    val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
+    val isPlayStoreVersion = BuildConfig.FLAVOR == "playstore"
+    val isDirectVersion = BuildConfig.FLAVOR == "direct"
+
+    fun onLaunch() {
+        getChildProfile()
+        setState { copy(paymentIsSuccessful = false) }
+    }
+
+    /** State */
+    fun setVoucherFlag(isSet: Boolean) {
+        setState { copy(voucherIsSet = isSet) }
+    }
+
+    private fun getChildProfile() {
+        // no need to update from remote because updated in home page
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    handleError(Error.NotLoggedIn)
+                    return@onEach
                 }
-                .toImmutableList()
-          )
-        }
-      } else {
-        if (ignoreSubscriptionPlans.isEmpty())
-          setState {
-            copy(
-              subscriptionPlansAfterVoucher =
-                subList
-                  .map { item ->
-                    val discountPrice: Int = (item.price * (discountPercent / 100)).toInt()
-                    val price = (item.price - discountPrice)
-                    item.beforeDiscountPrice = item.price
-                    item.price = price
-                    item.voucher = voucherHash
-                    item.discountPrice = discountPrice
-                    item.copy()
-                  }
-                  .toImmutableList()
-            )
-          }
-      }
-    }
-
-    setVoucherFlag(true)
-  }
-
-  /**
-   * Payment process first check with wallet, if it's not successful then in Bazaar version, send an
-   * sms with payment url to the parent and in the other versions open payment url in the browser
-   */
-  var paidByWallet = false
-    private set
-
-  private fun createRedirectUrl(
-    secondsLeft: Long,
-    isFree: Boolean,
-    sendLinkToParent: Boolean,
-  ): String {
-    when {
-      paidByWallet -> {
-        return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
-      }
-
-      sendLinkToParent -> {
-        return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
-      }
-
-      else -> {
-        currentState.redirectUrl?.let {
-          return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=${currentState.entityId}"
-        }
-          ?: run {
-            return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=${currentState.entityId}"
-          }
-      }
-    }
-  }
-
-  fun payThePrice(
-    sendLikToParent: Boolean,
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-    voucher: String? = "",
-  ) {
-    paidByWallet = false
-    val voucherCode = voucher ?: ""
-    loadResult(
-      state = currentState.activeSubscriptionRequestState,
-      call = {
-        buySubscription.activeSubscriptionPlan(
-          currentState.selectedPlan!!,
-          voucherCode,
-          createRedirectUrl(
-            currentState.selectedPlan!!.seconds,
-            currentState.selectedPlan!!.isFree(),
-            sendLikToParent,
-          ),
-          sendLikToParent,
-          productId,
-          context,
-          activityResultRegistry,
-        )
-      },
-      result = {
-        setState { copy(activeSubscriptionRequestState = it) }
-        it.onData { data -> data.apply { setState { copy(paymentUrl = data.paymentURL) } } }
-        it.onError { e ->
-          if (!isIranianMarket) {}
-          handleError(e.error)
-        }
-      },
-    )
-  }
-
-  fun getMarketPurchaseToken(): MutableLiveData<String?> {
-    return buySubscription.getMarketPurchaseToken()
-  }
-
-  fun getMarketSelectedModel() {
-    buySubscription.getSelectedPlan()?.let { setState { copy(selectedPlan = it) } }
-  }
-
-  private fun setMarketModelToNull() {
-    buySubscription.setMarketModelToNull()
-  }
-
-  fun handleMarketPurchaseVerification(context: Context, purchaseToken: String) {
-    loadResult(
-      state = currentState.validatePaymentState,
-      call = {
-        if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
-          validateBazaarPaymentUseCase(
-            currentState.selectedPlan!!.id,
-            currentState.selectedPlan?.cafeBazarProductId ?: run { "" },
-            purchaseToken,
-            calculateRemainedTime(currentState.selectedPlan!!),
-            getSelectedPlan()?.voucher ?: "",
-          )
-        } else {
-          validateMyketPaymentUseCase(
-            currentState.selectedPlan!!.id,
-            currentState.selectedPlan?.myketProductId ?: run { "" },
-            purchaseToken,
-            calculateRemainedTime(currentState.selectedPlan!!),
-          )
-        }
-      },
-      result = {
-        setState { copy(validatePaymentState = it) }
-        it.onData { data ->
-          setMarketModelToNull()
-          if (data) {
-            buySubscription.consumeProduct(context = context, purchaseToken)
-          } else {
-            buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-          }
-        }
-        it.onError {
-          setMarketModelToNull()
-          buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
-        }
-      },
-    )
-  }
-
-  fun getPurchaseErrorMassage(): MutableLiveData<String?> {
-    return buySubscription.getPurchaseErrorMassage()
-  }
-
-  private fun calculateRemainedTime(selectedPlan: SubscriptionModel): Long {
-    val periodType: SubscriptionDuration = selectedPlan.periodType
-    val periodCount: Int = selectedPlan.periodCount
-
-    val weight: Long =
-      when (periodType) {
-        SubscriptionDuration.DAILY -> {
-          24 * 60 * 60 * 1000L
-        }
-
-        SubscriptionDuration.MONTHLY -> {
-          30 * 24 * 60 * 60 * 1000L
-        }
-
-        SubscriptionDuration.YEARLY -> {
-          12 * 30 * 24 * 60 * 60 * 1000L
-        }
-      }
-
-    return periodCount * weight
-  }
-
-  fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-    return buySubscription.getCheckMarketPurchaseState()
-  }
-
-  fun getProductId(): String? {
-    return currentState.selectedPlan?.id.toString()
-  }
-
-  fun checkMarketPurchase(context: Context) {
-    viewModelScope.launch {
-      currentState.subscriptionPlans?.let {
-        if (it.isNotEmpty()) buySubscription.checkMarketPurchase(context, it)
-      }
-    }
-  }
-
-  fun checkTryAgainForValidation(context: Context) {
-    loadResult(
-      state = currentState.lastActiveSubscriptionState,
-      call = { getLastUserActiveSubscriptionUseCase() },
-      result = {
-        setState { copy(lastActiveSubscriptionState = it) }
-        it.onData { data ->
-          buySubscription.getMarketPurchaseToken().value?.let {
-            if (data > 0) {
-              buySubscription.consumeProduct(context, purchaseBazaarToken = it)
-            } else {
-              handleMarketPurchaseVerification(context, it)
+                setState { copy(isAuthorized = result.isAuthorized) }
+                getLastActiveSubscriptionOfUserRemainedTime()
             }
-          } ?: run { buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED) }
+            .launchIn(viewModelScope)
+    }
+
+    fun showSetVoucherState(
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?,
+    ) {
+        currentState.selectedPlan?.let {}
+            ?: run {
+                sendEvent(
+                    Event.Toast(
+                        VidzyToastModel(
+                            textRes = R.string.subscription_plan_not_selected_error,
+                            state = VidzyToastState.Error,
+                        )
+                    )
+                )
+            }
+    }
+
+    /** Timer calculator */
+    private fun calculateLeagueTimer(seconds: Long) {
+        val day = TimeUnit.SECONDS.toDays(seconds).toInt()
+        val hours = TimeUnit.SECONDS.toHours(seconds) - day * 24
+        val minute = TimeUnit.SECONDS.toMinutes(seconds) - TimeUnit.SECONDS.toHours(seconds) * 60
+        val second = TimeUnit.SECONDS.toSeconds(seconds) - TimeUnit.SECONDS.toMinutes(seconds) * 60
+
+        setState { copy(remainTimer = FormattedTimeModel(day, hours, minute, second)) }
+    }
+
+    fun decreaseRemainingTimer() {
+        val decreasedRemainingTimeSeconds = currentState.remainTimer?.getTimeSec()?.minus(1)
+        decreasedRemainingTimeSeconds?.let { calculateLeagueTimer(decreasedRemainingTimeSeconds) }
+    }
+
+    private fun getLastActiveSubscriptionOfUserRemainedTime() {
+        if (currentState.isAuthorized) {
+            sendEvent(Event.NavigateToSubscriptionProfile)
+            return
         }
-        it.onError { buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED) }
-      },
-    )
-  }
+        loadResult(
+            state = currentState.activeSubscriptionState,
+            call = { getActiveSubscriptionOfUserInfoUseCase() },
+            result = {
+                setState { copy(activeSubscriptionState = it) }
+                it.onData { sendEvent(Event.NavigateToSubscriptionProfile) }
+                it.onError { loadSubscriptionsPlans() }
+            },
+        )
+    }
 
-  fun resetVoucherParameters() {
-    setState { copy(selectedPlan = null) }
-  }
+    /** Selected plan */
+    fun selectedPlanName(): String? = currentState.selectedPlan?.name
 
-  fun handleError(error: Error) {
-    if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
-    else
-      sendEvent(Event.Toast(VidzyToastModel(text = error.message, state = VidzyToastState.Error)))
-  }
+    fun getSelectedPlan() = currentState.selectedPlan
 
-  override fun onCleared() {
-    buySubscription.dispose()
-    super.onCleared()
-  }
+    fun loadSubscriptionsPlans(needObserve: Boolean = false) {
+        setState { copy(needObservePlans = needObserve) }
+        loadResult(
+            state = currentState.subscriptionPlansState,
+            call = { getAllSubscriptionPlansUseCase() },
+            result = {
+                setState { copy(subscriptionPlansState = it) }
+                it.onData { data ->
+                    setState {
+                        copy(subscriptionPlans = data.map { it.toPresentation() }.toImmutableList())
+                    }
+                }
+                it.onError { e -> handleError(e.error) }
+            },
+        )
+    }
+
+    fun setSelectedPlan(plan: SubscriptionModel?) {
+        setState { copy(selectedPlan = plan) }
+    }
+
+    fun checkVoucher() {
+        if (TextUtils.isEmpty(currentState.voucher)) {
+            sendEvent(
+                Event.Toast(
+                    VidzyToastModel(
+                        textRes = R.string.subscription_voucher_not_set_error,
+                        state = VidzyToastState.Error,
+                    )
+                )
+            )
+            return
+        }
+
+        loadResult(
+            state = currentState.checkVoucherState,
+            call = { checkVoucherUseCase(currentState.voucher) },
+            result = {
+                setState { copy(checkVoucherState = it) }
+                it.onData { data ->
+                    if (data.active) {
+                        calculatePricesAfterVoucher(
+                            data.ignoreSubscriptionPlans,
+                            data.discountPercentage.toFloat(),
+                            currentState.voucher,
+                        )
+                        sendEvent(
+                            Event.Toast(
+                                VidzyToastModel(
+                                    textRes = R.string.subscription_voucher_applied,
+                                    state = VidzyToastState.Error,
+                                )
+                            )
+                        )
+                    } else {
+                        sendEvent(
+                            Event.Toast(
+                                VidzyToastModel(
+                                    textRes = R.string.subscription_voucher_not_active_error,
+                                    state = VidzyToastState.Error,
+                                )
+                            )
+                        )
+                    }
+                }
+                it.onError { e ->
+                    when (e.error) {
+                        is Error.NotFound ->
+                            sendEvent(
+                                Event.Toast(
+                                    VidzyToastModel(
+                                        textRes = R.string.subscription_voucher_not_found_error,
+                                        state = VidzyToastState.Error,
+                                    )
+                                )
+                            )
+
+                        is Error.AlreadyUsed ->
+                            sendEvent(
+                                Event.Toast(
+                                    VidzyToastModel(
+                                        textRes = R.string.subscription_voucher_already_used_error,
+                                        state = VidzyToastState.Error,
+                                    )
+                                )
+                            )
+
+                        is Error.NotLoggedIn,
+                        Error.TokenExpired -> sendEvent(Event.NotLoggedIn)
+
+                        else -> handleError(e.error)
+                    }
+                }
+            },
+        )
+    }
+
+    private fun calculatePricesAfterVoucher(
+        ignoreSubscriptionPlans: MutableList<Int>,
+        discountPercent: Float,
+        voucherHash: String,
+    ) {
+        val subList = currentState.subscriptionPlans.map { it.copy() }
+
+        currentState.subscriptionPlans.let { subscriptionPlans ->
+            if (
+                ignoreSubscriptionPlans.isNotEmpty() &&
+                ignoreSubscriptionPlans.size < subscriptionPlans.size
+            ) {
+                setState {
+                    copy(
+                        subscriptionPlansAfterVoucher =
+                            subList
+                                .map { item ->
+                                    var thereIs = false
+                                    ignoreSubscriptionPlans.forEach { ignoreItem ->
+                                        if (item.productId.toInt() == ignoreItem) {
+                                            thereIs = true
+                                        }
+                                    }
+                                    if (thereIs) {
+                                        val discountPrice: Int =
+                                            (item.price * (discountPercent / 100)).toInt()
+                                        val price = (item.price - discountPrice)
+                                        item.beforeDiscountPrice = item.price
+                                        item.price = price
+                                        item.voucher = voucherHash
+                                        item.discountPrice = discountPrice
+                                    }
+                                    item.copy()
+                                }
+                                .toImmutableList()
+                    )
+                }
+            } else {
+                if (ignoreSubscriptionPlans.isEmpty())
+                    setState {
+                        copy(
+                            subscriptionPlansAfterVoucher =
+                                subList
+                                    .map { item ->
+                                        val discountPrice: Int =
+                                            (item.price * (discountPercent / 100)).toInt()
+                                        val price = (item.price - discountPrice)
+                                        item.beforeDiscountPrice = item.price
+                                        item.price = price
+                                        item.voucher = voucherHash
+                                        item.discountPrice = discountPrice
+                                        item.copy()
+                                    }
+                                    .toImmutableList()
+                        )
+                    }
+            }
+        }
+
+        setVoucherFlag(true)
+    }
+
+    /**
+     * Payment process first check with wallet, if it's not successful then in Bazaar version, send
+     * an sms with payment url to the parent and in the other versions open payment url in the
+     * browser
+     */
+    var paidByWallet = false
+        private set
+
+    private fun createRedirectUrl(
+        secondsLeft: Long,
+        isFree: Boolean,
+        sendLinkToParent: Boolean,
+    ): String {
+        when {
+            paidByWallet -> {
+                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+            }
+
+            sendLinkToParent -> {
+                return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet"
+            }
+
+            else -> {
+                currentState.redirectUrl?.let {
+                    return "$it?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=${currentState.entityId}"
+                }
+                    ?: run {
+                        return "${BuildConfig.PAYMENT_REDIRECT_URL}?timeLeft=$secondsLeft&isFree=$isFree&paidByWallet=$paidByWallet&entityId=${currentState.entityId}"
+                    }
+            }
+        }
+    }
+
+    fun payThePrice(
+        sendLikToParent: Boolean,
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?,
+        voucher: String? = "",
+    ) {
+        paidByWallet = false
+        val voucherCode = voucher ?: ""
+        loadResult(
+            state = currentState.activeSubscriptionRequestState,
+            call = {
+                buySubscription.activeSubscriptionPlan(
+                    currentState.selectedPlan!!,
+                    voucherCode,
+                    createRedirectUrl(
+                        currentState.selectedPlan!!.seconds,
+                        currentState.selectedPlan!!.isFree(),
+                        sendLikToParent,
+                    ),
+                    sendLikToParent,
+                    productId,
+                    context,
+                    activityResultRegistry,
+                )
+            },
+            result = {
+                setState { copy(activeSubscriptionRequestState = it) }
+                it.onData { data -> data.apply { setState { copy(paymentUrl = data.paymentURL) } } }
+                it.onError { e ->
+                    if (!isIranianMarket) {
+                    }
+                    handleError(e.error)
+                }
+            },
+        )
+    }
+
+    fun getMarketPurchaseToken(): MutableLiveData<String?> {
+        return buySubscription.getMarketPurchaseToken()
+    }
+
+    fun getMarketSelectedModel() {
+        buySubscription.getSelectedPlan()?.let { setState { copy(selectedPlan = it) } }
+    }
+
+    private fun setMarketModelToNull() {
+        buySubscription.setMarketModelToNull()
+    }
+
+    fun handleMarketPurchaseVerification(context: Context, purchaseToken: String) {
+        loadResult(
+            state = currentState.validatePaymentState,
+            call = {
+                if (BuildConfig.FLAVOR == BAZAAR_VERSION) {
+                    validateBazaarPaymentUseCase(
+                        currentState.selectedPlan!!.id,
+                        currentState.selectedPlan?.cafeBazarProductId ?: run { "" },
+                        purchaseToken,
+                        calculateRemainedTime(currentState.selectedPlan!!),
+                        getSelectedPlan()?.voucher ?: "",
+                    )
+                } else {
+                    validateMyketPaymentUseCase(
+                        currentState.selectedPlan!!.id,
+                        currentState.selectedPlan?.myketProductId ?: run { "" },
+                        purchaseToken,
+                        calculateRemainedTime(currentState.selectedPlan!!),
+                    )
+                }
+            },
+            result = {
+                setState { copy(validatePaymentState = it) }
+                it.onData { data ->
+                    setMarketModelToNull()
+                    if (data) {
+                        buySubscription.consumeProduct(context = context, purchaseToken)
+                    } else {
+                        buySubscription.setCheckMarketPurchase(
+                            MarketPurchaseState.VALIDATION_FAILED
+                        )
+                    }
+                }
+                it.onError {
+                    setMarketModelToNull()
+                    buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
+                }
+            },
+        )
+    }
+
+    fun getPurchaseErrorMassage(): MutableLiveData<String?> {
+        return buySubscription.getPurchaseErrorMassage()
+    }
+
+    private fun calculateRemainedTime(selectedPlan: SubscriptionModel): Long {
+        val periodType: SubscriptionDuration = selectedPlan.periodType
+        val periodCount: Int = selectedPlan.periodCount
+
+        val weight: Long =
+            when (periodType) {
+                SubscriptionDuration.DAILY -> {
+                    24 * 60 * 60 * 1000L
+                }
+
+                SubscriptionDuration.MONTHLY -> {
+                    30 * 24 * 60 * 60 * 1000L
+                }
+
+                SubscriptionDuration.YEARLY -> {
+                    12 * 30 * 24 * 60 * 60 * 1000L
+                }
+            }
+
+        return periodCount * weight
+    }
+
+    fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return buySubscription.getCheckMarketPurchaseState()
+    }
+
+    fun getProductId(): String? {
+        return currentState.selectedPlan?.id.toString()
+    }
+
+    fun checkMarketPurchase(context: Context) {
+        viewModelScope.launch {
+            currentState.subscriptionPlans?.let {
+                if (it.isNotEmpty()) buySubscription.checkMarketPurchase(context, it)
+            }
+        }
+    }
+
+    fun checkTryAgainForValidation(context: Context) {
+        loadResult(
+            state = currentState.lastActiveSubscriptionState,
+            call = { getLastUserActiveSubscriptionUseCase() },
+            result = {
+                setState { copy(lastActiveSubscriptionState = it) }
+                it.onData { data ->
+                    buySubscription.getMarketPurchaseToken().value?.let {
+                        if (data > 0) {
+                            buySubscription.consumeProduct(context, purchaseBazaarToken = it)
+                        } else {
+                            handleMarketPurchaseVerification(context, it)
+                        }
+                    }
+                        ?: run {
+                            buySubscription.setCheckMarketPurchase(
+                                MarketPurchaseState.VALIDATION_FAILED
+                            )
+                        }
+                }
+                it.onError {
+                    buySubscription.setCheckMarketPurchase(MarketPurchaseState.VALIDATION_FAILED)
+                }
+            },
+        )
+    }
+
+    fun resetVoucherParameters() {
+        setState { copy(selectedPlan = null) }
+    }
+
+    fun handleError(error: Error) {
+        if (error is Error.NotLoggedIn || error is Error.TokenExpired) sendEvent(Event.NotLoggedIn)
+        else
+            sendEvent(
+                Event.Toast(VidzyToastModel(text = error.message, state = VidzyToastState.Error))
+            )
+    }
+
+    override fun onCleared() {
+        buySubscription.dispose()
+        super.onCleared()
+    }
 }

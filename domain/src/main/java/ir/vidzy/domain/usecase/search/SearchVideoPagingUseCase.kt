@@ -4,8 +4,8 @@ import androidx.paging.PagingData
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.ISearchVideoRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 class SearchVideoPagingUseCase @Inject constructor(private val repository: ISearchVideoRepository) {
     operator fun invoke(
@@ -20,7 +20,7 @@ class SearchVideoPagingUseCase @Inject constructor(private val repository: ISear
             name = name,
             searchType = searchType,
             stopAfterFirstPage = stopAfterFirstPage,
-            initialPage = initialPage
+            initialPage = initialPage,
         )
     }
 }

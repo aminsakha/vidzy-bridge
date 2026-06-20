@@ -34,101 +34,112 @@ import ir.vidzy.tv.subscription.qrCode.component.QrCodeGenerator
 
 @Composable
 fun SubscriptionQrCodeDialog(url: String?, productName: String?, price: String?) {
-  val viewModel = hiltViewModel<SubscriptionQrCodeViewModel>()
-  val toast = LocalToast.current
-  val navigation = LocalNavigation.current
+    val viewModel = hiltViewModel<SubscriptionQrCodeViewModel>()
+    val toast = LocalToast.current
+    val navigation = LocalNavigation.current
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      is Event.Toast -> toast.showToast(event.message)
-      Event.NavigateToSubscriptionProfile -> {
-        navigation.navigate(Screen.SubscriptionProfile.route) {
-          popUpTo(Screen.SubscriptionQrCodeDialog.route) { inclusive = true }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            is Event.Toast -> toast.showToast(event.message)
+            Event.NavigateToSubscriptionProfile -> {
+                navigation.navigate(Screen.SubscriptionProfile.route) {
+                    popUpTo(Screen.SubscriptionQrCodeDialog.route) { inclusive = true }
+                }
+            }
         }
-      }
     }
-  }
 
-  SubscriptionQrCodeDialogContent(
-    url = url,
-    productName = productName,
-    price = price,
-    onPayed = viewModel::getLastActiveSubscriptionOfUserRemainedTime,
-    onDismiss = { navigation.popBackStack() },
-    onPayLater = { navigation.popBackStack() },
-  )
+    SubscriptionQrCodeDialogContent(
+        url = url,
+        productName = productName,
+        price = price,
+        onPayed = viewModel::getLastActiveSubscriptionOfUserRemainedTime,
+        onDismiss = { navigation.popBackStack() },
+        onPayLater = { navigation.popBackStack() },
+    )
 }
 
 @Composable
 fun SubscriptionQrCodeDialogContent(
-  url: String?,
-  productName: String?,
-  price: String?,
-  onPayed: () -> Unit,
-  onPayLater: () -> Unit,
-  onDismiss: () -> Unit,
+    url: String?,
+    productName: String?,
+    price: String?,
+    onPayed: () -> Unit,
+    onPayLater: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
-  VidzyDialog(
-    modifier = Modifier,
-    size = VidzyDialogSize.Giant,
-    onDismissRequest = onDismiss,
-    content = {
-      Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-      ) {
-        Text(
-          text = stringResource(R.string.subscription_scan_by_mobile_text),
-          style = VidzyTheme.typography.labelLarge,
-          color = VidzyTheme.colors.textBrand,
-        )
+    VidzyDialog(
+        modifier = Modifier,
+        size = VidzyDialogSize.Giant,
+        onDismissRequest = onDismiss,
+        content = {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.subscription_scan_by_mobile_text),
+                    style = VidzyTheme.typography.labelLarge,
+                    color = VidzyTheme.colors.textBrand,
+                )
 
-        productName?.let {
-          Text(
-            it,
-            style = VidzyTheme.typography.titleLarge,
-            color = VidzyTheme.colors.surfaceCardDesktop,
-            modifier = Modifier.padding(top = 10.dp),
-          )
-        }
+                productName?.let {
+                    Text(
+                        it,
+                        style = VidzyTheme.typography.titleLarge,
+                        color = VidzyTheme.colors.surfaceCardDesktop,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
 
-        price?.let {
-          Text(
-            it,
-            style = VidzyTheme.typography.titleLarge,
-            color = VidzyTheme.colors.surfaceCardDesktop,
-            modifier = Modifier.padding(top = 10.dp),
-          )
-        }
+                price?.let {
+                    Text(
+                        it,
+                        style = VidzyTheme.typography.titleLarge,
+                        color = VidzyTheme.colors.surfaceCardDesktop,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
 
-        Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
-        url?.let { link -> QrCodeGenerator(url = link) } ?: run { QrCodeGenerator(url = "", true) }
+                url?.let { link -> QrCodeGenerator(url = link) }
+                    ?: run { QrCodeGenerator(url = "", true) }
 
-        Spacer(modifier = Modifier.padding(bottom = 22.dp))
+                Spacer(modifier = Modifier.padding(bottom = 22.dp))
 
-        Row(
-          Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-          VidzyButton(
-            text = stringResource(R.string.subscription_payment_success_button_text),
-            modifier = Modifier.width(150.dp).tvFocusableScale().noRippleClick { onPayed() },
-            buttonSpec = VidzyButtonSpec.Medium,
-            onClick = onPayed,
-          )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    VidzyButton(
+                        text = stringResource(R.string.subscription_payment_success_button_text),
+                        modifier =
+                            Modifier
+                                .width(150.dp)
+                                .tvFocusableScale()
+                                .noRippleClick { onPayed() },
+                        buttonSpec = VidzyButtonSpec.Medium,
+                        onClick = onPayed,
+                    )
 
-          VidzyButton(
-            text = stringResource(R.string.subscription_payment_later_button_text),
-            modifier = Modifier.width(150.dp).tvFocusableScale().noRippleClick { onPayLater() },
-            style = VidzyButtonStyle.Text.Tonal,
-            buttonSpec = VidzyButtonSpec.Medium,
-            onClick = onPayLater,
-          )
-        }
-      }
-    },
-  )
+                    VidzyButton(
+                        text = stringResource(R.string.subscription_payment_later_button_text),
+                        modifier =
+                            Modifier
+                                .width(150.dp)
+                                .tvFocusableScale()
+                                .noRippleClick {
+                                    onPayLater()
+                                },
+                        style = VidzyButtonStyle.Text.Tonal,
+                        buttonSpec = VidzyButtonSpec.Medium,
+                        onClick = onPayLater,
+                    )
+                }
+            }
+        },
+    )
 }

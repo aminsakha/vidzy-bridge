@@ -46,7 +46,8 @@ constructor(
     override fun onAction(action: PhoneNumberContract.Action) {
 
         when (action) {
-            is PhoneNumberContract.Action.PhoneNumberChanged -> updatePhoneNumber(action.phoneNumber)
+            is PhoneNumberContract.Action.PhoneNumberChanged ->
+                updatePhoneNumber(action.phoneNumber)
 
             PhoneNumberContract.Action.SubmitButtonClicked -> onSubmitClicked()
 
@@ -84,10 +85,7 @@ constructor(
         val validationMessage = getPhoneNumberValidationError(currentState.phoneNumber)
         if (validationMessage != null) {
             updateUiState {
-                copy(
-                    hasPhoneNumberError = true,
-                    textInputErrorLabel = validationMessage
-                )
+                copy(hasPhoneNumberError = true, textInputErrorLabel = validationMessage)
             }
             return
         }
@@ -103,8 +101,10 @@ constructor(
     private fun checkLoginEnabled() {
         viewModelScope.launch {
             loginEnabled.value =
-                when (val result =
-                    getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
+                when (
+                    val result =
+                        getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+                ) {
                     is Result.Success -> result.data.loginEnabled
                     is Result.Error -> true
                 }
@@ -118,7 +118,8 @@ constructor(
             phoneNumber.length < PHONE_NUMBER_LENGTH ->
                 UiText.StringResource(R.string.login_mobile_error_short)
 
-            !phoneNumber.isDigitsOnly() -> UiText.StringResource(R.string.login_mobile_error_not_number)
+            !phoneNumber.isDigitsOnly() ->
+                UiText.StringResource(R.string.login_mobile_error_not_number)
 
             !phoneNumber.startsWith(PHONE_NUMBER_START) ->
                 UiText.StringResource(R.string.login_mobile_error_without_zero)

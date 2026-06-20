@@ -18,24 +18,26 @@ import ir.vidzy.tv.common.component.model.VideoItemModel
 
 @Composable
 fun OtherSeasonList(seasons: List<VideoItemModel>, onItemClick: (Long) -> Unit) {
-  Column(horizontalAlignment = AbsoluteAlignment.Right, verticalArrangement = Arrangement.Top) {
-    Text(
-      text = stringResource(R.string.serial_detail_other_Season_text),
-      style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-      modifier = Modifier.padding(top = 18.dp, start = 50.dp),
-    )
-
-    LazyRow(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 4.dp)) {
-      items(seasons.size) {
-        VideoDetailItemList(
-          data = seasons[it],
-          index = it,
-          dataSize = seasons.size,
-          onFocusedItem = {},
-          onItemClick = onItemClick,
+    Column(horizontalAlignment = AbsoluteAlignment.Right, verticalArrangement = Arrangement.Top) {
+        Text(
+            text = stringResource(R.string.serial_detail_other_Season_text),
+            style = VidzyTheme.typography.titleMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+            modifier = Modifier.padding(top = 18.dp, start = 50.dp),
         )
-      }
+
+        LazyRow(Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp, top = 4.dp)) {
+            items(seasons.size) {
+                VideoDetailItemList(
+                    data = seasons[it],
+                    index = it,
+                    dataSize = seasons.size,
+                    onFocusedItem = {},
+                    onItemClick = onItemClick,
+                )
+            }
+        }
     }
-  }
 }

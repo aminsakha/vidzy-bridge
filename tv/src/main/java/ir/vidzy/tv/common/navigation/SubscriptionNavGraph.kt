@@ -11,26 +11,26 @@ import ir.vidzy.tv.subscription.profile.SubscriptionProfileScreen
 import ir.vidzy.tv.subscription.qrCode.SubscriptionQrCodeDialog
 
 fun NavGraphBuilder.subscriptionNavGraph() {
-  navigation(
-    route = Screen.SubscriptionRoute.route,
-    startDestination = Screen.SubscriptionPlansList.route,
-  ) {
-    composable(route = Screen.SubscriptionPlansList.route) { SubscriptionPlansListScreen() }
-
-    composable(route = Screen.SubscriptionProfile.route) { SubscriptionProfileScreen() }
-
-    dialog(
-      route = Screen.SubscriptionQrCodeDialog.route,
-      arguments =
-        listOf(
-          navArgument(Screen.SUBSCRIPTION_URL_ARG) { type = NavType.StringType },
-          navArgument(Screen.SUBSCRIPTION_PRODUCT_NAME_ARG) { type = NavType.StringType },
-          navArgument(Screen.SUBSCRIPTION_PRICE_ARG) { type = NavType.StringType },
-        ),
+    navigation(
+        route = Screen.SubscriptionRoute.route,
+        startDestination = Screen.SubscriptionPlansList.route,
     ) {
-      Screen.SubscriptionQrCodeDialog.GetArgs(it) { url, productName, price ->
-        SubscriptionQrCodeDialog(url, productName, price)
-      }
+        composable(route = Screen.SubscriptionPlansList.route) { SubscriptionPlansListScreen() }
+
+        composable(route = Screen.SubscriptionProfile.route) { SubscriptionProfileScreen() }
+
+        dialog(
+            route = Screen.SubscriptionQrCodeDialog.route,
+            arguments =
+                listOf(
+                    navArgument(Screen.SUBSCRIPTION_URL_ARG) { type = NavType.StringType },
+                    navArgument(Screen.SUBSCRIPTION_PRODUCT_NAME_ARG) { type = NavType.StringType },
+                    navArgument(Screen.SUBSCRIPTION_PRICE_ARG) { type = NavType.StringType },
+                ),
+        ) {
+            Screen.SubscriptionQrCodeDialog.GetArgs(it) { url, productName, price ->
+                SubscriptionQrCodeDialog(url, productName, price)
+            }
+        }
     }
-  }
 }

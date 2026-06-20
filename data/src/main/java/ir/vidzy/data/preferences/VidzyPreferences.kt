@@ -98,10 +98,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
     /** Save subscription seconds left */
     var subscriptionTimeEnds: Long
         get() = sharedPreferences.getLong(PREF_SUBSCRIPTION_TIME_ENDS, 0)
-        set(value) =
-            sharedPreferences.edit {
-                it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value)
-            }
+        set(value) = sharedPreferences.edit {
+            it.putLong(PREF_SUBSCRIPTION_TIME_ENDS, System.currentTimeMillis() + value)
+        }
 
     var subscriptionStatus: String
         get() = sharedPreferences.getString(PREF_SUBSCRIPTION_STATUS, "") ?: kotlin.run { "" }
@@ -115,10 +114,9 @@ class VidzyPreferences @Inject constructor(private val sharedPreferences: Shared
 
     var zypodSubscriptionDialogSkipped: Boolean
         get() = sharedPreferences.getBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, false)
-        set(value) =
-            sharedPreferences.edit {
-                it.putBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, value)
-            }
+        set(value) = sharedPreferences.edit {
+            it.putBoolean(PREF_SHOW_ACTIVE_ZYPOD_SUBSCRIPTION_DIALOG, value)
+        }
 
     var forceLogoutId: Long
         get() = sharedPreferences.getLong(PREF_FORCE_LOG_OUT_ID, 0)

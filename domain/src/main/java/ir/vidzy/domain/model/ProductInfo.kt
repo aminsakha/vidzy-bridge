@@ -8,4 +8,3 @@ data class ProductInfo(
     var numOfLikes: Int,
     val postId: Long,
 )
-

@@ -9,29 +9,31 @@ import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.Season
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.ISerialRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
-class SerialRepository @Inject constructor(private val serialRemoteDataSource: SerialRemoteDataSource) :
-    ISerialRepository {
+class SerialRepository
+@Inject
+constructor(private val serialRemoteDataSource: SerialRemoteDataSource) : ISerialRepository {
 
     override suspend fun getAllSerials(page: Int, pageSize: Int): Result<List<Video>> =
         serialRemoteDataSource.getAllSerials(page, pageSize)
 
     override fun getAllSerialsPaging(pageSize: Int): Flow<PagingData<Video>> =
         Pager(
-            config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
-            pagingSourceFactory = { GetAllSerialsPagingDataSource(serialRemoteDataSource) }
-        ).flow
+            config =
+                PagingConfig(
+                    pageSize = pageSize,
+                    initialLoadSize = pageSize,
+                    enablePlaceholders = false,
+                ),
+            pagingSourceFactory = { GetAllSerialsPagingDataSource(serialRemoteDataSource) },
+        )
+            .flow
 
     override suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>> =
         serialRemoteDataSource.getSeasonsOfSerialWithEpisodes(serialId)
 
     override suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>> =
         serialRemoteDataSource.getEpisodesOfSeason(seasonId)
-
 }

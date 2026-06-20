@@ -19,73 +19,78 @@ import javax.inject.Singleton
 class GeneralRemoteDataSource
 @Inject
 constructor(
-  private val generalApiService: GeneralApiService,
-  private val remoteConfigApiService: RemoteConfigApiService,
+    private val generalApiService: GeneralApiService,
+    private val remoteConfigApiService: RemoteConfigApiService,
 ) : BaseDataSource() {
 
-  suspend fun getBanners(): Result<List<BannerItemDto>> =
-    generalApiService
-      .getBanners()
-      .mapEntitiesOrError(
-        getList = { response -> response.result ?: response.singleResult?.let { listOf(it) } },
-        mapItem = { it },
-      )
-
-  suspend fun getAboutUsText(): Result<String> =
-    generalApiService
-      .getAboutUs()
-      .mapLastOrError(getList = { it.result }, mapOne = { it.description.toString() })
-
-  suspend fun getPrivacyText(): Result<String> =
-    generalApiService
-      .getPrivacyPolicy()
-      .mapLastOrError(getList = { it.result }, mapOne = { it.description.toString() })
-
-  /** Send Crash data to the server */
-  suspend fun reportCrash(
-    title: String,
-    stacktrace: String,
-    appVersion: String,
-    androidVersion: Int?,
-    deviceModel: String?,
-    deviceBrand: String?,
-  ): Result<Unit> =
-    generalApiService
-      .reportCrash(
-        CrashReportBody(
-          title = title,
-          body = stacktrace,
-          appVersion = appVersion,
-          androidVersion = androidVersion,
-          deviceModel = deviceModel,
-          deviceBrand = deviceBrand,
-        )
-      )
-      .mapSuccessOrError()
-
-  suspend fun isUsingIranianIp(): Result<Boolean> {
-    try {
-      val ip = generalApiService.getPublicIpAddress()
-      val countryCode =
+    suspend fun getBanners(): Result<List<BannerItemDto>> =
         generalApiService
-          .isUsingIranianIp(baseUrl = "https://api.ipbase.com/v1/json/$ip")
-          .country_code
-      return Result.Success(countryCode == "IR")
-    } catch (e: Exception) {
-      return Result.Error(Error.NotFound)
+            .getBanners()
+            .mapEntitiesOrError(
+                getList = { response ->
+                    response.result ?: response.singleResult?.let { listOf(it) }
+                },
+                mapItem = { it },
+            )
+
+    suspend fun getAboutUsText(): Result<String> =
+        generalApiService
+            .getAboutUs()
+            .mapLastOrError(getList = { it.result }, mapOne = { it.description.toString() })
+
+    suspend fun getPrivacyText(): Result<String> =
+        generalApiService
+            .getPrivacyPolicy()
+            .mapLastOrError(getList = { it.result }, mapOne = { it.description.toString() })
+
+    /** Send Crash data to the server */
+    suspend fun reportCrash(
+        title: String,
+        stacktrace: String,
+        appVersion: String,
+        androidVersion: Int?,
+        deviceModel: String?,
+        deviceBrand: String?,
+    ): Result<Unit> =
+        generalApiService
+            .reportCrash(
+                CrashReportBody(
+                    title = title,
+                    body = stacktrace,
+                    appVersion = appVersion,
+                    androidVersion = androidVersion,
+                    deviceModel = deviceModel,
+                    deviceBrand = deviceBrand,
+                )
+            )
+            .mapSuccessOrError()
+
+    suspend fun isUsingIranianIp(): Result<Boolean> {
+        try {
+            val ip = generalApiService.getPublicIpAddress()
+            val countryCode =
+                generalApiService
+                    .isUsingIranianIp(baseUrl = "https://api.ipbase.com/v1/json/$ip")
+                    .country_code
+            return Result.Success(countryCode == "IR")
+        } catch (e: Exception) {
+            return Result.Error(Error.NotFound)
+        }
     }
-  }
 
-  /** rate */
-  suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> =
-    generalApiService
-      .isUserAllowedToRate(marketType)
-      .mapEntityOrError(getOne = { it.singleResult ?: false }, mapOne = { it })
+    /** rate */
+    suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> =
+        generalApiService
+            .isUserAllowedToRate(marketType)
+            .mapEntityOrError(getOne = { it.singleResult ?: false }, mapOne = { it })
 
-  /** Fetch remote config data from server. */
-  suspend fun getRemoteConfig(flavor: String): Result<RemoteConfigDto> {
-    return remoteConfigApiService
-      .getRemoteConfig(flavor)
-      .mapEntityOrError(getOne = { it.singleResult ?: it.result?.firstOrNull() }, mapOne = { it })
-  }
+    /** Fetch remote config data from server. */
+    suspend fun getRemoteConfig(flavor: String): Result<RemoteConfigDto> {
+        return remoteConfigApiService
+            .getRemoteConfig(flavor)
+            .mapEntityOrError(
+                getOne = { it.singleResult ?: it.result?.firstOrNull() },
+                mapOne = { it },
+            )
+    }
 }

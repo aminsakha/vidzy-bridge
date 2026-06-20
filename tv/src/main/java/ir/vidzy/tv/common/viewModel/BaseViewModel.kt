@@ -12,19 +12,19 @@ import kotlinx.coroutines.launch
 
 abstract class BaseViewModel<State, Event>(initState: State) : ViewModel() {
 
-  private val _uiState = MutableStateFlow(initState)
-  val uiState: StateFlow<State> = _uiState.asStateFlow()
-  val currentState: State
-    get() = uiState.value
+    private val _uiState = MutableStateFlow(initState)
+    val uiState: StateFlow<State> = _uiState.asStateFlow()
+    val currentState: State
+        get() = uiState.value
 
-  private val _eventChannel = Channel<Event>(Channel.BUFFERED)
-  val events = _eventChannel.receiveAsFlow()
+    private val _eventChannel = Channel<Event>(Channel.BUFFERED)
+    val events = _eventChannel.receiveAsFlow()
 
-  protected fun setState(reducer: State.() -> State) {
-    _uiState.update(reducer)
-  }
+    protected fun setState(reducer: State.() -> State) {
+        _uiState.update(reducer)
+    }
 
-  protected fun sendEvent(event: Event) {
-    viewModelScope.launch { _eventChannel.send(event) }
-  }
+    protected fun sendEvent(event: Event) {
+        viewModelScope.launch { _eventChannel.send(event) }
+    }
 }

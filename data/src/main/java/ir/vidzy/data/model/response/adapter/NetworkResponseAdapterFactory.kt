@@ -1,17 +1,17 @@
 package ir.vidzy.data.model.response.adapter
 
+import java.lang.reflect.ParameterizedType
+import java.lang.reflect.Type
 import retrofit2.Call
 import retrofit2.CallAdapter
 import retrofit2.Retrofit
-import java.lang.reflect.ParameterizedType
-import java.lang.reflect.Type
 
 class NetworkResponseAdapterFactory : CallAdapter.Factory() {
 
     override fun get(
         returnType: Type,
         annotations: Array<Annotation>,
-        retrofit: Retrofit
+        retrofit: Retrofit,
     ): CallAdapter<*, *>? {
 
         // suspend functions wrap the response type in `Call`
@@ -32,7 +32,9 @@ class NetworkResponseAdapterFactory : CallAdapter.Factory() {
         }
 
         // the response type is ApiResponse and should be parameterized
-        check(responseType is ParameterizedType) { "Response must be parameterized as NetworkResponse<Foo> or NetworkResponse<out Foo>" }
+        check(responseType is ParameterizedType) {
+            "Response must be parameterized as NetworkResponse<Foo> or NetworkResponse<out Foo>"
+        }
 
         val successBodyType = getParameterUpperBound(0, responseType)
         val errorBodyType = getParameterUpperBound(1, responseType)

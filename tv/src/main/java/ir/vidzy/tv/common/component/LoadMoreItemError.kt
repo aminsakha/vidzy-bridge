@@ -23,22 +23,25 @@ import ir.vidzy.app.tv.R
 @Composable
 fun LoadMoreItemError(onRefresh: () -> Unit) {
 
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(16.dp).clickable { onRefresh() },
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.Center,
-  ) {
-    Text(
-      text = stringResource(R.string.error_server_timeout),
-      style = VidzyTheme.typography.bodyMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-      textAlign = TextAlign.Center,
-    )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+            .clickable { onRefresh() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = stringResource(R.string.error_server_timeout),
+            style = VidzyTheme.typography.bodyMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+            textAlign = TextAlign.Center,
+        )
 
-    Icon(
-      imageVector = Icons.Outlined.Refresh,
-      contentDescription = null,
-      tint = VidzyTheme.colors.onPrimary,
-    )
-  }
+        Icon(
+            imageVector = Icons.Outlined.Refresh,
+            contentDescription = null,
+            tint = VidzyTheme.colors.onPrimary,
+        )
+    }
 }

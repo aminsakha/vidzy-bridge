@@ -12,6 +12,5 @@ data class Subscription(
     val cafeBazarProductId: String? = "",
     val myketProductId: String? = "",
     val imageHash: String?,
-    val beforeDiscountPrice: Int
+    val beforeDiscountPrice: Int,
 )
-

@@ -15,7 +15,6 @@ import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
-
 class SubscriptionsAdapter(
     items: MutableList<SubscriptionUiModel>,
     private var selectedId: Long? = null,
@@ -28,8 +27,7 @@ class SubscriptionsAdapter(
     private var context: Context? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SubscriptionVieHolder {
-        if (!::inflater.isInitialized)
-            inflater = LayoutInflater.from(parent.context)
+        if (!::inflater.isInitialized) inflater = LayoutInflater.from(parent.context)
         context = parent.context
         return SubscriptionVieHolder(RowSubscriptionBinding.inflate(inflater, parent, false))
     }
@@ -50,8 +48,9 @@ class SubscriptionsAdapter(
                     binding.beforeDiscountPrice.setText(
                         String.format(
                             it.resources.getString(R.string.subscription_plan_price),
-                            item.beforeDiscountPrice
-                        ), TextView.BufferType.SPANNABLE
+                            item.beforeDiscountPrice,
+                        ),
+                        TextView.BufferType.SPANNABLE,
                     )
                     val STRIKE_THROUGH_SPAN = StrikethroughSpan()
                     val spannable = binding.beforeDiscountPrice.text as Spannable
@@ -59,16 +58,14 @@ class SubscriptionsAdapter(
                         STRIKE_THROUGH_SPAN,
                         0,
                         binding.beforeDiscountPrice.length(),
-                        Spanned.SPAN_EXCLUSIVE_INCLUSIVE
+                        Spanned.SPAN_EXCLUSIVE_INCLUSIVE,
                     )
                     binding.beforeDiscountPrice.text = spannable
                     binding.beforeDiscountPrice.paintFlags = Paint.STRIKE_THRU_TEXT_FLAG
                 } else {
                     binding.beforeDiscountPrice.gone()
                 }
-
             }
-
 
             binding.root.setVidzyClickListener {
                 selectedId = item.id

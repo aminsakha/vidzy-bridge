@@ -4,10 +4,12 @@ import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.User
 import ir.vidzy.domain.repository.IProfileRepository
-import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
+import kotlinx.coroutines.flow.firstOrNull
 
-class GetAuthorizedChildrenUseCase @Inject constructor(
+class GetAuthorizedChildrenUseCase
+@Inject
+constructor(
     private val profileRepository: IProfileRepository,
     private val getUserProfileUseCase: GetUserProfileUseCase,
 ) {
@@ -22,10 +24,11 @@ class GetAuthorizedChildrenUseCase @Inject constructor(
         getProfile()
         return when (val response = profileRepository.getAuthorizedChildren()) {
             is Result.Success -> {
-                if (response.data.isEmpty())
-                    return Result.Error(Error.EmptyResult)
+                if (response.data.isEmpty()) return Result.Error(Error.EmptyResult)
 
-                if (response.data.size == 1 && response.data.firstOrNull()?.ssoId == childLoginSsoId)
+                if (
+                    response.data.size == 1 && response.data.firstOrNull()?.ssoId == childLoginSsoId
+                )
                     return Result.Error(Error.EmptyResult)
 
                 Result.Success(response.data.filter { it.ssoId != childLoginSsoId })
@@ -38,5 +41,4 @@ class GetAuthorizedChildrenUseCase @Inject constructor(
     private suspend fun getProfile() {
         childLoginSsoId = getUserProfileUseCase().firstOrNull()?.ssoId ?: 0
     }
-
 }

@@ -8,20 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 interface ICharacterRepository {
 
-    /**
-     * characters list
-     */
+    /** characters list */
     suspend fun getCollectionCharacter(page: Int, pageSize: Int): Result<List<Character>>
 
-    /**
-     * character data
-     */
+    /** character data */
     suspend fun getCharacterDataList(
-        characterName: String, page: Int, pageSize: Int = 50
+        characterName: String,
+        page: Int,
+        pageSize: Int = 50,
     ): Result<List<Video>>
 
-    fun getCharacterDataListPaging(
-        characterName: String,
-        pageSize: Int
-    ): Flow<PagingData<Video>>
+    fun getCharacterDataListPaging(characterName: String, pageSize: Int): Flow<PagingData<Video>>
 }

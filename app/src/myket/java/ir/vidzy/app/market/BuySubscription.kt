@@ -18,145 +18,152 @@ import javax.inject.Inject
 // myket
 class BuySubscription @Inject constructor() : IBuySubscription {
 
-  private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
-  private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
+    private val purchaseToken: MutableLiveData<String?> = MutableLiveData()
+    private val checkMarketPurchase: MutableLiveData<MarketPurchaseState?> = MutableLiveData()
 
-  private var selectedPlan: SubscriptionUiModel? = null
-  private val errorMassage: MutableLiveData<String?> = MutableLiveData()
+    private var selectedPlan: SubscriptionUiModel? = null
+    private val errorMassage: MutableLiveData<String?> = MutableLiveData()
 
-  private var mHelper: IabHelper? = null
+    private var mHelper: IabHelper? = null
 
-  override suspend fun activeSubscriptionPlan(
-    selectedPlan: SubscriptionUiModel,
-    voucher: String,
-    createRedirectUrl: String,
-    sendLikToParent: Boolean,
-    productId: String?,
-    context: Context?,
-    activityResultRegistry: ActivityResultRegistry?,
-  ): Result<SubscriptionRequest> {
+    override suspend fun activeSubscriptionPlan(
+        selectedPlan: SubscriptionUiModel,
+        voucher: String,
+        createRedirectUrl: String,
+        sendLikToParent: Boolean,
+        productId: String?,
+        context: Context?,
+        activityResultRegistry: ActivityResultRegistry?,
+    ): Result<SubscriptionRequest> {
 
-    if (mHelper == null) Result.Error(Error.Unknown)
-    try {
-      mHelper?.launchPurchaseFlow(context as Activity, selectedPlan.myketProductId) {
-        purchaseResult,
-        purchase ->
-        if (purchaseResult.isSuccess) {
-          purchaseToken.postValue(purchase.token)
-        } else {
-          errorMassage.postValue(purchaseResult.message)
-        }
-      }
-    } catch (e: Exception) {
-      errorMassage.postValue("مشکلی در فرایند خرید به وجود آمده است! ")
-    }
-
-    return Result.Error(Error.Unknown)
-  }
-
-  private fun initializeMyket(context: Context?) {
-    if (mHelper == null) {
-      mHelper = IabHelper(context, BuildConfig.IAB_PUBLIC_KEY)
-      if (BuildConfig.DEBUG) mHelper!!.enableDebugLogging(true)
-    }
-  }
-
-  private fun startSetup(isSuccess: () -> Unit, isFailure: (String?) -> Unit) {
-    try {
-      mHelper?.startSetup { iabResult ->
-        if (iabResult.isSuccess) {
-          isSuccess()
-        }
-        if (iabResult.isFailure) {
-          isFailure(iabResult.message)
-        }
-      }
-    } catch (exception: Exception) {
-      if (exception is IllegalStateException) isSuccess() else isFailure(exception.message)
-    }
-  }
-
-  fun getMarketPurchaseToken(): MutableLiveData<String?> {
-    return purchaseToken
-  }
-
-  override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
-    try {
-      mHelper?.queryInventoryAsync(true) { result, inv ->
-        if (result.isSuccess) {
-          val purchase = inv.allPurchases?.find { item -> item.token == purchaseBazaarToken }
-          purchase?.let {
-            mHelper?.consumeAsync(it) { purchase, iabResult ->
-              if (iabResult.isSuccess) checkMarketPurchase.postValue(MarketPurchaseState.CONSUMED)
-              else checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
-            }
-          }
-            ?: kotlin.run {
-              checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
-            }
-        } else {
-          checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
-        }
-      }
-    } catch (exception: Exception) {
-      checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
-    }
-  }
-
-  override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
-    checkMarketPurchase.value = MarketPurchaseState.LOADING
-    initializeMyket(context)
-    startSetup(
-      isSuccess = {
+        if (mHelper == null) Result.Error(Error.Unknown)
         try {
-          mHelper?.queryInventoryAsync { result, inv ->
-            if (!inv?.allPurchases.isNullOrEmpty()) {
-              val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
-              subscription?.let {
-                selectedPlan = subscription
-                purchaseToken.value = inv.allPurchases[0].token
-              } ?: kotlin.run { checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING) }
-            } else {
-              checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+            mHelper?.launchPurchaseFlow(
+                context as Activity,
+                selectedPlan.myketProductId
+            ) { purchaseResult,
+                purchase ->
+                if (purchaseResult.isSuccess) {
+                    purchaseToken.postValue(purchase.token)
+                } else {
+                    errorMassage.postValue(purchaseResult.message)
+                }
             }
-          }
-        } catch (exception: Exception) {
+        } catch (e: Exception) {
+            errorMassage.postValue("مشکلی در فرایند خرید به وجود آمده است! ")
         }
-      },
-      isFailure = { errorMassage.postValue(it) },
-    )
-  }
 
-  override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
-    return checkMarketPurchase
-  }
+        return Result.Error(Error.Unknown)
+    }
 
-  override fun setCheckMarketPurchase(state: MarketPurchaseState) {
-    checkMarketPurchase.value = state
-  }
+    private fun initializeMyket(context: Context?) {
+        if (mHelper == null) {
+            mHelper = IabHelper(context, BuildConfig.IAB_PUBLIC_KEY)
+            if (BuildConfig.DEBUG) mHelper!!.enableDebugLogging(true)
+        }
+    }
 
-  override fun getSelectedPlan(): SubscriptionUiModel? {
-    return selectedPlan
-  }
+    private fun startSetup(isSuccess: () -> Unit, isFailure: (String?) -> Unit) {
+        try {
+            mHelper?.startSetup { iabResult ->
+                if (iabResult.isSuccess) {
+                    isSuccess()
+                }
+                if (iabResult.isFailure) {
+                    isFailure(iabResult.message)
+                }
+            }
+        } catch (exception: Exception) {
+            if (exception is IllegalStateException) isSuccess() else isFailure(exception.message)
+        }
+    }
 
-  override fun setMarketModelToNull() {
-    selectedPlan = null
-  }
+    fun getMarketPurchaseToken(): MutableLiveData<String?> {
+        return purchaseToken
+    }
 
-  override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
-    return errorMassage
-  }
+    override fun consumeProduct(context: Context, purchaseBazaarToken: String) {
+        try {
+            mHelper?.queryInventoryAsync(true) { result, inv ->
+                if (result.isSuccess) {
+                    val purchase =
+                        inv.allPurchases?.find { item -> item.token == purchaseBazaarToken }
+                    purchase?.let {
+                        mHelper?.consumeAsync(it) { purchase, iabResult ->
+                            if (iabResult.isSuccess)
+                                checkMarketPurchase.postValue(MarketPurchaseState.CONSUMED)
+                            else checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
+                        }
+                    }
+                        ?: kotlin.run {
+                            checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
+                        }
+                } else {
+                    checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
+                }
+            }
+        } catch (exception: Exception) {
+            checkMarketPurchase.postValue(MarketPurchaseState.FAILED_CONSUMED)
+        }
+    }
 
-  override fun dispose() {
-    mHelper?.dispose()
-  }
+    override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
+        checkMarketPurchase.value = MarketPurchaseState.LOADING
+        initializeMyket(context)
+        startSetup(
+            isSuccess = {
+                try {
+                    mHelper?.queryInventoryAsync { result, inv ->
+                        if (!inv?.allPurchases.isNullOrEmpty()) {
+                            val subscription = calculateSelectedPlan(plans, inv.allPurchases[0])
+                            subscription?.let {
+                                selectedPlan = subscription
+                                purchaseToken.value = inv.allPurchases[0].token
+                            }
+                                ?: kotlin.run {
+                                    checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                                }
+                        } else {
+                            checkMarketPurchase.setValue(MarketPurchaseState.NOT_LOADING)
+                        }
+                    }
+                } catch (exception: Exception) {
+                }
+            },
+            isFailure = { errorMassage.postValue(it) },
+        )
+    }
 
-  private fun calculateSelectedPlan(
-    plans: List<SubscriptionUiModel>,
-    purchase: Purchase,
-  ): SubscriptionUiModel? {
-    for (plan in plans) if (plan.cafeBazarProductId == purchase.sku) return plan
+    override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
+        return checkMarketPurchase
+    }
 
-    return null
-  }
+    override fun setCheckMarketPurchase(state: MarketPurchaseState) {
+        checkMarketPurchase.value = state
+    }
+
+    override fun getSelectedPlan(): SubscriptionUiModel? {
+        return selectedPlan
+    }
+
+    override fun setMarketModelToNull() {
+        selectedPlan = null
+    }
+
+    override fun getPurchaseErrorMassage(): MutableLiveData<String?> {
+        return errorMassage
+    }
+
+    override fun dispose() {
+        mHelper?.dispose()
+    }
+
+    private fun calculateSelectedPlan(
+        plans: List<SubscriptionUiModel>,
+        purchase: Purchase,
+    ): SubscriptionUiModel? {
+        for (plan in plans) if (plan.cafeBazarProductId == purchase.sku) return plan
+
+        return null
+    }
 }

@@ -1,6 +1,5 @@
 package ir.vidzy.data.repository
 
-
 import ir.vidzy.data.datasource.local.EnvironmentLocalDataSource
 import ir.vidzy.domain.model.environment.EnvironmentConfig
 import ir.vidzy.domain.model.environment.EnvironmentType
@@ -9,9 +8,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-data class EnvironmentRepository @Inject constructor(
-    val environmentLocalDataSource: EnvironmentLocalDataSource,
-) : IEnvironmentRepository {
+data class EnvironmentRepository
+@Inject
+constructor(val environmentLocalDataSource: EnvironmentLocalDataSource) : IEnvironmentRepository {
 
     override fun getEnvironmentConfig(): EnvironmentConfig =
         environmentLocalDataSource.getEnvironmentConfig()
@@ -39,5 +38,4 @@ data class EnvironmentRepository @Inject constructor(
     override fun getVideoBaseUrl(): String {
         return environmentLocalDataSource.getVideoBaseUrl()
     }
-
 }

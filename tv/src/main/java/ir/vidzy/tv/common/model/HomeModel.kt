@@ -10,48 +10,48 @@ import kotlinx.parcelize.Parcelize
 /** Could be a season's episode or a film */
 @Parcelize
 data class HomeModel(
-  val entityId: Long,
-  val postId: Long,
-  val type: ProductType,
-  val title: String,
-  val image: String?,
-  var videoHash: String?,
-  var isFaved: Boolean,
-  val jsonAnimationHash: String?,
-  val link: String?,
-  val gifHash: String?,
-  val ageRange: Int?,
-  val description: String?,
+    val entityId: Long,
+    val postId: Long,
+    val type: ProductType,
+    val title: String,
+    val image: String?,
+    var videoHash: String?,
+    var isFaved: Boolean,
+    val jsonAnimationHash: String?,
+    val link: String?,
+    val gifHash: String?,
+    val ageRange: Int?,
+    val description: String?,
 ) : Parcelable {
 
-  fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
+    fun isVideo(): Boolean = type == ProductType.Episode || type == ProductType.Film
 
-  fun isSeason(): Boolean = type == ProductType.Season
+    fun isSeason(): Boolean = type == ProductType.Season
 
-  fun isSerial(): Boolean = type == ProductType.Serial
+    fun isSerial(): Boolean = type == ProductType.Serial
 }
 
 data class HomeGroupModel(
-  val title: String,
-  val englishTagName: String,
-  val categoryImageHash: String?,
-  val items: ImmutableList<VideoItemModel>,
-  val type: HomeProductType,
+    val title: String,
+    val englishTagName: String,
+    val categoryImageHash: String?,
+    val items: ImmutableList<VideoItemModel>,
+    val type: HomeProductType,
 ) {
 
-  fun isBannerGroup(): Boolean = type == HomeProductType.Banners
+    fun isBannerGroup(): Boolean = type == HomeProductType.Banners
 
-  fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
+    fun isCharacterGroup(): Boolean = type == HomeProductType.Characters
 
-  fun isFilmOrSerialGroup(): Boolean =
-    type == HomeProductType.Films || type == HomeProductType.Serials
+    fun isFilmOrSerialGroup(): Boolean =
+        type == HomeProductType.Films || type == HomeProductType.Serials
 
-  fun isFilmGroup() = type == HomeProductType.Films
+    fun isFilmGroup() = type == HomeProductType.Films
 
-  fun isSerialGroup() = type == HomeProductType.Serials
+    fun isSerialGroup() = type == HomeProductType.Serials
 
-  fun getTags(): List<String> =
-    englishTagName.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
+    fun getTags(): List<String> =
+        englishTagName.trim().takeIf { it.isNotEmpty() }?.let { listOf(it) } ?: emptyList()
 }
 
 class HomeErrorModel(val errorMessage: String, val errorCode: Int)

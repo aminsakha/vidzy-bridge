@@ -16,28 +16,38 @@ import ir.vidzy.tv.common.model.AboutVidzyItemModel
 @Composable
 fun ProfileAboutVidzyList(onItemClick: (Int) -> Unit, onLogoutClick: () -> Unit) {
 
-  val aboutItemList =
-    listOf(
-      AboutVidzyItemModel(
-        id = 0,
-        title = R.string.profile_about_page,
-        icon = R.drawable.ic_about_us,
-      ),
-      AboutVidzyItemModel(id = 1, title = R.string.profile_privacy, icon = R.drawable.ic_privacy),
-      AboutVidzyItemModel(id = 2, title = R.string.profile_log_out, icon = R.drawable.ic_logout),
-    )
+    val aboutItemList =
+        listOf(
+            AboutVidzyItemModel(
+                id = 0,
+                title = R.string.profile_about_page,
+                icon = R.drawable.ic_about_us,
+            ),
+            AboutVidzyItemModel(
+                id = 1,
+                title = R.string.profile_privacy,
+                icon = R.drawable.ic_privacy,
+            ),
+            AboutVidzyItemModel(
+                id = 2,
+                title = R.string.profile_log_out,
+                icon = R.drawable.ic_logout,
+            ),
+        )
 
-  VidzyDialog(modifier = Modifier.fillMaxWidth(0.5f).height(50.dp)) {
-    LazyRow(
-      modifier = Modifier.fillMaxSize(),
-      horizontalArrangement = Arrangement.SpaceEvenly,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      items(aboutItemList.size) {
-        ProfileAboutVidzyItem(aboutItemList[it]) { id ->
-          if (id == 2) onLogoutClick() else onItemClick(id)
+    VidzyDialog(modifier = Modifier
+        .fillMaxWidth(0.5f)
+        .height(50.dp)) {
+        LazyRow(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items(aboutItemList.size) {
+                ProfileAboutVidzyItem(aboutItemList[it]) { id ->
+                    if (id == 2) onLogoutClick() else onItemClick(id)
+                }
+            }
         }
-      }
     }
-  }
 }

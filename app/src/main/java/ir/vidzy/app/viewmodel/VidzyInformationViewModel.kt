@@ -6,15 +6,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.usecase.general.GetAboutUsUseCase
 import ir.vidzy.domain.usecase.general.GetPrivacyUseCase
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
-class VidzyInformationViewModel @Inject constructor(
+class VidzyInformationViewModel
+@Inject
+constructor(
     private val getAboutUsUseCase: GetAboutUsUseCase,
-    private val getPrivacyUseCase: GetPrivacyUseCase
+    private val getPrivacyUseCase: GetPrivacyUseCase,
 ) : BaseViewModel() {
-
 
     var aboutUsText: MutableLiveData<String> = MutableLiveData()
     var privacyText: MutableLiveData<String> = MutableLiveData()
@@ -22,9 +23,9 @@ class VidzyInformationViewModel @Inject constructor(
     val pageType: MutableLiveData<VidzyInformationPageType> = MutableLiveData()
 
     enum class VidzyInformationPageType {
-        ABOUT_US, PRIVACY
+        ABOUT_US,
+        PRIVACY,
     }
-
 
     fun changePageType(pageType: VidzyInformationPageType) {
         this.pageType.value = pageType
@@ -40,7 +41,7 @@ class VidzyInformationViewModel @Inject constructor(
             VidzyInformationPageType.ABOUT_US -> {
                 getAboutUsText()
             }
-            else->{}
+            else -> {}
         }
     }
 
@@ -48,7 +49,7 @@ class VidzyInformationViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = getAboutUsUseCase()) {
                 is Result.Success -> aboutUsText.value = result.data
-                else->{}
+                else -> {}
             }
         }
     }
@@ -59,9 +60,8 @@ class VidzyInformationViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = getPrivacyUseCase()) {
                 is Result.Success -> privacyText.value = result.data
-                else->{}
+                else -> {}
             }
         }
     }
-
 }

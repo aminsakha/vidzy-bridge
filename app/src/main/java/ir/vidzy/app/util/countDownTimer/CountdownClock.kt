@@ -1,7 +1,6 @@
 package ir.vidzy.app.util.countDownTimer
 
 import android.content.Context
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.CountDownTimer
 import android.util.AttributeSet
@@ -12,7 +11,6 @@ import android.widget.LinearLayout
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ViewSimpleClockBinding
 import java.util.concurrent.TimeUnit
-
 
 class CountDownClock : LinearLayout {
     private var countDownTimer: CountDownTimer? = null
@@ -27,14 +25,15 @@ class CountDownClock : LinearLayout {
         ViewSimpleClockBinding.inflate(LayoutInflater.from(context), this, true)
 
     constructor(context: Context?) : this(context, null)
-    constructor(context: Context?, attrs: AttributeSet?) : this(context, attrs, 0)
-    constructor(context: Context?, attrs: AttributeSet?, defStyleAttr: Int) : super(
-        context,
-        attrs,
-        defStyleAttr
-    ) {
-        inflate(context, R.layout.view_simple_clock, this)
 
+    constructor(context: Context?, attrs: AttributeSet?) : this(context, attrs, 0)
+
+    constructor(
+        context: Context?,
+        attrs: AttributeSet?,
+        defStyleAttr: Int,
+    ) : super(context, attrs, defStyleAttr) {
+        inflate(context, R.layout.view_simple_clock, this)
 
         attrs?.let {
             val typedArray =
@@ -56,7 +55,6 @@ class CountDownClock : LinearLayout {
             val digitSplitterColor =
                 typedArray?.getColor(R.styleable.CountDownClock_digitSplitterColor, 0)
 
-
             val digitTextColor = typedArray?.getColor(R.styleable.CountDownClock_digitTextColor, 0)
             setDigitTextColor(digitTextColor ?: 0)
 
@@ -77,10 +75,11 @@ class CountDownClock : LinearLayout {
                 typedArray?.getInt(R.styleable.CountDownClock_animationDuration, 0)
             setAnimationDuration(animationDuration ?: 600)
 
-            val almostFinishedCallbackTimeInSeconds = typedArray?.getInt(
-                R.styleable.CountDownClock_almostFinishedCallbackTimeInSeconds,
-                5
-            )
+            val almostFinishedCallbackTimeInSeconds =
+                typedArray?.getInt(
+                    R.styleable.CountDownClock_almostFinishedCallbackTimeInSeconds,
+                    5,
+                )
             setAlmostFinishedCallbackTimeInSeconds(almostFinishedCallbackTimeInSeconds ?: 5)
 
             val countdownTickInterval =
@@ -101,21 +100,25 @@ class CountDownClock : LinearLayout {
     fun startCountDown(timeToNextEvent: Long) {
         countDownTimer?.cancel()
         var hasCalledAlmostFinished = false
-        countDownTimer = object : CountDownTimer(timeToNextEvent, countdownTickInterval.toLong()) {
-            override fun onTick(millisUntilFinished: Long) {
-                milliLeft = millisUntilFinished
-                if (millisUntilFinished / 1000 <= almostFinishedCallbackTimeInSeconds && !hasCalledAlmostFinished) {
-                    hasCalledAlmostFinished = true
-                    countdownListener?.countdownAboutToFinish()
+        countDownTimer =
+            object : CountDownTimer(timeToNextEvent, countdownTickInterval.toLong()) {
+                override fun onTick(millisUntilFinished: Long) {
+                    milliLeft = millisUntilFinished
+                    if (
+                        millisUntilFinished / 1000 <= almostFinishedCallbackTimeInSeconds &&
+                        !hasCalledAlmostFinished
+                    ) {
+                        hasCalledAlmostFinished = true
+                        countdownListener?.countdownAboutToFinish()
+                    }
+                    setCountDownTime(millisUntilFinished)
                 }
-                setCountDownTime(millisUntilFinished)
-            }
 
-            override fun onFinish() {
-                hasCalledAlmostFinished = false
-                countdownListener?.countdownFinished()
+                override fun onFinish() {
+                    hasCalledAlmostFinished = false
+                    countdownListener?.countdownFinished()
+                }
             }
-        }
         countDownTimer?.start()
     }
 
@@ -139,23 +142,24 @@ class CountDownClock : LinearLayout {
 
         val days = TimeUnit.MILLISECONDS.toDays(timeToStart)
         val hours = TimeUnit.MILLISECONDS.toHours(timeToStart - TimeUnit.DAYS.toMillis(days))
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(
-            timeToStart - (TimeUnit.DAYS.toMillis(days) + TimeUnit.HOURS.toMillis(hours))
-        )
-        val seconds = TimeUnit.MILLISECONDS.toSeconds(
-            timeToStart - (TimeUnit.DAYS.toMillis(days) + TimeUnit.HOURS.toMillis(hours) + TimeUnit.MINUTES.toMillis(
-                minutes
-            ))
-        )
+        val minutes =
+            TimeUnit.MILLISECONDS.toMinutes(
+                timeToStart - (TimeUnit.DAYS.toMillis(days) + TimeUnit.HOURS.toMillis(hours))
+            )
+        val seconds =
+            TimeUnit.MILLISECONDS.toSeconds(
+                timeToStart -
+                        (TimeUnit.DAYS.toMillis(days) +
+                                TimeUnit.HOURS.toMillis(hours) +
+                                TimeUnit.MINUTES.toMillis(minutes))
+            )
 
         val daysString = days.toString()
         val hoursString = hours.toString()
         val minutesString = minutes.toString()
         val secondsString = seconds.toString()
 
-
         when {
-
             daysString.length == 3 -> {
                 binding.firstDigitDays.animateTextChange((daysString[0].toString()))
                 binding.secondDigitDays.animateTextChange((daysString[1].toString()))
@@ -173,7 +177,6 @@ class CountDownClock : LinearLayout {
                 binding.secondDigitDays.animateTextChange("0")
                 binding.thirdDigitDays.animateTextChange((daysString[0].toString()))
             }
-
         }
 
         when {
@@ -221,8 +224,12 @@ class CountDownClock : LinearLayout {
             }
 
             else -> {
-                binding.firstDigitSecond.animateTextChange((secondsString[secondsString.length - 2].toString()))
-                binding.secondDigitSecond.animateTextChange((secondsString[secondsString.length - 1].toString()))
+                binding.firstDigitSecond.animateTextChange(
+                    (secondsString[secondsString.length - 2].toString())
+                )
+                binding.secondDigitSecond.animateTextChange(
+                    (secondsString[secondsString.length - 1].toString())
+                )
             }
         }
     }
@@ -234,9 +241,7 @@ class CountDownClock : LinearLayout {
             } else {
                 this.resetSymbol = ""
             }
-        } ?: kotlin.run {
-            this.resetSymbol = ""
-        }
+        } ?: kotlin.run { this.resetSymbol = "" }
     }
 
     private fun setDigitTopDrawable(digitTopDrawable: Drawable?) {
@@ -347,7 +352,6 @@ class CountDownClock : LinearLayout {
         binding.secondDigitSecond.binding.frontUpperText.setTextColor(textColor)
         binding.secondDigitSecond.binding.backUpperText.setTextColor(textColor)
 
-
         binding.firstDigitDays.binding.frontLowerText.setTextColor(textColor)
         binding.firstDigitDays.binding.backLowerText.setTextColor(textColor)
 
@@ -376,147 +380,147 @@ class CountDownClock : LinearLayout {
 
         binding.firstDigitDays.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitDays.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitDays.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitDays.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.thirdDigitDays.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.thirdDigitDays.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitHours.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitHours.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitHours.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitHours.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitMinute.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitMinute.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitMinute.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitMinute.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitSecond.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitSecond.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitSecond.binding.frontUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitSecond.binding.backUpperText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitDays.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitDays.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitDays.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitDays.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.thirdDigitDays.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.thirdDigitDays.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitHours.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitHours.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitHours.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitHours.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitMinute.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitMinute.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitMinute.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitMinute.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitSecond.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.firstDigitSecond.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitSecond.binding.frontLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
         binding.secondDigitSecond.binding.backLowerText.setTextSize(
             TypedValue.COMPLEX_UNIT_PX,
-            digitsTextSize
+            digitsTextSize,
         )
     }
 
@@ -524,184 +528,184 @@ class CountDownClock : LinearLayout {
         setHeightAndWidthToView(
             binding.firstDigitDays.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitDays.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitDays.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitDays.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.thirdDigitDays.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.thirdDigitDays.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitHours.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitHours.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitHours.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitHours.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitMinute.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitMinute.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitMinute.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitMinute.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitSecond.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitSecond.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitSecond.binding.frontUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitSecond.binding.backUpper,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
 
         // Lower
         setHeightAndWidthToView(
             binding.firstDigitDays.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitDays.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitDays.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitDays.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.thirdDigitDays.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.thirdDigitDays.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitHours.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitHours.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitHours.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitHours.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitMinute.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitMinute.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitMinute.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitMinute.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitSecond.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.firstDigitSecond.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitSecond.binding.frontLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
         setHeightAndWidthToView(
             binding.secondDigitSecond.binding.backLower,
             halfDigitHeight,
-            digitWidth
+            digitWidth,
         )
 
         // Dividers
@@ -768,7 +772,7 @@ class CountDownClock : LinearLayout {
 
     interface CountdownCallBack {
         fun countdownAboutToFinish()
+
         fun countdownFinished()
     }
-
 }

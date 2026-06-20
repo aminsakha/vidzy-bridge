@@ -10,7 +10,6 @@ import ir.vidzy.app.R
 import ir.vidzy.app.databinding.DialogConfirmationBinding
 import ir.vidzy.app.util.extension.gone
 
-
 class InformationDialog : BaseDialog() {
 
     private var message: String? = null
@@ -38,7 +37,7 @@ class InformationDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogConfirmationBinding.inflate(inflater)
         return binding.root
@@ -50,31 +49,27 @@ class InformationDialog : BaseDialog() {
         initView()
     }
 
-    private fun initView() = with(binding) {
-        //set values
-        dialogDescription.text = message
+    private fun initView() =
+        with(binding) {
+            // set values
+            dialogDescription.text = message
 
-        baseDialog.btnNegative.gone()
-        positiveButtonTextRes?.let {
-            baseDialog.btnPositive.text = getString(it)
+            baseDialog.btnNegative.gone()
+            positiveButtonTextRes?.let { baseDialog.btnPositive.text = getString(it) }
+
+            showDialog(dialogParent)
+
+            // click listeners
+            baseDialog.btnPositive.setOnClickListener {
+                onPositive()
+                dismiss()
+            }
+
+            btnClose.setOnClickListener { dismiss() }
         }
-
-        showDialog(dialogParent)
-
-        //click listeners
-        baseDialog.btnPositive.setOnClickListener {
-            onPositive()
-            dismiss()
-        }
-
-        btnClose.setOnClickListener {
-            dismiss()
-        }
-    }
 
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         onDismiss?.invoke()
     }
-
 }

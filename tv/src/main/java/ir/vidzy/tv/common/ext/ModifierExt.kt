@@ -17,28 +17,34 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 
 fun Modifier.fadingEdge(brush: Brush) =
-  this.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
-    drawContent()
-    drawRect(brush = brush, blendMode = BlendMode.DstIn)
-  }
+    this
+        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            drawRect(brush = brush, blendMode = BlendMode.DstIn)
+        }
 
 fun Modifier.tvFocusableScale(focusedScale: Float = 1.1f): Modifier = composed {
-  var isFocused by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
 
-  val scale by
-    animateFloatAsState(targetValue = if (isFocused) focusedScale else 1f, label = "tv_focus_scale")
+    val scale by
+    animateFloatAsState(
+        targetValue = if (isFocused) focusedScale else 1f,
+        label = "tv_focus_scale",
+    )
 
-  this.onFocusChanged { isFocused = it.isFocused }
-    .graphicsLayer {
-      scaleX = scale
-      scaleY = scale
-    }
+    this
+        .onFocusChanged { isFocused = it.isFocused }
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
 }
 
 fun Modifier.noRippleClick(onClick: () -> Unit) = composed {
-  clickable(
-    interactionSource = remember { MutableInteractionSource() },
-    indication = null,
-    onClick = onClick,
-  )
+    clickable(
+        interactionSource = remember { MutableInteractionSource() },
+        indication = null,
+        onClick = onClick,
+    )
 }

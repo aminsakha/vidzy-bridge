@@ -15,5 +15,4 @@ interface ISerialRepository {
     suspend fun getSeasonsOfSerialWithEpisodes(serialId: Long): Result<List<Season>>
 
     suspend fun getEpisodesOfSeason(seasonId: Long): Result<List<Video>>
-
 }

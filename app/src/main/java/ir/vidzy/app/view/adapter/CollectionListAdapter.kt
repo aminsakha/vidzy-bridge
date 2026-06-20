@@ -10,15 +10,14 @@ import ir.vidzy.app.util.extension.GlideApp
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class CollectionListAdapter(
-    val itemWidth: Int, objects: MutableList<VideoUiModel>,
+    val itemWidth: Int,
+    objects: MutableList<VideoUiModel>,
     val onClick: (VideoUiModel) -> Unit,
-    val context: Context
-) :
-    BaseRecyclerAdapter<VideoUiModel, CollectionListAdapter.SearchVideoViewHolder>(objects) {
+    val context: Context,
+) : BaseRecyclerAdapter<VideoUiModel, CollectionListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
     lateinit var binding: RowCollectionVideoBinding
-
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchVideoViewHolder {
         if (!::inflater.isInitialized) {
@@ -36,10 +35,8 @@ class CollectionListAdapter(
 
     override fun onViewRecycled(holder: SearchVideoViewHolder) {
         super.onViewRecycled(holder)
-        if (::binding.isInitialized)
-            GlideApp.with(context).clear(binding.videoPicture)
+        if (::binding.isInitialized) GlideApp.with(context).clear(binding.videoPicture)
     }
-
 
     inner class SearchVideoViewHolder(private val binding: RowCollectionVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -53,5 +50,4 @@ class CollectionListAdapter(
             binding.root.setVidzyClickListener { onClick(serial) }
         }
     }
-
 }

@@ -28,35 +28,42 @@ import kotlinx.coroutines.delay
 @Composable
 fun SplashScreen() {
 
-  val navigation = LocalNavigation.current
-  val context = LocalContext.current
+    val navigation = LocalNavigation.current
+    val context = LocalContext.current
 
-  Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-    Image(
-      painter = painterResource(R.drawable.bg_background),
-      contentScale = ContentScale.FillBounds,
-      contentDescription = null,
-      modifier = Modifier.fillMaxSize(),
-    )
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Image(
+            painter = painterResource(R.drawable.bg_background),
+            contentScale = ContentScale.FillBounds,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+        )
 
-    LottieView(
-      animation = R.raw.splash_intro,
-      modifier = Modifier.width(3500.dp).height(1800.dp).align(Alignment.Center),
-      contentScale = ContentScale.FillWidth,
-    )
+        LottieView(
+            animation = R.raw.splash_intro,
+            modifier = Modifier
+                .width(3500.dp)
+                .height(1800.dp)
+                .align(Alignment.Center),
+            contentScale = ContentScale.FillWidth,
+        )
 
-    Text(
-      text = stringResource(R.string.splash_version, BuildConfig.VERSION_NAME),
-      modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
-      style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
+        Text(
+            text = stringResource(R.string.splash_version, BuildConfig.VERSION_NAME),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp),
+            style = VidzyTheme.typography.titleMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+        )
 
-    LaunchedEffect(Unit) {
-      MusicManager.getInstance().playSplashSound(context)
-      delay(5000)
-      MusicManager.getInstance().stopSplashSound()
-      navigation.navigate(Screen.Home.route) { popUpTo(Screen.Splash.route) { inclusive = true } }
+        LaunchedEffect(Unit) {
+            MusicManager.getInstance().playSplashSound(context)
+            delay(5000)
+            MusicManager.getInstance().stopSplashSound()
+            navigation.navigate(Screen.Home.route) {
+                popUpTo(Screen.Splash.route) { inclusive = true }
+            }
+        }
     }
-  }
 }

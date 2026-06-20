@@ -11,61 +11,67 @@ import ir.vidzy.downloader.getEntityId
 import ir.vidzy.tv.common.model.VideoModel
 
 data class VideoItemModel(
-  val videoId: Long,
-  val image: String?,
-  val title: String,
-  val type: ProductType?,
-  var videoHash: String?,
-  val bannerLink: String? = null,
+    val videoId: Long,
+    val image: String?,
+    val title: String,
+    val type: ProductType?,
+    var videoHash: String?,
+    val bannerLink: String? = null,
 )
 
 fun HomeProduct.toVideoItemModel(): VideoItemModel =
-  VideoItemModel(
-    videoId = entityId,
-    image = thumbnail,
-    title = name,
-    videoHash = videoHash,
-    type = type,
-    bannerLink = link,
-  )
+    VideoItemModel(
+        videoId = entityId,
+        image = thumbnail,
+        title = name,
+        videoHash = videoHash,
+        type = type,
+        bannerLink = link,
+    )
 
 fun VideoModel.toVideoItemModel(): VideoItemModel =
-  VideoItemModel(
-    videoId = entityId,
-    image = image,
-    title = title,
-    videoHash = videoHash,
-    type = type,
-  )
+    VideoItemModel(
+        videoId = entityId,
+        image = image,
+        title = title,
+        videoHash = videoHash,
+        type = type,
+    )
 
 fun Video.toVideoItemModel(): VideoItemModel =
-  VideoItemModel(
-    videoId = entityId,
-    image = thumbnail,
-    title = name,
-    videoHash = videoHash,
-    type = type,
-  )
+    VideoItemModel(
+        videoId = entityId,
+        image = thumbnail,
+        title = name,
+        videoHash = videoHash,
+        type = type,
+    )
 
 internal fun Character.toVideoItemModel(): VideoItemModel =
-  VideoItemModel(
-    videoId = 1,
-    image = image,
-    title = title,
-    videoHash = null,
-    type = ProductType.Character,
-  )
+    VideoItemModel(
+        videoId = 1,
+        image = image,
+        title = title,
+        videoHash = null,
+        type = ProductType.Character,
+    )
 
 internal fun Season.toVideoItemModel(): VideoItemModel =
-  VideoItemModel(videoId = entityId, image = thumbnail, title = name, videoHash = null, type = type)
+    VideoItemModel(
+        videoId = entityId,
+        image = thumbnail,
+        title = name,
+        videoHash = null,
+        type = type,
+    )
 
 internal fun Download.toVideoItemModel(): VideoItemModel {
-  val metadata = DownloadMetadata.fromRequestData(this.request.data)
-  return VideoItemModel(
-    videoId = metadata?.entityId ?: getEntityId(),
-    image = metadata?.thumbnail,
-    title = metadata?.title ?: "",
-    videoHash = metadata?.videoHash ?: "",
-    type = ProductType.Film,
-  )
+    val metadata = DownloadMetadata.fromRequestData(this.request.data)
+    return VideoItemModel(
+        videoId = metadata?.entityId ?: getEntityId(),
+        image = metadata?.thumbnail,
+        title = metadata?.title ?: "",
+        videoHash = metadata?.videoHash ?: "",
+        type = ProductType.Film,
+    )
 }

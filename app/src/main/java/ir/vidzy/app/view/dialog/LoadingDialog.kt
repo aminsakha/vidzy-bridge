@@ -13,7 +13,7 @@ class LoadingDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogLoadingBinding.inflate(inflater)
         return binding.root
@@ -24,5 +24,4 @@ class LoadingDialog : BaseDialog() {
 
         showDialog(binding.dialogParent)
     }
-
 }

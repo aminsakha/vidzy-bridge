@@ -13,9 +13,8 @@ class FilmsAdapter(
     val itemWidth: Int,
     objects: MutableList<VideoUiModel>,
     val onClick: (VideoUiModel) -> Unit,
-    val context: Context
-) :
-    BaseRecyclerAdapter<VideoUiModel, FilmsAdapter.FilmViewHolder>(objects) {
+    val context: Context,
+) : BaseRecyclerAdapter<VideoUiModel, FilmsAdapter.FilmViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -32,7 +31,6 @@ class FilmsAdapter(
     override fun onBindViewHolder(holder: FilmViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
-
 
     inner class FilmViewHolder(private val binding: RowFilmItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -52,9 +50,6 @@ class FilmsAdapter(
     override fun onViewRecycled(holder: FilmViewHolder) {
         super.onViewRecycled(holder)
 
-        if (::binding.isInitialized)
-            GlideApp.with(context).clear(binding.videoPicture)
-
+        if (::binding.isInitialized) GlideApp.with(context).clear(binding.videoPicture)
     }
-
 }

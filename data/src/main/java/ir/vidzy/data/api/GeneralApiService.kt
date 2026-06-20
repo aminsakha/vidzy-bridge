@@ -9,32 +9,26 @@ import retrofit2.http.*
 interface GeneralApiService {
 
     @GET("api/content/getAboutUs")
-    suspend fun getAboutUs() : GenericResponse<AboutUsDto>
+    suspend fun getAboutUs(): GenericResponse<AboutUsDto>
 
     @GET("api/content/getPrivacyPolicy")
-    suspend fun getPrivacyPolicy() : GenericResponse<PrivacyDto>
+    suspend fun getPrivacyPolicy(): GenericResponse<PrivacyDto>
 
     @GET("api/content/getBanners")
     suspend fun getBanners(): GenericResponse<BannerItemDto>
 
-    /**
-     * Send crash report data to the server
-     */
+    /** Send crash report data to the server */
     @NeedAuthentication
     @POST("api/content/crashReport/save/v3")
     suspend fun reportCrash(@Body crashReportBody: CrashReportBody): GenericResponse<Unit>
 
-    /**
-     * get user ip
-     */
+    /** get user ip */
     @GET("")
-    suspend fun getPublicIpAddress(
-        @Url baseUrl: String = "https://api.ipify.org/"
-    ): String
+    suspend fun getPublicIpAddress(@Url baseUrl: String = "https://api.ipify.org/"): String
 
     @GET("")
     suspend fun isUsingIranianIp(
-        @Url baseUrl: String = "https://api.ipbase.com/v1/json/",
+        @Url baseUrl: String = "https://api.ipbase.com/v1/json/"
     ): IpAddressDto
 
     /** rate */
@@ -43,5 +37,4 @@ interface GeneralApiService {
     suspend fun isUserAllowedToRate(
         @Query("marketType") marketType: String
     ): GenericResponse<Boolean>
-
 }

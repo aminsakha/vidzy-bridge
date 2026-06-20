@@ -48,135 +48,162 @@ import ir.vidzy.tv.profile.components.model.ProfileDetailModel
 
 @Composable
 fun ProfileDetail(
-  profileDetail: ProfileDetailModel,
-  userPhoneNumber: String,
-  children: List<ChildrenItemModel>,
-  onItemClick: (Long) -> Unit,
+    profileDetail: ProfileDetailModel,
+    userPhoneNumber: String,
+    children: List<ChildrenItemModel>,
+    onItemClick: (Long) -> Unit,
 ) {
-  var shouldShowChildrenList by remember { mutableStateOf(false) }
-  val rotation by
+    var shouldShowChildrenList by remember { mutableStateOf(false) }
+    val rotation by
     animateFloatAsState(
-      targetValue = if (shouldShowChildrenList) 180f else 0f,
-      animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
-      label = "rotation",
+        targetValue = if (shouldShowChildrenList) 180f else 0f,
+        animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        label = "rotation",
     )
 
-  Box(modifier = Modifier.padding(top = 18.dp).fillMaxWidth(0.5f)) {
-    VidzyDialog(
-      modifier = Modifier.align(Alignment.TopCenter).padding(top = 35.dp).fillMaxWidth(),
-      sizeMode = DialogSizeMode.WrapHeight,
-    ) {
-      Column(
-        Modifier.fillMaxSize().padding(horizontal = 10.dp).padding(top = 35.dp, bottom = 10.dp)
-      ) {
-        Row(
-          Modifier.align(Alignment.CenterHorizontally).fillMaxSize(),
-          horizontalArrangement = Arrangement.SpaceBetween,
+    Box(modifier = Modifier
+        .padding(top = 18.dp)
+        .fillMaxWidth(0.5f)) {
+        VidzyDialog(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 35.dp)
+                .fillMaxWidth(),
+            sizeMode = DialogSizeMode.WrapHeight,
         ) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Start,
-            modifier =
-              Modifier.align(Alignment.Bottom)
-                .fillMaxHeight()
-                .tvFocusableScale(1.05f)
-                .noRippleClick {},
-          ) {
-            Text(
-              text =
-                if (profileDetail.isParentLoggedIn()) stringResource(R.string.profile_phone_number)
-                else profileDetail.name ?: "",
-              style = VidzyTheme.typography.titleSmall,
-              color = VidzyTheme.colors.textBrand,
-              modifier = Modifier.align(Alignment.Bottom),
-            )
-
-            if (!profileDetail.isParentLoggedIn())
-              VerticalDivider(
-                thickness = 1.dp,
-                modifier =
-                  Modifier.padding(horizontal = 6.dp)
-                    .background(VidzyTheme.colors.borderDefault)
-                    .height(20.dp)
-                    .align(Alignment.Bottom),
-                color = VidzyTheme.colors.borderDefault,
-              )
-
-            Text(
-              text =
-                if (profileDetail.isParentLoggedIn()) userPhoneNumber
-                else stringResource(R.string.profile_age, profileDetail.age.toString()),
-              style = VidzyTheme.typography.titleSmall,
-              color = VidzyTheme.colors.textBrand,
-              modifier = Modifier.align(Alignment.Bottom),
-            )
-          }
-
-          if (!profileDetail.isParentLoggedIn() && children.isNotEmpty())
-            Row(
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.End,
-              modifier =
-                Modifier.align(Alignment.Bottom)
-                  .fillMaxHeight()
-                  .padding(end = 4.dp, bottom = 4.dp)
-                  .tvFocusableScale(1.05f)
-                  .noRippleClick { shouldShowChildrenList = !shouldShowChildrenList },
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp)
+                    .padding(top = 35.dp, bottom = 10.dp)
             ) {
-              Text(
-                text =
-                  if (profileDetail.isParentLoggedIn()) userPhoneNumber
-                  else stringResource(R.string.profile_children_login_text),
-                style = VidzyTheme.typography.titleSmall,
-                color = VidzyTheme.colors.textBrand,
-                modifier = Modifier.align(Alignment.Bottom),
-              )
+                Row(
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .fillMaxSize(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Start,
+                        modifier =
+                            Modifier
+                                .align(Alignment.Bottom)
+                                .fillMaxHeight()
+                                .tvFocusableScale(1.05f)
+                                .noRippleClick {},
+                    ) {
+                        Text(
+                            text =
+                                if (profileDetail.isParentLoggedIn())
+                                    stringResource(R.string.profile_phone_number)
+                                else profileDetail.name ?: "",
+                            style = VidzyTheme.typography.titleSmall,
+                            color = VidzyTheme.colors.textBrand,
+                            modifier = Modifier.align(Alignment.Bottom),
+                        )
 
-              Spacer(modifier = Modifier.width(6.dp))
+                        if (!profileDetail.isParentLoggedIn())
+                            VerticalDivider(
+                                thickness = 1.dp,
+                                modifier =
+                                    Modifier
+                                        .padding(horizontal = 6.dp)
+                                        .background(VidzyTheme.colors.borderDefault)
+                                        .height(20.dp)
+                                        .align(Alignment.Bottom),
+                                color = VidzyTheme.colors.borderDefault,
+                            )
 
-              Image(
-                painter = painterResource(R.drawable.ic_more_children),
-                contentDescription = null,
-                modifier = Modifier.align(Alignment.Bottom).graphicsLayer { rotationZ = rotation },
-              )
+                        Text(
+                            text =
+                                if (profileDetail.isParentLoggedIn()) userPhoneNumber
+                                else
+                                    stringResource(
+                                        R.string.profile_age,
+                                        profileDetail.age.toString(),
+                                    ),
+                            style = VidzyTheme.typography.titleSmall,
+                            color = VidzyTheme.colors.textBrand,
+                            modifier = Modifier.align(Alignment.Bottom),
+                        )
+                    }
+
+                    if (!profileDetail.isParentLoggedIn() && children.isNotEmpty())
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.End,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.Bottom)
+                                    .fillMaxHeight()
+                                    .padding(end = 4.dp, bottom = 4.dp)
+                                    .tvFocusableScale(1.05f)
+                                    .noRippleClick {
+                                        shouldShowChildrenList = !shouldShowChildrenList
+                                    },
+                        ) {
+                            Text(
+                                text =
+                                    if (profileDetail.isParentLoggedIn()) userPhoneNumber
+                                    else stringResource(R.string.profile_children_login_text),
+                                style = VidzyTheme.typography.titleSmall,
+                                color = VidzyTheme.colors.textBrand,
+                                modifier = Modifier.align(Alignment.Bottom),
+                            )
+
+                            Spacer(modifier = Modifier.width(6.dp))
+
+                            Image(
+                                painter = painterResource(R.drawable.ic_more_children),
+                                contentDescription = null,
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.Bottom)
+                                        .graphicsLayer {
+                                            rotationZ = rotation
+                                        },
+                            )
+                        }
+                }
+
+                if (shouldShowChildrenList && children.isNotEmpty()) {
+
+                    VerticalDivider(
+                        thickness = 1.dp,
+                        modifier =
+                            Modifier
+                                .padding(vertical = 8.dp)
+                                .background(VidzyTheme.colors.brandPrimary)
+                                .height(1.dp)
+                                .fillMaxWidth()
+                                .align(Alignment.CenterHorizontally),
+                        color = VidzyTheme.colors.brandPrimary,
+                    )
+
+                    ChildrenList(children = children, onItemClick = onItemClick)
+                }
             }
         }
 
-        if (shouldShowChildrenList && children.isNotEmpty()) {
-
-          VerticalDivider(
-            thickness = 1.dp,
-            modifier =
-              Modifier.padding(vertical = 8.dp)
-                .background(VidzyTheme.colors.brandPrimary)
-                .height(1.dp)
-                .fillMaxWidth()
-                .align(Alignment.CenterHorizontally),
-            color = VidzyTheme.colors.brandPrimary,
-          )
-
-          ChildrenList(children = children, onItemClick = onItemClick)
-        }
-      }
+        if (!profileDetail.isParentLoggedIn())
+            AsyncImage(
+                model = profileDetail.avatar.createImageUrl(),
+                contentDescription = null,
+                placeholder = painterResource(R.drawable.ic_user_profile_place_holder),
+                error = painterResource(R.drawable.ic_user_profile_place_holder),
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .align(AbsoluteAlignment.TopRight)
+                        .padding(start = 12.dp)
+                        .size(70.dp)
+                        .clip(RoundedCornerShape(100.dp))
+                        .border(
+                            width = 2.dp,
+                            color = VidzyTheme.colors.onPrimary,
+                            shape = RoundedCornerShape(100.dp),
+                        ),
+            )
     }
-
-    if (!profileDetail.isParentLoggedIn())
-      AsyncImage(
-        model = profileDetail.avatar.createImageUrl(),
-        contentDescription = null,
-        placeholder = painterResource(R.drawable.ic_user_profile_place_holder),
-        error = painterResource(R.drawable.ic_user_profile_place_holder),
-        contentScale = ContentScale.Crop,
-        modifier =
-          Modifier.align(AbsoluteAlignment.TopRight)
-            .padding(start = 12.dp)
-            .size(70.dp)
-            .clip(RoundedCornerShape(100.dp))
-            .border(
-              width = 2.dp,
-              color = VidzyTheme.colors.onPrimary,
-              shape = RoundedCornerShape(100.dp),
-            ),
-      )
-  }
 }
