@@ -14,15 +14,14 @@ import ir.kidzyland.story.view.activity.StoryDetailsActivity
 @OptIn(UnstableApi::class)
 @AndroidEntryPoint
 class StoryPlaybackService : MediaPlaybackService() {
-    private val immutableFlag =
-        PendingIntent.FLAG_IMMUTABLE
+    private val immutableFlag = PendingIntent.FLAG_IMMUTABLE
 
     override fun getSessionSingleTopActivity(): PendingIntent? {
         return getActivity(
             this,
             0,
             Intent(this, StoryPlaybackActivity::class.java),
-            immutableFlag or FLAG_UPDATE_CURRENT
+            immutableFlag or FLAG_UPDATE_CURRENT,
         )
     }
 

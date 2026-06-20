@@ -8,5 +8,5 @@ interface DownloadListener {
 
     fun onDownloadCompleted(story: Story)
 
-    fun onProgress(story: Story, downloadedPercent :Int)
+    fun onProgress(story: Story, downloadedPercent: Int)
 }

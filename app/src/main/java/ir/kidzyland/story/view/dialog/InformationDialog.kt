@@ -18,11 +18,9 @@ class InformationDialog : BaseDialog() {
     private lateinit var onPositive: () -> Unit
     private var onDismiss: (() -> Unit)? = null
 
-    @StringRes
-    private var positiveButtonTextRes: Int? = null
+    @StringRes private var positiveButtonTextRes: Int? = null
 
-    @StringRes
-    private var titleRes: Int? = null
+    @StringRes private var titleRes: Int? = null
 
     fun setValues(
         @StringRes titleRes: Int? = null,
@@ -42,7 +40,7 @@ class InformationDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogConfirmationNewDesignBinding.inflate(inflater, container, false)
         return binding.root
@@ -51,19 +49,15 @@ class InformationDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.dialogDescription.text = message
 
         binding.btnNegative.gone()
 
         binding.dialogParent.let {
-            it.postDelayed({
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(it)
-            }, 500)
+            it.postDelayed({ YoYo.with(Techniques.BounceInUp).duration(700).playOn(it) }, 500)
         }
-        positiveButtonTextRes?.let {
-            binding.btnPositiveText.text = getString(it)
-        }
+        positiveButtonTextRes?.let { binding.btnPositiveText.text = getString(it) }
 
         titleRes?.let {
             binding.dialogTitle.apply {
@@ -72,12 +66,11 @@ class InformationDialog : BaseDialog() {
             }
         }
 
-        //click listeners
+        // click listeners
         binding.btnPositive.setOnClickListener {
             onPositive()
             dismiss()
         }
-
     }
 
     override fun onDismiss(dialog: DialogInterface) {

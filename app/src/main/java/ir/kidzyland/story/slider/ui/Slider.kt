@@ -65,8 +65,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                         1 -> LayOutType.ROUND_CORNER
                         else -> LayOutType.SQUARE
                     }
-            } catch (e: Exception) {
-            } finally {
+            } catch (e: Exception) {} finally {
                 typedArray.recycle()
             }
         }
@@ -140,8 +139,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             if (mustLoopSlides) {
                 handler.postDelayed(this, slideShowInterval)
             }
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 
     override fun run() {

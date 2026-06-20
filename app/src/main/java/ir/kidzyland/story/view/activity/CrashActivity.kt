@@ -49,13 +49,10 @@ class CrashActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             context = this,
             message = getString(R.string.exception_catch_detail),
-            onPositive = {
-                this.resetApp()
-            }, onNegative = {
-                finish()
-            },
+            onPositive = { this.resetApp() },
+            onNegative = { finish() },
             closeDialogWhenClickOutside = true,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 }

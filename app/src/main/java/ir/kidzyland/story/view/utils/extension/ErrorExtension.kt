@@ -19,7 +19,6 @@ fun Error.toEvent(): ErrorEvent {
     }
 }
 
-
 fun Int.toErrorEvent(): ErrorEvent {
     return ErrorEvent(textRes = this)
 }

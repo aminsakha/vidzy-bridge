@@ -13,7 +13,7 @@
     <path
         android:pathData="M-1,-1h808v361h-808z">
       <aapt:attr name="android:fillColor">
-        <gradient 
+        <gradient
             android:startX="403"
             android:startY="-1"
             android:endX="403"

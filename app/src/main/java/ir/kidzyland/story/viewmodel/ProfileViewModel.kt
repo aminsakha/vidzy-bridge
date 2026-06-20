@@ -24,10 +24,10 @@ import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.MessageEvent
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @UnstableApi
 @HiltViewModel
@@ -44,7 +44,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val downloadController: DownloadController,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     private val TAG = "ProfileViewModel"
@@ -213,7 +213,7 @@ constructor(
                 is Result.Error -> {
                     sendSwitchProfileResultEvent(
                         isSuccess = false,
-                        errorMessage = result.error.message ?: ""
+                        errorMessage = result.error.message ?: "",
                     )
                     errorEvent.postValue(result.error.toEvent())
                 }
@@ -302,7 +302,7 @@ constructor(
     fun deleteDownloadedStory(story: StoryUiModel) {
         sendDownloadRemovedEvent(
             contentTitle = story.persianName ?: story.englishName ?: "",
-            categoryName = story.category ?: ""
+            categoryName = story.category ?: "",
         )
         downloadController.removeDownload(story.entityId)
     }
@@ -340,7 +340,7 @@ constructor(
             AppAnalyticsEvents.ProfileSwitch(
                 sourceScreen = AppAnalyticsEvents.SourceScreens.PROFILE,
                 isSuccess = isSuccess,
-                errorMessage = errorMessage
+                errorMessage = errorMessage,
             )
         )
     }
@@ -349,7 +349,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }

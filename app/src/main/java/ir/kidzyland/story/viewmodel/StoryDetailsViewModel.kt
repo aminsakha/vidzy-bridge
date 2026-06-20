@@ -22,8 +22,8 @@ import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.downloader.getEntityId
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class StoryDetailsViewModel
@@ -36,7 +36,7 @@ constructor(
     private val saveInFavoritesUseCase: SaveInFavoritesUseCase,
     private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
     private val downloadController: DownloadController,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     var submitted: Boolean = false
@@ -137,7 +137,7 @@ constructor(
                     deleteFavoriteUseCase(postId = story.id)
                     sendRemoveFavoriteEvent(
                         contentTitle = story.persianName ?: story.englishName ?: "",
-                        categoryName = story.category ?: ""
+                        categoryName = story.category ?: "",
                     )
                 }
 
@@ -166,7 +166,7 @@ constructor(
                     saveInFavoritesUseCase(postId = story.id)
                     sendFavoriteAddedEvent(
                         contentTitle = story.persianName ?: story.englishName ?: "",
-                        categoryName = story.category ?: ""
+                        categoryName = story.category ?: "",
                     )
                 }
 
@@ -310,10 +310,7 @@ constructor(
 
     private fun sendFavoriteAddedEvent(contentTitle: String, categoryName: String) {
         sendEventUseCase(
-            AppAnalyticsEvents.FavoriteAdd(
-                contentTitle = contentTitle,
-                categoryName = categoryName
-            )
+            AppAnalyticsEvents.FavoriteAdd(contentTitle = contentTitle, categoryName = categoryName)
         )
     }
 
@@ -321,7 +318,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }

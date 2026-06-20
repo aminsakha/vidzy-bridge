@@ -26,13 +26,12 @@ import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.ListenableFuture
 
-
 class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     MediaLibrarySession.Callback {
     override fun onGetLibraryRoot(
         session: MediaLibrarySession,
         browser: MediaSession.ControllerInfo,
-        params: LibraryParams?
+        params: LibraryParams?,
     ): ListenableFuture<LibraryResult<MediaItem>> {
         return super.onGetLibraryRoot(session, browser, params)
     }
@@ -40,7 +39,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     override fun onGetItem(
         session: MediaLibrarySession,
         browser: MediaSession.ControllerInfo,
-        mediaId: String
+        mediaId: String,
     ): ListenableFuture<LibraryResult<MediaItem>> {
         return super.onGetItem(session, browser, mediaId)
     }
@@ -51,7 +50,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         parentId: String,
         page: Int,
         pageSize: Int,
-        params: LibraryParams?
+        params: LibraryParams?,
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         return super.onGetChildren(session, browser, parentId, page, pageSize, params)
     }
@@ -60,7 +59,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         session: MediaLibrarySession,
         browser: MediaSession.ControllerInfo,
         parentId: String,
-        params: LibraryParams?
+        params: LibraryParams?,
     ): ListenableFuture<LibraryResult<Void>> {
         return super.onSubscribe(session, browser, parentId, params)
     }
@@ -68,7 +67,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     override fun onUnsubscribe(
         session: MediaLibrarySession,
         browser: MediaSession.ControllerInfo,
-        parentId: String
+        parentId: String,
     ): ListenableFuture<LibraryResult<Void>> {
         return super.onUnsubscribe(session, browser, parentId)
     }
@@ -77,7 +76,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         session: MediaLibrarySession,
         browser: MediaSession.ControllerInfo,
         query: String,
-        params: LibraryParams?
+        params: LibraryParams?,
     ): ListenableFuture<LibraryResult<Void>> {
         return super.onSearch(session, browser, query, params)
     }
@@ -88,38 +87,31 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         query: String,
         page: Int,
         pageSize: Int,
-        params: LibraryParams?
+        params: LibraryParams?,
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
         return super.onGetSearchResult(session, browser, query, page, pageSize, params)
     }
 
     override fun onConnect(
         session: MediaSession,
-        controller: MediaSession.ControllerInfo
+        controller: MediaSession.ControllerInfo,
     ): MediaSession.ConnectionResult {
         return super.onConnect(session, controller)
     }
 
-    override fun onPostConnect(
-        session: MediaSession,
-        controller: MediaSession.ControllerInfo
-    ) {
+    override fun onPostConnect(session: MediaSession, controller: MediaSession.ControllerInfo) {
         super.onPostConnect(session, controller)
     }
 
-    override fun onDisconnected(
-        session: MediaSession,
-        controller: MediaSession.ControllerInfo
-    ) {
+    override fun onDisconnected(session: MediaSession, controller: MediaSession.ControllerInfo) {
         super.onDisconnected(session, controller)
     }
-
 
     @Deprecated("Deprecated in Java")
     override fun onPlayerCommandRequest(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
-        playerCommand: Int
+        playerCommand: Int,
     ): Int {
         return super.onPlayerCommandRequest(session, controller, playerCommand)
     }
@@ -128,7 +120,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
         mediaId: String,
-        rating: Rating
+        rating: Rating,
     ): ListenableFuture<SessionResult> {
         return super.onSetRating(session, controller, mediaId, rating)
     }
@@ -136,7 +128,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     override fun onSetRating(
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
-        rating: Rating
+        rating: Rating,
     ): ListenableFuture<SessionResult> {
         return super.onSetRating(session, controller, rating)
     }
@@ -145,7 +137,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         session: MediaSession,
         controller: MediaSession.ControllerInfo,
         customCommand: SessionCommand,
-        args: Bundle
+        args: Bundle,
     ): ListenableFuture<SessionResult> {
         return super.onCustomCommand(session, controller, customCommand, args)
     }
@@ -153,7 +145,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     override fun onAddMediaItems(
         mediaSession: MediaSession,
         controller: MediaSession.ControllerInfo,
-        mediaItems: List<MediaItem>
+        mediaItems: List<MediaItem>,
     ): ListenableFuture<List<MediaItem>> {
         return super.onAddMediaItems(mediaSession, controller, mediaItems)
     }
@@ -164,14 +156,14 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
         controller: MediaSession.ControllerInfo,
         mediaItems: List<MediaItem>,
         startIndex: Int,
-        startPositionMs: Long
+        startPositionMs: Long,
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         return super.onSetMediaItems(
             mediaSession,
             controller,
             mediaItems,
             startIndex,
-            startPositionMs
+            startPositionMs,
         )
     }
 
@@ -179,7 +171,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     @OptIn(UnstableApi::class)
     override fun onPlaybackResumption(
         mediaSession: MediaSession,
-        controller: MediaSession.ControllerInfo
+        controller: MediaSession.ControllerInfo,
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
         return super.onPlaybackResumption(mediaSession, controller)
     }
@@ -188,7 +180,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     override fun onMediaButtonEvent(
         session: MediaSession,
         controllerInfo: MediaSession.ControllerInfo,
-        intent: Intent
+        intent: Intent,
     ): Boolean {
         return super.onMediaButtonEvent(session, controllerInfo, intent)
     }
@@ -197,7 +189,7 @@ class MediaLibrarySessionCallback(val service: MediaPlaybackService) :
     override fun onPlayerInteractionFinished(
         session: MediaSession,
         controllerInfo: MediaSession.ControllerInfo,
-        playerCommands: Player.Commands
+        playerCommands: Player.Commands,
     ) {
         super.onPlayerInteractionFinished(session, controllerInfo, playerCommands)
     }

@@ -14,5 +14,4 @@ interface IEnvironmentRepository {
     fun isProductionEnvironment(): Boolean
 
     fun getApiBaseUrl(): String
-
 }

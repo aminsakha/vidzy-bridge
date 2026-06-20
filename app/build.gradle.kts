@@ -159,9 +159,6 @@ dependencies {
     // data
     implementation(libs.persian.date)
 
-    // audio waveform
-    //    implementation(libs.audio.waveform)
-
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

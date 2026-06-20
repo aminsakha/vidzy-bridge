@@ -11,23 +11,22 @@ import ir.kidzyland.story.model.CategoryUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.MusicManager
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class StoryListViewModel @Inject constructor(
-    private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase
-) : BaseViewModel() {
+class StoryListViewModel
+@Inject
+constructor(private val getAllProductsOfCategoryUseCase: GetAllProductsOfCategoryUseCase) :
+    BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
     val categoryUiModel: MutableLiveData<CategoryUiModel> = MutableLiveData()
 
-
     var selectedTagTreeCode: Long = 0
     val isMute: MutableLiveData<Boolean> = MutableLiveData()
-
 
     init {
         isMute.value = MusicManager.getInstance().isMute
@@ -37,9 +36,7 @@ class StoryListViewModel @Inject constructor(
         this.categoryUiModel.value = category
     }
 
-    fun getStories(
-        categoryCode: Long,
-    ) {
+    fun getStories(categoryCode: Long) {
         selectedTagTreeCode = categoryCode
         loadStories()
     }

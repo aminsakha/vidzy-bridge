@@ -61,10 +61,7 @@ fun UserBadge(
 @Composable
 private fun UserBadgeLightPreview() {
     ProvideParandeTheme(darkTheme = false) {
-        UserBadge(
-            name = "مازیار فراهانی",
-            imageRes = R.drawable.ic_placeholder_avatar_core_version,
-        )
+        UserBadge(name = "مازیار فراهانی", imageRes = R.drawable.ic_placeholder_avatar_core_version)
     }
 }
 
@@ -72,10 +69,7 @@ private fun UserBadgeLightPreview() {
 @Composable
 private fun UserBadgeDarkPreview() {
     ProvideParandeTheme(darkTheme = true) {
-        UserBadge(
-            name = "مازیار فراهانی",
-            imageRes = R.drawable.ic_placeholder_avatar_core_version,
-        )
+        UserBadge(name = "مازیار فراهانی", imageRes = R.drawable.ic_placeholder_avatar_core_version)
     }
 }
 

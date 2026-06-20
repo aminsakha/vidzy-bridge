@@ -7,7 +7,7 @@
   <path
       android:pathData="M199.73,127.22a72.51,72.51 0,1 1,-72.51 -72.52A72.51,72.51 0,0 1,199.73 127.22Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="54.71"
           android:startY="127.22"
           android:endX="199.73"
@@ -21,7 +21,7 @@
   <path
       android:pathData="M137.94,10.76c0,5.92 -4.8,28.34 -10.72,28.34S116.53,16.64 116.53,10.76a10.72,10.72 0,1 1,21.44 0Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="116.5"
           android:startY="19.53"
           android:endX="137.94"
@@ -35,7 +35,7 @@
   <path
       android:pathData="M78.25,20.97c3,5.13 10,26.94 4.89,29.9s-20.5,-14.06 -23.46,-19.18a10.72,10.72 0,1 1,18.57 -10.72Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="58.25"
           android:startY="33.41"
           android:endX="84.95"
@@ -49,7 +49,7 @@
   <path
       android:pathData="M31.68,59.69c5.13,3 22.15,18.32 19.19,23.45s-24.77,-1.93 -29.9,-4.89a10.71,10.71 0,1 1,10.71 -18.56Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="15.61"
           android:startY="71.6"
           android:endX="51.21"
@@ -63,7 +63,7 @@
   <path
       android:pathData="M10.71,116.5c5.93,0 28.35,4.8 28.35,10.72s-22.42,10.72 -28.34,10.72a10.72,10.72 0,0 1,0 -21.44Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="0"
           android:startY="127.22"
           android:endX="39.06"
@@ -77,7 +77,7 @@
   <path
       android:pathData="M20.96,176.19c5.13,-3 27,-10 29.91,-4.89S36.81,191.76 31.68,194.76a10.72,10.72 0,0 1,-10.72 -18.56Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="15.6"
           android:startY="182.84"
           android:endX="51.21"
@@ -91,7 +91,7 @@
   <path
       android:pathData="M59.68,222.76c3,-5.13 18.33,-22.15 23.46,-19.19s-1.94,24.78 -4.89,29.9A10.72,10.72 0,1 1,59.68 222.76Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="58.25"
           android:startY="221.03"
           android:endX="84.95"
@@ -105,7 +105,7 @@
   <path
       android:pathData="M116.53,243.76c0,-5.92 4.8,-28.34 10.72,-28.34s10.72,22.43 10.72,28.34A10.72,10.72 0,1 1,116.53 243.76Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="116.5"
           android:startY="234.91"
           android:endX="137.94"
@@ -119,7 +119,7 @@
   <path
       android:pathData="M176.19,233.48c-3,-5.13 -10,-27 -4.89,-29.91s20.49,14.06 23.45,19.18a10.72,10.72 0,0 1,-18.56 10.73Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="169.48"
           android:startY="221.03"
           android:endX="196.19"
@@ -133,7 +133,7 @@
   <path
       android:pathData="M222.75,194.76c-5.13,-3 -22.14,-18.33 -19.18,-23.46s24.78,1.93 29.89,4.89A10.72,10.72 0,1 1,222.75 194.76Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="203.23"
           android:startY="182.84"
           android:endX="238.83"
@@ -147,7 +147,7 @@
   <path
       android:pathData="M243.72,137.94c-5.92,0 -28.34,-4.8 -28.34,-10.72s22.42,-10.72 28.34,-10.72a10.72,10.72 0,1 1,0 21.44Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="215.38"
           android:startY="127.22"
           android:endX="254.44"
@@ -161,7 +161,7 @@
   <path
       android:pathData="M233.47,78.25c-5.12,3 -26.94,10 -29.9,4.89s14.06,-20.49 19.18,-23.45a10.72,10.72 0,1 1,10.72 18.56Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="203.23"
           android:startY="71.6"
           android:endX="238.84"
@@ -175,7 +175,7 @@
   <path
       android:pathData="M194.75,31.69c-3,5.12 -18.33,22.14 -23.45,19.18s1.93,-24.78 4.89,-29.9a10.72,10.72 0,1 1,18.56 10.72Z">
     <aapt:attr name="android:fillColor">
-      <gradient 
+      <gradient
           android:startX="169.49"
           android:startY="33.41"
           android:endX="196.19"

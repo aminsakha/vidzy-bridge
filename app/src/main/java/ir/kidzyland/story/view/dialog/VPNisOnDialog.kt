@@ -23,14 +23,13 @@ class VPNisOnDialog : BaseDialog() {
     private var nightMode: Boolean = false
     private lateinit var binding: DialogVpnIsOnBinding
 
-
     fun setValues(
         title: String?,
         description: String?,
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean = false
+        nightMode: Boolean = false,
     ): VPNisOnDialog {
 
         this.title = title
@@ -45,8 +44,7 @@ class VPNisOnDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
-
+        savedInstanceState: Bundle?,
     ): View {
         binding = DialogVpnIsOnBinding.inflate(inflater, container, false)
         return binding.root
@@ -55,52 +53,39 @@ class VPNisOnDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (!TextUtils.isEmpty(title))
-            binding.updateTitle.text = title
+        if (!TextUtils.isEmpty(title)) binding.updateTitle.text = title
 
-        if (!TextUtils.isEmpty(description))
-            binding.updateDescription.text = description
+        if (!TextUtils.isEmpty(description)) binding.updateDescription.text = description
 
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-            }
-        }, 500)
+        binding.dialogParent.postDelayed(
+            {
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
+                } catch (e: Exception) {}
+            },
+            500,
+        )
 
-        //click listeners
+        // click listeners
         binding.btnPositive.setStoryClickListener {
             onPositive()
             dismiss()
         }
 
-        binding.btnNegative.setStoryClickListener {
-            dismiss()
-        }
+        binding.btnNegative.setStoryClickListener { dismiss() }
 
-        binding.dialogParent.setOnClickListener {
-            if (closeDialogWhenClickOutside)
-                dismiss()
-        }
+        binding.dialogParent.setOnClickListener { if (closeDialogWhenClickOutside) dismiss() }
 
-        binding.bgDialogUpdate.setOnClickListener { }
+        binding.bgDialogUpdate.setOnClickListener {}
 
         binding.bgDialogUpdate.setImageResource(
-            if (nightMode)
-                R.drawable.bg_dialog_night
-            else
-                R.drawable.bg_dialog_day
-
+            if (nightMode) R.drawable.bg_dialog_night else R.drawable.bg_dialog_day
         )
 
         binding.updateTitle.setTextColor(
             ContextCompat.getColor(
                 binding.updateTitle.context,
-
-                if (nightMode)
-                    R.color.white
-                else
-                    R.color.primaryText
+                if (nightMode) R.color.white else R.color.primaryText,
             )
         )
     }

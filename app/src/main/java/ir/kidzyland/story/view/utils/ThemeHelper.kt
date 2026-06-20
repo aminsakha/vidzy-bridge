@@ -10,14 +10,15 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ThemeHelper @Inject constructor(
+class ThemeHelper
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
     private val getNightModeUseCase: GetNightModeUseCase,
     private val setNightModeUseCase: SetNightModeUseCase,
 ) {
 
     var isNightMode: Boolean = isDarkMode()
-
 
     private fun isDarkMode(): Boolean {
         val nightModeFlags =
@@ -29,11 +30,12 @@ class ThemeHelper @Inject constructor(
 
     fun updateNightMode() {
         val selectedNightMode = getNightModeUseCase()
-        isNightMode = when (selectedNightMode) {
-            NightModeUiModel.AUTO.name -> isDarkMode()
-            NightModeUiModel.NIGHT.name -> true
-            else -> false
-        }
+        isNightMode =
+            when (selectedNightMode) {
+                NightModeUiModel.AUTO.name -> isDarkMode()
+                NightModeUiModel.NIGHT.name -> true
+                else -> false
+            }
     }
 
     fun changeNightMode(nightMode: NightModeUiModel) {
@@ -41,4 +43,3 @@ class ThemeHelper @Inject constructor(
         updateNightMode()
     }
 }
-

@@ -10,7 +10,7 @@ data class ChildLogin(
     val name: String,
     val ssoId: String,
     val userId: String,
-    val username: String
+    val username: String,
 )
 
 fun ChildLogin.toUser(isAuthorized: Boolean, phoneNumber: String): User {
@@ -24,6 +24,6 @@ fun ChildLogin.toUser(isAuthorized: Boolean, phoneNumber: String): User {
         isAuthorized = isAuthorized,
         userType = UserType.CHILD,
         phoneNumber = phoneNumber,
-        isCached = false
+        isCached = false,
     )
 }

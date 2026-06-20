@@ -4,9 +4,9 @@ import ir.kidzyland.core.ui.BuildConfig
 import ir.kidzyland.core.ui.events.AnalyticsEventModel
 import ir.kidzyland.core.ui.events.analytics.AdTraceLogger
 import ir.kidzyland.core.ui.events.analytics.FirebaseLogger
+import javax.inject.Inject
 import saman.zamani.persiandate.PersianDate
 import saman.zamani.persiandate.PersianDateFormat
-import javax.inject.Inject
 
 class SendEventUseCase
 @Inject

@@ -14,25 +14,24 @@ data class ChildLoginDTO(
     val name: String?,
     val ssoId: String?,
     val userId: String?,
-    val username: String?
+    val username: String?,
 )
 
-fun ChildLoginDTO.toDomain() = ChildLogin(
-    accessToken = accessToken ?: "",
-    refreshToken = refreshToken ?: "",
-    expiresIn = expiresIn ?: 0,
-    age = age ?: 0,
-    gender = gender ?: 0,
-    image = image ?: "",
-    name = name ?: "",
-    ssoId = ssoId ?: "",
-    userId = userId ?: "",
-    username = username ?: "",
-)
+fun ChildLoginDTO.toDomain() =
+    ChildLogin(
+        accessToken = accessToken ?: "",
+        refreshToken = refreshToken ?: "",
+        expiresIn = expiresIn ?: 0,
+        age = age ?: 0,
+        gender = gender ?: 0,
+        image = image ?: "",
+        name = name ?: "",
+        ssoId = ssoId ?: "",
+        userId = userId ?: "",
+        username = username ?: "",
+    )
 
-/**
- *  DependentUser
- */
+/** DependentUser */
 internal fun ChildLoginDTO.toDomain(isAuthorized: Boolean, phoneNumber: String): User {
     return User(
         ssoId = ssoId?.toLong() ?: 0,
@@ -44,6 +43,6 @@ internal fun ChildLoginDTO.toDomain(isAuthorized: Boolean, phoneNumber: String):
         isAuthorized = isAuthorized,
         userType = UserType.CHILD,
         phoneNumber = phoneNumber,
-        isCached = false
+        isCached = false,
     )
 }

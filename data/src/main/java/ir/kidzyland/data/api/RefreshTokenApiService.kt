@@ -9,10 +9,10 @@ interface RefreshTokenApiService {
 
     /**
      * Send refreshToken to server and get a new accessToken
+     *
      * @param
      * @return Access token
      */
     @POST("api/account/refresh-token")
     fun refreshToken(@Header("refreshToken") refreshToken: String): Call<RefreshTokenItemDTO>
-
 }

@@ -15,26 +15,26 @@ import kotlinx.coroutines.launch
 class SplashViewModel
 @Inject
 constructor(
-  private val isMusicMuteUseCase: IsMusicMuteUseCase,
-  private val getEnvironmentTypeUseCase: GetEnvironmentTypeUseCase,
-  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val isMusicMuteUseCase: IsMusicMuteUseCase,
+    private val getEnvironmentTypeUseCase: GetEnvironmentTypeUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel() {
 
-  val appEntryAllowed: MutableLiveData<Boolean> = MutableLiveData()
+    val appEntryAllowed: MutableLiveData<Boolean> = MutableLiveData()
 
-  fun isBackgroundMusicMuted(): Boolean {
-    return isMusicMuteUseCase()
-  }
+    fun isBackgroundMusicMuted(): Boolean {
+        return isMusicMuteUseCase()
+    }
 
-  fun getEnvironmentType() = getEnvironmentTypeUseCase()
+    fun getEnvironmentType() = getEnvironmentTypeUseCase()
 
-  fun checkAppAccess() {
-    viewModelScope.launch {
-      appEntryAllowed.value =
-        when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
-          is Result.Success -> result.data.appAccessEnable
-          is Result.Error -> true
+    fun checkAppAccess() {
+        viewModelScope.launch {
+            appEntryAllowed.value =
+                when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
+                    is Result.Success -> result.data.appAccessEnable
+                    is Result.Error -> true
+                }
         }
     }
-  }
 }

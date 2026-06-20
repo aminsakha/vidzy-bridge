@@ -59,10 +59,7 @@ fun ParandeFileCard(
             onDeleteClick = onDeleteClick,
         )
 
-        StatusRow(
-            state = state,
-            showFileIcon = showFileIcon,
-        )
+        StatusRow(state = state, showFileIcon = showFileIcon)
 
         BottomRow(
             state = state,
@@ -74,11 +71,7 @@ fun ParandeFileCard(
 }
 
 @Composable
-private fun HeaderRow(
-    fileName: String,
-    showDeleteIcon: Boolean,
-    onDeleteClick: (() -> Unit)?,
-) {
+private fun HeaderRow(fileName: String, showDeleteIcon: Boolean, onDeleteClick: (() -> Unit)?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -98,8 +91,7 @@ private fun HeaderRow(
         if (showDeleteIcon) {
             Icon(
                 modifier =
-                    Modifier
-                        .size(32.dp)
+                    Modifier.size(32.dp)
                         .clickable(enabled = onDeleteClick != null) { onDeleteClick?.invoke() }
                         .padding(4.dp),
                 painter = painterResource(R.drawable.ic_parande_delete),
@@ -113,10 +105,7 @@ private fun HeaderRow(
 }
 
 @Composable
-private fun StatusRow(
-    state: ParandeFileCardState,
-    showFileIcon: Boolean,
-) {
+private fun StatusRow(state: ParandeFileCardState, showFileIcon: Boolean) {
     val statusColor = state.statusColor()
 
     Row(
@@ -139,7 +128,7 @@ private fun StatusRow(
                     color = statusColor,
                     lineHeight = 14.sp,
                     textAlign = TextAlign.Right,
-            ),
+                ),
             maxLines = 1,
         )
     }
@@ -153,10 +142,7 @@ private fun BottomRow(
     onActionClick: (() -> Unit)?,
 ) {
     Box(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .wrapContentHeight(unbounded = true),
+        modifier = modifier.fillMaxWidth().wrapContentHeight(unbounded = true),
         contentAlignment = Alignment.Center,
     ) {
         when (state) {
@@ -173,7 +159,7 @@ private fun BottomRow(
                                 color = ParandeTheme.colors.error,
                                 lineHeight = 14.sp,
                                 textAlign = TextAlign.Center,
-                        ),
+                            ),
                         maxLines = 1,
                     )
 
@@ -186,10 +172,7 @@ private fun BottomRow(
                 }
 
             ParandeFileCardState.Success ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     CardActionButton(
                         modifier = Modifier.padding(bottom = 16.dp),
                         text = "ارسال صدا",
@@ -199,10 +182,7 @@ private fun BottomRow(
                 }
 
             ParandeFileCardState.Linear ->
-                ParandeLinearProgress(
-                    progress = progress,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                ParandeLinearProgress(progress = progress, modifier = Modifier.fillMaxWidth())
         }
     }
 }

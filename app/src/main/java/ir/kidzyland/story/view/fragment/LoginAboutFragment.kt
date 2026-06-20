@@ -22,7 +22,7 @@ class LoginAboutFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         binding = FragmentLoginAboutBinding.inflate(layoutInflater)
@@ -45,7 +45,6 @@ class LoginAboutFragment : BaseFragment() {
         } else {
             binding.textLoading.start()
         }
-
     }
 
     private fun initObserver() {
@@ -54,6 +53,4 @@ class LoginAboutFragment : BaseFragment() {
             binding.description.text = text.htmlToString()
         }
     }
-
-
 }

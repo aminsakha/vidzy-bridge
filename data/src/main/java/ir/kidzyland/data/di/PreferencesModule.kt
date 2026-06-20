@@ -11,7 +11,6 @@ import ir.kidzyland.data.preferences.StoryPreferences
 import ir.kidzyland.data.preferences.TusPreferences
 import javax.inject.Singleton
 
-
 @Module
 @InstallIn(SingletonComponent::class)
 object PreferencesModule {
@@ -30,7 +29,9 @@ object PreferencesModule {
 
     @Singleton
     @Provides
-    fun provideEnvironmentSharedPreferences(@ApplicationContext appContext: Context): EnvironmentPreferences {
+    fun provideEnvironmentSharedPreferences(
+        @ApplicationContext appContext: Context
+    ): EnvironmentPreferences {
         val sharedPreferences =
             appContext.getSharedPreferences(ENVIRONMENT_PREFERENCES_NAME, Context.MODE_PRIVATE)
         return EnvironmentPreferences(sharedPreferences)
@@ -43,6 +44,4 @@ object PreferencesModule {
             appContext.getSharedPreferences(TUS_PREFERENCES_NAME, Context.MODE_PRIVATE)
         return TusPreferences(sharedPreferences)
     }
-
-
 }

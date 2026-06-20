@@ -9,11 +9,10 @@ interface BaseRepository {
     val storyPreferences: StoryPreferences
 
     fun userNotLoggedIn() = storyPreferences.isUserLoggedIn().not()
-
 }
 
 suspend inline fun <T : Any> BaseRepository.requireLogin(
-    crossinline block: suspend () -> Result<T>,
+    crossinline block: suspend () -> Result<T>
 ): Result<T> {
     return if (userNotLoggedIn()) {
         Result.Error(Error.NotLoggedIn)

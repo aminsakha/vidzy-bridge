@@ -7,5 +7,5 @@ data class ProfileMetaDataDTO(
     val gender: Int?,
     val ssoId: String,
     val authorized: Boolean,
-    val isChild: Boolean
+    val isChild: Boolean,
 )

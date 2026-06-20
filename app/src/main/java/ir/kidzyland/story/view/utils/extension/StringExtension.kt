@@ -10,22 +10,23 @@ fun String.onlyContainNumber(): Boolean {
 }
 
 fun String.containPhoneNumber(): Boolean {
-    return contains(Regex("[\\u06F0-\\u06F90-9]{11}")) || contains(Regex("[\\u06F0-\\u06F90-9]{10}"))
+    return contains(Regex("[\\u06F0-\\u06F90-9]{11}")) ||
+        contains(Regex("[\\u06F0-\\u06F90-9]{10}"))
 }
 
 fun String.containForbiddenNames(): Boolean {
-    return equals("ادمین")
-            || contains("ادمین ")
-            || contains(" ادمین")
-            || equals("مدیر")
-            || contains("مدیر ")
-            || contains(" مدیر")
-            || equals("مدیریت")
-            || contains(" مدیریت")
-            || contains("مدیریت ")
-            || equals("admin", ignoreCase = true)
-            || contains(" admin", ignoreCase = true)
-            || contains("admin ", ignoreCase = true)
+    return equals("ادمین") ||
+        contains("ادمین ") ||
+        contains(" ادمین") ||
+        equals("مدیر") ||
+        contains("مدیر ") ||
+        contains(" مدیر") ||
+        equals("مدیریت") ||
+        contains(" مدیریت") ||
+        contains("مدیریت ") ||
+        equals("admin", ignoreCase = true) ||
+        contains(" admin", ignoreCase = true) ||
+        contains("admin ", ignoreCase = true)
 }
 
 fun String.htmlToString(): Spanned {
@@ -36,12 +37,13 @@ fun String.htmlToString(): Spanned {
     }
 }
 
-fun String.toSeconds() : Long {
+fun String.toSeconds(): Long {
     val h1 = split(":").toTypedArray()
     val minute = h1[0].toInt()
     val second = h1[1].toInt()
     return (second + 60 * minute).toLong()
 }
+
 fun Long.millisToTimeString(): String {
     val totalSeconds = this / 1000
     val minutes = totalSeconds / 60
@@ -49,4 +51,4 @@ fun Long.millisToTimeString(): String {
     return String.format("%02d:%02d", minutes, seconds)
 }
 
-fun String.toEditable(): Editable =  Editable.Factory.getInstance().newEditable(this)
+fun String.toEditable(): Editable = Editable.Factory.getInstance().newEditable(this)

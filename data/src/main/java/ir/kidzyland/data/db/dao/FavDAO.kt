@@ -6,20 +6,14 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import ir.kidzyland.data.models.entity.FavEntity
 
-
 @Dao
 interface FavDAO {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(fav: FavEntity)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(fav: FavEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(favList: List<FavEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(favList: List<FavEntity>)
 
-    @Query("DELETE FROM FavEntity WHERE postId = :postId")
-    suspend fun remove(postId: Long)
+    @Query("DELETE FROM FavEntity WHERE postId = :postId") suspend fun remove(postId: Long)
 
-    @Query("DELETE FROM FavEntity")
-    suspend fun removeAll()
-
+    @Query("DELETE FROM FavEntity") suspend fun removeAll()
 }

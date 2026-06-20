@@ -20,9 +20,10 @@ object DeepLinkParser {
 
         val routeUri = redirectUrl?.toUri() ?: dataUri
 
-        val routeToken = routeUri.pathSegments.firstOrNull()
-            ?: dataUri.toString().routeTokenFromHost()
-            ?: return DeepLinkDestination.OpenBrowser(link)
+        val routeToken =
+            routeUri.pathSegments.firstOrNull()
+                ?: dataUri.toString().routeTokenFromHost()
+                ?: return DeepLinkDestination.OpenBrowser(link)
 
         return when (routeToken.lowercase()) {
             ROUTE_STORIES -> parseStory(link, routeUri)
@@ -36,42 +37,43 @@ object DeepLinkParser {
     }
 
     private fun parseStory(link: String, routeUri: Uri): DeepLinkDestination =
-        routeUri.getQueryParameter(PRODUCT_ID)
-            ?.toLongOrNull()
-            ?.let(DeepLinkDestination::PlayStory)
+        routeUri.getQueryParameter(PRODUCT_ID)?.toLongOrNull()?.let(DeepLinkDestination::PlayStory)
             ?: DeepLinkDestination.MalformedInternalLink(link)
 
     private fun parseStoryDetails(link: String, routeUri: Uri): DeepLinkDestination {
-        val productId = routeUri.getQueryParameter(PRODUCT_ID)?.toLongOrNull()
-            ?: routeUri.pathSegments.getOrNull(1)?.toLongOrNull()
+        val productId =
+            routeUri.getQueryParameter(PRODUCT_ID)?.toLongOrNull()
+                ?: routeUri.pathSegments.getOrNull(1)?.toLongOrNull()
 
-        return productId
-            ?.let(DeepLinkDestination::StoryDetails)
+        return productId?.let(DeepLinkDestination::StoryDetails)
             ?: DeepLinkDestination.MalformedInternalLink(link)
     }
 
     private fun parseCategory(link: String, routeUri: Uri): DeepLinkDestination {
-        val categoryId = routeUri.pathSegments.getOrNull(1)?.toLongOrNull()
-            ?: return DeepLinkDestination.MalformedInternalLink(link)
+        val categoryId =
+            routeUri.pathSegments.getOrNull(1)?.toLongOrNull()
+                ?: return DeepLinkDestination.MalformedInternalLink(link)
 
         return DeepLinkDestination.OpenCategory(
             categoryId = categoryId,
-            title = routeUri.getQueryParameter("title")
-                ?: routeUri.orderedQueryValues().getOrNull(0),
-            imageHash = routeUri.getQueryParameter("imageHash")
-                ?: routeUri.orderedQueryValues().getOrNull(1),
+            title =
+                routeUri.getQueryParameter("title") ?: routeUri.orderedQueryValues().getOrNull(0),
+            imageHash =
+                routeUri.getQueryParameter("imageHash")
+                    ?: routeUri.orderedQueryValues().getOrNull(1),
         )
     }
 
     private fun String.routeTokenFromHost(): String? =
         listOf(
-            ROUTE_STORIES,
-            ROUTE_DETAILS,
-            ROUTE_PROFILE,
-            ROUTE_FAVES,
-            ROUTE_CATEGORY,
-            ROUTE_CHALLENGES,
-        ).firstOrNull { contains(it, ignoreCase = true) }
+                ROUTE_STORIES,
+                ROUTE_DETAILS,
+                ROUTE_PROFILE,
+                ROUTE_FAVES,
+                ROUTE_CATEGORY,
+                ROUTE_CHALLENGES,
+            )
+            .firstOrNull { contains(it, ignoreCase = true) }
 
     private fun Uri.isInternalLink(redirectUrl: String?): Boolean =
         redirectUrl != null ||

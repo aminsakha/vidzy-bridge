@@ -88,8 +88,7 @@ private fun SearchBox(
 ) {
     Row(
         modifier =
-            Modifier
-                .width(506.dp)
+            Modifier.width(506.dp)
                 .height(48.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .background(ParandeTheme.colors.onBrandPrimary)
@@ -105,7 +104,7 @@ private fun SearchBox(
                     color = state.textColor(),
                     lineHeight = 14.sp,
                     textAlign = TextAlign.Right,
-            ),
+                ),
             maxLines = 1,
         )
 
@@ -131,8 +130,7 @@ private fun SearchActions(
 ) {
     Row(
         modifier =
-            Modifier
-                .width(114.dp)
+            Modifier.width(114.dp)
                 .height(48.dp)
                 .clip(RoundedCornerShape(topEnd = 12.dp, bottomEnd = 12.dp))
                 .background(ParandeTheme.colors.surfaceCardContainer)
@@ -177,16 +175,11 @@ private fun SearchIconButton(
 ) {
     Box(
         modifier =
-            modifier
-                .height(32.dp)
-                .clickable(enabled = onClick != null) { onClick?.invoke() },
+            modifier.height(32.dp).clickable(enabled = onClick != null) { onClick?.invoke() },
         contentAlignment = Alignment.CenterEnd,
     ) {
         Icon(
-            modifier =
-                Modifier
-                    .size(24.dp)
-                    .offset(x = 4.dp),
+            modifier = Modifier.size(24.dp).offset(x = 4.dp),
             painter = painterResource(icon),
             contentDescription = null,
             tint = ParandeTheme.colors.brandPrimary,

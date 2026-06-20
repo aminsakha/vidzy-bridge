@@ -58,37 +58,30 @@ fun ParandeNotification(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    horizontal = if (actionIcon == null) {
-                        0.dp
-                    } else {
-                        when (size) {
-                            ParandeNotificationSize.Small -> 11.dp
-                            ParandeNotificationSize.Medium -> 21.dp
-                        }
-                    },
-                ),
+            modifier =
+                Modifier.fillMaxSize()
+                    .padding(
+                        horizontal =
+                            if (actionIcon == null) {
+                                0.dp
+                            } else {
+                                when (size) {
+                                    ParandeNotificationSize.Small -> 11.dp
+                                    ParandeNotificationSize.Medium -> 21.dp
+                                }
+                            }
+                    ),
             horizontalArrangement =
                 if (actionIcon == null) {
                     Arrangement.Center
                 } else {
                     if (size == ParandeNotificationSize.Small)
-                        Arrangement.spacedBy(
-                            16.dp,
-                            Alignment.CenterHorizontally,
-                        )
-                    else
-                        Arrangement.Center
+                        Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)
+                    else Arrangement.Center
                 },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            actionIcon?.let { icon ->
-                NotificationAction(
-                    icon = icon,
-                )
-            }
+            actionIcon?.let { icon -> NotificationAction(icon = icon) }
 
             Spacer(Modifier.weight(1f))
 
@@ -120,10 +113,7 @@ private fun NotificationAction(@DrawableRes icon: Int) {
         )
         Spacer(
             modifier =
-                Modifier
-                    .width(3.dp)
-                    .height(40.dp)
-                    .background(ParandeTheme.colors.borderDivider)
+                Modifier.width(3.dp).height(40.dp).background(ParandeTheme.colors.borderDivider)
         )
     }
 }

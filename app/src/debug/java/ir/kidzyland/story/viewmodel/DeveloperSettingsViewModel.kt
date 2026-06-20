@@ -12,10 +12,10 @@ import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class DeveloperSettingsViewModel

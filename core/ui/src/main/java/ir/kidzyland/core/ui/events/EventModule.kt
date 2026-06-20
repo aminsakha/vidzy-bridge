@@ -19,7 +19,9 @@ class EventModule {
 
     @Singleton
     @Provides
-    fun provideFirebaseAnalyticsInstance(@ApplicationContext appContext: Context): FirebaseAnalytics {
+    fun provideFirebaseAnalyticsInstance(
+        @ApplicationContext appContext: Context
+    ): FirebaseAnalytics {
         return FirebaseAnalytics.getInstance(appContext)
     }
 

@@ -9,19 +9,18 @@ import ir.kidzyland.data.util.mapEntitiesOrError
 import ir.kidzyland.data.util.mapEntityOrError
 import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
-import ir.kidzyland.domain.models.profile.ChildLogin
 import ir.kidzyland.domain.models.auth.OTP
 import ir.kidzyland.domain.models.auth.RefreshToken
-import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.models.auth.VerifyOtpForParent
+import ir.kidzyland.domain.models.profile.ChildLogin
+import ir.kidzyland.domain.models.profile.User
 import javax.inject.Inject
 
-class AuthRemoteDataSource @Inject constructor(
-    private val authApiService: AuthApiService,
-) {
+class AuthRemoteDataSource @Inject constructor(private val authApiService: AuthApiService) {
 
     suspend fun requestOTPForParent(mobileNumber: String): Result<OTP> {
-        return authApiService.requestOTPForParent(OtpForParentBody(mobileNumber = mobileNumber))
+        return authApiService
+            .requestOTPForParent(OtpForParentBody(mobileNumber = mobileNumber))
             .mapEntityOrError(
                 getOne = { otpResponse -> otpResponse.singleResult },
                 mapOne = { response -> response.toDomain() },
@@ -34,26 +33,21 @@ class AuthRemoteDataSource @Inject constructor(
         mobileNumber: String,
         keyId: String,
     ): Result<VerifyOtpForParent> {
-        val verifyOtpForParentRequestBody = VerifyOtpForParentBody(
-            code = code,
-            keyId = keyId,
-            mobileNumber = mobileNumber,
-        )
-        return authApiService.verifyOtpForParent(verifyOtpForParentBody = verifyOtpForParentRequestBody)
-            .mapEntityOrError(
-                getOne = { it.singleResult },
-                mapOne = { it.toDomain() },
-            )
+        val verifyOtpForParentRequestBody =
+            VerifyOtpForParentBody(code = code, keyId = keyId, mobileNumber = mobileNumber)
+        return authApiService
+            .verifyOtpForParent(verifyOtpForParentBody = verifyOtpForParentRequestBody)
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it.toDomain() })
     }
 
     suspend fun getAuthorizedChildren(parentAccessToken: String): Result<List<User>> {
-        return authApiService.getAuthorizedChildren(
-            accessToken = parentAccessToken
-        ).mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain(false) },
-            emptyError = Error.EmptyResult,
-        )
+        return authApiService
+            .getAuthorizedChildren(accessToken = parentAccessToken)
+            .mapEntitiesOrError(
+                getList = { it.result },
+                mapItem = { it.toDomain(false) },
+                emptyError = Error.EmptyResult,
+            )
     }
 
     suspend fun loginAuthorizedChild(
@@ -63,29 +57,26 @@ class AuthRemoteDataSource @Inject constructor(
         parentIdToken: String,
         phoneNumber: String,
     ): Result<ChildLogin> {
-        return authApiService.loginAuthorizedChild(
-            ChildLoginBody(
-                mobile = phoneNumber,
-                keyId = keyId,
-                childSSOId = ssoId,
-                deviceId = deviceId,
-                parentIdToken = parentIdToken,
+        return authApiService
+            .loginAuthorizedChild(
+                ChildLoginBody(
+                    mobile = phoneNumber,
+                    keyId = keyId,
+                    childSSOId = ssoId,
+                    deviceId = deviceId,
+                    parentIdToken = parentIdToken,
+                )
             )
-        ).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { it.toDomain() }
-        )
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it.toDomain() })
     }
 
-
     suspend fun refreshExpiredToken(refreshToken: String): Result<RefreshToken> {
-        return authApiService.refreshToken(refreshToken)
+        return authApiService
+            .refreshToken(refreshToken)
             .mapEntityOrError(
                 getOne = { response -> response.singleResult },
                 mapOne = { it.toDomain() },
                 nullError = Error.EmptyResult,
             )
     }
-
-
 }

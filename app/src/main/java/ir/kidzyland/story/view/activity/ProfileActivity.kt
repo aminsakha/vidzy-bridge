@@ -135,9 +135,7 @@ class ProfileActivity : BaseActivity() {
             btnBack.setStoryClickListener { onBackPressed() }
 
             listOf(moreChildrenIcon, moreChildrenTextView).forEach { item ->
-                item.setStoryClickListener {
-                    handleMoreChildrenViewState()
-                }
+                item.setStoryClickListener { handleMoreChildrenViewState() }
             }
 
             listOf(moreFavouritesIcon, moreFavouritesTextView).forEach { view ->
@@ -510,10 +508,7 @@ class ProfileActivity : BaseActivity() {
                     ProfileGridFavListAdapter(
                         arrayListOf(),
                         onClick = { story ->
-                            StoryDetailsActivity.showStory(
-                                this@ProfileActivity,
-                                story.entityId
-                            )
+                            StoryDetailsActivity.showStory(this@ProfileActivity, story.entityId)
                         },
                         totalSlots = rowItemCount,
                         onUnFavClick = {
@@ -669,7 +664,7 @@ class ProfileActivity : BaseActivity() {
                                     StoryDetailsActivity.showStory(
                                         this@ProfileActivity,
                                         story,
-                                        submitted = story.submitted
+                                        submitted = story.submitted,
                                     )
                                 },
                                 onDeleteClicked = { story -> showDeleteConfirmationDialog(story) },

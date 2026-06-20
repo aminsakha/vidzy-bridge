@@ -6,8 +6,4 @@ inline fun Modifier.conditional(
     condition: Boolean,
     ifFalse: Modifier.() -> Modifier = { this },
     ifTrue: Modifier.() -> Modifier,
-): Modifier =
-    if (condition)
-        ifTrue()
-    else
-        ifFalse()
+): Modifier = if (condition) ifTrue() else ifFalse()

@@ -26,7 +26,11 @@ fun Context.error(message: String, duration: Int = Toast.LENGTH_LONG) {
     Toaster.error(this, message, duration)
 }
 
-enum class DeviceSize { TABLET, PHONE, PHONE_SMALL }
+enum class DeviceSize {
+    TABLET,
+    PHONE,
+    PHONE_SMALL,
+}
 
 fun Activity.getDeviceSizeCategory(): DeviceSize {
     val displayMetrics = resources.displayMetrics
@@ -38,16 +42,16 @@ fun Activity.getDeviceSizeCategory(): DeviceSize {
         } else {
             // Fallback for older devices
             @Suppress("DEPRECATION")
-            DisplayMetrics().also { windowManager.defaultDisplay.getRealMetrics(it) }
+            DisplayMetrics()
+                .also { windowManager.defaultDisplay.getRealMetrics(it) }
                 .let { it.widthPixels to it.heightPixels }
         }
 
     // Physical diagonal size (inches)
     val widthInches = widthPixels / displayMetrics.xdpi
     val heightInches = heightPixels / displayMetrics.ydpi
-    val diagonalInches = kotlin.math.sqrt(
-        (widthInches * widthInches) + (heightInches * heightInches)
-    )
+    val diagonalInches =
+        kotlin.math.sqrt((widthInches * widthInches) + (heightInches * heightInches))
 
     return when {
         diagonalInches >= 8.0 -> DeviceSize.TABLET
@@ -56,11 +60,11 @@ fun Activity.getDeviceSizeCategory(): DeviceSize {
     }
 }
 
-
-fun Context.isMyServiceRunning(serviceClass: Class<out Service>) = try {
-    (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
-        .getRunningServices(Int.MAX_VALUE)
-        .any { it.service.className == serviceClass.name }
-} catch (e: Exception) {
-    false
-}
+fun Context.isMyServiceRunning(serviceClass: Class<out Service>) =
+    try {
+        (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+            .getRunningServices(Int.MAX_VALUE)
+            .any { it.service.className == serviceClass.name }
+    } catch (e: Exception) {
+        false
+    }

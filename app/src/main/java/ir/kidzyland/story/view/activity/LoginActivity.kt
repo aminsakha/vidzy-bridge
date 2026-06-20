@@ -21,252 +21,250 @@ import ir.kidzyland.story.viewmodel.LoginViewModel
 @AndroidEntryPoint
 class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
 
-  override fun activityName(): String = "LoginActivity"
+    override fun activityName(): String = "LoginActivity"
 
-  private var smsReceiver: SMSReceiver? = null
-  private val viewModel: LoginViewModel by viewModels()
-  private lateinit var binding: ActivityLoginBinding
+    private var smsReceiver: SMSReceiver? = null
+    private val viewModel: LoginViewModel by viewModels()
+    private lateinit var binding: ActivityLoginBinding
 
-  companion object {
+    companion object {
 
-    fun showActivity(context: Context?) {
-      context?.let {
-        val intent = Intent(context, LoginActivity::class.java)
-        it.startActivity(intent)
-      }
-    }
-  }
-
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    binding = ActivityLoginBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-
-    initView()
-    initObserver()
-
-    onBackPressedDispatcher.addCallback(
-      this,
-      object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-          handleBackPressed()
+        fun showActivity(context: Context?) {
+            context?.let {
+                val intent = Intent(context, LoginActivity::class.java)
+                it.startActivity(intent)
+            }
         }
-      },
-    )
-  }
+    }
 
-  private fun initView() {
-    binding.apply {
-      btnLoginActionParent.setStoryClickListener {
-        if (viewModel.loginEnabled.value == false) {
-          showLoginUnavailableDialog { finish() }
-          return@setStoryClickListener
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        initView()
+        initObserver()
+
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPressed()
+                }
+            },
+        )
+    }
+
+    private fun initView() {
+        binding.apply {
+            btnLoginActionParent.setStoryClickListener {
+                if (viewModel.loginEnabled.value == false) {
+                    showLoginUnavailableDialog { finish() }
+                    return@setStoryClickListener
+                }
+                when {
+                    viewModel.isEnterPhoneNumState() -> {
+                        viewModel.requestOtpForParent()
+                    }
+
+                    else -> {
+                        viewModel.verifyOtpForParent()
+                    }
+                }
+            }
+
+            btnAbout.setStoryClickListener { viewModel.showAboutUs() }
+
+            btnPrivacy.setStoryClickListener { viewModel.showPrivacyPolicy() }
+
+            btnBack.setStoryClickListener { onBackPressed() }
+
+            binding.loginReason.btnLoginReason.setStoryClickListener {
+                viewModel.onStartClick()
+                binding.loginReason.loginInfoParent.gone()
+                viewModel.showEnterPhoneNum()
+            }
         }
-        when {
-          viewModel.isEnterPhoneNumState() -> {
-            viewModel.requestOtpForParent()
-          }
-
-          else -> {
-            viewModel.verifyOtpForParent()
-          }
-        }
-      }
-
-      btnAbout.setStoryClickListener { viewModel.showAboutUs() }
-
-      btnPrivacy.setStoryClickListener { viewModel.showPrivacyPolicy() }
-
-      btnBack.setStoryClickListener { onBackPressed() }
-
-      binding.loginReason.btnLoginReason.setStoryClickListener {
-        viewModel.onStartClick()
-        binding.loginReason.loginInfoParent.gone()
-        viewModel.showEnterPhoneNum()
-      }
-    }
-  }
-
-  private fun initObserver() {
-    viewModel.isNightMode.observe(this) { nightMode ->
-      if (nightMode) {
-        binding.bgLogin.setImageResource(R.drawable.bg_login_night)
-        binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
-      } else {
-        binding.bgLogin.setImageResource(R.drawable.bg_login_day)
-        binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_day)
-      }
     }
 
-    viewModel.currentState.observe(this) { loginState ->
-      loginState?.let {
-        when (loginState) {
-          LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
-          LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
-          LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN -> showDependentUsersLoginFragment()
-          LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
-          LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
-          LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
-          LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
-            Toaster.message(this, R.string.login_successful_page_description)
-            showHomeActivity()
-          }
-        }
-      }
-
-      if (viewModel.isEnterPhoneNumState()) {
-        binding.btnAbout.show()
-        binding.btnPrivacy.show()
-      } else {
-        binding.btnAbout.hide()
-        binding.btnPrivacy.hide()
-      }
-
-      changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
-
-      if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
-        binding.btnLoginActionParent.hide()
-      } else {
-        binding.btnLoginActionParent.show()
-      }
-    }
-
-    viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
-
-    viewModel.loading.observe(this) { isLoading ->
-      if (isLoading) {
-        showLoadingDialog()
-      } else {
-        hideLoadingDialog()
-      }
-    }
-
-    viewModel.startListeningForOtp.observe(this) { startListeneing ->
-      if (startListeneing) {
-        listenForOtpCode()
-      }
-    }
-
-    viewModel.loginEnabled.observe(this) { enabled ->
-      if (!enabled) {
-        showLoginUnavailableDialog { finish() }
-      }
-    }
-  }
-
-  private fun changeBottomConstraint(view: View, targetViewId: Int) {
-    val layoutParams = view.layoutParams as ConstraintLayout.LayoutParams
-    layoutParams.bottomToBottom = targetViewId
-    view.layoutParams = layoutParams
-  }
-
-  /**
-   * Read Otp code from sms Start listening for SMS User Consent broadcasts from senderPhoneNumber
-   */
-  @SuppressLint("UnspecifiedRegisterReceiverFlag")
-  private fun listenForOtpCode() {
-    try {
-      smsReceiver = SMSReceiver()
-      smsReceiver?.setOTPListener(this)
-      val intentFilter = IntentFilter()
-      intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
-
-      // Fix for Android 14+
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        registerReceiver(smsReceiver, intentFilter, RECEIVER_EXPORTED)
-      } else {
-        registerReceiver(smsReceiver, intentFilter)
-      }
-
-      val client = SmsRetriever.getClient(this)
-      client.startSmsRetriever()
-    } catch (e: java.lang.Exception) {
-    }
-  }
-
-  override fun onResume() {
-    super.onResume()
-    viewModel.updateNightMode()
-  }
-
-  override fun onOTPReceived(otp: String?) {
-    otp?.let { extractSixDigitNumber(it)?.let { code -> viewModel.setRetrievedOtpCode(code) } }
-
-    smsReceiver?.let {
-      unregisterReceiver(it)
-      smsReceiver = null
-    }
-  }
-
-  override fun onOTPTimeOut() {
-  }
-
-  override fun onOTPReceivedError(error: String?) {
-  }
-
-  private fun extractSixDigitNumber(input: String): String? {
-    val regex = Regex("\\d{6}")
-    val matchResult = regex.find(input)
-    return matchResult?.value
-  }
-
-  /** Fragments */
-  private fun showLoginInfo() {
-    binding.apply { loginReason.loginInfoParent.show() }
-  }
-
-  private fun showEnterMobileFragment() {
-    binding.title.fade()
-    binding.btnLoginActionParent.text = getString(R.string.login_lets_go_next_step)
-    showFragment(LoginEnterMobileFragment())
-  }
-
-  private fun showDependentUsersLoginFragment() {
-    binding.title.fade()
-    binding.btnLoginActionParent.text = getString(R.string.login_im_new_user)
-    showFragment(LoginDependentUsersFragment())
-  }
-
-  private fun showValidateCodeFragment() {
-    binding.title.fade()
-    binding.btnLoginActionParent.text = getString(R.string.login_confirm_button)
-    showFragment(LoginValidateCodeFragment())
-  }
-
-  private fun showAboutFragment() {
-    binding.title.unFade()
-    binding.title.text = getString(R.string.login_about_page)
-    showFragment(LoginAboutFragment())
-  }
-
-  private fun showPrivacyFragment() {
-    binding.title.unFade()
-    binding.title.text = getString(R.string.login_privacy)
-    showFragment(LoginPrivacyFragment())
-  }
-
-  private fun showFragment(fragment: BaseFragment) {
-    showFragment(fragment, R.id.loginContentFrame, false)
-  }
-
-  override fun onDestroy() {
-    super.onDestroy()
-
-    // Don't know if the broadcast receiver is registered yet. So, try-catch
-    smsReceiver?.let { unregisterReceiver(it) }
-  }
-
-  private fun handleBackPressed() {
-    if (!viewModel.isBackPressedDisabled()) {
-      when {
-        viewModel.isLoginInfoState() -> {
-          showHomeActivity()
+    private fun initObserver() {
+        viewModel.isNightMode.observe(this) { nightMode ->
+            if (nightMode) {
+                binding.bgLogin.setImageResource(R.drawable.bg_login_night)
+                binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_night)
+            } else {
+                binding.bgLogin.setImageResource(R.drawable.bg_login_day)
+                binding.loginReason.bgLoginReason.setImageResource(R.drawable.bg_login_reason_day)
+            }
         }
 
-        else -> {
-          viewModel.backToTheLastState()
+        viewModel.currentState.observe(this) { loginState ->
+            loginState?.let {
+                when (loginState) {
+                    LoginViewModel.LoginState.SHOW_LOGIN_INFO -> showLoginInfo()
+                    LoginViewModel.LoginState.ENTER_PHONE_NUM -> showEnterMobileFragment()
+                    LoginViewModel.LoginState.DEPENDENT_USERS_LOGIN ->
+                        showDependentUsersLoginFragment()
+                    LoginViewModel.LoginState.VALIDATE_OTP_CODE -> showValidateCodeFragment()
+                    LoginViewModel.LoginState.ABOUT_US -> showAboutFragment()
+                    LoginViewModel.LoginState.PRIVACY_POLICY -> showPrivacyFragment()
+                    LoginViewModel.LoginState.SUCCESSFUL_LOGIN -> {
+                        Toaster.message(this, R.string.login_successful_page_description)
+                        showHomeActivity()
+                    }
+                }
+            }
+
+            if (viewModel.isEnterPhoneNumState()) {
+                binding.btnAbout.show()
+                binding.btnPrivacy.show()
+            } else {
+                binding.btnAbout.hide()
+                binding.btnPrivacy.hide()
+            }
+
+            changeBottomConstraint(binding.btnLoginActionParent, R.id.loginContentFrameParent)
+
+            if (viewModel.isAboutUsState() || viewModel.isPrivacyState()) {
+                binding.btnLoginActionParent.hide()
+            } else {
+                binding.btnLoginActionParent.show()
+            }
         }
-      }
+
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
+
+        viewModel.loading.observe(this) { isLoading ->
+            if (isLoading) {
+                showLoadingDialog()
+            } else {
+                hideLoadingDialog()
+            }
+        }
+
+        viewModel.startListeningForOtp.observe(this) { startListeneing ->
+            if (startListeneing) {
+                listenForOtpCode()
+            }
+        }
+
+        viewModel.loginEnabled.observe(this) { enabled ->
+            if (!enabled) {
+                showLoginUnavailableDialog { finish() }
+            }
+        }
     }
-  }
+
+    private fun changeBottomConstraint(view: View, targetViewId: Int) {
+        val layoutParams = view.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.bottomToBottom = targetViewId
+        view.layoutParams = layoutParams
+    }
+
+    /**
+     * Read Otp code from sms Start listening for SMS User Consent broadcasts from senderPhoneNumber
+     */
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private fun listenForOtpCode() {
+        try {
+            smsReceiver = SMSReceiver()
+            smsReceiver?.setOTPListener(this)
+            val intentFilter = IntentFilter()
+            intentFilter.addAction(SmsRetriever.SMS_RETRIEVED_ACTION)
+
+            // Fix for Android 14+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                registerReceiver(smsReceiver, intentFilter, RECEIVER_EXPORTED)
+            } else {
+                registerReceiver(smsReceiver, intentFilter)
+            }
+
+            val client = SmsRetriever.getClient(this)
+            client.startSmsRetriever()
+        } catch (e: java.lang.Exception) {}
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.updateNightMode()
+    }
+
+    override fun onOTPReceived(otp: String?) {
+        otp?.let { extractSixDigitNumber(it)?.let { code -> viewModel.setRetrievedOtpCode(code) } }
+
+        smsReceiver?.let {
+            unregisterReceiver(it)
+            smsReceiver = null
+        }
+    }
+
+    override fun onOTPTimeOut() {}
+
+    override fun onOTPReceivedError(error: String?) {}
+
+    private fun extractSixDigitNumber(input: String): String? {
+        val regex = Regex("\\d{6}")
+        val matchResult = regex.find(input)
+        return matchResult?.value
+    }
+
+    /** Fragments */
+    private fun showLoginInfo() {
+        binding.apply { loginReason.loginInfoParent.show() }
+    }
+
+    private fun showEnterMobileFragment() {
+        binding.title.fade()
+        binding.btnLoginActionParent.text = getString(R.string.login_lets_go_next_step)
+        showFragment(LoginEnterMobileFragment())
+    }
+
+    private fun showDependentUsersLoginFragment() {
+        binding.title.fade()
+        binding.btnLoginActionParent.text = getString(R.string.login_im_new_user)
+        showFragment(LoginDependentUsersFragment())
+    }
+
+    private fun showValidateCodeFragment() {
+        binding.title.fade()
+        binding.btnLoginActionParent.text = getString(R.string.login_confirm_button)
+        showFragment(LoginValidateCodeFragment())
+    }
+
+    private fun showAboutFragment() {
+        binding.title.unFade()
+        binding.title.text = getString(R.string.login_about_page)
+        showFragment(LoginAboutFragment())
+    }
+
+    private fun showPrivacyFragment() {
+        binding.title.unFade()
+        binding.title.text = getString(R.string.login_privacy)
+        showFragment(LoginPrivacyFragment())
+    }
+
+    private fun showFragment(fragment: BaseFragment) {
+        showFragment(fragment, R.id.loginContentFrame, false)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        // Don't know if the broadcast receiver is registered yet. So, try-catch
+        smsReceiver?.let { unregisterReceiver(it) }
+    }
+
+    private fun handleBackPressed() {
+        if (!viewModel.isBackPressedDisabled()) {
+            when {
+                viewModel.isLoginInfoState() -> {
+                    showHomeActivity()
+                }
+
+                else -> {
+                    viewModel.backToTheLastState()
+                }
+            }
+        }
+    }
 }

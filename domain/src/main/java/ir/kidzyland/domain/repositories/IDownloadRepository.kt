@@ -7,6 +7,4 @@ interface IDownloadRepository {
     suspend fun downloadRequest(entityId: Long): Result<Boolean>
 
     fun getToken(): String?
-
-
 }

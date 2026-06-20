@@ -19,12 +19,12 @@ import ir.kidzyland.story.util.calculateSpendTime
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.ErrorEvent
 import ir.kidzyland.story.viewmodel.BaseViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.*
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class StoryPlaybackViewModel
@@ -124,7 +124,6 @@ constructor(
         }
     }
 
-
     suspend fun loadHlsLink(storyId: Long) {
         hlsLinkLoadingStartTime = System.currentTimeMillis()
         _showRetry.value = false
@@ -139,25 +138,26 @@ constructor(
 
                 is Result.Error -> {
                     _showRetry.value = true
-                    val isErrorHandled = when (result.error) {
-                        Error.EmptyResult -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_unknown_error)
-                            )
-                            sendStoryPlayFailedEvent("Empty Result")
-                            true
-                        }
+                    val isErrorHandled =
+                        when (result.error) {
+                            Error.EmptyResult -> {
+                                errorEvent.postValue(
+                                    ErrorEvent(textRes = R.string.story_play_unknown_error)
+                                )
+                                sendStoryPlayFailedEvent("Empty Result")
+                                true
+                            }
 
-                        Error.NotFound -> {
-                            errorEvent.postValue(
-                                ErrorEvent(textRes = R.string.story_play_source_error_not_found)
-                            )
-                            sendStoryPlayFailedEvent("Story Not Found")
-                            true
-                        }
+                            Error.NotFound -> {
+                                errorEvent.postValue(
+                                    ErrorEvent(textRes = R.string.story_play_source_error_not_found)
+                                )
+                                sendStoryPlayFailedEvent("Story Not Found")
+                                true
+                            }
 
-                        else -> false
-                    }
+                            else -> false
+                        }
 
                     if (isErrorHandled.not()) {
                         handleError(result.error)

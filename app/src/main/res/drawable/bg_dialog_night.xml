@@ -15,7 +15,7 @@
         android:strokeWidth="3"
         android:strokeColor="#001C67">
       <aapt:attr name="android:fillColor">
-        <gradient 
+        <gradient
             android:startX="192.69"
             android:startY="283.67"
             android:endX="272.93"

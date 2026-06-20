@@ -7,14 +7,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DownloadRemoteDataSource @Inject constructor(
-    private val downloadApiService: DownloadApiService
-) {
+class DownloadRemoteDataSource
+@Inject
+constructor(private val downloadApiService: DownloadApiService) {
 
     suspend fun downloadRequest(entityId: Long): Result<Boolean> {
-        return downloadApiService.downloadRequest(entityId).mapEntityOrError(
-            getOne = { it.singleResult },
-            mapOne = { it },
-        )
+        return downloadApiService
+            .downloadRequest(entityId)
+            .mapEntityOrError(getOne = { it.singleResult }, mapOne = { it })
     }
 }

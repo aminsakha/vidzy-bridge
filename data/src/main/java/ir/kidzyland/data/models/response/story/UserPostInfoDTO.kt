@@ -4,5 +4,5 @@ data class UserPostInfoDTO(
     val disliked: Boolean,
     val favorite: Boolean,
     val liked: Boolean,
-    val postId: Long
+    val postId: Long,
 )

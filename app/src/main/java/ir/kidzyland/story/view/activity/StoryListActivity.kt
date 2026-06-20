@@ -71,7 +71,7 @@ class StoryListActivity : BaseActivity() {
                 override fun handleOnBackPressed() {
                     showHomeActivity()
                 }
-            }
+            },
         )
     }
 
@@ -90,9 +90,7 @@ class StoryListActivity : BaseActivity() {
     private fun initViews() {
         initStoryList()
 
-        binding.btnBack.setStoryClickListener {
-            showHomeActivity()
-        }
+        binding.btnBack.setStoryClickListener { showHomeActivity() }
 
         binding.btnSearch.setStoryClickListener {
             SearchActivity.showSearch(this@StoryListActivity)
@@ -115,37 +113,29 @@ class StoryListActivity : BaseActivity() {
             }
         }
 
-        viewModel.categoryUiModel.observe(this) { category ->
-            initTagTreeModel(category)
-        }
+        viewModel.categoryUiModel.observe(this) { category -> initTagTreeModel(category) }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        viewModel.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
     }
 
-    /**
-     * tag tree model
-     */
-    private fun initCategory(categoryUiModel: CategoryUiModel) = with(binding) {
+    /** tag tree model */
+    private fun initCategory(categoryUiModel: CategoryUiModel) =
+        with(binding) {
+            if (categoryUiModel.children.isNullOrEmpty()) {
+                subTagsList.gone()
+                categoryUiModel.id.let { viewModel.getStories(it) }
+                return@with
+            }
 
-        if (categoryUiModel.children.isNullOrEmpty()) {
-            subTagsList.gone()
-            categoryUiModel.id.let { viewModel.getStories(it) }
-            return@with
+            initSubCategoryList(categoryUiModel.children)
+            subTagsList.adapter?.let {
+                (it as SubCategoryAdapter).selectSubTag(0)
+                val subCategoryModel = categoryUiModel.children[0]
+                viewModel.getStories(subCategoryModel.id)
+            }
         }
-
-        initSubCategoryList(categoryUiModel.children)
-        subTagsList.adapter?.let {
-            (it as SubCategoryAdapter).selectSubTag(0)
-            val subCategoryModel = categoryUiModel.children[0]
-            viewModel.getStories(subCategoryModel.id)
-        }
-    }
 
     private fun initSubCategoryList(subCategories: List<CategoryUiModel>) {
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, true)
@@ -154,80 +144,73 @@ class StoryListActivity : BaseActivity() {
             subTagsList.itemAnimator = DefaultItemAnimator()
             subTagsList.setHasFixedSize(true)
             subTagsList.adapter =
-                SubCategoryAdapter(subCategories.toMutableList(), onClick = { subCategory ->
-                    viewModel.getStories(subCategory.id)
-                })
+                SubCategoryAdapter(
+                    subCategories.toMutableList(),
+                    onClick = { subCategory -> viewModel.getStories(subCategory.id) },
+                )
             subTagsList.show()
             YoYo.with(Techniques.FadeIn).duration(300).playOn(subTagsList)
         }
     }
 
-    private fun initStoryList() = with(binding) {
+    private fun initStoryList() =
+        with(binding) {
+            val rowCount = getListsGridSize()
+            val layoutManager = RtlGridLayoutManager(this@StoryListActivity, rowCount)
+            val itemWidth =
+                (windowManager.defaultDisplay.width -
+                    rowCount * 2 * resources.getDimensionPixelSize(R.dimen.margin_padding_small) -
+                    2 * resources.getDimensionPixelOffset(R.dimen.margin_padding_xxxLarge)) /
+                    rowCount
 
-        val rowCount = getListsGridSize()
-        val layoutManager = RtlGridLayoutManager(this@StoryListActivity, rowCount)
-        val itemWidth =
-            (
-                    windowManager.defaultDisplay.width - rowCount * 2 * resources.getDimensionPixelSize(
-                        R.dimen.margin_padding_small
-                    ) - 2 * resources.getDimensionPixelOffset(
-                        R.dimen.margin_padding_xxxLarge
+            val adapter =
+                GridStoryListAdapter(
+                        recyclerView = storyList,
+                        itemWidth = itemWidth,
+                        onClick = { story ->
+                            StoryDetailsActivity.showStory(
+                                this@StoryListActivity,
+                                story.entityId,
+                                false,
+                            )
+                        },
                     )
-                    ) / rowCount
+                    .apply {
+                        loadStateListener {
+                            when (val refreshState = it.refresh) {
+                                is LoadState.Loading -> {}
 
-        val adapter = GridStoryListAdapter(
-            recyclerView = storyList,
-            itemWidth = itemWidth,
-            onClick = { story ->
-                StoryDetailsActivity.showStory(
-                    this@StoryListActivity,
-                    story.entityId,
-                    false
-                )
-            }
-        ).apply {
-            loadStateListener {
-                when (val refreshState = it.refresh) {
-                    is LoadState.Loading -> {
+                                is LoadState.NotLoading -> {}
+
+                                is LoadState.Error -> {
+                                    handleStoryListErrorView(refreshState.error)
+                                }
+                            }
+                        }
+                        // Customize skeleton line height to improve UI
+                        changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
+
+                        newPageLoading.observe(this@StoryListActivity) { isLoading ->
+                            binding.moreLoading.changeState(isLoading)
+                        }
                     }
 
-                    is LoadState.NotLoading -> {
-                    }
-
-                    is LoadState.Error -> {
-                        handleStoryListErrorView(refreshState.error)
-                    }
-                }
+            storyList.apply {
+                setAdapter(adapter)
+                setLayoutManager(layoutManager)
+                setHasFixedSize(true)
             }
-            //Customize skeleton line height to improve UI
-            changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
 
-            newPageLoading.observe(this@StoryListActivity) { isLoading ->
-                binding.moreLoading.changeState(isLoading)
+            lifecycleScope.launch {
+                viewModel.allStoriesPaging.collectLatest { data -> adapter.submitData(data) }
             }
         }
-
-        storyList.apply {
-            setAdapter(adapter)
-            setLayoutManager(layoutManager)
-            setHasFixedSize(true)
-        }
-
-
-        lifecycleScope.launch {
-            viewModel.allStoriesPaging.collectLatest { data ->
-                adapter.submitData(data)
-            }
-        }
-    }
 
     private fun handleStoryListErrorView(error: Throwable) {
         when (error) {
             is Error.Internet -> showInternetError()
-            is Error.EmptyResult -> Toaster.error(
-                this,
-                getString(R.string.error_no_story_found_for_this_category)
-            )
+            is Error.EmptyResult ->
+                Toaster.error(this, getString(R.string.error_no_story_found_for_this_category))
 
             else -> showServerError()
         }
@@ -238,7 +221,7 @@ class StoryListActivity : BaseActivity() {
         category.image?.let {
             binding.categoryImage.loadCircleImage(
                 createImageUrlFromHash(category.image),
-                R.drawable.ic_all_stories_circle
+                R.drawable.ic_all_stories_circle,
             )
         }
         binding.categoryImage
@@ -251,7 +234,7 @@ class StoryListActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network_try_again,
-            R.string.retry
+            R.string.retry,
         ) {
             hideNoData()
             viewModel.loadStories()
@@ -265,7 +248,7 @@ class StoryListActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
-            R.string.retry
+            R.string.retry,
         ) {
             hideNoData()
             viewModel.loadStories()
@@ -284,9 +267,7 @@ class StoryListActivity : BaseActivity() {
                 extras.containsKey(EXTRA_TAG_TREE_MODEL) -> {
                     val tagTreeModel =
                         intent?.getParcelableCompat<CategoryUiModel>(EXTRA_TAG_TREE_MODEL)
-                    tagTreeModel?.let {
-                        viewModel.setCategory(it)
-                    }
+                    tagTreeModel?.let { viewModel.setCategory(it) }
                 }
 
                 else -> {}

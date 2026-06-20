@@ -136,7 +136,6 @@ fun Activity.isVpnActive(): Boolean {
                 return true
             }
         }
-    } catch (e1: Exception) {
-    }
+    } catch (e1: Exception) {}
     return false
 }

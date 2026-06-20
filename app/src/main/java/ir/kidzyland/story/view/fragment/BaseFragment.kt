@@ -9,29 +9,20 @@ abstract class BaseFragment : Fragment() {
 
     abstract fun fragmentTag(): String
 
-    /**
-     * Check Visibility of fragment
-     */
+    /** Check Visibility of fragment */
     fun isVisibleToUser(): Boolean = isUp && isSelected
+
     private var isUp: Boolean = true
     private var isSelected: Boolean = true
 
-
-    /**
-     * Show Toast only if fragment visible to the user
-     */
+    /** Show Toast only if fragment visible to the user */
     fun showMessage(event: PopupEvent?) {
-        if (!isVisibleToUser())
-            return
+        if (!isVisibleToUser()) return
 
-        activity?.apply {
-            event?.showToast(this)
-        }
+        activity?.apply { event?.showToast(this) }
     }
 
-    /**
-     * Update visibility status
-     */
+    /** Update visibility status */
     override fun setMenuVisibility(menuVisible: Boolean) {
         super.setMenuVisibility(menuVisible)
 
@@ -49,7 +40,6 @@ abstract class BaseFragment : Fragment() {
 
         isUp = false
     }
-
 
     fun showToast(@StringRes textRes: Int) {
         activity?.let { it1 -> Toaster.message(it1, textRes) }

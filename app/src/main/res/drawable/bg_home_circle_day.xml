@@ -15,7 +15,7 @@
         android:strokeAlpha="0.69"
         android:fillAlpha="0.69">
       <aapt:attr name="android:fillColor">
-        <gradient 
+        <gradient
             android:startX="400"
             android:startY="360"
             android:endX="400"

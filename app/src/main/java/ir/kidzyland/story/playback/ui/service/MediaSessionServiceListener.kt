@@ -16,7 +16,6 @@ import ir.kidzyland.story.R
 class MediaSessionServiceListener(val service: MediaPlaybackService) :
     MediaSessionService.Listener {
 
-
     /**
      * This method is only required to be implemented on Android 12 or above when an attempt is made
      * by a media controller to resume playback when the {@link MediaSessionService} is in the
@@ -25,8 +24,8 @@ class MediaSessionServiceListener(val service: MediaPlaybackService) :
     override fun onForegroundServiceStartNotAllowedException() {
         if (
             Build.VERSION.SDK_INT >= 33 &&
-            service.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
+                service.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
         ) {
             // Notification permission is required but not granted
             return
@@ -36,7 +35,6 @@ class MediaSessionServiceListener(val service: MediaPlaybackService) :
             ensureNotificationChannel(notificationManagerCompat)
             val builder =
                 NotificationCompat.Builder(service, CHANNEL_ID)
-
                     .setSmallIcon(R.drawable.ic_parande_home)
                     .setContentTitle("notification_content_title")
                     .setStyle(
@@ -45,19 +43,16 @@ class MediaSessionServiceListener(val service: MediaPlaybackService) :
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .setAutoCancel(true)
                     .also { builder ->
-                        service.getBackStackedActivity()?.let {
-                            builder.setContentIntent(
-                                it
-                            )
-                        }
+                        service.getBackStackedActivity()?.let { builder.setContentIntent(it) }
                     }
             notificationManagerCompat.notify(NOTIFICATION_ID, builder.build())
         }
     }
 
     private fun ensureNotificationChannel(notificationManagerCompat: NotificationManagerCompat) {
-        if (Build.VERSION.SDK_INT < 26 ||
-            notificationManagerCompat.getNotificationChannel(CHANNEL_ID) != null
+        if (
+            Build.VERSION.SDK_INT < 26 ||
+                notificationManagerCompat.getNotificationChannel(CHANNEL_ID) != null
         ) {
             return
         }

@@ -40,25 +40,26 @@ data class Story(
     val soundDesigner: String? = null,
     val submitted: Boolean?,
     val rate: Float,
-    val rateCount: Int
+    val rateCount: Int,
 )
 
 enum class DownloadState(val value: Int) {
     IS_DOWNLOADING(0),
     DOWNLOAD_COMPLETED(1),
     IS_PAUSED(2),
-    HAS_ERROR(3)
+    HAS_ERROR(3),
 }
 
-//Int to Enum
+// Int to Enum
 inline fun <reified DownloadState : Enum<DownloadState>> Int.toDownloadState(): DownloadState? {
     return enumValues<DownloadState>().firstOrNull { it.ordinal == this }
 }
 
-//Enum to Int
+// Enum to Int
 inline fun <reified DownloadState : Enum<DownloadState>> DownloadState.toInt(): Int {
     return this.ordinal
 }
 
 typealias IsSearched = Boolean
+
 typealias SearchedStoryState = Pair<IsSearched, Story>

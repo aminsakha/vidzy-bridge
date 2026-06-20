@@ -28,7 +28,6 @@ class UpdateAppDialog : BaseDialog() {
     private lateinit var binding: DialogUpdateAppBinding
     private var nightMode: Boolean = false
 
-
     fun setValues(
         title: String?,
         description: String?,
@@ -36,7 +35,7 @@ class UpdateAppDialog : BaseDialog() {
         onPositive: () -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean = false
+        nightMode: Boolean = false,
     ): UpdateAppDialog {
 
         this.title = title
@@ -52,8 +51,7 @@ class UpdateAppDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
-
+        savedInstanceState: Bundle?,
     ): View {
         binding = DialogUpdateAppBinding.inflate(inflater, container, false)
         return binding.root
@@ -62,69 +60,53 @@ class UpdateAppDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (!TextUtils.isEmpty(title))
-            binding.updateTitle.text = title
+        if (!TextUtils.isEmpty(title)) binding.updateTitle.text = title
 
-        if (!TextUtils.isEmpty(description))
-            binding.updateDescription.text = description
+        if (!TextUtils.isEmpty(description)) binding.updateDescription.text = description
 
         if (features.isEmpty()) {
             binding.updateFeatureList.gone()
-        } else
-            binding.updateFeatureList.show()
+        } else binding.updateFeatureList.show()
 
         val adapter = UpdateFeaturesAdapter(features)
         binding.updateFeatureList.layoutManager =
             LinearLayoutManager(
                 binding.updateFeatureList.context,
                 LinearLayoutManager.VERTICAL,
-                false
+                false,
             )
         binding.updateFeatureList.setHasFixedSize(true)
         binding.updateFeatureList.adapter = adapter
 
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (e: Exception) {
-            }
-        }, 500)
+        binding.dialogParent.postDelayed(
+            {
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
+                } catch (e: Exception) {}
+            },
+            500,
+        )
 
-        //click listeners
+        // click listeners
         binding.btnPositive.setStoryClickListener {
             onPositive()
             dismiss()
         }
 
-        binding.btnNegative.setStoryClickListener {
-            dismiss()
-        }
+        binding.btnNegative.setStoryClickListener { dismiss() }
 
-        binding.dialogParent.setOnClickListener {
-            if (closeDialogWhenClickOutside)
-                dismiss()
-        }
+        binding.dialogParent.setOnClickListener { if (closeDialogWhenClickOutside) dismiss() }
 
-        binding.bgDialogUpdate.setOnClickListener {
-
-        }
+        binding.bgDialogUpdate.setOnClickListener {}
 
         binding.bgDialogUpdate.setImageResource(
-            if (nightMode)
-                R.drawable.bg_dialog_night
-            else
-                R.drawable.bg_dialog_day
-
+            if (nightMode) R.drawable.bg_dialog_night else R.drawable.bg_dialog_day
         )
 
         binding.updateTitle.setTextColor(
             ContextCompat.getColor(
                 binding.updateTitle.context,
-
-                if (nightMode)
-                    R.color.white
-                else
-                    R.color.primaryText
+                if (nightMode) R.color.white else R.color.primaryText,
             )
         )
     }

@@ -15,9 +15,13 @@ data class CategoryUiModel(
     val level: Int?,
     val order: String?,
     var nightMode: Boolean = false,
-    var selected: Boolean = false
+    var selected: Boolean = false,
 ) : Parcelable {
-    constructor(id: Long, categoryTitle: String?, imageHash: String?) : this(
+    constructor(
+        id: Long,
+        categoryTitle: String?,
+        imageHash: String?,
+    ) : this(
         id = id,
         name = categoryTitle,
         displayName = "",
@@ -25,7 +29,7 @@ data class CategoryUiModel(
         children = listOf(),
         iconSquare = imageHash,
         level = null,
-        order = null
+        order = null,
     )
 }
 

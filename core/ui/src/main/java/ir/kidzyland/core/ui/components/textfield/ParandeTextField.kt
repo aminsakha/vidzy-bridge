@@ -96,11 +96,7 @@ private fun ParandeTextFieldLightPreview() {
                 placeholder = "نوشتن",
                 state = ParandeTextFieldState.Active,
             )
-            ParandeTextField(
-                text = "",
-                placeholder = "نوشتن",
-                state = ParandeTextFieldState.Error,
-            )
+            ParandeTextField(text = "", placeholder = "نوشتن", state = ParandeTextFieldState.Error)
             ParandeTextField(
                 text = "",
                 placeholder = "نوشتن",
@@ -128,11 +124,7 @@ private fun ParandeTextFieldDarkPreview() {
                 placeholder = "نوشتن",
                 state = ParandeTextFieldState.Active,
             )
-            ParandeTextField(
-                text = "",
-                placeholder = "نوشتن",
-                state = ParandeTextFieldState.Error,
-            )
+            ParandeTextField(text = "", placeholder = "نوشتن", state = ParandeTextFieldState.Error)
             ParandeTextField(
                 text = "",
                 placeholder = "نوشتن",

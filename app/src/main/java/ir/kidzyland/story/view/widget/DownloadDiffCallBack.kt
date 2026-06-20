@@ -5,8 +5,7 @@ import ir.kidzyland.story.model.story.StoryUiModel
 
 class DownloadDiffCallBack(
     private val oldStoryList: List<StoryUiModel>,
-    private val newStoryList: List<StoryUiModel>
-
+    private val newStoryList: List<StoryUiModel>,
 ) : DiffUtil.Callback() {
 
     override fun getOldListSize(): Int {
@@ -22,7 +21,8 @@ class DownloadDiffCallBack(
     }
 
     override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-        return oldStoryList[oldItemPosition].downloadedBytes == newStoryList[newItemPosition].downloadedBytes
+        return oldStoryList[oldItemPosition].downloadedBytes ==
+            newStoryList[newItemPosition].downloadedBytes
     }
 
     override fun getChangePayload(oldItemPosition: Int, newItemPosition: Int): Any? {

@@ -69,8 +69,7 @@ class SliderAdapter(
         try {
             container.removeView(`object` as View?)
             `object` = null
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 
     /** Display the gallery image into the image view provided. */

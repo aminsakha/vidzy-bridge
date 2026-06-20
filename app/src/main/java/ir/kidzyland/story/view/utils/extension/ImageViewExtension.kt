@@ -22,9 +22,9 @@ import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.story.R
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 // Function to smoothly change the image resource with animation
 fun ImageView.animateImageChange(newImageRes: Int, duration: Long = 1000) {

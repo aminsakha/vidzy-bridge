@@ -15,35 +15,31 @@ import ir.kidzyland.story.util.MusicManager
 fun View.show() {
     try {
         this.visibility = View.VISIBLE
-    } catch (e: Exception) {
-    }
+    } catch (e: Exception) {}
 }
 
 fun View.hide() {
     try {
         this.visibility = View.INVISIBLE
-    } catch (e: Exception) {
-    }
+    } catch (e: Exception) {}
 }
 
 fun View.gone() {
     try {
         this.visibility = View.GONE
-    } catch (e: Exception) {
-    }
+    } catch (e: Exception) {}
 }
 
 fun View.visibleOrInvisible(isVisible: Boolean) {
     try {
         this.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
-    } catch (e: Exception) {
-    }
+    } catch (e: Exception) {}
 }
+
 fun View.visibleOrGone(isVisible: Boolean) {
     try {
         this.visibility = if (isVisible) View.VISIBLE else View.GONE
-    } catch (e: Exception) {
-    }
+    } catch (e: Exception) {}
 }
 
 fun View.isVisible(): Boolean = this.visibility == View.VISIBLE
@@ -70,31 +66,24 @@ fun View.dpToPx(dip: Int): Int =
     TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dip.toFloat(), resources.displayMetrics)
         .toInt()
 
-/**
- * Change background color of a shape set as view's background
- */
+/** Change background color of a shape set as view's background */
 fun View.changeDrawableBackgroundColor(
     @ColorInt backgroundColor: Int,
     strokeWidthDp: Int = 0,
-    @ColorInt strokeColor: Int = 0
+    @ColorInt strokeColor: Int = 0,
 ) {
     try {
         val bgShape = background as GradientDrawable
         bgShape.setColor(backgroundColor)
-        if (strokeWidthDp > 0)
-            bgShape.setStroke(this.dpToPx(strokeWidthDp), strokeColor)
-    } catch (e: Exception) {
-    }
+        if (strokeWidthDp > 0) bgShape.setStroke(this.dpToPx(strokeWidthDp), strokeColor)
+    } catch (e: Exception) {}
 }
 
 fun TextView.changeTextColor(@ColorRes color: Int) {
     setTextColor(ContextCompat.getColor(context, color))
 }
 
-/**
- * Custom click listener
- **/
-
+/** Custom click listener */
 fun View.setStoryClickListener(onClick: () -> Unit) {
     setOnClickListener {
         try {
@@ -102,21 +91,21 @@ fun View.setStoryClickListener(onClick: () -> Unit) {
             val scaleDown = AnimatorSet()
             scaleDown.playTogether(
                 ObjectAnimator.ofFloat(this, "scaleX", 1f, 0.7f, 1f),
-                ObjectAnimator.ofFloat(this, "scaleY", 1f, 0.7f, 1f)
+                ObjectAnimator.ofFloat(this, "scaleY", 1f, 0.7f, 1f),
             )
             scaleDown.duration = 200
             scaleDown.interpolator = AccelerateDecelerateInterpolator()
-            scaleDown.addListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    try {
-                        onClick()
-                    } catch (e: Exception) {
+            scaleDown.addListener(
+                object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        try {
+                            onClick()
+                        } catch (e: Exception) {}
                     }
                 }
-            })
+            )
             scaleDown.start()
-        } catch (e: Exception) {
-        }
+        } catch (e: Exception) {}
     }
 }
 

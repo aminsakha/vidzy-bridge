@@ -6,18 +6,14 @@ import androidx.recyclerview.widget.RecyclerView
 
 class CustomLinearLayoutManager(context: Context?) : LinearLayoutManager(context) {
 
-
-
     override fun onLayoutChildren(recycler: RecyclerView.Recycler?, state: RecyclerView.State?) {
         try {
             super.onLayoutChildren(recycler, state)
-        } catch (e: IndexOutOfBoundsException) {
-        }
+        } catch (e: IndexOutOfBoundsException) {}
     }
 
     override fun supportsPredictiveItemAnimations(): Boolean {
         // disable animations
         return false
     }
-
 }

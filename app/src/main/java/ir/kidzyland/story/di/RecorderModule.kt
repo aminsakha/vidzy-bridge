@@ -16,5 +16,4 @@ object RecorderModule {
     fun provideAudioRecorderManager(): AudioRecorderManager {
         return AudioRecorderManager()
     }
-
 }

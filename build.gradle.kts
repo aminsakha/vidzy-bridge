@@ -11,35 +11,30 @@ plugins {
     id("ir.kidzyland.gradle.spotless")
 }
 
-val installGitHooks = tasks.register<Copy>("installGitHooks") {
-    group = "git hooks"
-    description = "Install/upgrade the pre-commit hook into .git/hooks"
+val installGitHooks =
+    tasks.register<Copy>("installGitHooks") {
+        group = "git hooks"
+        description = "Install/upgrade the pre-commit hook into .git/hooks"
 
-    val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
+        val gitHooksDir = file("${rootProject.rootDir}/.git/hooks")
 
-    // Skip safely if .git does not exist (CI, zip source, etc.)
-    onlyIf { gitHooksDir.exists() }
+        // Skip safely if .git does not exist (CI, zip source, etc.)
+        onlyIf { gitHooksDir.exists() }
 
-    from(file("${rootProject.rootDir}/scripts/pre-commit"))
-    into(gitHooksDir)
-    fileMode = 0b111101101 // 755
+        from(file("${rootProject.rootDir}/scripts/pre-commit"))
+        into(gitHooksDir)
+        fileMode = 0b111101101 // 755
 
-    doLast {
-        println("Pre-commit hook installed/updated")
+        doLast { println("Pre-commit hook installed/updated") }
     }
-}
 
-/**
- * Run installGitHooks before every build-related task
- */
+/** Run installGitHooks before every build-related task */
 gradle.projectsEvaluated {
     allprojects {
-        tasks.matching {
-            it.name == "build" ||
-                    it.name.startsWith("assemble") ||
-                    it.name == "preBuild"
-        }.configureEach {
-            dependsOn(installGitHooks)
-        }
+        tasks
+            .matching {
+                it.name == "build" || it.name.startsWith("assemble") || it.name == "preBuild"
+            }
+            .configureEach { dependsOn(installGitHooks) }
     }
 }

@@ -28,7 +28,7 @@ class RateStoryDialog : BaseDialog() {
         onPositive: (age: Int) -> Unit,
         onDismiss: () -> Unit,
         closeDialogWhenClickOutside: Boolean,
-        nightMode: Boolean = false
+        nightMode: Boolean = false,
     ): RateStoryDialog {
         this.title = title
         this.onPositive = onPositive
@@ -41,7 +41,7 @@ class RateStoryDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
 
         binding = DialogRatingBinding.inflate(inflater, container, false)
@@ -54,65 +54,44 @@ class RateStoryDialog : BaseDialog() {
         // make rating bar rtl
         binding.ratingbar.scaleX = -1f
 
-        if (!TextUtils.isEmpty(title))
-            binding.description.text = title
+        if (!TextUtils.isEmpty(title)) binding.description.text = title
 
         var rate = 0
-        binding.ratingbar.setOnRatingBarChangeListener { _, rating, _ ->
-            rate = rating.toInt()
-        }
+        binding.ratingbar.setOnRatingBarChangeListener { _, rating, _ -> rate = rating.toInt() }
 
-        binding.dialogParent.postDelayed({
-            try {
-                YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
-            } catch (_: Exception) {
-            }
-        }, 500)
+        binding.dialogParent.postDelayed(
+            {
+                try {
+                    YoYo.with(Techniques.BounceInUp).duration(700).playOn(binding.dialogParent)
+                } catch (_: Exception) {}
+            },
+            500,
+        )
 
-        //click listeners
+        // click listeners
         binding.btnPositive.setStoryClickListener {
-
             if (rate == 0) {
-                this.context?.let {
-                    Toaster.message(
-                        it,
-                        R.string.empty_rating_dialog_text
-                    )
-                }
-
+                this.context?.let { Toaster.message(it, R.string.empty_rating_dialog_text) }
             } else {
                 onPositive(rate)
                 dismiss()
             }
         }
 
-        binding.btnNegative.setStoryClickListener {
-            dismiss()
-        }
+        binding.btnNegative.setStoryClickListener { dismiss() }
 
-        binding.dialogParent.setOnClickListener {
-            if (closeDialogWhenClickOutside)
-                dismiss()
-        }
+        binding.dialogParent.setOnClickListener { if (closeDialogWhenClickOutside) dismiss() }
 
-        binding.bgDialogUpdate.setOnClickListener { }
+        binding.bgDialogUpdate.setOnClickListener {}
 
         binding.bgDialogUpdate.setImageResource(
-            if (nightMode)
-                R.drawable.bg_dialog_night
-            else
-                R.drawable.bg_dialog_day
-
+            if (nightMode) R.drawable.bg_dialog_night else R.drawable.bg_dialog_day
         )
 
         binding.description.setTextColor(
             ContextCompat.getColor(
                 binding.description.context,
-
-                if (nightMode)
-                    R.color.white
-                else
-                    R.color.primary_color_600
+                if (nightMode) R.color.white else R.color.primary_color_600,
             )
         )
     }

@@ -15,15 +15,16 @@ data class VerifyOtpForParentDTO(
     val username: String?,
 )
 
-fun VerifyOtpForParentDTO.toDomain() = VerifyOtpForParent(
-    accessToken = accessToken ?: "",
-    refreshToken = refreshToken ?: "",
-    expiresIn = expiresIn ?: 120,
-    firstname = firstname ?: "",
-    idToken = idToken ?: "",
-    lastname = lastname ?: "",
-    picture = picture ?: "",
-    ssoId = ssoId ?: "",
-    userId = userId ?: 0,
-    username = username ?: "",
-)
+fun VerifyOtpForParentDTO.toDomain() =
+    VerifyOtpForParent(
+        accessToken = accessToken ?: "",
+        refreshToken = refreshToken ?: "",
+        expiresIn = expiresIn ?: 120,
+        firstname = firstname ?: "",
+        idToken = idToken ?: "",
+        lastname = lastname ?: "",
+        picture = picture ?: "",
+        ssoId = ssoId ?: "",
+        userId = userId ?: 0,
+        username = username ?: "",
+    )

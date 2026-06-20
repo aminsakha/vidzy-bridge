@@ -21,11 +21,7 @@ import ir.kidzyland.core.ui.components.button.*
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
-enum class ParandeAppBarSize(
-    val width: Dp,
-    val contentWidth: Dp,
-    val contentGap: Dp,
-) {
+enum class ParandeAppBarSize(val width: Dp, val contentWidth: Dp, val contentGap: Dp) {
     Small(width = 608.dp, contentWidth = 474.dp, contentGap = 16.dp),
     Medium(width = 764.dp, contentWidth = 506.dp, contentGap = 16.dp),
     Large(width = 992.dp, contentWidth = 655.dp, contentGap = 71.dp),
@@ -105,10 +101,7 @@ private fun DefaultAppBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showSearch) {
-            AppBarImageButton(
-                icon = R.drawable.search_icon,
-                onClick = onSearchClick,
-            )
+            AppBarImageButton(icon = R.drawable.search_icon, onClick = onSearchClick)
         } else {
             Box(Modifier.size(width = 51.dp, height = 48.dp))
         }
@@ -124,10 +117,7 @@ private fun DefaultAppBar(
         )
 
         if (showBack) {
-            AppBarImageButton(
-                icon = R.drawable.back,
-                onClick = onBackClick,
-            )
+            AppBarImageButton(icon = R.drawable.back, onClick = onBackClick)
         } else {
             Box(Modifier.size(width = 51.dp, height = 48.dp))
         }
@@ -145,16 +135,12 @@ private fun AppBarContent(
     onSpeakerClick: ((Int) -> Unit)?,
 ) {
     Box(
-        modifier =
-            Modifier
-                .width(width)
-                .size(height = 48.dp, width = width),
+        modifier = Modifier.width(width).size(height = 48.dp, width = width),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
             modifier =
-                Modifier
-                    .width(width)
+                Modifier.width(width)
                     .size(height = 40.dp, width = width)
                     .clip(RoundedCornerShape(24.dp))
                     .background(ParandeTheme.colors.surfaceCard)
@@ -169,7 +155,7 @@ private fun AppBarContent(
                         color = ParandeTheme.colors.textOnPrimary,
                         lineHeight = 14.sp,
                         textAlign = TextAlign.Right,
-                ),
+                    ),
                 maxLines = 1,
             )
 
@@ -183,8 +169,7 @@ private fun AppBarContent(
         if (showAvatar) {
             Box(
                 modifier =
-                    Modifier
-                        .size(48.dp)
+                    Modifier.size(48.dp)
                         .align(Alignment.CenterStart)
                         .zIndex(2f)
                         .dropShadow(
@@ -203,10 +188,7 @@ private fun AppBarContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
-                    modifier =
-                        Modifier
-                            .size(44.69.dp)
-                            .clip(CircleShape),
+                    modifier = Modifier.size(44.69.dp).clip(CircleShape),
                     painter = painterResource(R.drawable.parande_appbar_avatar),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -260,10 +242,7 @@ private fun NoBackAppBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (state == ParandeAppBarState.NoBack && showSearch) {
-            AppBarImageButton(
-                icon = R.drawable.parande_appbar_search,
-                onClick = onSearchClick,
-            )
+            AppBarImageButton(icon = R.drawable.parande_appbar_search, onClick = onSearchClick)
         }
 
         Row(
@@ -282,25 +261,19 @@ private fun NoBackAppBar(
             )
 
             if (showDownload) {
-                AppBarImageButton(
-                    icon = R.drawable.download,
-                    onClick = onDownloadClick,
-                )
+                AppBarImageButton(icon = R.drawable.download, onClick = onDownloadClick)
             }
         }
     }
 }
 
 @Composable
-private fun AppBarImageButton(
-    icon: Int,
-    onClick: (() -> Unit)?,
-) {
+private fun AppBarImageButton(icon: Int, onClick: (() -> Unit)?) {
     Image(
         modifier =
-            Modifier
-                .size(width = 51.dp, height = 48.dp)
-                .clickable(enabled = onClick != null) { onClick?.invoke() },
+            Modifier.size(width = 51.dp, height = 48.dp).clickable(enabled = onClick != null) {
+                onClick?.invoke()
+            },
         painter = painterResource(icon),
         contentDescription = null,
         contentScale = ContentScale.FillBounds,
