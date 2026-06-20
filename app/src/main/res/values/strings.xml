@@ -26,6 +26,8 @@
     <string name="error_not_login">برای استفاده از ویدزی باید وارد حساب کاربریت بشی</string>
     <string name="error_access_denied">دسترسی نداری</string>
     <string name="error_server_unknown">یه مشکلی برامون پیش اومده!</string>
+    <string name="feature_disabled_dialog_text">این بخش از ویدزی فعلا در دسترس نیست</string>
+    <string name="enter_feature_disabled_dialog_text">متاسفانه ورود به ویدزی فعلا امکان پذیر نیست</string>
     <!--Date-->
     <string name="some_minutes_ago" formatted="false">‏%s دقیقه قبل</string>
     <string name="some_hours_ago" formatted="false">‏%s ساعت قبل</string>

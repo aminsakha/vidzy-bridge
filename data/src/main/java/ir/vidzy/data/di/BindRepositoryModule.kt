@@ -4,28 +4,12 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import ir.vidzy.data.repository.AuthRepository
-import ir.vidzy.data.repository.CharacterRepository
-import ir.vidzy.data.repository.FavoriteRepository
-import ir.vidzy.data.repository.GeneralRepository
-import ir.vidzy.data.repository.ProfileRepository
-import ir.vidzy.data.repository.SearchVideoRepository
-import ir.vidzy.data.repository.SerialRepository
-import ir.vidzy.data.repository.SettingRepository
-import ir.vidzy.data.repository.SubscriptionRepository
-import ir.vidzy.data.repository.VideoRepository
+import ir.vidzy.data.repository.*
 import ir.vidzy.data.util.ApiMonitorInterceptor
-import ir.vidzy.domain.repository.IAuthRepository
-import ir.vidzy.domain.repository.ICharacterRepository
-import ir.vidzy.domain.repository.IFavoriteRepository
-import ir.vidzy.domain.repository.IGeneralRepository
-import ir.vidzy.domain.repository.IProfileRepository
-import ir.vidzy.domain.repository.ISearchVideoRepository
-import ir.vidzy.domain.repository.ISerialRepository
-import ir.vidzy.domain.repository.ISettingRepository
-import ir.vidzy.domain.repository.ISubscriptionRepository
-import ir.vidzy.domain.repository.IVideoRepository
+import ir.vidzy.data.util.TokenRefresher
+import ir.vidzy.domain.repository.*
 import ir.vidzy.domain.util.IApiMonitor
+import ir.vidzy.domain.util.ITokenRefresher
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -62,4 +46,6 @@ abstract class BindRepositoryModule {
   ): ISearchVideoRepository
 
   @Binds abstract fun bindApiMonitor(interceptor: ApiMonitorInterceptor): IApiMonitor
+
+  @Binds abstract fun bindTokenRefresher(tokenRefresher: TokenRefresher): ITokenRefresher
 }

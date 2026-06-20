@@ -75,6 +75,7 @@ constructor(
   val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
   val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+  val challengeEnabled: MutableLiveData<Boolean> = MutableLiveData(true)
 
   // It is false by default. It will be set to true when the app starts from the splash screen,
   // and then it will be set back to false after checking for authorized children on the home
@@ -246,11 +247,12 @@ constructor(
     }
   }
 
-  /** Check For Update */
-  fun checkForSubscriptionAndRemoteConfig(context: Context) {
+  /** Remote config and promotion */
+  fun checkRemoteConfigAndPromotion(context: Context) {
     viewModelScope.launch(Dispatchers.IO) {
       when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
         is Result.Success -> {
+          challengeEnabled.postValue(result.data.challengeEnabled)
           Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update succs")
           val updateInfoModel = result.data.toPresentation()
           if (updateInfoModel.isUpdateReady) {
@@ -267,6 +269,7 @@ constructor(
         }
 
         is Result.Error -> {
+          challengeEnabled.postValue(true)
           Log.d(
             "checkForSubscription",
             "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}",

@@ -16,123 +16,119 @@ import javax.inject.Inject
 class GeneralRepository
 @Inject
 constructor(
-    private val generalRemoteDataSource: GeneralRemoteDataSource,
-    private val generalLocalDataSource: GeneralLocalDataSource,
+  private val generalRemoteDataSource: GeneralRemoteDataSource,
+  private val generalLocalDataSource: GeneralLocalDataSource,
 ) : IGeneralRepository {
 
-    private var updateInfo: RemoteConfigInfo? = null
+  private var updateInfo: RemoteConfigInfo? = null
 
-    override suspend fun refreshBannersAtStartup(): Result<Unit> {
-        return when (val response = generalRemoteDataSource.getBanners()) {
-            is Result.Success -> {
-                generalLocalDataSource.replaceAll(response.data)
-                Result.Success(Unit)
-            }
+  override suspend fun refreshBannersAtStartup(): Result<Unit> {
+    return when (val response = generalRemoteDataSource.getBanners()) {
+      is Result.Success -> {
+        generalLocalDataSource.replaceAll(response.data)
+        Result.Success(Unit)
+      }
 
-            is Result.Error -> Result.Error(response.error)
-        }
+      is Result.Error -> Result.Error(response.error)
+    }
+  }
+
+  override suspend fun getAboutUsText(): Result<String> = generalRemoteDataSource.getAboutUsText()
+
+  override suspend fun getPrivacyText(): Result<String> = generalRemoteDataSource.getPrivacyText()
+
+  override suspend fun checkForPromotion(): Result<Banner> = generalLocalDataSource.getPromotion()
+
+  override fun setMusicState(isMute: Boolean) {
+    generalLocalDataSource.setMusicState(isMute)
+  }
+
+  override fun readMusicState(): Boolean = generalLocalDataSource.readMusicState()
+
+  override suspend fun reportCrash(
+    title: String,
+    stacktrace: String,
+    appVersion: String,
+    androidVersion: Int?,
+    deviceModel: String?,
+    deviceBrand: String?,
+  ): Result<Unit> =
+    generalRemoteDataSource.reportCrash(
+      title,
+      stacktrace,
+      appVersion,
+      androidVersion,
+      deviceModel,
+      deviceBrand,
+    )
+
+  override suspend fun isUsingIranianIp(): Result<Boolean> =
+    generalRemoteDataSource.isUsingIranianIp()
+
+  /** rate */
+  override fun setRememberMeDate(newDate: Date) {
+    generalLocalDataSource.setRememberMeDate(newDate)
+  }
+
+  override fun setDontShowDate(newDate: Date) {
+    generalLocalDataSource.setDontShowDate(newDate)
+  }
+
+  override suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> =
+    requireLogin(generalLocalDataSource::userNotLoggedIn) {
+      if (generalLocalDataSource.dontShowConditionPassed())
+        return@requireLogin Result.Error(Error.Unknown)
+
+      if (generalLocalDataSource.rememberMeConditionPassed())
+        return@requireLogin Result.Error(Error.Unknown)
+
+      generalRemoteDataSource.isUserAllowedToRate(marketType)
     }
 
-    override suspend fun getAboutUsText(): Result<String> = generalRemoteDataSource.getAboutUsText()
-
-    override suspend fun getPrivacyText(): Result<String> = generalRemoteDataSource.getPrivacyText()
-
-    override suspend fun checkForPromotion(): Result<Banner> = generalLocalDataSource.getPromotion()
-
-    override fun setMusicState(isMute: Boolean) {
-        generalLocalDataSource.setMusicState(isMute)
+  /** remote config */
+  override suspend fun getRemoteConfig(
+    currentVersionCode: Int,
+    flavor: String,
+  ): Result<RemoteConfigInfo> {
+    updateInfo?.let { updateInfo ->
+      return Result.Success(updateInfo)
     }
 
-    override fun readMusicState(): Boolean = generalLocalDataSource.readMusicState()
+    return generalRemoteDataSource.getRemoteConfig(flavor).mapResultOrError {
+      val appSettings = it.appSettings
+      generalLocalDataSource.setAllowedWatchTimeFilm(
+        (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString()
+      )
+      // check forceLogoutId with preference forceLogoutId
+      var needForceLogout = false
+      if (
+        (appSettings?.forceLogoutFlag == true) &&
+          (appSettings.forceLogoutId ?: 0L) != generalLocalDataSource.getForceLogoutId()
+      ) {
+        generalLocalDataSource.setForceLogoutId(appSettings.forceLogoutId ?: 0L)
+        needForceLogout = true
+      }
 
-    override suspend fun reportCrash(
-        title: String,
-        stacktrace: String,
-        appVersion: String,
-        androidVersion: Int?,
-        deviceModel: String?,
-        deviceBrand: String?,
-    ): Result<Unit> =
-        generalRemoteDataSource.reportCrash(
-            title,
-            stacktrace,
-            appVersion,
-            androidVersion,
-            deviceModel,
-            deviceBrand,
+      val clearDataVersion = appSettings?.clearDataOnUpdate?.toIntOrNull() ?: 0
+
+      val shouldForceLogout =
+        generalLocalDataSource.isUserLoggedIn() && currentVersionCode < clearDataVersion
+
+      val isForceUpdate = shouldForceLogout || needForceLogout
+
+      val info =
+        it.toDomain(
+          currentVersionCode = currentVersionCode,
+          isForceUpdate = isForceUpdate,
+          needForceLogout = shouldForceLogout || needForceLogout,
         )
+      updateInfo = info
 
-    override suspend fun isUsingIranianIp(): Result<Boolean> =
-        generalRemoteDataSource.isUsingIranianIp()
-
-    /** rate */
-    override fun setRememberMeDate(newDate: Date) {
-        generalLocalDataSource.setRememberMeDate(newDate)
+      return@mapResultOrError info
     }
+  }
 
-    override fun setDontShowDate(newDate: Date) {
-        generalLocalDataSource.setDontShowDate(newDate)
-    }
-
-    override suspend fun isUserAllowedToRate(marketType: String): Result<Boolean> =
-        requireLogin(generalLocalDataSource::userNotLoggedIn) {
-            if (generalLocalDataSource.dontShowConditionPassed())
-                return@requireLogin Result.Error(Error.Unknown)
-
-            if (generalLocalDataSource.rememberMeConditionPassed())
-                return@requireLogin Result.Error(Error.Unknown)
-
-            generalRemoteDataSource.isUserAllowedToRate(marketType)
-        }
-
-    /** remote config */
-    override suspend fun getRemoteConfig(
-        currentVersionCode: Int,
-        flavor: String,
-    ): Result<RemoteConfigInfo> {
-        updateInfo?.let { updateInfo ->
-            return if (updateInfo.isForceUpdate) {
-                Result.Success(updateInfo)
-            } else {
-                Result.Error(Error.CheckedOnce)
-            }
-        }
-
-        return generalRemoteDataSource.getRemoteConfig(flavor).mapResultOrError {
-            val appSettings = it.appSettings
-            generalLocalDataSource.setAllowedWatchTimeFilm(
-                (it.premiumPolicySettings?.allowedWatchTimeFilm ?: 0).toString()
-            )
-            // check forceLogoutId with preference forceLogoutId
-            var needForceLogout = false
-            if (
-                (appSettings?.forceLogoutFlag == true) &&
-                    (appSettings.forceLogoutId ?: 0L) != generalLocalDataSource.getForceLogoutId()
-            ) {
-                generalLocalDataSource.setForceLogoutId(appSettings.forceLogoutId ?: 0L)
-                needForceLogout = true
-            }
-
-            val clearDataVersion = appSettings?.clearDataOnUpdate?.toIntOrNull() ?: 0
-
-            val shouldForceLogout =
-                generalLocalDataSource.isUserLoggedIn() && currentVersionCode < clearDataVersion
-
-            val isForceUpdate = shouldForceLogout || needForceLogout
-
-            val info =
-                it.toDomain(
-                    currentVersionCode = currentVersionCode,
-                    isForceUpdate = isForceUpdate,
-                    needForceLogout = shouldForceLogout || needForceLogout,
-                )
-            updateInfo = info
-
-            return@mapResultOrError info
-        }
-    }
-
-    override fun resetCheckUpdateFlag() {
-        updateInfo = null
-    }
+  override fun resetCheckUpdateFlag() {
+    updateInfo = null
+  }
 }
