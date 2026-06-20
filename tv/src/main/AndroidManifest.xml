@@ -70,6 +70,8 @@
     <queries>
         <package android:name="com.farsitel.bazaar.tv" />
         <package android:name="ir.myket.tv" />
+        <package android:name="com.farsitel.bazaar" />
+        <package android:name="ir.mservices.market" />
     </queries>
 
 </manifest>

@@ -8,20 +8,24 @@ import ir.vidzy.tv.common.model.StoreType
 
 fun Context.getAvailableStore(): StoreType {
 
-  val bazaarIntent =
-    Intent(Intent.ACTION_VIEW, Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}"))
-      .setPackage("com.farsitel.bazaar.tv")
+  storeConfigs[StoreType.BAZAAR]?.packageNames?.forEach { packageName ->
+    val intent =
+      Intent(Intent.ACTION_VIEW, Uri.parse("bazaar://details?id=${BuildConfig.APPLICATION_ID}"))
+        .setPackage(packageName)
 
-  if (bazaarIntent.resolveActivity(packageManager) != null) {
-    return StoreType.BAZAAR
+    if (intent.resolveActivity(packageManager) != null) {
+      return StoreType.BAZAAR
+    }
   }
 
-  val myketIntent =
-    Intent(Intent.ACTION_VIEW, Uri.parse("myket://details?id=${BuildConfig.APPLICATION_ID}"))
-      .setPackage("ir.myket.tv")
+  storeConfigs[StoreType.MYKET]?.packageNames?.forEach { packageName ->
+    val intent =
+      Intent(Intent.ACTION_VIEW, Uri.parse("myket://details?id=${BuildConfig.APPLICATION_ID}"))
+        .setPackage(packageName)
 
-  if (myketIntent.resolveActivity(packageManager) != null) {
-    return StoreType.MYKET
+    if (intent.resolveActivity(packageManager) != null) {
+      return StoreType.MYKET
+    }
   }
 
   return StoreType.DIRECT_INSTALL

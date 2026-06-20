@@ -21,17 +21,17 @@ fun Activity.openUrlInBrowser(url: String) {
   }
 }
 
-private val storeConfigs =
+val storeConfigs =
   mapOf(
     StoreType.BAZAAR to
       StoreConfig(
-        packageName = "com.farsitel.bazaar.tv",
+        packageNames = listOf("com.farsitel.bazaar.tv", "com.farsitel.bazaar"),
         scheme = "bazaar://details?id=",
         webUrl = { pkg -> "https://cafebazaar.ir/app/$pkg" },
       ),
     StoreType.MYKET to
       StoreConfig(
-        packageName = "ir.myket.tv",
+        packageNames = listOf("ir.myket.tv", "ir.mservices.market"),
         scheme = "myket://details?id=",
         webUrl = { pkg -> "https://myket.ir/app/$pkg" },
       ),
@@ -46,16 +46,22 @@ fun Activity.openAppPageInMarket(packageName: String, link: String, storeType: S
       }
 
   try {
+    val marketPackage =
+      config.packageNames.firstOrNull {
+        packageManager.getPackageInfo(it, 0)
+        true
+      }
+
     val intent =
       Intent(Intent.ACTION_VIEW).apply {
         data = Uri.parse("${config.scheme}$packageName")
-        setPackage(config.packageName)
+        marketPackage?.let(::setPackage)
       }
+
     startActivity(intent)
-  } catch (e: Exception) {
+  } catch (_: Exception) {
     try {
-      val webIntent = Intent(Intent.ACTION_VIEW, Uri.parse(config.webUrl(packageName)))
-      startActivity(webIntent)
+      startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(config.webUrl(packageName))))
     } catch (_: Exception) {
       openUrlInBrowser(link)
     }
