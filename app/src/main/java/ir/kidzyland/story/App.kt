@@ -6,7 +6,6 @@ import android.os.Bundle
 import dagger.hilt.android.HiltAndroidApp
 import io.adtrace.sdk.AdTrace
 import io.adtrace.sdk.AdTraceConfig
-import io.adtrace.sdk.LogLevel
 import ir.kidzyland.data.runtime.RuntimeConfig
 import ir.kidzyland.data.source.local.EnvironmentLocalDataSource
 import javax.inject.Inject
@@ -36,7 +35,6 @@ class App : Application() {
         config.setEventBufferingEnabled(true)
         config.setPlayStoreKidsAppEnabled(false)
 
-        if (BuildConfig.DEBUG) config.setLogLevel(LogLevel.VERBOSE)
         AdTrace.onCreate(config)
 
         registerActivityLifecycleCallbacks(AdTraceLifecycleCallbacks())

@@ -6,7 +6,6 @@ import android.content.ContextWrapper;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.util.Base64;
-import android.util.Log;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -47,7 +46,6 @@ public class AppSignatureHashHelper extends ContextWrapper {
                 }
             }
         } catch (Exception e) {
-            Log.e(TAG, "Package not found", e);
         }
         return appSignaturesHashs;
     }
@@ -68,7 +66,6 @@ public class AppSignatureHashHelper extends ContextWrapper {
 
             return base64Hash;
         } catch (NoSuchAlgorithmException e) {
-            Log.e(TAG, "No Such Algorithm Exception", e);
         }
         return null;
     }

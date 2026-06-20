@@ -3,13 +3,8 @@ package ir.kidzyland.story.slider.ui.adapter
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.text.TextUtils
-import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ImageView
-import android.widget.RelativeLayout
+import android.view.*
+import android.widget.*
 import androidx.cardview.widget.CardView
 import androidx.viewpager.widget.PagerAdapter
 import com.badoo.mobile.util.WeakHandler
@@ -24,7 +19,6 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import ir.kidzyland.story.R
 import ir.kidzyland.story.slider.model.Slide
-import ir.kidzyland.story.slider.ui.Slider
 import ir.kidzyland.story.slider.ui.Slider.LayOutType
 
 class SliderAdapter(
@@ -76,11 +70,6 @@ class SliderAdapter(
             container.removeView(`object` as View?)
             `object` = null
         } catch (e: Exception) {
-            Log.w(
-                Slider.TAG,
-                "destroyItem: failed to destroy item and clear it's used resources",
-                e,
-            )
         }
     }
 

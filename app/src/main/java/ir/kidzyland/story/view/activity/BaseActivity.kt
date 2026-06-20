@@ -3,7 +3,6 @@ package ir.kidzyland.story.view.activity
 import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
@@ -18,19 +17,15 @@ import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.MusicPreferenceViewModel
 import ir.kidzyland.story.viewmodel.NightModeViewModel
-import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.system.exitProcess
 
 abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChangeListener {
 
   abstract fun activityName(): String
 
   private var loadingDialog: DialogFragment? = null
-
-  companion object {
-    const val CRASH_LOG_TAG = "CRASH_LOG_TAG"
-  }
 
   val nightModeViewModel: NightModeViewModel by viewModels()
   val musicPreferenceViewModel: MusicPreferenceViewModel by viewModels()
@@ -120,7 +115,6 @@ abstract class BaseActivity : AppCompatActivity(), AudioManager.OnAudioFocusChan
       } catch (e: Exception) {
         exitProcess(0)
       }
-      Log.e(CRASH_LOG_TAG, getStackTrace(throwable))
     }
   }
 

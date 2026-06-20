@@ -3,10 +3,7 @@ package ir.kidzyland.story.view.activity
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
-import android.os.Bundle
-import android.os.Handler
-import android.util.Log
+import android.os.*
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,32 +18,15 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityHomeBinding
-import ir.kidzyland.story.model.CategoryUiModel
-import ir.kidzyland.story.model.EmptyStateCauseUiModel
-import ir.kidzyland.story.model.NightModeUiModel
+import ir.kidzyland.story.model.*
 import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.slider.model.Slide
 import ir.kidzyland.story.util.DeveloperToolsNotifier
 import ir.kidzyland.story.util.deeplink.handleDeepLink
 import ir.kidzyland.story.view.adapter.GridCategoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.animateImageChange
-import ir.kidzyland.story.view.utils.extension.animateSun
-import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import ir.kidzyland.story.view.utils.extension.fadeIn
-import ir.kidzyland.story.view.utils.extension.getCatGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.isVpnActive
-import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.openAppPageInMarket
-import ir.kidzyland.story.view.utils.extension.openUrlInBrowser
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.HomeViewModel
@@ -300,7 +280,6 @@ class HomeActivity : BaseActivity() {
     }
 
     viewModel.remoteConfigReady.observe(this) { remoteConfigModel ->
-      Log.v("testUpdate", remoteConfigModel.toString())
       appAccessEnabled = remoteConfigModel.appAccessEnable
       loginEnabled = remoteConfigModel.loginEnable
       challengeEnabled = remoteConfigModel.challengeEnable
@@ -360,15 +339,15 @@ class HomeActivity : BaseActivity() {
   private fun handleSliderAction(index: Int) {
     val banner =
       viewModel.getSelectedSlider(index)
-        ?: return AppLog.e("HomeActivity -> No banner found for index: $index")
+        ?: return
 
     val link = banner.link?.trim()
 
     viewModel.sendBannerClickedEvent(banner.entityId.toString())
 
-    link ?: return AppLog.e("HomeActivity -> Invalid banner link for index: $index")
+    link ?: return
 
-    if (link.isBlank()) return AppLog.e("HomeActivity -> Blank banner link for index: $index")
+    if (link.isBlank()) return
 
     try {
       executeDeepLink(
@@ -380,7 +359,6 @@ class HomeActivity : BaseActivity() {
         },
       )
     } catch (e: Exception) {
-      AppLog.e("HomeActivity -> Unable to handle deep link: ${e.message}")
     }
   }
 

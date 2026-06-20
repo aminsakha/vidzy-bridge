@@ -1,25 +1,13 @@
 package ir.kidzyland.data.util
 
 import android.Manifest
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkInfo
-import android.net.NetworkRequest
+import android.content.*
+import android.net.*
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.annotation.RequiresPermission
 import androidx.lifecycle.LiveData
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.*
 import java.net.InetAddress
 import java.net.UnknownHostException
 
@@ -39,7 +27,6 @@ object CheckConnectivityUtil {
         val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
         connectionLiveData.observeForever { hasConnection ->
-            Log.d("CheckConnectivityModule", "hasConnection :  $hasConnection")
             this.hasConnection = hasConnection
 
             coroutineScope.launch {
@@ -48,7 +35,6 @@ object CheckConnectivityUtil {
                 } else {
                     false
                 }
-                Log.d("CheckConnectivityModule", "hasInternet : $hasInternet")
             }
         }
         return this

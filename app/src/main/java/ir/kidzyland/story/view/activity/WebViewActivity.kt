@@ -5,19 +5,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
-import android.webkit.WebResourceError
-import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
-import android.webkit.WebView
-import android.webkit.WebViewClient
+import android.webkit.*
 import androidx.activity.OnBackPressedCallback
 import dagger.hilt.android.AndroidEntryPoint
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityWebViewBinding
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 
 @AndroidEntryPoint
@@ -34,7 +27,6 @@ class WebViewActivity : BaseActivity() {
 
         val url = intent.getStringExtra(EXTRA_URL)?.trim()
         if (url.isNullOrBlank()) {
-            AppLog.e("WebViewActivity -> Empty url")
             Toaster.error(this, R.string.error_server_unknown)
             finish()
             return
@@ -74,7 +66,6 @@ class WebViewActivity : BaseActivity() {
             ) {
                 if (request?.isForMainFrame == false) return
                 loading.gone()
-                AppLog.e("WebViewActivity -> onReceivedError: ${error?.description}")
                 Toaster.error(this@WebViewActivity, R.string.error_no_network_try_again)
             }
 
@@ -85,11 +76,6 @@ class WebViewActivity : BaseActivity() {
             ) {
                 if (request?.isForMainFrame == false) return
                 loading.gone()
-                AppLog.e(
-                    "WebViewActivity -> onReceivedHttpError: ${
-                        errorResponse?.reasonPhrase ?: errorResponse?.statusCode
-                    }"
-                )
                 Toaster.error(this@WebViewActivity, R.string.error_server_unknown)
             }
         }
@@ -98,7 +84,6 @@ class WebViewActivity : BaseActivity() {
             webView.loadUrl(url)
         } catch (throwable: Throwable) {
             loading.gone()
-            AppLog.e("WebViewActivity -> loadUrl failed: ${throwable.message}")
             Toaster.error(this@WebViewActivity, R.string.error_server_unknown)
             finish()
         }

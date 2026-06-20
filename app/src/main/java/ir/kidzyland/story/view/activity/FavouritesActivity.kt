@@ -19,14 +19,8 @@ import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.FavouritesViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -140,7 +134,6 @@ class FavouritesActivity : BaseActivity() {
         }
 
         viewModel.unFavSuccess.observe(this) {
-            AppLog.d("${ProfileActivity.SECTION_FAVOURITES} =>> unfav success, sending result")
             setResult(
                 RESULT_OK,
                 Intent().apply {

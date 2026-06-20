@@ -1,9 +1,7 @@
 package ir.kidzyland.story.view.activity
 
 import android.annotation.SuppressLint
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
+import android.content.*
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -11,27 +9,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.constraintlayout.widget.ConstraintLayout
 import com.google.android.gms.auth.api.phone.SmsRetriever
-import com.google.android.gms.tasks.OnFailureListener
-import com.google.android.gms.tasks.OnSuccessListener
-import com.google.android.gms.tasks.Task
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzyland.story.R
 import ir.kidzyland.story.databinding.ActivityLoginBinding
 import ir.kidzyland.story.helper.SMSReceiver
-import ir.kidzyland.story.view.fragment.BaseFragment
-import ir.kidzyland.story.view.fragment.LoginAboutFragment
-import ir.kidzyland.story.view.fragment.LoginDependentUsersFragment
-import ir.kidzyland.story.view.fragment.LoginEnterMobileFragment
-import ir.kidzyland.story.view.fragment.LoginPrivacyFragment
-import ir.kidzyland.story.view.fragment.LoginValidateCodeFragment
-import ir.kidzyland.story.view.utils.AppLog
-import ir.kidzyland.story.view.utils.extension.fade
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.showFragment
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.fragment.*
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.LoginViewModel
 
@@ -196,15 +179,8 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
       }
 
       val client = SmsRetriever.getClient(this)
-      val task: Task<Void> = client.startSmsRetriever()
-      task.addOnSuccessListener(
-        OnSuccessListener<Void?> { AppLog.d("SmsRetriever start successfully") }
-      )
-      task.addOnFailureListener(
-        OnFailureListener { AppLog.d("SmsRetriever start has error, ${it.stackTrace}") }
-      )
+      client.startSmsRetriever()
     } catch (e: java.lang.Exception) {
-      AppLog.d("SmsRetriever start has error, ${e.stackTrace}")
     }
   }
 
@@ -214,8 +190,6 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
   }
 
   override fun onOTPReceived(otp: String?) {
-    AppLog.d("otp received, $otp")
-
     otp?.let { extractSixDigitNumber(it)?.let { code -> viewModel.setRetrievedOtpCode(code) } }
 
     smsReceiver?.let {
@@ -225,11 +199,9 @@ class LoginActivity : BaseActivity(), SMSReceiver.OTPReceiveListener {
   }
 
   override fun onOTPTimeOut() {
-    AppLog.d("Otp retirver timeout")
   }
 
   override fun onOTPReceivedError(error: String?) {
-    AppLog.d("Otp retirver has an error, $error")
   }
 
   private fun extractSixDigitNumber(input: String): String? {

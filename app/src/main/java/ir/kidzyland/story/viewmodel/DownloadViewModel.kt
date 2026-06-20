@@ -12,7 +12,6 @@ import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.util.downloader.DownloadController
-import ir.kidzyland.story.view.utils.AppLog
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -59,7 +58,6 @@ constructor(
     private fun observeDownloads() {
         viewModelScope.launch {
             downloadController.downloads.collect { downloads ->
-                AppLog.d("newD =>> download list is updated ")
                 downloadStories.value =
                     downloads.map { item -> item.toStoryModel() }.toMutableList()
                 downloads

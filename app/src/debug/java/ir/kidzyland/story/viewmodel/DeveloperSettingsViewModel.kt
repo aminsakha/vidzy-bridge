@@ -1,32 +1,21 @@
 package ir.kidzyland.story.viewmodel
 
 import android.os.Build
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.environment.EnvironmentType
-import ir.kidzyland.domain.usecases.auth.AddSavedRefreshTokenUseCase
-import ir.kidzyland.domain.usecases.auth.GetRefreshTokenUseCase
-import ir.kidzyland.domain.usecases.auth.GetSavedRefreshTokensUseCase
-import ir.kidzyland.domain.usecases.auth.GetTokenUseCase
-import ir.kidzyland.domain.usecases.auth.LoginUserUseCase
-import ir.kidzyland.domain.usecases.auth.RemoveSavedRefreshTokenUseCase
-import ir.kidzyland.domain.usecases.auth.SetAccessTokenUseCase
-import ir.kidzyland.domain.usecases.auth.SetRefreshTokenUseCase
-import ir.kidzyland.domain.usecases.environment.GetEnvironmentApiBaseUrlUseCase
-import ir.kidzyland.domain.usecases.environment.IsProductionEnvironmentUseCase
-import ir.kidzyland.domain.usecases.environment.SetEnvironmentUseCase
+import ir.kidzyland.domain.usecases.auth.*
+import ir.kidzyland.domain.usecases.environment.*
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import ir.kidzyland.story.view.utils.AppLog
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class DeveloperSettingsViewModel
@@ -87,10 +76,6 @@ constructor(
         updateEnvironmentFlag(isProduction)
         refreshToken.value = null
         accessToken.value = null
-        Log.d(
-            "DeveloperSettings",
-            "Environment switched to ${if (isProduction) "Production" else "Sandbox"}",
-        )
         viewModelScope.launch {
             setEnvironmentUseCase(isProduction)
             delay(500)
@@ -104,7 +89,6 @@ constructor(
 
     fun setAccessToken(accessToken: String) {
         setAccessTokenUseCase(accessToken)
-        AppLog.d("inside of setAccessToken ${getTokenUseCase()}")
     }
 
     fun setRefreshToken() {
@@ -193,7 +177,6 @@ constructor(
     private suspend fun handleManualRefreshTokenLogin(token: String) {
         when (val result = loginUserWithManualRefreshToken(token)) {
             is Result.Error -> {
-                AppLog.e("Manual refresh token login failed: ${result.error}")
                 accessToken.postValue(null)
                 val errorMessage =
                     when (val error = result.error) {
@@ -215,7 +198,6 @@ constructor(
                 getProfileInfo()
                 delay(3000)
                 restartEventFromScratch.postValue(true)
-                AppLog.d("DeveloperSettings", "Manual refresh token login succeeded")
             }
         }
     }

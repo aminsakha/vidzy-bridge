@@ -1,12 +1,7 @@
 package ir.kidzyland.story.view.utils.extension
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
+import android.animation.*
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
-import android.util.Log
 import android.util.TypedValue
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -89,7 +84,6 @@ fun View.changeDrawableBackgroundColor(
         if (strokeWidthDp > 0)
             bgShape.setStroke(this.dpToPx(strokeWidthDp), strokeColor)
     } catch (e: Exception) {
-        e.printStackTrace()
     }
 }
 
@@ -117,14 +111,11 @@ fun View.setStoryClickListener(onClick: () -> Unit) {
                     try {
                         onClick()
                     } catch (e: Exception) {
-                        e.printStackTrace()
                     }
                 }
             })
             scaleDown.start()
         } catch (e: Exception) {
-            e.printStackTrace()
-            Log.e("AppLog", "setStoryClickListener failed", e)
         }
     }
 }

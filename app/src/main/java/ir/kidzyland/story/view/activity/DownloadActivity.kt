@@ -20,12 +20,8 @@ import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.view.adapter.GridDownloadedStoriesAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.DownloadViewModel
@@ -289,7 +285,6 @@ class DownloadActivity : BaseActivity() {
     private fun removeDownloadStory(storyModel: StoryUiModel) {
         viewModel.removeDownloadStory(storyModel)
         hasChanges = true
-        AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> set result changed=true from DownloadActivity")
         setResult(
             RESULT_OK,
             Intent().apply {
@@ -300,9 +295,6 @@ class DownloadActivity : BaseActivity() {
     }
 
     override fun finish() {
-        if (hasChanges) {
-            AppLog.d("${ProfileActivity.SECTION_DOWNLOADS} =>> finishing with changes")
-        }
         super.finish()
     }
 

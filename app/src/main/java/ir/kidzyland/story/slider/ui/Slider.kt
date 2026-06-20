@@ -2,7 +2,6 @@ package ir.kidzyland.story.slider.ui
 
 import android.content.Context
 import android.util.AttributeSet
-import android.util.Log
 import android.view.Gravity
 import android.widget.AdapterView
 import android.widget.RelativeLayout
@@ -67,7 +66,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                         else -> LayOutType.SQUARE
                     }
             } catch (e: Exception) {
-                e.printStackTrace()
             } finally {
                 typedArray.recycle()
             }
@@ -143,7 +141,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                 handler.postDelayed(this, slideShowInterval)
             }
         } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
@@ -182,8 +179,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     fun slide(pageNumber: Int) {
-        Log.d("BeeB", "--------------------------------------------------> slide to  $pageNumber")
-
         try {
             viewPager.setCurrentItem(pageNumber, true)
             handler.removeCallbacksAndMessages(null)

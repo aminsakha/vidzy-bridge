@@ -9,11 +9,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import io.adtrace.sdk.AdTrace
 import ir.kidzyland.story.model.NotificationType
 import ir.kidzyland.story.model.NotificationUiModel
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.extension.createImageUrlFromHash
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
@@ -40,8 +37,6 @@ class FirebaseMessagingService(
     }
 
     override fun onMessageReceived(newMessage: RemoteMessage) {
-        AppLog.d("New Push Received : ${newMessage.data}")
-
         val extras = newMessage.data
 
         if (extras.isEmpty())
@@ -120,7 +115,6 @@ class FirebaseMessagingService(
      */
 
     override fun onNewToken(newToken: String) {
-        AppLog.d("New Firebase token : $newToken")
         AdTrace.setPushToken(newToken, this)
     }
 

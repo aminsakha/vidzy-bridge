@@ -18,7 +18,6 @@ import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.os.AsyncTask;
 import android.os.Build;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -449,13 +448,6 @@ public class BlurDialogEngine {
 
         if (mDebugEnable) {
             String blurTime = (System.currentTimeMillis() - startMs) + " ms";
-            Log.d(TAG, "Blur method : " + (mUseRenderScript ? "RenderScript" : "FastBlur"));
-            Log.d(TAG, "Radius : " + mBlurRadius);
-            Log.d(TAG, "Down Scale Factor : " + mDownScaleFactor);
-            Log.d(TAG, "Blurred achieved in : " + blurTime);
-            Log.d(TAG, "Allocation : " + bkg.getRowBytes() + "ko (screen capture) + "
-                    + overlay.getRowBytes() + "ko (blurred bitmap)"
-                    + (!mUseRenderScript ? " + temp buff " + overlay.getRowBytes() + "ko." : "."));
             Rect bounds = new Rect();
             Canvas canvas1 = new Canvas(overlay);
             paint.setColor(Color.BLACK);
@@ -614,7 +606,6 @@ public class BlurDialogEngine {
                     mBackground = mBackgroundView.getDrawingCache(true);
                 }
             } catch (Exception e) {
-                e.printStackTrace();
             }
         }
 
@@ -630,7 +621,6 @@ public class BlurDialogEngine {
                 //clear memory
                 mBackground.recycle();
             } catch (Exception e) {
-                e.printStackTrace();
             }
             return null;
         }
@@ -662,7 +652,6 @@ public class BlurDialogEngine {
                 mBackgroundView = null;
                 mBackground = null;
             } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }
