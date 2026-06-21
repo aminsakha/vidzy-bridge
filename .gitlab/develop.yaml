@@ -50,14 +50,14 @@ buildDirect:
     - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
-buildTvDebug:
+buildTv:
   extends: .build_base
   when: manual
   variables:
     BUILD_MODULE: "tv"
     BUILD_FLAVOR: "tv"
     VERSION_FILE: "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/TvVersion.kt"
-    APK_PREFIX: "Vidzy_TV"
+    APK_PREFIX: "VidzyTV"
   script:
     - !reference [.set_java_home, script]
     - !reference [ .set_keystore, script ]
@@ -119,10 +119,10 @@ uploadDirect:
   script:
     - !reference [.upload_apk, script]
 
-uploadTvDebug:
+uploadTv:
   extends: .upload_base
   needs:
-    - job: buildTvDebug
+    - job: buildTv
       artifacts: true
   script:
     - !reference [.upload_apk, script]
