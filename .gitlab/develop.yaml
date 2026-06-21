@@ -46,6 +46,7 @@ buildDirect:
     BUILD_FLAVOR: "direct"
   script:
     - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
 # Bazaar and Myket are offline builds — all deps are in the Docker image.
@@ -62,6 +63,7 @@ buildBazaar:
     GRADLE_OFFLINE: "--offline"
   script:
     - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
 buildMyket:
@@ -76,6 +78,7 @@ buildMyket:
     GRADLE_OFFLINE: "--offline"
   script:
     - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
 

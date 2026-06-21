@@ -13,8 +13,6 @@ plugins {
   alias(libs.plugins.hilt.android) apply false
 }
 
-extra["build_versions"] = mapOf("min_sdk" to 21, "compile_sdk" to 36, "target_sdk" to 36)
-
 fun RepositoryHandler.addRepos() {
   maven { url = uri("https://maven.myket.ir") }
   google()

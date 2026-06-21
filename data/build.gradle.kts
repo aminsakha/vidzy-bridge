@@ -3,40 +3,9 @@ plugins {
   alias(libs.plugins.hilt.android)
 }
 
-@Suppress("UNCHECKED_CAST")
-val buildVersions = rootProject.extra["build_versions"] as Map<String, Int>
-
-val DEFAULT_QUALITY: String by project
-val TESTER_MOBILE_NUMBER: String by project
-val TESTER_USER_ID: String by project
-val TESTER_USERNAME: String by project
-val TESTER_REFRESH_TOKEN: String by project
-
 android {
   namespace = "ir.vidzy.data"
-
-  defaultConfig {
-    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-    buildConfigField("String", "TESTER_MOBILE_NUMBER", TESTER_MOBILE_NUMBER)
-    buildConfigField("String", "TESTER_USER_ID", TESTER_USER_ID)
-    buildConfigField("String", "TESTER_USERNAME", TESTER_USERNAME)
-    buildConfigField("String", "TESTER_REFRESH_TOKEN", TESTER_REFRESH_TOKEN)
-    buildConfigField("String", "DEFAULT_QUALITY", DEFAULT_QUALITY)
-  }
-
-  buildTypes {
-    getByName("release") {
-      // no-op, defined to mirror Groovy structure
-    }
-  }
-
   buildFeatures { buildConfig = true }
-
-  compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
-  }
 }
 
 dependencies {

@@ -17,7 +17,6 @@ dependencyResolutionManagement {
     mavenCentral()
     maven { url = uri("https://jitpack.io") }
   }
-  // Gradle automatically maps gradle/libs.versions.toml to the default 'libs' catalog.
 }
 
 rootProject.name = "Vidzy"

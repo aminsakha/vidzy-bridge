@@ -1,122 +1,8 @@
-import com.android.build.gradle.api.ApplicationVariant
-import com.android.build.gradle.api.BaseVariantOutput
-import com.android.build.gradle.internal.api.BaseVariantOutputImpl
-import com.android.build.gradle.internal.dsl.BaseAppModuleExtension
-
 plugins {
   id("ir.vidzy.gradle.android.application")
-  alias(libs.plugins.kotlin.compose)
-  alias(libs.plugins.kotlin.kapt)
+  id("ir.vidzy.gradle.android.application.compose")
   alias(libs.plugins.google.services)
   alias(libs.plugins.hilt.android)
-}
-
-@Suppress("UNCHECKED_CAST") val ADTRACE_KEY: String by project
-val BAZAAR_PACKAGE: String by project
-val OPEN_VIDEO_DEEP_LINK: String by project
-val PAYMENT_REDIRECT_URL: String by project
-val PAYMENT_SINGLE_REDIRECT_URL: String by project
-val BAZAAR_RSA_KEY: String by project
-val MYKET_RSA_KEY: String by project
-
-android {
-  namespace = "ir.vidzy.app"
-
-  defaultConfig {
-    applicationId = "ir.vidzy.app"
-
-    buildConfigField("String", "ADTRACE_KEY", ADTRACE_KEY)
-    buildConfigField("String", "BAZAAR_PACKAGE", BAZAAR_PACKAGE)
-    buildConfigField("String", "PAYMENT_REDIRECT_URL", PAYMENT_REDIRECT_URL)
-    buildConfigField("String", "PAYMENT_SINGLE_REDIRECT_URL", PAYMENT_SINGLE_REDIRECT_URL)
-    buildConfigField("String", "OPEN_VIDEO_DEEP_LINK", OPEN_VIDEO_DEEP_LINK)
-  }
-
-  signingConfigs {
-    create("release") {
-      storeFile = file("/vidzy.keystore")
-      storePassword = System.getenv("KEYSTORE_PASSWORD")
-      keyAlias = System.getenv("KEY_NAME")
-      keyPassword = System.getenv("KEY_PASSWORD")
-      enableV1Signing = true
-      enableV2Signing = true
-    }
-  }
-
-  buildTypes {
-    debug { resValue("string", "app_version", "${defaultConfig.versionName}${versionNameSuffix}") }
-
-    release { resValue("string", "app_version", "${defaultConfig.versionName}") }
-  }
-
-  flavorDimensions += "version"
-  productFlavors {
-    create("bazaar") {
-      dimension = "version"
-      versionNameSuffix = ".bazaar"
-      buildConfigField("String", "MARKET_PAGE", "\"bazaar://details?id=ir.vidzy.app\"")
-      buildConfigField("String", "BAZAAR_RSA_KEY", BAZAAR_RSA_KEY)
-    }
-    create("myket") {
-      dimension = "version"
-      versionNameSuffix = ".myket"
-      buildConfigField("String", "MARKET_PAGE", "\"myket://details?id=ir.vidzy.app\"")
-
-      val marketApplicationId = "ir.mservices.market"
-      val marketBindAddress = "ir.mservices.market.InAppBillingService.BIND"
-      manifestPlaceholders.putAll(
-        mapOf(
-          "marketApplicationId" to marketApplicationId,
-          "marketBindAddress" to marketBindAddress,
-          "marketPermission" to "${marketApplicationId}.BILLING",
-        )
-      )
-      buildConfigField("String", "IAB_PUBLIC_KEY", MYKET_RSA_KEY)
-    }
-    create("playstore") {
-      dimension = "version"
-      versionNameSuffix = ".playstore"
-      buildConfigField("String", "MARKET_PAGE", "\"market://details?id=ir.vidzy.app\"")
-    }
-    create("direct") {
-      dimension = "version"
-      versionNameSuffix = ".direct"
-      buildConfigField(
-        "String",
-        "MARKET_PAGE",
-        "\"https://podspace.pod.ir/api/files/DRTWAIAQC1S9RH8N\"",
-      )
-    }
-  }
-
-  buildFeatures {
-    buildConfig = true
-    dataBinding = true
-    viewBinding = true
-    compose = true
-    aidl = true
-  }
-}
-
-kapt { correctErrorTypes = true }
-
-extensions.configure<BaseAppModuleExtension>("android") {
-  @Suppress("UnstableApiUsage")
-  applicationVariants.all(
-    object : Action<ApplicationVariant> {
-      override fun execute(variant: ApplicationVariant) {
-        variant.outputs.all(
-          object : Action<BaseVariantOutput> {
-            override fun execute(output: BaseVariantOutput) {
-              if (output is BaseVariantOutputImpl) {
-                output.outputFileName = "${variant.versionName}_${variant.versionCode}.apk"
-              }
-            }
-          }
-        )
-      }
-    }
-  )
 }
 
 dependencies {
@@ -124,18 +10,11 @@ dependencies {
   runtimeOnly(project(":data"))
   implementation(project(":downloader"))
   implementation(project(":core:ui"))
+
   implementation(libs.kotlin.stdlib)
   implementation(libs.core.ktx)
   implementation(libs.activity.ktx)
   implementation(libs.fragment.ktx)
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.ui)
-    implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.material3)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.animation)
-    implementation(libs.androidx.ui.tooling.preview)
-    debugImplementation(libs.androidx.ui.tooling)
 
   implementation(platform(libs.firebase.bom))
   implementation(libs.bundles.firebase)
@@ -189,27 +68,18 @@ dependencies {
   implementation(libs.skeleton)
   implementation(libs.shimmer)
 
-    testImplementation(libs.junit)
-  testImplementation("org.robolectric:robolectric:4.13")
-  testImplementation("androidx.test:core:1.6.1")
+  testImplementation(libs.junit)
+  testImplementation(libs.robolectric)
+  testImplementation(libs.androidx.junit)
 
   implementation(libs.paging.runtime)
   implementation(libs.yoyo.animation) { artifact { type = "aar" } }
   implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
-  debugImplementation(libs.androidx.ui.graphics)
   debugImplementation(libs.material.icons.extended)
   debugImplementation(libs.androidx.navigation.compose)
   debugImplementation(libs.androidx.hilt.navigation.compose)
   debugImplementation(libs.kotlinx.collections.immutable)
   debugImplementation(libs.retrofit.moshi.converter)
   debugImplementation(libs.androidx.ui.test.manifest)
-}
-
-// Custom APK naming
-android.applicationVariants.all {
-  outputs.all {
-    val outputImpl = this as BaseVariantOutputImpl
-    outputImpl.outputFileName = "${versionName}_${versionCode}.apk"
-  }
 }

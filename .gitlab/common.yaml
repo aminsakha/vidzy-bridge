@@ -77,7 +77,7 @@ variables:
 
 .set_keystore:
   script:
-    - echo "$KEYSTORE_FILE" | base64 -d > /vidzy.keystore
+    - echo "$KEYSTORE_FILE" | base64 -d > vidzy.keystore
 
 # Builds a debug APK for the given BUILD_FLAVOR and writes build.env
 # with APK_FILENAME, BUILD_FLAVOR, and VERSION_CODE.
@@ -92,10 +92,10 @@ variables:
     - FLAVOR_CAP=$(echo "$BUILD_FLAVOR" | awk '{print toupper(substr($0,1,1)) tolower(substr($0,2))}')
     - echo "Assembling flavor ${FLAVOR_CAP}Debug  offline=${GRADLE_OFFLINE:-no}"
     - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace assemble${FLAVOR_CAP}Debug
-    - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
-    - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
-    - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
-    - VERSION_DEBUG=$(grep -P "^\s*const val VERSION_DEBUG\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_DEBUG=$(grep -P "^\s*const val VERSION_DEBUG\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
     - if [ -z "$VERSION_MAJOR" ] || [ -z "$VERSION_MINOR" ] || [ -z "$VERSION_PATCH" ] || [ -z "$VERSION_DEBUG" ]; then echo "Failed to extract version" && exit 1; fi
     - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
     - APK_FILENAME="Vidzy_${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.${BUILD_FLAVOR}.${VERSION_DEBUG}.debug_${VERSION_CODE}.apk"
@@ -119,9 +119,9 @@ variables:
     - GRADLE_TASK=$([ "$BUILD_TYPE" == "bundle" ] && echo "bundle${FLAVOR_CAP}Release" || echo "assemble${FLAVOR_CAP}Release")
     - echo "Running task ${GRADLE_TASK}  offline=${GRADLE_OFFLINE:-no}"
     - ./gradlew $GRADLE_OFFLINE --no-build-cache --stacktrace $GRADLE_TASK
-    - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
-    - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
-    - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/appVersions/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_MAJOR=$(grep -P "^\s*const val VERSION_MAJOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_MINOR=$(grep -P "^\s*const val VERSION_MINOR\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
+    - VERSION_PATCH=$(grep -P "^\s*const val VERSION_PATCH\s*=" "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/AppVersion.kt" | grep -oP "=\s*\K[0-9]+")
     - if [ -z "$VERSION_MAJOR" ] || [ -z "$VERSION_MINOR" ] || [ -z "$VERSION_PATCH" ]; then echo "Failed to extract version" && exit 1; fi
     - VERSION_CODE=$((VERSION_MAJOR * 10000 + VERSION_MINOR * 100 + VERSION_PATCH))
     - EXT=$([ "$BUILD_TYPE" == "bundle" ] && echo "aab" || echo "apk")
