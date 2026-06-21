@@ -1,6 +1,4 @@
-plugins {
-    id("ir.vidzy.gradle.jvm.library")
-}
+plugins { id("ir.vidzy.gradle.jvm.library") }
 
 dependencies {
     implementation(libs.kotlin.stdlib)

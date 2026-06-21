@@ -1,85 +1,85 @@
 plugins {
-  id("ir.vidzy.gradle.android.application")
-  id("ir.vidzy.gradle.android.application.compose")
-  alias(libs.plugins.google.services)
-  alias(libs.plugins.hilt.android)
+    id("ir.vidzy.gradle.android.application")
+    id("ir.vidzy.gradle.android.application.compose")
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.hilt.android)
 }
 
 dependencies {
-  implementation(project(":domain"))
-  runtimeOnly(project(":data"))
-  implementation(project(":downloader"))
-  implementation(project(":core:ui"))
+    implementation(project(":domain"))
+    runtimeOnly(project(":data"))
+    implementation(project(":downloader"))
+    implementation(project(":core:ui"))
 
-  implementation(libs.kotlin.stdlib)
-  implementation(libs.core.ktx)
-  implementation(libs.activity.ktx)
-  implementation(libs.fragment.ktx)
+    implementation(libs.kotlin.stdlib)
+    implementation(libs.core.ktx)
+    implementation(libs.activity.ktx)
+    implementation(libs.fragment.ktx)
 
-  implementation(platform(libs.firebase.bom))
-  implementation(libs.bundles.firebase)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.bundles.firebase)
 
-  implementation(libs.play.services.auth)
+    implementation(libs.play.services.auth)
 
-  implementation(libs.adtrace)
-  implementation(libs.install.referrer)
+    implementation(libs.adtrace)
+    implementation(libs.install.referrer)
 
-  implementation(libs.app.compat)
-  implementation(libs.material)
-  implementation(libs.constraint.layout)
-  implementation(libs.cardview)
-  implementation(libs.recyclerview)
-  implementation(libs.swiperefreshlayout)
-  implementation(libs.viewpager2)
-  implementation(libs.otp.view)
-  implementation(libs.lottie)
+    implementation(libs.app.compat)
+    implementation(libs.material)
+    implementation(libs.constraint.layout)
+    implementation(libs.cardview)
+    implementation(libs.recyclerview)
+    implementation(libs.swiperefreshlayout)
+    implementation(libs.viewpager2)
+    implementation(libs.otp.view)
+    implementation(libs.lottie)
 
-  implementation(libs.lifecycle.runtime)
-  kapt(libs.lifecycle.compiler)
-  implementation(libs.lifecycle.combine.livedata)
+    implementation(libs.lifecycle.runtime)
+    kapt(libs.lifecycle.compiler)
+    implementation(libs.lifecycle.combine.livedata)
 
-  implementation(libs.hilt.android)
-  kapt(libs.hilt.compiler)
-  kapt(libs.hilt.androidx.compiler)
-  implementation(libs.gson)
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
+    kapt(libs.hilt.androidx.compiler)
+    implementation(libs.gson)
 
-  implementation(libs.coroutines.core)
-  implementation(libs.coroutines.android)
+    implementation(libs.coroutines.core)
+    implementation(libs.coroutines.android)
 
-  implementation(libs.bundles.glide)
-  kapt(libs.glide.compiler)
+    implementation(libs.bundles.glide)
+    kapt(libs.glide.compiler)
 
-  implementation(libs.androidx.media3.ui)
-  implementation(libs.androidx.media3.exoplayer)
-  implementation(libs.androidx.media3.exoplayer.hls)
+    implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.hls)
 
-  add("bazaarImplementation", libs.bazaar.poolakey)
+    add("bazaarImplementation", libs.bazaar.poolakey)
 
-  add("myketImplementation", libs.myket.billing)
+    add("myketImplementation", libs.myket.billing)
 
-  implementation(libs.bundles.play.review)
+    implementation(libs.bundles.play.review)
 
-  implementation(libs.persian.date)
+    implementation(libs.persian.date)
 
-  implementation(libs.slider)
+    implementation(libs.slider)
 
-  implementation(libs.qr.generator)
+    implementation(libs.qr.generator)
 
-  implementation(libs.skeleton)
-  implementation(libs.shimmer)
+    implementation(libs.skeleton)
+    implementation(libs.shimmer)
 
-  testImplementation(libs.junit)
-  testImplementation(libs.robolectric)
-  testImplementation(libs.androidx.junit)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
 
-  implementation(libs.paging.runtime)
-  implementation(libs.yoyo.animation) { artifact { type = "aar" } }
-  implementation(libs.yoyo.easing) { artifact { type = "aar" } }
+    implementation(libs.paging.runtime)
+    implementation(libs.yoyo.animation) { artifact { type = "aar" } }
+    implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
-  debugImplementation(libs.material.icons.extended)
-  debugImplementation(libs.androidx.navigation.compose)
-  debugImplementation(libs.androidx.hilt.navigation.compose)
-  debugImplementation(libs.kotlinx.collections.immutable)
-  debugImplementation(libs.retrofit.moshi.converter)
-  debugImplementation(libs.androidx.ui.test.manifest)
+    debugImplementation(libs.material.icons.extended)
+    debugImplementation(libs.androidx.navigation.compose)
+    debugImplementation(libs.androidx.hilt.navigation.compose)
+    debugImplementation(libs.kotlinx.collections.immutable)
+    debugImplementation(libs.retrofit.moshi.converter)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }

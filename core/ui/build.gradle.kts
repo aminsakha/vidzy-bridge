@@ -1,38 +1,36 @@
 plugins {
-  id("ir.vidzy.gradle.android.library.compose")
-  alias(libs.plugins.hilt.android)
+    id("ir.vidzy.gradle.android.library.compose")
+    alias(libs.plugins.hilt.android)
 }
 
 android {
-  namespace = "ir.kidzyland.core.ui"
+    namespace = "ir.kidzyland.core.ui"
 
-  buildFeatures { buildConfig = true }
+    buildFeatures { buildConfig = true }
 
-  defaultConfig {
-    consumerProguardFiles("consumer-rules.pro")
-  }
+    defaultConfig { consumerProguardFiles("consumer-rules.pro") }
 }
 
 dependencies {
-  implementation(libs.coil)
-  implementation(libs.lifecycle.runtime)
+    implementation(libs.coil)
+    implementation(libs.lifecycle.runtime)
 
-  // hilt
-  implementation(libs.hilt.android)
-  kapt(libs.hilt.compiler)
-  kapt(libs.hilt.androidx.compiler)
+    // hilt
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
+    kapt(libs.hilt.androidx.compiler)
 
-  // coroutine
-  implementation(libs.coroutines.core)
-  implementation(libs.coroutines.android)
+    // coroutine
+    implementation(libs.coroutines.core)
+    implementation(libs.coroutines.android)
 
-  // analytics
-  implementation(platform(libs.firebase.bom))
-  implementation(libs.firebase.analytics)
-  implementation(libs.firebase.messaging)
-  implementation(libs.install.referrer)
-  implementation(libs.adtrace)
+    // analytics
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.messaging)
+    implementation(libs.install.referrer)
+    implementation(libs.adtrace)
 
-  // date and time
-  implementation(libs.persian.date)
+    // date and time
+    implementation(libs.persian.date)
 }

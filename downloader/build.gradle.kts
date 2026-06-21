@@ -1,32 +1,32 @@
 plugins {
-  id("ir.vidzy.gradle.android.library")
-  alias(libs.plugins.hilt.android)
+    id("ir.vidzy.gradle.android.library")
+    alias(libs.plugins.hilt.android)
 }
 
 android {
-  namespace = "ir.vidzy.downloader"
-  buildFeatures { buildConfig = true }
-  defaultConfig { consumerProguardFiles("consumer-rules.pro") }
+    namespace = "ir.vidzy.downloader"
+    buildFeatures { buildConfig = true }
+    defaultConfig { consumerProguardFiles("consumer-rules.pro") }
 }
 
 dependencies {
-  implementation(project(":domain"))
-  implementation(project(":core:ui"))
+    implementation(project(":domain"))
+    implementation(project(":core:ui"))
 
-  implementation(libs.core.ktx)
-  implementation(libs.app.compat)
-  implementation(libs.material)
-  testImplementation(libs.junit)
-  androidTestImplementation(libs.androidx.junit)
-  androidTestImplementation(libs.androidx.espresso.core)
+    implementation(libs.core.ktx)
+    implementation(libs.app.compat)
+    implementation(libs.material)
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
 
-  // media 3 - exo player
-  implementation(libs.androidx.media3.ui)
-  implementation(libs.androidx.media3.exoplayer)
-  implementation(libs.androidx.media3.exoplayer.hls)
+    // media 3 - exo player
+    implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.hls)
 
-  // hilt
-  implementation(libs.hilt.android)
-  kapt(libs.hilt.compiler)
-  kapt(libs.hilt.androidx.compiler)
+    // hilt
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
+    kapt(libs.hilt.androidx.compiler)
 }

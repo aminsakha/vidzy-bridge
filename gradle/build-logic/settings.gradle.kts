@@ -2,7 +2,7 @@ dependencyResolutionManagement {
     repositories {
         maven { url = uri("https://maven.myket.ir") }
         google()
-         mavenCentral()
+        mavenCentral()
         gradlePluginPortal()
     }
     versionCatalogs { create("libs") { from(files("../libs.versions.toml")) } }

@@ -78,8 +78,7 @@ fi
 
 # Apply formatting using the JAR directly
 echo -e "${YELLOW}Applying formatting...${NC}"
-# Note: Using --google-style as it's the standard for Kotlin/Android projects
-java -jar "$KTFMT_JAR" --kotlinlang-style --remove-unused-imports $STAGED_KOTLIN_FILES
+java -jar "$KTFMT_JAR" --kotlinlang-style "$STAGED_KOTLIN_FILES"
 
 # Check if any of the staged files were modified by ktfmt
 MODIFIED=false
