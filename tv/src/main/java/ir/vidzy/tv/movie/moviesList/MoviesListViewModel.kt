@@ -31,53 +31,55 @@ import kotlinx.coroutines.launch
 class MoviesListViewModel
 @Inject
 constructor(
-  private val getAllFilmsPagingUseCase: GetAllFilmsPagingUseCase,
-  private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
-  private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
-  private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
+    private val getAllFilmsPagingUseCase: GetAllFilmsPagingUseCase,
+    private val getFilmsBannersUseCase: GetFilmsBannersUseCase,
+    private val setRateDontShowDateUseCase: SetRateDontShowDateUseCase,
+    private val setRateRememberMeDateUseCase: SetRateRememberMeDateUseCase,
 ) : BaseViewModel<MoviesListViewModel.State, MoviesListViewModel.Event>(State()) {
 
-  data class State(
-    val movies: MutableStateFlow<PagingData<VideoModel>> = MutableStateFlow(PagingData.empty()),
-    val banner: ImmutableList<BannerSliderModel> = persistentListOf(),
-  )
-
-  sealed interface Event {
-    data class Toast(val message: VidzyToastModel) : Event
-  }
-
-  fun onLaunch() {
-    getFilmBanners()
-    getAllFilms()
-  }
-
-  private fun getFilmBanners() {
-    loadResult(
-      state = UiState.NotLoaded,
-      call = { getFilmsBannersUseCase() },
-      result = {
-        it.onData { data ->
-          if (data.isNotEmpty()) {
-            setState { copy(banner = data.map { it -> it.toSliderModel() }.toImmutableList()) }
-          }
-        }
-      },
+    data class State(
+        val movies: MutableStateFlow<PagingData<VideoModel>> = MutableStateFlow(PagingData.empty()),
+        val banner: ImmutableList<BannerSliderModel> = persistentListOf(),
     )
-  }
 
-  fun getAllFilms() {
-    viewModelScope.launch {
-      getAllFilmsPagingUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
-        setState { copy(movies = MutableStateFlow(pagingData.map { it.toPresentation() })) }
-      }
+    sealed interface Event {
+        data class Toast(val message: VidzyToastModel) : Event
     }
-  }
 
-  fun setDontShowDate() {
-    setRateDontShowDateUseCase(Calendar.getInstance().time)
-  }
+    fun onLaunch() {
+        getFilmBanners()
+        getAllFilms()
+    }
 
-  fun setRememberMeDate() {
-    setRateRememberMeDateUseCase(Calendar.getInstance().time)
-  }
+    private fun getFilmBanners() {
+        loadResult(
+            state = UiState.NotLoaded,
+            call = { getFilmsBannersUseCase() },
+            result = {
+                it.onData { data ->
+                    if (data.isNotEmpty()) {
+                        setState {
+                            copy(banner = data.map { it -> it.toSliderModel() }.toImmutableList())
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    fun getAllFilms() {
+        viewModelScope.launch {
+            getAllFilmsPagingUseCase().cachedIn(viewModelScope).collectLatest { pagingData ->
+                setState { copy(movies = MutableStateFlow(pagingData.map { it.toPresentation() })) }
+            }
+        }
+    }
+
+    fun setDontShowDate() {
+        setRateDontShowDateUseCase(Calendar.getInstance().time)
+    }
+
+    fun setRememberMeDate() {
+        setRateRememberMeDateUseCase(Calendar.getInstance().time)
+    }
 }

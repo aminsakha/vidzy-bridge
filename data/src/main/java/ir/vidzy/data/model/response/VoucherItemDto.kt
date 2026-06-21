@@ -9,7 +9,7 @@ data class VoucherItemDto(
     val name: String,
     val discountPercentage: Int,
     @SerializedName("allowedProducts")
-    val ignoreSubscriptionPlans: MutableList<IgnoreSubscriptionPlanItemDto>
+    val ignoreSubscriptionPlans: MutableList<IgnoreSubscriptionPlanItemDto>,
 )
 
 internal fun VoucherItemDto.toDomain(): Voucher {
@@ -18,6 +18,6 @@ internal fun VoucherItemDto.toDomain(): Voucher {
         hash,
         name,
         discountPercentage,
-        ignoreSubscriptionPlans.map { item -> item.planProductId }.toMutableList()
+        ignoreSubscriptionPlans.map { item -> item.planProductId }.toMutableList(),
     )
 }

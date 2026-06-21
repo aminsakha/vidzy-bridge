@@ -4,7 +4,6 @@ import android.text.TextUtils
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.SourceScreens
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -32,289 +31,286 @@ import kotlinx.coroutines.launch
 class HomeViewModel
 @Inject
 constructor(
-  private val getHomeDataUseCase: GetHomeDataUseCase,
-  private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
-  private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-  private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+    private val getHomeDataUseCase: GetHomeDataUseCase,
+    private val searchVideoPagingUseCase: SearchVideoPagingUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+    private val getCollectionCharacterUseCase: GetCollectionCharacterUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
-  // videos
-  private var videosPageNumber = 1
-  private var hasMoreVideos = true
-  val homeVideos: MutableLiveData<MutableList<HomeGroupUiModel>> = MutableLiveData()
-  val videoEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
+    // videos
+    private var videosPageNumber = 1
+    private var hasMoreVideos = true
+    val homeVideos: MutableLiveData<MutableList<HomeGroupUiModel>> = MutableLiveData()
+    val videoEmptyState: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
 
-  val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
-  private var canSendHomeListEvent = true
-  private var canSendBannerListEvent = true
+    private var canSendHomeListEvent = true
+    private var canSendBannerListEvent = true
 
-  /** search */
-  val pageState: MutableLiveData<PageState> = MutableLiveData()
-  val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
-  private var searchKeyword: String = ""
-  private var pageNumSearch = 1
-  private var hasMoreSearchedVideos = true
-  val updatedSearchedVideos: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
-  private val searchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    /** search */
+    val pageState: MutableLiveData<PageState> = MutableLiveData()
+    val searchButtonMode: MutableLiveData<SearchButtonMode> = MutableLiveData()
+    private var searchKeyword: String = ""
+    private var pageNumSearch = 1
+    private var hasMoreSearchedVideos = true
+    val updatedSearchedVideos: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
+    private val searchedFilms: MutableLiveData<MutableList<VideoUiModel>> = MutableLiveData()
 
-  enum class SearchButtonMode {
-    SEARCH_READY,
-    CLEAR_READY,
-  }
-
-  fun isSearchedState() = this.pageState.value == PageState.SEARCHED
-
-  enum class PageState {
-    SEARCHED,
-    VIDEOS,
-  }
-
-  init {
-    // set initial values
-    homeVideos.value = arrayListOf()
-    loadHomeData()
-    updateActiveSubscriptionStatus()
-    changePageState(PageState.VIDEOS)
-    changeSearchButtonState(SearchButtonMode.SEARCH_READY)
-  }
-
-  /** search state */
-  fun changeSearchButtonState(buttonState: SearchButtonMode) {
-    this.searchButtonMode.value = buttonState
-  }
-
-  fun changePageState(pageState: PageState) {
-    this.pageState.value = pageState
-  }
-
-  /** Get home page lists */
-  fun loadHomeData() {
-    viewModelScope.launch {
-      if (homeVideos.value.isNullOrEmpty()) {
-        hasMoreVideos = true
-        videosPageNumber = 1
-        getHomeData()
-      }
+    enum class SearchButtonMode {
+        SEARCH_READY,
+        CLEAR_READY,
     }
-  }
 
-  private fun getHomeData() {
-    if (!hasMoreVideos) return
+    fun isSearchedState() = this.pageState.value == PageState.SEARCHED
 
-    startLoading()
-    videoEmptyState.postValue(EmptyStateCauseUiModel.None)
+    enum class PageState {
+        SEARCHED,
+        VIDEOS,
+    }
 
-    viewModelScope.launch {
-      when (val response = getHomeDataUseCase(1)) {
-        is Result.Success -> {
-          if (response.data.isNotEmpty()) {
-            Logger.d(
-              "HomeViewModel",
-              "Home groups from API: ${
-                                response.data.joinToString { group ->
-                                    "${group.title}:${group.type}"
+    init {
+        // set initial values
+        homeVideos.value = arrayListOf()
+        loadHomeData()
+        updateActiveSubscriptionStatus()
+        changePageState(PageState.VIDEOS)
+        changeSearchButtonState(SearchButtonMode.SEARCH_READY)
+    }
+
+    /** search state */
+    fun changeSearchButtonState(buttonState: SearchButtonMode) {
+        this.searchButtonMode.value = buttonState
+    }
+
+    fun changePageState(pageState: PageState) {
+        this.pageState.value = pageState
+    }
+
+    /** Get home page lists */
+    fun loadHomeData() {
+        viewModelScope.launch {
+            if (homeVideos.value.isNullOrEmpty()) {
+                hasMoreVideos = true
+                videosPageNumber = 1
+                getHomeData()
+            }
+        }
+    }
+
+    private fun getHomeData() {
+        if (!hasMoreVideos) return
+
+        startLoading()
+        videoEmptyState.postValue(EmptyStateCauseUiModel.None)
+
+        viewModelScope.launch {
+            when (val response = getHomeDataUseCase(1)) {
+                is Result.Success -> {
+                    if (response.data.isNotEmpty()) {
+                        val videoList = response.data.map { it.toPresentation() }.toMutableList()
+                        val characterListResult =
+                            async { getCollectionCharacterUseCase(1, 50) }.await()
+                        when (characterListResult) {
+                            is Result.Success -> {
+                                if (characterListResult.data.isNotEmpty()) {
+                                    val characterList = characterListResult.data
+                                    videoList.add(
+                                        3,
+                                        HomeGroupUiModel(
+                                            "کاراکترها",
+                                            categoryImageHash = null,
+                                            items =
+                                                characterList
+                                                    .map { item -> item.toHome() }
+                                                    .toMutableList(),
+                                            type = HomeProductType.Characters,
+                                            englishTagName = "",
+                                        ),
+                                    )
+                                    homeVideos.value = videoList
                                 }
-                            }",
-            )
-            val videoList = response.data.map { it.toPresentation() }.toMutableList()
-            val characterListResult = async { getCollectionCharacterUseCase(1, 50) }.await()
-            when (characterListResult) {
-              is Result.Success -> {
-                if (characterListResult.data.isNotEmpty()) {
-                  val characterList = characterListResult.data
-                  videoList.add(
-                    3,
-                    HomeGroupUiModel(
-                      "کاراکترها",
-                      categoryImageHash = null,
-                      items = characterList.map { item -> item.toHome() }.toMutableList(),
-                      type = HomeProductType.Characters,
-                      englishTagName = "",
-                    ),
-                  )
-                  homeVideos.value = videoList
+                            }
+
+                            is Result.Error -> {}
+                        }
+                        videosPageNumber += 1
+                    } else {
+                        handleNoVideo()
+                    }
                 }
-              }
 
-              is Result.Error -> {}
+                is Result.Error -> {
+                    handleNoVideo(response.error)
+                }
             }
-            videosPageNumber += 1
-          } else {
-            handleNoVideo()
-          }
+            stopLoading()
+        }
+    }
+
+    private fun handleNoVideo(error: Error? = null) {
+        when (error) {
+            is Error.Internet -> {
+                videoEmptyState.postValue(EmptyStateCauseUiModel.Internet)
+            }
+
+            else -> videoEmptyState.postValue(EmptyStateCauseUiModel.Server)
+        }
+    }
+
+    /** search video */
+    fun searchTheWord(keyword: String, searchType: String) {
+        if (TextUtils.isEmpty(keyword)) {
+            searchKeyword = keyword
+            errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
+            return
         }
 
-        is Result.Error -> {
-          handleNoVideo(response.error)
+        when (searchType) {
+            "keyboard" -> {
+                sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
+            }
+
+            "voice" -> {
+                sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
+            }
         }
-      }
-      stopLoading()
-    }
-  }
 
-  private fun handleNoVideo(error: Error? = null) {
-    when (error) {
-      is Error.Internet -> {
-        videoEmptyState.postValue(EmptyStateCauseUiModel.Internet)
-      }
-
-      else -> videoEmptyState.postValue(EmptyStateCauseUiModel.Server)
-    }
-  }
-
-  /** search video */
-  fun searchTheWord(keyword: String, searchType: String) {
-    if (TextUtils.isEmpty(keyword)) {
-      searchKeyword = keyword
-      errorEvent.value = ErrorEvent(textRes = R.string.search_text_empty_error)
-      return
+        resetSearchPaging(keyword)
+        searchVideo(searchKeyword)
     }
 
-    when (searchType) {
-      "keyboard" -> {
-        sendSearchQueryEnterEvent(searchType = "text", searchQuery = keyword)
-        Logger.d("searchButtonMode", "SEARCH_READY: ")
-      }
-
-      "voice" -> {
-        sendSearchQueryEnterEvent(searchType = "voice", searchQuery = keyword)
-        Logger.d("searchButtonMode", "VOICE_READY: ")
-      }
+    fun loadMoreSearchedVideos() {
+        if (pageState.value != PageState.SEARCHED) return
+        if (searchKeyword.isBlank()) return
+        searchVideo(searchKeyword)
     }
 
-    resetSearchPaging(keyword)
-    searchVideo(searchKeyword)
-  }
+    private fun searchVideo(keyword: String) {
+        changePageState(PageState.SEARCHED)
 
-  fun loadMoreSearchedVideos() {
-    if (pageState.value != PageState.SEARCHED) return
-    if (searchKeyword.isBlank()) return
-    searchVideo(searchKeyword)
-  }
+        if (!hasMoreSearchedVideos) return
 
-  private fun searchVideo(keyword: String) {
-    changePageState(PageState.SEARCHED)
+        if (isLoading()) return
 
-    if (!hasMoreSearchedVideos) return
+        startLoading()
+        viewModelScope.launch {
+            when (
+                val response =
+                    searchVideoPagingUseCase(
+                        pageSize = 50,
+                        name = keyword,
+                        searchType = SearchType.Home,
+                        stopAfterFirstPage = true,
+                        initialPage = pageNumSearch,
+                    )
+                        .firstPageResult()
+                        .also {
+                            stopLoading()
+                            searchButtonMode.value = SearchButtonMode.CLEAR_READY
+                        }
+            ) {
+                is Result.Success -> {
+                    if (response.data.isNullOrEmpty()) {
+                        hasMoreSearchedVideos = false
+                        if (pageNumSearch == 1) {
+                            updatedSearchedVideos.value = arrayListOf()
+                        }
+                    } else {
+                        val result = response.data.map { it.toPresentation() }
+                        val allItems = searchedFilms.value ?: arrayListOf()
+                        allItems.addAll(result)
+                        searchedFilms.value = allItems
+                        updatedSearchedVideos.value = result.toMutableList()
+                        pageNumSearch += 1
+                    }
+                }
 
-    if (isLoading()) return
+                is Result.Error -> {
+                    when (response.error) {
+                        is Error.NotFound -> {
+                            hasMoreSearchedVideos = false
+                            if (pageNumSearch == 1) {
+                                updatedSearchedVideos.value = arrayListOf()
+                            }
+                        }
 
-    startLoading()
-    viewModelScope.launch {
-      when (
-        val response =
-          searchVideoPagingUseCase(
-              pageSize = 50,
-              name = keyword,
-              searchType = SearchType.Home,
-              stopAfterFirstPage = true,
-              initialPage = pageNumSearch,
+                        else -> handleError(response.error)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun resetSearchPaging(keyword: String) {
+        searchKeyword = keyword
+        pageNumSearch = 1
+        hasMoreSearchedVideos = true
+        searchedFilms.value = arrayListOf()
+    }
+
+    /** update subscription status each time main opens */
+    fun updateActiveSubscriptionStatus() {
+        viewModelScope.launch {
+            when (val result = updateSubscriptionStatusUseCase()) {
+                is Result.Success -> {
+                    result.data?.let {
+                        hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                    }
+                }
+
+                is Result.Error -> {
+                    hasPremiumService.value = false
+                }
+            }
+        }
+    }
+
+    /** Firebase send events methods */
+    fun sendSubscriptionViewEvent() {
+        sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.HOME))
+    }
+
+    private fun sendSearchQueryEnterEvent(searchType: String, searchQuery: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.SearchQueryEnter(
+                searchType = searchType,
+                sourceScreen = SourceScreens.HOME,
+                searchQuery = searchQuery,
             )
-            .firstPageResult()
-            .also {
-              stopLoading()
-              searchButtonMode.value = SearchButtonMode.CLEAR_READY
-            }
-      ) {
-        is Result.Success -> {
-          if (response.data.isNullOrEmpty()) {
-            hasMoreSearchedVideos = false
-            if (pageNumSearch == 1) {
-              updatedSearchedVideos.value = arrayListOf()
-            }
-          } else {
-            val result = response.data.map { it.toPresentation() }
-            val allItems = searchedFilms.value ?: arrayListOf()
-            allItems.addAll(result)
-            searchedFilms.value = allItems
-            updatedSearchedVideos.value = result.toMutableList()
-            pageNumSearch += 1
-          }
-        }
-
-        is Result.Error -> {
-          when (response.error) {
-            is Error.NotFound -> {
-              hasMoreSearchedVideos = false
-              if (pageNumSearch == 1) {
-                updatedSearchedVideos.value = arrayListOf()
-              }
-            }
-
-            else -> handleError(response.error)
-          }
-        }
-      }
+        )
     }
-  }
 
-  private fun resetSearchPaging(keyword: String) {
-    searchKeyword = keyword
-    pageNumSearch = 1
-    hasMoreSearchedVideos = true
-    searchedFilms.value = arrayListOf()
-  }
-
-  /** update subscription status each time main opens */
-  fun updateActiveSubscriptionStatus() {
-    viewModelScope.launch {
-      when (val result = updateSubscriptionStatusUseCase()) {
-        is Result.Success -> {
-          result.data?.let {
-            hasPremiumService.value = result.data - System.currentTimeMillis() > 0
-          }
-        }
-
-        is Result.Error -> {
-          hasPremiumService.value = false
-        }
-      }
+    fun sendCategoryMoreClickEvent(categoryTitle: String) {
+        sendEventUseCase(AppAnalyticsEvents.CategoryMoreClick(categoryTitle))
     }
-  }
 
-  /** Firebase send events methods */
-  fun sendSubscriptionViewEvent() {
-    sendEventUseCase(AppAnalyticsEvents.SubscriptionView(SourceScreens.HOME))
-  }
+    fun sendContentSeasonViewEvent(contentTitle: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.ContentSeasonView(
+                contentTitle = contentTitle,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
+    }
 
-  private fun sendSearchQueryEnterEvent(searchType: String, searchQuery: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.SearchQueryEnter(
-        searchType = searchType,
-        sourceScreen = SourceScreens.HOME,
-        searchQuery = searchQuery,
-      )
-    )
-  }
+    fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.VideoDetailView(
+                contentTitle = contentTitle,
+                contentType = contentType,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
+    }
 
-  fun sendCategoryMoreClickEvent(categoryTitle: String) {
-    sendEventUseCase(AppAnalyticsEvents.CategoryMoreClick(categoryTitle))
-  }
-
-  fun sendContentSeasonViewEvent(contentTitle: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.ContentSeasonView(
-        contentTitle = contentTitle,
-        sourceScreen = SourceScreens.HOME,
-      )
-    )
-  }
-
-  fun sendVideoDetailViewEvent(contentTitle: String, contentType: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.VideoDetailView(
-        contentTitle = contentTitle,
-        contentType = contentType,
-        sourceScreen = SourceScreens.HOME,
-      )
-    )
-  }
-
-  fun sendBannerClickEvent(parameter: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.BannerClick(bannerInfo = parameter, sourceScreen = SourceScreens.HOME)
-    )
-  }
+    fun sendBannerClickEvent(parameter: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.BannerClick(
+                bannerInfo = parameter,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
+    }
 }

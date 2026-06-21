@@ -3,8 +3,6 @@ package ir.vidzy.domain.usecase.authentication
 import ir.vidzy.domain.repository.IAuthRepository
 import javax.inject.Inject
 
-class GetRefreshTokenUseCase @Inject constructor(
-    private val authRepository: IAuthRepository
-) {
+class GetRefreshTokenUseCase @Inject constructor(private val authRepository: IAuthRepository) {
     operator fun invoke(): String? = authRepository.getRefreshToken()
 }

@@ -39,84 +39,94 @@ import ir.vidzy.tv.login.enterPhoneNum.EnterPhoneNumberViewModel.Event
 
 @Composable
 fun EnterPhoneNumberScreen() {
-  val viewModel = hiltViewModel<EnterPhoneNumberViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<EnterPhoneNumberViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      is Event.Toast -> {
-        toast.showToast(event.message)
-      }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            is Event.Toast -> {
+                toast.showToast(event.message)
+            }
 
-      Event.NavigateToProfileScreen -> navigation.navigate(Screen.Profile.route)
+            Event.NavigateToProfileScreen -> navigation.navigate(Screen.Profile.route)
 
-      is Event.NavigateToEnterOtpScreen ->
-        navigation.navigate(Screen.EnterOtpCode.withArg(event.phoneNumber, event.otpTimer))
+            is Event.NavigateToEnterOtpScreen ->
+                navigation.navigate(Screen.EnterOtpCode.withArg(event.phoneNumber, event.otpTimer))
+        }
     }
-  }
 
-  EnterPhoneNumberScreenContent(
-    state = state,
-    onChangeValue = viewModel::setMobileNumber,
-    onSendClick = viewModel::requestForOtpCode,
-  )
+    EnterPhoneNumberScreenContent(
+        state = state,
+        onChangeValue = viewModel::setMobileNumber,
+        onSendClick = viewModel::requestForOtpCode,
+    )
 }
 
 @Composable
 fun EnterPhoneNumberScreenContent(
-  state: EnterPhoneNumberViewModel.State,
-  onChangeValue: (String) -> Unit,
-  onSendClick: () -> Unit,
+    state: EnterPhoneNumberViewModel.State,
+    onChangeValue: (String) -> Unit,
+    onSendClick: () -> Unit,
 ) {
-  val focusRequester = remember { FocusRequester() }
-  LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-  MainBackground {
-    VidzyDialog(size = VidzyDialogSize.Small, sizeMode = DialogSizeMode.WrapHeight) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 42.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        Text(
-          text = stringResource(R.string.login_import_phone_number_title_text),
-          style = VidzyTheme.typography.paragraphSmall,
-          color = VidzyTheme.colors.textBrand,
-        )
+    MainBackground {
+        VidzyDialog(size = VidzyDialogSize.Small, sizeMode = DialogSizeMode.WrapHeight) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 42.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(R.string.login_import_phone_number_title_text),
+                    style = VidzyTheme.typography.paragraphSmall,
+                    color = VidzyTheme.colors.textBrand,
+                )
 
-        VidzyInput(
-          value = state.mobileNumber,
-          onValueChange = onChangeValue,
-          modifier =
-            Modifier.padding(top = 20.dp).tvFocusableScale().focusRequester(focusRequester),
-          size = VidzyInputSize.Medium,
-          state = VidzyInputState.Default,
-          showLabel = false,
-          prefixText = "09",
-        )
+                VidzyInput(
+                    value = state.mobileNumber,
+                    onValueChange = onChangeValue,
+                    modifier =
+                        Modifier
+                            .padding(top = 20.dp)
+                            .tvFocusableScale()
+                            .focusRequester(focusRequester),
+                    size = VidzyInputSize.Medium,
+                    state = VidzyInputState.Default,
+                    showLabel = false,
+                    prefixText = "09",
+                )
 
-        VidzyButton(
-          text = stringResource(R.string.Button_send_text),
-          modifier =
-            Modifier.padding(top = 20.dp).tvFocusableScale().noRippleClick { onSendClick() },
-          buttonSpec = VidzyButtonSpec.Medium,
-          onClick = onSendClick,
-        )
-      }
+                VidzyButton(
+                    text = stringResource(R.string.Button_send_text),
+                    modifier =
+                        Modifier
+                            .padding(top = 20.dp)
+                            .tvFocusableScale()
+                            .noRippleClick {
+                                onSendClick()
+                            },
+                    buttonSpec = VidzyButtonSpec.Medium,
+                    onClick = onSendClick,
+                )
+            }
+        }
     }
-  }
 }
 
 @Preview
 @Composable
 private fun EnterPhoneNumberScreenPreview() {
-  ProvideVidzyTheme {
-    EnterPhoneNumberScreenContent(
-      state = EnterPhoneNumberViewModel.State(),
-      onChangeValue = {},
-      onSendClick = {},
-    )
-  }
+    ProvideVidzyTheme {
+        EnterPhoneNumberScreenContent(
+            state = EnterPhoneNumberViewModel.State(),
+            onChangeValue = {},
+            onSendClick = {},
+        )
+    }
 }

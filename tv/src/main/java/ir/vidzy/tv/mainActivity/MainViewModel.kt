@@ -19,51 +19,51 @@ import kotlinx.coroutines.launch
 class MainViewModel
 @Inject
 constructor(
-  private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-  private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
+    private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel<MainViewModel.State, MainViewModel.Event>(State()) {
 
-  data class State(val updateReadyState: UiState<RemoteConfigInfo> = UiState.NotLoaded)
+    data class State(val updateReadyState: UiState<RemoteConfigInfo> = UiState.NotLoaded)
 
-  sealed interface Event
+    sealed interface Event
 
-  fun goneUpdateDialog() {
-    setState {
-      copy(
-        updateReadyState =
-          UiState.Data(currentState.updateReadyState.data!!.copy(isUpdateReady = false))
-      )
+    fun goneUpdateDialog() {
+        setState {
+            copy(
+                updateReadyState =
+                    UiState.Data(currentState.updateReadyState.data!!.copy(isUpdateReady = false))
+            )
+        }
     }
-  }
 
-  fun onLaunch() {
-    refreshBannersAtStartup()
-    updateProfile()
-    getRemoteConfig()
-  }
-
-  private fun refreshBannersAtStartup() {
-    viewModelScope.launch { refreshBannersAtStartupUseCase() }
-  }
-
-  private fun updateProfile() {
-    viewModelScope.launch {
-      when (updateUserProfileUseCase()) {
-        is Result.Success -> {}
-        is Result.Error -> {}
-      }
+    fun onLaunch() {
+        refreshBannersAtStartup()
+        updateProfile()
+        getRemoteConfig()
     }
-  }
 
-  private fun getRemoteConfig() {
-    loadResult(
-      state = currentState.updateReadyState,
-      call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
-      result = {
-        setState { copy(updateReadyState = it) }
-        it.onError { e -> setState { copy(updateReadyState = UiState.Error(e.error)) } }
-      },
-    )
-  }
+    private fun refreshBannersAtStartup() {
+        viewModelScope.launch { refreshBannersAtStartupUseCase() }
+    }
+
+    private fun updateProfile() {
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
+            }
+        }
+    }
+
+    private fun getRemoteConfig() {
+        loadResult(
+            state = currentState.updateReadyState,
+            call = { getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR) },
+            result = {
+                setState { copy(updateReadyState = it) }
+                it.onError { e -> setState { copy(updateReadyState = UiState.Error(e.error)) } }
+            },
+        )
+    }
 }

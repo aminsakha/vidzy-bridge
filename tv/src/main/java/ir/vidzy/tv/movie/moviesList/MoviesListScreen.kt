@@ -19,30 +19,33 @@ import ir.vidzy.tv.movie.moviesList.component.MoviesFilmList
 
 @Composable
 fun MoviesListScreen() {
-  val viewModel = hiltViewModel<MoviesListViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<MoviesListViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { viewModel.onLaunch() }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    if (event is Event.Toast) toast.showToast(event.message)
-  }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        if (event is Event.Toast) toast.showToast(event.message)
+    }
 
-  MoviesListScreenContent(
-    state = state,
-    onItemClick = { id -> navigation.navigate(Screen.MoviesDetail.withArg(id)) },
-  )
+    MoviesListScreenContent(
+        state = state,
+        onItemClick = { id -> navigation.navigate(Screen.MoviesDetail.withArg(id)) },
+    )
 }
 
 @Composable
 fun MoviesListScreenContent(state: MoviesListViewModel.State, onItemClick: (Long) -> Unit) {
-  MainBackground {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-      HeaderBannersSlider(state.banner)
+    MainBackground {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            HeaderBannersSlider(state.banner)
 
-      MoviesFilmList(data = state.movies, onItemClick = onItemClick)
+            MoviesFilmList(data = state.movies, onItemClick = onItemClick)
+        }
     }
-  }
 }

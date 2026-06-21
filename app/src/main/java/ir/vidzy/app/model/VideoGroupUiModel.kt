@@ -7,6 +7,6 @@ data class VideoGroupUiModel(val title: String, val items: MutableList<VideoUiMo
 fun VideoSection.toPresentation(): VideoGroupUiModel {
     return VideoGroupUiModel(
         title = title,
-        items = items.map { it.toPresentation() }.toMutableList()
+        items = items.map { it.toPresentation() }.toMutableList(),
     )
 }

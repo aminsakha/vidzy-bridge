@@ -26,38 +26,44 @@ import ir.vidzy.app.tv.R
 
 @Composable
 fun ZypodSubscription(modifier: Modifier = Modifier) {
-  Box(modifier = modifier.fillMaxWidth().aspectRatio(2.3f)) {
-    Image(
-      painter = painterResource(id = R.mipmap.zypod_collaboration),
-      contentDescription = null,
-      contentScale = ContentScale.Crop,
-      modifier = Modifier.matchParentSize(),
-    )
+    Box(modifier = modifier
+        .fillMaxWidth()
+        .aspectRatio(2.3f)) {
+        Image(
+            painter = painterResource(id = R.mipmap.zypod_collaboration),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
 
-    Row(
-      modifier = Modifier.fillMaxSize().padding(14.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      Image(
-        painter = painterResource(id = R.mipmap.zypod_collaboration_image),
-        contentDescription = null,
-        modifier = Modifier.fillMaxHeight().aspectRatio(1f),
-      )
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painter = painterResource(id = R.mipmap.zypod_collaboration_image),
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .aspectRatio(1f),
+            )
 
-      Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-      Text(
-        text = stringResource(R.string.profile_fragment_zypod_collaboration),
-        style = VidzyTheme.typography.caption,
-        color = VidzyTheme.colors.textOnPrimary,
-        textAlign = TextAlign.Center,
-      )
+            Text(
+                text = stringResource(R.string.profile_fragment_zypod_collaboration),
+                style = VidzyTheme.typography.caption,
+                color = VidzyTheme.colors.textOnPrimary,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
-  }
 }
 
 @Preview
 @Composable
 private fun ZypodSubscriptionPreview() {
-  ProvideVidzyTheme { ZypodSubscription() }
+    ProvideVidzyTheme { ZypodSubscription() }
 }

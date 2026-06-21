@@ -37,92 +37,99 @@ import kotlinx.coroutines.launch
 @Composable
 fun HeaderBannersSlider(banners: List<BannerSliderModel>) {
 
-  val pagerState = rememberPagerState(pageCount = { banners.size })
-  val focusRequester = remember { FocusRequester() }
-  val coroutineScope = rememberCoroutineScope()
-  val navigation = LocalNavigation.current
+    val pagerState = rememberPagerState(pageCount = { banners.size })
+    val focusRequester = remember { FocusRequester() }
+    val coroutineScope = rememberCoroutineScope()
+    val navigation = LocalNavigation.current
 
-  if (banners.size > 1) {
-    LaunchedEffect(Unit) {
-      while (true) {
-        delay(6000)
-        val nextPage = (pagerState.currentPage + 1) % banners.size
-        pagerState.animateScrollToPage(nextPage)
-      }
-    }
-  }
-
-  Box(
-    modifier =
-      Modifier.focusRequester(focusRequester).focusable().onKeyEvent { event ->
-        if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-        when (event.key) {
-          Key.DirectionRight -> {
-            coroutineScope.launch {
-              val next = (pagerState.currentPage + 1) % banners.size
-              pagerState.animateScrollToPage(next)
+    if (banners.size > 1) {
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(6000)
+                val nextPage = (pagerState.currentPage + 1) % banners.size
+                pagerState.animateScrollToPage(nextPage)
             }
-            true
-          }
-
-          Key.DirectionLeft -> {
-            coroutineScope.launch {
-              val prev =
-                if (pagerState.currentPage - 1 < 0) banners.lastIndex
-                else pagerState.currentPage - 1
-
-              pagerState.animateScrollToPage(prev)
-            }
-            true
-          }
-
-          else -> false
         }
-      }
-  ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-      HorizontalPager(state = pagerState, userScrollEnabled = false) { page ->
-        val banner = banners[page]
-
-        HeaderBanner(
-          banner = banner.image,
-          isBackPressVisible = false,
-          isClickableBanner = true,
-          onBackPress = {},
-          onWhiteButtonClicked = {},
-          onPurpleButtonClicked = {},
-          onBannerClick = {
-            banner.bannerLink?.let { bannerLink ->
-              handleDeepLink(
-                navController = navigation,
-                link = bannerLink,
-                dataUri = bannerLink.toUri(),
-                openUrlInBrowser = {},
-                finish = {},
-              )
-            }
-          },
-        )
-      }
-
-      DotsIndicator(
-        dotCount = banners.size,
-        type =
-          SpringIndicatorType(
-            dotsGraphic =
-              DotGraphic(
-                size = 10.dp,
-                borderWidth = 1.dp,
-                borderColor = VidzyTheme.colors.onPrimary,
-                color = Color.Transparent,
-              ),
-            selectorDotGraphic = DotGraphic(10.dp, color = VidzyTheme.colors.onPrimary),
-          ),
-        pagerState = pagerState,
-        modifier = Modifier.padding(vertical = 24.dp).align(Alignment.BottomCenter).focusable(false),
-      )
     }
-  }
 
-  LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    Box(
+        modifier =
+            Modifier
+                .focusRequester(focusRequester)
+                .focusable()
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    when (event.key) {
+                        Key.DirectionRight -> {
+                            coroutineScope.launch {
+                                val next = (pagerState.currentPage + 1) % banners.size
+                                pagerState.animateScrollToPage(next)
+                            }
+                            true
+                        }
+
+                        Key.DirectionLeft -> {
+                            coroutineScope.launch {
+                                val prev =
+                                    if (pagerState.currentPage - 1 < 0) banners.lastIndex
+                                    else pagerState.currentPage - 1
+
+                                pagerState.animateScrollToPage(prev)
+                            }
+                            true
+                        }
+
+                        else -> false
+                    }
+                }
+    ) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            HorizontalPager(state = pagerState, userScrollEnabled = false) { page ->
+                val banner = banners[page]
+
+                HeaderBanner(
+                    banner = banner.image,
+                    isBackPressVisible = false,
+                    isClickableBanner = true,
+                    onBackPress = {},
+                    onWhiteButtonClicked = {},
+                    onPurpleButtonClicked = {},
+                    onBannerClick = {
+                        banner.bannerLink?.let { bannerLink ->
+                            handleDeepLink(
+                                navController = navigation,
+                                link = bannerLink,
+                                dataUri = bannerLink.toUri(),
+                                openUrlInBrowser = {},
+                                finish = {},
+                            )
+                        }
+                    },
+                )
+            }
+
+            DotsIndicator(
+                dotCount = banners.size,
+                type =
+                    SpringIndicatorType(
+                        dotsGraphic =
+                            DotGraphic(
+                                size = 10.dp,
+                                borderWidth = 1.dp,
+                                borderColor = VidzyTheme.colors.onPrimary,
+                                color = Color.Transparent,
+                            ),
+                        selectorDotGraphic = DotGraphic(10.dp, color = VidzyTheme.colors.onPrimary),
+                    ),
+                pagerState = pagerState,
+                modifier =
+                    Modifier
+                        .padding(vertical = 24.dp)
+                        .align(Alignment.BottomCenter)
+                        .focusable(false),
+            )
+        }
+    }
+
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
 }

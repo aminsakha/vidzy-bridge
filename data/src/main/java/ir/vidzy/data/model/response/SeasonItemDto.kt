@@ -10,7 +10,7 @@ data class SeasonItemDto(
     override val description: String?,
     override val price: Int,
     override val imageHash: String?,
-    var episodes: List<VideoItemDto>?
+    var episodes: List<VideoItemDto>?,
 ) : ProductItemDto()
 
 internal fun SeasonItemDto.toDomain(): Season {
@@ -21,6 +21,6 @@ internal fun SeasonItemDto.toDomain(): Season {
         description = description,
         price = price,
         thumbnail = imageHash,
-        episodes = episodes?.map { it.toDomain() }
+        episodes = episodes?.map { it.toDomain() },
     )
 }

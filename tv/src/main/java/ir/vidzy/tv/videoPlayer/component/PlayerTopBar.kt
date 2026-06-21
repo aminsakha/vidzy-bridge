@@ -24,34 +24,38 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 @Composable
 fun PlayerTopBar(videoTitle: String, modifier: Modifier = Modifier, onBackClick: () -> Unit) {
 
-  Row(
-    modifier =
-      modifier
-        .fillMaxWidth()
-        .background(
-          Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.8f), Color.Transparent))
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Black.copy(alpha = 0.8f), Color.Transparent)
+                    )
+                )
+                .padding(12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = videoTitle,
+            style = VidzyTheme.typography.titleMedium,
+            color = VidzyTheme.colors.textOnPrimary,
         )
-        .padding(12.dp),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text = videoTitle,
-      style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
 
-    VidzyIconButton(
-      modifier = Modifier.tvFocusableScale(1.4f).noRippleClick { onBackClick() },
-      onClick = { onBackClick() },
-      style = VidzyButtonStyle.Icon.NoBack,
-      icon = {
-        Icon(
-          painter = painterResource(R.drawable.ic_back_transparent),
-          contentDescription = null,
-          tint = VidzyTheme.colors.onPrimary,
+        VidzyIconButton(
+            modifier = Modifier
+                .tvFocusableScale(1.4f)
+                .noRippleClick { onBackClick() },
+            onClick = { onBackClick() },
+            style = VidzyButtonStyle.Icon.NoBack,
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_back_transparent),
+                    contentDescription = null,
+                    tint = VidzyTheme.colors.onPrimary,
+                )
+            },
         )
-      },
-    )
-  }
+    }
 }

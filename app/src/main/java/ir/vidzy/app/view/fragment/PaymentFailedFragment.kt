@@ -19,18 +19,16 @@ class PaymentFailedFragment : BaseFragment() {
     private var onBackClick: (() -> Unit)? = null
     private var onRetryClick: (() -> Unit)? = null
 
-    fun setValue(
-        onBackClick: () -> Unit,
-        onRetryClick: () -> Unit
-    ): PaymentFailedFragment {
+    fun setValue(onBackClick: () -> Unit, onRetryClick: () -> Unit): PaymentFailedFragment {
         this.onBackClick = onBackClick
         this.onRetryClick = onRetryClick
         return this
     }
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         binding = FragmentPaymentFailedBinding.inflate(layoutInflater, container, false)
         return binding.root
@@ -44,25 +42,16 @@ class PaymentFailedFragment : BaseFragment() {
     }
 
     @RequiresApi(Build.VERSION_CODES.M)
-    private fun initView() = with(binding) {
-
-        paymentStatusMessage.txtMessage.text =
-            getString(R.string.subscription_payment_failed_status_message_text)
-        paymentStatusMessage.root.setCardBackgroundColor(
-            resources.getColor(
-                R.color.color_error_red,
-                null
+    private fun initView() =
+        with(binding) {
+            paymentStatusMessage.txtMessage.text =
+                getString(R.string.subscription_payment_failed_status_message_text)
+            paymentStatusMessage.root.setCardBackgroundColor(
+                resources.getColor(R.color.color_error_red, null)
             )
-        )
 
-        btnBack.setVidzyClickListener {
-            onBackClick?.invoke()
+            btnBack.setVidzyClickListener { onBackClick?.invoke() }
+
+            btnRetry.setVidzyClickListener { onRetryClick?.invoke() }
         }
-
-        btnRetry.setVidzyClickListener {
-            onRetryClick?.invoke()
-        }
-
-    }
-
 }

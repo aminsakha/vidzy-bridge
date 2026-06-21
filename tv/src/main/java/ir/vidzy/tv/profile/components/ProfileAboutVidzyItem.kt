@@ -21,23 +21,25 @@ import ir.vidzy.tv.common.model.AboutVidzyItemModel
 @Composable
 fun ProfileAboutVidzyItem(data: AboutVidzyItemModel, onItemClick: (Int) -> Unit) {
 
-  Row(
-    modifier = Modifier.tvFocusableScale().noRippleClick { onItemClick(data.id) },
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Image(
-      painter = painterResource(data.icon),
-      contentDescription = null,
-      modifier = Modifier.size(22.dp),
-    )
+    Row(
+        modifier = Modifier
+            .tvFocusableScale()
+            .noRippleClick { onItemClick(data.id) },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(data.icon),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+        )
 
-    Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(4.dp))
 
-    Text(
-      text = stringResource(data.title),
-      style = VidzyTheme.typography.titleSmall,
-      color = VidzyTheme.colors.textBrand,
-    )
-  }
+        Text(
+            text = stringResource(data.title),
+            style = VidzyTheme.typography.titleSmall,
+            color = VidzyTheme.colors.textBrand,
+        )
+    }
 }

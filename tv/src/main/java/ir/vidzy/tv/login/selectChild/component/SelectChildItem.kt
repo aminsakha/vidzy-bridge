@@ -22,32 +22,38 @@ import ir.vidzy.tv.login.selectChild.component.model.SelectChildModel
 
 @Composable
 fun SelectChildItem(child: SelectChildModel, onSelectedChild: (ssoId: Long) -> Unit) {
-  Column(
-    modifier =
-      Modifier.padding(14.dp).tvFocusableScale().noRippleClick { onSelectedChild(child.ssoId) },
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    AsyncImage(
-      model = child.avatar.createImageUrl(),
-      contentDescription = null,
-      placeholder = painterResource(R.drawable.ic_children_profile_place_holder),
-      error = painterResource(R.drawable.ic_children_profile_place_holder),
-      modifier =
-        Modifier.size(65.dp)
-          .padding(2.dp)
-          .clip(RoundedCornerShape(100.dp))
-          .border(1.dp, VidzyTheme.colors.brandPrimary, RoundedCornerShape(100.dp))
-          .padding(1.dp)
-          .border(1.5.dp, VidzyTheme.colors.onPrimary, RoundedCornerShape(100.dp)),
-    )
+    Column(
+        modifier =
+            Modifier
+                .padding(14.dp)
+                .tvFocusableScale()
+                .noRippleClick {
+                    onSelectedChild(child.ssoId)
+                },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        AsyncImage(
+            model = child.avatar.createImageUrl(),
+            contentDescription = null,
+            placeholder = painterResource(R.drawable.ic_children_profile_place_holder),
+            error = painterResource(R.drawable.ic_children_profile_place_holder),
+            modifier =
+                Modifier
+                    .size(65.dp)
+                    .padding(2.dp)
+                    .clip(RoundedCornerShape(100.dp))
+                    .border(1.dp, VidzyTheme.colors.brandPrimary, RoundedCornerShape(100.dp))
+                    .padding(1.dp)
+                    .border(1.5.dp, VidzyTheme.colors.onPrimary, RoundedCornerShape(100.dp)),
+        )
 
-    child.name?.let {
-      Text(
-        text = it,
-        style = VidzyTheme.typography.caption,
-        color = VidzyTheme.colors.textBrand,
-        modifier = Modifier.padding(top = 4.dp),
-      )
+        child.name?.let {
+            Text(
+                text = it,
+                style = VidzyTheme.typography.caption,
+                color = VidzyTheme.colors.textBrand,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
-  }
 }

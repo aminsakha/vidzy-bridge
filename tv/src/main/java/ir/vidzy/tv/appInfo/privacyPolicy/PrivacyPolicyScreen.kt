@@ -29,46 +29,49 @@ import ir.vidzy.tv.common.util.SingleEventEffect
 
 @Composable
 fun PrivacyPolicyScreen() {
-  val vm = hiltViewModel<PrivacyPolicyViewModel>()
-  val state by vm.uiState.collectAsStateWithLifecycle()
-  val toast = LocalToast.current
+    val vm = hiltViewModel<PrivacyPolicyViewModel>()
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { vm.onLaunch() }
+    LaunchedEffect(Unit) { vm.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = vm.events) { event ->
-    when (event) {
-      is Event.Toast -> toast.showToast(event.message)
+    SingleEventEffect(sideEffectFlow = vm.events) { event ->
+        when (event) {
+            is Event.Toast -> toast.showToast(event.message)
+        }
     }
-  }
 
-  PrivacyPolicyContent(state = state)
+    PrivacyPolicyContent(state = state)
 }
 
 @Composable
 private fun PrivacyPolicyContent(state: State) {
-  MainBackground {
-    Column(
-      modifier = Modifier.fillMaxSize().padding(horizontal = 60.dp).padding(vertical = 30.dp),
-      verticalArrangement = Arrangement.Center,
-      horizontalAlignment = Alignment.Start,
-    ) {
-      Text(
-        text = stringResource(R.string.privacy_page_title),
-        style = VidzyTheme.typography.titleLarge,
-        color = VidzyTheme.colors.textOnPrimary,
-        modifier = Modifier.padding(bottom = 16.dp),
-      )
+    MainBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 60.dp)
+                .padding(vertical = 30.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.Start,
+        ) {
+            Text(
+                text = stringResource(R.string.privacy_page_title),
+                style = VidzyTheme.typography.titleLarge,
+                color = VidzyTheme.colors.textOnPrimary,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
 
-      state.privacyPolicy.onDataComposable {
-        Text(
-          text = it.htmlToString().toString(),
-          modifier = Modifier.fillMaxWidth(),
-          style = VidzyTheme.typography.paragraphSmall,
-          color = VidzyTheme.colors.textOnPrimary,
-        )
-      }
+            state.privacyPolicy.onDataComposable {
+                Text(
+                    text = it.htmlToString().toString(),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = VidzyTheme.typography.paragraphSmall,
+                    color = VidzyTheme.colors.textOnPrimary,
+                )
+            }
 
-      state.privacyPolicy.onLoadingComposable { Loading() }
+            state.privacyPolicy.onLoadingComposable { Loading() }
+        }
     }
-  }
 }

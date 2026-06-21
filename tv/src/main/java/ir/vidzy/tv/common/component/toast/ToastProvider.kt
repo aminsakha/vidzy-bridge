@@ -27,47 +27,54 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun ToastProvider(toastState: ToastState, content: @Composable () -> Unit) {
-  val toastData by toastState.toastData
-  var isVisible by remember { mutableStateOf(false) }
+    val toastData by toastState.toastData
+    var isVisible by remember { mutableStateOf(false) }
 
-  LaunchedEffect(toastData) {
-    isVisible = true
-    delay(3500)
-    isVisible = false
-  }
+    LaunchedEffect(toastData) {
+        isVisible = true
+        delay(3500)
+        isVisible = false
+    }
 
-  Box(modifier = Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopRight) {
-    content()
-    Box(modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter).padding(8.dp)) {
-      toastData?.let {
-        AnimatedVisibility(
-          visible = isVisible,
-          enter = fadeIn() + slideInVertically(),
-          exit = fadeOut() + slideOutVertically(),
-          modifier = Modifier.align(Alignment.Center),
-        ) {
-          it.text?.let { message ->
-            VidzyToast(
-              modifier = Modifier.padding(top = 16.dp),
-              text = message,
-              state = it.state,
-              size = VidzyToastSize.Large,
-              leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
-            )
-          }
-            ?: run {
-              it.textRes?.let { messageRes ->
-                VidzyToast(
-                  modifier = Modifier.padding(top = 16.dp),
-                  text = stringResource(messageRes),
-                  state = it.state,
-                  size = VidzyToastSize.Large,
-                  leadingIcon = { VidzyToastStatusIcon(modifier = Modifier.fillMaxSize()) },
-                )
-              }
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = AbsoluteAlignment.TopRight) {
+        content()
+        Box(modifier = Modifier
+            .fillMaxWidth()
+            .align(Alignment.TopCenter)
+            .padding(8.dp)) {
+            toastData?.let {
+                AnimatedVisibility(
+                    visible = isVisible,
+                    enter = fadeIn() + slideInVertically(),
+                    exit = fadeOut() + slideOutVertically(),
+                    modifier = Modifier.align(Alignment.Center),
+                ) {
+                    it.text?.let { message ->
+                        VidzyToast(
+                            modifier = Modifier.padding(top = 16.dp),
+                            text = message,
+                            state = it.state,
+                            size = VidzyToastSize.Large,
+                            leadingIcon = {
+                                VidzyToastStatusIcon(modifier = Modifier.fillMaxSize())
+                            },
+                        )
+                    }
+                        ?: run {
+                            it.textRes?.let { messageRes ->
+                                VidzyToast(
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    text = stringResource(messageRes),
+                                    state = it.state,
+                                    size = VidzyToastSize.Large,
+                                    leadingIcon = {
+                                        VidzyToastStatusIcon(modifier = Modifier.fillMaxSize())
+                                    },
+                                )
+                            }
+                        }
+                }
             }
         }
-      }
     }
-  }
 }

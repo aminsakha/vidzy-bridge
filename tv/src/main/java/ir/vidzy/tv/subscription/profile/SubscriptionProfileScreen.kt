@@ -23,44 +23,46 @@ import ir.vidzy.tv.subscription.component.HeaderSubscriptionShop
 
 @Composable
 fun SubscriptionProfileScreen() {
-  val viewModel = hiltViewModel<SubscriptionProfileViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<SubscriptionProfileViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { viewModel.onLaunch() }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    if (event is SubscriptionProfileViewModel.Event.Toast) toast.showToast(event.message)
-  }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        if (event is SubscriptionProfileViewModel.Event.Toast) toast.showToast(event.message)
+    }
 
-  SubscriptionProfileScreenContent(
-    state = state,
-    onBuySubscription = { navigation.navigate(Screen.SubscriptionPlansList.route) },
-  )
+    SubscriptionProfileScreenContent(
+        state = state,
+        onBuySubscription = { navigation.navigate(Screen.SubscriptionPlansList.route) },
+    )
 }
 
 @Composable
 fun SubscriptionProfileScreenContent(
-  state: SubscriptionProfileViewModel.State,
-  onBuySubscription: () -> Unit,
+    state: SubscriptionProfileViewModel.State,
+    onBuySubscription: () -> Unit,
 ) {
-  MainBackground {
-    Column(
-      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      HeaderSubscriptionShop()
+    MainBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            HeaderSubscriptionShop()
 
-      Spacer(modifier = Modifier.height(34.dp))
+            Spacer(modifier = Modifier.height(34.dp))
 
-      SubscriptionStatus(
-        isAuthorized = state.isAuthorized,
-        isProfileScreen = false,
-        subsName = state.purchasedSubscriptionName,
-        timer = state.subscriptionTimeEnds,
-        onBuySubscription = onBuySubscription,
-      )
+            SubscriptionStatus(
+                isAuthorized = state.isAuthorized,
+                isProfileScreen = false,
+                subsName = state.purchasedSubscriptionName,
+                timer = state.subscriptionTimeEnds,
+                onBuySubscription = onBuySubscription,
+            )
+        }
     }
-  }
 }

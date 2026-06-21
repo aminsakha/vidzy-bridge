@@ -14,6 +14,6 @@ internal fun Banner.toPresentation(): FilmBannerUiModel {
         link = link ?: "",
         imageHash = imageHash,
         gifHash = gifHash,
-        jsonAnimationHash = jsonAnimationHash
+        jsonAnimationHash = jsonAnimationHash,
     )
 }

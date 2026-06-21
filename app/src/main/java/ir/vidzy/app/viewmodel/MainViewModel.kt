@@ -2,11 +2,9 @@ package ir.vidzy.app.viewmodel
 
 import android.content.Context
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import ir.kidzy.logger.Logger
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.AppAnalyticsEvents.NavigationItem
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
@@ -48,318 +46,316 @@ import kotlinx.coroutines.withContext
 class MainViewModel
 @Inject
 constructor(
-  private val getUserProfileUseCase: GetUserProfileUseCase,
-  private val isUserLogInUseCase: IsUserLogInUseCase,
-  private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-  private val readMusicStateUseCase: ReadMusicStateUseCase,
-  private val checkPromotionUseCase: CheckPromotionUseCase,
-  private val getZypodSubscriptionDialogSkippedUseCase: GetZypodSubscriptionDialogSkippedUseCase,
-  private val setZypodSubscriptionDialogSkippedUseCase: SetZypodSubscriptionDialogSkippedUseCase,
-  private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
-  private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
-  private val logoutUseCase: LogoutUseCase,
-  private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val isUserLogInUseCase: IsUserLogInUseCase,
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
+    private val checkPromotionUseCase: CheckPromotionUseCase,
+    private val getZypodSubscriptionDialogSkippedUseCase: GetZypodSubscriptionDialogSkippedUseCase,
+    private val setZypodSubscriptionDialogSkippedUseCase: SetZypodSubscriptionDialogSkippedUseCase,
+    private val saveSubscriptionTimeEndsUseCase: SaveSubscriptionTimeEndsUseCase,
+    private val updateSubscriptionStatusUseCase: UpdateSubscriptionStatusUseCase,
+    private val logoutUseCase: LogoutUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
-  val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
-  // update
-  val updateReady: MutableLiveData<RemoteConfigInfoUiModel> = MutableLiveData()
-  val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
-  val promotionReady: SingleLiveEvent<PromotionUiModel> = SingleLiveEvent()
-  val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    // update
+    val updateReady: MutableLiveData<RemoteConfigInfoUiModel> = MutableLiveData()
+    val dataCleared: MutableLiveData<Boolean> = MutableLiveData()
+    val promotionReady: SingleLiveEvent<PromotionUiModel> = SingleLiveEvent()
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
 
-  // subscription
-  val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
+    // subscription
+    val userUsageSubscriptionStatus: MutableLiveData<UsageSubscriptionStatus> = MutableLiveData()
 
-  val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
-  val challengeEnabled: MutableLiveData<Boolean> = MutableLiveData(true)
+    val zypodCollaborationSubscriptionActivated: MutableLiveData<Boolean> = MutableLiveData()
+    val challengeEnabled: MutableLiveData<Boolean> = MutableLiveData(true)
 
-  // It is false by default. It will be set to true when the app starts from the splash screen,
-  // and then it will be set back to false after checking for authorized children on the home
-  // page.
-  var needToCheckAuthorizedChildren: Boolean = false
-  val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
+    // It is false by default. It will be set to true when the app starts from the splash screen,
+    // and then it will be set back to false after checking for authorized children on the home
+    // page.
+    var needToCheckAuthorizedChildren: Boolean = false
+    val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
 
-  val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-  val vpnIsConnected: MutableLiveData<Boolean> = MutableLiveData()
+    val vpnIsConnected: MutableLiveData<Boolean> = MutableLiveData()
 
-  val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
+    val hasPremiumService: MutableLiveData<Boolean> = MutableLiveData()
 
-  val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
+    val mainPageState: MutableLiveData<MainPageState> = MutableLiveData()
 
-  val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
-  val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
-  var selectedPlane: SubscriptionUiModel? = null
+    val isPaymentSuccess: MutableLiveData<Boolean> = MutableLiveData()
+    val isPaymentFailed: MutableLiveData<Boolean> = MutableLiveData()
+    var selectedPlane: SubscriptionUiModel? = null
 
-  enum class MainPageState {
-    PROFILE,
-    HOME,
-    DOWNLOAD,
-    CHALLENGE,
-  }
-
-  init {
-    // set initial values
-    updateProfile()
-    isMute.value = true
-    vpnIsConnected.value = false
-    setMainPageState(MainPageState.HOME)
-  }
-
-  /** page state */
-  fun setMainPageState(mainPageState: MainPageState) {
-    this.mainPageState.value = mainPageState
-  }
-
-  fun isHomePageState() = mainPageState.value == MainPageState.HOME
-
-  fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
-
-  fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
-
-  fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
-
-  private fun updateProfile() {
-    if (!isUserLogInUseCase()) return
-    viewModelScope.launch {
-      when (updateUserProfileUseCase()) {
-        is Result.Success -> {}
-        is Result.Error -> {}
-      }
+    enum class MainPageState {
+        PROFILE,
+        HOME,
+        DOWNLOAD,
+        CHALLENGE,
     }
-  }
 
-  fun getProfile() {
-    getUserProfileUseCase()
-      .onEach { result ->
-        if (result == null) {
-          notLoggedIn.value = true
-          return@onEach
-        }
-
-        notLoggedIn.value = false
-        profileUpdated.value = result.toPresentation()
-
-        // check children authorization
-        val isNotCached = !result.isCached
-        val isUnauthorized = profileUpdated.value?.isAuthorized == false
-        val isChild = profileUpdated.value?.isChildLoggedIn() == true
-
-        if (isNotCached && isUnauthorized && isChild) {
-          logout()
-          return@onEach
-        }
-
-        if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
-          getAuthorizedChildren()
-        }
-
-        updateActiveSubscriptionStatus(result.isAuthorized)
-      }
-      .launchIn(viewModelScope)
-  }
-
-  private fun getAuthorizedChildren() {
-    viewModelScope.launch {
-      when (
-        val response = getAuthorizedChildrenUseCase().also { needToCheckAuthorizedChildren = false }
-      ) {
-        is Result.Success -> {
-          if (response.data.isNotEmpty()) {
-            needForceLogout.value = true
-          }
-        }
-
-        else -> {
-          // do nothing
-        }
-      }
+    init {
+        // set initial values
+        updateProfile()
+        isMute.value = true
+        vpnIsConnected.value = false
+        setMainPageState(MainPageState.HOME)
     }
-  }
 
-  fun mustCheckAuthorizedChildren() {
-    needToCheckAuthorizedChildren = true
-  }
-
-  /** handle payment */
-  fun extractionDataFromPaymentUri(paymentUri: Uri?) {
-    val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
-    val paid = paymentUri?.getQueryParameter("paid")
-    val isFree = paymentUri?.getQueryParameter("isFree")
-    val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
-    val productName = paymentUri?.getQueryParameter("name")
-    val price = paymentUri?.getQueryParameter("price")
-    val trackingId = paymentUri?.getQueryParameter("trackingId")
-
-    selectedPlane =
-      SubscriptionUiModel(
-        name = productName ?: "",
-        price = price?.toInt() ?: 0,
-        voucher = trackingId,
-        id = 0,
-        periodType = SubscriptionDuration.DAILY,
-        periodCount = 0,
-        taxRate = 0f,
-        seconds = 0L,
-        cafeBazarProductId = "",
-        myketProductId = "",
-        productId = 0L,
-        imageHash = null,
-        beforeDiscountPrice = 0,
-        discountPrice = 0,
-      )
-
-    if (
-      (!paid.isNullOrEmpty() && paid == "True") || isFree.toBoolean() || paidByWallet.toBoolean()
-    ) {
-      secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
-      isPaymentSuccess.value = true
-    } else {
-      isPaymentFailed.value = true
+    /** page state */
+    fun setMainPageState(mainPageState: MainPageState) {
+        this.mainPageState.value = mainPageState
     }
-  }
 
-  /** update subscription status each time main opens */
-  fun updateActiveSubscriptionStatus(isAuthorized: Boolean) {
-    if (isAuthorized && !getZypodSubscriptionDialogSkippedUseCase()) {
-      zypodCollaborationSubscriptionActivated.value = true
-      setZypodSubscriptionDialogSkippedUseCase(true)
-      return
-    }
-    if (isAuthorized) return
+    fun isHomePageState() = mainPageState.value == MainPageState.HOME
 
-    viewModelScope.launch {
-      when (val result = updateSubscriptionStatusUseCase()) {
-        is Result.Success -> {
-          hasPremiumService.value = result.data - System.currentTimeMillis() > 0
-        }
+    fun isProfilePageState() = mainPageState.value == MainPageState.PROFILE
 
-        is Result.Error -> {
-          hasPremiumService.value = false
-        }
+    fun isDownloadsPageState() = mainPageState.value == MainPageState.DOWNLOAD
 
-        else -> {}
-      }
-    }
-  }
+    fun isChallengePageState() = mainPageState.value == MainPageState.CHALLENGE
 
-  /** Remote config and promotion */
-  fun checkRemoteConfigAndPromotion(context: Context) {
-    viewModelScope.launch(Dispatchers.IO) {
-      when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
-        is Result.Success -> {
-          challengeEnabled.postValue(result.data.challengeEnabled)
-          Log.d("checkForSubscription", "checkForSubscriptionAndAppUpdate: in chck update succs")
-          val updateInfoModel = result.data.toPresentation()
-          if (updateInfoModel.isUpdateReady) {
-            updateReady.postValue(updateInfoModel)
-          } else {
-            if (updateInfoModel.isForceUpdate) {
-              // if update not ready, but forceUpdate is true, means user data cleared
-              dataCleared.postValue(true)
-            } else {
-              delay(3000)
-              getPromotionBanner(context)
+    private fun updateProfile() {
+        if (!isUserLogInUseCase()) return
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
             }
-          }
         }
+    }
 
-        is Result.Error -> {
-          challengeEnabled.postValue(true)
-          Log.d(
-            "checkForSubscription",
-            "checkForSubscriptionAndAppUpdate: in chck update errror ${result.error.message}",
-          )
-          Logger.d("Error in checking for update ")
+    fun getProfile() {
+        getUserProfileUseCase()
+            .onEach { result ->
+                if (result == null) {
+                    notLoggedIn.value = true
+                    return@onEach
+                }
+
+                notLoggedIn.value = false
+                profileUpdated.value = result.toPresentation()
+
+                // check children authorization
+                val isNotCached = !result.isCached
+                val isUnauthorized = profileUpdated.value?.isAuthorized == false
+                val isChild = profileUpdated.value?.isChildLoggedIn() == true
+
+                if (isNotCached && isUnauthorized && isChild) {
+                    logout()
+                    return@onEach
+                }
+
+                if (isNotCached && isUnauthorized && needToCheckAuthorizedChildren) {
+                    getAuthorizedChildren()
+                }
+
+                updateActiveSubscriptionStatus(result.isAuthorized)
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            when (
+                val response =
+                    getAuthorizedChildrenUseCase().also { needToCheckAuthorizedChildren = false }
+            ) {
+                is Result.Success -> {
+                    if (response.data.isNotEmpty()) {
+                        needForceLogout.value = true
+                    }
+                }
+
+                else -> {
+                    // do nothing
+                }
+            }
         }
-
-        else -> {}
-      }
     }
-  }
 
-  /** Promotion */
-  private fun getPromotionBanner(context: Context) {
-    viewModelScope.launch {
-      val result = checkPromotionUseCase().also { isVpnConnected(context) }
-      if (result is Result.Success) {
-        promotionReady.value = result.data.toPromotionModel()
-      }
+    fun mustCheckAuthorizedChildren() {
+        needToCheckAuthorizedChildren = true
     }
-  }
 
-  /** start playing song */
-  fun playMainIntro(context: Context) {
-    viewModelScope.launch {
-      if (MusicManager.getInstance().mediaPlayer == null) {
-        delay(500)
-        MusicManager.getInstance().play(context, R.raw.home_audio, true)
-      }
-    }
-  }
+    /** handle payment */
+    fun extractionDataFromPaymentUri(paymentUri: Uri?) {
+        val secondsLeft = paymentUri?.getQueryParameter("timeLeft")
+        val paid = paymentUri?.getQueryParameter("paid")
+        val isFree = paymentUri?.getQueryParameter("isFree")
+        val paidByWallet = paymentUri?.getQueryParameter("paidByWallet")
+        val productName = paymentUri?.getQueryParameter("name")
+        val price = paymentUri?.getQueryParameter("price")
+        val trackingId = paymentUri?.getQueryParameter("trackingId")
 
-  fun stopMainInto() {
-    MusicManager.getInstance().stopMusic()
-  }
+        selectedPlane =
+            SubscriptionUiModel(
+                name = productName ?: "",
+                price = price?.toInt() ?: 0,
+                voucher = trackingId,
+                id = 0,
+                periodType = SubscriptionDuration.DAILY,
+                periodCount = 0,
+                taxRate = 0f,
+                seconds = 0L,
+                cafeBazarProductId = "",
+                myketProductId = "",
+                productId = 0L,
+                imageHash = null,
+                beforeDiscountPrice = 0,
+                discountPrice = 0,
+            )
 
-  /** Firebase send events methods */
-  fun sendNavigationItemClick(navItemName: NavigationItem) {
-    sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName = navItemName))
-  }
-
-  /** Media player initialization */
-  private fun initializeMediaPlayer(context: Context) {
-    MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
-  }
-
-  /** Background music initialization */
-  fun initializeBackgroundMusicState(context: Context) {
-    initializeMediaPlayer(context)
-    isMute.value = readMusicStateUseCase()
-    if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
-  }
-
-  fun resumeBackgroundMusicState() {
-    isMute.value = readMusicStateUseCase()
-    if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
-  }
-
-  private fun muteBackgroundMusic() {
-    MusicManager.getInstance().muteMusic()
-  }
-
-  private fun unMuteBackgroundMusic() {
-    MusicManager.getInstance().unMuteMusic()
-  }
-
-  fun isVpnConnected(context: Context) {
-    viewModelScope.launch {
-      delay(500)
-      Log.d("isVpnConnected", "isVpnConnected  :  ${context.vpnIsConnected()}")
-      vpnIsConnected.value = context.vpnIsConnected()
-    }
-  }
-
-  /** Log out */
-  fun logout() {
-    if (isLoading()) return
-
-    loading.value = true
-    viewModelScope.launch(Dispatchers.IO) {
-      when (
-        val result =
-          logoutUseCase().also { withContext(Dispatchers.Main) { loading.value = false } }
-      ) {
-        is Result.Success -> {
-          withContext(Dispatchers.Main) { userLoggedOut.value = true }
+        if (
+            (!paid.isNullOrEmpty() && paid == "True") ||
+            isFree.toBoolean() ||
+            paidByWallet.toBoolean()
+        ) {
+            secondsLeft?.let { seconds -> saveSubscriptionTimeEndsUseCase(seconds.toInt() * 1000L) }
+            isPaymentSuccess.value = true
+        } else {
+            isPaymentFailed.value = true
         }
-
-        is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
-      }
     }
-  }
+
+    /** update subscription status each time main opens */
+    fun updateActiveSubscriptionStatus(isAuthorized: Boolean) {
+        if (isAuthorized && !getZypodSubscriptionDialogSkippedUseCase()) {
+            zypodCollaborationSubscriptionActivated.value = true
+            setZypodSubscriptionDialogSkippedUseCase(true)
+            return
+        }
+        if (isAuthorized) return
+
+        viewModelScope.launch {
+            when (val result = updateSubscriptionStatusUseCase()) {
+                is Result.Success -> {
+                    hasPremiumService.value = result.data - System.currentTimeMillis() > 0
+                }
+
+                is Result.Error -> {
+                    hasPremiumService.value = false
+                }
+
+                else -> {}
+            }
+        }
+    }
+
+    /** Remote config and promotion */
+    fun checkRemoteConfigAndPromotion(context: Context) {
+        viewModelScope.launch(Dispatchers.IO) {
+            when (
+                val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+            ) {
+                is Result.Success -> {
+                    challengeEnabled.postValue(result.data.challengeEnabled)
+                    val updateInfoModel = result.data.toPresentation()
+                    if (updateInfoModel.isUpdateReady) {
+                        updateReady.postValue(updateInfoModel)
+                    } else {
+                        if (updateInfoModel.isForceUpdate) {
+                            // if update not ready, but forceUpdate is true, means user data cleared
+                            dataCleared.postValue(true)
+                        } else {
+                            delay(3000)
+                            getPromotionBanner(context)
+                        }
+                    }
+                }
+
+                is Result.Error -> {
+                    challengeEnabled.postValue(true)
+                }
+
+                else -> {}
+            }
+        }
+    }
+
+    /** Promotion */
+    private fun getPromotionBanner(context: Context) {
+        viewModelScope.launch {
+            val result = checkPromotionUseCase().also { isVpnConnected(context) }
+            if (result is Result.Success) {
+                promotionReady.value = result.data.toPromotionModel()
+            }
+        }
+    }
+
+    /** start playing song */
+    fun playMainIntro(context: Context) {
+        viewModelScope.launch {
+            if (MusicManager.getInstance().mediaPlayer == null) {
+                delay(500)
+                MusicManager.getInstance().play(context, R.raw.home_audio, true)
+            }
+        }
+    }
+
+    fun stopMainInto() {
+        MusicManager.getInstance().stopMusic()
+    }
+
+    /** Firebase send events methods */
+    fun sendNavigationItemClick(navItemName: NavigationItem) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName = navItemName))
+    }
+
+    /** Media player initialization */
+    private fun initializeMediaPlayer(context: Context) {
+        MusicManager.getInstance().initializeMediaPlayer(context, R.raw.home_audio, true)
+    }
+
+    /** Background music initialization */
+    fun initializeBackgroundMusicState(context: Context) {
+        initializeMediaPlayer(context)
+        isMute.value = readMusicStateUseCase()
+        if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
+    }
+
+    fun resumeBackgroundMusicState() {
+        isMute.value = readMusicStateUseCase()
+        if (isMute.value!!) muteBackgroundMusic() else unMuteBackgroundMusic()
+    }
+
+    private fun muteBackgroundMusic() {
+        MusicManager.getInstance().muteMusic()
+    }
+
+    private fun unMuteBackgroundMusic() {
+        MusicManager.getInstance().unMuteMusic()
+    }
+
+    fun isVpnConnected(context: Context) {
+        viewModelScope.launch {
+            delay(500)
+            vpnIsConnected.value = context.vpnIsConnected()
+        }
+    }
+
+    /** Log out */
+    fun logout() {
+        if (isLoading()) return
+
+        loading.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            when (
+                val result =
+                    logoutUseCase().also { withContext(Dispatchers.Main) { loading.value = false } }
+            ) {
+                is Result.Success -> {
+                    withContext(Dispatchers.Main) { userLoggedOut.value = true }
+                }
+
+                is Result.Error -> withContext(Dispatchers.Main) { handleError(result.error) }
+            }
+        }
+    }
 }

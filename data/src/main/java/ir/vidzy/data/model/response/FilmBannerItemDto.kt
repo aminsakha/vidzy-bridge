@@ -3,7 +3,6 @@ package ir.vidzy.data.model.response
 import ir.vidzy.domain.model.Banner
 import ir.vidzy.domain.model.BannerType
 
-
 data class FilmBannerItemDto(
     val entityId: Long,
     val postId: Long,
@@ -12,7 +11,7 @@ data class FilmBannerItemDto(
     val gifHash: String?,
     val jsonAnimationHash: String?,
     val link: String,
-    val order: Int
+    val order: Int,
 )
 
 internal fun FilmBannerItemDto.toDomain(): Banner {
@@ -22,6 +21,6 @@ internal fun FilmBannerItemDto.toDomain(): Banner {
         gifHash = gifHash,
         link = link,
         jsonAnimationHash = jsonAnimationHash,
-        type = BannerType.IMAGE
+        type = BannerType.IMAGE,
     )
 }

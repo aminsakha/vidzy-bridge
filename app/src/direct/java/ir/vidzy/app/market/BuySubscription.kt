@@ -12,12 +12,11 @@ import ir.vidzy.domain.model.SubscriptionRequest
 import ir.vidzy.domain.usecase.subscription.ActiveSubscriptionPlanUseCase
 import javax.inject.Inject
 
-
-//direct
-class BuySubscription @Inject constructor(
-    private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase
-) : IBuySubscription {
-
+// direct
+class BuySubscription
+@Inject
+constructor(private val activeSubscriptionPlanUseCase: ActiveSubscriptionPlanUseCase) :
+    IBuySubscription {
 
     private var selectedPlan: SubscriptionUiModel? = null
 
@@ -34,7 +33,7 @@ class BuySubscription @Inject constructor(
             selectedPlan.toDomain(),
             voucher,
             redirectUri,
-            sendLinkToParent
+            sendLinkToParent,
         )
     }
 
@@ -42,13 +41,12 @@ class BuySubscription @Inject constructor(
         // do nothing ...
     }
 
-
     fun getMarketPurchaseToken(): MutableLiveData<String?> {
         return MutableLiveData(null)
     }
 
     override suspend fun checkMarketPurchase(context: Context, plans: List<SubscriptionUiModel>) {
-        //do nothing
+        // do nothing
     }
 
     override fun getCheckMarketPurchaseState(): MutableLiveData<MarketPurchaseState?> {
@@ -72,6 +70,4 @@ class BuySubscription @Inject constructor(
     }
 
     override fun dispose() {}
-
-
 }

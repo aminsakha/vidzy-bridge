@@ -13,38 +13,41 @@ import kotlinx.coroutines.launch
 class SplashViewModel
 @Inject
 constructor(
-  private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
-  private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
-  private val readMusicStateUseCase: ReadMusicStateUseCase,
-  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val resetCheckUpdateFlagUseCase: ResetCheckUpdateFlagUseCase,
+    private val refreshBannersAtStartupUseCase: RefreshBannersAtStartupUseCase,
+    private val readMusicStateUseCase: ReadMusicStateUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
 ) : BaseViewModel() {
 
-  val appAccessEnabled: MutableLiveData<Boolean> = MutableLiveData()
+    val appAccessEnabled: MutableLiveData<Boolean> = MutableLiveData()
 
-  init {
-    refreshBannersAtStartup()
-  }
+    init {
+        refreshBannersAtStartup()
+    }
 
-  private fun refreshBannersAtStartup() {
-    viewModelScope.launch { runCatching { refreshBannersAtStartupUseCase() } }
-  }
+    private fun refreshBannersAtStartup() {
+        viewModelScope.launch { runCatching { refreshBannersAtStartupUseCase() } }
+    }
 
-  fun resetUpdateCheckFlag() {
-    resetCheckUpdateFlagUseCase()
-  }
+    fun resetUpdateCheckFlag() {
+        resetCheckUpdateFlagUseCase()
+    }
 
-  fun checkAppAccessEnabled() {
-    viewModelScope.launch {
-      appAccessEnabled.value =
-        when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)) {
-          is Result.Success -> result.data.appAccessEnabled
-          is Result.Error -> true
+    fun checkAppAccessEnabled() {
+        viewModelScope.launch {
+            appAccessEnabled.value =
+                when (
+                    val result =
+                        getRemoteConfigUseCase(BuildConfig.VERSION_CODE, BuildConfig.FLAVOR)
+                ) {
+                    is Result.Success -> result.data.appAccessEnabled
+                    is Result.Error -> true
+                }
         }
     }
-  }
 
-  /** evens */
-  fun isBackgroundMusicMuted(): Boolean {
-    return readMusicStateUseCase()
-  }
+    /** evens */
+    fun isBackgroundMusicMuted(): Boolean {
+        return readMusicStateUseCase()
+    }
 }

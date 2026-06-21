@@ -31,134 +31,147 @@ import ir.vidzy.app.view.widget.Toaster
 
 @Composable
 fun PhoneNumberScreenRoot(
-  viewModel: PhoneNumberViewModel,
-  onNavigateToOtp: (String) -> Unit,
-  onNavigateBack: () -> Unit,
+    viewModel: PhoneNumberViewModel,
+    onNavigateToOtp: (String) -> Unit,
+    onNavigateBack: () -> Unit,
 ) {
-  val context = LocalContext.current
-  val uiState by viewModel.uiState.collectAsState()
-  val onAction = viewModel::onAction
-  val sideEffect = viewModel.sideEffect
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+    val onAction = viewModel::onAction
+    val sideEffect = viewModel.sideEffect
 
-  CollectSideEffect(sideEffect) { effect ->
-    when (effect) {
-      is PhoneNumberContract.Effect.NavigateToOtp -> onNavigateToOtp(effect.phoneNumber)
+    CollectSideEffect(sideEffect) { effect ->
+        when (effect) {
+            is PhoneNumberContract.Effect.NavigateToOtp -> onNavigateToOtp(effect.phoneNumber)
 
-      PhoneNumberContract.Effect.NavigateBack -> onNavigateBack()
+            PhoneNumberContract.Effect.NavigateBack -> onNavigateBack()
 
-      is PhoneNumberContract.Effect.ShowMessage -> {
-        val text = effect.message.asString(context)
-        if (text.isNotBlank()) {
-          Toaster.error(context, text)
+            is PhoneNumberContract.Effect.ShowMessage -> {
+                val text = effect.message.asString(context)
+                if (text.isNotBlank()) {
+                    Toaster.error(context, text)
+                }
+            }
         }
-      }
     }
-  }
 
-  PhoneNumberScreen(state = uiState, onAction = onAction)
+    PhoneNumberScreen(state = uiState, onAction = onAction)
 }
 
 @Composable
 private fun PhoneNumberScreen(
-  state: PhoneNumberContract.State,
-  onAction: (PhoneNumberContract.Action) -> Unit,
+    state: PhoneNumberContract.State,
+    onAction: (PhoneNumberContract.Action) -> Unit,
 ) {
-  val focusManager = LocalFocusManager.current
+    val focusManager = LocalFocusManager.current
 
-  Box(modifier = Modifier.fillMaxSize()) {
-    Column(
-      modifier =
-        Modifier.fillMaxSize()
-          .conditional(state.isLoading) { blur(8.dp) }
-          .background(VidzyTheme.colors.surfaceBackground)
-          .verticalScroll(rememberScrollState()),
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      VidzyAppBar(
-        modifier = Modifier.padding(top = 16.dp, end = 16.dp, start = 16.dp).fillMaxWidth(),
-        title = stringResource(R.string.login_phone_number_app_bar_title),
-        onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
-      )
-
-      VidzySurface(
-        modifier = Modifier.fillMaxWidth().padding(top = 32.dp, start = 16.dp, end = 16.dp)
-      ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
-          modifier = Modifier.padding(top = 50.dp, bottom = 36.dp, end = 40.dp, start = 40.dp),
-          verticalArrangement = Arrangement.Center,
-          horizontalAlignment = Alignment.CenterHorizontally,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .conditional(state.isLoading) { blur(8.dp) }
+                    .background(VidzyTheme.colors.surfaceBackground)
+                    .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-          Text(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            text = stringResource(R.string.login_phone_number_title),
-            style =
-              VidzyTheme.typography.paragraphSmall.copy(
-                color = VidzyTheme.colors.textBrand,
-                textAlign = TextAlign.Center,
-              ),
-            maxLines = 1,
-          )
+            VidzyAppBar(
+                modifier = Modifier
+                    .padding(top = 16.dp, end = 16.dp, start = 16.dp)
+                    .fillMaxWidth(),
+                title = stringResource(R.string.login_phone_number_app_bar_title),
+                onBackClick = { onAction(PhoneNumberContract.Action.BackClicked) },
+            )
 
-          VidzyInput(
-            value = state.phoneNumber,
-            onValueChange = { onAction(PhoneNumberContract.Action.PhoneNumberChanged(it)) },
-            modifier = Modifier,
-            size = VidzyInputSize.Medium,
-            state =
-              if (state.hasPhoneNumberError) {
-                VidzyInputState.Error
-              } else {
-                VidzyInputState.Default
-              },
-            showLabel = state.hasPhoneNumberError,
-            labelText = state.textInputErrorLabel?.asString() ?: "",
-            prefixText = stringResource(R.string.login_phone_number_prefix),
-            keyboardOptions =
-              KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions =
-              KeyboardActions(
-                onDone = {
-                  focusManager.clearFocus()
-                  onAction(PhoneNumberContract.Action.SubmitButtonClicked)
+            VidzySurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 32.dp, start = 16.dp, end = 16.dp)
+            ) {
+                Column(
+                    modifier =
+                        Modifier.padding(top = 50.dp, bottom = 36.dp, end = 40.dp, start = 40.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        text = stringResource(R.string.login_phone_number_title),
+                        style =
+                            VidzyTheme.typography.paragraphSmall.copy(
+                                color = VidzyTheme.colors.textBrand,
+                                textAlign = TextAlign.Center,
+                            ),
+                        maxLines = 1,
+                    )
+
+                    VidzyInput(
+                        value = state.phoneNumber,
+                        onValueChange = {
+                            onAction(PhoneNumberContract.Action.PhoneNumberChanged(it))
+                        },
+                        modifier = Modifier,
+                        size = VidzyInputSize.Medium,
+                        state =
+                            if (state.hasPhoneNumberError) {
+                                VidzyInputState.Error
+                            } else {
+                                VidzyInputState.Default
+                            },
+                        showLabel = state.hasPhoneNumberError,
+                        labelText = state.textInputErrorLabel?.asString() ?: "",
+                        prefixText = stringResource(R.string.login_phone_number_prefix),
+                        keyboardOptions =
+                            KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Done,
+                            ),
+                        keyboardActions =
+                            KeyboardActions(
+                                onDone = {
+                                    focusManager.clearFocus()
+                                    onAction(PhoneNumberContract.Action.SubmitButtonClicked)
+                                }
+                            ),
+                    )
+
+                    Spacer(Modifier.height(90.dp))
+
+                    VidzyButton(
+                        text = stringResource(R.string.login_request_otp_button),
+                        onClick = {
+                            focusManager.clearFocus()
+                            onAction(PhoneNumberContract.Action.SubmitButtonClicked)
+                        },
+                        style = VidzyButtonStyle.Text.Filled.Primary,
+                        buttonSpec = VidzyButtonSpec.Medium,
+                        enabled = state.isSubmitButtonEnabled && !state.isLoading,
+                    )
                 }
-              ),
-          )
-
-          Spacer(Modifier.height(90.dp))
-
-          VidzyButton(
-            text = stringResource(R.string.login_request_otp_button),
-            onClick = {
-              focusManager.clearFocus()
-              onAction(PhoneNumberContract.Action.SubmitButtonClicked)
-            },
-            style = VidzyButtonStyle.Text.Filled.Primary,
-            buttonSpec = VidzyButtonSpec.Medium,
-            enabled = state.isSubmitButtonEnabled && !state.isLoading,
-          )
+            }
         }
-      }
-    }
 
-    if (state.isLoading) {
-      VidzyLoadingOverlay()
+        if (state.isLoading) {
+            VidzyLoadingOverlay()
+        }
     }
-  }
 }
 
 @Preview(name = "Phone Number Screen", showBackground = true, device = "id:Nexus S")
 @Preview(name = "Phone Number Screen", showBackground = true)
 @Composable
 private fun PhoneNumberScreenPreview() {
-  ProvideVidzyTheme {
-    PhoneNumberScreen(
-      state =
-        PhoneNumberContract.State(
-          phoneNumber = "09123456789",
-          isSubmitButtonEnabled = true,
-          isLoading = false,
-        ),
-      onAction = {},
-    )
-  }
+    ProvideVidzyTheme {
+        PhoneNumberScreen(
+            state =
+                PhoneNumberContract.State(
+                    phoneNumber = "09123456789",
+                    isSubmitButtonEnabled = true,
+                    isLoading = false,
+                ),
+            onAction = {},
+        )
+    }
 }

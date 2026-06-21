@@ -27,10 +27,11 @@ object PreferencesModule {
 
     @Singleton
     @Provides
-    fun provideEnvironmentSharedPreferences(@ApplicationContext appContext: Context): EnvironmentPreferences {
+    fun provideEnvironmentSharedPreferences(
+        @ApplicationContext appContext: Context
+    ): EnvironmentPreferences {
         val sharedPreferences =
             appContext.getSharedPreferences(ENVIRONMENT_PREFERENCES_NAME, Context.MODE_PRIVATE)
         return EnvironmentPreferences(sharedPreferences)
     }
-
 }

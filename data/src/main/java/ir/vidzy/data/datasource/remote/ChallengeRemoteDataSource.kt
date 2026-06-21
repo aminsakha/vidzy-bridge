@@ -11,56 +11,50 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ChallengeRemoteDataSource @Inject constructor(
-    private val challengeApiService: ChallengeApiService
-) {
+class ChallengeRemoteDataSource
+@Inject
+constructor(private val challengeApiService: ChallengeApiService) {
 
     suspend fun getAllChallenges(page: Int, pageSize: Int): Result<List<Challenge>> =
-        challengeApiService.getAllChallenges(
-            offset = calculateOffsetFromPageNum(page, pageSize),
-            pageSize = pageSize
-        ).mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() }
-        )
+        challengeApiService
+            .getAllChallenges(
+                offset = calculateOffsetFromPageNum(page, pageSize),
+                pageSize = pageSize,
+            )
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
 
     suspend fun getChallengeDetail(challengeId: Long): Result<Challenge> =
-        challengeApiService.getChallengeDetail(challengeId)
+        challengeApiService
+            .getChallengeDetail(challengeId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it.toDomain() },
-                nullError = Error.EmptyResult
+                nullError = Error.EmptyResult,
             )
-
 
     suspend fun remindNextChallenge(): Result<String> =
-        challengeApiService.remindNextChallenge()
-            .mapEntityOrError(
-                getOne = { it.message },
-                mapOne = { it }
-            )
+        challengeApiService
+            .remindNextChallenge()
+            .mapEntityOrError(getOne = { it.message }, mapOne = { it })
 
     suspend fun getChallengeQuestions(challengeId: Long): Result<List<ChallengeQuestion>> =
-        challengeApiService.getChallengeQuestions(challengeId)
-            .mapEntitiesOrError(
-                getList = { it.result },
-                mapItem = { it.toDomain() }
-            )
+        challengeApiService
+            .getChallengeQuestions(challengeId)
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
 
     suspend fun registerAnswers(answers: ChallengeSubmission): Result<String> {
         val data = answers.toBody()
-        return challengeApiService.registerChallengeAnswer(data)
-            .mapEntityOrError(
-                getOne = { it.message },
-                mapOne = { it }
-            )
+        return challengeApiService
+            .registerChallengeAnswer(data)
+            .mapEntityOrError(getOne = { it.message }, mapOne = { it })
     }
 
     suspend fun hasUserParticipatedInChallenge(challengeId: Long): Result<Boolean> =
-        challengeApiService.hasUserParticipatedInChallenge(challengeId)
+        challengeApiService
+            .hasUserParticipatedInChallenge(challengeId)
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it },
-                nullError = Error.NotFound
+                nullError = Error.NotFound,
             )
 }

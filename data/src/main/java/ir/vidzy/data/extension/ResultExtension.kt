@@ -10,9 +10,7 @@ fun <T : Any> Result<T>.mapResultOrError(): Result<T> =
         is Result.Error -> Result.Error(response.error)
     }
 
-suspend fun <T : Any, U : Any> Result<T>.mapResultOrError(
-    call: suspend (T) -> U
-): Result<U> =
+suspend fun <T : Any, U : Any> Result<T>.mapResultOrError(call: suspend (T) -> U): Result<U> =
     when (val response = this) {
         is Result.Success -> Result.Success(call(response.data))
 
@@ -30,14 +28,13 @@ suspend fun <T : Any> Result<T>.mapResultsTrueOrFalse(
 
 suspend fun <T : Any, U : Any> Result<T>.mapResultOrHandleError(
     call: suspend (T) -> U,
-    error: suspend (Error) -> Error
+    error: suspend (Error) -> Error,
 ): Result<U> =
     when (val response = this) {
         is Result.Success -> Result.Success(call(response.data))
 
         is Result.Error -> Result.Error(error(response.error))
     }
-
 
 fun <T : Any> Result<List<T>>.mapResultsOrError(): Result<List<T>> =
     when (val response = this) {

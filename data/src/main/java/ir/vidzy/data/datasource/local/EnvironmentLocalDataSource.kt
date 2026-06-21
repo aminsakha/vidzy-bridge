@@ -1,6 +1,5 @@
 package ir.vidzy.data.datasource.local
 
-
 import ir.vidzy.data.environment.ProductionEnvironmentConfig
 import ir.vidzy.data.environment.SandboxEnvironmentConfig
 import ir.vidzy.data.preferences.EnvironmentPreferences
@@ -11,9 +10,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class EnvironmentLocalDataSource @Inject constructor(
+class EnvironmentLocalDataSource
+@Inject
+constructor(
     private val storyPreferences: VidzyPreferences,
-    private val environmentPreferences: EnvironmentPreferences
+    private val environmentPreferences: EnvironmentPreferences,
 ) {
 
     var accessToken: String?
@@ -53,5 +54,4 @@ class EnvironmentLocalDataSource @Inject constructor(
     fun getVideoBaseUrl(): String {
         return getEnvironmentConfig().videoBaseUrl
     }
-
 }

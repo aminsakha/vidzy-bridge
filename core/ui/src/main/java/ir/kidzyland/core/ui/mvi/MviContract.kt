@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
  * protected inside the MVI ViewModel implementation.
  */
 interface MviContract<UiState, UiAction, SideEffect> {
-  val uiState: StateFlow<UiState>
+    val uiState: StateFlow<UiState>
 
-  val sideEffect: Flow<SideEffect>
+    val sideEffect: Flow<SideEffect>
 
-  fun onAction(action: UiAction)
+    fun onAction(action: UiAction)
 }

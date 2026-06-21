@@ -8,7 +8,6 @@ interface InitOnce<T> : ReadWriteProperty<Any?, T> {
     val isInitialized: Boolean
 
     val value: T
-
 }
 
 class SynchronizedInitOnceImpl<T> : InitOnce<T> {
@@ -26,9 +25,7 @@ class SynchronizedInitOnceImpl<T> : InitOnce<T> {
 
             val _v = synchronized(this) { _value }
 
-            if (_v !== UNINITIALIZED_VALUE) return _v as T
-            else error("'$name' not initialized yet")
-
+            if (_v !== UNINITIALIZED_VALUE) return _v as T else error("'$name' not initialized yet")
         }
 
     override val isInitialized: Boolean
@@ -36,24 +33,19 @@ class SynchronizedInitOnceImpl<T> : InitOnce<T> {
 
     override operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
 
-        if(name == null) name = property.name
+        if (name == null) name = property.name
 
         return value
-
     }
 
     override operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
 
         synchronized(this) {
-
             val _v = _value
             if (_v !== UNINITIALIZED_VALUE) error("'${property.name}' already initialized")
             else _value = value
-
         }
-
     }
-
 }
 
 fun <T> initOnce(): InitOnce<T> = SynchronizedInitOnceImpl()

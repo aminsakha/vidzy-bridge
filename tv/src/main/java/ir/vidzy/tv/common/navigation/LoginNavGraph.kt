@@ -11,22 +11,22 @@ import ir.vidzy.tv.login.selectChild.SelectChildScreen
 
 fun NavGraphBuilder.loginNavGraph() {
 
-  navigation(route = Screen.LoginRoute.route, startDestination = Screen.EnterPhoneNumber.route) {
-    composable(route = Screen.EnterPhoneNumber.route) { EnterPhoneNumberScreen() }
+    navigation(route = Screen.LoginRoute.route, startDestination = Screen.EnterPhoneNumber.route) {
+        composable(route = Screen.EnterPhoneNumber.route) { EnterPhoneNumberScreen() }
 
-    composable(
-      route = Screen.EnterOtpCode.route,
-      arguments =
-        listOf(
-          navArgument(Screen.LOGIN_PHONE_NUMBER_ARG) { type = NavType.StringType },
-          navArgument(Screen.LOGIN_REQUEST_TIMER_ARG) { type = NavType.IntType },
-        ),
-    ) {
-      Screen.EnterOtpCode.GetArgs(it) { phoneNumber, requestOtpNumber ->
-        EnterOtpCodeScreen(phoneNumber, requestOtpNumber)
-      }
+        composable(
+            route = Screen.EnterOtpCode.route,
+            arguments =
+                listOf(
+                    navArgument(Screen.LOGIN_PHONE_NUMBER_ARG) { type = NavType.StringType },
+                    navArgument(Screen.LOGIN_REQUEST_TIMER_ARG) { type = NavType.IntType },
+                ),
+        ) {
+            Screen.EnterOtpCode.GetArgs(it) { phoneNumber, requestOtpNumber ->
+                EnterOtpCodeScreen(phoneNumber, requestOtpNumber)
+            }
+        }
+
+        composable(route = Screen.SelectedChild.route) { SelectChildScreen() }
     }
-
-    composable(route = Screen.SelectedChild.route) { SelectChildScreen() }
-  }
 }

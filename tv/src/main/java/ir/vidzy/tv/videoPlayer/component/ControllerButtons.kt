@@ -21,47 +21,56 @@ import ir.vidzy.tv.common.ext.tvFocusableScale
 
 @Composable
 fun ControllerButtons(
-  isPlay: Boolean,
-  onNextVideo: () -> Unit,
-  onPauseVideo: () -> Unit,
-  onResumeVideo: () -> Unit,
-  onPlayStateChanged: (Boolean) -> Unit,
+    isPlay: Boolean,
+    onNextVideo: () -> Unit,
+    onPauseVideo: () -> Unit,
+    onResumeVideo: () -> Unit,
+    onPlayStateChanged: (Boolean) -> Unit,
 ) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.Center,
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    VidzyIconButton(
-      modifier = Modifier.size(32.dp).tvFocusableScale(1.4f).noRippleClick { onNextVideo() },
-      icon = {
-        Icon(
-          painter = painterResource(R.drawable.ic_next_video),
-          contentDescription = null,
-          tint = VidzyTheme.colors.onPrimary,
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        VidzyIconButton(
+            modifier = Modifier
+                .size(32.dp)
+                .tvFocusableScale(1.4f)
+                .noRippleClick { onNextVideo() },
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_next_video),
+                    contentDescription = null,
+                    tint = VidzyTheme.colors.onPrimary,
+                )
+            },
+            style = VidzyButtonStyle.Icon.NoBack,
+            onClick = {},
         )
-      },
-      style = VidzyButtonStyle.Icon.NoBack,
-      onClick = {},
-    )
 
-    Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(14.dp))
 
-    VidzyIconButton(
-      modifier =
-        Modifier.size(32.dp).tvFocusableScale(1.4f).noRippleClick {
-          if (isPlay) onPauseVideo() else onResumeVideo()
-          onPlayStateChanged(!isPlay)
-        },
-      icon = {
-        Icon(
-          painter = painterResource(if (isPlay) R.drawable.ic_play_white else R.drawable.ic_pause),
-          contentDescription = null,
-          tint = VidzyTheme.colors.onPrimary,
+        VidzyIconButton(
+            modifier =
+                Modifier
+                    .size(32.dp)
+                    .tvFocusableScale(1.4f)
+                    .noRippleClick {
+                        if (isPlay) onPauseVideo() else onResumeVideo()
+                        onPlayStateChanged(!isPlay)
+                    },
+            icon = {
+                Icon(
+                    painter =
+                        painterResource(
+                            if (isPlay) R.drawable.ic_play_white else R.drawable.ic_pause
+                        ),
+                    contentDescription = null,
+                    tint = VidzyTheme.colors.onPrimary,
+                )
+            },
+            style = VidzyButtonStyle.Icon.NoBack,
+            onClick = {},
         )
-      },
-      style = VidzyButtonStyle.Icon.NoBack,
-      onClick = {},
-    )
-  }
+    }
 }

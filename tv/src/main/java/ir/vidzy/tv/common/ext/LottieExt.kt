@@ -13,24 +13,24 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 
 @Composable
 fun LottieView(
-  @RawRes animation: Int,
-  modifier: Modifier = Modifier,
-  contentScale: ContentScale = ContentScale.Fit,
-  iterations: Int = LottieConstants.IterateForever,
-  restartOnPlay: Boolean = false,
+    @RawRes animation: Int,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Fit,
+    iterations: Int = LottieConstants.IterateForever,
+    restartOnPlay: Boolean = false,
 ) {
-  val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
-  val progress by
+    val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(animation))
+    val progress by
     animateLottieCompositionAsState(
-      composition = composition,
-      iterations = iterations,
-      restartOnPlay = restartOnPlay,
+        composition = composition,
+        iterations = iterations,
+        restartOnPlay = restartOnPlay,
     )
 
-  LottieAnimation(
-    composition = composition,
-    contentScale = contentScale,
-    progress = { progress },
-    modifier = modifier,
-  )
+    LottieAnimation(
+        composition = composition,
+        contentScale = contentScale,
+        progress = { progress },
+        modifier = modifier,
+    )
 }

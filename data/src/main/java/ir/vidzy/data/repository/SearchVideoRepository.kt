@@ -8,12 +8,13 @@ import ir.vidzy.data.datasource.remote.SearchVideoRemoteDataSource
 import ir.vidzy.domain.model.SearchType
 import ir.vidzy.domain.model.Video
 import ir.vidzy.domain.repository.ISearchVideoRepository
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
-class SearchVideoRepository @Inject constructor(
-    private val searchVideoRemoteDataSource: SearchVideoRemoteDataSource
-) : ISearchVideoRepository {
+class SearchVideoRepository
+@Inject
+constructor(private val searchVideoRemoteDataSource: SearchVideoRemoteDataSource) :
+    ISearchVideoRepository {
 
     override fun searchForVideoPaging(
         pageSize: Int,
@@ -24,19 +25,21 @@ class SearchVideoRepository @Inject constructor(
     ): Flow<PagingData<Video>> =
         Pager(
             initialKey = initialPage,
-            config = PagingConfig(
-                pageSize = pageSize,
-                initialLoadSize = pageSize,
-                enablePlaceholders = false
-            ),
+            config =
+                PagingConfig(
+                    pageSize = pageSize,
+                    initialLoadSize = pageSize,
+                    enablePlaceholders = false,
+                ),
             pagingSourceFactory = {
                 SearchVideoPagingDataSource(
                     dataSource = searchVideoRemoteDataSource,
                     name = name,
                     searchType = searchType,
                     pageSize = pageSize,
-                    stopAfterFirstPage = stopAfterFirstPage
+                    stopAfterFirstPage = stopAfterFirstPage,
                 )
-            }
-        ).flow
+            },
+        )
+            .flow
 }

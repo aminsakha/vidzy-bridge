@@ -15,17 +15,19 @@ import ir.vidzy.app.tv.R
 @Composable
 fun MainBackground(content: @Composable () -> Unit) {
 
-  Box(
-    modifier = Modifier.fillMaxSize().background(VidzyTheme.colors.brandPrimary),
-    contentAlignment = Alignment.Center,
-  ) {
-    Image(
-      painter = painterResource(R.drawable.bg_background),
-      contentScale = ContentScale.FillBounds,
-      contentDescription = null,
-      modifier = Modifier.fillMaxSize(),
-    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(VidzyTheme.colors.brandPrimary),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.bg_background),
+            contentScale = ContentScale.FillBounds,
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+        )
 
-    content()
-  }
+        content()
+    }
 }

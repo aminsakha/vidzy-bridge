@@ -13,31 +13,33 @@ import ir.vidzy.tv.common.component.loading.Loading
 
 @Composable
 fun PlayerStateHandler(exoPlayer: ExoPlayer?, onReady: () -> Unit, onEnded: () -> Unit) {
-  var playbackState by remember { mutableIntStateOf(exoPlayer?.playbackState ?: Player.STATE_IDLE) }
-
-  DisposableEffect(exoPlayer) {
-    val listener =
-      object : Player.Listener {
-        override fun onPlaybackStateChanged(state: Int) {
-          playbackState = state
-        }
-      }
-    exoPlayer?.addListener(listener)
-    onDispose {
-      exoPlayer?.release()
-      exoPlayer?.removeListener(listener)
+    var playbackState by remember {
+        mutableIntStateOf(exoPlayer?.playbackState ?: Player.STATE_IDLE)
     }
-  }
 
-  when (playbackState) {
-    Player.STATE_BUFFERING -> Loading()
+    DisposableEffect(exoPlayer) {
+        val listener =
+            object : Player.Listener {
+                override fun onPlaybackStateChanged(state: Int) {
+                    playbackState = state
+                }
+            }
+        exoPlayer?.addListener(listener)
+        onDispose {
+            exoPlayer?.release()
+            exoPlayer?.removeListener(listener)
+        }
+    }
 
-    Player.STATE_READY -> LaunchedEffect(Unit) { onReady() }
+    when (playbackState) {
+        Player.STATE_BUFFERING -> Loading()
 
-    Player.STATE_ENDED -> LaunchedEffect(Unit) { onEnded() }
+        Player.STATE_READY -> LaunchedEffect(Unit) { onReady() }
 
-    Player.STATE_IDLE -> Loading()
+        Player.STATE_ENDED -> LaunchedEffect(Unit) { onEnded() }
 
-    else -> {}
-  }
+        Player.STATE_IDLE -> Loading()
+
+        else -> {}
+    }
 }

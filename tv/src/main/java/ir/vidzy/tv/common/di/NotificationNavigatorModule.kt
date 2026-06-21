@@ -11,5 +11,6 @@ import ir.vidzy.tv.common.util.NotificationNavigatorImpl
 @InstallIn(SingletonComponent::class)
 abstract class NotificationNavigatorModule {
 
-  @Binds abstract fun bindNavigator(impl: NotificationNavigatorImpl): NotificationNavigator
+    @Binds
+    abstract fun bindNavigator(impl: NotificationNavigatorImpl): NotificationNavigator
 }

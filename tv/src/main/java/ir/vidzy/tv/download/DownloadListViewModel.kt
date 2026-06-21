@@ -22,77 +22,79 @@ import kotlinx.coroutines.launch
 class DownloadListViewModel
 @Inject
 constructor(
-  private val downloadsListUseCase: DownloadsListUseCase,
-  private val removeDownloadUseCase: RemoveDownloadUseCase,
-  private val pauseDownloadUseCase: PauseDownloadUseCase,
-  private val resumeDownloadUseCase: ResumeDownloadUseCase,
-  private val downloadUpdatesUseCase: DownloadUpdatesUseCase,
+    private val downloadsListUseCase: DownloadsListUseCase,
+    private val removeDownloadUseCase: RemoveDownloadUseCase,
+    private val pauseDownloadUseCase: PauseDownloadUseCase,
+    private val resumeDownloadUseCase: ResumeDownloadUseCase,
+    private val downloadUpdatesUseCase: DownloadUpdatesUseCase,
 ) : BaseViewModel<DownloadListViewModel.State, DownloadListViewModel.Event>(State()) {
 
-  data class State(
-    val downloadList: ImmutableList<DownloadVideoItemModel> = persistentListOf(),
-    val loading: Boolean = false,
-  )
+    data class State(
+        val downloadList: ImmutableList<DownloadVideoItemModel> = persistentListOf(),
+        val loading: Boolean = false,
+    )
 
-  sealed interface Event {
-    data class Toast(val message: VidzyToastModel) : Event
+    sealed interface Event {
+        data class Toast(val message: VidzyToastModel) : Event
 
-    data class NavigateOfflineVideoScreen(val id: Long, val video: DownloadVideoItemModel) : Event
-  }
-
-  fun onLaunched() {
-    getAllDownloadsVideos()
-  }
-
-  fun navigateToSingleScreen(id: Long, video: DownloadVideoItemModel) {
-    sendEvent(Event.NavigateOfflineVideoScreen(id, video))
-  }
-
-  fun getAllDownloadsVideos() {
-    viewModelScope.launch {
-      setState { copy(loading = true) }
-      downloadsListUseCase().collect { downloads ->
-        setState {
-          copy(
-            loading = false,
-            downloadList = downloads.map { it.toDownloadVideoItemModel() }.toImmutableList(),
-          )
-        }
-      }
+        data class NavigateOfflineVideoScreen(val id: Long, val video: DownloadVideoItemModel) :
+            Event
     }
 
-    viewModelScope.launch {
-      downloadUpdatesUseCase().collect { download ->
-        val updatedItem = download.toDownloadVideoItemModel()
-        val updatedList =
-          uiState.value.downloadList
-            .map { item ->
-              if (item.videoId == updatedItem.videoId) {
-                item.copy(
-                  percentDownloaded = updatedItem.percentDownloaded,
-                  downloadState = updatedItem.downloadState,
-                  downloadedBytes = updatedItem.downloadedBytes,
-                  size = updatedItem.size,
-                )
-              } else {
-                item
-              }
+    fun onLaunched() {
+        getAllDownloadsVideos()
+    }
+
+    fun navigateToSingleScreen(id: Long, video: DownloadVideoItemModel) {
+        sendEvent(Event.NavigateOfflineVideoScreen(id, video))
+    }
+
+    fun getAllDownloadsVideos() {
+        viewModelScope.launch {
+            setState { copy(loading = true) }
+            downloadsListUseCase().collect { downloads ->
+                setState {
+                    copy(
+                        loading = false,
+                        downloadList =
+                            downloads.map { it.toDownloadVideoItemModel() }.toImmutableList(),
+                    )
+                }
             }
-            .toImmutableList()
-        setState { copy(downloadList = updatedList) }
-      }
+        }
+
+        viewModelScope.launch {
+            downloadUpdatesUseCase().collect { download ->
+                val updatedItem = download.toDownloadVideoItemModel()
+                val updatedList =
+                    uiState.value.downloadList
+                        .map { item ->
+                            if (item.videoId == updatedItem.videoId) {
+                                item.copy(
+                                    percentDownloaded = updatedItem.percentDownloaded,
+                                    downloadState = updatedItem.downloadState,
+                                    downloadedBytes = updatedItem.downloadedBytes,
+                                    size = updatedItem.size,
+                                )
+                            } else {
+                                item
+                            }
+                        }
+                        .toImmutableList()
+                setState { copy(downloadList = updatedList) }
+            }
+        }
     }
-  }
 
-  fun removeDownloadVideo(entityId: Long) {
-    removeDownloadUseCase(entityId)
-  }
+    fun removeDownloadVideo(entityId: Long) {
+        removeDownloadUseCase(entityId)
+    }
 
-  fun pauseDownload(entityId: Long) {
-    pauseDownloadUseCase(entityId)
-  }
+    fun pauseDownload(entityId: Long) {
+        pauseDownloadUseCase(entityId)
+    }
 
-  fun resumeDownload(entityId: Long) {
-    resumeDownloadUseCase(entityId, BuildConfig.FLAVOR)
-  }
+    fun resumeDownload(entityId: Long) {
+        resumeDownloadUseCase(entityId, BuildConfig.FLAVOR)
+    }
 }

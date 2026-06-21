@@ -38,130 +38,132 @@ import ir.vidzy.tv.subscription.planList.component.SubscriptionList
 
 @Composable
 fun SubscriptionPlansListScreen() {
-  val viewModel = hiltViewModel<SubscriptionPlansListViewModel>()
-  val state by viewModel.uiState.collectAsStateWithLifecycle()
-  val navigation = LocalNavigation.current
-  val context = LocalContext.current
-  val activityResultRegistry = LocalActivityResultRegistryOwner.current!!.activityResultRegistry
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<SubscriptionPlansListViewModel>()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigation = LocalNavigation.current
+    val context = LocalContext.current
+    val activityResultRegistry = LocalActivityResultRegistryOwner.current!!.activityResultRegistry
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { viewModel.onLaunch() }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      SubscriptionPlansListViewModel.Event.NotLoggedIn -> {
-        navigation.navigate(Screen.NeedLoginDialog.route)
-      }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            SubscriptionPlansListViewModel.Event.NotLoggedIn -> {
+                navigation.navigate(Screen.NeedLoginDialog.route)
+            }
 
-      SubscriptionPlansListViewModel.Event.NavigateToSubscriptionProfile -> {
-        navigation.navigate(Screen.SubscriptionProfile.route) {
-          popUpTo(Screen.SubscriptionRoute.route) { inclusive = true }
+            SubscriptionPlansListViewModel.Event.NavigateToSubscriptionProfile -> {
+                navigation.navigate(Screen.SubscriptionProfile.route) {
+                    popUpTo(Screen.SubscriptionRoute.route) { inclusive = true }
+                }
+            }
+
+            is SubscriptionPlansListViewModel.Event.Toast -> {
+                toast.showToast(event.message)
+            }
         }
-      }
-
-      is SubscriptionPlansListViewModel.Event.Toast -> {
-        toast.showToast(event.message)
-      }
     }
-  }
 
-  SubscriptionShopScreenContent(
-    state = state,
-    onItemClick = { plan ->
-      viewModel.apply {
-        setSelectedPlan(plan)
-        payThePrice(
-          false,
-          "",
-          context,
-          activityResultRegistry,
-          viewModel.getSelectedPlan()?.voucher,
-        )
-      }
-    },
-    onValueChange = viewModel::setVoucher,
-    onAddVoucherClick = {
-      if (BuildConfig.FLAVOR == viewModel.MYKET_VERSION)
-        toast.showToast(
-          VidzyToastModel(
-            textRes = R.string.subscription_do_not_use_myket_market,
-            state = VidzyToastState.Error,
-          )
-        )
-      else viewModel.checkVoucher()
-    },
-    onPaymentUrl = { url ->
-      val plan = viewModel.getSelectedPlan()!!
-      if (plan.price > 0) {
-        navigation.navigate(
-          Screen.SubscriptionQrCodeDialog.withArg(
-            url = url,
-            productName = plan.name,
-            price =
-              if (plan.discountPrice == 0) plan.formatBalanceBeforeDiscount()
-              else plan.formatBalanceAfterDiscount(),
-          )
-        )
-        viewModel.clearPaymentUrl()
-      } else {
-        toast.showToast(
-          VidzyToastModel(
-            textRes = R.string.subscription_plan_activated,
-            state = VidzyToastState.Default,
-          )
-        )
-      }
-    },
-  )
+    SubscriptionShopScreenContent(
+        state = state,
+        onItemClick = { plan ->
+            viewModel.apply {
+                setSelectedPlan(plan)
+                payThePrice(
+                    false,
+                    "",
+                    context,
+                    activityResultRegistry,
+                    viewModel.getSelectedPlan()?.voucher,
+                )
+            }
+        },
+        onValueChange = viewModel::setVoucher,
+        onAddVoucherClick = {
+            if (BuildConfig.FLAVOR == viewModel.MYKET_VERSION)
+                toast.showToast(
+                    VidzyToastModel(
+                        textRes = R.string.subscription_do_not_use_myket_market,
+                        state = VidzyToastState.Error,
+                    )
+                )
+            else viewModel.checkVoucher()
+        },
+        onPaymentUrl = { url ->
+            val plan = viewModel.getSelectedPlan()!!
+            if (plan.price > 0) {
+                navigation.navigate(
+                    Screen.SubscriptionQrCodeDialog.withArg(
+                        url = url,
+                        productName = plan.name,
+                        price =
+                            if (plan.discountPrice == 0) plan.formatBalanceBeforeDiscount()
+                            else plan.formatBalanceAfterDiscount(),
+                    )
+                )
+                viewModel.clearPaymentUrl()
+            } else {
+                toast.showToast(
+                    VidzyToastModel(
+                        textRes = R.string.subscription_plan_activated,
+                        state = VidzyToastState.Default,
+                    )
+                )
+            }
+        },
+    )
 }
 
 @Composable
 fun SubscriptionShopScreenContent(
-  state: SubscriptionPlansListViewModel.State,
-  onItemClick: (SubscriptionModel) -> Unit,
-  onValueChange: (String) -> Unit,
-  onAddVoucherClick: () -> Unit,
-  onPaymentUrl: @Composable (String) -> Unit,
+    state: SubscriptionPlansListViewModel.State,
+    onItemClick: (SubscriptionModel) -> Unit,
+    onValueChange: (String) -> Unit,
+    onAddVoucherClick: () -> Unit,
+    onPaymentUrl: @Composable (String) -> Unit,
 ) {
-  MainBackground {
-    state.subscriptionPlansState.onDataComposable {
-      Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-      ) {
-        HeaderSubscriptionShop()
+    MainBackground {
+        state.subscriptionPlansState.onDataComposable {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                HeaderSubscriptionShop()
 
-        Spacer(modifier = Modifier.height(25.dp))
+                Spacer(modifier = Modifier.height(25.dp))
 
-        SubscriptionList(
-          subscriptionPlans =
-            if (!state.voucherIsSet) state.subscriptionPlans
-            else state.subscriptionPlansAfterVoucher,
-          onItemClick = onItemClick,
-        )
+                SubscriptionList(
+                    subscriptionPlans =
+                        if (!state.voucherIsSet) state.subscriptionPlans
+                        else state.subscriptionPlansAfterVoucher,
+                    onItemClick = onItemClick,
+                )
 
-        Spacer(modifier = Modifier.height(25.dp))
+                Spacer(modifier = Modifier.height(25.dp))
 
-        AddVoucher(
-          value = state.voucher,
-          onValueChange = onValueChange,
-          onAddVoucherClick = onAddVoucherClick,
-        )
+                AddVoucher(
+                    value = state.voucher,
+                    onValueChange = onValueChange,
+                    onAddVoucherClick = onAddVoucherClick,
+                )
 
-        Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-          text = stringResource(R.string.subscription_free_account_option_text),
-          style = VidzyTheme.typography.titleSmall,
-          color = VidzyTheme.colors.textOnPrimary,
-        )
+                Text(
+                    text = stringResource(R.string.subscription_free_account_option_text),
+                    style = VidzyTheme.typography.titleSmall,
+                    color = VidzyTheme.colors.textOnPrimary,
+                )
 
-        Spacer(modifier = Modifier.padding(bottom = 22.dp))
-      }
+                Spacer(modifier = Modifier.padding(bottom = 22.dp))
+            }
+        }
+
+        state.paymentUrl?.let { url -> onPaymentUrl(url) }
+
+        if (state.isLoading) Loading()
     }
-
-    state.paymentUrl?.let { url -> onPaymentUrl(url) }
-
-    if (state.isLoading) Loading()
-  }
 }

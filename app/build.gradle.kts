@@ -95,7 +95,6 @@ android {
     viewBinding = true
     compose = true
     aidl = true
-    compose = true
   }
 }
 
@@ -125,20 +124,18 @@ dependencies {
   runtimeOnly(project(":data"))
   implementation(project(":downloader"))
   implementation(project(":core:ui"))
-  implementation(project(":logger"))
-
   implementation(libs.kotlin.stdlib)
   implementation(libs.core.ktx)
   implementation(libs.activity.ktx)
   implementation(libs.fragment.ktx)
-  implementation(platform(libs.compose.bom))
-  implementation(libs.compose.ui)
-  implementation(libs.compose.foundation)
-  implementation(libs.compose.material3)
-  implementation(libs.activity.compose)
-  implementation(libs.compose.animation)
-  implementation(libs.compose.ui.tooling.preview)
-  debugImplementation(libs.compose.ui.tooling)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.ui)
+    implementation(libs.androidx.compose.foundation)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.animation)
+    implementation(libs.androidx.ui.tooling.preview)
+    debugImplementation(libs.androidx.ui.tooling)
 
   implementation(platform(libs.firebase.bom))
   implementation(libs.bundles.firebase)
@@ -192,7 +189,7 @@ dependencies {
   implementation(libs.skeleton)
   implementation(libs.shimmer)
 
-  testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
   testImplementation("org.robolectric:robolectric:4.13")
   testImplementation("androidx.test:core:1.6.1")
 
@@ -200,18 +197,12 @@ dependencies {
   implementation(libs.yoyo.animation) { artifact { type = "aar" } }
   implementation(libs.yoyo.easing) { artifact { type = "aar" } }
 
-  debugImplementation(platform(libs.androidx.compose.bom))
-  debugImplementation(libs.androidx.ui)
   debugImplementation(libs.androidx.ui.graphics)
-  debugImplementation(libs.androidx.ui.tooling.preview)
-  debugImplementation(libs.androidx.material3)
   debugImplementation(libs.material.icons.extended)
-  debugImplementation(libs.androidx.activity.compose)
   debugImplementation(libs.androidx.navigation.compose)
   debugImplementation(libs.androidx.hilt.navigation.compose)
   debugImplementation(libs.kotlinx.collections.immutable)
   debugImplementation(libs.retrofit.moshi.converter)
-  debugImplementation(libs.androidx.ui.tooling)
   debugImplementation(libs.androidx.ui.test.manifest)
 }
 

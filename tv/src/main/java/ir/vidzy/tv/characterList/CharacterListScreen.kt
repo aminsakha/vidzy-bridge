@@ -22,48 +22,55 @@ import ir.vidzy.tv.common.util.LocalNavigation
 
 @Composable
 fun CharacterListScreen(charName: String?) {
-  val viewModel = hiltViewModel<CharacterListViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle()
-  val videoList = state.value.videosList.collectAsLazyPagingItems()
-  val navigation = LocalNavigation.current
+    val viewModel = hiltViewModel<CharacterListViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle()
+    val videoList = state.value.videosList.collectAsLazyPagingItems()
+    val navigation = LocalNavigation.current
 
-  LaunchedEffect(Unit) {
-    charName?.let { viewModel.setCharacterName(it) } ?: run { navigation.popBackStack() }
-  }
-
-  MainBackground {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-      videoList.PagingTvLazyVerticalGrid(
-        item = { item, index, _ ->
-          VideoItemList(
-            data = item,
-            index = index,
-            dataSize = videoList.itemCount,
-            onFocusedItem = {},
-            onItemClick = { id, type, _ ->
-              handleDetailRouteByVideoType(id = id, type = type, navigation = navigation)
-            },
-          )
-        },
-        itemShimmer = { VideoItemLoadingShimmer() },
-        errorItem = { LoadMoreItemError { videoList.retry() } },
-        fullPageError = { error -> error.HandlePagingScreenError(videoList) },
-      )
+    LaunchedEffect(Unit) {
+        charName?.let { viewModel.setCharacterName(it) } ?: run { navigation.popBackStack() }
     }
-  }
+
+    MainBackground {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            videoList.PagingTvLazyVerticalGrid(
+                item = { item, index, _ ->
+                    VideoItemList(
+                        data = item,
+                        index = index,
+                        dataSize = videoList.itemCount,
+                        onFocusedItem = {},
+                        onItemClick = { id, type, _ ->
+                            handleDetailRouteByVideoType(
+                                id = id,
+                                type = type,
+                                navigation = navigation,
+                            )
+                        },
+                    )
+                },
+                itemShimmer = { VideoItemLoadingShimmer() },
+                errorItem = { LoadMoreItemError { videoList.retry() } },
+                fullPageError = { error -> error.HandlePagingScreenError(videoList) },
+            )
+        }
+    }
 }
 
 private fun handleDetailRouteByVideoType(
-  id: Long,
-  type: ProductType,
-  navigation: NavHostController,
+    id: Long,
+    type: ProductType,
+    navigation: NavHostController,
 ) {
-  when (type) {
-    ProductType.Episode,
-    ProductType.Season -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id))
+    when (type) {
+        ProductType.Episode,
+        ProductType.Season -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id))
 
-    ProductType.Serial -> navigation.navigate(Screen.SerialDetail.withArg(id))
+        ProductType.Serial -> navigation.navigate(Screen.SerialDetail.withArg(id))
 
-    else -> navigation.navigate(Screen.MoviesDetail.withArg(id))
-  }
+        else -> navigation.navigate(Screen.MoviesDetail.withArg(id))
+    }
 }

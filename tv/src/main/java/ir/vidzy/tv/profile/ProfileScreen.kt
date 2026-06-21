@@ -30,113 +30,118 @@ import ir.vidzy.tv.profile.components.ProfileFavoriteList
 
 @Composable
 fun ProfileScreen() {
-  val viewModel = hiltViewModel<ProfileViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val toast = LocalToast.current
-  val navigation = LocalNavigation.current
+    val viewModel = hiltViewModel<ProfileViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val toast = LocalToast.current
+    val navigation = LocalNavigation.current
 
-  LaunchedEffect(Unit) { viewModel.onLaunch() }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      Event.NotLoggedIn -> {
-        navigation.navigate(Screen.NeedLoginDialog.route)
-      }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            Event.NotLoggedIn -> {
+                navigation.navigate(Screen.NeedLoginDialog.route)
+            }
 
-      Event.UserLoggedOut -> {
-        navigation.navigate(Screen.Splash.route) {
-          popUpTo(Screen.Profile.route) { inclusive = true }
+            Event.UserLoggedOut -> {
+                navigation.navigate(Screen.Splash.route) {
+                    popUpTo(Screen.Profile.route) { inclusive = true }
+                }
+            }
+
+            is Event.Toast -> {
+                toast.showToast(event.message)
+            }
         }
-      }
-
-      is Event.Toast -> {
-        toast.showToast(event.message)
-      }
     }
-  }
 
-  ProfileScreenContent(
-    state = state,
-    onBuySubscriptionClick = { navigation.navigate(Screen.SubscriptionPlansList.route) },
-    onAboutVidzyClick = { id -> navigation.navigate(getRoute(id)) },
-    onLogoutClick = viewModel::showLogoutDialog,
-    onChildClick = viewModel::switchAuthorizedChild,
-    onConfirmLogoutClick = viewModel::logout,
-    onDismissLogoutDialog = viewModel::hideLogoutDialog,
-    onFilmItemClick = { id -> navigation.navigate(Screen.MoviesDetail.withArg(id)) },
-    onSerialItemClick = { id -> navigation.navigate(Screen.SerialDetail.withArg(id)) },
-    onSeasonItemClick = { id -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id)) },
-  )
+    ProfileScreenContent(
+        state = state,
+        onBuySubscriptionClick = { navigation.navigate(Screen.SubscriptionPlansList.route) },
+        onAboutVidzyClick = { id -> navigation.navigate(getRoute(id)) },
+        onLogoutClick = viewModel::showLogoutDialog,
+        onChildClick = viewModel::switchAuthorizedChild,
+        onConfirmLogoutClick = viewModel::logout,
+        onDismissLogoutDialog = viewModel::hideLogoutDialog,
+        onFilmItemClick = { id -> navigation.navigate(Screen.MoviesDetail.withArg(id)) },
+        onSerialItemClick = { id -> navigation.navigate(Screen.SerialDetail.withArg(id)) },
+        onSeasonItemClick = { id -> navigation.navigate(Screen.SerialEpisodeDetail.withArg(id)) },
+    )
 }
 
 @Composable
 fun ProfileScreenContent(
-  state: ProfileViewModel.State,
-  onBuySubscriptionClick: () -> Unit,
-  onAboutVidzyClick: (Int) -> Unit,
-  onLogoutClick: () -> Unit,
-  onChildClick: (Long) -> Unit,
-  onFilmItemClick: (Long) -> Unit,
-  onSerialItemClick: (Long) -> Unit,
-  onConfirmLogoutClick: () -> Unit,
-  onDismissLogoutDialog: () -> Unit,
-  onSeasonItemClick: (Long) -> Unit,
+    state: ProfileViewModel.State,
+    onBuySubscriptionClick: () -> Unit,
+    onAboutVidzyClick: (Int) -> Unit,
+    onLogoutClick: () -> Unit,
+    onChildClick: (Long) -> Unit,
+    onFilmItemClick: (Long) -> Unit,
+    onSerialItemClick: (Long) -> Unit,
+    onConfirmLogoutClick: () -> Unit,
+    onDismissLogoutDialog: () -> Unit,
+    onSeasonItemClick: (Long) -> Unit,
 ) {
-  MainBackground {
-    Column(
-      modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.Center,
-    ) {
-      state.profileDetail?.let {
-        ProfileDetail(
-          profileDetail = it,
-          userPhoneNumber = state.phoneNumber,
-          children = state.childrenList,
-          onItemClick = onChildClick,
-        )
+    MainBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            state.profileDetail?.let {
+                ProfileDetail(
+                    profileDetail = it,
+                    userPhoneNumber = state.phoneNumber,
+                    children = state.childrenList,
+                    onItemClick = onChildClick,
+                )
 
-        Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(16.dp))
 
-        SubscriptionStatus(
-          isAuthorized = state.profileDetail.isAuthorized,
-          subsName = state.purchasedSubscriptionName,
-          timer = state.subscriptionTimeEnds,
-          onBuySubscription = onBuySubscriptionClick,
-        )
+                SubscriptionStatus(
+                    isAuthorized = state.profileDetail.isAuthorized,
+                    subsName = state.purchasedSubscriptionName,
+                    timer = state.subscriptionTimeEnds,
+                    onBuySubscription = onBuySubscriptionClick,
+                )
 
-        Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(16.dp))
 
-        ProfileAboutVidzyList(onItemClick = onAboutVidzyClick, onLogoutClick = onLogoutClick)
+                ProfileAboutVidzyList(
+                    onItemClick = onAboutVidzyClick,
+                    onLogoutClick = onLogoutClick,
+                )
 
-        Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(20.dp))
 
-        ProfileFavoriteList(
-          data = state.favouritesVideos,
-          onFilmItemClick = onFilmItemClick,
-          onSerialItemClick = onSerialItemClick,
-          onSeasonItemClick = onSeasonItemClick,
-        )
-      }
+                ProfileFavoriteList(
+                    data = state.favouritesVideos,
+                    onFilmItemClick = onFilmItemClick,
+                    onSerialItemClick = onSerialItemClick,
+                    onSeasonItemClick = onSeasonItemClick,
+                )
+            }
+        }
+
+        if (state.isLoading) Loading()
+
+        if (state.showLogoutDialog)
+            ConfirmationDialog(
+                description = R.string.dialog_logout_message,
+                buttonAcceptText = R.string.button_confirm_text,
+                buttonDeniedText = R.string.button_cancel_text,
+                onConfirm = onConfirmLogoutClick,
+                onDenied = onDismissLogoutDialog,
+                onDismiss = onDismissLogoutDialog,
+            )
     }
-
-    if (state.isLoading) Loading()
-
-    if (state.showLogoutDialog)
-      ConfirmationDialog(
-        description = R.string.dialog_logout_message,
-        buttonAcceptText = R.string.button_confirm_text,
-        buttonDeniedText = R.string.button_cancel_text,
-        onConfirm = onConfirmLogoutClick,
-        onDenied = onDismissLogoutDialog,
-        onDismiss = onDismissLogoutDialog,
-      )
-  }
 }
 
 private fun getRoute(id: Int): String =
-  when (id) {
-    0 -> Screen.AboutUs.route
-    1 -> Screen.Privacy.route
-    else -> ""
-  }
+    when (id) {
+        0 -> Screen.AboutUs.route
+        1 -> Screen.Privacy.route
+        else -> ""
+    }

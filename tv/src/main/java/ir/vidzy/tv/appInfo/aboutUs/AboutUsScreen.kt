@@ -28,46 +28,49 @@ import ir.vidzy.tv.common.util.SingleEventEffect
 
 @Composable
 fun AboutUsScreen() {
-  val vm = hiltViewModel<AboutUsViewModel>()
-  val state by vm.uiState.collectAsStateWithLifecycle()
-  val toast = LocalToast.current
+    val vm = hiltViewModel<AboutUsViewModel>()
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { vm.onLaunch() }
+    LaunchedEffect(Unit) { vm.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = vm.events) { event ->
-    when (event) {
-      is Event.Toast -> toast.showToast(event.message)
+    SingleEventEffect(sideEffectFlow = vm.events) { event ->
+        when (event) {
+            is Event.Toast -> toast.showToast(event.message)
+        }
     }
-  }
 
-  AboutUsContent(state = state)
+    AboutUsContent(state = state)
 }
 
 @Composable
 private fun AboutUsContent(state: AboutUsViewModel.State) {
-  MainBackground {
-    Column(
-      modifier = Modifier.fillMaxSize().padding(horizontal = 60.dp).padding(vertical = 30.dp),
-      verticalArrangement = Arrangement.Center,
-      horizontalAlignment = Alignment.Start,
-    ) {
-      Text(
-        text = stringResource(R.string.about_page_title),
-        style = VidzyTheme.typography.titleLarge,
-        color = VidzyTheme.colors.textOnPrimary,
-        modifier = Modifier.padding(bottom = 16.dp),
-      )
+    MainBackground {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 60.dp)
+                .padding(vertical = 30.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.Start,
+        ) {
+            Text(
+                text = stringResource(R.string.about_page_title),
+                style = VidzyTheme.typography.titleLarge,
+                color = VidzyTheme.colors.textOnPrimary,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
 
-      state.aboutUsState.onDataComposable {
-        Text(
-          text = it.htmlToString().toString(),
-          modifier = Modifier.fillMaxWidth(),
-          style = VidzyTheme.typography.paragraphSmall,
-          color = VidzyTheme.colors.textOnPrimary,
-        )
-      }
+            state.aboutUsState.onDataComposable {
+                Text(
+                    text = it.htmlToString().toString(),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = VidzyTheme.typography.paragraphSmall,
+                    color = VidzyTheme.colors.textOnPrimary,
+                )
+            }
 
-      state.aboutUsState.onLoadingComposable { Loading() }
+            state.aboutUsState.onLoadingComposable { Loading() }
+        }
     }
-  }
 }

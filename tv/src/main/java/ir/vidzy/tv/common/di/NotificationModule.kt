@@ -15,21 +15,25 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NotificationModule {
 
-  @Singleton
-  @Provides
-  fun provideNotificationBuilder(@ApplicationContext context: Context): NotificationCompat.Builder {
-    return NotificationCompat.Builder(context, NotificationManager.CHANNEL_ID)
-  }
+    @Singleton
+    @Provides
+    fun provideNotificationBuilder(
+        @ApplicationContext context: Context
+    ): NotificationCompat.Builder {
+        return NotificationCompat.Builder(context, NotificationManager.CHANNEL_ID)
+    }
 
-  @Singleton
-  @Provides
-  fun provideNotificationManager(@ApplicationContext context: Context): NotificationManagerCompat {
-    return NotificationManagerCompat.from(context)
-  }
+    @Singleton
+    @Provides
+    fun provideNotificationManager(
+        @ApplicationContext context: Context
+    ): NotificationManagerCompat {
+        return NotificationManagerCompat.from(context)
+    }
 
-  @Singleton
-  @Provides
-  fun provideDownloadNotificationManager(): NotificationManager {
-    return NotificationManager
-  }
+    @Singleton
+    @Provides
+    fun provideDownloadNotificationManager(): NotificationManager {
+        return NotificationManager
+    }
 }

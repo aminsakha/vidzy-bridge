@@ -12,25 +12,21 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.viewmodel.SubscriptionViewModel
 
-
 class HasSubscriptionDialog : BaseDialog() {
-
 
     private lateinit var binding: DialogHasSubscriptionBinding
     private lateinit var viewModel: SubscriptionViewModel
     private lateinit var onDismissClicked: () -> Unit
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         viewModel = ViewModelProvider(requireActivity()).get(SubscriptionViewModel::class.java)
         binding = DialogHasSubscriptionBinding.inflate(inflater)
         return binding.root
     }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -43,7 +39,9 @@ class HasSubscriptionDialog : BaseDialog() {
     private fun initObservers() {
         viewModel.remainTimer.observe(viewLifecycleOwner) { remainTimer ->
             if (remainTimer.isPositive()) {
-                binding.timerWidget.timerProgramCountdown.startCountDown(remainTimer.getTimeMilSec())
+                binding.timerWidget.timerProgramCountdown.startCountDown(
+                    remainTimer.getTimeMilSec()
+                )
             } else {
                 binding.timerWidget.root.gone()
             }
@@ -56,9 +54,9 @@ class HasSubscriptionDialog : BaseDialog() {
 
     private fun updateLeagueTimerView(timer: FormattedTimeUiModel) {
         /*        binding.timerWidget.day.text = timer.day.toString()
-                binding.timerWidget.hour.text = timer.getHour()
-                binding.timerWidget.minute.text = timer.getMinute()
-                binding.timerWidget.seconds.text = timer.getSecond()*/
+        binding.timerWidget.hour.text = timer.getHour()
+        binding.timerWidget.minute.text = timer.getMinute()
+        binding.timerWidget.seconds.text = timer.getSecond()*/
     }
 
     override fun dismiss() {
@@ -68,23 +66,18 @@ class HasSubscriptionDialog : BaseDialog() {
     private fun initViews() {
         if (::binding.isInitialized)
             binding.apply {
-
                 binding.btnAction.setVidzyClickListener {
                     if (::onDismissClicked.isInitialized) {
                         dismiss()
                     }
                 }
-
             }
     }
 
-    fun setValues(
-        onDismissClicked: () -> Unit
-    ): HasSubscriptionDialog {
+    fun setValues(onDismissClicked: () -> Unit): HasSubscriptionDialog {
         this.onDismissClicked = onDismissClicked
         return this
     }
-
 
     override fun onResume() {
         super.onResume()
@@ -96,10 +89,9 @@ class HasSubscriptionDialog : BaseDialog() {
 
     override fun onDestroyView() {
         if (getDialog() != null) {
-            getDialog()?.setDismissMessage(null);
+            getDialog()?.setDismissMessage(null)
         }
         super.onDestroyView()
-
     }
 
     override fun onDismiss(dialog: DialogInterface) {

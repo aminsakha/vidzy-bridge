@@ -33,7 +33,6 @@ data class ActivityInfoUiModel(
     fun removeDisLike() {
         disliked = false
         numOfDisLikes--
-
     }
 }
 

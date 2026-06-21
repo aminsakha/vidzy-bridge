@@ -14,7 +14,7 @@ data class SubscriptionItemDto(
     val cafeBazarProductId: String = "",
     val myketProductId: String = "",
     val imageHash: String?,
-    val description: String?
+    val description: String?,
 ) {
     fun getPriceInToman(): Int = price / 10
 
@@ -26,29 +26,42 @@ data class SubscriptionItemDto(
             } catch (e: Exception) {
                 priceInToman
             }
-        } ?: run { return priceInToman }
+        }
+            ?: run {
+                return priceInToman
+            }
     }
 }
 
 internal fun SubscriptionItemDto.toDomain(): Subscription {
 
-    val periodType: SubscriptionDuration = when (periodTypeCode) {
-        "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> SubscriptionDuration.DAILY
-        "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> SubscriptionDuration.YEARLY
-        else -> SubscriptionDuration.MONTHLY
-    }
+    val periodType: SubscriptionDuration =
+        when (periodTypeCode) {
+            "SUBSCRIPTION_PLAN_PERIOD_TYPE_DAILY" -> SubscriptionDuration.DAILY
+            "SUBSCRIPTION_PLAN_PERIOD_TYPE_YEARLY" -> SubscriptionDuration.YEARLY
+            else -> SubscriptionDuration.MONTHLY
+        }
 
-    val seconds: Long = periodCount.toLong() * when (periodType) {
-        SubscriptionDuration.DAILY -> 24 * 3600
-        SubscriptionDuration.MONTHLY -> 30 * 24 * 3600
-        SubscriptionDuration.YEARLY -> 365 * 24 * 3600
-    }
+    val seconds: Long =
+        periodCount.toLong() *
+                when (periodType) {
+                    SubscriptionDuration.DAILY -> 24 * 3600
+                    SubscriptionDuration.MONTHLY -> 30 * 24 * 3600
+                    SubscriptionDuration.YEARLY -> 365 * 24 * 3600
+                }
 
     return Subscription(
         id = id,
         productId = productId,
         periodType = periodType,
-        periodCount, name, getPriceInToman(), taxRate, seconds - 1,
-        cafeBazarProductId, myketProductId, imageHash, getBeforeDiscountPrice(getPriceInToman())
+        periodCount,
+        name,
+        getPriceInToman(),
+        taxRate,
+        seconds - 1,
+        cafeBazarProductId,
+        myketProductId,
+        imageHash,
+        getBeforeDiscountPrice(getPriceInToman()),
     )
 }

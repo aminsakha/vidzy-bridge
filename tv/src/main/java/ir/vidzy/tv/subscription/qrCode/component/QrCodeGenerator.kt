@@ -23,34 +23,39 @@ import ir.kidzyland.core.ui.theme.VidzyTheme
 
 @Composable
 fun QrCodeGenerator(url: String, isProblem: Boolean = false) {
-  val qrcodePainter: Painter =
-    rememberQrCodePainter(url) {
-      shapes {
-        ball = QrBallShape.circle()
-        darkPixel = QrPixelShape.roundCorners()
-        frame = QrFrameShape.roundCorners(.25f)
-      }
-    }
-  if (!isProblem)
-    Image(
-      painter = qrcodePainter,
-      contentDescription = null,
-      modifier = Modifier.size(120.dp).aspectRatio(1f),
-    )
-  else
-    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(120.dp)) {
-      Image(
-        painter = qrcodePainter,
-        contentDescription = null,
-        modifier = Modifier.size(120.dp).aspectRatio(1f).blur(4.dp),
-      )
+    val qrcodePainter: Painter =
+        rememberQrCodePainter(url) {
+            shapes {
+                ball = QrBallShape.circle()
+                darkPixel = QrPixelShape.roundCorners()
+                frame = QrFrameShape.roundCorners(.25f)
+            }
+        }
+    if (!isProblem)
+        Image(
+            painter = qrcodePainter,
+            contentDescription = null,
+            modifier = Modifier
+                .size(120.dp)
+                .aspectRatio(1f),
+        )
+    else
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(120.dp)) {
+            Image(
+                painter = qrcodePainter,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(120.dp)
+                    .aspectRatio(1f)
+                    .blur(4.dp),
+            )
 
-      Text(
-        "مشکلی در نمایش qr code به وجود اومده!",
-        style = VidzyTheme.typography.bodyMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.padding(horizontal = 4.dp),
-      )
-    }
+            Text(
+                "مشکلی در نمایش qr code به وجود اومده!",
+                style = VidzyTheme.typography.bodyMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 4.dp),
+            )
+        }
 }

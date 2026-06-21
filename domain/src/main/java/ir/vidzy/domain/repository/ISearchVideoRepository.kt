@@ -14,5 +14,4 @@ interface ISearchVideoRepository {
         stopAfterFirstPage: Boolean = false,
         initialPage: Int = 1,
     ): Flow<PagingData<Video>>
-
 }

@@ -26,6 +26,6 @@ fun User.toPresentation(): UserUiModel {
         age = age,
         userType = userType,
         isAuthorized = isAuthorized,
-        phoneNumber = phoneNumber
+        phoneNumber = phoneNumber,
     )
 }

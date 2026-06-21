@@ -52,171 +52,180 @@ import ir.vidzy.tv.videoPlayer.component.SkipAd
 @OptIn(UnstableApi::class)
 @Composable
 fun VideoPlayerScreen(videoId: Long?, isDownloaded: Boolean, video: DownloadVideoItemModel?) {
-  val viewModel = hiltViewModel<VideoPlayerViewModel>()
-  val state by viewModel.uiState.collectAsStateWithLifecycle()
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<VideoPlayerViewModel>()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    when (event) {
-      NotLoggedIn -> {
-        navigation.navigate(Screen.NeedLoginDialog.route)
-      }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        when (event) {
+            NotLoggedIn -> {
+                navigation.navigate(Screen.NeedLoginDialog.route)
+            }
 
-      is Toast -> {
-        toast.showToast(event.message)
-      }
+            is Toast -> {
+                toast.showToast(event.message)
+            }
+        }
     }
-  }
 
-  LaunchedEffect(videoId) {
-    if (isDownloaded) {
-      viewModel.setPlayerType(PlayerType.OFFLINE)
-      video?.let { viewModel.setOfflineVideo(it) }
-    } else videoId?.let { id -> viewModel.getVideoData(videoId = id) }
-  }
+    LaunchedEffect(videoId) {
+        if (isDownloaded) {
+            viewModel.setPlayerType(PlayerType.OFFLINE)
+            video?.let { viewModel.setOfflineVideo(it) }
+        } else videoId?.let { id -> viewModel.getVideoData(videoId = id) }
+    }
 
-  VideoPlayerContent(
-    state = state,
-    onInitExo = viewModel::initExo,
-    onSkipAd = viewModel::skipAds,
-    onNextVideo = viewModel::getNextVideo,
-    onPauseVideo = viewModel::pauseVideo,
-    onResumeVideo = viewModel::resumeVideo,
-    onPlayStateChanged = viewModel::setPlayerStatus,
-    onControllerVisibilityChanged = viewModel::setControllerStatus,
-    onBackClick = navigation::popBackStack,
-  )
+    VideoPlayerContent(
+        state = state,
+        onInitExo = viewModel::initExo,
+        onSkipAd = viewModel::skipAds,
+        onNextVideo = viewModel::getNextVideo,
+        onPauseVideo = viewModel::pauseVideo,
+        onResumeVideo = viewModel::resumeVideo,
+        onPlayStateChanged = viewModel::setPlayerStatus,
+        onControllerVisibilityChanged = viewModel::setControllerStatus,
+        onBackClick = navigation::popBackStack,
+    )
 
-  PlayerStateHandler(
-    exoPlayer = state.hlsVideoPlayer,
-    onReady = { if (state.isAdVideo) viewModel.setSkippTimer() },
-    onEnded = { viewModel.getNextVideo() },
-  )
+    PlayerStateHandler(
+        exoPlayer = state.hlsVideoPlayer,
+        onReady = { if (state.isAdVideo) viewModel.setSkippTimer() },
+        onEnded = { viewModel.getNextVideo() },
+    )
 }
 
 @Composable
 private fun VideoPlayerContent(
-  state: VideoPlayerViewModel.State,
-  onInitExo: (ExoPlayer) -> Unit,
-  onSkipAd: () -> Unit,
-  onNextVideo: () -> Unit,
-  onPauseVideo: () -> Unit,
-  onResumeVideo: () -> Unit,
-  onPlayStateChanged: (Boolean) -> Unit,
-  onControllerVisibilityChanged: (Boolean) -> Unit,
-  onBackClick: () -> Unit,
+    state: VideoPlayerViewModel.State,
+    onInitExo: (ExoPlayer) -> Unit,
+    onSkipAd: () -> Unit,
+    onNextVideo: () -> Unit,
+    onPauseVideo: () -> Unit,
+    onResumeVideo: () -> Unit,
+    onPlayStateChanged: (Boolean) -> Unit,
+    onControllerVisibilityChanged: (Boolean) -> Unit,
+    onBackClick: () -> Unit,
 ) {
-  Box(
-    modifier =
-      Modifier.onPreviewKeyEvent { event ->
-          if (event.type == KeyEventType.KeyDown) {
-            when (event.key) {
-              Key.MediaPlay -> {
-                onResumeVideo()
-                onControllerVisibilityChanged(true)
-                onPlayStateChanged(true)
-                true
-              }
-
-              Key.MediaPause -> {
-                onResumeVideo()
-                onControllerVisibilityChanged(true)
-                onPlayStateChanged(false)
-                true
-              }
-
-              Key.MediaFastForward -> {
-                onControllerVisibilityChanged(true)
-                state.hlsVideoPlayer?.let { exo ->
-                  exo.seekTo((exo.currentPosition + 10000).coerceAtMost(exo.duration))
-                }
-                true
-              }
-
-              Key.MediaRewind -> {
-                onControllerVisibilityChanged(true)
-                state.hlsVideoPlayer?.let { exo ->
-                  exo.seekTo((exo.currentPosition - 10000).coerceAtMost(exo.duration))
-                }
-                true
-              }
-
-              else -> false
-            }
-          } else {
-            false
-          }
-        }
-        .fillMaxSize()
-        .background(Color.Black),
-    contentAlignment = Alignment.BottomCenter,
-  ) {
-    if (state.newVideoIsReady)
-      InitialMediaPlayer(state, state.downloadCache) { exoPlayer -> onInitExo(exoPlayer) }
-
-    if (!state.isAdVideo)
-      VidzyIconButton(
+    Box(
         modifier =
-          Modifier.align(Alignment.BottomStart)
-            .padding(bottom = 56.dp, start = 14.dp)
-            .tvFocusableScale(1.3f)
-            .noRippleClick { onControllerVisibilityChanged(!state.controllerVisible) },
-        icon = {
-          Icon(
-            painter = painterResource(R.drawable.ic_full_screen),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = VidzyTheme.colors.onPrimary,
-          )
-        },
-        style = VidzyButtonStyle.Icon.NoBack,
-        onClick = {},
-      )
+            Modifier
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown) {
+                        when (event.key) {
+                            Key.MediaPlay -> {
+                                onResumeVideo()
+                                onControllerVisibilityChanged(true)
+                                onPlayStateChanged(true)
+                                true
+                            }
 
-    if (state.controllerVisible) {
-      PlayerTopBar(
-        modifier = Modifier.align(Alignment.TopCenter),
-        videoTitle = state.videoTitleChanged,
-        onBackClick = onBackClick,
-      )
+                            Key.MediaPause -> {
+                                onResumeVideo()
+                                onControllerVisibilityChanged(true)
+                                onPlayStateChanged(false)
+                                true
+                            }
 
-      state.hlsVideoPlayer?.let { exoPlayer ->
-        Column(
-          modifier =
-            Modifier.align(Alignment.BottomCenter)
-              .fillMaxWidth()
-              .background(
-                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))
-              )
-              .padding(12.dp)
-        ) {
-          if (state.isAdVideo) {
-            SkipAd(
-              remainedSkippTime = state.remainedSkippTime,
-              videoImage = state.videoImage,
-              onSkipAd = onSkipAd,
+                            Key.MediaFastForward -> {
+                                onControllerVisibilityChanged(true)
+                                state.hlsVideoPlayer?.let { exo ->
+                                    exo.seekTo(
+                                        (exo.currentPosition + 10000).coerceAtMost(exo.duration)
+                                    )
+                                }
+                                true
+                            }
+
+                            Key.MediaRewind -> {
+                                onControllerVisibilityChanged(true)
+                                state.hlsVideoPlayer?.let { exo ->
+                                    exo.seekTo(
+                                        (exo.currentPosition - 10000).coerceAtMost(exo.duration)
+                                    )
+                                }
+                                true
+                            }
+
+                            else -> false
+                        }
+                    } else {
+                        false
+                    }
+                }
+                .fillMaxSize()
+                .background(Color.Black),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        if (state.newVideoIsReady)
+            InitialMediaPlayer(state, state.downloadCache) { exoPlayer -> onInitExo(exoPlayer) }
+
+        if (!state.isAdVideo)
+            VidzyIconButton(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(bottom = 56.dp, start = 14.dp)
+                        .tvFocusableScale(1.3f)
+                        .noRippleClick { onControllerVisibilityChanged(!state.controllerVisible) },
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_full_screen),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = VidzyTheme.colors.onPrimary,
+                    )
+                },
+                style = VidzyButtonStyle.Icon.NoBack,
+                onClick = {},
             )
-          }
 
-          if (!state.isAdVideo) {
-            ControllerButtons(
-              isPlay = state.isPlay,
-              onNextVideo = onNextVideo,
-              onPauseVideo = onPauseVideo,
-              onResumeVideo = onResumeVideo,
-              onPlayStateChanged = onPlayStateChanged,
+        if (state.controllerVisible) {
+            PlayerTopBar(
+                modifier = Modifier.align(Alignment.TopCenter),
+                videoTitle = state.videoTitleChanged,
+                onBackClick = onBackClick,
             )
 
-            PlayerSeekbar(
-              exoPlayer = exoPlayer,
-              onControllerVisibilityChanged = onControllerVisibilityChanged,
-            )
-          }
+            state.hlsVideoPlayer?.let { exoPlayer ->
+                Column(
+                    modifier =
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f))
+                                )
+                            )
+                            .padding(12.dp)
+                ) {
+                    if (state.isAdVideo) {
+                        SkipAd(
+                            remainedSkippTime = state.remainedSkippTime,
+                            videoImage = state.videoImage,
+                            onSkipAd = onSkipAd,
+                        )
+                    }
+
+                    if (!state.isAdVideo) {
+                        ControllerButtons(
+                            isPlay = state.isPlay,
+                            onNextVideo = onNextVideo,
+                            onPauseVideo = onPauseVideo,
+                            onResumeVideo = onResumeVideo,
+                            onPlayStateChanged = onPlayStateChanged,
+                        )
+
+                        PlayerSeekbar(
+                            exoPlayer = exoPlayer,
+                            onControllerVisibilityChanged = onControllerVisibilityChanged,
+                        )
+                    }
+                }
+            }
         }
-      }
-    }
 
-    if (state.isLoading) Loading()
-  }
+        if (state.isLoading) Loading()
+    }
 }

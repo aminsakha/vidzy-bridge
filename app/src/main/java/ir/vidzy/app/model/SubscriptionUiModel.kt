@@ -19,8 +19,8 @@ data class SubscriptionUiModel(
     val productId: Long,
     val imageHash: String?,
     var beforeDiscountPrice: Int,
-    var discountPrice:Int=0,
-    var voucher:String? =null
+    var discountPrice: Int = 0,
+    var voucher: String? = null,
 ) : Parcelable {
     fun isFree(): Boolean = price == 0
 }
@@ -36,7 +36,9 @@ fun Subscription.toPresentation(): SubscriptionUiModel {
         seconds,
         cafeBazarProductId ?: "",
         myketProductId ?: "",
-        productId, imageHash, beforeDiscountPrice
+        productId,
+        imageHash,
+        beforeDiscountPrice,
     )
 }
 
@@ -51,6 +53,8 @@ fun SubscriptionUiModel.toDomain(): Subscription {
         taxRate,
         seconds,
         cafeBazarProductId,
-        myketProductId, imageHash, beforeDiscountPrice
+        myketProductId,
+        imageHash,
+        beforeDiscountPrice,
     )
 }

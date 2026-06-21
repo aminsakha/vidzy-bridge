@@ -9,11 +9,11 @@ import ir.vidzy.app.util.extension.gone
 import ir.vidzy.app.util.extension.setVidzyClickListener
 
 class GridVideoListAdapter(
-    val itemWidth: Int, objects: MutableList<VideoUiModel>,
+    val itemWidth: Int,
+    objects: MutableList<VideoUiModel>,
     val onClick: (VideoUiModel) -> Unit,
-    val isSeasonAdapter: Boolean = false
-) :
-    BaseRecyclerAdapter<VideoUiModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
+    val isSeasonAdapter: Boolean = false,
+) : BaseRecyclerAdapter<VideoUiModel, GridVideoListAdapter.SearchVideoViewHolder>(objects) {
 
     private lateinit var inflater: LayoutInflater
 
@@ -28,7 +28,6 @@ class GridVideoListAdapter(
     override fun onBindViewHolder(holder: SearchVideoViewHolder, position: Int) {
         holder.bind(getItem(position))
     }
-
 
     inner class SearchVideoViewHolder(private val binding: RowGridVideoBinding) :
         RecyclerView.ViewHolder(binding.root) {

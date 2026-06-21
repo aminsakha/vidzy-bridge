@@ -23,38 +23,45 @@ import ir.vidzy.tv.common.util.subscriptionDetailItem
 
 @Composable
 fun HeaderSubscriptionShop() {
-  Column(
-    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.SpaceEvenly,
-  ) {
-    Image(
-      painter = painterResource(R.drawable.ic_subs_header),
-      contentDescription = null,
-      modifier = Modifier.height(117.dp).width(220.dp).size(200.dp),
-    )
-
-    Spacer(modifier = Modifier.height(10.dp))
-
-    Text(
-      text = stringResource(R.string.subscription_detail_shop_title_text),
-      style = VidzyTheme.typography.titleMedium,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
-
-    Spacer(modifier = Modifier.height(10.dp))
-
-    Text(
-      text = stringResource(R.string.subscription_detail_shop_desc_text),
-      style = VidzyTheme.typography.titleSmall,
-      color = VidzyTheme.colors.textOnPrimary,
-    )
-
-    LazyRow(
-      modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-      horizontalArrangement = Arrangement.Center,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceEvenly,
     ) {
-      items(subscriptionDetailItem.size) { SubscriptionDescItem(subscriptionDetailItem[it]) }
+        Image(
+            painter = painterResource(R.drawable.ic_subs_header),
+            contentDescription = null,
+            modifier = Modifier
+                .height(117.dp)
+                .width(220.dp)
+                .size(200.dp),
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Text(
+            text = stringResource(R.string.subscription_detail_shop_title_text),
+            style = VidzyTheme.typography.titleMedium,
+            color = VidzyTheme.colors.textOnPrimary,
+        )
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Text(
+            text = stringResource(R.string.subscription_detail_shop_desc_text),
+            style = VidzyTheme.typography.titleSmall,
+            color = VidzyTheme.colors.textOnPrimary,
+        )
+
+        LazyRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            items(subscriptionDetailItem.size) { SubscriptionDescItem(subscriptionDetailItem[it]) }
+        }
     }
-  }
 }

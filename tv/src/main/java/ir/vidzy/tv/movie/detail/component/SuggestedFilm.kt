@@ -29,40 +29,40 @@ import kotlinx.coroutines.flow.MutableStateFlow
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun SuggestedFilm(
-  relativeVideos: MutableStateFlow<PagingData<VideoModel>>,
-  onItemClick: (Long) -> Unit,
+    relativeVideos: MutableStateFlow<PagingData<VideoModel>>,
+    onItemClick: (Long) -> Unit,
 ) {
 
-  val pagingData = relativeVideos.collectAsLazyPagingItems()
-  var isNoData by remember { mutableStateOf(false) }
+    val pagingData = relativeVideos.collectAsLazyPagingItems()
+    var isNoData by remember { mutableStateOf(false) }
 
-  if (!isNoData) {
-    Column(
-      modifier = Modifier.fillMaxSize(),
-      horizontalAlignment = AbsoluteAlignment.Right,
-      verticalArrangement = Arrangement.Top,
-    ) {
-      Text(
-        text = stringResource(R.string.movie_detail_suggested_film_text),
-        style = VidzyTheme.typography.titleMedium,
-        color = VidzyTheme.colors.textOnPrimary,
-        modifier = Modifier.padding(top = 18.dp, start = 50.dp),
-      )
+    if (!isNoData) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = AbsoluteAlignment.Right,
+            verticalArrangement = Arrangement.Top,
+        ) {
+            Text(
+                text = stringResource(R.string.movie_detail_suggested_film_text),
+                style = VidzyTheme.typography.titleMedium,
+                color = VidzyTheme.colors.textOnPrimary,
+                modifier = Modifier.padding(top = 18.dp, start = 50.dp),
+            )
 
-      pagingData.PagingTvLazyRow(
-        item = { serial, index, dataSize ->
-          VideoDetailItemList(
-            data = serial.toVideoItemModel(),
-            index = index,
-            dataSize = dataSize,
-            onFocusedItem = {},
-            onItemClick = onItemClick,
-          )
-        },
-        itemShimmer = { VideoItemLoadingShimmer() },
-        errorItem = { isNoData = true },
-        fullPageError = { isNoData = true },
-      )
+            pagingData.PagingTvLazyRow(
+                item = { serial, index, dataSize ->
+                    VideoDetailItemList(
+                        data = serial.toVideoItemModel(),
+                        index = index,
+                        dataSize = dataSize,
+                        onFocusedItem = {},
+                        onItemClick = onItemClick,
+                    )
+                },
+                itemShimmer = { VideoItemLoadingShimmer() },
+                errorItem = { isNoData = true },
+                fullPageError = { isNoData = true },
+            )
+        }
     }
-  }
 }

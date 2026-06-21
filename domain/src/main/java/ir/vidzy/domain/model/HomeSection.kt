@@ -5,5 +5,5 @@ data class HomeSection(
     val englishTagName: String,
     val categoryImageHash: String?,
     val items: List<HomeProduct>,
-    val type: HomeProductType
+    val type: HomeProductType,
 )

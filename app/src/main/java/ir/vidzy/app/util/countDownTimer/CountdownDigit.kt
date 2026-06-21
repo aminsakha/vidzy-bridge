@@ -15,15 +15,16 @@ class CountDownDigit : FrameLayout {
         ViewCountdownClockDigitBinding.inflate(LayoutInflater.from(context), this, true)
 
     constructor(context: Context) : super(context)
+
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
-    constructor(context: Context, attrs: AttributeSet?, defStyleAttr: Int) : super(
-        context,
-        attrs,
-        defStyleAttr
-    )
+
+    constructor(
+        context: Context,
+        attrs: AttributeSet?,
+        defStyleAttr: Int,
+    ) : super(context, attrs, defStyleAttr)
 
     init {
-
 
         binding.frontUpperText.measure(0, 0)
         binding.frontLowerText.measure(0, 0)
@@ -53,23 +54,31 @@ class CountDownDigit : FrameLayout {
         binding.frontUpper.pivotY = binding.frontUpper.bottom.toFloat()
         binding.frontLower.pivotY = binding.frontUpper.top.toFloat()
         binding.frontUpper.pivotX =
-            (binding.frontUpper.right - ((binding.frontUpper.right - binding.frontUpper.left) / 2)).toFloat()
+            (binding.frontUpper.right - ((binding.frontUpper.right - binding.frontUpper.left) / 2))
+                .toFloat()
         binding.frontLower.pivotX =
-            (binding.frontUpper.right - ((binding.frontUpper.right - binding.frontUpper.left) / 2)).toFloat()
+            (binding.frontUpper.right - ((binding.frontUpper.right - binding.frontUpper.left) / 2))
+                .toFloat()
 
-        binding.frontUpper.animate().setDuration(getHalfOfAnimationDuration()).rotationX(-90f)
+        binding.frontUpper
+            .animate()
+            .setDuration(getHalfOfAnimationDuration())
+            .rotationX(-90f)
             .setInterpolator(AccelerateInterpolator())
             .withEndAction {
                 binding.frontUpperText.text = binding.backUpperText.text
                 binding.frontUpper.rotationX = 0f
                 binding.frontLower.rotationX = 90f
                 binding.frontLowerText.text = binding.backUpperText.text
-                binding.frontLower.animate().setDuration(getHalfOfAnimationDuration()).rotationX(0f)
+                binding.frontLower
+                    .animate()
+                    .setDuration(getHalfOfAnimationDuration())
+                    .rotationX(0f)
                     .setInterpolator(DecelerateInterpolator())
-                    .withEndAction {
-                        binding.backLowerText.text = binding.frontLowerText.text
-                    }.start()
-            }.start()
+                    .withEndAction { binding.backLowerText.text = binding.frontLowerText.text }
+                    .start()
+            }
+            .start()
     }
 
     fun setAnimationDuration(duration: Long) {
@@ -80,13 +89,11 @@ class CountDownDigit : FrameLayout {
         return animationDuration / 2
     }
 
-
     fun setTypeFace(typeFace: Typeface) {
 
         binding.frontUpperText.typeface = typeFace
         binding.frontLowerText.typeface = typeFace
         binding.backUpperText.typeface = typeFace
         binding.backLowerText.typeface = typeFace
-
     }
 }

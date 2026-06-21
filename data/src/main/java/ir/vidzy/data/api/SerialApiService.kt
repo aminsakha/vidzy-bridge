@@ -14,17 +14,16 @@ interface SerialApiService {
     suspend fun getAllSerials(
         @Query("offset") offset: Int,
         @Query("size") pageSize: Int,
-    ) : GenericResponse<SerialItemDto>
+    ): GenericResponse<SerialItemDto>
 
     @GET("api/product/getSeasonsOfSerial")
     suspend fun getSeasonsOfSerial(
-        @Query("serialEntityId") serialId: Long,
-    ) : GenericResponse<SeasonItemDto>
+        @Query("serialEntityId") serialId: Long
+    ): GenericResponse<SeasonItemDto>
 
     @NeedAuthentication
     @GET("api/product/getEpisodesOfSeason")
     suspend fun getEpisodesOfSeason(
-        @Query("entityId") seasonId: Long,
-    ) : GenericResponse<VideoItemDto>
-
+        @Query("entityId") seasonId: Long
+    ): GenericResponse<VideoItemDto>
 }

@@ -12,5 +12,7 @@ import ir.vidzy.domain.repository.IEnvironmentRepository
 abstract class EnvironmentBindingModule {
 
     @Binds
-    abstract fun bindEnvironmentRepository(environmentRepository: EnvironmentRepository): IEnvironmentRepository
+    abstract fun bindEnvironmentRepository(
+        environmentRepository: EnvironmentRepository
+    ): IEnvironmentRepository
 }

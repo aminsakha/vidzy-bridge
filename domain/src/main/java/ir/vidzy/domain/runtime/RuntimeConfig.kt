@@ -5,13 +5,13 @@ import ir.vidzy.domain.repository.IEnvironmentRepository
 
 object RuntimeConfig {
 
-  private lateinit var environmentRepository: IEnvironmentRepository
+    private lateinit var environmentRepository: IEnvironmentRepository
 
-  fun initialize(environmentRepository: IEnvironmentRepository): RuntimeConfig {
-    this.environmentRepository = environmentRepository
-    return this
-  }
+    fun initialize(environmentRepository: IEnvironmentRepository): RuntimeConfig {
+        this.environmentRepository = environmentRepository
+        return this
+    }
 
-  val env: EnvironmentConfig
-    get() = environmentRepository.getEnvironmentConfig()
+    val env: EnvironmentConfig
+        get() = environmentRepository.getEnvironmentConfig()
 }

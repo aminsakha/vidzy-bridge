@@ -46,16 +46,17 @@ class CrashActivity : AppCompatActivity() {
     }
 
     private fun showDialog() {
-        DialogManager.showConfirmationDialog(this, getString(R.string.exception_catch_detail),
+        DialogManager.showConfirmationDialog(
+            this,
+            getString(R.string.exception_catch_detail),
             onPositive = {
                 val intent = Intent(this, SplashActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
                 finish()
-            }, onNegative = {
-                finish()
-            })
+            },
+            onNegative = { finish() },
+        )
     }
-
 }

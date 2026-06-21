@@ -17,46 +17,53 @@ import ir.vidzy.tv.serialMovie.serialList.component.SerialFilmList
 
 @Composable
 fun SerialMovieListScreen() {
-  val viewModel = hiltViewModel<SerialMovieListViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
+    val viewModel = hiltViewModel<SerialMovieListViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
 
-  SerialMovieListScreenContent(
-    state = state,
-    onFocusedItem = viewModel::setFocusedItem,
-    onItemClick = { navigation.navigate(Screen.SerialDetail.withArg(it)) },
-  )
+    SerialMovieListScreenContent(
+        state = state,
+        onFocusedItem = viewModel::setFocusedItem,
+        onItemClick = { navigation.navigate(Screen.SerialDetail.withArg(it)) },
+    )
 }
 
 @Composable
 fun SerialMovieListScreenContent(
-  state: SerialMovieListViewModel.State,
-  onFocusedItem: (VideoItemModel) -> Unit,
-  onItemClick: (Long) -> Unit,
+    state: SerialMovieListViewModel.State,
+    onFocusedItem: (VideoItemModel) -> Unit,
+    onItemClick: (Long) -> Unit,
 ) {
-  val serial = state.serials.collectAsLazyPagingItems()
+    val serial = state.serials.collectAsLazyPagingItems()
 
-  MainBackground {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-      state.focusedItem?.let {
-        HeaderBanner(
-          banner = it.image,
-          onBackPress = {},
-          onPurpleButtonClicked = {},
-          onWhiteButtonClicked = {},
-        )
-      }
-        ?: run {
-          if (serial.itemSnapshotList.items.isNotEmpty())
-            HeaderBanner(
-              banner = serial.itemSnapshotList.items[0].image,
-              onBackPress = {},
-              onPurpleButtonClicked = {},
-              onWhiteButtonClicked = {},
+    MainBackground {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            state.focusedItem?.let {
+                HeaderBanner(
+                    banner = it.image,
+                    onBackPress = {},
+                    onPurpleButtonClicked = {},
+                    onWhiteButtonClicked = {},
+                )
+            }
+                ?: run {
+                    if (serial.itemSnapshotList.items.isNotEmpty())
+                        HeaderBanner(
+                            banner = serial.itemSnapshotList.items[0].image,
+                            onBackPress = {},
+                            onPurpleButtonClicked = {},
+                            onWhiteButtonClicked = {},
+                        )
+                }
+
+            SerialFilmList(
+                pagingData = serial,
+                onFocusedItem = onFocusedItem,
+                onItemClick = onItemClick,
             )
         }
-
-      SerialFilmList(pagingData = serial, onFocusedItem = onFocusedItem, onItemClick = onItemClick)
     }
-  }
 }

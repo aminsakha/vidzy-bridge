@@ -32,77 +32,85 @@ import ir.vidzy.tv.home.component.HomeFilmList
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun HomeScreen() {
-  val viewModel = hiltViewModel<HomeViewModel>()
-  val state = viewModel.uiState.collectAsStateWithLifecycle().value
-  val navigation = LocalNavigation.current
-  val toast = LocalToast.current
+    val viewModel = hiltViewModel<HomeViewModel>()
+    val state = viewModel.uiState.collectAsStateWithLifecycle().value
+    val navigation = LocalNavigation.current
+    val toast = LocalToast.current
 
-  LaunchedEffect(Unit) { viewModel.onLaunch() }
+    LaunchedEffect(Unit) { viewModel.onLaunch() }
 
-  SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
-    if (event is Toast) toast.showToast(event.message)
-  }
+    SingleEventEffect(sideEffectFlow = viewModel.events) { event ->
+        if (event is Toast) toast.showToast(event.message)
+    }
 
-  HomeScreenContent(
-    state = state,
-    onSearchTextChange = viewModel::searchText,
-    onSearchClick = { navigation.navigate(Screen.Search.withArg(state.searchText)) },
-    onNavigate = { route -> navigation.navigate(route) },
-    onErrorDismiss = viewModel::onLaunch,
-    onRetryLoad = viewModel::onLaunch,
-  )
+    HomeScreenContent(
+        state = state,
+        onSearchTextChange = viewModel::searchText,
+        onSearchClick = { navigation.navigate(Screen.Search.withArg(state.searchText)) },
+        onNavigate = { route -> navigation.navigate(route) },
+        onErrorDismiss = viewModel::onLaunch,
+        onRetryLoad = viewModel::onLaunch,
+    )
 }
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 fun HomeScreenContent(
-  state: HomeViewModel.State,
-  onSearchTextChange: (String) -> Unit,
-  onSearchClick: () -> Unit,
-  onNavigate: (String) -> Unit,
-  onErrorDismiss: () -> Unit,
-  onRetryLoad: () -> Unit,
+    state: HomeViewModel.State,
+    onSearchTextChange: (String) -> Unit,
+    onSearchClick: () -> Unit,
+    onNavigate: (String) -> Unit,
+    onErrorDismiss: () -> Unit,
+    onRetryLoad: () -> Unit,
 ) {
-  MainBackground {
-    Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-      HeaderBannersSlider(state.banners)
+    MainBackground {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            HeaderBannersSlider(state.banners)
 
-      VidzySearchBar(
-        value = state.searchText,
-        onValueChange = onSearchTextChange,
-        modifier = Modifier.padding(top = 6.dp).tvFocusableScale(),
-        searchModifier = Modifier.tvFocusableScale(1.2f),
-        clearModifier = Modifier.tvFocusableScale(1.2f),
-        micModifier = Modifier.tvFocusableScale(1.2f),
-        placeholder = stringResource(R.string.search_bar_hint_text),
-        showMic = false,
-        size = VidzySearchBarSize.Medium,
-        onSearchClick = onSearchClick,
-        onClearClick = { onSearchTextChange("") },
-      )
+            VidzySearchBar(
+                value = state.searchText,
+                onValueChange = onSearchTextChange,
+                modifier = Modifier
+                    .padding(top = 6.dp)
+                    .tvFocusableScale(),
+                searchModifier = Modifier.tvFocusableScale(1.2f),
+                clearModifier = Modifier.tvFocusableScale(1.2f),
+                micModifier = Modifier.tvFocusableScale(1.2f),
+                placeholder = stringResource(R.string.search_bar_hint_text),
+                showMic = false,
+                size = VidzySearchBarSize.Medium,
+                onSearchClick = onSearchClick,
+                onClearClick = { onSearchTextChange("") },
+            )
 
-      state.videoList.data?.let {
-        HomeFilmList(
-          videoList = it,
-          onItemGroupClick = onNavigate,
-          onItemFilmClick = { id -> onNavigate(Screen.MoviesDetail.withArg(id)) },
-          onItemSerialClick = { id -> onNavigate(Screen.SerialDetail.withArg(id)) },
-          onItemCharacterClick = { title -> onNavigate(Screen.CharacterMoviesList.withArg(title)) },
-        )
-      }
+            state.videoList.data?.let {
+                HomeFilmList(
+                    videoList = it,
+                    onItemGroupClick = onNavigate,
+                    onItemFilmClick = { id -> onNavigate(Screen.MoviesDetail.withArg(id)) },
+                    onItemSerialClick = { id -> onNavigate(Screen.SerialDetail.withArg(id)) },
+                    onItemCharacterClick = { title ->
+                        onNavigate(Screen.CharacterMoviesList.withArg(title))
+                    },
+                )
+            }
 
-      if (state.isNoData) EmptyState()
+            if (state.isNoData) EmptyState()
+        }
+
+        if (state.videosListState.isLoading) Loading()
+
+        if (state.isInternetError)
+            NoInternetDialog(
+                onDismiss = onErrorDismiss,
+                onDenied = onRetryLoad,
+                onConfirm = onErrorDismiss,
+            )
+
+        if (state.isServerError)
+            ServerErrorDialog(onRetry = onRetryLoad, onDismiss = onErrorDismiss)
     }
-
-    if (state.videosListState.isLoading) Loading()
-
-    if (state.isInternetError)
-      NoInternetDialog(
-        onDismiss = onErrorDismiss,
-        onDenied = onRetryLoad,
-        onConfirm = onErrorDismiss,
-      )
-
-    if (state.isServerError) ServerErrorDialog(onRetry = onRetryLoad, onDismiss = onErrorDismiss)
-  }
 }

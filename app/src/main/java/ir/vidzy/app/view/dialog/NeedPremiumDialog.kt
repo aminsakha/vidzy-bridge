@@ -32,7 +32,7 @@ class NeedPremiumDialog : BaseDialog() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         binding = DialogNeedPremiumBinding.inflate(inflater)
         return binding.root
@@ -41,24 +41,21 @@ class NeedPremiumDialog : BaseDialog() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        //set values
+        // set values
         binding.txtTittle.text = tittle
         binding.dialogDescription.text = message
 
         showDialog(binding.dialogParent)
 
-        //click listeners
+        // click listeners
         binding.dialogBase.btnPositive.setVidzyClickListener {
-            if (::onAction.isInitialized)
-                onAction()
+            if (::onAction.isInitialized) onAction()
             dismiss()
         }
 
         binding.dialogBase.btnNegative.setVidzyClickListener {
-            if (::onCancelDialog.isInitialized)
-                onCancelDialog()
+            if (::onCancelDialog.isInitialized) onCancelDialog()
             dismiss()
         }
-
     }
 }

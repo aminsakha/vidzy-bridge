@@ -18,28 +18,32 @@ import kotlinx.coroutines.launch
 class CharacterListViewModel
 @Inject
 constructor(private val getCharacterDataListPagingUseCase: GetCharacterDataListPagingUseCase) :
-  BaseViewModel<CharacterListViewModel.State, CharacterListViewModel.Event>(State()) {
+    BaseViewModel<CharacterListViewModel.State, CharacterListViewModel.Event>(State()) {
 
-  data class State(
-    val videosList: MutableStateFlow<PagingData<VideoItemModel>> =
-      MutableStateFlow(PagingData.empty()),
-    val characterName: String? = null,
-  )
+    data class State(
+        val videosList: MutableStateFlow<PagingData<VideoItemModel>> =
+            MutableStateFlow(PagingData.empty()),
+        val characterName: String? = null,
+    )
 
-  sealed interface Event
+    sealed interface Event
 
-  fun setCharacterName(charName: String) {
-    setState { copy(characterName = charName) }
-    getCharacterVideoList()
-  }
+    fun setCharacterName(charName: String) {
+        setState { copy(characterName = charName) }
+        getCharacterVideoList()
+    }
 
-  private fun getCharacterVideoList() {
-    viewModelScope.launch {
-      getCharacterDataListPagingUseCase(uiState.value.characterName!!)
-        .cachedIn(viewModelScope)
-        .collectLatest { pagingData ->
-          setState { copy(videosList = MutableStateFlow(pagingData.map { it.toVideoItemModel() })) }
+    private fun getCharacterVideoList() {
+        viewModelScope.launch {
+            getCharacterDataListPagingUseCase(uiState.value.characterName!!)
+                .cachedIn(viewModelScope)
+                .collectLatest { pagingData ->
+                    setState {
+                        copy(
+                            videosList = MutableStateFlow(pagingData.map { it.toVideoItemModel() })
+                        )
+                    }
+                }
         }
     }
-  }
 }
