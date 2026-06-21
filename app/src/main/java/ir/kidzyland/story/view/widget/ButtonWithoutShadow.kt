@@ -2,23 +2,24 @@ package ir.kidzyland.story.view.widget
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
 import ir.kidzyland.story.R
-import android.view.Gravity
 import kotlin.math.max
 
-class ButtonWithoutShadow @JvmOverloads constructor(
+class ButtonWithoutShadow
+@JvmOverloads
+constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = com.google.android.material.R.attr.materialButtonStyle,
 ) : MaterialButton(context, attrs, defStyleAttr) {
 
     init {
-        val typedArray =
-            context.obtainStyledAttributes(attrs, R.styleable.ImageButtonWithoutShadow)
+        val typedArray = context.obtainStyledAttributes(attrs, R.styleable.ImageButtonWithoutShadow)
 
         val backgroundDrawable =
             typedArray.getDrawable(R.styleable.ImageButtonWithoutShadow_ibws_backgroundDrawable)
@@ -30,8 +31,9 @@ class ButtonWithoutShadow @JvmOverloads constructor(
 
         typedArray.recycle()
 
-        background = backgroundDrawable
-            ?: AppCompatResources.getDrawable(context, R.drawable.bg_accept_confirm_dialog)
+        background =
+            backgroundDrawable
+                ?: AppCompatResources.getDrawable(context, R.drawable.bg_accept_confirm_dialog)
         backgroundTintList = null
         iconTint = null
 
@@ -51,10 +53,7 @@ class ButtonWithoutShadow @JvmOverloads constructor(
             minimumHeight = max(minimumHeight, background?.intrinsicHeight ?: 0)
         }
 
-        ViewCompat.setElevation(
-            this,
-            resources.getDimension(R.dimen.shadow_default_radius),
-        )
+        ViewCompat.setElevation(this, resources.getDimension(R.dimen.shadow_default_radius))
     }
 
     companion object Companion {

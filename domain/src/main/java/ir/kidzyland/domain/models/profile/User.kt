@@ -1,8 +1,8 @@
 package ir.kidzyland.domain.models.profile
 
-
 enum class UserType {
-    CHILD, PARENT
+    CHILD,
+    PARENT,
 }
 
 data class User(
@@ -14,6 +14,6 @@ data class User(
     var gender: Int?,
     val userType: UserType,
     val isAuthorized: Boolean,
-    val phoneNumber:String?,
-    val isCached: Boolean
+    val phoneNumber: String?,
+    val isCached: Boolean,
 )

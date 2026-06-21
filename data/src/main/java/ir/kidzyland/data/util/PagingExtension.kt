@@ -6,15 +6,16 @@ import ir.kidzyland.data.models.response.adapter.ResponseError
 import ir.kidzyland.domain.base.Error
 
 /**
- * Converts a NetworkResponse into a PagingSource.LoadResult for pagination,
- * handling empty data, errors, and end-of-list detection.
+ * Converts a NetworkResponse into a PagingSource.LoadResult for pagination, handling empty data,
+ * errors, and end-of-list detection.
+ *
  * @param currentPage The current page index being loaded.
  * @param transform A function to map the response body to a list of items for the PagingSource.
  */
 fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
     currentPage: Int,
     pageSize: Int,
-    transform: (T) -> List<R>
+    transform: (T) -> List<R>,
 ): PagingSource.LoadResult<Int, R> {
     return when (this) {
         is NetworkResponse.Success -> {
@@ -27,7 +28,7 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
                     PagingSource.LoadResult.Page(
                         data = emptyList(),
                         prevKey = if (currentPage == 1) null else currentPage - 1,
-                        nextKey = null
+                        nextKey = null,
                     )
                 }
             }
@@ -35,7 +36,7 @@ fun <T : Any, R : Any> NetworkResponse<T, *>.toLoadResult(
             PagingSource.LoadResult.Page(
                 data = data,
                 prevKey = if (currentPage == 1) null else currentPage - 1,
-                nextKey = if (data.size < pageSize) null else currentPage + 1
+                nextKey = if (data.size < pageSize) null else currentPage + 1,
             )
         }
 

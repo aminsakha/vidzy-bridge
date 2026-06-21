@@ -21,10 +21,7 @@ import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
 @Composable
-fun ParandeLinearProgress(
-    progress: Float,
-    modifier: Modifier = Modifier,
-) {
+fun ParandeLinearProgress(progress: Float, modifier: Modifier = Modifier) {
     val colors = ParandeTheme.colors
     val safeProgress = progress.coerceIn(0f, 1f)
 
@@ -35,8 +32,7 @@ fun ParandeLinearProgress(
     ) {
         Box(
             modifier =
-                Modifier
-                    .weight(1f)
+                Modifier.weight(1f)
                     .height(8.dp)
                     .clip(RoundedCornerShape(9999.dp))
                     .background(colors.surfaceCardContainer)
@@ -44,8 +40,7 @@ fun ParandeLinearProgress(
             if (safeProgress > 0f) {
                 Box(
                     modifier =
-                        Modifier
-                            .fillMaxWidth(safeProgress)
+                        Modifier.fillMaxWidth(safeProgress)
                             .height(8.dp)
                             .align(Alignment.CenterStart)
                             .clip(RoundedCornerShape(9999.dp))
@@ -75,10 +70,7 @@ fun ParandeLinearProgress(
 }
 
 @Composable
-private fun ProgressStripes(
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
+private fun ProgressStripes(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val spacing = 9.95.dp.toPx()
         val strokeWidth = 3.dp.toPx()

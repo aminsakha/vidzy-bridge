@@ -33,10 +33,10 @@ import ir.kidzyland.story.view.utils.extension.toErrorEvent
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.StoryDetailsViewModel
+import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.net.URLEncoder
 
 @AndroidEntryPoint
 class StoryDetailsActivity : BaseActivity() {
@@ -50,22 +50,14 @@ class StoryDetailsActivity : BaseActivity() {
         private const val EXTRA_STORY_ID = "extra_story_id"
         private const val EXTRA_STORY_SUBMITTED = "extra_story_submitted"
 
-        fun showStory(
-            context: Context,
-            story: StoryUiModel,
-            submitted: Boolean? = false,
-        ) {
+        fun showStory(context: Context, story: StoryUiModel, submitted: Boolean? = false) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY, story)
             submitted?.let { intent.putExtra(EXTRA_STORY_SUBMITTED, submitted) }
             context.startActivity(intent)
         }
 
-        fun showStory(
-            context: Context,
-            entityId: Long,
-            submitted: Boolean? = false,
-        ) {
+        fun showStory(context: Context, entityId: Long, submitted: Boolean? = false) {
             val intent = Intent(context, StoryDetailsActivity::class.java)
             intent.putExtra(EXTRA_STORY_ID, entityId)
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)

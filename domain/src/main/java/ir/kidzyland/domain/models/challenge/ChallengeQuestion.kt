@@ -8,5 +8,5 @@ data class ChallengeQuestion(
     val maxFileSize: Long? = null,
     val limitFileSize: Boolean? = null,
     val validator: ChallengeQuestionValidator? = null,
-    val options: List<QuestionOption>? = null
+    val options: List<QuestionOption>? = null,
 )

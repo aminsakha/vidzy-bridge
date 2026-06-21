@@ -14,7 +14,6 @@ interface FavoriteApiService {
     @POST("api/product/add-product-to-user-favorites")
     suspend fun favPost(@Query("postId") postId: Long): GenericResponse<String>
 
-
     @NeedAuthentication
     @DELETE("api/product/remove-product-from-user-favorites")
     suspend fun unFavPost(@Query("postId") postId: Long): GenericResponse<String>
@@ -25,5 +24,4 @@ interface FavoriteApiService {
         @Query("offset") offset: Int = 0,
         @Query("size") pageSize: Int = 50,
     ): GenericResponse<StoryDTO>
-
 }

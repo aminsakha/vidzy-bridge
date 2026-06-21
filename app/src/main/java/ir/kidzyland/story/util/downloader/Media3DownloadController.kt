@@ -19,6 +19,9 @@ import ir.kidzyland.domain.usecases.download.DownloadUseCase
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.notification.NotificationManager
+import java.util.Collections
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,9 +36,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Collections
-import javax.inject.Inject
-import javax.inject.Singleton
 
 private const val STOP_REASON_USER_PAUSED = 1
 private const val FORBIDDEN_CODE = 403
@@ -52,7 +52,7 @@ constructor(
     private val downloadIndex: DefaultDownloadIndex,
     private val downloadUseCase: DownloadUseCase,
     private val notificationManager: NotificationManager,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : DownloadController, DownloadManager.Listener {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -65,10 +65,7 @@ constructor(
 
     private var progressPollingJob: Job? = null
     private val notificationHelper =
-        DownloadNotificationHelper(
-            context = context,
-            notificationManager = notificationManager
-        )
+        DownloadNotificationHelper(context = context, notificationManager = notificationManager)
 
     private val errorRetryCounter = Collections.synchronizedMap(mutableMapOf<String, Int>())
 
@@ -177,7 +174,7 @@ constructor(
                 val story = download.toStoryModel()
                 sendDownloadCompletedEvent(
                     contentTitle = story.persianName ?: story.englishName ?: "",
-                    categoryName = story.category ?: ""
+                    categoryName = story.category ?: "",
                 )
                 notificationHelper.notifyCompletion(download)
             }
@@ -271,7 +268,7 @@ constructor(
 
         sendDownloadStartedEvent(
             contentTitle = storyModel.persianName ?: storyModel.englishName ?: "",
-            categoryName = storyModel.category ?: ""
+            categoryName = storyModel.category ?: "",
         )
 
         DownloadService.sendAddDownload(context, Media3DownloadService::class.java, request, true)
@@ -337,7 +334,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.DownloadStart(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }
@@ -346,7 +343,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.DownloadComplete(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }

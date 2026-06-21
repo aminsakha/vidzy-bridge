@@ -12,36 +12,22 @@ import ir.kidzyland.domain.base.Error
 import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.usecases.auth.GetAuthorizedChildrenUseCase
 import ir.kidzyland.domain.usecases.auth.LoginAuthorizedChildUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteAllFavoritesUseCase
-import ir.kidzyland.domain.usecases.favorite.DeleteFavoriteUseCase
-import ir.kidzyland.domain.usecases.favorite.GetFavoritesUseCases
-import ir.kidzyland.domain.usecases.favorite.UnFavoritePostUseCase
-import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
-import ir.kidzyland.domain.usecases.profile.LogOutUseCase
-import ir.kidzyland.domain.usecases.profile.SetNightModeUseCase
+import ir.kidzyland.domain.usecases.favorite.*
+import ir.kidzyland.domain.usecases.profile.*
 import ir.kidzyland.story.R
 import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.NightModeUiModel
 import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.profile.toPresentation
-import ir.kidzyland.story.model.story.StoryUiModel
-import ir.kidzyland.story.model.story.toPresentation
-import ir.kidzyland.story.model.story.toStoryModel
+import ir.kidzyland.story.model.story.*
 import ir.kidzyland.story.util.downloader.DownloadController
 import ir.kidzyland.story.util.messageHandler.MessageEvent
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.UiState
 import ir.kidzyland.story.view.utils.extension.toEvent
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
 
 @UnstableApi
 @HiltViewModel
@@ -58,7 +44,7 @@ constructor(
     private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
     private val getUserProfileUseCase: GetUserProfileUseCase,
     private val downloadController: DownloadController,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     private val TAG = "ProfileViewModel"
@@ -227,7 +213,7 @@ constructor(
                 is Result.Error -> {
                     sendSwitchProfileResultEvent(
                         isSuccess = false,
-                        errorMessage = result.error.message ?: ""
+                        errorMessage = result.error.message ?: "",
                     )
                     errorEvent.postValue(result.error.toEvent())
                 }
@@ -307,7 +293,6 @@ constructor(
                 _downloadsState.value = UiState.Data(downloads.map { it.toStoryModel() })
                 _downloadsState.value = UiState.NotLoading
             } catch (exception: Exception) {
-                AppLog.e("$TAG -> getDownloadedStories failed: ${exception.message}")
                 _downloadsState.value = UiState.Error(Error.Unknown)
                 _downloadsState.value = UiState.NotLoading
             }
@@ -317,7 +302,7 @@ constructor(
     fun deleteDownloadedStory(story: StoryUiModel) {
         sendDownloadRemovedEvent(
             contentTitle = story.persianName ?: story.englishName ?: "",
-            categoryName = story.category ?: ""
+            categoryName = story.category ?: "",
         )
         downloadController.removeDownload(story.entityId)
     }
@@ -355,7 +340,7 @@ constructor(
             AppAnalyticsEvents.ProfileSwitch(
                 sourceScreen = AppAnalyticsEvents.SourceScreens.PROFILE,
                 isSuccess = isSuccess,
-                errorMessage = errorMessage
+                errorMessage = errorMessage,
             )
         )
     }
@@ -364,7 +349,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }

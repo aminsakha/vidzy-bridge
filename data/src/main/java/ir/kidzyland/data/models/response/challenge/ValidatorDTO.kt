@@ -9,8 +9,4 @@ data class ValidatorDTO(
 )
 
 internal fun ValidatorDTO.toDomain(): ChallengeQuestionValidator =
-    ChallengeQuestionValidator(
-        regex = regex,
-        maxLength = maxLength,
-        minLength = minLength,
-    )
+    ChallengeQuestionValidator(regex = regex, maxLength = maxLength, minLength = minLength)

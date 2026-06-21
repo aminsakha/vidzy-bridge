@@ -6,9 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FavouriteLocalDataSource @Inject constructor(
-    private val favDAO: FavDAO
-) {
+class FavouriteLocalDataSource @Inject constructor(private val favDAO: FavDAO) {
 
     suspend fun insertFav(postId: Long) {
         favDAO.insert(FavEntity(postId))

@@ -7,11 +7,7 @@ import retrofit2.http.Query
 
 interface DownloadApiService {
 
-
     @NeedAuthentication
     @GET("api/stream/download-request")
-    suspend fun downloadRequest(
-        @Query("entityId") entityId: Long,
-    ): GenericResponse<Boolean>
-
+    suspend fun downloadRequest(@Query("entityId") entityId: Long): GenericResponse<Boolean>
 }

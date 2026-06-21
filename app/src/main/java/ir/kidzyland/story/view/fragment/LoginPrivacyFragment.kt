@@ -21,7 +21,7 @@ class LoginPrivacyFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         binding = FragmentLoginAboutBinding.inflate(layoutInflater)
@@ -39,7 +39,6 @@ class LoginPrivacyFragment : BaseFragment() {
     private fun initView() {
         if (!viewModel.isPrivacyTextEmpty()) {
             binding.description.text = viewModel.getPrivacyText()?.htmlToString()
-
         } else {
             binding.textLoading.start()
         }
@@ -51,6 +50,4 @@ class LoginPrivacyFragment : BaseFragment() {
             binding.description.text = text.htmlToString()
         }
     }
-
-
 }

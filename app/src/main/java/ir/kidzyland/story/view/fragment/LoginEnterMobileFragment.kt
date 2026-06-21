@@ -24,14 +24,13 @@ class LoginEnterMobileFragment : BaseFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         viewModel = ViewModelProvider(requireActivity()).get(LoginViewModel::class.java)
         viewModel.clearFields()
 
-        binding = DataBindingUtil.inflate(
-            inflater, R.layout.fragment_login_enter_phone, container, false
-        )
+        binding =
+            DataBindingUtil.inflate(inflater, R.layout.fragment_login_enter_phone, container, false)
 
         binding.viewModel = viewModel
         return binding.root
@@ -41,13 +40,11 @@ class LoginEnterMobileFragment : BaseFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         initObservers()
-
     }
 
     private fun initObservers() {
         viewModel.mobileError.observe(viewLifecycleOwner) { hasError ->
-            if (hasError)
-                YoYo.with(Techniques.Shake).playOn(binding.edtLoginMobileNum)
+            if (hasError) YoYo.with(Techniques.Shake).playOn(binding.edtLoginMobileNum)
         }
 
         binding.edtLoginMobileNum.setOnEditorActionListener { v, actionId, _ ->
@@ -60,6 +57,4 @@ class LoginEnterMobileFragment : BaseFragment() {
             false
         }
     }
-
-
 }

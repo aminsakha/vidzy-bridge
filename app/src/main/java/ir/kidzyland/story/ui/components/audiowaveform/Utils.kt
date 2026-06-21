@@ -12,9 +12,9 @@ internal fun <T> Iterable<T>.chunkToSize(size: Int, transform: (List<T>) -> T): 
     val chunkSize = count() / size
     val remainder = count() % size
     val remainderIndex = ceil(count().safeDiv(remainder)).roundToInt()
-    val chunkIteration = filterIndexed { index, _ ->
-        remainderIndex == 0 || index % remainderIndex != 0
-    }.chunked(chunkSize, transform)
+    val chunkIteration =
+        filterIndexed { index, _ -> remainderIndex == 0 || index % remainderIndex != 0 }
+            .chunked(chunkSize, transform)
     return when (size) {
         chunkIteration.count() -> chunkIteration
         else -> chunkIteration.chunkToSize(size, transform)

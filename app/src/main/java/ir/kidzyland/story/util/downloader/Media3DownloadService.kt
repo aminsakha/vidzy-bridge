@@ -13,20 +13,16 @@ import javax.inject.Inject
 
 @UnstableApi
 @AndroidEntryPoint
-class Media3DownloadService : DownloadService(
-    FOREGROUND_NOTIFICATION_ID,
-    DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL
-) {
+class Media3DownloadService :
+    DownloadService(FOREGROUND_NOTIFICATION_ID, DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL) {
 
     companion object {
         private const val FOREGROUND_NOTIFICATION_ID = 1
     }
 
-    @Inject
-    lateinit var downloadManagerInstance: DownloadManager
+    @Inject lateinit var downloadManagerInstance: DownloadManager
 
-    @Inject
-    lateinit var notificationManager: NotificationManager
+    @Inject lateinit var notificationManager: NotificationManager
 
     override fun onCreate() {
         super.onCreate()
@@ -39,22 +35,24 @@ class Media3DownloadService : DownloadService(
 
     override fun getForegroundNotification(
         downloads: List<Download>,
-        notMetRequirements: Int
+        notMetRequirements: Int,
     ): Notification {
-        val targetDownload = downloads.firstOrNull { download ->
-            download.state == Download.STATE_DOWNLOADING ||
-                download.state == Download.STATE_QUEUED ||
-                download.state == Download.STATE_STOPPED
-        } ?: downloads.firstOrNull()
+        val targetDownload =
+            downloads.firstOrNull { download ->
+                download.state == Download.STATE_DOWNLOADING ||
+                    download.state == Download.STATE_QUEUED ||
+                    download.state == Download.STATE_STOPPED
+            } ?: downloads.firstOrNull()
 
         val metadata = targetDownload?.getMetadata()
         val title = metadata?.title ?: getString(R.string.foreground_is_downloading)
         val percent = targetDownload?.getProgressPercent()
-        val message = if (percent != null && targetDownload != null) {
-            getString(R.string.foreground_download_downloaded_percent, percent)
-        } else {
-            getString(R.string.foreground_is_downloading)
-        }
+        val message =
+            if (percent != null && targetDownload != null) {
+                getString(R.string.foreground_download_downloaded_percent, percent)
+            } else {
+                getString(R.string.foreground_is_downloading)
+            }
 
         return notificationManager.buildDownloadNotification(
             NotificationUiModel(
@@ -63,10 +61,10 @@ class Media3DownloadService : DownloadService(
                 title = title,
                 message = message,
                 image = null,
-                link = null
+                link = null,
             ),
             progress = percent,
-            ongoing = true
+            ongoing = true,
         )
     }
 }

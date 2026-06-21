@@ -9,24 +9,15 @@ import ir.kidzyland.domain.models.profile.UserType
 
 @Entity(tableName = "UserEntity")
 class UserEntity(
-    @PrimaryKey
-    val id: Long,
-    @ColumnInfo(name = "username")
-    val username: String,
-    @ColumnInfo(name = "name")
-    var name: String?,
-    @ColumnInfo(name = "image")
-    var image: String?,
-    @ColumnInfo(name = "age")
-    var age: Int = 0,
-    @ColumnInfo(name = "gender")
-    var gender: Int = 0,
-    @ColumnInfo(name = "isAuthorized")
-    var isAuthorized: Boolean? = false,
-    @ColumnInfo(name = "isChild")
-    var isChild: Boolean? = true,
-    @ColumnInfo(name = "phoneNumber")
-    var phoneNumber: String?
+    @PrimaryKey val id: Long,
+    @ColumnInfo(name = "username") val username: String,
+    @ColumnInfo(name = "name") var name: String?,
+    @ColumnInfo(name = "image") var image: String?,
+    @ColumnInfo(name = "age") var age: Int = 0,
+    @ColumnInfo(name = "gender") var gender: Int = 0,
+    @ColumnInfo(name = "isAuthorized") var isAuthorized: Boolean? = false,
+    @ColumnInfo(name = "isChild") var isChild: Boolean? = true,
+    @ColumnInfo(name = "phoneNumber") var phoneNumber: String?,
 )
 
 internal fun UserEntity.toDomain(isCached: Boolean): User {
@@ -40,7 +31,7 @@ internal fun UserEntity.toDomain(isCached: Boolean): User {
         userType = if (isChild == true) UserType.CHILD else UserType.PARENT,
         isAuthorized = isAuthorized ?: false,
         phoneNumber = phoneNumber,
-        isCached = isCached
+        isCached = isCached,
     )
 }
 
@@ -54,7 +45,7 @@ internal fun User.toEntity(): UserEntity {
         image = avatar,
         isAuthorized = isAuthorized,
         isChild = userType == UserType.CHILD,
-        phoneNumber = phoneNumber
+        phoneNumber = phoneNumber,
     )
 }
 
@@ -68,6 +59,6 @@ internal fun VerifyOtpForParent.toEntity(mobileNumber: String?): UserEntity {
         gender = 0,
         isAuthorized = false,
         isChild = false,
-        phoneNumber = mobileNumber
+        phoneNumber = mobileNumber,
     )
 }

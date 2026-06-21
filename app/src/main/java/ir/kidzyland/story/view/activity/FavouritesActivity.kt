@@ -19,14 +19,8 @@ import ir.kidzyland.story.playback.ui.service.MediaPlaybackService
 import ir.kidzyland.story.util.MusicManager
 import ir.kidzyland.story.view.adapter.GridFavListAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
-import ir.kidzyland.story.view.utils.extension.changeState
-import ir.kidzyland.story.view.utils.extension.getListsGridSize
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.isMyServiceRunning
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.viewmodel.FavouritesViewModel
 import kotlinx.coroutines.flow.collectLatest
@@ -56,69 +50,66 @@ class FavouritesActivity : BaseActivity() {
         initObservers()
     }
 
-    private fun initViews() = with(binding) {
+    private fun initViews() =
+        with(binding) {
 
-        // search list
-        val rowCount = getListsGridSize()
-        val layoutManager = RtlGridLayoutManager(this@FavouritesActivity, rowCount)
-        favouritesList.layoutManager = layoutManager
-        favouritesList.itemAnimator = DefaultItemAnimator()
-        favouritesList.setHasFixedSize(true)
+            // search list
+            val rowCount = getListsGridSize()
+            val layoutManager = RtlGridLayoutManager(this@FavouritesActivity, rowCount)
+            favouritesList.layoutManager = layoutManager
+            favouritesList.itemAnimator = DefaultItemAnimator()
+            favouritesList.setHasFixedSize(true)
 
-        favouritesAdapter =
-            GridFavListAdapter(favouritesList, onClick = { story ->
-                StoryDetailsActivity.showStory(
-                    this@FavouritesActivity,
-                    story.entityId
-                )
-            }, onUnFavClick = { story ->
-                clickOnRemoveFavouriteStory(story)
-            }).apply {
-                loadStateListener {
-                    when (val refreshState = it.refresh) {
-                        is LoadState.Error -> {
-                            handleStoryListErrorView(refreshState.error)
+            favouritesAdapter =
+                GridFavListAdapter(
+                        favouritesList,
+                        onClick = { story ->
+                            StoryDetailsActivity.showStory(this@FavouritesActivity, story.entityId)
+                        },
+                        onUnFavClick = { story -> clickOnRemoveFavouriteStory(story) },
+                    )
+                    .apply {
+                        loadStateListener {
+                            when (val refreshState = it.refresh) {
+                                is LoadState.Error -> {
+                                    handleStoryListErrorView(refreshState.error)
+                                }
+                                else -> {}
+                            }
                         }
-                        else -> {}
+
+                        changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
+
+                        newPageLoading.observe(this@FavouritesActivity) { isLoading ->
+                            binding.loading.changeState(isLoading)
+                        }
                     }
-                }
 
-                changeSkeletonTextLineSpacing(lineSpacing = R.dimen.margin_padding_xNormal)
-
-                newPageLoading.observe(this@FavouritesActivity) { isLoading ->
-                    binding.loading.changeState(isLoading)
-                }
+            favouritesList.apply {
+                setAdapter(favouritesAdapter)
+                setLayoutManager(layoutManager)
+                setHasFixedSize(true)
             }
 
-        favouritesList.apply {
-            setAdapter(favouritesAdapter)
-            setLayoutManager(layoutManager)
-            setHasFixedSize(true)
-        }
+            lifecycleScope.launch {
+                viewModel.allStoriesPaging.collectLatest { data ->
+                    favouritesAdapter.submitData(data)
+                    initScrollDownloadView(favouritesAdapter.itemCount)
+                }
+            }
+            btnBackFav.setStoryClickListener { finish() }
 
-        lifecycleScope.launch {
-            viewModel.allStoriesPaging.collectLatest { data ->
-                favouritesAdapter.submitData(data)
-                initScrollDownloadView(favouritesAdapter.itemCount)
+            btnScrollDown.setStoryClickListener {
+                favouritesList.smoothScrollToPosition(
+                    (favouritesList.layoutManager as GridLayoutManager)
+                        .findLastVisibleItemPosition() + 1
+                )
             }
         }
-        btnBackFav.setStoryClickListener {
-            finish()
-        }
-
-        btnScrollDown.setStoryClickListener {
-            favouritesList.smoothScrollToPosition(
-                (favouritesList.layoutManager as GridLayoutManager).findLastVisibleItemPosition() + 1
-            )
-        }
-    }
 
     private fun initObservers() {
         viewModel.loading.observe(this) { isLoading ->
-            if (isLoading)
-                showLoadingDialog()
-            else
-                hideLoadingDialog()
+            if (isLoading) showLoadingDialog() else hideLoadingDialog()
         }
 
         viewModel.isNightMode.observe(this) { nightMode ->
@@ -131,37 +122,29 @@ class FavouritesActivity : BaseActivity() {
             }
         }
 
-        viewModel.errorEvent.observe(this) { errorEvent ->
-            errorEvent.showToast(this)
-        }
+        viewModel.errorEvent.observe(this) { errorEvent -> errorEvent.showToast(this) }
 
-        viewModel.messageEvent.observe(this) { messageEvent ->
-            messageEvent.showToast(this)
-        }
+        viewModel.messageEvent.observe(this) { messageEvent -> messageEvent.showToast(this) }
 
         viewModel.unFavSuccess.observe(this) {
-            AppLog.d("${ProfileActivity.SECTION_FAVOURITES} =>> unfav success, sending result")
             setResult(
                 RESULT_OK,
                 Intent().apply {
                     putExtra(ProfileActivity.EXTRA_PROFILE_LISTS_CHANGED, true)
                     putExtra(
                         ProfileActivity.EXTRA_CHANGED_SECTION,
-                        ProfileActivity.SECTION_FAVOURITES
+                        ProfileActivity.SECTION_FAVOURITES,
                     )
-                }
+                },
             )
         }
-
-
     }
 
     private fun initScrollDownloadView(itemCount: Int) {
         if (itemCount > getListsGridSize()) {
             binding.btnScrollDown.show()
             YoYo.with(Techniques.Bounce).duration(500).playOn(binding.btnScrollDown)
-        } else
-            binding.btnScrollDown.gone()
+        } else binding.btnScrollDown.gone()
     }
 
     private fun handleStoryListErrorView(error: Throwable) {
@@ -178,7 +161,7 @@ class FavouritesActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.INTERNET_ERROR,
             R.string.error_no_network,
-            R.string.retry
+            R.string.retry,
         ) {
             hideNoData()
             viewModel.getAllFavouritesStories()
@@ -191,7 +174,7 @@ class FavouritesActivity : BaseActivity() {
             if (viewModel.isNightMode()) R.drawable.bg_error_night else R.drawable.bg_error_day,
             NoData.ErrorType.SERVER_ERROR,
             R.string.error_server_unknown,
-            R.string.retry
+            R.string.retry,
         ) {
             hideNoData()
             viewModel.getAllFavouritesStories()
@@ -202,7 +185,7 @@ class FavouritesActivity : BaseActivity() {
     private fun showNoDataView() {
         binding.favouritesNoData.setData(
             R.drawable.ic_no_fav_story,
-            R.string.favourites_not_found_error
+            R.string.favourites_not_found_error,
         )
         binding.favouritesNoData.show()
     }
@@ -224,12 +207,10 @@ class FavouritesActivity : BaseActivity() {
         DialogManager.showConfirmationDialog(
             this,
             message = getString(R.string.delete_story),
-            onPositive = {
-                viewModel.unFaveStory(storyModel)
-            },
+            onPositive = { viewModel.unFaveStory(storyModel) },
             onNegative = {},
             closeDialogWhenClickOutside = true,
-            nightMode = viewModel.isNightMode()
+            nightMode = viewModel.isNightMode(),
         )
     }
 }

@@ -31,8 +31,7 @@ class DeepLinkParserTest {
 
     @Test
     fun `parses marketing redirect route`() {
-        val link =
-            "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details?productId=7"
+        val link = "https://kidzy.land/deeplink?schema=parandeh&redirectUrl=/details?productId=7"
 
         val destination = DeepLinkParser.parse(link, Uri.parse(link))
 

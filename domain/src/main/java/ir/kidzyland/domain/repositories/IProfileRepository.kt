@@ -19,5 +19,4 @@ interface IProfileRepository {
     fun setNightMode(mode: String)
 
     fun getNightMode(): String
-
 }

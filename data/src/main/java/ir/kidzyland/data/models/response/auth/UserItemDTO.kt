@@ -11,7 +11,7 @@ data class UserItemDTO(
     val name: String?,
     val image: String?,
     val gender: Int?,
-    val authorized: Boolean
+    val authorized: Boolean,
 )
 
 internal fun UserItemDTO.toDomain(isCached: Boolean): User {
@@ -25,6 +25,6 @@ internal fun UserItemDTO.toDomain(isCached: Boolean): User {
         userType = UserType.CHILD,
         isAuthorized = authorized,
         isCached = isCached,
-        phoneNumber = null
+        phoneNumber = null,
     )
 }

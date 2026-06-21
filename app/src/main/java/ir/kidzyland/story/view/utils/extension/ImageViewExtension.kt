@@ -6,7 +6,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.Drawable
-import android.util.Log
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -143,7 +142,6 @@ fun ImageView.loadTopRoundedImage(
 }
 
 fun ImageView.loadAvatarImage(imageUrl: String?) {
-    Log.d("HomeAvatar", "avatar=$imageUrl")
     val placeholder = ir.kidzyland.core.ui.R.drawable.ic_placeholder_avatar_core_version
     val normalizedImageUrl = imageUrl?.trim()?.takeIf { it.isNotBlank() }
     if (normalizedImageUrl == null) {

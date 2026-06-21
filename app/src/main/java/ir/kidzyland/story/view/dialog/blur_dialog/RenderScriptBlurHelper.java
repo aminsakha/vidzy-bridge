@@ -2,7 +2,6 @@ package ir.kidzyland.story.view.dialog.blur_dialog;
 
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.util.Log;
 
 import android.renderscript.Allocation;
 import android.renderscript.Element;
@@ -13,11 +12,6 @@ import android.renderscript.ScriptIntrinsicBlur;
  * Simple helper used to blur a bitmap thanks to render script.
  */
 final class RenderScriptBlurHelper {
-
-    /**
-     * Log cat
-     */
-    private static final String TAG = RenderScriptBlurHelper.class.getSimpleName();
 
     /**
      * Non instantiable class.
@@ -63,8 +57,6 @@ final class RenderScriptBlurHelper {
             output.copyTo(bitmap);
             return bitmap;
         } catch (Exception e) {
-            Log.e(TAG, "RenderScript known error : https://code.google.com/p/android/issues/detail?id=71347 "
-                + "continue with the FastBlur approach.");
         }
 
         return null;

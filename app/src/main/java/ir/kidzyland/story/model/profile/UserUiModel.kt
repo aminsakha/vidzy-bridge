@@ -3,7 +3,6 @@ package ir.kidzyland.story.model.profile
 import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.models.profile.UserType
 
-
 data class UserUiModel(
     val ssoId: Long,
     var name: String?,
@@ -27,6 +26,6 @@ fun User.toPresentation(): UserUiModel {
         age = age,
         userType = userType,
         isAuthorized = isAuthorized,
-        phoneNumber = phoneNumber
+        phoneNumber = phoneNumber,
     )
 }

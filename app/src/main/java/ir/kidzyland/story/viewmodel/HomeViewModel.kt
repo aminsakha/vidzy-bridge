@@ -31,259 +31,264 @@ import kotlinx.coroutines.flow.onEach
 class HomeViewModel
 @Inject
 constructor(
-  private val getBannersUseCase: GetBannersUseCase,
-  private val getAllStoryCategoriesUseCase: GetAllStoryCategoriesUseCase,
-  private val isMusicMuteUseCase: IsMusicMuteUseCase,
-  private val setMusicMuteUseCasaUseCase: SetMusicMuteUseCasa,
-  private val logOutUseCase: LogOutUseCase,
-  private val setNightModeUseCase: SetNightModeUseCase,
-  private val getUserProfileUseCase: GetUserProfileUseCase,
-  private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-  private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
-  private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
-  private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
-  private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
-  private val sendEventUseCase: ISendEventUseCase,
+    private val getBannersUseCase: GetBannersUseCase,
+    private val getAllStoryCategoriesUseCase: GetAllStoryCategoriesUseCase,
+    private val isMusicMuteUseCase: IsMusicMuteUseCase,
+    private val setMusicMuteUseCasaUseCase: SetMusicMuteUseCasa,
+    private val logOutUseCase: LogOutUseCase,
+    private val setNightModeUseCase: SetNightModeUseCase,
+    private val getUserProfileUseCase: GetUserProfileUseCase,
+    private val updateUserProfileUseCase: UpdateUserProfileUseCase,
+    private val getRemoteConfigUseCase: GetRemoteConfigUseCase,
+    private val getAuthorizedChildrenUseCase: GetAuthorizedChildrenUseCase,
+    private val deleteAllFavoritesUseCase: DeleteAllFavoritesUseCase,
+    private val isUserLoggedInUseCase: IsUserLoggedInUseCase,
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
-  val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
+    val profileUpdated: MutableLiveData<UserUiModel> = MutableLiveData()
 
-  var remoteConfigReady: MutableLiveData<RemoteConfigUiModel> = MutableLiveData()
-  val categories: MutableLiveData<List<CategoryUiModel>> = MutableLiveData()
-  private val _categories: MutableList<CategoryUiModel> = mutableListOf()
+    var remoteConfigReady: MutableLiveData<RemoteConfigUiModel> = MutableLiveData()
+    val categories: MutableLiveData<List<CategoryUiModel>> = MutableLiveData()
+    private val _categories: MutableList<CategoryUiModel> = mutableListOf()
 
-  val isMute: MutableLiveData<Boolean> = MutableLiveData()
+    val isMute: MutableLiveData<Boolean> = MutableLiveData()
 
-  // It is false by default. It will be set to true when the app starts from the splash screen,
-  // and then it will be set back to false after checking for authorized children on the home
-  // page.
-  var needToCheckAuthorizedChildren: Boolean = false
-  val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
-  val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
+    // It is false by default. It will be set to true when the app starts from the splash screen,
+    // and then it will be set back to false after checking for authorized children on the home
+    // page.
+    var needToCheckAuthorizedChildren: Boolean = false
+    val userLoggedOut: MutableLiveData<Boolean> = MutableLiveData()
+    val needForceLogout: MutableLiveData<Boolean> = MutableLiveData()
 
-  val homeDataEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
-  val sliders: MutableLiveData<List<BannerUiModel>> = MutableLiveData()
+    val homeDataEmptyStateCause: MutableLiveData<EmptyStateCauseUiModel> = MutableLiveData()
+    val sliders: MutableLiveData<List<BannerUiModel>> = MutableLiveData()
 
-  fun isSlidersLoaded() = sliders.value != null
+    fun isSlidersLoaded() = sliders.value != null
 
-  fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
+    fun isCategoriesLoaded() = !categories.value.isNullOrEmpty()
 
-  init {
-    getProfile()
-    updateProfile()
-    isMute.value = isMusicMute()
-    categories.value = mutableListOf()
-    notLoggedIn.value = !isUserLoggedIn()
-  }
-
-  fun isUserLoggedIn() = isUserLoggedInUseCase()
-
-  private fun updateProfile() {
-    viewModelScope.launch {
-      when (updateUserProfileUseCase()) {
-        is Result.Success -> {}
-        is Result.Error -> {}
-      }
+    init {
+        getProfile()
+        updateProfile()
+        isMute.value = isMusicMute()
+        categories.value = mutableListOf()
+        notLoggedIn.value = !isUserLoggedIn()
     }
-  }
 
-  suspend fun getSliders() {
-    when (val result = getBannersUseCase()) {
-      is Result.Success -> {
-        sliders.value =
-          if (result.data.isEmpty()) {
-            mutableListOf()
-          } else {
-            result.data.map { it.toPresentation() }
-          }
-      }
+    fun isUserLoggedIn() = isUserLoggedInUseCase()
 
-      is Result.Error -> {
-        handleHomeError(result.error)
-      }
-    }
-  }
-
-  suspend fun getCategories() {
-    when (val result = getAllStoryCategoriesUseCase()) {
-      is Result.Success -> {
-        if (result.data.isNotEmpty()) {
-          val items = result.data.map { it.toPresentation() }
-          _categories.clear()
-          _categories.addAll(items)
-          categories.value = _categories
+    private fun updateProfile() {
+        viewModelScope.launch {
+            when (updateUserProfileUseCase()) {
+                is Result.Success -> {}
+                is Result.Error -> {}
+            }
         }
-      }
-
-      is Result.Error -> {
-        handleHomeError(result.error)
-      }
     }
-  }
 
-  private fun handleHomeError(error: Error) {
-    val cause =
-      when (error) {
-        is Error.NotFound -> EmptyStateCauseUiModel.Data
-        is Error.Internet -> EmptyStateCauseUiModel.Internet
-        else -> EmptyStateCauseUiModel.Server
-      }
+    suspend fun getSliders() {
+        when (val result = getBannersUseCase()) {
+            is Result.Success -> {
+                sliders.value =
+                    if (result.data.isEmpty()) {
+                        mutableListOf()
+                    } else {
+                        result.data.map { it.toPresentation() }
+                    }
+            }
 
-    homeDataEmptyStateCause.postValue(cause)
-  }
-
-  fun loadHomeData() {
-    if (isSlidersLoaded() && isCategoriesLoaded()) return
-
-    startLoading()
-
-    viewModelScope.launch {
-      try {
-        coroutineScope {
-          if (!isSlidersLoaded()) {
-            async { getSliders() }
-          }
-          if (!isCategoriesLoaded()) {
-            async { getCategories() }
-          }
+            is Result.Error -> {
+                handleHomeError(result.error)
+            }
         }
-      } finally {
-        stopLoading()
-      }
     }
-  }
 
-  fun getSelectedSlider(position: Int): BannerUiModel? {
-    sliders.value?.let {
-      return it[position]
+    suspend fun getCategories() {
+        when (val result = getAllStoryCategoriesUseCase()) {
+            is Result.Success -> {
+                if (result.data.isNotEmpty()) {
+                    val items = result.data.map { it.toPresentation() }
+                    _categories.clear()
+                    _categories.addAll(items)
+                    categories.value = _categories
+                }
+            }
+
+            is Result.Error -> {
+                handleHomeError(result.error)
+            }
+        }
     }
-    return null
-  }
 
-  fun mustCheckAuthorizedChildren() {
-    needToCheckAuthorizedChildren = true
-  }
+    private fun handleHomeError(error: Error) {
+        val cause =
+            when (error) {
+                is Error.NotFound -> EmptyStateCauseUiModel.Data
+                is Error.Internet -> EmptyStateCauseUiModel.Internet
+                else -> EmptyStateCauseUiModel.Server
+            }
 
-  /** user profile */
-  private var profileJob: Job? = null
-
-  fun getProfile() {
-    if (profileJob?.isActive == true) return
-
-    profileJob =
-      getUserProfileUseCase()
-        .onEach { result ->
-          if (result == null) return@onEach
-
-          profileUpdated.value = result.toPresentation()
-          if (
-            !result.isCached &&
-              profileUpdated.value?.isAuthorized == false &&
-              needToCheckAuthorizedChildren
-          ) {
-            getAuthorizedChildren()
-          }
-        }
-        .launchIn(viewModelScope)
-  }
-
-  private fun getAuthorizedChildren() {
-    viewModelScope.launch {
-      when (
-        val response = getAuthorizedChildrenUseCase().also { needToCheckAuthorizedChildren = false }
-      ) {
-        is Result.Success -> {
-          if (response.data.isNotEmpty()) {
-            needForceLogout.value = true
-          }
-        }
-
-        is Result.Error -> {}
-      }
+        homeDataEmptyStateCause.postValue(cause)
     }
-  }
 
-  /** start playing song */
-  fun playMainIntroSong(context: Context) {
-    if (MusicManager.getInstance().mediaPlayer == null)
-      MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
-  }
+    fun loadHomeData() {
+        if (isSlidersLoaded() && isCategoriesLoaded()) return
 
-  fun stopMainIntoSong() {
-    MusicManager.getInstance().stopMusic()
-  }
+        startLoading()
 
-  /** toggle music mute-unMute */
-  fun toggleMainIntro() {
-    isMute.value?.let { updateMusicSetting(!it) }
-  }
-
-  fun updateMusicSetting(mute: Boolean) {
-    setMusicMute(mute)
-    if (mute) MusicManager.getInstance().muteMusic() else MusicManager.getInstance().unMuteMusic()
-  }
-
-  private fun resetNightMode() {
-    setNightModeUseCase(NightModeUiModel.AUTO.name)
-  }
-
-  /** Log out */
-  fun fetchRemoteConfig() {
-    viewModelScope.launch {
-      when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
-        is Result.Success -> {
-          remoteConfigReady.value = result.data.toPresentation()
+        viewModelScope.launch {
+            try {
+                coroutineScope {
+                    if (!isSlidersLoaded()) {
+                        async { getSliders() }
+                    }
+                    if (!isCategoriesLoaded()) {
+                        async { getCategories() }
+                    }
+                }
+            } finally {
+                stopLoading()
+            }
         }
-
-        is Result.Error -> {
-          if (result.error is Error.CheckedOnce) {
-            return@launch
-          }
-          remoteConfigReady.value = RemoteConfigUiModel.default()
-        }
-      }
     }
-  }
 
-  fun logout() {
-    loading.value = true
-    viewModelScope.launch {
-      when (val result = logOutUseCase()) {
-        is Result.Success -> {
-          deleteAllFavoritesUseCase()
-          resetNightMode()
-          userLoggedOut.value = true
+    fun getSelectedSlider(position: Int): BannerUiModel? {
+        sliders.value?.let {
+            return it[position]
         }
-
-        is Result.Error -> handleError(result.error)
-      }
-      loading.value = false
+        return null
     }
-  }
 
-  private fun setMusicMute(mute: Boolean) {
-    isMute.value = mute
-    setMusicMuteUseCasaUseCase(mute)
-  }
+    fun mustCheckAuthorizedChildren() {
+        needToCheckAuthorizedChildren = true
+    }
 
-  fun isMusicMute(): Boolean = isMusicMuteUseCase()
+    /** user profile */
+    private var profileJob: Job? = null
 
-  fun sendSelectCategoryEvent(categoryName: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.CategorySelect(
-        categoryName = categoryName,
-        sourceScreen = SourceScreens.HOME,
-      )
-    )
-  }
+    fun getProfile() {
+        if (profileJob?.isActive == true) return
 
-  fun sendBannerClickedEvent(bannerInfo: String) {
-    sendEventUseCase(
-      AppAnalyticsEvents.BannerClick(bannerInfo = bannerInfo, sourceScreen = SourceScreens.HOME)
-    )
-  }
+        profileJob =
+            getUserProfileUseCase()
+                .onEach { result ->
+                    if (result == null) return@onEach
 
-  fun sendNavigationItemClickedEvent(navItemName: AppAnalyticsEvents.NavigationItem) {
-    sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
-  }
+                    profileUpdated.value = result.toPresentation()
+                    if (
+                        !result.isCached &&
+                            profileUpdated.value?.isAuthorized == false &&
+                            needToCheckAuthorizedChildren
+                    ) {
+                        getAuthorizedChildren()
+                    }
+                }
+                .launchIn(viewModelScope)
+    }
+
+    private fun getAuthorizedChildren() {
+        viewModelScope.launch {
+            when (
+                val response =
+                    getAuthorizedChildrenUseCase().also { needToCheckAuthorizedChildren = false }
+            ) {
+                is Result.Success -> {
+                    if (response.data.isNotEmpty()) {
+                        needForceLogout.value = true
+                    }
+                }
+
+                is Result.Error -> {}
+            }
+        }
+    }
+
+    /** start playing song */
+    fun playMainIntroSong(context: Context) {
+        if (MusicManager.getInstance().mediaPlayer == null)
+            MusicManager.getInstance().play(context, R.raw.home_main_intro, true)
+    }
+
+    fun stopMainIntoSong() {
+        MusicManager.getInstance().stopMusic()
+    }
+
+    /** toggle music mute-unMute */
+    fun toggleMainIntro() {
+        isMute.value?.let { updateMusicSetting(!it) }
+    }
+
+    fun updateMusicSetting(mute: Boolean) {
+        setMusicMute(mute)
+        if (mute) MusicManager.getInstance().muteMusic()
+        else MusicManager.getInstance().unMuteMusic()
+    }
+
+    private fun resetNightMode() {
+        setNightModeUseCase(NightModeUiModel.AUTO.name)
+    }
+
+    /** Log out */
+    fun fetchRemoteConfig() {
+        viewModelScope.launch {
+            when (val result = getRemoteConfigUseCase(BuildConfig.VERSION_CODE)) {
+                is Result.Success -> {
+                    remoteConfigReady.value = result.data.toPresentation()
+                }
+
+                is Result.Error -> {
+                    if (result.error is Error.CheckedOnce) {
+                        return@launch
+                    }
+                    remoteConfigReady.value = RemoteConfigUiModel.default()
+                }
+            }
+        }
+    }
+
+    fun logout() {
+        loading.value = true
+        viewModelScope.launch {
+            when (val result = logOutUseCase()) {
+                is Result.Success -> {
+                    deleteAllFavoritesUseCase()
+                    resetNightMode()
+                    userLoggedOut.value = true
+                }
+
+                is Result.Error -> handleError(result.error)
+            }
+            loading.value = false
+        }
+    }
+
+    private fun setMusicMute(mute: Boolean) {
+        isMute.value = mute
+        setMusicMuteUseCasaUseCase(mute)
+    }
+
+    fun isMusicMute(): Boolean = isMusicMuteUseCase()
+
+    fun sendSelectCategoryEvent(categoryName: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.CategorySelect(
+                categoryName = categoryName,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
+    }
+
+    fun sendBannerClickedEvent(bannerInfo: String) {
+        sendEventUseCase(
+            AppAnalyticsEvents.BannerClick(
+                bannerInfo = bannerInfo,
+                sourceScreen = SourceScreens.HOME,
+            )
+        )
+    }
+
+    fun sendNavigationItemClickedEvent(navItemName: AppAnalyticsEvents.NavigationItem) {
+        sendEventUseCase(AppAnalyticsEvents.NavigationItemClick(navItemName))
+    }
 }

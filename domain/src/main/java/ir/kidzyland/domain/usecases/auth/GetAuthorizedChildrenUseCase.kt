@@ -5,10 +5,12 @@ import ir.kidzyland.domain.base.Result
 import ir.kidzyland.domain.models.profile.User
 import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.usecases.profile.GetUserProfileUseCase
-import kotlinx.coroutines.flow.firstOrNull
 import javax.inject.Inject
+import kotlinx.coroutines.flow.firstOrNull
 
-class GetAuthorizedChildrenUseCase @Inject constructor(
+class GetAuthorizedChildrenUseCase
+@Inject
+constructor(
     private val authRepository: IAuthRepository,
     private val getUserProfileUseCase: GetUserProfileUseCase,
 ) {
@@ -23,10 +25,11 @@ class GetAuthorizedChildrenUseCase @Inject constructor(
         getProfile()
         return when (val response = authRepository.getAuthorizedChildren()) {
             is Result.Success -> {
-                if (response.data.isEmpty())
-                    return Result.Error(Error.EmptyResult)
+                if (response.data.isEmpty()) return Result.Error(Error.EmptyResult)
 
-                if (response.data.size == 1 && response.data.firstOrNull()?.ssoId == childLoginSsoId)
+                if (
+                    response.data.size == 1 && response.data.firstOrNull()?.ssoId == childLoginSsoId
+                )
                     return Result.Error(Error.EmptyResult)
 
                 Result.Success(response.data.filter { it.ssoId != childLoginSsoId })
@@ -39,5 +42,4 @@ class GetAuthorizedChildrenUseCase @Inject constructor(
     private suspend fun getProfile() {
         childLoginSsoId = getUserProfileUseCase().firstOrNull()?.ssoId ?: 0
     }
-
 }

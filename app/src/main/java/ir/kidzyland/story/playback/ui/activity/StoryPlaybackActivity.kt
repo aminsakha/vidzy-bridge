@@ -36,10 +36,10 @@ import ir.kidzyland.story.view.adapter.SuggestedStoryAdapter
 import ir.kidzyland.story.view.dialog.DialogManager
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.extension.*
-import kotlinx.coroutines.*
-import kotlinx.coroutines.guava.await
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.*
+import kotlinx.coroutines.guava.await
 
 @AndroidEntryPoint
 class StoryPlaybackActivity : BaseActivity() {
@@ -182,8 +182,7 @@ class StoryPlaybackActivity : BaseActivity() {
         val playerLocation = IntArray(2)
         binding.playerView.getLocationOnScreen(playerLocation)
         val controllerTop =
-            playerLocation[1] +
-                binding.playerView.height -
+            playerLocation[1] + binding.playerView.height -
                 resources.getDimensionPixelSize(R.dimen.bg_single_shadow_bottom_height) -
                 resources.getDimensionPixelSize(R.dimen.margin_padding_xLarge)
         return event.rawY >= controllerTop

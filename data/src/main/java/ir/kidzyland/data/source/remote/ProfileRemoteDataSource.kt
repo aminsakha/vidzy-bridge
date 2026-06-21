@@ -10,29 +10,22 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ProfileRemoteDataSource @Inject constructor(
-    private val profileApiService: ProfileApiService
-) {
+class ProfileRemoteDataSource
+@Inject
+constructor(private val profileApiService: ProfileApiService) {
 
-    /**
-     * Revoke user access token on logout
-     */
-    suspend fun revokeToken(
-        accessToken: String?,
-        refreshToken: String,
-    ): Result<Unit> {
-        return profileApiService.revokeToken(accessToken ?: "", refreshToken)
-            .mapSuccessOrError()
-
+    /** Revoke user access token on logout */
+    suspend fun revokeToken(accessToken: String?, refreshToken: String): Result<Unit> {
+        return profileApiService.revokeToken(accessToken ?: "", refreshToken).mapSuccessOrError()
     }
 
     suspend fun getUserMetaData(): Result<ProfileMetaDataDTO> {
-        return profileApiService.getUserMetaData()
+        return profileApiService
+            .getUserMetaData()
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { it },
                 nullError = Error.EmptyResult,
             )
     }
-
 }

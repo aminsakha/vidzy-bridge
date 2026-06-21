@@ -18,7 +18,7 @@ class LoadingDialog : DialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         binding = DialogLoadingBinding.inflate(inflater, container, false)
         return binding.root
@@ -28,20 +28,19 @@ class LoadingDialog : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.dialogParent.let {
-            it.postDelayed({
-                try {
-                    YoYo.with(Techniques.BounceInUp).duration(500).playOn(it)
-                } catch (e: Exception) {
-                }
-            }, 200)
+            it.postDelayed(
+                {
+                    try {
+                        YoYo.with(Techniques.BounceInUp).duration(500).playOn(it)
+                    } catch (e: Exception) {}
+                },
+                200,
+            )
 
             dialog?.window?.let { window ->
                 window.setBackgroundDrawableResource(android.R.color.transparent)
                 binding.root.setBackgroundColor(
-                    ContextCompat.getColor(
-                        requireContext(),
-                        R.color.transparent
-                    )
+                    ContextCompat.getColor(requireContext(), R.color.transparent)
                 )
             }
         }

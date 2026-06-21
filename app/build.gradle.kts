@@ -118,8 +118,6 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     implementation(libs.coil3.compose)
     debugImplementation(libs.compose.ui.tooling)
-    implementation(libs.hilt.navigation.compose)
-    implementation(libs.compose.navigation)
 
     debugImplementation(libs.kotlinx.collections.immutable)
     debugImplementation(libs.okhttp.logging)
@@ -160,9 +158,6 @@ dependencies {
 
     // data
     implementation(libs.persian.date)
-
-    // audio waveform
-    //    implementation(libs.audio.waveform)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

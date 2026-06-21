@@ -1,6 +1,6 @@
 package ir.kidzyland.domain.models.auth
 
-data class VerifyOtpForParent (
+data class VerifyOtpForParent(
     val accessToken: String,
     val refreshToken: String,
     val expiresIn: Int,
@@ -10,5 +10,5 @@ data class VerifyOtpForParent (
     val picture: String,
     val ssoId: String,
     val userId: Long,
-    val username: String
+    val username: String,
 )

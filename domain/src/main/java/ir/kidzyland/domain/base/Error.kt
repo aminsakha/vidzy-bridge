@@ -7,7 +7,7 @@ sealed class Error : Exception() {
 
     data class ServerError(val errorMessage: String?) : Error() // 4xx
 
-    object UpgradeRequiredClient : Error() //426
+    object UpgradeRequiredClient : Error() // 426
 
     object Unknown : Error() // 5xx
 
@@ -23,7 +23,6 @@ sealed class Error : Exception() {
 
     object CheckedOnce : Error()
 
-
     // local
 
     object NoCache : Error()
@@ -38,12 +37,7 @@ sealed class Error : Exception() {
 
     object NumberOnly : Error()
 
-    class UploadFileError(
-        val statusCode: Int?,
-        val refNumber: String?
-    ) : Error()
+    class UploadFileError(val statusCode: Int?, val refNumber: String?) : Error()
 
     object NoFile : Error()
-
-
 }

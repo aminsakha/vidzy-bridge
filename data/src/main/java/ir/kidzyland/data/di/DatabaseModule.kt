@@ -19,11 +19,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideAppDatabase(@ApplicationContext appContext: Context): AppDatabase {
-        return Room.databaseBuilder(
-            appContext,
-            AppDatabase::class.java,
-            "story.db"
-        )
+        return Room.databaseBuilder(appContext, AppDatabase::class.java, "story.db")
             .addMigrations(AppDatabase.Companion.MIGRATION_1_2)
             .addMigrations(AppDatabase.Companion.MIGRATION_2_3)
             .addMigrations(AppDatabase.Companion.MIGRATION_3_4)

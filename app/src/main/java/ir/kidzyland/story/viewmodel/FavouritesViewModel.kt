@@ -17,10 +17,10 @@ import ir.kidzyland.story.R
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toPresentation
 import ir.kidzyland.story.util.messageHandler.MessageEvent
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class FavouritesViewModel
@@ -29,7 +29,7 @@ constructor(
     private val getAllFavoritesUseCase: GetAllFavoritesUseCase,
     private val unFavoritePostUseCase: UnFavoritePostUseCase,
     private val deleteFavoriteUseCase: DeleteFavoriteUseCase,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val allStoriesPaging = MutableStateFlow<PagingData<StoryUiModel>>(PagingData.empty())
@@ -65,7 +65,7 @@ constructor(
                     deleteFavoriteUseCase(story.id)
                     sendRemoveFavoriteEvent(
                         contentTitle = story.persianName ?: story.englishName ?: "",
-                        categoryName = story.category ?: ""
+                        categoryName = story.category ?: "",
                     )
                     allStoriesPaging.value =
                         allStoriesPaging.value.filter { it.entityId != story.entityId }
@@ -81,7 +81,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.FavoriteRemove(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }

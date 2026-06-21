@@ -51,13 +51,7 @@ fun ParandeDialog(
     val outerShape = RoundedCornerShape(17.dp)
     val innerShape = RoundedCornerShape(15.dp)
 
-    Box(
-        modifier
-
-            .width(size.width)
-
-            .height(270.dp)
-    ) {
+    Box(modifier.width(size.width).height(270.dp)) {
         Box(
             modifier =
                 modifier
@@ -94,8 +88,7 @@ fun ParandeDialog(
             cornerImage?.let {
                 Ring(
                     modifier =
-                        Modifier
-                            .zIndex(1f)
+                        Modifier.zIndex(1f)
                             .size(if (size == ParandeDialogSize.Medium) 260.dp else 220.dp)
                             .align(Alignment.BottomStart)
                             .offset(
@@ -108,9 +101,7 @@ fun ParandeDialog(
 
             ParandeIconButton(
                 icon = R.drawable.close,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(start = 20.dp, top = 19.dp),
+                modifier = Modifier.align(Alignment.TopEnd).padding(start = 20.dp, top = 19.dp),
                 onClick = onCloseClick,
                 buttonSpec = ParandeButtonSpec.Small,
                 style = ParandeButtonStyle.Icon.Primary,
@@ -120,18 +111,13 @@ fun ParandeDialog(
             topCenterImage?.let { imageRes ->
                 Image(
                     painter = painterResource(imageRes),
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 14.dp)
-                        .size(32.dp),
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp).size(32.dp),
                     contentDescription = "",
                 )
             }
 
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = size.contentTopPadding),
+                modifier = Modifier.fillMaxSize().padding(top = size.contentTopPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -169,8 +155,7 @@ fun ParandeDialog(
             cornerImage?.let { mascotRes ->
                 Image(
                     modifier =
-                        Modifier
-                            .height(104.dp)
+                        Modifier.height(104.dp)
                             .align(Alignment.BottomStart)
                             .zIndex(1f)
                             .offset(x = 4.dp),
@@ -181,8 +166,7 @@ fun ParandeDialog(
 
             Box(
                 modifier =
-                    Modifier
-                        .height(18.dp)
+                    Modifier.height(18.dp)
                         .align(Alignment.BottomCenter)
                         .background(ParandeTheme.colors.brandSecondary)
                         .zIndex(1f)
@@ -191,15 +175,14 @@ fun ParandeDialog(
         }
 
         Box(
-            Modifier
-                .height(18.dp)
+            Modifier.height(18.dp)
                 .zIndex(1f)
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp))
                 .background(
                     ParandeTheme.colors.brandSecondary,
-                    RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
+                    RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp),
                 )
         )
     }
@@ -245,23 +228,19 @@ private fun DialogActions(
 }
 
 @Composable
-private fun Ring(
-    modifier: Modifier = Modifier,
-    childSize: ParandeDialogSize,
-) {
+private fun Ring(modifier: Modifier = Modifier, childSize: ParandeDialogSize) {
     val size = if (childSize == ParandeDialogSize.Small) 4.dp else (-44).dp
 
     Box(
-        modifier = modifier
-            .offset {
-                IntOffset(x = size.roundToPx(), y = 0)
-            }
-            .size(130.dp)
-            .border(
-                width = 44.dp,
-                color = ParandeTheme.colors.surfaceCardContainer,
-                shape = CircleShape,
-            ),
+        modifier =
+            modifier
+                .offset { IntOffset(x = size.roundToPx(), y = 0) }
+                .size(130.dp)
+                .border(
+                    width = 44.dp,
+                    color = ParandeTheme.colors.surfaceCardContainer,
+                    shape = CircleShape,
+                )
     )
 }
 

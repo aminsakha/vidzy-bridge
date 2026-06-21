@@ -63,35 +63,36 @@ private fun ParandeAvatarLightPreview() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             listOf(
-                "Giant" to ParandeAvatarSize.Giant,
-                "Large" to ParandeAvatarSize.Large,
-                "Medium" to ParandeAvatarSize.Medium,
-                "Small" to ParandeAvatarSize.Small,
-            ).forEach { (title, size) ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        modifier = Modifier.width(100.dp),
-                        text = title,
-                        style = ParandeTheme.typography.titleLarge,
-                        color = ParandeTheme.colors.textOnPrimary,
-                    )
-
+                    "Giant" to ParandeAvatarSize.Giant,
+                    "Large" to ParandeAvatarSize.Large,
+                    "Medium" to ParandeAvatarSize.Medium,
+                    "Small" to ParandeAvatarSize.Small,
+                )
+                .forEach { (title, size) ->
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(48.dp),
+                        horizontalArrangement = Arrangement.spacedBy(32.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ParandeAvatar(
-                            size = size,
-                            imageRes = R.drawable.ic_placeholder_avatar_core_version,
+                        Text(
+                            modifier = Modifier.width(100.dp),
+                            text = title,
+                            style = ParandeTheme.typography.titleLarge,
+                            color = ParandeTheme.colors.textOnPrimary,
                         )
 
-                        ParandeAvatar(size = size)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(48.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ParandeAvatar(
+                                size = size,
+                                imageRes = R.drawable.ic_placeholder_avatar_core_version,
+                            )
+
+                            ParandeAvatar(size = size)
+                        }
                     }
                 }
-            }
         }
     }
 }

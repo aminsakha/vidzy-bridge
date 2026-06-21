@@ -33,37 +33,31 @@ fun ParandeCheckbox(
     onClick: (() -> Unit)? = null,
 ) {
     val targetColor = state.checkboxColor()
-    val backgroundColor by animateColorAsState(
-        targetValue = if (checked) targetColor else Color.Transparent,
-        label = "parandeCheckboxBackground",
-    )
-    val borderColor by animateColorAsState(
-        targetValue = targetColor,
-        label = "parandeCheckboxBorder",
-    )
-    val tickProgress by animateFloatAsState(
-        targetValue = if (checked) 1f else 0f,
-        label = "parandeCheckboxTick",
-    )
+    val backgroundColor by
+        animateColorAsState(
+            targetValue = if (checked) targetColor else Color.Transparent,
+            label = "parandeCheckboxBackground",
+        )
+    val borderColor by
+        animateColorAsState(targetValue = targetColor, label = "parandeCheckboxBorder")
+    val tickProgress by
+        animateFloatAsState(targetValue = if (checked) 1f else 0f, label = "parandeCheckboxTick")
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
         modifier =
-            modifier
-                .size(24.dp)
-                .clickable(
-                    enabled = onClick != null && state != ParandeCheckboxState.Disabled,
-                    interactionSource = interactionSource,
-                    indication = null,
-                ) {
-                    onClick?.invoke()
-                },
+            modifier.size(24.dp).clickable(
+                enabled = onClick != null && state != ParandeCheckboxState.Disabled,
+                interactionSource = interactionSource,
+                indication = null,
+            ) {
+                onClick?.invoke()
+            },
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier =
-                Modifier
-                    .size(20.dp)
+                Modifier.size(20.dp)
                     .clip(RoundedCornerShape(2.dp))
                     .background(backgroundColor)
                     .border(1.dp, borderColor, RoundedCornerShape(2.dp)),
@@ -108,14 +102,8 @@ private fun ParandeCheckboxState.checkboxColor(): Color =
         ParandeCheckboxState.Disabled -> ParandeTheme.colors.textDisable
     }
 
-private fun Offset.lerp(
-    end: Offset,
-    fraction: Float,
-): Offset =
-    Offset(
-        x = x + (end.x - x) * fraction,
-        y = y + (end.y - y) * fraction,
-    )
+private fun Offset.lerp(end: Offset, fraction: Float): Offset =
+    Offset(x = x + (end.x - x) * fraction, y = y + (end.y - y) * fraction)
 
 @Preview(showBackground = true, backgroundColor = 0xFFE4E4E4, widthDp = 220, heightDp = 360)
 @Composable
@@ -129,28 +117,33 @@ private fun ParandeCheckboxInteractivePreview() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             listOf(
-                ParandeCheckboxState.Default,
-                ParandeCheckboxState.Error,
-                ParandeCheckboxState.Success,
-                ParandeCheckboxState.Disabled,
-            ).forEach { state ->
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    ParandeCheckbox(
-                        checked = unchecked.value,
-                        state = state,
-                        onClick = if (state == ParandeCheckboxState.Disabled) null else {
-                            { unchecked.value = !unchecked.value }
-                        },
-                    )
-                    ParandeCheckbox(
-                        checked = checked.value,
-                        state = state,
-                        onClick = if (state == ParandeCheckboxState.Disabled) null else {
-                            { checked.value = !checked.value }
-                        },
-                    )
+                    ParandeCheckboxState.Default,
+                    ParandeCheckboxState.Error,
+                    ParandeCheckboxState.Success,
+                    ParandeCheckboxState.Disabled,
+                )
+                .forEach { state ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        ParandeCheckbox(
+                            checked = unchecked.value,
+                            state = state,
+                            onClick =
+                                if (state == ParandeCheckboxState.Disabled) null
+                                else {
+                                    { unchecked.value = !unchecked.value }
+                                },
+                        )
+                        ParandeCheckbox(
+                            checked = checked.value,
+                            state = state,
+                            onClick =
+                                if (state == ParandeCheckboxState.Disabled) null
+                                else {
+                                    { checked.value = !checked.value }
+                                },
+                        )
+                    }
                 }
-            }
         }
     }
 }

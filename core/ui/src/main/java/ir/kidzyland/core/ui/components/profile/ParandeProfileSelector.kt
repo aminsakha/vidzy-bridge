@@ -39,22 +39,19 @@ fun ParandeProfileSelector(
     children: List<ParandeProfileUser> = emptyList(),
 ) {
     val isStranger =
-        state == ParandeProfileSelectorState.Stranger || user.userType == ParandeProfileUserType.Parent
+        state == ParandeProfileSelectorState.Stranger ||
+            user.userType == ParandeProfileUserType.Parent
     val innerShape = RoundedCornerShape(12.dp)
 
     Box(
-        modifier = modifier
-            .width(size.width)
-            .clip(innerShape)
-            .background(
-                ParandeTheme.colors.surfaceBackground,
-                innerShape,
-            ),
+        modifier =
+            modifier
+                .width(size.width)
+                .clip(innerShape)
+                .background(ParandeTheme.colors.surfaceBackground, innerShape)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             CurrentProfileRow(
@@ -66,18 +63,22 @@ fun ParandeProfileSelector(
 
             AnimatedVisibility(
                 visible = isExpanded && !isStranger,
-                enter = expandVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessLow,
-                    ),
-                ) + fadeIn(),
-                exit = shrinkVertically(
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioNoBouncy,
-                        stiffness = Spring.StiffnessMedium,
-                    ),
-                ) + fadeOut(),
+                enter =
+                    expandVertically(
+                        animationSpec =
+                            spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessLow,
+                            )
+                    ) + fadeIn(),
+                exit =
+                    shrinkVertically(
+                        animationSpec =
+                            spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMedium,
+                            )
+                    ) + fadeOut(),
             ) {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -87,21 +88,17 @@ fun ParandeProfileSelector(
                 ) {
                     if (children.isNotEmpty())
                         children.forEach { child ->
-                            UserBadge(
-                                name = child.displayName(),
-                                imageUrl = child.avatar,
-                            )
+                            UserBadge(name = child.displayName(), imageUrl = child.avatar)
                         }
                     else
                         Text(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 6.dp, bottom = 4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 4.dp),
                             text = stringResource(R.string.no_other_authorized_child),
-                            style = ParandeTheme.typography.titleMedium.copy(
-                                color = ParandeTheme.colors.textOnSurface,
-                                textAlign = TextAlign.Center,
-                            ),
+                            style =
+                                ParandeTheme.typography.titleMedium.copy(
+                                    color = ParandeTheme.colors.textOnSurface,
+                                    textAlign = TextAlign.Center,
+                                ),
                             maxLines = 1,
                         )
                 }
@@ -118,43 +115,31 @@ private fun CurrentProfileRow(
     onClick: () -> Unit,
 ) {
     val isStranger =
-        state == ParandeProfileSelectorState.Stranger || user.userType == ParandeProfileUserType.Parent
+        state == ParandeProfileSelectorState.Stranger ||
+            user.userType == ParandeProfileUserType.Parent
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .conditional(!isStranger) {
-                clickable(onClick = onClick)
-            },
+        modifier =
+            Modifier.fillMaxWidth().conditional(!isStranger) { clickable(onClick = onClick) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ParandeAvatar(
-            size = ParandeAvatarSize.Giant,
-            imageUrl = user.avatar,
-        )
+        ParandeAvatar(size = ParandeAvatarSize.Giant, imageUrl = user.avatar)
         Spacer(Modifier.width(4.dp))
         Text(
             text = user.displayHeaderText(state),
-            style = ParandeTheme.typography.titleMedium.copy(
-                color = ParandeTheme.colors.textOnSurface,
-            ),
+            style =
+                ParandeTheme.typography.titleMedium.copy(color = ParandeTheme.colors.textOnSurface),
             maxLines = 1,
         )
 
         Spacer(modifier = Modifier.weight(1f))
 
-        if (!isStranger)
-            SelectorToggle(
-                expanded = expanded,
-            )
+        if (!isStranger) SelectorToggle(expanded = expanded)
     }
 }
 
 @Composable
-private fun SelectorToggle(
-    expanded: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun SelectorToggle(expanded: Boolean, modifier: Modifier = Modifier) {
     val colors = ParandeTheme.colors
 
     Row(
@@ -165,7 +150,7 @@ private fun SelectorToggle(
         Text(
             text = stringResource(R.string.login_with_other_children),
             style = ParandeTheme.typography.titleSmall,
-            color = colors.textOnSurface
+            color = colors.textOnSurface,
         )
         SelectorArrow(expanded = expanded)
     }
@@ -173,15 +158,14 @@ private fun SelectorToggle(
 
 @Composable
 private fun SelectorArrow(expanded: Boolean) {
-    val rotation = animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        label = "profileSelectorArrowRotation",
-    )
+    val rotation =
+        animateFloatAsState(
+            targetValue = if (expanded) 180f else 0f,
+            label = "profileSelectorArrowRotation",
+        )
 
     Icon(
-        modifier = Modifier
-            .size(16.dp)
-            .rotate(rotation.value),
+        modifier = Modifier.size(16.dp).rotate(rotation.value),
         imageVector = Icons.Filled.KeyboardArrowDown,
         contentDescription = null,
         tint = ParandeTheme.colors.brandPrimary,
@@ -189,11 +173,12 @@ private fun SelectorArrow(expanded: Boolean) {
 }
 
 private fun ParandeProfileUser.displayName(): String =
-    name?.takeIf { it.isNotBlank() }
-        ?: phoneNumber.orEmpty()
+    name?.takeIf { it.isNotBlank() } ?: phoneNumber.orEmpty()
 
 @Composable
-private fun ParandeProfileUser.displayHeaderText(state: ParandeProfileSelectorState): AnnotatedString =
+private fun ParandeProfileUser.displayHeaderText(
+    state: ParandeProfileSelectorState
+): AnnotatedString =
     when (state) {
         ParandeProfileSelectorState.Authorized -> {
             val safeName = displayName()
@@ -205,9 +190,7 @@ private fun ParandeProfileUser.displayHeaderText(state: ParandeProfileSelectorSt
                 buildAnnotatedString {
                     append(safeName)
                     append("  ")
-                    withStyle(
-                        SpanStyle(color = ParandeTheme.colors.textOnSurfaceVariant),
-                    ) {
+                    withStyle(SpanStyle(color = ParandeTheme.colors.textOnSurfaceVariant)) {
                         append(safeAge)
                     }
                 }
@@ -253,22 +236,19 @@ private fun ParandeProfileSelectorLightPreview() {
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            listOf(ParandeProfileSelectorSize.Small, ParandeProfileSelectorSize.Medium)
-                .forEach { size ->
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        listOf(
+            listOf(ParandeProfileSelectorSize.Small, ParandeProfileSelectorSize.Medium).forEach {
+                size ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    listOf(
                             Triple(childUser, ParandeProfileSelectorState.Authorized, children),
                             Triple(childUser, ParandeProfileSelectorState.Stranger, children),
-                            Triple(
-                                childUser,
-                                ParandeProfileSelectorState.Authorized,
-                                emptyList(),
-                            ),
+                            Triple(childUser, ParandeProfileSelectorState.Authorized, emptyList()),
                             Triple(parentUser, ParandeProfileSelectorState.Stranger, emptyList()),
-                        ).forEach { (user, state, previewChildren) ->
+                        )
+                        .forEach { (user, state, previewChildren) ->
                             var isExpanded by remember { mutableStateOf(false) }
 
                             ParandeProfileSelector(
@@ -280,8 +260,8 @@ private fun ParandeProfileSelectorLightPreview() {
                                 children = previewChildren,
                             )
                         }
-                    }
                 }
+            }
         }
     }
 }
@@ -321,22 +301,19 @@ private fun ParandeProfileSelectorDarkPreview() {
             modifier = Modifier.padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            listOf(ParandeProfileSelectorSize.Small, ParandeProfileSelectorSize.Medium)
-                .forEach { size ->
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        listOf(
+            listOf(ParandeProfileSelectorSize.Small, ParandeProfileSelectorSize.Medium).forEach {
+                size ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    listOf(
                             Triple(childUser, ParandeProfileSelectorState.Authorized, children),
                             Triple(childUser, ParandeProfileSelectorState.Stranger, children),
-                            Triple(
-                                childUser,
-                                ParandeProfileSelectorState.Authorized,
-                                emptyList(),
-                            ),
+                            Triple(childUser, ParandeProfileSelectorState.Authorized, emptyList()),
                             Triple(parentUser, ParandeProfileSelectorState.Stranger, emptyList()),
-                        ).forEach { (user, state, previewChildren) ->
+                        )
+                        .forEach { (user, state, previewChildren) ->
                             var isExpanded by remember { mutableStateOf(false) }
 
                             ParandeProfileSelector(
@@ -348,8 +325,8 @@ private fun ParandeProfileSelectorDarkPreview() {
                                 children = previewChildren,
                             )
                         }
-                    }
                 }
+            }
         }
     }
 }

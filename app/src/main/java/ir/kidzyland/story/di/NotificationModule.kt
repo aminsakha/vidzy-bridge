@@ -20,7 +20,6 @@ object NotificationModule {
     @Provides
     fun provideNotificationBuilder(
         @ApplicationContext context: Context
-
     ): NotificationCompat.Builder {
         return NotificationCompat.Builder(context, CHANNEL_ID)
     }
@@ -29,7 +28,6 @@ object NotificationModule {
     @Provides
     fun provideNotificationManager(
         @ApplicationContext context: Context
-
     ): NotificationManagerCompat {
         return NotificationManagerCompat.from(context)
     }
@@ -39,7 +37,7 @@ object NotificationModule {
     fun provideDownloadNotificationManager(
         @ApplicationContext context: Context,
         notificationBuilder: NotificationCompat.Builder,
-        notificationManager: NotificationManagerCompat
+        notificationManager: NotificationManagerCompat,
     ): NotificationManager {
         return NotificationManager(context, notificationBuilder, notificationManager)
     }

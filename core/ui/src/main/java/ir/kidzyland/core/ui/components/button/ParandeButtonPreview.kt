@@ -26,63 +26,65 @@ private fun ParandeButtonMatrixPreview() {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             listOf(
+                    listOf(
+                        ParandeButtonStyle.Filled.Primary,
+                        ParandeButtonStyle.Filled.Secondary,
+                        ParandeButtonStyle.Filled.Error,
+                        ParandeButtonStyle.Filled.Success,
+                    ),
+                    listOf(ParandeButtonStyle.Tonal.Enabled, ParandeButtonStyle.Tonal.Active),
+                    listOf(
+                        ParandeButtonStyle.Outline.Primary,
+                        ParandeButtonStyle.Outline.Secondary,
+                        ParandeButtonStyle.Outline.Error,
+                        ParandeButtonStyle.Outline.Success,
+                    ),
+                )
+                .forEach { styles ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (styles + styles.first()).forEachIndexed { index, style ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                buttonSpecs.forEach { buttonSpec ->
+                                    ParandeButton(
+                                        text = "تایید",
+                                        onClick = {},
+                                        style = style,
+                                        buttonSpec = buttonSpec,
+                                        enabled = index < styles.size,
+                                        leadingIcon = R.drawable.arrow,
+                                        trailingIcon = R.drawable.arrow,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    ParandeButtonStyle.Filled.Primary,
-                    ParandeButtonStyle.Filled.Secondary,
-                    ParandeButtonStyle.Filled.Error,
-                    ParandeButtonStyle.Filled.Success,
-                ),
-                listOf(ParandeButtonStyle.Tonal.Enabled, ParandeButtonStyle.Tonal.Active),
-                listOf(
-                    ParandeButtonStyle.Outline.Primary,
-                    ParandeButtonStyle.Outline.Secondary,
-                    ParandeButtonStyle.Outline.Error,
-                    ParandeButtonStyle.Outline.Success,
-                ),
-            ).forEach { styles ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (styles + styles.first()).forEachIndexed { index, style ->
+                        ParandeButtonStyle.Icon.Primary,
+                        ParandeButtonStyle.Icon.Secondary,
+                        ParandeButtonStyle.Icon.Error,
+                        ParandeButtonStyle.Icon.Success,
+                    )
+                    .forEach { style ->
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             buttonSpecs.forEach { buttonSpec ->
-                                ParandeButton(
-                                    text = "تایید",
+                                ParandeIconButton(
                                     onClick = {},
-                                    style = style,
+                                    icon = R.drawable.arrow,
                                     buttonSpec = buttonSpec,
-                                    enabled = index < styles.size,
-                                    leadingIcon = R.drawable.arrow,
-                                    trailingIcon = R.drawable.arrow,
+                                    style = style,
                                 )
                             }
                         }
                     }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    ParandeButtonStyle.Icon.Primary,
-                    ParandeButtonStyle.Icon.Secondary,
-                    ParandeButtonStyle.Icon.Error,
-                    ParandeButtonStyle.Icon.Success,
-                ).forEach { style ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        buttonSpecs.forEach { buttonSpec ->
-                            ParandeIconButton(
-                                onClick = {},
-                                icon = R.drawable.arrow,
-                                buttonSpec = buttonSpec,
-                                style = style,
-                            )
-                        }
-                    }
-                }
             }
         }
     }
@@ -105,63 +107,65 @@ private fun ParandeButtonMatrixDarkPreview() {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             listOf(
+                    listOf(
+                        ParandeButtonStyle.Filled.Primary,
+                        ParandeButtonStyle.Filled.Secondary,
+                        ParandeButtonStyle.Filled.Error,
+                        ParandeButtonStyle.Filled.Success,
+                    ),
+                    listOf(ParandeButtonStyle.Tonal.Enabled, ParandeButtonStyle.Tonal.Active),
+                    listOf(
+                        ParandeButtonStyle.Outline.Primary,
+                        ParandeButtonStyle.Outline.Secondary,
+                        ParandeButtonStyle.Outline.Error,
+                        ParandeButtonStyle.Outline.Success,
+                    ),
+                )
+                .forEach { styles ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (styles + styles.first()).forEachIndexed { index, style ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                buttonSpecs.forEach { buttonSpec ->
+                                    ParandeButton(
+                                        text = "تایید",
+                                        onClick = {},
+                                        style = style,
+                                        buttonSpec = buttonSpec,
+                                        enabled = index < styles.size,
+                                        leadingIcon = R.drawable.arrow,
+                                        trailingIcon = R.drawable.arrow,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    ParandeButtonStyle.Filled.Primary,
-                    ParandeButtonStyle.Filled.Secondary,
-                    ParandeButtonStyle.Filled.Error,
-                    ParandeButtonStyle.Filled.Success,
-                ),
-                listOf(ParandeButtonStyle.Tonal.Enabled, ParandeButtonStyle.Tonal.Active),
-                listOf(
-                    ParandeButtonStyle.Outline.Primary,
-                    ParandeButtonStyle.Outline.Secondary,
-                    ParandeButtonStyle.Outline.Error,
-                    ParandeButtonStyle.Outline.Success,
-                ),
-            ).forEach { styles ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    (styles + styles.first()).forEachIndexed { index, style ->
+                        ParandeButtonStyle.Icon.Primary,
+                        ParandeButtonStyle.Icon.Secondary,
+                        ParandeButtonStyle.Icon.Error,
+                        ParandeButtonStyle.Icon.Success,
+                    )
+                    .forEach { style ->
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             buttonSpecs.forEach { buttonSpec ->
-                                ParandeButton(
-                                    text = "تایید",
+                                ParandeIconButton(
                                     onClick = {},
-                                    style = style,
+                                    icon = R.drawable.arrow,
                                     buttonSpec = buttonSpec,
-                                    enabled = index < styles.size,
-                                    leadingIcon = R.drawable.arrow,
-                                    trailingIcon = R.drawable.arrow,
+                                    style = style,
                                 )
                             }
                         }
                     }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    ParandeButtonStyle.Icon.Primary,
-                    ParandeButtonStyle.Icon.Secondary,
-                    ParandeButtonStyle.Icon.Error,
-                    ParandeButtonStyle.Icon.Success,
-                ).forEach { style ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        buttonSpecs.forEach { buttonSpec ->
-                            ParandeIconButton(
-                                onClick = {},
-                                icon = R.drawable.arrow,
-                                buttonSpec = buttonSpec,
-                                style = style,
-                            )
-                        }
-                    }
-                }
             }
         }
     }

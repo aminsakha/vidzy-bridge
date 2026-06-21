@@ -7,18 +7,16 @@ import ir.kidzyland.domain.repositories.IAuthRepository
 import ir.kidzyland.domain.repositories.IDownloadRepository
 import javax.inject.Inject
 
-class DownloadRepository @Inject constructor(
+class DownloadRepository
+@Inject
+constructor(
     override val storyPreferences: StoryPreferences,
     private val downloadRemoteDataSource: DownloadRemoteDataSource,
-    private val authRepository: IAuthRepository
+    private val authRepository: IAuthRepository,
 ) : BaseRepository, IDownloadRepository {
 
-    override suspend fun downloadRequest(
-        entityId: Long
-    ): Result<Boolean> {
-        return requireLogin {
-            downloadRemoteDataSource.downloadRequest(entityId)
-        }
+    override suspend fun downloadRequest(entityId: Long): Result<Boolean> {
+        return requireLogin { downloadRemoteDataSource.downloadRequest(entityId) }
     }
 
     override fun getToken(): String? {

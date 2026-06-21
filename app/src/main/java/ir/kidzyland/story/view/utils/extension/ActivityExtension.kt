@@ -1,9 +1,7 @@
 package ir.kidzyland.story.view.utils.extension
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
+import android.content.*
 import android.net.Uri
 import android.view.View
 import android.view.WindowManager
@@ -15,7 +13,6 @@ import ir.kidzyland.data.environment.getMarketUrl
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.fragment.BaseFragment
-import ir.kidzyland.story.view.utils.AppLog
 import java.net.NetworkInterface
 import java.util.Collections
 
@@ -134,14 +131,11 @@ fun Activity.isVpnActive(): Boolean {
     try {
         for (networkInterface in Collections.list(NetworkInterface.getNetworkInterfaces())) {
             if (networkInterface.isUp) iface = networkInterface.name
-            AppLog.d("IFACE NAME: $iface")
 
             if (iface.contains("tun") || iface.contains("ppp") || iface.contains("pptp")) {
                 return true
             }
         }
-    } catch (e1: Exception) {
-        e1.printStackTrace()
-    }
+    } catch (e1: Exception) {}
     return false
 }

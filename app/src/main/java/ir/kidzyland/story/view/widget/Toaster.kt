@@ -23,7 +23,7 @@ object Toaster {
         message: String,
         @DrawableRes iconRes: Int = R.drawable.ic_toast_info,
         @DrawableRes toasterBg: Int = R.drawable.bg_toaster,
-        duration: Int = Toast.LENGTH_SHORT
+        duration: Int = Toast.LENGTH_SHORT,
     ) {
 
         val now = System.currentTimeMillis()
@@ -39,29 +39,28 @@ object Toaster {
 
         val binding = WidgetToasterBinding.inflate(LayoutInflater.from(context))
 
-
         binding.toasterParent.setBackgroundResource(toasterBg)
         binding.toastMessage.text = message
         binding.toasterIcon.setImageResource(iconRes)
 
-
-        toast = Toast(context).apply {
-            this.view = binding.root
-            setGravity(
-                Gravity.TOP,
-                0,
-                context.resources.getDimensionPixelSize(R.dimen.margin_padding_large)
-            )
-            this.duration = duration
-            show()
-        }
+        toast =
+            Toast(context).apply {
+                this.view = binding.root
+                setGravity(
+                    Gravity.TOP,
+                    0,
+                    context.resources.getDimensionPixelSize(R.dimen.margin_padding_large),
+                )
+                this.duration = duration
+                show()
+            }
     }
 
     fun message(
         context: Context,
         @StringRes messageRes: Int,
         @DrawableRes iconRes: Int,
-        duration: Int = Toast.LENGTH_SHORT
+        duration: Int = Toast.LENGTH_SHORT,
     ) {
         show(context, context.getString(messageRes), iconRes = iconRes, duration = duration)
     }
@@ -70,7 +69,7 @@ object Toaster {
         context: Context,
         message: String,
         @DrawableRes iconRes: Int,
-        duration: Int = Toast.LENGTH_SHORT
+        duration: Int = Toast.LENGTH_SHORT,
     ) {
         show(context, message, iconRes = iconRes, duration = duration)
     }
@@ -88,7 +87,7 @@ object Toaster {
             context,
             context.getString(messageRes),
             iconRes = R.drawable.ic_toast_error,
-            duration = duration
+            duration = duration,
         )
     }
 
@@ -100,7 +99,7 @@ object Toaster {
         show(
             context,
             context.getString(R.string.exit_description),
-            iconRes = R.drawable.ic_toast_info
+            iconRes = R.drawable.ic_toast_info,
         )
     }
 }

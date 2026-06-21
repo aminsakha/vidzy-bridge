@@ -16,71 +16,71 @@ import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
 class ParandeMessageDialog : DialogFragment() {
 
-  private var title: String = ""
-  private var message: String = ""
-  private var positiveButtonText: String = ""
-  private var closeDialogWhenClickOutside: Boolean = true
-  private var nightMode: Boolean = false
-  private var onPositive: () -> Unit = {}
+    private var title: String = ""
+    private var message: String = ""
+    private var positiveButtonText: String = ""
+    private var closeDialogWhenClickOutside: Boolean = true
+    private var nightMode: Boolean = false
+    private var onPositive: () -> Unit = {}
 
-  fun setValues(
-    title: String,
-    message: String,
-    positiveButtonText: String,
-    closeDialogWhenClickOutside: Boolean,
-    nightMode: Boolean,
-    onPositive: () -> Unit,
-  ): ParandeMessageDialog {
-    this.title = title
-    this.message = message
-    this.positiveButtonText = positiveButtonText
-    this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
-    this.nightMode = nightMode
-    this.onPositive = onPositive
-    isCancelable = closeDialogWhenClickOutside
-    return this
-  }
-
-  override fun onCreateView(
-    inflater: LayoutInflater,
-    container: ViewGroup?,
-    savedInstanceState: Bundle?,
-  ): View =
-    ComposeView(requireContext()).apply {
-      setContent {
-        ProvideParandeTheme(darkTheme = nightMode) {
-          Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            ParandeDialog(
-              title = title,
-              description = message,
-              primaryButtonText = positiveButtonText,
-              onPrimaryClick = {
-                onPositive()
-                dismissAllowingStateLoss()
-              },
-              secondaryButtonText = "",
-              onSecondaryClick = null,
-              topCenterImage = null,
-              onCloseClick = {
-                if (closeDialogWhenClickOutside) {
-                  dismissAllowingStateLoss()
-                } else {
-                  onPositive()
-                }
-              },
-              size = ParandeDialogSize.Small,
-            )
-          }
-        }
-      }
+    fun setValues(
+        title: String,
+        message: String,
+        positiveButtonText: String,
+        closeDialogWhenClickOutside: Boolean,
+        nightMode: Boolean,
+        onPositive: () -> Unit,
+    ): ParandeMessageDialog {
+        this.title = title
+        this.message = message
+        this.positiveButtonText = positiveButtonText
+        this.closeDialogWhenClickOutside = closeDialogWhenClickOutside
+        this.nightMode = nightMode
+        this.onPositive = onPositive
+        isCancelable = closeDialogWhenClickOutside
+        return this
     }
 
-  override fun onStart() {
-    super.onStart()
-    dialog?.setCanceledOnTouchOutside(closeDialogWhenClickOutside)
-    dialog
-      ?.window
-      ?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-    dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
-  }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
+    ): View =
+        ComposeView(requireContext()).apply {
+            setContent {
+                ProvideParandeTheme(darkTheme = nightMode) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        ParandeDialog(
+                            title = title,
+                            description = message,
+                            primaryButtonText = positiveButtonText,
+                            onPrimaryClick = {
+                                onPositive()
+                                dismissAllowingStateLoss()
+                            },
+                            secondaryButtonText = "",
+                            onSecondaryClick = null,
+                            topCenterImage = null,
+                            onCloseClick = {
+                                if (closeDialogWhenClickOutside) {
+                                    dismissAllowingStateLoss()
+                                } else {
+                                    onPositive()
+                                }
+                            },
+                            size = ParandeDialogSize.Small,
+                        )
+                    }
+                }
+            }
+        }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.setCanceledOnTouchOutside(closeDialogWhenClickOutside)
+        dialog
+            ?.window
+            ?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        dialog?.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
 }

@@ -9,9 +9,7 @@ fun MaterialButton.disable() {
 }
 
 fun MaterialButton.enable(isGradientButton: Boolean = true) {
-    if (isGradientButton)
-        setBackgroundResource(R.drawable.bg_button_gradient_primary)
-    else
-        setBackgroundResource(R.drawable.bg_button_primary)
+    if (isGradientButton) setBackgroundResource(R.drawable.bg_button_gradient_primary)
+    else setBackgroundResource(R.drawable.bg_button_primary)
     isEnabled = true
 }

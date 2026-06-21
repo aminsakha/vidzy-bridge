@@ -12,52 +12,39 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class BaseInfoRemoteDataSource @Inject constructor(
-    private val baseApiService: BaseApiService,
-) {
+class BaseInfoRemoteDataSource @Inject constructor(private val baseApiService: BaseApiService) {
 
-    /**
-     * get about us content
-     */
+    /** get about us content */
     suspend fun getAboutUsContent(): Result<String> {
-        return baseApiService.getAboutContent()
+        return baseApiService
+            .getAboutContent()
             .mapFirstOrError(
-                getList = {
-                    it.result
-                },
-                mapOne = {
-                    it.content
-                },
-                emptyError = Error.Empty
+                getList = { it.result },
+                mapOne = { it.content },
+                emptyError = Error.Empty,
             )
     }
 
-    /**
-     * get privacy policy content
-     */
+    /** get privacy policy content */
     suspend fun getPrivacyPolicyContent(): Result<String> {
-        return baseApiService.getPrivacyContent()
+        return baseApiService
+            .getPrivacyContent()
             .mapFirstOrError(
-                getList = {
-                    it.result
-                },
-                mapOne = {
-                    it.content
-                },
-                emptyError = Error.EmptyResult
+                getList = { it.result },
+                mapOne = { it.content },
+                emptyError = Error.EmptyResult,
             )
     }
 
     suspend fun getAllBanners(): Result<List<Banner>> {
-        return baseApiService.getAllBanners().mapEntitiesOrError(
-            getList = { it.result },
-            mapItem = { it.toDomain() },
-        )
+        return baseApiService
+            .getAllBanners()
+            .mapEntitiesOrError(getList = { it.result }, mapItem = { it.toDomain() })
     }
 
-
     suspend fun getRemoteConfig(currentVersionCode: Int): Result<RemoteConfig> {
-        return baseApiService.getRemoteConfig()
+        return baseApiService
+            .getRemoteConfig()
             .mapEntityOrError(
                 getOne = { it.singleResult },
                 mapOne = { item -> item.toDomain(currentVersionCode) },
@@ -71,17 +58,17 @@ class BaseInfoRemoteDataSource @Inject constructor(
         appVersion: String,
         androidVersion: Int?,
         deviceModel: String?,
-        deviceBrand: String?
+        deviceBrand: String?,
     ): Result<Unit> {
-        val crashReportBody = CrashReportBody(
-            title = title,
-            body = stacktrace,
-            appVersion = appVersion,
-            androidVersion = androidVersion,
-            deviceModel = deviceModel,
-            deviceBrand = deviceBrand
-        )
-        return baseApiService.reportCrash(crashReportBody)
-            .mapSuccessOrError()
+        val crashReportBody =
+            CrashReportBody(
+                title = title,
+                body = stacktrace,
+                appVersion = appVersion,
+                androidVersion = androidVersion,
+                deviceModel = deviceModel,
+                deviceBrand = deviceBrand,
+            )
+        return baseApiService.reportCrash(crashReportBody).mapSuccessOrError()
     }
 }

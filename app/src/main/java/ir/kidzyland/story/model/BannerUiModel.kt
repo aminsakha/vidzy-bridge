@@ -2,7 +2,6 @@ package ir.kidzyland.story.model
 
 import ir.kidzyland.domain.models.Banner
 
-
 data class BannerUiModel(
     val postId: Int,
     val entityId: Int,
@@ -27,6 +26,6 @@ internal fun Banner.toPresentation(): BannerUiModel {
         link,
         order,
         title,
-        openWithWebView
+        openWithWebView,
     )
 }

@@ -12,16 +12,15 @@ import ir.kidzyland.story.model.EmptyStateCauseUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.model.story.toStoryModel
 import ir.kidzyland.story.util.downloader.DownloadController
-import ir.kidzyland.story.view.utils.AppLog
-import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class DownloadViewModel
 @Inject
 constructor(
     private val downloadController: DownloadController,
-    private val sendEventUseCase: ISendEventUseCase
+    private val sendEventUseCase: ISendEventUseCase,
 ) : BaseViewModel() {
 
     val downloadStories: MutableLiveData<MutableList<StoryUiModel>> = MutableLiveData()
@@ -43,7 +42,7 @@ constructor(
     fun removeDownloadStory(storyModel: StoryUiModel) {
         sendDownloadRemovedEvent(
             contentTitle = storyModel.persianName ?: storyModel.englishName ?: "",
-            categoryName = storyModel.category ?: ""
+            categoryName = storyModel.category ?: "",
         )
         downloadController.removeDownload(storyModel.entityId)
     }
@@ -59,7 +58,6 @@ constructor(
     private fun observeDownloads() {
         viewModelScope.launch {
             downloadController.downloads.collect { downloads ->
-                AppLog.d("newD =>> download list is updated ")
                 downloadStories.value =
                     downloads.map { item -> item.toStoryModel() }.toMutableList()
                 downloads
@@ -80,7 +78,7 @@ constructor(
         sendEventUseCase(
             AppAnalyticsEvents.DownloadRemove(
                 contentTitle = contentTitle,
-                categoryName = categoryName
+                categoryName = categoryName,
             )
         )
     }

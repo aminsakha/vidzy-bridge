@@ -7,5 +7,5 @@ data class CrashReportBody(
     val androidVersion: Int? = -1,
     val deviceModel: String? = "unknown",
     val deviceBrand: String? = "unknown",
-    val messageType: String = "crash"
+    val messageType: String = "crash",
 )

@@ -27,21 +27,11 @@ import ir.kidzyland.story.model.profile.UserUiModel
 import ir.kidzyland.story.model.story.StoryUiModel
 import ir.kidzyland.story.util.downloader.DownloadMetadata
 import ir.kidzyland.story.util.downloader.getProgressPercent
-import ir.kidzyland.story.view.adapter.ProfileDownloadedStoriesAdapter
-import ir.kidzyland.story.view.adapter.ProfileGridFavListAdapter
-import ir.kidzyland.story.view.adapter.SwitchChildrenAdapter
+import ir.kidzyland.story.view.adapter.*
 import ir.kidzyland.story.view.dialog.DialogManager
-import ir.kidzyland.story.view.utils.AppLog
 import ir.kidzyland.story.view.utils.RtlGridLayoutManager
 import ir.kidzyland.story.view.utils.UiState
-import ir.kidzyland.story.view.utils.extension.fade
-import ir.kidzyland.story.view.utils.extension.gone
-import ir.kidzyland.story.view.utils.extension.hide
-import ir.kidzyland.story.view.utils.extension.loadAvatarImage
-import ir.kidzyland.story.view.utils.extension.setStoryClickListener
-import ir.kidzyland.story.view.utils.extension.show
-import ir.kidzyland.story.view.utils.extension.toEditable
-import ir.kidzyland.story.view.utils.extension.unFade
+import ir.kidzyland.story.view.utils.extension.*
 import ir.kidzyland.story.view.widget.NoData
 import ir.kidzyland.story.view.widget.Toaster
 import ir.kidzyland.story.viewmodel.ProfileViewModel
@@ -108,7 +98,6 @@ class ProfileActivity : BaseActivity() {
                 ) {
                     val section =
                         result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_DOWNLOADS
-                    AppLog.d("${SECTION_DOWNLOADS} =>> result received, refreshing $section")
                     handleRefreshForSection(section)
                 }
             }
@@ -121,7 +110,6 @@ class ProfileActivity : BaseActivity() {
                 ) {
                     val section =
                         result.data?.getStringExtra(EXTRA_CHANGED_SECTION) ?: SECTION_FAVOURITES
-                    AppLog.d("${SECTION_FAVOURITES} =>> result received, refreshing $section")
                     handleRefreshForSection(section)
                 }
             }
@@ -147,9 +135,7 @@ class ProfileActivity : BaseActivity() {
             btnBack.setStoryClickListener { onBackPressed() }
 
             listOf(moreChildrenIcon, moreChildrenTextView).forEach { item ->
-                item.setStoryClickListener {
-                    handleMoreChildrenViewState()
-                }
+                item.setStoryClickListener { handleMoreChildrenViewState() }
             }
 
             listOf(moreFavouritesIcon, moreFavouritesTextView).forEach { view ->
@@ -522,10 +508,7 @@ class ProfileActivity : BaseActivity() {
                     ProfileGridFavListAdapter(
                         arrayListOf(),
                         onClick = { story ->
-                            StoryDetailsActivity.showStory(
-                                this@ProfileActivity,
-                                story.entityId
-                            )
+                            StoryDetailsActivity.showStory(this@ProfileActivity, story.entityId)
                         },
                         totalSlots = rowItemCount,
                         onUnFavClick = {
@@ -681,7 +664,7 @@ class ProfileActivity : BaseActivity() {
                                     StoryDetailsActivity.showStory(
                                         this@ProfileActivity,
                                         story,
-                                        submitted = story.submitted
+                                        submitted = story.submitted,
                                     )
                                 },
                                 onDeleteClicked = { story -> showDeleteConfirmationDialog(story) },

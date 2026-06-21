@@ -5,5 +5,5 @@ data class ContentDTO(
     val postId: Long,
     val name: String,
     val description: String,
-    val content: String
+    val content: String,
 )

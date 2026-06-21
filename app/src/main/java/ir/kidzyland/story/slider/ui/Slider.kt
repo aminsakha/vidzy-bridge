@@ -2,7 +2,6 @@ package ir.kidzyland.story.slider.ui
 
 import android.content.Context
 import android.util.AttributeSet
-import android.util.Log
 import android.view.Gravity
 import android.widget.AdapterView
 import android.widget.RelativeLayout
@@ -66,9 +65,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
                         1 -> LayOutType.ROUND_CORNER
                         else -> LayOutType.SQUARE
                     }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            } finally {
+            } catch (e: Exception) {} finally {
                 typedArray.recycle()
             }
         }
@@ -142,9 +139,7 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
             if (mustLoopSlides) {
                 handler.postDelayed(this, slideShowInterval)
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        } catch (e: Exception) {}
     }
 
     override fun run() {
@@ -182,8 +177,6 @@ class Slider : RelativeLayout, OnPageChangeListener, Runnable {
     }
 
     fun slide(pageNumber: Int) {
-        Log.d("BeeB", "--------------------------------------------------> slide to  $pageNumber")
-
         try {
             viewPager.setCurrentItem(pageNumber, true)
             handler.removeCallbacksAndMessages(null)

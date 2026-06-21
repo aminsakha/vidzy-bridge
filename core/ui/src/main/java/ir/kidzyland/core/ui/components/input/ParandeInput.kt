@@ -53,8 +53,7 @@ fun ParandeInput(
     ) {
         Box(
             modifier =
-                Modifier
-                    .width(246.dp)
+                Modifier.width(246.dp)
                     .height(size.fieldHeight)
                     .clip(shape)
                     .border(2.dp, borderColor, shape)
@@ -80,10 +79,7 @@ fun ParandeInput(
                     )
 
                 ParandeInputState.Code ->
-                    CodeMask(
-                        modifier = Modifier.width(176.dp),
-                        color = colors.textOnPrimary,
-                    )
+                    CodeMask(modifier = Modifier.width(176.dp), color = colors.textOnPrimary)
 
                 ParandeInputState.Default,
                 ParandeInputState.Disabled,
@@ -105,10 +101,7 @@ fun ParandeInput(
                                 ),
                             maxLines = 1,
                         )
-                        InputMask(
-                            modifier = Modifier.width(102.dp),
-                            color = contentColor,
-                        )
+                        InputMask(modifier = Modifier.width(102.dp), color = contentColor)
                     }
             }
         }
@@ -132,10 +125,7 @@ fun ParandeInput(
 }
 
 @Composable
-private fun InputMask(
-    modifier: Modifier,
-    color: Color,
-) {
+private fun InputMask(modifier: Modifier, color: Color) {
     Canvas(modifier = modifier.height(1.dp)) {
         drawLine(
             color = color,
@@ -149,10 +139,7 @@ private fun InputMask(
 }
 
 @Composable
-private fun CodeMask(
-    modifier: Modifier,
-    color: Color,
-) {
+private fun CodeMask(modifier: Modifier, color: Color) {
     Canvas(modifier = modifier.height(1.dp)) {
         val segmentWidth = 24.dp.toPx()
         val gap = (size.width - segmentWidth * 6f) / 5f

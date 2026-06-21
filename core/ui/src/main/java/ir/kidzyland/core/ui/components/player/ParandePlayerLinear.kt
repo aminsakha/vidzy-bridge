@@ -24,10 +24,7 @@ import ir.kidzyland.core.ui.R
 import ir.kidzyland.core.ui.theme.ParandeTheme
 import ir.kidzyland.core.ui.theme.ProvideParandeTheme
 
-enum class ParandePlayerLinearSize(
-    val width: Dp,
-    val progressWidth: Dp,
-) {
+enum class ParandePlayerLinearSize(val width: Dp, val progressWidth: Dp) {
     Small(width = 643.dp, progressWidth = 343.dp),
     Medium(width = 768.dp, progressWidth = 470.dp),
     Large(width = 932.dp, progressWidth = 632.dp),
@@ -53,9 +50,9 @@ fun ParandePlayerLinear(
         if (showBookIcon) {
             Image(
                 modifier =
-                    Modifier
-                        .size(56.dp)
-                        .clickable(enabled = onBookClick != null) { onBookClick?.invoke() },
+                    Modifier.size(56.dp).clickable(enabled = onBookClick != null) {
+                        onBookClick?.invoke()
+                    },
                 painter = painterResource(R.drawable.ic_parande_player_book),
                 contentDescription = null,
             )
@@ -85,28 +82,16 @@ private fun PlaybackControls(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SeekControl(
-            mirrored = false,
-            onClick = onSeekBackwardClick,
-        )
+        SeekControl(mirrored = false, onClick = onSeekBackwardClick)
         PlayControl(onClick = onPlayClick)
-        SeekControl(
-            mirrored = true,
-            onClick = onSeekForwardClick,
-        )
+        SeekControl(mirrored = true, onClick = onSeekForwardClick)
     }
 }
 
 @Composable
-private fun SeekControl(
-    mirrored: Boolean,
-    onClick: (() -> Unit)?,
-) {
+private fun SeekControl(mirrored: Boolean, onClick: (() -> Unit)?) {
     Box(
-        modifier =
-            Modifier
-                .size(32.dp)
-                .clickable(enabled = onClick != null) { onClick?.invoke() },
+        modifier = Modifier.size(32.dp).clickable(enabled = onClick != null) { onClick?.invoke() },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(24.dp)) {
@@ -157,10 +142,7 @@ private fun SeekControl(
 @Composable
 private fun PlayControl(onClick: (() -> Unit)?) {
     Box(
-        modifier =
-            Modifier
-                .size(32.dp)
-                .clickable(enabled = onClick != null) { onClick?.invoke() },
+        modifier = Modifier.size(32.dp).clickable(enabled = onClick != null) { onClick?.invoke() },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(24.dp)) {
@@ -195,32 +177,26 @@ private fun PlayerProgress(width: Dp) {
     // Media timelines remain left-to-right so elapsed/progress geometry does not mirror in RTL UI.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Box(
-            modifier =
-                Modifier
-                    .width(width)
-                    .height(16.dp),
+            modifier = Modifier.width(width).height(16.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             Box(
                 modifier =
-                    Modifier
-                        .width(width)
+                    Modifier.width(width)
                         .height(8.dp)
                         .clip(RoundedCornerShape(10.dp))
                         .background(ParandeTheme.colors.brandSecondary)
             )
             Box(
                 modifier =
-                    Modifier
-                        .width(80.dp)
+                    Modifier.width(80.dp)
                         .height(8.dp)
                         .clip(RoundedCornerShape(19.dp))
                         .background(Color.White)
             )
             Box(
                 modifier =
-                    Modifier
-                        .padding(start = 64.dp)
+                    Modifier.padding(start = 64.dp)
                         .width(34.dp)
                         .height(8.dp)
                         .clip(RoundedCornerShape(19.dp))
@@ -228,8 +204,7 @@ private fun PlayerProgress(width: Dp) {
             )
             Box(
                 modifier =
-                    Modifier
-                        .padding(start = 61.dp)
+                    Modifier.padding(start = 61.dp)
                         .size(16.dp)
                         .clip(CircleShape)
                         .background(Color.White)

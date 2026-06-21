@@ -12,12 +12,13 @@ class ReportCrashUseCase @Inject constructor(private val baseInfoRepository: IBa
         androidVersion: Int?,
         deviceModel: String?,
         deviceBrand: String?,
-    ) = baseInfoRepository.reportCrash(
-        title,
-        stacktrace,
-        appVersion,
-        androidVersion,
-        deviceModel,
-        deviceBrand
-    )
+    ) =
+        baseInfoRepository.reportCrash(
+            title,
+            stacktrace,
+            appVersion,
+            androidVersion,
+            deviceModel,
+            deviceBrand,
+        )
 }

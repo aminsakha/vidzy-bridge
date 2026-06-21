@@ -98,11 +98,7 @@ fun ParandeStoryCard(
                 modifier = modifier,
             )
 
-        ParandeStoryCardState.NoCard ->
-            EmptyStoryCard(
-                size = size,
-                modifier = modifier,
-            )
+        ParandeStoryCardState.NoCard -> EmptyStoryCard(size = size, modifier = modifier)
     }
 }
 
@@ -122,28 +118,20 @@ private fun DefaultStoryCard(
     val thumbnailHeight = if (isReload) size.reloadThumbnailHeight else size.playThumbnailHeight
     val bottomTop = if (isReload) thumbnailHeight else thumbnailHeight - 7.dp
 
-    Box(
-        modifier =
-            modifier
-                .width(cardWidth)
-                .height(cardHeight),
-    ) {
+    Box(modifier = modifier.width(cardWidth).height(cardHeight)) {
         StoryThumbnail(
             modifier =
-                Modifier
-                    .offset(y = 10.dp)
-                    .width(cardWidth)
-                    .height(thumbnailHeight)
-                    .zIndex(1f),
+                Modifier.offset(y = 10.dp).width(cardWidth).height(thumbnailHeight).zIndex(1f)
         )
 
         if (showDeleteIcon) {
             Image(
                 modifier =
-                    Modifier
-                        .size(width = 26.dp, height = 24.dp)
-                        .zIndex(2f)
-                        .clickable(enabled = onDeleteClick != null) { onDeleteClick?.invoke() },
+                    Modifier.size(width = 26.dp, height = 24.dp).zIndex(2f).clickable(
+                        enabled = onDeleteClick != null
+                    ) {
+                        onDeleteClick?.invoke()
+                    },
                 painter = painterResource(R.drawable.parande_story_delete),
                 contentDescription = null,
                 contentScale = ContentScale.FillBounds,
@@ -153,10 +141,7 @@ private fun DefaultStoryCard(
         if (isReload) {
             ReloadProgress(
                 size = size,
-                modifier =
-                    Modifier
-                        .offset(y = bottomTop)
-                        .zIndex(3f),
+                modifier = Modifier.offset(y = bottomTop).zIndex(3f),
                 onClick = onActionClick,
             )
             TitleBox(
@@ -164,15 +149,11 @@ private fun DefaultStoryCard(
                 width = cardWidth,
                 modifier = Modifier.offset(y = bottomTop + 11.dp),
             )
-            BottomStrip(
-                width = cardWidth,
-                modifier = Modifier.offset(y = bottomTop + 39.dp),
-            )
+            BottomStrip(width = cardWidth, modifier = Modifier.offset(y = bottomTop + 39.dp))
         } else {
             Image(
                 modifier =
-                    Modifier
-                        .size(width = 22.313.dp, height = 21.dp)
+                    Modifier.size(width = 22.313.dp, height = 21.dp)
                         .offset(x = cardWidth - 22.313.dp, y = bottomTop)
                         .zIndex(3f)
                         .clickable(enabled = onActionClick != null) { onActionClick?.invoke() },
@@ -185,10 +166,7 @@ private fun DefaultStoryCard(
                 width = cardWidth,
                 modifier = Modifier.offset(y = bottomTop + 17.dp),
             )
-            BottomStrip(
-                width = cardWidth,
-                modifier = Modifier.offset(y = bottomTop + 45.dp),
-            )
+            BottomStrip(width = cardWidth, modifier = Modifier.offset(y = bottomTop + 45.dp))
         }
     }
 }
@@ -211,11 +189,7 @@ private fun StoryThumbnail(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TitleBox(
-    title: String,
-    width: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun TitleBox(title: String, width: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier
@@ -246,16 +220,12 @@ private fun ReloadProgress(
     onClick: (() -> Unit)?,
 ) {
     Row(
-        modifier =
-            modifier
-                .width(size.reloadWidth)
-                .height(16.dp),
+        modifier = modifier.width(size.reloadWidth).height(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier =
-                Modifier
-                    .size(16.dp)
+                Modifier.size(16.dp)
                     .offset(x = 4.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(ParandeTheme.colors.brandPrimary)
@@ -274,8 +244,7 @@ private fun ReloadProgress(
 
         Box(
             modifier =
-                Modifier
-                    .width(size.progressWidth)
+                Modifier.width(size.progressWidth)
                     .height(8.dp)
                     .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp))
                     .background(
@@ -292,10 +261,7 @@ private fun ReloadProgress(
 }
 
 @Composable
-private fun BottomStrip(
-    width: Dp,
-    modifier: Modifier = Modifier,
-) {
+private fun BottomStrip(width: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier
@@ -308,10 +274,7 @@ private fun BottomStrip(
 }
 
 @Composable
-private fun EmptyStoryCard(
-    size: ParandeStoryCardSize,
-    modifier: Modifier = Modifier,
-) {
+private fun EmptyStoryCard(size: ParandeStoryCardSize, modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier

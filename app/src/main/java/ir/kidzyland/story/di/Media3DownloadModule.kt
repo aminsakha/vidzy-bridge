@@ -1,4 +1,5 @@
 @file:OptIn(UnstableApi::class)
+
 package ir.kidzyland.story.di
 
 import android.content.Context
@@ -30,15 +31,14 @@ object Media3DownloadModule {
 
     @Provides
     @Singleton
-    fun provideDatabaseProvider(
-        @ApplicationContext context: Context
-    ): StandaloneDatabaseProvider = StandaloneDatabaseProvider(context)
+    fun provideDatabaseProvider(@ApplicationContext context: Context): StandaloneDatabaseProvider =
+        StandaloneDatabaseProvider(context)
 
     @Provides
     @Singleton
     fun provideDownloadCache(
         @ApplicationContext context: Context,
-        databaseProvider: StandaloneDatabaseProvider
+        databaseProvider: StandaloneDatabaseProvider,
     ): SimpleCache {
         val cacheDir = File(context.filesDir, "media3_cache")
         return SimpleCache(cacheDir, NoOpCacheEvictor(), databaseProvider)
@@ -46,15 +46,12 @@ object Media3DownloadModule {
 
     @Provides
     @Singleton
-    fun provideDownloadIndex(
-        databaseProvider: StandaloneDatabaseProvider
-    ): DefaultDownloadIndex = DefaultDownloadIndex(databaseProvider)
+    fun provideDownloadIndex(databaseProvider: StandaloneDatabaseProvider): DefaultDownloadIndex =
+        DefaultDownloadIndex(databaseProvider)
 
     @Provides
     @Singleton
-    fun provideHttpDataSourceFactory(
-        getTokenUseCase: GetTokenUseCase
-    ): HttpDataSource.Factory {
+    fun provideHttpDataSourceFactory(getTokenUseCase: GetTokenUseCase): HttpDataSource.Factory {
         return Media3AuthHttpDataSourceFactory { getTokenUseCase() ?: "" }
     }
 
@@ -65,18 +62,21 @@ object Media3DownloadModule {
         @ApplicationContext context: Context,
         databaseProvider: StandaloneDatabaseProvider,
         cache: SimpleCache,
-        httpDataSourceFactory: HttpDataSource.Factory
+        httpDataSourceFactory: HttpDataSource.Factory,
     ): DownloadManager {
         val downloadExecutor = Executor(Runnable::run)
-        val downloadManager = DownloadManager(
-            context,
-            databaseProvider,
-            cache,
-            httpDataSourceFactory,
-            downloadExecutor
-        )
+        val downloadManager =
+            DownloadManager(
+                context,
+                databaseProvider,
+                cache,
+                httpDataSourceFactory,
+                downloadExecutor,
+            )
 
-        downloadManager.setRequirements(Requirements(Requirements.NETWORK or DEVICE_STORAGE_NOT_LOW))
+        downloadManager.setRequirements(
+            Requirements(Requirements.NETWORK or DEVICE_STORAGE_NOT_LOW)
+        )
         downloadManager.setMaxParallelDownloads(1)
         downloadManager.setMinRetryCount(3)
 
@@ -85,7 +85,6 @@ object Media3DownloadModule {
 
     @Provides
     @Singleton
-    fun provideDownloadController(
-        controller: Media3DownloadController
-    ): DownloadController = controller
+    fun provideDownloadController(controller: Media3DownloadController): DownloadController =
+        controller
 }

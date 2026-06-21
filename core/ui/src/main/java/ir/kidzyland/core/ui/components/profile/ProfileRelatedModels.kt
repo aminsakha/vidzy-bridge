@@ -20,18 +20,9 @@ enum class ParandeProfileUserType {
     Parent,
 }
 
-enum class ParandeProfileSelectorSize(
-    val width: Dp,
-    val maxChildrenInRow: Int,
-) {
-    Small(
-        width = 480.dp,
-        maxChildrenInRow = 2,
-    ),
-    Medium(
-        width = 656.dp,
-        maxChildrenInRow = 3,
-    ),
+enum class ParandeProfileSelectorSize(val width: Dp, val maxChildrenInRow: Int) {
+    Small(width = 480.dp, maxChildrenInRow = 2),
+    Medium(width = 656.dp, maxChildrenInRow = 3),
 }
 
 enum class ParandeProfileSelectorState {

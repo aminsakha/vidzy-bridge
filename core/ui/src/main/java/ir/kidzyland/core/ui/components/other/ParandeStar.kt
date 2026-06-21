@@ -48,20 +48,12 @@ fun ParandeStar(
         drawPath(
             path = path,
             color = strokeColor,
-            style =
-                Stroke(
-                    width = 1.4.dp.toPx(),
-                    join = StrokeJoin.Round,
-                    cap = StrokeCap.Round,
-                ),
+            style = Stroke(width = 1.4.dp.toPx(), join = StrokeJoin.Round, cap = StrokeCap.Round),
         )
     }
 }
 
-private fun starPath(
-    radius: Float,
-    center: Offset,
-): Path {
+private fun starPath(radius: Float, center: Offset): Path {
     val outerRadius = radius * 0.92f
     val innerRadius = outerRadius * 0.48f
     val path = Path()
