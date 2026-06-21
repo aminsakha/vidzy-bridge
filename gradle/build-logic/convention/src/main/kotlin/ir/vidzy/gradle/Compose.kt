@@ -1,0 +1,30 @@
+package ir.vidzy.gradle
+
+import com.android.build.gradle.BaseExtension
+import org.gradle.api.Project
+import org.gradle.kotlin.dsl.dependencies
+
+internal fun Project.configureCompose(commonExtension: BaseExtension) {
+    commonExtension.apply {
+        buildFeatures.compose = true
+    }
+
+    dependencies {
+        val bom = libs.findLibrary("androidx-compose-bom").get()
+        add("implementation", platform(bom))
+        add("implementation", libs.findLibrary("androidx-ui").get())
+        add("implementation", libs.findLibrary("androidx-ui-graphics").get())
+        add("implementation", libs.findLibrary("androidx-compose-foundation").get())
+        add("implementation", libs.findLibrary("androidx-material3").get())
+        add("implementation", libs.findLibrary("androidx-compose-animation").get())
+        add("implementation", libs.findLibrary("androidx-ui-tooling-preview").get())
+        add("debugImplementation", libs.findLibrary("androidx-ui-tooling").get())
+
+        libs.findLibrary("androidx-activity-compose").ifPresent {
+            add("implementation", it)
+        }
+        libs.findLibrary("androidx-lifecycle-viewmodel-compose").ifPresent {
+            add("implementation", it)
+        }
+    }
+}

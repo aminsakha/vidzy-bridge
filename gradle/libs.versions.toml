@@ -19,8 +19,9 @@ playservice-ads = "18.1.0"
 
 # --- Test --------------------------------------------------------------------
 junit = "4.13.2"
-junitVersion = "1.2.1"
+androidxJunit = "1.6.1"
 espressoCore = "3.6.1"
+robolectric = "4.13"
 
 # --- AndroidX Core & UI -------------------------------------------------------
 coreKtx = "1.7.0"
@@ -168,8 +169,9 @@ shimmer = { module = "com.facebook.shimmer:shimmer", version.ref = "shimmer" }
 
 # Test
 junit = { group = "junit", name = "junit", version.ref = "junit" }
-androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
 # --- Dependency Injection -----------------------------------------------------
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
@@ -254,7 +256,7 @@ lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "
 # Dependencies of the included build-logic
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
-kotlin-compose-compiler-gradle = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlinComposeCompiler" }
+compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 
 [bundles]
 # --- Firebase Platform --------------------------------------------------------

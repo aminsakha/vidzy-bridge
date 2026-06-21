@@ -26,6 +26,7 @@ cache:
   artifacts:
     paths:
       - app/build/outputs/apk/
+      - tv/build/outputs/apk/
       - build.env
     reports:
       dotenv: build.env
@@ -46,10 +47,22 @@ buildDirect:
     BUILD_FLAVOR: "direct"
   script:
     - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
-# Bazaar and Myket are offline builds — all deps are in the Docker image.
-# GRADLE_OFFLINE passes --offline to gradlew; cache is skipped entirely.
+buildTv:
+  extends: .build_base
+  when: manual
+  variables:
+    BUILD_MODULE: "tv"
+    BUILD_FLAVOR: "tv"
+    VERSION_FILE: "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/TvVersion.kt"
+    APK_PREFIX: "VidzyTV"
+  script:
+    - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
+    - !reference [.build_debug, script]
+
 buildBazaar:
   extends: .build_base
   when: manual
@@ -59,9 +72,9 @@ buildBazaar:
     policy: pull-push
   variables:
     BUILD_FLAVOR: "bazaar"
-    GRADLE_OFFLINE: "--offline"
   script:
     - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
 buildMyket:
@@ -73,9 +86,9 @@ buildMyket:
     policy: pull-push
   variables:
     BUILD_FLAVOR: "myket"
-    GRADLE_OFFLINE: "--offline"
   script:
     - !reference [.set_java_home, script]
+    - !reference [ .set_keystore, script ]
     - !reference [.build_debug, script]
 
 
@@ -106,9 +119,16 @@ uploadDirect:
   script:
     - !reference [.upload_apk, script]
 
+uploadTv:
+  extends: .upload_base
+  needs:
+    - job: buildTv
+      artifacts: true
+  script:
+    - !reference [.upload_apk, script]
+
 uploadBazaar:
   extends: .upload_base
-  when: manual
   needs:
     - job: buildBazaar
       artifacts: true
@@ -117,7 +137,6 @@ uploadBazaar:
 
 uploadMyket:
   extends: .upload_base
-  when: manual
   needs:
     - job: buildMyket
       artifacts: true

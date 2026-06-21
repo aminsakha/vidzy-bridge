@@ -2,9 +2,9 @@ package ir.vidzy.gradle.plugins
 
 import com.android.build.gradle.LibraryExtension
 import ir.vidzy.gradle.SDKVersions
-import ir.vidzy.gradle.appVersions.AppVersion
+import ir.vidzy.gradle.AppVersion
 import ir.vidzy.gradle.configureKotlinAndroid
-import ir.vidzy.gradle.tvVersions.TvVersion
+import ir.vidzy.gradle.TvVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure

@@ -4,6 +4,8 @@ include:
 stages:
   - build_direct
   - upload_direct
+  - build_tv
+  - upload_tv
   - build_myket
   - upload_myket
   - build_bazaar
@@ -14,9 +16,12 @@ stages:
     - ${DEVELOP_KIDZY_ANDROID_RUNNER_TAG}
   before_script:
     - rm -rf app/build/outputs/
+    - rm -rf tv/build/outputs/
   artifacts:
     paths:
       - app/build/outputs/bundle/
+      - app/build/outputs/apk/
+      - tv/build/outputs/apk/
       - build.env
     reports:
       dotenv: build.env
@@ -45,6 +50,8 @@ stages:
 buildDirectProd:
   extends: .prod_build_base
   stage: build_direct
+  rules:
+    - if: '$TARGET != "tv"'
   variables:
     BUILD_TYPE: "bundle"
     BUILD_FLAVOR: "direct"
@@ -56,19 +63,59 @@ buildDirectProd:
 uploadDirectProd:
   extends: .prod_upload_base
   stage: upload_direct
+  rules:
+    - if: '$TARGET != "tv"'
   needs:
     - job: buildDirectProd
       artifacts: true
   script:
     - !reference [ .upload_release, script ]
 
-# ── 2. Myket (Bundle) ──
-buildMyketProd:
+# ── 2. TV (APK) ──
+buildTvProd:
   extends: .prod_build_base
-  stage: build_myket
+  stage: build_tv
+  tags:
+    - ${PROD_TV_ANDROID_RUNNER_TAG}
+  rules:
+    - if: '$TARGET == "tv"'
   needs:
     - job: uploadDirectProd
       artifacts: true
+      optional: true
+  variables:
+    BUILD_MODULE: "tv"
+    BUILD_FLAVOR: "tv"
+    BUILD_TYPE: "apk"
+    VERSION_FILE: "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/TvVersion.kt"
+  script:
+    - !reference [ .set_java_home, script ]
+    - !reference [ .set_keystore, script ]
+    - !reference [ .build_release, script ]
+
+uploadTvProd:
+  extends: .prod_upload_base
+  stage: upload_tv
+  tags:
+    - ${PROD_TV_ANDROID_RUNNER_TAG}
+  rules:
+    - if: '$TARGET == "tv"'
+  needs:
+    - job: buildTvProd
+      artifacts: true
+  script:
+    - !reference [ .upload_release, script ]
+
+# ── 3. Myket (Bundle) ──
+buildMyketProd:
+  extends: .prod_build_base
+  stage: build_myket
+  rules:
+    - if: '$TARGET != "tv"'
+  needs:
+    - job: uploadTvProd
+      artifacts: true
+      optional: true
   variables:
     BUILD_TYPE: "bundle"
     BUILD_FLAVOR: "myket"
@@ -80,16 +127,20 @@ buildMyketProd:
 uploadMyketProd:
   extends: .prod_upload_base
   stage: upload_myket
+  rules:
+    - if: '$TARGET != "tv"'
   needs:
     - job: buildMyketProd
       artifacts: true
   script:
     - !reference [ .upload_release, script ]
 
-# ── 3. Bazaar (APK) ──
+# ── 4. Bazaar (APK) ──
 buildBazaarProd:
   extends: .prod_build_base
   stage: build_bazaar
+  rules:
+    - if: '$TARGET != "tv"'
   needs:
     - job: uploadMyketProd
       artifacts: true
@@ -104,6 +155,8 @@ buildBazaarProd:
 uploadBazaarProd:
   extends: .prod_upload_base
   stage: upload_bazaar
+  rules:
+    - if: '$TARGET != "tv"'
   needs:
     - job: buildBazaarProd
       artifacts: true
