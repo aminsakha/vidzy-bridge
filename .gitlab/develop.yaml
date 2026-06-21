@@ -52,11 +52,12 @@ buildDirect:
 
 buildTvDebug:
   extends: .build_base
+  when: manual
   variables:
     BUILD_MODULE: "tv"
     BUILD_FLAVOR: "tv"
     VERSION_FILE: "gradle/build-logic/convention/src/main/kotlin/ir/vidzy/gradle/TvVersion.kt"
-    APK_PREFIX: "VidzyTV"
+    APK_PREFIX: "Vidzy_TV"
   script:
     - !reference [.set_java_home, script]
     - !reference [ .set_keystore, script ]
@@ -120,8 +121,6 @@ uploadDirect:
 
 uploadTvDebug:
   extends: .upload_base
-  tags:
-    - ${DEVELOP_TV_ANDROID_RUNNER_TAG}
   needs:
     - job: buildTvDebug
       artifacts: true
@@ -130,7 +129,6 @@ uploadTvDebug:
 
 uploadBazaar:
   extends: .upload_base
-  when: manual
   needs:
     - job: buildBazaar
       artifacts: true
@@ -139,7 +137,6 @@ uploadBazaar:
 
 uploadMyket:
   extends: .upload_base
-  when: manual
   needs:
     - job: buildMyket
       artifacts: true
