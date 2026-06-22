@@ -9,15 +9,16 @@ import android.view.inputmethod.InputMethodManager
 import androidx.annotation.IdRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.FragmentActivity
-import ir.kidzyland.data.environment.getMarketUrl
 import ir.kidzyland.story.BuildConfig
 import ir.kidzyland.story.R
 import ir.kidzyland.story.view.fragment.BaseFragment
 import java.net.NetworkInterface
 import java.util.Collections
+import androidx.core.net.toUri
 
 /** App Flavors */
 const val isBazaarVersion = BuildConfig.FLAVOR == "bazaar"
+const val isMyketVersion = BuildConfig.FLAVOR == "myket"
 const val isPodBoxVersion = BuildConfig.FLAVOR == "podbox"
 const val isDirectVersion = BuildConfig.FLAVOR == "direct"
 
@@ -47,12 +48,11 @@ fun Activity.sharePost(text: String, imageUri: Uri? = null) {
         sendIntent.type = "image/*"
         sendIntent.putExtra(Intent.EXTRA_TEXT, text)
         sendIntent.putExtra(Intent.EXTRA_STREAM, imageUri)
+    } ?: kotlin.run {
+        // share text
+        sendIntent.type = "text/plain"
+        sendIntent.putExtra(Intent.EXTRA_TEXT, text)
     }
-        ?: kotlin.run {
-            // share text
-            sendIntent.type = "text/plain"
-            sendIntent.putExtra(Intent.EXTRA_TEXT, text)
-        }
 
     sendIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
     startActivity(Intent.createChooser(sendIntent, getString(R.string.share_menu_title)))
@@ -60,36 +60,34 @@ fun Activity.sharePost(text: String, imageUri: Uri? = null) {
 
 /** Market staff */
 fun Activity.openAppPageInMarket(directLink: String = "", podBoxLink: String = "") {
-    try {
-        when {
-            isPodBoxVersion -> {
-                openUrlInBrowser(podBoxLink)
-            }
-
-            isDirectVersion -> {
-                openUrlInBrowser(directLink)
-            }
-
-            else -> openUrlInBrowser(getMarketUrl())
+    when {
+        isPodBoxVersion -> {
+            openUrlInBrowser(podBoxLink)
         }
-    } catch (e: ActivityNotFoundException) {
-        val marketUrl =
-            when {
-                isBazaarVersion -> {
-                    "http://cafebazaar.ir/app/${BuildConfig.APPLICATION_ID}"
-                }
 
-                else -> {
-                    "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
-                }
-            }
-        openUrlInBrowser(marketUrl)
+        isDirectVersion -> {
+            openUrlInBrowser(directLink)
+        }
+
+        else -> openUrlInBrowser(getMarketUrl())
     }
 }
 
 fun Activity.openUrlInBrowser(url: String) {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-    startActivity(intent)
+    try {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+        startActivity(intent)
+    } catch (e: Exception) {
+    }
+}
+
+fun Activity.getMarketUrl(): String {
+    return when {
+        isBazaarVersion -> "https://cafebazaar.ir/app/ir.kidzyland.story"
+        isMyketVersion -> "https://myket.ir/app/ir.kidzyland.story"
+        isPodBoxVersion -> "https://podspace.pod.ir/nzh/drive/downloadFile?hash=P8YUN9RN52PY9LRE"
+        else -> "https://podspace.pod.ir/api/files/T91DDTQJIY1CKETG"
+    }
 }
 
 fun Activity.hideKeyboard(view: View) {
@@ -136,6 +134,7 @@ fun Activity.isVpnActive(): Boolean {
                 return true
             }
         }
-    } catch (e1: Exception) {}
+    } catch (e1: Exception) {
+    }
     return false
 }

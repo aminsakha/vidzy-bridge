@@ -15,7 +15,7 @@ class LibraryAndroidPlugin : Plugin<Project> {
             with(pluginManager) {
                 apply("com.android.library")
                 apply("org.jetbrains.kotlin.android")
-                apply("com.google.devtools.ksp")
+                apply("kotlin-kapt")
             }
 
             extensions.configure<LibraryExtension> {
@@ -33,7 +33,7 @@ class LibraryAndroidPlugin : Plugin<Project> {
                 buildFeatures { buildConfig = false }
             }
 
-            dependencies { add("testImplementation", kotlin("test")) }
+
         }
     }
 }
