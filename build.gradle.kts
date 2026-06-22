@@ -7,8 +7,6 @@ plugins {
     alias(libs.plugins.kotlin.parcelize) apply false
     alias(libs.plugins.hilt.android) apply false
     alias(libs.plugins.google.services) apply false
-    alias(libs.plugins.spotless.plugin) apply false
-    id("ir.kidzyland.gradle.spotless")
 }
 
 val installGitHooks =

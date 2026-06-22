@@ -77,7 +77,7 @@ variables:
 
 .set_keystore:
   script:
-    - echo "$KEYSTORE_FILE" | base64 -d > /story.keystore
+    - printf '%s' "$KEYSTORE_FILE" | base64 -d > story.keystore
 
 # Builds a debug APK for the given BUILD_FLAVOR and writes build.env
 # with APK_FILENAME, BUILD_FLAVOR, and VERSION_CODE.
