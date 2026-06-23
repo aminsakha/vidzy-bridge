@@ -1,7 +1,6 @@
 package ir.vidzy.app.viewmodel
 
 import android.content.Context
-import android.text.TextUtils
 import androidx.activity.result.ActivityResultRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -11,17 +10,14 @@ import ir.kidzyland.core.ui.events.AppAnalyticsEvents
 import ir.kidzyland.core.ui.events.usecase.ISendEventUseCase
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity.Companion.isIranianMarket
 import ir.vidzy.app.market.BuySubscription
 import ir.vidzy.app.model.FormattedTimeUiModel
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.model.toPresentation
 import ir.vidzy.app.subscription.MarketPurchaseState
-import ir.vidzy.app.util.extension.toErrorEvent
 import ir.vidzy.app.util.messageHandler.ErrorEvent
-import ir.vidzy.app.util.messageHandler.MessageEvent
-import ir.vidzy.app.view.activity.SubscriptionActivity
-import ir.vidzy.app.view.activity.SubscriptionActivity.Companion.isIranianMarket
-import ir.vidzy.domain.base.Error
 import ir.vidzy.domain.base.Result
 import ir.vidzy.domain.model.SubscriptionDuration
 import ir.vidzy.domain.usecase.profile.IsUserLogInUseCase
@@ -34,10 +30,10 @@ import ir.vidzy.domain.usecase.subscription.SubscriptionStatusIsConfirmUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateBazaarPaymentUseCase
 import ir.vidzy.domain.usecase.subscription.ValidateMyketPaymentUseCase
 import ir.vidzy.domain.usecase.video.GetAllowedWatchTimeFilmUseCase
-import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import javax.inject.Inject
 
 @HiltViewModel
 class SubscriptionViewModel
@@ -209,42 +205,42 @@ constructor(
   }
 
   fun checkVoucher(voucherHash: String) {
-    if (TextUtils.isEmpty(voucherHash)) {
-      errorEvent.value = (R.string.subscription_voucher_not_set_error).toErrorEvent()
-      return
-    }
-
-    if (isLoading()) return
-
-    viewModelScope.launch {
-      startLoading()
-      when (val response = checkVoucherUseCase(voucherHash).also { stopLoading() }) {
-        is Result.Success -> {
-          if (response.data.active) {
-            calculatePricesAfterVoucher(
-              response.data.ignoreSubscriptionPlans,
-              response.data.discountPercentage.toFloat(),
-              voucherHash,
-            )
-            messageEvent.value = MessageEvent(textRes = R.string.subscription_voucher_applied)
-          } else {
-            errorEvent.value = (R.string.subscription_voucher_not_active_error).toErrorEvent()
-          }
-        }
-
-        is Result.Error -> {
-          when (response.error) {
-            is Error.NotFound ->
-              errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
-
-            is Error.AlreadyUsed ->
-              errorEvent.value = (R.string.subscription_voucher_already_used_error).toErrorEvent()
-
-            else -> handleError(response.error)
-          }
-        }
-      }
-    }
+//    if (TextUtils.isEmpty(voucherHash)) {
+//      errorEvent.value = (R.string.subscription_voucher_not_set_error).toErrorEvent()
+//      return
+//    }
+//
+//    if (isLoading()) return
+//
+//    viewModelScope.launch {
+//      startLoading()
+//      when (val response = checkVoucherUseCase(voucherHash).also { stopLoading() }) {
+//        is Result.Success -> {
+//          if (response.data.active) {
+//            calculatePricesAfterVoucher(
+//              response.data.ignoreSubscriptionPlans,
+//              response.data.discountPercentage.toFloat(),
+//              voucherHash,
+//            )
+//            messageEvent.value = MessageEvent(textRes = R.string.subscription_voucher_applied)
+//          } else {
+//            errorEvent.value = (R.string.subscription_voucher_not_active_error).toErrorEvent()
+//          }
+//        }
+//
+//        is Result.Error -> {
+//          when (response.error) {
+//            is Error.NotFound ->
+//              errorEvent.value = (R.string.subscription_voucher_not_found_error).toErrorEvent()
+//
+//            is Error.AlreadyUsed ->
+//              errorEvent.value = (R.string.subscription_voucher_already_used_error).toErrorEvent()
+//
+//            else -> handleError(response.error)
+//          }
+//        }
+//      }
+//    }
   }
 
   private fun calculatePricesAfterVoucher(

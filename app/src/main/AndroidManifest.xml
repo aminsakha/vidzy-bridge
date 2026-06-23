@@ -109,7 +109,7 @@
             android:launchMode="singleInstance"
             android:theme="@style/Vidzy" />
         <activity
-            android:name=".view.activity.SubscriptionActivity"
+            android:name=".feature.subscriptions.SubscriptionActivity"
             android:windowSoftInputMode="adjustPan|stateHidden" />
         <activity android:name=".view.activity.GridVideoListActivity"
             android:theme="@style/Vidzy.Activity"

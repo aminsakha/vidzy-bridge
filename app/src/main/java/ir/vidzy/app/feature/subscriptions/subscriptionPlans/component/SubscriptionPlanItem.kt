@@ -57,13 +57,13 @@ fun SubscriptionPlanItem(
 
         if (data.isDiscountPrice)
             Text(
-                text = " تومان${data.price}",
+                text = "${data.afterDiscountPrice}تومان ",
                 style = VidzyTheme.typography.labelMedium,
                 color = VidzyTheme.colors.textBrand
             )
 
         Text(
-            text = " تومان${data.beforeDiscountPrice}",
+            text = "${data.price}تومان ",
             style = VidzyTheme.typography.labelMedium,
             color = VidzyTheme.colors.textBrand,
             textDecoration = if (data.isDiscountPrice) TextDecoration.LineThrough
@@ -91,7 +91,7 @@ private fun SubscriptionPlanItemPreview() {
             cafeBazarProductId = "monthly_plan_bazaar",
             myketProductId = "monthly_plan_myket",
             productId = 101L,
-            beforeDiscountPrice = 88000
+            afterDiscountPrice = 88000
         ),
         SubscriptionPlanItemModel(
             id = 2L,
@@ -100,7 +100,7 @@ private fun SubscriptionPlanItemPreview() {
             cafeBazarProductId = "quarterly_plan_bazaar",
             myketProductId = "quarterly_plan_myket",
             productId = 102L,
-            beforeDiscountPrice = 88000
+            afterDiscountPrice = 88000
         ),
         SubscriptionPlanItemModel(
             id = 3L,
@@ -109,7 +109,7 @@ private fun SubscriptionPlanItemPreview() {
             cafeBazarProductId = "yearly_plan_bazaar",
             myketProductId = "yearly_plan_myket",
             productId = 103L,
-            beforeDiscountPrice = 88000
+            afterDiscountPrice = 88000
         ),
     )
 

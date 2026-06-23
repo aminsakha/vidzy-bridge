@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,6 +29,7 @@ import ir.kidzyland.core.ui.components.button.VidzyButtonSpec
 import ir.kidzyland.core.ui.components.button.VidzyButtonStyle
 import ir.kidzyland.core.ui.components.button.VidzyIconButton
 import ir.kidzyland.core.ui.components.input.VidzyInput
+import ir.kidzyland.core.ui.components.input.VidzyInputState
 import ir.kidzyland.core.ui.components.progress.VidzyLoadingOverlay
 import ir.kidzyland.core.ui.extensions.conditional
 import ir.kidzyland.core.ui.mvi.CollectSideEffect
@@ -37,14 +39,18 @@ import ir.vidzy.app.R
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionHeader
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.component.SubscriptionPlanItem
 import ir.vidzy.app.feature.subscriptions.subscriptionPlans.model.SubscriptionPlanItemModel
+import ir.vidzy.app.view.widget.Toaster
 import kotlinx.collections.immutable.toImmutableList
 
 @Composable
-fun SubscriptionPlansScreenRoot() {
+fun SubscriptionPlansScreenRoot(
+    onNavigateBack: () -> Unit,
+) {
     val vm = hiltViewModel<SubscriptionPlansViewModel>()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val onAction = vm::onAction
     val sideEffect = vm.sideEffect
+    val context = LocalContext.current
 
     LaunchedEffect(Unit) {
         onAction(SubscriptionPlansContract.Action.GetSubSubscriptionsList)
@@ -52,7 +58,22 @@ fun SubscriptionPlansScreenRoot() {
 
     CollectSideEffect(sideEffect) { effect ->
         when (effect) {
-            is SubscriptionPlansContract.Effect.ShowMessage -> {}
+            is SubscriptionPlansContract.Effect.ShowErrorMessage -> {
+                val text = effect.message.asString(context)
+                if (text.isNotBlank()) {
+                    Toaster.error(context, text)
+                }
+            }
+
+            is SubscriptionPlansContract.Effect.ShowMessage -> {
+                val text = effect.message.asString(context)
+                if (text.isNotBlank()) {
+                    Toaster.message(context, text)
+                }
+            }
+
+            is SubscriptionPlansContract.Effect.NavigateBack -> onNavigateBack()
+            is SubscriptionPlansContract.Effect.ShowLogin -> {}
         }
     }
 
@@ -111,17 +132,20 @@ private fun SubscriptionPlansScreen(
             ) {
                 items(state.plansList.size) {
                     SubscriptionPlanItem(
-                        data = state.plansList[0],
-                        onItemClick = {}
+                        data = state.plansList[it],
+                        onItemClick = { planId ->
+                            onAction(SubscriptionPlansContract.Action.OnPlanCLicked(planId))
+                        }
                     )
                 }
             }
 
             VidzyInput(
-                value = "",
-                onValueChange = {},
+                value = state.voucher,
+                onValueChange = { onAction(SubscriptionPlansContract.Action.OnVoucherChanged(it)) },
                 showLabel = false,
                 prefixText = stringResource(R.string.subscription_voucher_hint_text),
+                state = VidzyInputState.Plain,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 26.dp)
@@ -132,7 +156,7 @@ private fun SubscriptionPlansScreen(
                     .fillMaxWidth()
                     .padding(top = 22.dp),
                 text = stringResource(R.string.subscription_voucher_button),
-                onClick = {},
+                onClick = { onAction(SubscriptionPlansContract.Action.SubmitVoucher) },
                 style = VidzyButtonStyle.Text.Filled.Secondary,
                 buttonSpec = VidzyButtonSpec.Large,
                 enabled = true,
@@ -162,7 +186,7 @@ private fun SubscriptionPlansScreenDefaultPreview() {
                         cafeBazarProductId = "monthly_plan_bazaar",
                         myketProductId = "monthly_plan_myket",
                         productId = 101L,
-                        beforeDiscountPrice = 88000
+                        afterDiscountPrice = 88000
                     ),
                     SubscriptionPlanItemModel(
                         id = 2L,
@@ -171,7 +195,7 @@ private fun SubscriptionPlansScreenDefaultPreview() {
                         cafeBazarProductId = "quarterly_plan_bazaar",
                         myketProductId = "quarterly_plan_myket",
                         productId = 102L,
-                        beforeDiscountPrice = 88000
+                        afterDiscountPrice = 88000
                     ),
                     SubscriptionPlanItemModel(
                         id = 3L,
@@ -180,7 +204,7 @@ private fun SubscriptionPlansScreenDefaultPreview() {
                         cafeBazarProductId = "yearly_plan_bazaar",
                         myketProductId = "yearly_plan_myket",
                         productId = 103L,
-                        beforeDiscountPrice = 88000
+                        afterDiscountPrice = 88000
                     ),
                 ).toImmutableList()
             ),

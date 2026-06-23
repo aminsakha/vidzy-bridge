@@ -36,21 +36,6 @@ fun Subscription.toPresentation(): SubscriptionUiModel {
         seconds,
         cafeBazarProductId ?: "",
         myketProductId ?: "",
-        productId, imageHash, beforeDiscountPrice
-    )
-}
-
-fun SubscriptionUiModel.toDomain(): Subscription {
-    return Subscription(
-        id,
-        productId,
-        periodType,
-        periodCount,
-        name,
-        price,
-        taxRate,
-        seconds,
-        cafeBazarProductId,
-        myketProductId, imageHash, beforeDiscountPrice
+        productId, imageHash, 0
     )
 }

@@ -16,6 +16,7 @@ import ir.kidzy.logger.Logger
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.FragmentProfileBinding
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.model.PurchasedSubscriptionUiModel
 import ir.vidzy.app.model.UserUiModel
 import ir.vidzy.app.model.toPresentation

@@ -3,8 +3,13 @@ package ir.vidzy.app.util.deeplink
 import android.app.Activity
 import android.net.Uri
 import ir.vidzy.app.BuildConfig
+import ir.vidzy.app.feature.subscriptions.SubscriptionActivity
 import ir.vidzy.app.util.extension.openUrlInBrowser
-import ir.vidzy.app.view.activity.*
+import ir.vidzy.app.view.activity.ChallengeActivity
+import ir.vidzy.app.view.activity.GridVideoListActivity
+import ir.vidzy.app.view.activity.MainActivity
+import ir.vidzy.app.view.activity.SerialActivity
+import ir.vidzy.app.view.activity.SingleVideoActivity
 
 /** deep link */
 fun Activity.handleDeepLink(

@@ -1,17 +1,19 @@
 package ir.vidzy.domain.model
 
 data class Subscription(
-    val id: Long,
-    val productId: Long,
-    val periodType: SubscriptionDuration,
-    val periodCount: Int,
-    val name: String,
-    val price: Int,
-    val taxRate: Float,
-    val seconds: Long,
-    val cafeBazarProductId: String? = "",
-    val myketProductId: String? = "",
-    val imageHash: String?,
-    val beforeDiscountPrice: Int
+    var id: Long,
+    var productId: Long,
+    var periodType: SubscriptionDuration = SubscriptionDuration.DAILY,
+    var periodCount: Int = 0,
+    var name: String,
+    var price: Int,
+    var taxRate: Float = 0f,
+    var seconds: Long = 0,
+    var cafeBazarProductId: String? = "",
+    var myketProductId: String? = "",
+    var imageHash: String? = "",
+    var afterDiscountPrice: Int,
+    var isDiscountPrice: Boolean = false,
+    var voucher: String
 )
 

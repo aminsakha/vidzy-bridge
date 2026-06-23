@@ -1,4 +1,4 @@
-package ir.vidzy.app.view.activity
+package ir.vidzy.app.feature.subscriptions
 
 import android.content.ComponentName
 import android.content.Context
@@ -11,13 +11,22 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.ui.Modifier
 import com.farsitel.bazaar.ILoginCheckService
 import dagger.hilt.android.AndroidEntryPoint
 import ir.kidzy.logger.Logger
+import ir.kidzyland.core.ui.theme.ProvideVidzyTheme
+import ir.kidzyland.core.ui.theme.VidzyTheme
 import ir.vidzy.app.BuildConfig
 import ir.vidzy.app.R
 import ir.vidzy.app.databinding.ActivitySubscriptionBinding
+import ir.vidzy.app.feature.subscriptions.subscriptionPlans.SubscriptionPlansScreenRoot
 import ir.vidzy.app.model.SubscriptionUiModel
 import ir.vidzy.app.subscription.MarketPurchaseState
 import ir.vidzy.app.util.extension.gone
@@ -30,6 +39,7 @@ import ir.vidzy.app.util.extension.relativeDateSubscription
 import ir.vidzy.app.util.extension.setVidzyClickListener
 import ir.vidzy.app.util.extension.show
 import ir.vidzy.app.util.extension.showFragment
+import ir.vidzy.app.view.activity.BaseActivity
 import ir.vidzy.app.view.adapter.SubscriptionsAdapter
 import ir.vidzy.app.view.dialog.DialogManager
 import ir.vidzy.app.view.fragment.BaseFragment
@@ -72,10 +82,10 @@ class SubscriptionActivity : BaseActivity() {
     private const val MARKET_IS_NOT_INSTALLED_CODE = "3"
 
     fun showSubscription(
-      context: Context,
-      redirectUrl: String,
-      selectedSubscriptionId: Long? = null,
-      entityId: String = "",
+        context: Context,
+        redirectUrl: String,
+        selectedSubscriptionId: Long? = null,
+        entityId: String = "",
     ) {
       val intent = Intent(context, SubscriptionActivity::class.java)
       intent.putExtra(EXTRA_SELECTED_ID, selectedSubscriptionId)
@@ -132,9 +142,25 @@ class SubscriptionActivity : BaseActivity() {
     setContentView(binding.root)
     handleEdgeToEdge(binding.root)
 
-    initView()
-    handleIntentData()
-    initObserver()
+      setContent {
+          ProvideVidzyTheme {
+              Box(
+                  modifier =
+                      Modifier
+                          .fillMaxSize()
+                          .systemBarsPadding()
+                          .background(VidzyTheme.colors.surfaceBackground)
+              ) {
+                  SubscriptionPlansScreenRoot(
+                      onNavigateBack = { finish() }
+                  )
+              }
+          }
+      }
+
+//    initView()
+//    handleIntentData()
+//    initObserver()
   }
 
   override fun onPause() {
@@ -311,12 +337,12 @@ class SubscriptionActivity : BaseActivity() {
       subscriptionsList.layoutManager = RtlGridLayoutManager(this@SubscriptionActivity, rowCount)
       subscriptionsList.itemAnimator = null
       val adapter =
-        SubscriptionsAdapter(
-          items,
-          viewModel.initialSelectedSubscription,
-          onItemSelected = { plan -> clickOnSubscriptionItem(plan) },
-          onItemSelectedBackground = { viewModel.selectedBackgroundColor = it },
-        )
+          SubscriptionsAdapter(
+              items,
+              viewModel.initialSelectedSubscription,
+              onItemSelected = { plan -> clickOnSubscriptionItem(plan) },
+              onItemSelectedBackground = { viewModel.selectedBackgroundColor = it },
+          )
       subscriptionsList.adapter = adapter
       subscriptionsLoading.gone()
     }
